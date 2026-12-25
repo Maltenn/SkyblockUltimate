@@ -833,11 +833,13 @@
           "judge": [
             "A suggested price appears",
             "Tab fills the price in the right line",
-            "Under the sign: what you keep, as on the button"
+            "Under the sign: what you keep, as on the button",
+            "With a price far under the lowest BIN the button asks once"
           ],
           "features": [
             "ah-undercut",
-            "ah-outbid"
+            "ah-outbid",
+            "bin-price-guard"
           ],
           "enable": [
             "items.ah_undercut",

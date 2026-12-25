@@ -591,7 +591,27 @@ Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items
 another 30 seconds, ending early on another menu or context change. During that window any sign
 can show the offer. Check the sign before pressing Tab. Only the player confirms with Done.
 
+### One more click for a BIN far from the market
+
+A click on **Create BIN Auction** is held once, through the item guard every other protection uses ("Kept Create BIN
+Auction: lowest BIN is 6.4M, you ask 630k. Click again within 3s to click it."), when the price you typed is:
+
+- below `ask_percent` (default 50, 0 is off) of the market and at least 100k under it. The market is the lower of the
+  lowest BIN and the three-day usual price, so one overpriced listing does not make a fair price look like a mistake;
+- under what an NPC pays for it, by at least 100k;
+- under about half of what its own upgrades are worth on top (stars, books, gems), with the same floor;
+- ten times over the highest of those and the fee to list is at least 100k: a zero too many costs the fee
+  ("you ask 96M and pay 1.9M to list"). Never for pets or upgraded items, whose price no list knows.
+
+It says the two numbers and nothing else. The same click again within three seconds goes through; nothing is ever
+blocked for good. **Quiet when it cannot know:** no lowest BIN, prices older than six hours, a price it cannot read,
+or less than 100k at stake.
+
 ### Not done yet
+
+The guard reads the button's name ("Create BIN Auction") and the price from a "Item price: N coins" line on the
+button or the price icon. Both are OBSERVED from one mod each and in none of our recordings: a different text means
+the guard stays silent, never that it asks wrongly. Classic auctions are not guarded (a low starting bid is normal).
 
 Record both menu titles, the listing slot (possibly 13) and its SkyBlock ID. Capture the sign
 lines (logged once at debug level), confirm Tab edits the correct line and check acceptance
