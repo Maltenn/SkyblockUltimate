@@ -257,7 +257,8 @@ class BlazeOrderTest {
         role.set("archer");
         scan(54, 0, 1, 2, 3);
         assertEquals("bouncy_arrows", values.get(WARNING).orElseThrow());
-        assertEquals(1, game.alerts().size(), game.alerts().toString());
+        assertEquals(1, game.said().stream().filter(s -> s.toString().contains("bounce")).count(),
+                game.said().toString());
     }
 
     @Test
