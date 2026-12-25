@@ -179,7 +179,7 @@ Read the last one before picking up anything the other side started.
 - **Swarm batch 2 (2026-12-24):** 20 branches: greenhouse layouts, party commands, fishing profit and costs, `/sbu mute`, chat words, bank interest, Kat,
   Shiny Pigs, Christmas presents in the lobby. New experimental reads: `PlayerPosition.biome()` and `bobber()`, `ReeledItems`, `GameContextLeaving` (settle what is pending before
   a warp clears it). `/sbu chat <word>` goes to the feature that registers `chat`; `hidden` and `history` are the mod's own.
-- **Swarm batch 3 (2026-12-24):** 14 branches: Bingo card, treasure chest loot, Crystal Hollows pass, skill goals (`/sbu skill`) and Earnings by day, week, month and mayor,
+- **Swarm batch 3 (2026-12-24):** 12 branches: Bingo card, treasure chest loot, Crystal Hollows pass, skill goals (`/sbu skill`) and Earnings by day, week, month and mayor,
   Zealots and area minibosses, prices on ground drops, Sven Tier V, `/sbu remind`, `/last`, shard goals, minion payback, corpse keys and Rift buttons. New experimental reads:
   `GroundItems` (a feature that names a drop claims it with `label()`, so it never gets two), tracker periods in `api.track`, `PcClock`, `WalkedPaths.dangers`, `RenderLimits.veil()` and `clearAir()`. Hiding a name tag beats another feature's edit of its text.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
