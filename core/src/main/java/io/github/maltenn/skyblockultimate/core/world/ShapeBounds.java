@@ -23,7 +23,14 @@ public final class ShapeBounds {
     private static final double BEAM = 0.25;
 
     public double minX, minY, minZ, maxX, maxY, maxZ;
-    private double camX, camY, camZ;
+    private double camX, camY, camZ, focal = 1;
+    private int height;
+
+    /** @param focal screen pixels of one block at a depth of one, and the height of the picture in pixels */
+    public void picture(double focal, int height) {
+        this.focal = focal;
+        this.height = height;
+    }
 
     public void from(double x, double y, double z) {
         camX = x;
@@ -56,9 +63,10 @@ public final class ShapeBounds {
                 add(b.base().x(), MarkerMath.beamTop(look, b.base().y()), b.base().z());
             }
             case Shape.Label t -> {
-                // Three times, however far: letters are rounded up to whole pixels and never vanish.
                 double d = distance(t.position());
-                double scale = 3 * TEXT * Math.max(d / 8, MarkerMath.labelScale(look, d));
+                double scale = TEXT * MarkerMath.labelScale(look, d);
+                // Letters are rounded to whole screen pixels, so they can be larger than that. One more to be sure.
+                if (height > 0) scale = Math.max(scale, 16 * (MarkerMath.labelPixels(look, d, focal, height) + 1) * d / focal);
                 add(t.position(), (t.text().length() + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
             }
             case Shape.Bar b -> {

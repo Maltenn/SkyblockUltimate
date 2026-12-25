@@ -185,6 +185,7 @@ public final class WorldShapeRenderer {
             Vec3 camera = view.pos;
             var window = Minecraft.getInstance().getWindow();
             Facing facing = new Facing(view.orientation, camera, view.projectionMatrix.m11(), window.getWidth(), window.getHeight());
+            sight.picture(facing.focal, facing.height);
             look(context.levelState());
             rims(all);
             int left = 0;

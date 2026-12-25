@@ -60,7 +60,7 @@ final class LotumMatch {
             BodySeen frog = pair.frog();
             if (usedTags.contains(pair.tag().id()) || !usedBodies.add(frog.id())) continue;
             usedTags.add(pair.tag().id());
-            found.add(new Sighting(frog.id(), CritterKind.LOTUM, frog.position(), Optional.of(frog.box()), false));
+            found.add(new Sighting(frog.id(), CritterKind.LOTUM, frog.position(), Optional.of(frog.box()), true));
         }
         return found;
     }
