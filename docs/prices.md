@@ -4210,8 +4210,9 @@ a lowest BIN can be minutes old: it tells you to look, it does not promise the p
 Open a product in the Bazaar and click **Pin this product** on the panel beside it. From then on every Bazaar page
 has a panel **Pinned**: each product with what one costs now and how that moved since yesterday (from our own samples;
 no percent until there are enough). Hovering a line shows buy and sell price and a price alert set for it; a click
-opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Nothing is
-shown until something is pinned, and books and shards, whose names a command cannot carry, are shown without a click.
+opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Until
+something is pinned, only a product page shows the panel, with that one line. Books and shards, whose names a command
+cannot carry, are shown without a click.
 
 ## Price history link (items.price_history)
 
