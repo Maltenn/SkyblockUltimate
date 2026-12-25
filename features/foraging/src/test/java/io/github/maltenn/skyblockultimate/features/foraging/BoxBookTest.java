@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class BoxBookTest {
     private final BoxBook book = new BoxBook();
-    private final Rules rules = new Rules(0, "", true, true);
+    private final Rules rules = new Rules(0, "", true, true, -1);
     private final BoxShard bat = shard("Bat", 1, 3, Rarity.COMMON, false, false);
     private final BoxShard snake = shard("Snake", 2, 9, Rarity.EPIC, false, true);
 
@@ -69,12 +69,24 @@ class BoxBookTest {
         assertEquals(3, totals(book).pending());
         assertEquals(1, totals(book).ready());
         assertEquals(10, totals(book).surplus());
-        var excluded = book.totals(id -> OptionalDouble.empty(), new Rules(0, "", true, false));
+        var excluded = book.totals(id -> OptionalDouble.empty(), new Rules(0, "", true, false, -1));
         assertEquals(0, excluded.ready());
         assertEquals(12, excluded.unpriced());
         read(1, false, bat);
         assertEquals(0, totals(book).pending());
         assertEquals(0, totals(book).ready());
+    }
+
+    @Test void aMissingHuntingLevelIsNotReady() {
+        // Molthorn is a Legendary that needs Hunting 20, Birries is Common.
+        read(1, false, shard("Molthorn", 1, 6, Rarity.LEGENDARY, false, false), shard("Birries", 1, 6, Rarity.COMMON, false, false));
+        assertEquals(2, totals(book).ready(), "an unknown level hides nothing");
+        var early = book.totals(id -> OptionalDouble.empty(), new Rules(0, "", true, true, 19));
+        assertEquals(1, early.ready());
+        var gated = early.rows().stream().filter(row -> row.shard().name().equals("Molthorn")).findFirst().orElseThrow();
+        assertEquals(20, gated.hunting());
+        assertTrue(BoxCard.hover(gated, false, true, null).toString().contains("Hunting 20"));
+        assertEquals(2, book.totals(id -> OptionalDouble.empty(), new Rules(0, "", true, true, 20)).ready());
     }
 
     @Test void keepRules() {
@@ -84,9 +96,9 @@ class BoxBookTest {
         assertEquals(19, totals(book).surplus());
         assertEquals(48, totals(book).surplusValue());
         assertEquals(2, totals(book).ready());
-        assertEquals(7, new Rules(3, "", true, true).surplus(known, 15));
-        assertEquals(0, new Rules(0, "Bat, bEe ", true, true).surplus(known, 15));
-        assertEquals(0, new Rules(0, "", false, true).surplus(snake, 9));
+        assertEquals(7, new Rules(3, "", true, true, -1).surplus(known, 15));
+        assertEquals(0, new Rules(0, "Bat, bEe ", true, true, -1).surplus(known, 15));
+        assertEquals(0, new Rules(0, "", false, true, -1).surplus(snake, 9));
     }
 
     /** Bogged was saved as SHARD_BOGGED before its product SHARD_SEA_ARCHER was known. */
