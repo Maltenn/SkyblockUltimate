@@ -895,6 +895,28 @@ class SettingsPageTest {
     }
 
     @Test
+    void aCutLineUnfoldsUnderThePointerAndTheKeyboard() {
+        Setting<Boolean> notes = Setting.toggle("shop.sale.notes", true);
+        String line = "Every offer that is cheaper than the usual price of the last three days, with the name of the seller "
+                + "and the time that is left";
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("shop"), Set.of(), List.of(feature("shop.sale", notes)))),
+                (key, fallback) -> key.endsWith("notes.desc") ? line : fallback);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "shop");
+        UiRoot root = open(page, 320, 270);
+        root.pointerMove(new PointerEvent(1, 1, -1, 0));
+        assertFalse(says(root, "time that is left"), "cut while nobody asks");
+        Component row = control(page, "Notes");
+        root.pointerMove(new PointerEvent(rowOf(row).x() + 30, row.bounds().centerY(), -1, 0));
+        assertTrue(says(root, "left"), painted(root).toString());
+        root.pointerMove(new PointerEvent(1, 1, -1, 0));
+        assertFalse(says(root, "left"));
+        root.focus(row);
+        root.key(key(Key.UP));
+        root.key(key(Key.DOWN));
+        assertTrue(says(root, "left"), "also for the keyboard");
+    }
+
+    @Test
     void deletePutsTheFocusedSettingBack() {
         store.set(PEST_ALERT, false);
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden.pests");

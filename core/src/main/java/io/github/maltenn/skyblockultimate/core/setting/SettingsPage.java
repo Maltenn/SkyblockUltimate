@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextLines;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
@@ -1639,12 +1640,8 @@ public final class SettingsPage {
         }
 
         private String describe(Component c) {
-            for (Component at = c; at != null; at = at.parent()) {
-                if (at instanceof SettingRow row) {
-                    return row.description();
-                }
-            }
-            return null;
+            SettingRow row = rowOf(c);
+            return row == null ? null : row.description();
         }
 
         @Override
@@ -1803,10 +1800,33 @@ public final class SettingsPage {
             for (Component c : children()) {
                 c.paint(out, ctx);
             }
+            SettingRow read = read();
+            if (read != null) {
+                read.paintWhole(out, ctx, s.bottom());
+            }
             if (moved) {
                 out.popTransform();
                 out.fade(1);
             }
+        }
+
+        /** The row under the pointer, else the one the keyboard is on. */
+        private SettingRow read() {
+            UiRoot root = uiRoot();
+            if (root == null || root.popup() != null) {
+                return null;
+            }
+            SettingRow hovered = rowOf(root.hovered());
+            return hovered != null || !root.focusVisible() ? hovered : rowOf(root.focused());
+        }
+
+        private static SettingRow rowOf(Component c) {
+            for (Component at = c; at != null; at = at.parent()) {
+                if (at instanceof SettingRow row) {
+                    return row;
+                }
+            }
+            return null;
         }
 
         /**
@@ -2804,7 +2824,7 @@ public final class SettingsPage {
             drawLabel(out, ctx, fit(ctx, resetHot ? resetHint() : wrong && !twoLine() ? line() : model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
                     color);
             if (twoLine()) {
-                String desc = fit(ctx, line(), TextStyle.CAPTION, control.bounds().x() - 20 - labelX);
+                String desc = fit(ctx, line(), TextStyle.CAPTION, lineRoom());
                 out.text(desc, labelX, Math.round(lineY + ROW_HEIGHT - 3), TextStyle.CAPTION,
                         theme.color(!on ? ThemeTokens.TEXT_DISABLED : wrong ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
@@ -2824,6 +2844,31 @@ public final class SettingsPage {
                 chevron(out, theme, b.right() - 4 - 5, lineY + ROW_HEIGHT / 2, nested ? openness : 0,
                         theme.color(open ? ThemeTokens.ACCENT_TEXT : hot ? ThemeTokens.TEXT_SECONDARY
                                 : ThemeTokens.TEXT_MUTED));
+            }
+        }
+
+        private float lineRoom() {
+            return control.bounds().x() - 20 - labelX();
+        }
+
+        /** A line that is cut unfolds over the rows below, while the row is pointed at or has the keyboard. */
+        private void paintWhole(DrawList out, UiContext ctx, float foot) {
+            float room = lineRoom();
+            if (!twoLine() || bounds().height() < full() || !list.bounds().contains(bounds().x() + 1, bounds().centerY())
+                    || ctx.measurer().width(line(), TextStyle.CAPTION) <= room) {
+                return;
+            }
+            Theme theme = ctx.theme();
+            List<String> lines = TextLines.wrap(ctx.measurer(), line(), TextStyle.CAPTION, room);
+            float step = (float) Math.ceil(ctx.measurer().lineHeight(TextStyle.CAPTION)) + 1;
+            float height = lines.size() * step + 5;
+            float x = labelX() - 4;
+            float y = Math.min(Math.round(lineTop() + ROW_HEIGHT - 5), foot - 2 - height);
+            Surfaces.floating(out, theme, Surfaces.Kind.TOOLTIP, x, y, room + 8, height, Surfaces.round(theme, 3),
+                    theme.color(ThemeTokens.TOOLTIP_BACKGROUND) | 0xFF000000);
+            for (int i = 0; i < lines.size(); i++) {
+                out.text(lines.get(i).strip(), x + 4, y + 2 + i * step, TextStyle.CAPTION,
+                        theme.color(wrong() ? ThemeTokens.WARNING : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             }
         }
 
