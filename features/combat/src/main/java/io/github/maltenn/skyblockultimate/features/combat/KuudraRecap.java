@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -42,6 +43,7 @@ final class KuudraRecap {
     record Lines(List<Line> all) {}
 
     private final Values values;
+    private final Party party;
     private final Settings settings;
     private final Scheduler scheduler;
     private final ValuePublisher<Lines> lines;
@@ -51,6 +53,7 @@ final class KuudraRecap {
 
     KuudraRecap(FeatureContext context) {
         values = context.service(Values.class);
+        party = context.service(Party.class);
         settings = context.service(Settings.class);
         scheduler = context.scheduler();
         lines = context.own(values.publish(LINES));
@@ -69,7 +72,7 @@ final class KuudraRecap {
     }
 
     private Player player(String name) {
-        boolean self = values.get(KuudraSupplies.SELF).filter(name::equalsIgnoreCase).isPresent();
+        boolean self = party.localName().or(() -> values.get(KuudraSupplies.SELF)).filter(name::equalsIgnoreCase).isPresent();
         return players.computeIfAbsent(self ? YOU : name, ignored -> new Player());
     }
 
