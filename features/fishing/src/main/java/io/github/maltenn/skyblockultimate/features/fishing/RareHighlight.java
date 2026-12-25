@@ -201,8 +201,8 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + "  " + health(c.health()) + "  " + time(c.seconds())
-                            + (c.own() ? "" : " · other");
+                    String text = c.species().name() + (c.health().isPresent() ? "  " + health(c.health()) : "") + "  " + time(c.seconds())
+                            + (c.own() ? "" : " · other player");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
             }
@@ -233,7 +233,7 @@ public final class RareHighlight implements Feature {
     }
 
     private static String health(OptionalLong hp) {
-        return hp.isPresent() ? FishingProfit.compact(hp.getAsLong()) + " HP" : "? HP";
+        return FishingProfit.compact(hp.orElseThrow()) + " HP";
     }
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
@@ -245,7 +245,7 @@ public final class RareHighlight implements Feature {
                 case "legendary" -> Tone.WARNING;
                 default -> Tone.NEUTRAL;
             };
-            String prefix = mine ? health(hp) : "Other player";
+            String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
             if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
             return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));

@@ -91,7 +91,7 @@ class ShardTrackerTest {
         assertEquals("Beetle", get(TOP));
         settings.set(SORT, "value");
         String card = ShardCard.render(values).toString();
-        assertTrue(card.contains("110k+") && card.contains("?") && card.contains("loot share"), card);
+        assertTrue(card.contains("110k+") && card.contains("no price") && card.contains("loot share"), card);
         settings.set(PRICE_SOURCE, "sell_order");
         assertEquals(132000L, get(COINS));
         game.prices().bazaar("SHARD_CINDER_BAT", 70000, 50000);
@@ -178,7 +178,7 @@ class ShardTrackerTest {
         chat(FISH);
         assertTrue(values.get(line).isEmpty());
         chat(HUNT);
-        assertEquals("Cinderbat Shard ×2 · 100k", get(line));
+        assertEquals("Cinderbat Shard ×2 · 100k coins", get(line));
         assertEquals(1L, get(ValueKey.of("sbu.alert.line_count", Long.class)));
         assertEquals(List.of("sound PING"), game.alerts());
     }
@@ -215,7 +215,7 @@ class ShardTrackerTest {
         assertTrue(values.get(ValueKey.of("sbu.alert.line", String.class)).isEmpty());
         assertEquals("Cinderbat", get(TOP), "most caught first");
         String card = ShardCard.render(values).toString();
-        assertFalse(card.contains("coins") || card.contains("?"), card);
+        assertFalse(card.contains("coins") || card.contains("no price"), card);
         game.prices().npc("SHARD_WATER_SNAKE", 7);
         valuation(Valuation.NPC);
         assertEquals(7L, get(COINS));

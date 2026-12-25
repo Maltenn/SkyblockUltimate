@@ -188,7 +188,7 @@ class FishingProfitTest {
         chat("You caught a Raw Fish!");
         profit(34);
         assertEquals(0L, values.get(FishingTracker.UNPRICED).orElseThrow());
-        assertTrue(!FishingTracker.content(values::get).toString().contains("~"));
+        assertTrue(!FishingTracker.content(values::get).toString().contains("+"));
     }
 
     @Test
@@ -204,9 +204,9 @@ class FishingProfitTest {
         assertEquals(1L, values.get(FishingTracker.UNPRICED).orElseThrow());
         assertTrue(!FishingTracker.content(values::get).toString().contains("Profit"), "nothing known, so no coin row");
         chat("You caught 20 Coins!");
-        assertTrue(FishingTracker.content(values::get).toString().contains("~20"));
+        assertTrue(FishingTracker.content(values::get).toString().contains("20+"));
         assertEquals(20L, values.get(Id.of("fishing.area_coins")).orElseThrow());
-        assertTrue(FishingAreas.content(values::get).toString().contains("~20"));
+        assertTrue(FishingAreas.content(values::get).toString().contains("20+"));
     }
 
     @Test

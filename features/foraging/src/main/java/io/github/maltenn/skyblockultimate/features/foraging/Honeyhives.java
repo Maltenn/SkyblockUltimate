@@ -370,7 +370,7 @@ public final class Honeyhives implements Feature {
         tracker.add("queen_bee", 1);
         triggers.fire(Id.of("foraging.queen_bee"), coordinates(hive.map(Hive::position).orElse(null)));
         update();
-        if (settings.get(QUEEN_ALERT)) alerts.notice("minecraft:honey_bottle", "Honeyhive refilled", 2);
+        if (settings.get(QUEEN_ALERT)) alerts.notice("minecraft:honey_bottle", "Queen Bee · honeyhive full again", 2);
     }
 
     private void buff(String perk) {
@@ -533,14 +533,14 @@ public final class Honeyhives implements Feature {
             // Only ready labels and one beam cross walls. These are fixed public waypoints, and
             // readiness comes from our own timer or from what the player saw, never from a block out of sight.
             if (settings.get(LABELS)) {
-                String text = !hive.confirmed() ? timer.empty() ? "Empty" : "?" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
+                String text = !hive.confirmed() ? timer.empty() ? "Empty" : "Not checked" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
                 marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
             }
             if (beam && timer == first) marks.add(new Shape.Beam(box.center(), argb));
         }
         for (var place : listed) {
             marks.add(new Shape.Outline(at(place), grey, false, false));
-            if (settings.get(LABELS)) marks.add(new Shape.Label(at(place).center().add(0, 1, 0), "?", grey, false, true));
+            if (settings.get(LABELS)) marks.add(new Shape.Label(at(place).center().add(0, 1, 0), "Not checked", grey, false, true));
         }
         if (look != null) {
             Box box = at(look);

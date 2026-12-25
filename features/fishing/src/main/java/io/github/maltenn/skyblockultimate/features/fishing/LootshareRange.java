@@ -243,7 +243,7 @@ public final class LootshareRange implements Feature {
                 triggers.fire(Id.of("fishing.lootshare_left"), Map.of("name", name,
                         "species", left.species().key(), "distance", left.distance()));
                 if (settings.get(LEFT_ALERT)) {
-                    alerts.line("Leaving lootshare · " + name + " " + Math.round(left.distance()), 2);
+                    alerts.line("Leaving lootshare · " + name + " " + Math.round(left.distance()) + " m", 2);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
                 }
             }
@@ -308,7 +308,7 @@ public final class LootshareRange implements Feature {
         String name = s == null ? "" : s.species().name();
         boolean covered = s != null && s.covered();
         String result = s == null ? "no creature seen" : name + (covered ? " in range"
-                : " " + blocks(radius - s.distance()) + " blocks out");
+                : " " + blocks(radius - s.distance()) + " m too far");
         alerts.notice("minecraft:fishing_rod", "Lootshare · " + result, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("fishing.lootshare_called"), Map.of("in_range", covered,
@@ -354,7 +354,7 @@ public final class LootshareRange implements Feature {
                 Circle c = next.getFirst();
                 Vec3 point = LootshareRing.edgePoint(c.centre(), mobs.player().orElseThrow(), radius);
                 edge = new Shape.Label(point.add(0, .25, 0),
-                        (main.inside() ? "in · " : "out · ") + blocks(radius - main.distance()), c.argb(), false, false);
+                        blocks(radius - main.distance()) + (main.inside() ? " m to spare" : " m too far"), c.argb(), false, false);
             }
         }
         if (next.equals(circles) && java.util.Objects.equals(label, edge)) return;
@@ -431,13 +431,13 @@ public final class LootshareRange implements Feature {
             double remaining = c.radius() - s.distance();
             boolean edge = Math.abs(remaining) < 3;
             Tone tone = s.own() ? Tone.INFO : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
-            String state = s.own() ? "yours" : (edge ? "At the edge" : s.inside() ? "In range" : "Too far")
-                    + " · " + blocks(remaining) + (remaining >= 0 ? " m to spare" : " m over");
+            String state = s.own() ? "Yours" : (edge ? "At the edge" : s.inside() ? "In range" : "Too far")
+                    + " · " + blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far");
             if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "% of damage";
             rows.add(Ui.row(s.species().name() + " " + tenth(s.distance()) + " m", state, tone));
             rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), tone));
-        } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Checking share"));
-        if (c.visible() > 1) rows.add(Ui.hint(c.inside() + " of " + c.visible() + " players in range"));
+        } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Waiting for the loot message"));
+        if (c.visible() > 1) rows.add(Ui.hint(c.inside() + " of " + c.visible() + " creatures in range"));
         if (c.shared() + c.missed() > 0) rows.add(Ui.hint(c.shared() + " shared · " + c.missed() + " missed"));
         if (c.best() > c.radius()) rows.add(Ui.hint("Farthest share " + tenth(c.best()) + " m"));
         return Ui.card(Ui.header("Lootshare"), rows);

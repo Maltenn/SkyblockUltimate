@@ -277,13 +277,13 @@ class WoodRateTest {
         valuation(Valuation.NPC);
         cut();
         assertTrue(values.get(WoodRate.WOOD_COINS_PER_HOUR).isEmpty(), "no silent market price");
-        assertTrue(!WoodCard.render(values).toString().contains("Profit/h"));
+        assertTrue(!WoodCard.render(values).toString().contains("coins/h"));
         xp("Foraging");
         game.kernel().events().post(new InventorySnapshot(Map.of(0, WoodsTest.stack("FIG_LOG", 100),
                 1, WoodsTest.stack("MANGROVE_LOG", 50))));
         long coins = values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow();
         assertTrue(coins > 0);
-        assertTrue(WoodCard.render(values).toString().contains("~" + WoodCard.number(coins)));
+        assertTrue(WoodCard.render(values).toString().contains(WoodCard.number(coins) + "+ coins/h"));
         // The warp as the server sends it: a new connection first, the profile lines later.
         game.accept(new Facts.Connection(true));
         game.accept(new Facts.HypixelHello("PRODUCTION"));

@@ -91,7 +91,7 @@ public final class Volcano implements Feature {
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, new VolcanoCard("ACTIVE", false, "4m 12s", VolcanoBook.Phase.WAITING,
-                        "~3m", "", List.of())).build()));
+                        "about 3m", "", List.of())).build()));
         var state = context.service(SkyblockState.class);
         // Live (recording 2026-12-14, Crimson Isle) "Volcano: INACTIVE" is an indented line of the
         // Area widget, not a widget of its own, so any widget change may carry it.

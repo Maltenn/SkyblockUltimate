@@ -169,7 +169,7 @@ public final class TrophyFrogs implements Feature {
         String mode = settings.get(CATCH_LINE);
         if (mode.equals("off")) return Decision.KEEP;
         if (mode.equals("compact") && after > 1 && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · dup)"));
+        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · duplicate)"));
     }
 
     private void line(TextMatch match, boolean discovery) {

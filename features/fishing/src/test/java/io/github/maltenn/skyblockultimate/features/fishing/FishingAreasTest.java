@@ -149,7 +149,7 @@ class FishingAreasTest {
         assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
         chat(SLUG);
         chat(SLUG);
-        assertEquals("Crimson Isle · Thunder · 6 dry", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Crimson Isle · 6 catches without Thunder", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals(1L, values.get(Id.of("sbu.alert.line_count")).orElseThrow());
         assertEquals(previous, replay.alerts().size());
     }

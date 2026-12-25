@@ -17,14 +17,14 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
     }
 
     static String estimate(long millis) {
-        return "~" + Math.ceilDiv(millis, 60_000L) + "m";
+        return "about " + Math.ceilDiv(millis, 60_000L) + "m";
     }
 
     private static String duration(VolcanoBook.Reading reading) {
         long seconds = reading.age() / 1000;
         String time = seconds < 60 ? seconds + "s" : seconds / 60 + "m"
                 + (seconds % 60 == 0 ? "" : " " + seconds % 60 + "s");
-        return time + (reading.sinceKnown() ? "" : "+");
+        return (reading.sinceKnown() ? "" : "over ") + time;
     }
 
     /** "ACTIVE" as the cards write it: "Active". */

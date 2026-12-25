@@ -13,8 +13,8 @@ record AxeCut(Double predicted, int sure, int maybe) {
     }
 
     String label() {
-        if (predicted == null) return "?";
+        if (predicted == null) return "Logs unknown";
         long tenths = Math.round(predicted * 10);
-        return "~" + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10);
+        return "About " + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + (tenths == 10 ? " log" : " logs");
     }
 }
