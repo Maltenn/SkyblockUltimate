@@ -28,7 +28,7 @@ final class SoulReach {
     private record Need(String text, String id, int count) {}
 
     private static final Need BLOWGUN = new Need("Berberis Blowgun", "BERBERIS_BLOWGUN", 1);
-    private static final Need SILK = new Need("Larva Silk", "LARVA_SILK", 1);
+    private static final Need SILK = new Need("2 Larva Silk", "LARVA_SILK", 2);
     private static final Need HORSEZOOKA = new Need("Horsezooka", "HORSEZOOKA", 1);
     private static final Need FRIEND = new Need("a second player", "", 0);
     private static final Map<String, Need> NEEDS = Map.ofEntries(
