@@ -160,7 +160,7 @@ class EverydayTest {
         assertTrue(card().contains("Dark Auction in 4m 2"), card());
         harness.accept(sidebar(399_999));
         seconds(210);
-        assertEquals(List.of("title Dark Auction · bring 400k in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m 0s", "sound PING"), harness.alerts());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -217,7 +217,7 @@ class EverydayTest {
         assertEquals(Optional.of(89L), values.get(seconds));
         assertTrue(card().contains("Fishing Festival in 1m 2"), card());
         seconds(30);
-        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 00s"), harness.alerts().toString());
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 0s"), harness.alerts().toString());
         seconds(60);
         assertEquals(Optional.of(true), values.get(active));
         assertTrue(card().contains("Fishing Festival Now"), card());

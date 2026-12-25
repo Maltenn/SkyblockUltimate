@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.net;
 
+import io.github.maltenn.skyblockultimate.platform.net.BackendClient.Kept;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -97,8 +98,15 @@ public final class PrivacyDesk {
             if (result.ok()) {
                 // Left on, the next request would sign in and make a new account.
                 switchOff.run();
-                say.accept("Your online account is deleted. Online features are off now;"
-                        + " using them again makes a new account.");
+                boolean banned = result.value().contains(Kept.BAN);
+                say.accept("Your online account is deleted. Online features are off now"
+                        + (banned ? "." : "; using them again makes a new account."));
+                if (banned) {
+                    say.accept("The block stays: the service keeps your account id for it.");
+                }
+                if (result.value().contains(Kept.PURCHASE)) {
+                    say.accept("Your purchase of the client stays on record, so you keep it.");
+                }
             } else {
                 if (backend.deleting()) {
                     say.accept("Until your account is confirmed as deleted, the mod sends nothing by itself.");
