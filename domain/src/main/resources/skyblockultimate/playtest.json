@@ -4740,8 +4740,10 @@
             "Distant ground is clear, unloaded ground stays hidden"
           ],
           "features": [
-            "slayer-cleanup",
-            "crimson-sky"
+            "slayer-focus",
+            "slayer-full-names",
+            "slayer-spawn-puffs",
+            "perf-air-fog"
           ],
           "enable": [
             "combat.slayer_focus",

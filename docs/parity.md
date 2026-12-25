@@ -622,6 +622,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-sven-tier-five | Sven Tier V and its pups | SH | missing | med | S | done | #1410, `combat.sven_pups`. Needs a recording: pup name tags. |
 | slayer-attunement-box | Demons outlined in the colour that hurts them | SH/SB | missing | med | S | done | #1410, `combat.blaze_daggers`. |
 | slayer-rng-empty | Reminder when no RNG drop is chosen | SH | missing | low | S | done | #1410. Needs a recording: the RNG button with nothing chosen. |
+| slayer-focus | Fades what stands between you and your boss | SH | missing | med | M | done | #1411, `combat.slayer_focus`, off by default. |
+| slayer-full-names | No name tags on unhurt quest mobs | SH | missing | low | S | done | #1411, `combat.quest_cleanup`, off by default. |
+| slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, `combat.quest_cleanup`. |
 
 ### Combat & mobs
 
@@ -1251,3 +1254,4 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | S/M | done | #1272, PR #1273. Tested with Sodium 0.9.4, Iris 1.12.4 and Complementary Reimagined r5.9: Smart skip leaves shadows alone; marks through walls were hidden with a pack (fixed), slot lock key K switched the shaders (now H). Other packs and Iris 1.12.5 not tested (docs/performance.md, Shader packs). |
 | perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | done | PR #744 (issue #741), merged 2026-12-21: `performance.clutter`, adds the experimental `RenderLimits.Clutter`; the sky flash mixin is compiled but not yet applied in a running game. Needs recording. #741, worker started 2026-12-21 14:18 (brief G:\sbu-manager\briefs\perf-world-clutter.md): `performance.clutter` through a new `RenderLimits.Clutter`, one optional mixin for the sky flash. Promoted 2026-12-21 14:06 to keep 10 queued (small, follows perf-dead in features/performance, so after it lands); brief still to write. Separate toggles; complements perf-particles and perf-dead. |
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | done | low | S | done | PR #1008 (#1004). `performance.sludge`, off by default. Name tag and crowd size need a recording; FPS not measured. |
+| perf-air-fog | Less haze on chosen islands | SB | missing | med | S | done | #1411, `performance.air_fog`, off by default. |
