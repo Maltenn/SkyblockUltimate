@@ -123,6 +123,15 @@ public final class TrackerStore implements Trackers {
         }
     }
 
+    /** For tests: what the save of this profile holds now, one entry per counter ({@code #}) and label ({@code @}). */
+    public Map<String, String> dump() {
+        Map<String, String> all = new TreeMap<>();
+        totals.forEach((id, counters) -> counters.forEach((key, total) -> all.put(id + "#" + key, total.toString())));
+        labels.entrySet().forEach(group -> group.getValue().getAsJsonObject().entrySet()
+                .forEach(label -> all.put(group.getKey() + "@" + label.getKey(), label.getValue().toString())));
+        return all;
+    }
+
     /** The profile counters currently go to. */
     public String profile() {
         return profile;
