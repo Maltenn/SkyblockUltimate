@@ -152,6 +152,12 @@ cocoon.hatch_seconds	Time until a cocoon hatches
 cocoon.last_name	Last mob you cocooned
 cocoon.session	Mobs cocooned this session
 cocoon.slayer	Your slayer boss is cocooned
+collecting.have	Amount in the collection you fill
+collecting.left	Items to the next collection tier
+collecting.name	Collection you are filling
+collecting.per_hour	Collection gained per hour
+collecting.percent	How full the collection tier is (%)
+collecting.seconds	Seconds to the next collection tier
 collection.filled	Items in your log
 collection.size	All items of the log
 combat.alignment_active	Cells Alignment is on you
@@ -2990,6 +2996,7 @@ zealots.since_eye	Zealots since the last eye
 !cocoon.caught	You cocoon a mob
 !cocoon.hatched	A cocoon hatches
 !cocoon.slayer	Your slayer boss is cocooned
+!collecting.goal_reached	A collection reaches your goal
 !collection.logged	A drop is added to your collection log
 !collection.new_slot	A new item fills your collection log
 !combat.alignment_ended	Cells Alignment runs out

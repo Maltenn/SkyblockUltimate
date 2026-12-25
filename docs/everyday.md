@@ -1855,6 +1855,41 @@ drops and Supercraft reconciliation. A Supercraft into sacks may currently count
 Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
 loss and product arrive on the same tick and whether Supercraft appears in sack reports.
 
+## Collection progress (`everyday.collections`)
+
+Open the page of a collection, such as **Sand Collection**, or type `/sbu collection sand`. While you gather it, a
+card shows how much is left to the next tier, the time at your rate, and with the details key the rate and the first
+reward. It leaves three minutes after the last gain. Nothing shows before you opened or named one.
+
+- `/sbu collection sand 1m` sets an amount of your own, also past the last tier. One quiet notice when it is reached.
+- `/sbu collection` names the closest tiers, `/sbu collection off` forgets the chosen one.
+- Beside **Collections** and each category page, **Closest tiers** lists the unfinished ones, the fullest first.
+  Pages you have not opened yet are missing there.
+
+The menu is always right. Between two looks we add what you pick up and what sack messages report, and mark the
+amount with `~`. Enchanted items count only as far as raw ones went into them, so a compactor counts once and an
+enchanted drop not at all. Items from co-op members and minions, Gemstones and boss kills show up at the next look.
+A finished co-op collection has only rounded amounts in its category page; its own page has the exact number.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `which` | `chosen` | `unfinished` shows any unfinished collection that grows |
+| `panel` | on | Closest tiers beside the menus |
+
+Values under `collecting.`: `name`, `have`, `left`, `percent`, `per_hour`, `seconds`, only while the card has something
+to show. Trigger `collecting.goal_reached` with `collection` and `amount`.
+
+### Not verified yet
+
+The menu text comes from our recording of 2026-12-14. Check live: the count against the menu after a sack message, with
+a Personal Compactor, and whether Hypixel really leaves enchanted drops out (SkyHanni assumes the same).
+
+## SkyBlock XP left (`everyday.level_tasks`)
+
+Beside **Ways to Level Up** and its category pages, one list of the tasks with the most SkyBlock XP left, and the sum.
+These are Hypixel's own numbers. Tasks without a maximum have none. If that menu's
+**Hide Progress Bars** button leaves the numbers out (not recorded), the list stays away. `rows` (8) sets its length.
+
 ## Griffin pet check (#400)
 
 `everyday.griffin_check` is on by default in the Hub. Legendary is the default target because

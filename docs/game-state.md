@@ -4289,3 +4289,19 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.island_npcs.location` | observed | `Location: [12, 100, 7]`; signs and thousands separators are ours |
 | `lore.island_npcs.set` | observed | `Click to set the location of this NPC!` |
 | `lore.island_npcs.spawn` | observed | `location!`, the last line of a wrapped sentence |
+
+## Collection progress and SkyBlock XP left (#29)
+
+| Key | Status | Source and example |
+| --- | --- | --- |
+| `menu.everyday.collection_name` | verified | recording 2026-12-14 · `Sand VII` |
+| `lore.everyday.collection_next` | verified | recording 2026-12-14 · `Progress to Sand VIII: 57.5%` |
+| `lore.everyday.collection_count` | verified | recording 2026-12-14 · `14,375/25k` |
+| `lore.everyday.collection_total` | verified | recording 2026-12-14 · `Total Collected: 51,304` |
+| `lore.everyday.collection_coop` | verified | recording 2026-12-14 · `Co-op Contributions:` |
+| `lore.everyday.collection_member` | verified | recording 2026-12-14 · `[MVP+] Player15: 1.4M` |
+| `lore.everyday.collection_rewards` | verified | recording 2026-12-14 · `Sand VIII Rewards:` |
+| `menu.everyday.level_tasks` | verified | recording 2026-12-14 · `Tasks ➜ Core` |
+| `lore.everyday.level_task` | verified | recording 2026-12-14 · `▶ Skill Level Up` |
+| `lore.everyday.level_task_xp` | verified | recording 2026-12-14 · `7,580/8,710 XP` |
+| `lore.everyday.level_category` | verified | recording 2026-12-14 · `Progress to Complete Category: 76.7%` |

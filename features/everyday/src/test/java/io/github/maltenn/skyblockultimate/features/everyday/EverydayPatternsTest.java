@@ -69,7 +69,7 @@ class EverydayPatternsTest {
                 DicePatterns.class,
                 io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns.class,
                 io.github.maltenn.skyblockultimate.api.skyblock.StewPatterns.class,
-                WinterPatterns.class, SeasonLockedPatterns.class,
+                WinterPatterns.class, SeasonLockedPatterns.class, TierPatterns.class, LevelTasksPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,
                 StreamerPatterns.class, XpPatterns.class)) {
