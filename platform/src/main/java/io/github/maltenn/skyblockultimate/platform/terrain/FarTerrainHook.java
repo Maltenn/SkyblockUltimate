@@ -126,6 +126,11 @@ public final class FarTerrainHook {
         before = now;
         try {
             var request = registry.current().orElse(null);
+            if (request == null && visit == null) {
+                // Off, as for most players: nothing but knowing where the last world was.
+                distance = 0;
+                return;
+            }
             if (request != null && !checked) check();
             boolean known = now != null && now != stale;
             if (request == null || blocked != null || level == null || client.player == null || known && !onSkyblock.getAsBoolean()) {
@@ -279,6 +284,12 @@ public final class FarTerrainHook {
         if (client.level != null) guarded(client.level, TerrainVisit::frame);
     }
 
+    /** False while remembered ground around a section is still being unpacked. */
+    public static boolean ready(ClientLevel in, long section) {
+        var current = visit;
+        return current == null || current.level() != in || current.ready(section);
+    }
+
     private static void guarded(ClientLevel in, java.util.function.Consumer<TerrainVisit> step) {
         var current = visit;
         if (current == null || current.level() != in) return;
@@ -305,7 +316,7 @@ public final class FarTerrainHook {
 
     public static boolean known(ClientLevel in, int x, int z) {
         var current = view;
-        return current != null && current.level == in && current.columns.chunk(x, z) != null;
+        return current != null && current.level == in && current.columns.has(x, z);
     }
 
     /** Biomes only colour grass, leaves and water here; nothing is loaded at this spot. */
