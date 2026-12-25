@@ -122,7 +122,9 @@ public final class TerminalLights implements Feature {
         if (discovered) {
             triggers.fire(Id.of("dungeon.terminal_rule_learned"), Map.of("terminal", "lights", "rule", name));
         }
-        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
+        var menu = game.menu().orElseThrow();
+        if (TerminalVisit.filling(menu)) return;
+        if (visit.board(menu.title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "lights", "left", remaining, "total", count, "rule", name));
         }

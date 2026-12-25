@@ -95,7 +95,9 @@ public final class TerminalOrder implements Feature {
         board.next().ifPresentOrElse(number -> next.set((long) number), next::clear);
         left.set(remaining);
         total.set(count);
-        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
+        var menu = game.menu().orElseThrow();
+        if (TerminalVisit.filling(menu)) return;
+        if (visit.board(menu.title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "order", "left", remaining, "total", count));
         }

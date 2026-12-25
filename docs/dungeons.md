@@ -744,6 +744,8 @@ F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or
 - Hypixel answers each click by closing and reopening the screen. The five click terminals (Starts With,
   Order, Lights On and both colours) count that as one visit when the same unsolved board is back within
   half a second (`TerminalVisit`). `seconds`, "once per open" and resets are per visit.
+  The game can show a screen for one tick while its items still arrive from the top. Such a half filled
+  board gets its marks, but opens, solves and resets nothing.
 - An item that always glints, such as a nether star, looks the same after its click. It counts as done
   when the screen reopens after your click and no other item began to glint.
 

@@ -184,4 +184,36 @@ class TerminalTextTest {
         star(0, "Stone");
         assertEquals(4L, values.get(LEFT).orElseThrow());
     }
+
+    /** A framed screen whose items still arrive: 57 of 1003 menus in our live recordings show for one tick like this. */
+    private void framed(int slots, int glinting) {
+        var items = new ArrayList<SlotItem>();
+        for (int i = 0; i < slots; i++) {
+            boolean inner = i / 9 > 0 && i / 9 < 5 && i % 9 > 0 && i % 9 < 8;
+            if (i == 10) items.add(new SlotItem(i, "minecraft:nether_star", null, 1, GameText.of("Star"), List.of(), true));
+            else if (inner) items.add(new SlotItem(i, "minecraft:stone", null, 1, GameText.of(i < 40 ? "Apple" : "Stone"),
+                    List.of(), i >= 40 && i < 40 + glinting));
+            else items.add(new SlotItem(i, "minecraft:black_stained_glass_pane", null, 1, GameText.of(""), List.of()));
+        }
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    @Test
+    void aHalfFilledScreenAnswersNothing() {
+        open();
+        framed(10, 0);
+        framed(54, 1);
+        assertEquals(4L, values.get(LEFT).orElseThrow());
+        click(10);
+        reopen();
+        framed(54, 1);
+        assertEquals(3L, values.get(LEFT).orElseThrow());
+        click(41);
+        reopen();
+        framed(22, 0);
+        framed(54, 2);
+        assertEquals(2L, values.get(LEFT).orElseThrow(), "the star stays done");
+        assertTrue(cleared.isEmpty(), cleared.toString());
+        assertEquals(1, opened.size());
+    }
 }

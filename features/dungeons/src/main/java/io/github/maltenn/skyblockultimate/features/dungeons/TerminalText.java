@@ -98,8 +98,9 @@ public final class TerminalText implements Feature {
             left.clear();
             return;
         }
-        var step = visit.board(menu.title(), clock.millis());
-        answer(step, board.done().size());
+        boolean filling = TerminalVisit.filling(menu);
+        var step = filling ? TerminalVisit.Step.SAME : visit.board(menu.title(), clock.millis());
+        if (!filling) answer(step, board.done().size());
         board = StartsWith.read(menu, clicked).orElseThrow();
         if (overlay == null) {
             addOverlay();
@@ -109,6 +110,7 @@ public final class TerminalText implements Feature {
         terminal.set("starts_with");
         letter.set(initial);
         left.set(remaining);
+        if (filling) return;
         if (step == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "starts_with", "letter", initial, "left", remaining));
