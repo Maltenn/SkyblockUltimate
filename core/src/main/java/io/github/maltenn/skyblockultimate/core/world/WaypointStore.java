@@ -8,6 +8,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -41,6 +44,7 @@ public final class WaypointStore implements Waypoints {
     private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
+    private String layout;
 
     public WaypointStore(ClientThread thread, Path file, Executor io, Consumer<String> problems) {
         this.thread = Objects.requireNonNull(thread);
@@ -72,19 +76,59 @@ public final class WaypointStore implements Waypoints {
         };
     }
 
+    /**
+     * Every Glacite Mineshaft is one island to Hypixel, but its layouts are different maps. What is saved while a
+     * layout is known belongs to that layout, and shows only there.
+     */
+    public void follow(Values values) {
+        // Features read again when the island or server changes, so forgetting needs no notice of its own.
+        values.observe(SkyblockValues.MINESHAFT_LAYOUT, next -> {
+            layout = next.orElse(null);
+            if (layout != null) notifyListeners();
+        });
+    }
+
+    /** The list a new place goes to: the layout's own inside a known mineshaft, else the island's. */
+    private String home(String island) {
+        return layout != null && Islands.id(island).equals("glacite_mineshafts") ? island + "/" + layout : island;
+    }
+
     @Override
     public List<Waypoint> savedOn(String island) {
-        return List.copyOf(islands.getOrDefault(island, List.of()));
+        List<Waypoint> shared = islands.getOrDefault(island, List.of());
+        String home = home(island);
+        if (home.equals(island) || !islands.containsKey(home)) return List.copyOf(shared);
+        List<Waypoint> all = new ArrayList<>(islands.get(home));
+        for (Waypoint w : shared) if (find(islands.get(home), w.name()) < 0) all.add(w);
+        return List.copyOf(all);
+    }
+
+    private static int find(List<Waypoint> list, String name) {
+        for (int i = 0; i < list.size(); i++) if (list.get(i).name().equalsIgnoreCase(name)) return i;
+        return -1;
     }
 
     @Override
     public void put(String island, Waypoint waypoint) {
         thread.check("Waypoints.put");
-        List<Waypoint> list = islands.computeIfAbsent(island, k -> new ArrayList<>());
-        int at = 0;
-        while (at < list.size() && !list.get(at).name().equalsIgnoreCase(waypoint.name())) at++;
+        String home = home(island);
+        List<Waypoint> shared = islands.get(island);
+        int old = home.equals(island) || shared == null || find(islands.getOrDefault(home, List.of()), waypoint.name()) >= 0
+                ? -1 : find(shared, waypoint.name());
+        if (old >= 0) {
+            Waypoint before = shared.get(old);
+            // A new look keeps a place saved before layouts were known. A new spot is this layout's.
+            if (before.x() == waypoint.x() && before.y() == waypoint.y() && before.z() == waypoint.z()) {
+                home = island;
+            } else {
+                shared.remove(old);
+                if (shared.isEmpty()) islands.remove(island);
+            }
+        }
+        List<Waypoint> list = islands.computeIfAbsent(home, k -> new ArrayList<>());
+        int at = find(list, waypoint.name());
         // An edit keeps its place in the list.
-        if (at < list.size()) {
+        if (at >= 0) {
             if (list.get(at).equals(waypoint)) return;
             list.set(at, waypoint);
         } else {
@@ -98,9 +142,9 @@ public final class WaypointStore implements Waypoints {
         thread.check("Waypoints.append");
         if (additions.isEmpty()) return true;
         var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        for (Waypoint point : islands.getOrDefault(island, List.of())) names.add(point.name());
+        for (Waypoint point : savedOn(island)) names.add(point.name());
         for (Waypoint point : additions) if (!names.add(point.name())) return false;
-        islands.computeIfAbsent(island, k -> new ArrayList<>()).addAll(additions);
+        islands.computeIfAbsent(home(island), k -> new ArrayList<>()).addAll(additions);
         changed();
         return true;
     }
@@ -118,12 +162,13 @@ public final class WaypointStore implements Waypoints {
     @Override
     public boolean remove(String island, String name) {
         thread.check("Waypoints.remove");
-        List<Waypoint> list = islands.get(island);
+        String key = find(islands.getOrDefault(home(island), List.of()), name) >= 0 ? home(island) : island;
+        List<Waypoint> list = islands.get(key);
         if (list == null || !list.removeIf(w -> w.name().equalsIgnoreCase(name))) {
             return false;
         }
         if (list.isEmpty()) {
-            islands.remove(island);
+            islands.remove(key);
         }
         changed();
         return true;

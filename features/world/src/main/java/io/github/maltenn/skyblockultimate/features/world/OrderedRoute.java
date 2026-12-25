@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -57,6 +58,7 @@ public final class OrderedRoute implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Boolean> AIM_LINE = Setting.toggle(PREFIX + "aim_line", false).more();
     public static final Setting<Boolean> SNEAK_AIM = Setting.toggle(PREFIX + "sneak_aim", true).more();
+    public static final Setting<Boolean> MINESHAFT = Setting.toggle(PREFIX + "mineshaft", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
     public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
@@ -363,6 +365,8 @@ public final class OrderedRoute implements Feature {
     private void rebuild(boolean waypointChange) {
         var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         wanted = settings.get(ROUTE).strip();
+        // A named route belongs to another island. Most layouts have none, which is no reason to complain.
+        if (!wanted.isEmpty() && shaft() && RouteBook.find(next, wanted).isEmpty()) wanted = "";
         if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())).toList();
         if (waypointChange && book.equals(next)) return;
         if (active != null) {
@@ -390,6 +394,16 @@ public final class OrderedRoute implements Feature {
         refresh();
     }
 
+    private boolean shaft() {
+        return Islands.id(island).equals("glacite_mineshafts");
+    }
+
+    /** You always land at the same spot of a layout, so its route begins at once and at its first stop. */
+    private boolean shaftRoute() {
+        return shaft() && settings.get(MINESHAFT) && wanted.isEmpty()
+                && values.get(SkyblockValues.MINESHAFT_LAYOUT).isPresent();
+    }
+
     private RouteWalker.Rules rules() {
         return new RouteWalker.Rules(settings.get(RADIUS), settings.get(IGNORE_HEIGHT),
                 settings.get(CATCH_UP).intValue(), settings.get(RESYNC), settings.get(LOOP), settings.get(REVERSE));
@@ -406,11 +420,11 @@ public final class OrderedRoute implements Feature {
         walker = new RouteWalker(active, rules());
         var saved = memory.get(visit());
         if (saved != null) walker.restore(saved);
-        else walker.start(feet, settings.get(START).equals("nearest"));
+        else walker.start(feet, settings.get(START).equals("nearest") && !shaftRoute());
     }
 
     private void pick(Vec3 feet) {
-        double min = 24 * 24;
+        double min = shaftRoute() ? Double.MAX_VALUE : 24 * 24;
         boolean flat = settings.get(IGNORE_HEIGHT);
         for (Route route : book) {
             for (var stop : route.stops()) {

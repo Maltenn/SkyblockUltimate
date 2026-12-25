@@ -963,7 +963,8 @@ final class SbuCommands {
             say(ctx, e.getMessage());
             return 0;
         }
-        say(ctx, "Waypoint " + name + " set at " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " on " + island.get());
+        say(ctx, "Waypoint " + name + " set at " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " on " + island.get()
+                + mod.session().values().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.MINESHAFT_LAYOUT).map(code -> ", layout " + code).orElse(""));
         return 1;
     }
 

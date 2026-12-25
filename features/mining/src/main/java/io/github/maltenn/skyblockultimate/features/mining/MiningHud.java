@@ -284,6 +284,13 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : "closes in " + seconds + "s", tone));
             values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("Time in shaft", MiningTab.duration(s))));
         });
+        values.get(ShaftType.NAME).ifPresent(type -> {
+            rows.add(Ui.row("Shaft", type));
+            if (values.get(HudWidget.EXPANDED).orElse(false)) {
+                values.get(ShaftType.PERCENT).ifPresent(p -> rows.add(Ui.row("Of this type",
+                        values.get(ShaftType.COUNT).orElse(0L) + " · " + p + "% of shafts")));
+            }
+        });
         if (values.get(ScrapTracker.SCRAP_SHOW).orElse(false)) scrapRows(values, rows);
         if (values.get(Mineshafts.SHOW).orElse(true)) {
             String state = values.get(Mineshafts.STATE).orElse("live");

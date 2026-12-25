@@ -346,6 +346,8 @@
   "skyblockultimate.setting.world.ordered_route.start": "Start at",
   "skyblockultimate.choice.world.ordered_route.start.nearest": "Nearest stop",
   "skyblockultimate.choice.world.ordered_route.start.first": "First stop",
+  "skyblockultimate.setting.world.ordered_route.mineshaft": "Start mineshaft routes",
+  "skyblockultimate.setting.world.ordered_route.mineshaft.desc": "A route saved in a mineshaft layout starts by itself when you get that layout again.",
   "skyblockultimate.setting.world.ordered_route.radius": "Stop reached within, blocks",
   "skyblockultimate.setting.world.ordered_route.ignore_height": "Ignore height",
   "skyblockultimate.setting.world.ordered_route.height_weight": "Climbing counts, times",

@@ -6616,6 +6616,18 @@ The card shows the target number, stop count, progress, distance and last lap.
 Hold the HUD details key for best lap, skipped stops and stops per minute over
 the latest ten reaches, available after three.
 
+### Mineshaft routes
+
+Every Glacite Mineshaft is one island to Hypixel, but its layouts are different maps. A waypoint you save inside a shaft
+belongs to that layout (the code after the server id on the sidebar, such as `JASP_1`) and shows only there. When you get
+the layout again, its route starts by itself at the first stop, wherever that is. With several routes the one with the
+nearest stop starts. Leaving the shaft ends it. `mineshaft` turns the automatic start off. Import, export, the editor and
+`/sbu waypoint` work on the layout you are in. The reply to `/sbu waypoint add` names it.
+
+Places saved before this have no layout and still show in every shaft. Remove them there, or set them again at the right
+spot, which moves them to that layout. Places are the same in every shaft of a layout: SkyHanni-REPO keeps fixed corpse
+spots per layout code (`constants/FrozenCorpses.json`), and SkyHanni loads routes by the same code.
+
 ### Commands
 
 | Command | Does |
@@ -6654,6 +6666,7 @@ Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
 | `route` | empty | Auto-pick nearby, or type a name. Use `route` for numbered-only stops. A missing name shows a warning |
 | `start` | `nearest` | Start at the nearest stop or `first` in the walking direction when no progress is saved |
 | `radius` | 3 | Arrival distance in blocks (1–16) |
+| `mineshaft` | on | Start a mineshaft layout's own route on arrival |
 | `ignore_height` | off | Measure horizontally |
 | `height_weight` | 1 | Optimize only. Multiply vertical distances by 0–10 before measuring each leg. Use 0 for horizontal distance or 2.5 to favour flatter paths |
 | `catch_up` | 3 | Extra stops to check (0–10) |
@@ -6688,8 +6701,7 @@ a 300-stop route with `/sbu perf`.
 ### Not in this run
 
 Renumber
-by hand for inserts. Mineshaft coordinates change per shaft, so there is no
-per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
+by hand for inserts. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
 and progress across restarts are separate work. Segment lines cover the path
 without a crosshair-following line, which would need a camera API.
 

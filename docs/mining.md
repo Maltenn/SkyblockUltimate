@@ -473,7 +473,7 @@ bonuses, portal lifetime and entrance closure timing. Check whether a lobby swap
 the shaft server ID. Look for a closure title or chat line to key later and learn the duration.
 Record with `count_breaks` on to see whether `BlockBroken` fires in the Tunnels.
 
-Outside #334 are shaft type and counts since each type (record sidebar or instance ID first),
+Outside #334 are the [mineshaft type](#mineshaft-type-miningshaft_type),
 [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), and independent block counting (needs a
 server-side block signal in platform).
 
@@ -518,10 +518,48 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants, counts by type,
-inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
+**Not done yet** — Click-to-mark needs an entity-click event. The type and the keys have their own
+sections below, Organ Donor mute is `mining.quiet`. Coordinate sharing
 and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
 locations are deliberately excluded.
+
+## Mineshaft type (`mining.shaft_type`)
+
+Reads the layout code that stands after the server id on the sidebar (`JASP_C`, `skyblock.mineshaft_layout`) and
+names it: **Jasper Crystal mineshaft · 43 others since the last, 2h 5m ago**. Types in `wanted` (default Vanguard,
+a part of the name or an exact code, separated by commas) get a card with a sound, or a big message with `banner`
+(off). The rest get one small line (`line`). Layouts 1 and 2 of a gem count as one type, a crystal shaft as its own.
+A code we do not know yet shows as it is. The Mining card has a **Shaft** row, with the share of that type under the
+details key.
+
+Counts are per profile and include shafts a friend warped you into. The same server and layout within an hour is the
+same shaft, so a relog says and counts nothing. For the first minute, while friends can still come in, the
+[Share key](everyday.md#share-key-everydayshare) offers one party line with the corpses from the tab list. `share`
+offers it for `wanted` types (default), `all` or `off`. Nothing is sent without the key.
+
+Values: `mining.shaft_type`, `mining.shaft_type_count`, `mining.shaft_type_since` (other shafts in between, absent for
+the first) and `mining.shaft_type_percent`. `mining.shaft_entered` fires once per shaft with `type`, `layout`, `count`,
+`since` and `seconds` (both -1 for the first of a type).
+
+**Not verified yet:** the codes come from SkyHanni. Record one mineshaft sidebar.
+
+## Corpse keys and rope (`mining.shaft_supplies`)
+
+Two seconds after you enter, one line says which corpses you cannot open with what you carry, and where the keys
+are: **2 Umber corpses · keys: 1 in your sacks**. It looks in the inventory, sacks, Ender Chest and Backpacks, and says
+how old a sighting is once it is over a day. Enough keys on you means no line. `no_key` also tells you when you own none.
+It needs the Frozen Corpses widget in `/tab`.
+
+When Cold rises to `rope_cold` (80, below the last cold warning) in a mineshaft, one line says **use your Ascension
+Rope** if it is on you, or that it is in your sacks. Without a rope it says nothing. Cold you brought along counts only
+once it rises further. A drop below the level arms it again. It reads `mining.cold`, so that feature must be on.
+
+`mining.shaft_fetch` holds what to take out of the sacks now, first the rope once it is due, then the keys. One command key
+fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. The value is absent when there is nothing to fetch.
+`mining.shaft_keys_missing` counts keys not on you. Events: `mining.shaft_keys_needed` (`missing`, `text`) and `mining.shaft_rope`
+(`cold`, `where`).
+
+**Not verified yet:** that `/gfs` takes these ids with an amount.
 
 ## Glacite cold (#214)
 

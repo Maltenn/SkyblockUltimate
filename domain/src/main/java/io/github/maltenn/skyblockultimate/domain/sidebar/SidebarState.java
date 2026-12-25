@@ -28,6 +28,7 @@ public final class SidebarState {
     private Sidebar sidebar = Sidebar.EMPTY;
     private Long lastPurse;
     private String lastArea;
+    private String server;
 
     public SidebarState(SidebarParser parser, PublishedValues values, SimpleEventBus events, UnparsedReport unparsed) {
         this.parser = Objects.requireNonNull(parser);
@@ -45,7 +46,13 @@ public final class SidebarState {
         if (title.isEmpty()) values.clear(SkyblockValues.GUEST);
         else values.set(SkyblockValues.GUEST, parser.guestTitle(title));
         values.setIfPresent(SkyblockValues.BITS, read.bits());
+        // A new server first ends the old layout, so the same code there counts as news.
+        if (read.server().isPresent() && !read.server().get().equals(server)) {
+            server = read.server().get();
+            values.clear(SkyblockValues.MINESHAFT_LAYOUT);
+        }
         values.setIfPresent(SkyblockValues.SERVER, read.server());
+        values.setIfPresent(SkyblockValues.MINESHAFT_LAYOUT, read.shaftLayout());
         values.setIfPresent(SkyblockValues.DATE, read.date());
         values.setIfPresent(SkyblockValues.TIME, read.time());
         values.set(SkyblockValues.TIME_VISIBLE, read.time().isPresent());
@@ -93,6 +100,7 @@ public final class SidebarState {
         sidebar = Sidebar.EMPTY;
         lastPurse = null;
         lastArea = null;
+        server = null;
     }
 
     /**
@@ -103,15 +111,18 @@ public final class SidebarState {
      */
     public void changeServer(String locationName) {
         values.set(SkyblockValues.TIME_VISIBLE, false);
-        if (locationName.matches("mini\\d+[A-Z]+")) {
-            values.set(SkyblockValues.SERVER, "m" + locationName.substring(4));
-        }
+        String next = locationName.matches("mini\\d+[A-Z]+") ? "m" + locationName.substring(4) : null;
+        // After a login the sidebar may have named this server and its layout already.
+        if (next == null || !next.equals(server)) values.clear(SkyblockValues.MINESHAFT_LAYOUT);
+        server = next;
+        if (next != null) values.set(SkyblockValues.SERVER, next);
     }
 
     /** Area and objective are per island: forget them when the island changes; keep currencies. */
     public void changeIsland() {
         values.set(SkyblockValues.TIME_VISIBLE, false);
         values.clear(SkyblockValues.GUEST);
+        values.clear(SkyblockValues.MINESHAFT_LAYOUT);
         lastArea = null;
         values.clear(SkyblockValues.AREA);
         values.clear(SkyblockValues.OBJECTIVE);

@@ -161,6 +161,40 @@ class OrderedRouteTest {
         assertTrue(values.get(OrderedRoute.DISTANCE).isEmpty());
     }
 
+    private void shaft(String server, String layout) {
+        game.accept(new Facts.Location("mini" + server, "SKYBLOCK", null, "mineshaft", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/17/26 m" + server + (layout.isEmpty() ? "" : " " + layout)))));
+    }
+
+    @Test
+    void aMineshaftRouteBelongsToItsLayout() {
+        settings.set(OrderedRoute.ROUTE, "gem");
+        points.put("mineshaft", new Waypoint("old 1", 5, 5, 5, -1));
+        feet = new Vec3(0, 70, 0);
+        shaft("5A", "JASP_1");
+        assertTrue(values.get(Id.of("ordered_route.card")).isEmpty(), "a layout without a route is no problem");
+        points.put("mineshaft", new Waypoint("vein 1", 60, 70, 0, -1));
+        points.put("mineshaft", new Waypoint("vein 2", 40, 70, 0, -1));
+        shaft("6B", "PERI_C");
+        game.ticks(20);
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        assertEquals(List.of("old 1"), points.savedOn("mineshaft").stream().map(Waypoint::name).toList());
+        shaft("7C", "");
+        assertEquals(1, points.savedOn("mineshaft").size());
+        shaft("7C", "JASP_1");
+        game.ticks(20);
+        assertEquals("vein", values.get(OrderedRoute.NAME).orElseThrow());
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "from the first stop, not the nearest");
+        lobby("mini1A");
+        game.ticks(20);
+        assertEquals("gem", values.get(OrderedRoute.NAME).orElseThrow());
+        settings.set(OrderedRoute.MINESHAFT, false);
+        shaft("8D", "JASP_1");
+        game.ticks(20);
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty(), "too far without the automatic start");
+    }
+
     private String type(String text) {
         return game.services().modCommands().run(("route " + text).strip()).text();
     }

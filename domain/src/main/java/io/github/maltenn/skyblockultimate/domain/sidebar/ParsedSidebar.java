@@ -14,6 +14,7 @@ public record ParsedSidebar(
         Optional<Long> bits,
         Optional<String> area,
         Optional<String> server,
+        Optional<String> shaftLayout,
         Optional<SkyblockDate> date,
         Optional<String> time,
         Optional<String> profileMode,
@@ -30,6 +31,7 @@ public record ParsedSidebar(
         Long bits;
         String area;
         String server;
+        String shaftLayout;
         SkyblockDate date;
         String time;
         String profileMode;
@@ -40,7 +42,8 @@ public record ParsedSidebar(
 
         ParsedSidebar build(Sidebar sidebar) {
             return new ParsedSidebar(sidebar, Optional.ofNullable(purse), Optional.ofNullable(bits),
-                    Optional.ofNullable(area), Optional.ofNullable(server), Optional.ofNullable(date),
+                    Optional.ofNullable(area), Optional.ofNullable(server),
+                    Optional.ofNullable(shaftLayout), Optional.ofNullable(date),
                     Optional.ofNullable(time), Optional.ofNullable(profileMode), Optional.ofNullable(objective),
                     Optional.ofNullable(copper), Optional.ofNullable(motes), Optional.ofNullable(northStars));
         }
