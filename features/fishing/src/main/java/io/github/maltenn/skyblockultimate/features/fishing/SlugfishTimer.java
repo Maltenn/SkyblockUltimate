@@ -64,6 +64,7 @@ public final class SlugfishTimer implements Feature {
     private ValuePublisher<Long> seconds;
     private ValuePublisher<View> card;
     private Quest quest;
+    private SkyblockState state;
     private int slug = -1;
     private boolean biting, ready;
 
@@ -78,19 +79,16 @@ public final class SlugfishTimer implements Feature {
         card = context.own(values.publish(CARD));
         settings.get(EARLY);
         settings.get(SOUND);
+        state = context.service(SkyblockState.class);
         profile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
         context.on(PetReading.class, reading -> {
             slug = level(reading);
             update();
         });
-        var state = context.service(SkyblockState.class);
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Faction Quests")) event.widget().ifPresent(widget -> quest(widget.lines()));
         });
-        for (var widget : state.tabList().widgets()) {
-            if (widget.name().equals("Faction Quests")) quest(widget.lines());
-        }
         context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingTracker.TROPHY, match -> {
             if (quest.asked > 0 && match.group("fish").equalsIgnoreCase("Slugfish")) {
                 quest.caught += FishingTracker.trophyCount(match);
@@ -119,6 +117,10 @@ public final class SlugfishTimer implements Feature {
         var key = Profiles.key(values);
         quest = key.map(id -> QUEST_STATE.of(values, id)).orElseGet(Quest::new);
         slug = key.flatMap(pets::last).map(SlugfishTimer::level).orElse(-1);
+        // The tab list comes seconds before the profile id and does not repeat itself.
+        for (var widget : state.tabList().widgets()) {
+            if (widget.name().equals("Faction Quests")) quest(widget.lines());
+        }
         update();
     }
 
