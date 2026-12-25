@@ -52,8 +52,8 @@ class MenuPanelWidthTest {
         assertEquals(100, update(100).width());
         assertEquals(3, calls);
         // The name keeps its words and the value stands under it, at the right edge.
-        assertTrue(paint().get(0).startsWith("text Long label 0,0 "), paint().toString());
-        assertTrue(paint().get(1).startsWith("text for a rare 0,9 "), paint().toString());
+        assertTrue(paint().get(0).startsWith("text Long label for 0,0 "), paint().toString());
+        assertTrue(paint().get(1).startsWith("text a rare item 0,9 "), paint().toString());
         assertTrue(paint().getLast().startsWith("text 12345 65,18 "), paint().toString());
         assertEquals(tip, panels.partAt(99, 4).orElseThrow().tip().orElseThrow());
         assertTrue(panels.partAt(101, 4).isEmpty());
@@ -84,6 +84,14 @@ class MenuPanelWidthTest {
         assertEquals(100, update(100).width());
         assertEquals(List.of("item STONE 0,4.50", "text Enchanted 12,0" + QUIET, "text Sugar Cane 12,9" + QUIET,
                 "text ? 93,9" + VALUE), paint());
+    }
+
+    @Test void aNameAfterPicturesMovesUnderThem() {
+        panels.add(owner, menu -> Element.row(3, new Element.ItemIcon("STONE", 40),
+                Element.flex(Element.text("Ancient Dragon"))));
+        update(100);
+        assertTrue(paint().get(0).startsWith("item STONE 0,0"), paint().toString());
+        assertTrue(paint().get(1).startsWith("text Ancient Dragon 16,40 "), paint().toString());
     }
 
     @Test void aSentenceWrapsAndALongValueStaysRight() {

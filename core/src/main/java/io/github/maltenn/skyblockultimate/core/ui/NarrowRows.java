@@ -126,37 +126,46 @@ final class NarrowRows {
         List<Element> kids = row.children();
         int n = kids.size();
         int at = -1;
+        int from = 0;
         for (int i = 0; i < n; i++) {
             if (kids.get(i) instanceof Element.Flex flex) {
-                if (at >= 0 || !(flex.child() instanceof Element.Spacer)) return null;
+                boolean space = flex.child() instanceof Element.Spacer;
+                if (at >= 0 || !space && !(flex.child() instanceof Element.Text)) return null;
                 at = i;
+                // A name that takes the rest of the row, after pictures: it moves down with what follows it.
+                from = space ? i + 1 : i;
             }
         }
-        if (at < 1 || at > n - 2) return null;
+        if (at < 1 || from > n - 1) return null;
         float max = c.maxWidth();
         float gap = row.gap();
         Group name = group(layout, measurer, kids.subList(0, at), gap, Float.POSITIVE_INFINITY, false);
-        Group value = group(layout, measurer, kids.subList(at + 1, n), gap, Float.POSITIVE_INFINITY, false);
+        Group value = group(layout, measurer, kids.subList(from, n), gap, Float.POSITIVE_INFINITY, false);
         float between = Math.max(MIN_GAP, 2 * gap);
         if (name.width + between + value.width <= max + SLACK) return null;
         boolean beside = false;
         if (name.width > max + SLACK) {
             float room = max - between - value.width;
-            beside = room >= max / 2; // the name needs a second line anyway: a short value stands at its end
-            name = group(layout, measurer, kids.subList(0, at), gap, beside ? room : max, false);
+            // The name needs a second line anyway: a short value stands at its end, unless it takes a third.
+            Group full = group(layout, measurer, kids.subList(0, at), gap, max, false);
+            if (room >= max / 2) {
+                name = group(layout, measurer, kids.subList(0, at), gap, room, false);
+                beside = name.height <= full.height;
+            }
+            if (!beside) name = full;
         }
         if (value.width > max + SLACK) {
-            value = group(layout, measurer, kids.subList(at + 1, n), gap, max, true);
+            value = group(layout, measurer, kids.subList(from, n), gap, max, true);
         }
         float height = beside ? Math.max(name.height, value.height) : name.height + value.height;
         List<LayoutNode> nodes = new ArrayList<>(n);
         nodes.addAll(name.nodes);
-        nodes.add(LayoutNode.leaf(kids.get(at), 0, 0));
+        if (from > at) nodes.add(LayoutNode.leaf(kids.get(at), 0, 0));
         nodes.addAll(value.nodes);
         float[] xs = new float[n];
         float[] ys = new float[n];
         name.place(0, 0, gap, xs, ys, 0);
-        value.place(max - value.width, height - value.height, gap, xs, ys, at + 1);
+        value.place(max - value.width, height - value.height, gap, xs, ys, from);
         return new LayoutNode(row, max, c.clampHeight(height), nodes, xs, ys);
     }
 
