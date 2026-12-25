@@ -1905,6 +1905,8 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
 | `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`; `Small Backpack ✦ (Slot #9)` from SkyHanni ChestValue.kt. |
 | `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
+| `menu.storage.vault` | VERIFIED | SkyHanni ChestValue.kt, recording 2026-12-14 · `Personal Vault`, your own at the Banker (27 slots, no buttons) and another player's from their profile. |
+| `menu.storage.vault_visited` | VERIFIED | recording 2026-12-14 · `To Player1's Profile` under the Go Back arrow: another player's vault, never stored. |
 
 The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
 /backpack 3") and `/enderchest 2` (Skyblocker StorageOverlayScreen.java). The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
@@ -2509,6 +2511,7 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.accessory_bag.slots` | unverified | no reference, recording 2026-12-14, `Current Accessory Bag Slots: 129/142`. Playtest `accessories`. |
 | `menu.accessory_bag.stage` | unverified | no reference, recording 2026-12-14, `Master Game Stage`. Playtest `accessories`. |
 | `menu.accessory_bag.spacer` | unverified | no reference, recording 2026-12-14, 34 spaces in item lore. Playtest `accessories`. |
+| `menu.accessory_bag.enriched` | VERIFIED | recording 2026-12-14 · `This has been Enriched and will`, next line `grant an additional Tuning Point.` |
 | `menu.accessory_bag.click` | unverified | no reference, recording 2026-12-14, `Left-click to remove!`. Playtest `accessories`. |
 | `menu.accessory_bag.sort` | unverified | no reference, recording 2026-12-14, `▶ Game Stage`. Playtest `accessories`. |
 
@@ -3178,7 +3181,7 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
-| `lore.items.minion_fuel` | observed | NotEnoughUpdates-REPO items | `Minion Fuel` |
+| `lore.items.minion_fuel` | VERIFIED | recording 2026-12-14 | `Minion Fuel` |
 
 ## Draconic Altar
 

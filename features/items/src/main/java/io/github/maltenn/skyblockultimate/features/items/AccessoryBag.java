@@ -79,6 +79,8 @@ final class AccessoryBag {
     private static Owned owned(int slot, SkyblockItem item) {
         int mp = -1;
         boolean inside = false;
+        // Its own line says so since patch 0.27.3; the old attribute alone would miss an enrichment made after it.
+        boolean enriched = !item.attribute("talisman_enrichment").isEmpty();
         var hint = new StringJoiner(" ");
         // MenuItem cleaning strips trailing spaces, including the entire separator.
         for (String raw : item.lore()) {
@@ -89,13 +91,14 @@ final class AccessoryBag {
             String line = clean(raw);
             if (CLICK.compiled().matcher(line).matches()) break;
             if (inside) hint.add(line);
+            enriched |= ENRICHED.compiled().matcher(line).matches();
             var power = POWER.compiled().matcher(line);
             if (power.matches()) mp = number(power.group("mp"));
         }
         int value = mp >= 0 ? mp : item.rarity().map(r -> AccessoryPower.of(r, item.id()).orElse(0)).orElse(0);
         return new Owned(slot, item.id(), item.rarity(), item.recombobulated(), value, mp < 0, clean(hint.toString()),
                 item.rarity().filter(r -> r == Rarity.LEGENDARY || r == Rarity.MYTHIC).isPresent()
-                        && !item.id().equals("RIFT_PRISM") && item.attribute("talisman_enrichment").isEmpty());
+                        && !item.id().equals("RIFT_PRISM") && !enriched);
     }
 
     static String clean(String text) {
