@@ -305,7 +305,7 @@ final class FilterPatterns {
             "[256] ⚡ [MVP+] Advertiser: selling stone",
             "[320] [MVP+] b2dderr: buying prismapump",
             "[70] [VIP] Tecnoisnoob: SELLING REJUVENATE 5 Book on ah!",
-            "[144] [VIP] Benyyy_: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
+            "[144] [VIP] Player1: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
 
     /** Source: SkyHanni ChatFilter.kt, SkyOcean BlazetekkHider.kt; OBSERVED */
     static final TextPattern RADIO = TextPattern.anchored("chat.filter.radio", "Your radio ",

@@ -21,7 +21,7 @@ final class StoragePatterns {
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
-    /** Source: SkyHanni ChestValue.kt, recording 2026-12-14_09-51-05; VERIFIED */
+    /** Source: SkyHanni ChestValue.kt, live recording 2026-12-14; OBSERVED */
     static final TextPattern VAULT = TextPattern.anchored("menu.storage.vault", "Personal Vault",
             "Personal Vault", "Personal Vault");
     /** Source: SkyHanni HuntrapMisclickPrevention.kt; SkyOcean GalateaItemStorage.kt; OBSERVED */
@@ -31,7 +31,7 @@ final class StoragePatterns {
     static final TextPattern HUNTAXE = TextPattern.of("menu.storage.huntaxe", "(?!.*Recipe)(?:.* )?Huntaxe(?: .*)?", "Huntaxe");
     /**
      * Below the arrow of a vault opened from a player's profile, which has the same title. Your own, opened at the
-     * Banker, has no buttons. Source: recording 2026-12-14_09-51-05; VERIFIED
+     * Banker, has no buttons. Source: live recording 2026-12-14; OBSERVED
      */
     static final TextPattern VISITED = TextPattern.anchored("menu.storage.vault_visited", "s Profile",
             "To .+'s Profile", "To Player1's Profile");

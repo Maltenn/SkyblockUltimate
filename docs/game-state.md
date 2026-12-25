@@ -1999,8 +1999,8 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
 | `menu.storage.hunting_toolkit` | observed | SkyHanni HuntrapMisclickPrevention.kt, SkyOcean GalateaItemStorage.kt · titles that begin with `Hunting Toolkit`. |
 | `menu.storage.huntaxe` | unverified | no reference for the whole title. SkyOcean GalateaItemStorage.kt looks for the word `Huntaxe`; titles with `Recipe` are left out. |
-| `menu.storage.vault` | VERIFIED | SkyHanni ChestValue.kt, recording 2026-12-14 · `Personal Vault`, your own at the Banker (27 slots, no buttons) and another player's from their profile. |
-| `menu.storage.vault_visited` | VERIFIED | recording 2026-12-14 · `To Player1's Profile` under the Go Back arrow: another player's vault, never stored. |
+| `menu.storage.vault` | observed | SkyHanni ChestValue.kt, live recording 2026-12-14 · `Personal Vault`, your own at the Banker (27 slots, no buttons) and another player's from their profile. |
+| `menu.storage.vault_visited` | observed | live recording 2026-12-14 · `To Player1's Profile` under the Go Back arrow: another player's vault, never stored. |
 
 The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
 /backpack 3") and `/enderchest 2` (Skyblocker StorageOverlayScreen.java). The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
