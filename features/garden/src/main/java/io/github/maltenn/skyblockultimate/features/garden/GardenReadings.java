@@ -10,6 +10,9 @@ import java.util.Optional;
 /**
  * What the pest, visitor and contest features read from the tab list. Several others need the same
  * values, so they stay when the feature with the alerts is switched off.
+ *
+ * <p>{@link #PESTS} and {@link #VISITORS} belong to the Garden's owner: only an {@code ownOnly} feature may
+ * join them, or a visit shows the owner's. Contest crops are the same for everybody.
  */
 final class GardenReadings {
     static final SharedReading<PestTab> PESTS = new SharedReading<>(PestTab::new);

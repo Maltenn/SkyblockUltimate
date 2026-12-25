@@ -267,6 +267,28 @@ class ContestRewardsTest {
         }
     }
 
+    /** The likely contest needs the crops of the tab list, whichever other contest features are on. */
+    @Test void likelyWithEveryOtherContestFeatureOff() {
+        profile(1);
+        for (var module : new GeneratedModule().modules()) {
+            for (var feature : module.features()) {
+                String id = feature.id().toString();
+                if (!id.equals("garden.contest_rewards")) settings.set(Setting.toggle(id + ".enabled", true), false);
+            }
+        }
+        game.kernel().features().refresh();
+        game.ticks(2);
+        try (var running = values.publish(ContestWatch.RUNNING);
+             var crop = values.publish(FarmingRate.CROP)) {
+            running.set(true);
+            contest(" ○ Wheat", " ○ Potato");
+            crop.set("Wheat");
+            game.ticks(1300);
+            running.set(false);
+            assertEquals("1 contest likely", values.get(REWARDS_CARD).orElseThrow().claim());
+        }
+    }
+
     @Test void islandAndTimedClose() {
         profile(1);
         location("hub");
