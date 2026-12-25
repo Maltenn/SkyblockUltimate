@@ -294,14 +294,12 @@ public final class BeaconTuner implements Feature {
             long count = dials.stream().filter(Dial::done).count();
             if (b.glint()) rows.add(Ui.header("Enchanted set"));
             for (Dial dial : dials) rows.add(dial.row());
-            if (b.disagreement()) rows.add(Ui.hint("Colour differs · using control"));
+            if (b.disagreement()) rows.add(Ui.hint("Colour differs, the dial counts"));
             if (cycle.learning()) rows.add(Ui.hint("Learning colour order…"));
             if (b.paused()) {
                 rows.add(Ui.chip("Paused", Tone.WARNING));
                 rows.add(Ui.hint("Resume to time the beat"));
             } else {
-                if (dials.get(1).missing()) rows.add(Ui.hint("Timing the beat…"));
-                if (dials.get(2).missing()) rows.add(Ui.hint("Listening…"));
                 if (count == 3) rows.add(Ui.chip("Tuned", Tone.SUCCESS));
             }
             if (!b.glint()) {
@@ -340,13 +338,13 @@ public final class BeaconTuner implements Feature {
 
         Element row() {
             if (done()) return Ui.row(name, target + " · done", Tone.SUCCESS);
-            if (missing()) return Ui.row(name, "?", Tone.NEUTRAL);
+            if (missing()) return Ui.row(name, name.equals("Pitch") ? "Listening" : name.equals("Speed") ? "Timing" : "Not read");
             if (steps == null) return Ui.row(name, direction);
             return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"));
         }
 
         String text() {
-            if (steps == null) return "?";
+            if (steps == null) return "…";
             if (done()) return "✓";
             return (steps > 0) == LEFT_STEPS_FORWARD ? Math.abs(steps) + "→" : "←" + Math.abs(steps);
         }

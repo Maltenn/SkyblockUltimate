@@ -51,8 +51,8 @@ public final class AnitaPlan implements Feature {
     private static Element card(Rest rest, Prices prices, Values values) {
         var rows = new ArrayList<Element>();
         var have = values.get(GOLD);
-        rows.add(Ui.row("Gold medals", String.format(Locale.ROOT, "%,d", rest.gold)
-                + have.map(n -> String.format(Locale.ROOT, " · have %,d", n)).orElse(""),
+        rows.add(Ui.row("Gold medals", have.map(n -> String.format(Locale.ROOT, "%,d/", n)).orElse("")
+                + String.format(Locale.ROOT, "%,d", rest.gold),
                 have.orElse(0L) >= rest.gold ? Tone.SUCCESS : Tone.NEUTRAL));
         rows.add(Ui.row("Jacob's Tickets", String.format(Locale.ROOT, "%,d", rest.tickets)));
         if (prices.valuation() == Valuation.MARKET) {
@@ -63,7 +63,7 @@ public final class AnitaPlan implements Feature {
         long missing = rest.gold - have.orElse(0L);
         if (missing > 0) values.get(ContestRewards.GOLD_RATE).ifPresent(rate -> rows.add(Ui.row("At your medals",
                 "~" + ContestCards.contests((long) Math.ceil(missing / rate)))));
-        return Ui.card(Ui.header("To the last tier, +" + rest.fortune, Ui.chip(rest.done + " / " + MEDALS.length,
+        return Ui.card(Ui.header("To the last tier, +" + rest.fortune, Ui.chip(rest.done + "/" + MEDALS.length,
                 Tone.ACCENT)), rows);
     }
 }

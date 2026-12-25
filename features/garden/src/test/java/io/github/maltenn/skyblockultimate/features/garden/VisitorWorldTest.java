@@ -122,7 +122,7 @@ class VisitorWorldTest {
         show("Space Helmet", "Missing items!");
         assertEquals(List.of("Waiting", "Space Helmet", "First offer"), labels());
         assertEquals("Spaceman: Space Helmet", values.get(RARE).orElseThrow());
-        assertTrue(panel().contains("Refusing loses it"), panel());
+        assertTrue(panel().contains("Do not refuse"), panel());
         var overlays = game.services().slotOverlays();
         assertTrue(overlays.iconDecoration("Accept Offer", List.of(), state.menu()).isEmpty());
         assertEquals(0x60FF5555, overlays.iconDecoration("Refuse Offer", List.of(), state.menu())

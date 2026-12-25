@@ -37,6 +37,6 @@ class FortuneCardsTest {
         assertTrue(panel.indexOf("Potato") < panel.indexOf("Wheat"));
         assertTrue(panel.indexOf("Wheat") < panel.indexOf("Sunflower"));
         assertTrue(panel.contains(Ui.row("Wheat", "564", Tone.ACCENT).toString()));
-        assertTrue(panel.contains("From this menu"));
+        assertTrue(panel.contains("Farming Fortune"));
     }
 }

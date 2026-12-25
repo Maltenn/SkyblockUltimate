@@ -89,11 +89,12 @@ class HotmCostTest {
         assertTrue(values.get(HotmCost.REFUND).orElseThrow().contains("Mithril ?"));
         var plan = HotmCosts.plan(values.get(Hotm.TREE).orElseThrow().perks().get("Mining Fortune"));
         var plans = Map.of(plan.name(), plan);
-        String panel = MiningTest.plain(HotmCost.panel(menu, values, plans, 2, true));
-        assertTrue(panel.contains("Next 2 96"), panel);
-        assertTrue(panel.contains("afford ?"), panel);
-        assertTrue(panel.contains("Tokens 3"), panel);
-        assertFalse(MiningTest.plain(HotmCost.panel(menu, values, plans, 2, false)).contains("Spent"));
+        assertFalse(MiningTest.plain(HotmCost.panel(menu, values, plans)).contains("Spent"));
+        String perk = MiningTest.plain(HotmCost.hover(menu.item("Mining Fortune").orElseThrow(), values, plans, 2));
+        assertTrue(perk.contains("Next 2 levels 96") && perk.contains("Spent"), perk);
+        assertFalse(perk.contains("afford") || perk.contains("?"), perk);
+        String reset = MiningTest.plain(HotmCost.hover(menu.item("Reset Heart of the Mountain").orElseThrow(), values, plans, 2));
+        assertTrue(reset.contains("Tokens 3") && !reset.contains("Mithril"), reset);
         harness.accept(new Facts.Chat(GameText.of(
                 "Reset your Heart of the Mountain! Your Perks and Abilities have been reset."), false));
         assertEquals("?", values.get(HotmCost.CHEAPEST).orElseThrow());

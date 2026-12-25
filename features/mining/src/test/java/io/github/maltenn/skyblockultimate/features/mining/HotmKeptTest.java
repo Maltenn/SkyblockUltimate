@@ -85,7 +85,6 @@ class HotmKeptTest {
         page[icons.length] = icon(49, "Close", "Ends in " + clock++ + "s");
         game.accept(new Facts.MenuContents(1, List.of(page)));
         Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
-        var settings = game.kernel().settings();
         Map<String, HotmCosts.Plan> plans = new LinkedHashMap<>();
         values.get(Hotm.TREE).orElseThrow().perks().values()
                 .forEach(perk -> plans.put(HotmCosts.key(perk.name()), HotmCosts.plan(perk)));
@@ -94,12 +93,21 @@ class HotmKeptTest {
         var fresh = new MenuPanelRegistry(thread, (id, during, error) -> {
             throw new AssertionError(error);
         });
-        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(menu, values, plans,
-                settings.get(HotmCost.LEVELS).intValue(), settings.get(HotmCost.TOOLTIP)));
+        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(menu, values, plans));
         String expected = draw(fresh, menu);
         String shown = draw(game.services().menuPanels(), menu);
         assertEquals(expected, shown);
         return shown;
+    }
+
+    /** The card beside a perk while the pointer rests on it. */
+    private String hover(int slot) {
+        Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var panels = game.services().menuPanels();
+        var canvas = new TextCanvas(160, 120);
+        panels.hover(menu, menu.item(slot).orElseThrow(), false, Themes.MODERN, layout);
+        panels.hoverDrawList().replay(canvas);
+        return canvas.toString();
     }
 
     private String draw(MenuPanelRegistry panels, Menu menu) {
@@ -138,15 +146,16 @@ class HotmKeptTest {
         assertTrue(paint(SPEED, FORTUNE, MOLE).contains("Have 1,000"));
         powder(500_000);
         String rich = paint(SPEED, FORTUNE, MOLE);
-        assertTrue(rich.contains("Have 500,000") && rich.contains("Next 10"), rich);
+        assertTrue(rich.contains("Have 500k"), rich);
+        assertTrue(hover(1).contains("Next 10 levels") && hover(1).contains("You can afford"), hover(1));
         game.kernel().settings().set(HotmCost.LEVELS, 3L);
         String three = paint(SPEED, FORTUNE, MOLE);
-        assertTrue(three.contains("Next 3") && !three.contains("Next 10"), three);
+        assertTrue(hover(1).contains("Next 3 levels"), hover(1));
         game.kernel().settings().set(HotmCost.TOOLTIP, false);
-        assertFalse(paint(SPEED, FORTUNE, MOLE).contains("Next 3"));
+        assertFalse(hover(1).contains("Next 3"));
         game.kernel().settings().set(HotmCost.TOOLTIP, true);
         assertEquals(three, paint(SPEED, FORTUNE, MOLE));
-        assertTrue(three.contains("Pin"));
+        assertTrue(three.contains("/sbu perk"));
         game.services().modCommands().run("perk Mining Speed");
         String pinned = paint(SPEED, FORTUNE, MOLE);
         assertTrue(pinned.contains("Mining Speed 3") && !pinned.contains("/sbu perk"), pinned);

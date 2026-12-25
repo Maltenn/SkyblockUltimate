@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -236,12 +235,11 @@ public final class VisitorWorld implements Feature {
     private Element card(VisitorBook.Entry entry) {
         List<Element> rows = new ArrayList<>();
         for (Rare reward : entry.rares) {
-            rows.add(Ui.row(reward.item(), reward.value().isPresent()
-                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "On your list", Tone.WARNING));
+            rows.add(Ui.line(reward.item()));
         }
-        if (!rows.isEmpty()) rows.add(Ui.value("Refusing loses it", Tone.DANGER));
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.value("First offer"));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Rare reward"), rows);
+        boolean rare = !rows.isEmpty();
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(rare ? Ui.hint("First offer") : Ui.line("First offer"));
+        return rare ? Ui.card(Ui.header("Do not refuse"), rows) : Ui.card(rows.toArray(Element[]::new));
     }
 
     private boolean near() {

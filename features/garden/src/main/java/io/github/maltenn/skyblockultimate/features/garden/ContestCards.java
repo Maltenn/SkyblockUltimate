@@ -30,16 +30,16 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
         var rows = new ArrayList<Element>();
         if (tally.count() > 0) rows.add(Ui.row("Claim", tally.brackets().replace(", ", " · "), Tone.SUCCESS));
         String medals = tally.medals().text();
-        if (!medals.isEmpty()) rows.add(Ui.row("Medals", medals + " waiting"));
+        if (!medals.isEmpty() && !medals.equals(tally.brackets().replace(", ", " · "))) rows.add(Ui.row("Medals", medals));
         if (!book.complete) rows.add(Ui.hint(book.page + "/" + book.pages + " pages read"));
         int index = 0;
         for (var row : tally.rows()) {
             if (index >= limit) break;
             var stats = row.stats();
             var parts = new StringJoiner(" · ");
-            stats.best().ifPresent(b -> parts.add("best " + b.title()));
+            stats.best().ifPresent(b -> parts.add(b.title()));
             if (stats.score() >= 0) parts.add(score(stats.score()) + " crops");
-            parts.add(contests(stats.count()));
+            if (stats.count() > 1) parts.add(contests(stats.count()));
             rows.add(Ui.row(row.crop(), parts.toString()));
             index++;
         }
@@ -57,7 +57,8 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
     Element hover(Entry e) {
         var start = e.date().start();
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("When", LOCAL.format(start)));
+        // The locale's narrow and fixed spaces are drawn as wide gaps.
+        rows.add(Ui.row("When", LOCAL.format(start).replace('\u202f', ' ').replace('\u00a0', ' ')));
         if (e.score().isPresent()) rows.add(Ui.row("Score", score(e.score().getAsLong()) + " crops"));
         int next = e.bracket().map(Enum::ordinal).orElse(Bracket.values().length) - 1;
         if (next < 0) rows.add(Ui.row("Next", "Top bracket"));
@@ -75,11 +76,11 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
             best = Math.max(best, personal.score());
             rows.add(Ui.row("Personal best", score(personal.score()) + " crops · +" + personal.fortune() + " Fortune"));
         }
-        if (best >= 0) rows.add(best == e.score().orElse(-1) ? Ui.chip("Best", Tone.SUCCESS)
-                : Ui.row("Best", score(best) + " crops"));
+        if (best >= 0 && best == e.score().orElse(-1)) rows.add(Ui.row("Best", "This one", Tone.SUCCESS));
+        else if (best >= 0 && (personal == null || best > personal.score())) rows.add(Ui.row("Best", score(best) + " crops"));
         var plan = goals.get(ContestPace.crop(e.crop()));
         if (plan != null) rows.addAll(ContestPaceCards.fortuneRows(plan));
-        if (e.claimable()) rows.add(Ui.chip("Waiting", Tone.SUCCESS));
+        if (e.claimable()) rows.add(Ui.row("Reward", "Ready to claim", Tone.SUCCESS));
         String title = e.crop() + " · " + SkyblockCalendar.at(start).dateText();
         return Ui.card(e.bracket().isPresent() ? Ui.header(title, Ui.chip(e.bracket().get().title(), Tone.ACCENT))
                 : Ui.header(title), rows);

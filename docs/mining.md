@@ -1091,14 +1091,15 @@ goal, in which case the existing choice wins.
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
 `mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
-tooltips, so the details appear beside the menu. Turn off `mining.hotm_cost.tooltip`
-(default on) to keep only the next cost and the cost to max. Set `mining.hotm_cost.levels`
+tooltips, so the panel beside the menu lists the next cost and the cost to max of each perk.
+Rest the pointer on a perk for a card with what it has cost, the next upgrades and how many you
+can afford; turn that card off with `mining.hotm_cost.tooltip` (default on). Set `mining.hotm_cost.levels`
 (default 10, range 1–200) to plan a different number of upgrades.
 
 Spent shows the unlock token separately. The percentage measures powder invested
 against estimated total powder. Next N stops at the cap. Afford spends the current
 balances on that perk alone, including currency changes for Core. It measures
-funds only and does not check prerequisites. The Reset preview lists refundable
+funds only and does not check prerequisites. Resting on Reset lists the refundable
 powder and the observed spent token count. Core stays invested.
 
 - `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for

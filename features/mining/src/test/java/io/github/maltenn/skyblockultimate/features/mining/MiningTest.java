@@ -110,7 +110,7 @@ class MiningTest {
         tab("Powders:\n Mithril: 27");
         Menu menu = open(HEART, icon(1, "Mining Speed", "Level 1/3"));
         assertTrue(harness.services().modCommands().run("perk Mining Speed").text().contains("Ready"));
-        assertTrue(plain(HotmCost.panel(menu, values, Map.of(), 1, false)).contains("Mining Speed 2 Ready"));
+        assertTrue(plain(HotmCost.panel(menu, values, Map.of())).contains("Mining Speed 2 Ready"));
         assertEquals("", line());
         harness.warp("mini12B", "crystal_hollows", "Apple", FIRST.substring(12));
         tab("Powders:\n Mithril: 40");
@@ -187,13 +187,13 @@ class MiningTest {
         assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
         var plans = values.get(Hotm.TREE).orElseThrow().perks().values().stream()
                 .collect(Collectors.toMap(HotmPerk::name, HotmCosts::plan));
-        String panel = plain(HotmCost.panel(menu, values, plans, 10, true));
+        String panel = plain(HotmCost.panel(menu, values, plans));
         var layout = new ElementLayout(new FixedWidthMeasurer());
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
         assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
         assertTrue(panel.contains("Mining Speed 1,234 · 1,359 to max"), panel); // lore + 5 cubed
-        assertTrue(panel.contains("Mole 50 · 10,005 to max"), panel);
+        assertTrue(panel.contains("Mole 50 · 10k to max"), panel);
         assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 

@@ -196,7 +196,7 @@ public final class TrophyCollectionFeature implements Feature {
                         ? inventory.mark(item) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().isPresent() && menus.relevant(contents.menu().get())
-                        ? TrophyMenus.panel(book, held, readThisOpen, settings.get(ROWS).intValue(), comparison)
+                        ? TrophyMenus.panel(book, held, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(1200, this::freshness);

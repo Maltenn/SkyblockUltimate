@@ -28,7 +28,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
     private Element trade(ShopRates.Row row) {
         var entry = row.entry();
         String label = entry.name() + (entry.count() > 1 ? " ×" + entry.count() : "");
-        if (row.rate().isEmpty()) return Ui.row(label, "no price: " + row.missing(), Tone.WARNING);
+        if (row.rate().isEmpty()) return Ui.row(label, "No price for " + row.missing());
         double rate = row.rate().orElseThrow();
         String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
                 : DOT + "short " + row.shortage(wallet).orElseThrow()).orElse("");
@@ -40,13 +40,13 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var best = rates.best().get(u);
         if (best != null) return Ui.row(per(u), coins(best.rate().orElseThrow()) + DOT + best.entry().name() + age(best));
         String prompt = switch (u.shop) {
-            case ANITA -> "open Anita";
-            case SKYMART -> "open SkyMart";
-            case PESTHUNTER -> "open Phillip's shop";
-            case BAKERY -> "open the Grand Bakery";
+            case ANITA -> "Open Anita";
+            case SKYMART -> "Open SkyMart";
+            case PESTHUNTER -> "Open Phillip's shop";
+            case BAKERY -> "Open the Grand Bakery";
         };
         if (rates.rows().stream().anyMatch(r -> r.unit() == u)) {
-            prompt = rates.rows().stream().anyMatch(r -> r.unit() == u && r.rate().isPresent()) ? "no gain" : "no price";
+            prompt = rates.rows().stream().anyMatch(r -> r.unit() == u && r.rate().isPresent()) ? "No gain" : "No price";
         }
         return Ui.row(u.title, prompt, Tone.NEUTRAL);
     }
@@ -86,7 +86,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
         total.ifPresent(n -> tail.add(Ui.row("Wallet value", coins(n)
-                + (omitted.length() == 0 ? "" : DOT + "excl. " + omitted)
+                + (omitted.length() == 0 ? "" : " without " + omitted)
                 + (share ? DOT + hints : ""))));
         rows.addAll(tail);
         return Ui.card(Ui.header(shop == Kind.BAKERY ? "Grand Bakery" : "Garden shops", Ui.value(balance.toString())), rows);

@@ -199,7 +199,7 @@ class BeaconTunerTest {
                 new BeaconTuner.Dial("Speed", 2, "4", 2, "").row());
         assertEquals(Ui.row("Speed", "faster"),
                 new BeaconTuner.Dial("Speed", 2, "?", null, "faster").row());
-        assertEquals(Ui.row("Pitch", "?", Tone.NEUTRAL),
+        assertEquals(Ui.row("Pitch", "Listening"),
                 new BeaconTuner.Dial("Pitch", 3, "?", null, "").row());
     }
 }

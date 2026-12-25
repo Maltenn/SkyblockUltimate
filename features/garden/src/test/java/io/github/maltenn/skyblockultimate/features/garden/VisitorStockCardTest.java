@@ -36,7 +36,7 @@ class VisitorStockCardTest {
         assertFalse(VisitorStockCard.panel(new Visitor("Sam", List.of(now), false, false), 1, false)
                 .toString().contains("saves"));
         var partial = VisitorStockCard.panel(new Visitor("Sam", List.of(later), false, false), 1).toString();
-        assertTrue(partial.contains(Ui.chip("Craft 16 · buy 2", Tone.ACCENT).toString()));
+        assertTrue(partial.contains(Ui.row("Buy to craft", "2").toString()));
         assertFalse(partial.contains("saves"));
         var result = new Result(Map.of(), List.of(wheat), List.of(), 0, List.of(), false, Map.of("Wheat", 2L));
         var hud = VisitorStockCard.hud(result, 2, true).toString();
@@ -47,7 +47,7 @@ class VisitorStockCardTest {
     @Test void partialTotalAndTruncation() {
         var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), 1, List.of(), false);
         String hud = VisitorStockCard.hud(result, 1, true).toString();
-        for (String label : List.of("0/2 ready", "×16", "+1 more", "Total cost", "~3", "1 visitor unread", "Sacks not read"))
+        for (String label : List.of("0/2 ready", "×16", "+1 more", "Total cost", "~3", "1 offer not read yet", "Sacks not read"))
             assertTrue(hud.contains(label), label);
         assertFalse(hud.contains("Wheat"));
         assertNotEquals(Element.EMPTY, VisitorStockCard.preview());

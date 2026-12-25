@@ -182,7 +182,7 @@ class ContestRewardsTest {
         assertEquals("B", mark(12).orElseThrow().text().orElseThrow());
         assertTrue(mark(12).orElseThrow().highlight().isEmpty());
         assertTrue(render(10).contains("Platinum in 31k crops"), render(10));
-        assertTrue(render(10).contains("Waiting"));
+        assertTrue(render(10).contains("Ready to claim"));
         assertEquals("", render(49));
         settings.set(TINT, false);
         assertTrue(mark(10).orElseThrow().highlight().isEmpty());
@@ -191,7 +191,7 @@ class ContestRewardsTest {
         settings.set(TINT, true);
         claim(1);
         assertTrue(mark(10).isEmpty());
-        assertFalse(render(10).contains("Waiting"));
+        assertFalse(render(10).contains("Ready to claim"));
         settings.set(HOVER, false);
         assertEquals("", render(10));
         assertTrue(render(-1).contains("Carrot"));

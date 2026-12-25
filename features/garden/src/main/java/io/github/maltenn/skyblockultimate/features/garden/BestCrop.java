@@ -214,7 +214,7 @@ public final class BestCrop implements Feature {
     private static Element row(CropRanking.Pick pick, boolean xp, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(pick.crop()))
                 .map(FarmingRate.Crop::icon).findFirst().orElse("");
-        String text = "tier " + pick.target() + " in " + (pick.estimated() ? "~" : "")
+        String text = "Tier " + pick.target() + " in " + (pick.estimated() ? "~" : "")
                 + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
         if (xp) {
             text += " · " + (pick.estimated() ? "~" : "") + GardenHud.compact(pick.xpPerHour()) + " XP/h";

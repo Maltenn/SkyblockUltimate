@@ -388,7 +388,7 @@ public final class DianaGear implements Feature {
         String note = "";
         if (cloak != null && cloak.mythos() && book.mythos() != null && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1) + " · unranked";
+            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1);
         if (note.isEmpty() && cloak != null && !cloak.id().equals("EMPTY") && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
             note = "Golden Fleece · worn bonus unknown";
@@ -413,7 +413,7 @@ public final class DianaGear implements Feature {
                     };
                     if (!id.isEmpty()) hovers.put(name, DianaGearCard.perk(name, id, p.mf().intValue()));
                 } else if (p.mf() > 0) hovers.put(p.name(), Ui.card("Diana gear",
-                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()) + " · menu")));
+                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()))));
                 continue;
             }
             String slot = DianaGearTable.DATA.containsKey(p.id()) ? DianaGearTable.DATA.get(p.id()).getFirst().slot()

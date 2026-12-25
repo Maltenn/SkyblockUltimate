@@ -22,12 +22,12 @@ final class VisitorStockCard {
             Tone tone = flagged || visitor.stale() ? Tone.WARNING
                     : row.missing() == 0 ? Tone.SUCCESS : Tone.WARNING;
             lines.add(Ui.row(row.name(), (flagged && !row.flag().equals("Sacks not read") ? "~" : "")
-                    + row.have() + "/" + row.need(), tone));
+                    + grouped(row.have()) + "/" + grouped(row.need()), tone));
             if (!visitor.stale() && row.crafting()) {
                 var plan = row.plan();
                 long buy = plan.rawMissing().values().stream().mapToLong(Long::longValue).sum();
                 if (plan.craftableNow()) lines.add(Ui.chip("Craft", Tone.SUCCESS));
-                else if (buy > 0) lines.add(Ui.chip("Craft " + row.missing() + " · buy " + buy, Tone.ACCENT));
+                else if (buy > 0) lines.add(Ui.row("Buy to craft", GardenHud.compact(buy)));
                 if (cost && plan.complete()) savings(lines, plan.buyCost() - plan.craftCost());
             }
             if (!visitor.stale() && !row.shared().isEmpty()) hint = "Shared with " + row.shared();
@@ -35,7 +35,11 @@ final class VisitorStockCard {
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(Ui.header("Stock", missing == 0 ? Ui.chip("Ready", Tone.SUCCESS)
-                : Ui.chip("Missing " + missing, Tone.WARNING)), lines);
+                : Ui.chip("Missing " + grouped(missing), Tone.WARNING)), lines);
+    }
+
+    private static String grouped(long count) {
+        return String.format(java.util.Locale.ROOT, "%,d", count);
     }
 
     private static void savings(List<Element> lines, double amount) {
@@ -47,7 +51,7 @@ final class VisitorStockCard {
         List<Element> lines = new ArrayList<>();
         for (Row row : result.shopping()) {
             if (lines.size() == limit) break;
-            String value = (row.flag().isEmpty() ? "" : "~") + "×" + row.missing();
+            String value = (row.flag().isEmpty() ? "" : "~") + "×" + grouped(row.missing());
             if (cost && Math.round(row.cost()) > 0) value += " · " + GardenHud.compact(Math.round(row.cost()));
             lines.add(Ui.row(row.name(), value, row.flag().isEmpty() ? Tone.NEUTRAL : Tone.WARNING));
         }
@@ -58,21 +62,21 @@ final class VisitorStockCard {
         long ready = result.visitors().values().stream().filter(Visitor::craftable).count();
         if (ready > 0) lines.add(Ui.chip("Craft " + ready, Tone.SUCCESS));
         if (!result.raw().isEmpty()) {
-            lines.add(Ui.chip("Buy to craft", Tone.ACCENT));
+            lines.add(Ui.header("Buy to craft"));
             result.raw().entrySet().stream().limit(limit)
-                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + e.getValue())));
+                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + grouped(e.getValue()))));
             if (result.raw().size() > limit) lines.add(Ui.hint("+" + (result.raw().size() - limit) + " more"));
         }
         if (cost && result.complete() && result.craftCost() >= 0)
             savings(lines, result.cost() - result.craftCost());
-        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + (result.unread() == 1 ? " visitor" : " visitors") + " unread"));
+        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + (result.unread() == 1 ? " offer" : " offers") + " not read yet"));
         if (result.shopping().stream().anyMatch(r -> r.flag().equals("Sacks not read")))
             lines.add(Ui.hint("Sacks not read"));
         if (!result.skipped().isEmpty()) lines.add(Ui.hint("Skipped " + String.join(", ", result.skipped())));
         result.visitors().values().stream().filter(Visitor::stale)
                 .forEach(v -> lines.add(Ui.hint("Reopen offer · " + v.name())));
         long total = result.visitors().values().stream().filter(v -> !v.skipped()).count() + result.unread();
-        return Ui.card(Ui.header("Shopping", Ui.chip(result.covered() + "/" + total + " ready", Tone.INFO)), lines);
+        return Ui.card(Ui.header("Shopping", Ui.chip(result.covered() + "/" + total + " ready", Tone.NEUTRAL)), lines);
     }
 
     static Element preview() {
