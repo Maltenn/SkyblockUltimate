@@ -299,7 +299,7 @@ final class MotionSheets {
                 client.getWindow().getGuiScaledHeight() / 2f - 100, 220, 200));
         Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
         sheet(look + "-wheel-open", clock, area, 0, 30, 30, 40, 60, 80);
-        context.getInput().setCursorPos(x + 60, y);
+        context.getInput().setCursorPos(x + 160, y);
         context.waitTicks(1);
         sheet(look + "-wheel-lean", clock, area, 0, 40, 40, 80);
         hold(false);

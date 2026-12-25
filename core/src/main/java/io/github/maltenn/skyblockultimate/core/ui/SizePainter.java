@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Draws a recorded card at a size on the way to its own: what reaches the card's right or bottom edge
  * (its fill, bevel and outline) moves with that edge, everything else stays where it was recorded, and
- * what the card has no room for yet is cut. So a card that gains a line unrolls and one that loses it
+ * what the card has no room for yet is cut at the inside of its edge. So a card that gains a line unrolls and one that loses it
  * closes, from the one list it already has, without laying anything out again. Reused; allocates nothing.
  */
 public final class SizePainter implements Painter {
@@ -52,11 +52,25 @@ public final class SizePainter implements Painter {
     }
 
     private float width(float x, float width) {
-        return Math.max(0, x(x + width) - x(x));
+        return Math.max(0, inside(x + width, x(x + width), fullWidth, moveX) - x(x));
     }
 
     private float height(float y, float height) {
-        return Math.max(0, y(y + height) - y(y));
+        return Math.max(0, inside(y + height, y(y + height), fullHeight, moveY) - y(y));
+    }
+
+    /** Where a side ends: one that does not belong to the card's edge stops short of it, so a bar never lies over it. */
+    private float inside(float recorded, float moved, float full, float move) {
+        return depth > 0 || recorded >= full - EDGE ? moved : Math.min(moved, full + move - EDGE);
+    }
+
+    /** Cuts text and icons at the inside of the edge where they reach it; true when {@link Painter#popClip} is due. */
+    private boolean cut(float bottom) {
+        if (depth > 0 || moveY >= 0 || bottom <= fullHeight + moveY - EDGE) {
+            return false;
+        }
+        target.pushClip(-1, -1, fullWidth + moveX + 2, Math.max(0, fullHeight + moveY - EDGE + 1));
+        return true;
     }
 
     @Override
@@ -71,12 +85,20 @@ public final class SizePainter implements Painter {
 
     @Override
     public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
+        boolean cut = cut(y + style.size() + 1);
         target.text(text, x, y, style, argb, shadow);
+        if (cut) {
+            target.popClip();
+        }
     }
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        boolean cut = cut(y + size);
         target.item(itemId, x, y, size);
+        if (cut) {
+            target.popClip();
+        }
     }
 
     @Override

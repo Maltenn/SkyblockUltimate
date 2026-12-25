@@ -190,6 +190,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     private void draw(Painter out, Theme theme) {
         float there = arrival.of(hud.clock(), Motion.PAGE_MS);
         float fade = instant ? 1 : Math.min(1, there * 1.3f);
+        if (fade <= 0) return; // a face without any strength counts as "no colour of its own" and would be solid
         float cx = width / 2f, cy = height / 2f;
         boolean block = Surfaces.blocky(theme);
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);

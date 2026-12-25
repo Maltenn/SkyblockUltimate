@@ -550,12 +550,12 @@ public final class CollectionLogPage extends Component {
                 // An icon cannot fade, so an empty slot is the icon under a dark veil, as in a collection log.
                 out.fillRect(c.x() + 1, c.y() + 1, c.width() - 2, c.height() - 2, 0, (well & 0x00FFFFFF) | 0xB4000000);
             }
-            out.fade(base);
             if (slot.count() > 1) {
                 String n = slot.count() > 999 ? "999+" : Long.toString(slot.count());
                 out.text(n, c.right() - 1 - textWidth(n, TextStyle.CAPTION), c.bottom() - 8, TextStyle.CAPTION,
                         theme.color(ThemeTokens.TEXT), TextShadow.OUTLINE);
             }
+            out.fade(base);
         }
         out.popClip();
     }
