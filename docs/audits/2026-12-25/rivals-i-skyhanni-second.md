@@ -47,7 +47,7 @@ was read next to theirs, not that it was seen live.
 | bb2ed311 | 2026-06-29 | Fix: Fix HoppityCollectionStats rabbits found regex (#5960) | had it already: `HoppityCollectionPatterns.PROGRESS`. |
 | 121766ed | 2026-06-25 | Fix: Exception while parsing bestiary level for item overlay (#5914) | had it already: `BestiaryNumber.tier` gives nothing for a name without a number. |
 | caf76e9c | 2026-06-25 | Fix + Improvement: Properly update toolkit crop icon cache and color enchants (#5872) | does not apply: `CropIcons` draws on our cards, we do not replace toolkit icons. |
-| 8a122aa6 | 2026-06-23 | Fix: Wrong location for Mineshaft entrance waypoints (#5858) | **shared in part, open**: `MineshaftMarks` takes the first position it sees once the island is known, so whoever walked before that gets a shifted entrance. A ladder within 3 blocks corrects it. The real fix needs the arrival position from `platform`. |
+| 8a122aa6 | 2026-06-23 | Fix: Wrong location for Mineshaft entrance waypoints (#5858) | ~~shared in part, open~~ **Fixed.** `MineshaftMarks` uses the level's first absolute packet for exit and ladder facing, with a five-second live fallback and saved exit priority. Not checked on live Hypixel. |
 | 12d862de | 2026-06-21 | Fix: Copy Chat sometimes copying the wrong message (#5854) | had it already: `ChatCopy` asks the game which line is under the pointer. |
 | 37368447 | 2026-06-18 | Fix: Mineshaft pity tab widget falsely reported as missing (#5873) | had it already: `Mineshafts` never reports the widget as missing. |
 | b1ac9989 | 2026-06-02 | Fix: Skip bait update while in GUI (#5806) | had it already: see 3b3e27d8. |

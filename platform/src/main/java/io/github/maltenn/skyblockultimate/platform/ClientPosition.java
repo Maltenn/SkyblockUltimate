@@ -76,6 +76,11 @@ final class ClientPosition implements PlayerPosition {
     }
 
     @Override
+    public Optional<Arrival> arrival() {
+        return ArrivalHook.read();
+    }
+
+    @Override
     public Optional<Look> look() {
         if (failed) return Optional.empty();
         try {

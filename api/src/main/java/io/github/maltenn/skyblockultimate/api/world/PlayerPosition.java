@@ -12,6 +12,19 @@ public interface PlayerPosition {
 
     Optional<Vec3> feet();
 
+    @Experimental
+    record Arrival(Vec3 feet, Look look) {}
+
+    /**
+     * The first fully absolute server position in this client level, if captured.
+     * The same instance survives movement and in-level warps. A new level or connection
+     * starts empty and gets a fresh instance even when the coordinates match.
+     */
+    @Experimental
+    default Optional<Arrival> arrival() {
+        return Optional.empty();
+    }
+
     /** Empty for air, entities, out-of-reach blocks or an unavailable crosshair read. */
     @Experimental
     default Optional<TargetBlock> target() {

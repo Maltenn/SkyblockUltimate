@@ -28,6 +28,7 @@ class MineshaftMarksTest {
     private final List<Map<String, Object>> found = new ArrayList<>(), completed = new ArrayList<>();
     private final List<String> lines = new ArrayList<>();
     private Vec3 feet = LANDING;
+    private PlayerPosition.Arrival arrival;
     private ReplayHarness game;
     private Values values;
     private long now;
@@ -39,6 +40,7 @@ class MineshaftMarksTest {
         values = game.session().values();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
+            @Override public Optional<Arrival> arrival() { return Optional.ofNullable(arrival); }
             @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
             @Override public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
         });
@@ -166,6 +168,54 @@ class MineshaftMarksTest {
         read(LAPIS);
         read(LAPIS);
         assertEquals(List.of("All 2 corpses found"), lines);
+    }
+
+    private ShaftState saved(String id) {
+        return ShaftState.restore(game.kernel().settings().get(STATE), id).orElseThrow();
+    }
+
+    @Test
+    void walkedSixBlocksAndTurnedBeforeLocationThenTeleported() {
+        arrival = new PlayerPosition.Arrival(LANDING, new Look(90, 0));
+        feet = LANDING.add(6, 0, 0);
+        shaft("1A");
+        assertEquals(6L, values.get(EXIT_DISTANCE).orElseThrow());
+        var first = saved("m1A");
+        assertEquals(LANDING, first.exit().position());
+        assertEquals(new Vec3(-7, 65, -2), first.ladder().position());
+        feet = LANDING.add(30, 0, 0);
+        read();
+        assertEquals(30L, values.get(EXIT_DISTANCE).orElseThrow());
+        assertEquals(first, saved("m1A"));
+
+        arrival = new PlayerPosition.Arrival(LANDING.add(20, 0, 0), new Look(-90, 0));
+        shaft("2B");
+        read();
+        assertEquals(10L, values.get(EXIT_DISTANCE).orElseThrow());
+        assertEquals(new Vec3(27, 65, 2), saved("m2B").ladder().position());
+    }
+
+    @Test
+    void transferWithoutFreshArrivalFallsBackToCurrentFeetAndLook() {
+        arrival = new PlayerPosition.Arrival(LANDING, new Look(90, 0));
+        shaft("1A");
+        feet = LANDING.add(12, 0, 0);
+        shaft("2B");
+        read();
+        assertEquals(ShaftEntrance.exit(feet, 0), saved("m2B").exit());
+    }
+
+    @Test
+    void savedEntranceBeatsReconnectArrivalEvenWhenSidebarIsLate() {
+        var exit = ShaftEntrance.exit(LANDING, 180);
+        var old = new ShaftState("m1A", exit, ShaftEntrance.ladderGuess(exit), List.of(), false);
+        game.kernel().settings().set(STATE, old.encode());
+        feet = LANDING.add(12, 0, 0);
+        arrival = new PlayerPosition.Arrival(feet, new Look(90, 0));
+        shaft("1A");
+        read();
+        assertEquals(12L, values.get(EXIT_DISTANCE).orElseThrow());
+        assertEquals(old, saved("m1A"));
     }
 
     @Test
