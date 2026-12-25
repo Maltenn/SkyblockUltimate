@@ -104,7 +104,7 @@ public final class SidebarParser {
         String title = CleanText.clean(fact.title().plain()).strip();
         Matcher mode = matches(SidebarPatterns.PROFILE_MODE, title);
         if (out.profileMode == null && mode != null) {
-            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), "Ironman");
+            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), title.endsWith("☀") ? "Stranded" : "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars));
     }

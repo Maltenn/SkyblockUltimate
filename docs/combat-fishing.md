@@ -5315,7 +5315,8 @@ No reference reads the recipe text. There is no manual reset command.
 In the Mushroom Desert, the first recognized riddle opens **Barn clues**. Both
 NPCs' original lines stay in chat. Hold the details key for the full treasure
 hint and counts of unmatched hints or requests. Unknown lines alone never open
-the card. Changing island, server or profile clears both rows silently.
+the card. Both rows stay through a trip to another island and come back in the
+Mushroom Desert, until they expire. They belong to the profile that heard them.
 
 - `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
   gives **Gorge cave** and its distance. Each new known hint replaces the
@@ -6527,7 +6528,8 @@ All settings use `world.warp_suggest.` as the prefix.
 | `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
-The hidden `learned` setting stores observations and access. The shortest walk wins,
+The hidden `learned` setting stores the observed landings. Which warps are locked is
+kept per profile, because every profile unlocks its own. The shortest walk wins,
 with alphabetical ids breaking ties. A still-eligible suggestion changes only when
 another saves at least ten more blocks. Routes update every ten ticks while targeting.
 

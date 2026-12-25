@@ -294,6 +294,36 @@ class WarpSuggestTest {
     }
 
     @Test
+    void whatIsLockedOnOneProfileIsNotLockedOnTheOther() {
+        String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        game.warp("mini1A", "hub", "Apple", apple);
+        learnCastle();
+        menu("Fast Travel", "Click to warp!");
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        // The second profile lacks the scroll.
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        menu("Fast Travel", "LOCKED");
+        assertEquals(0L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        game.warp("mini1A", "hub", "Apple", apple);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(0L, values.get(WarpSuggest.KNOWN).orElseThrow());
+    }
+
+    @Test
+    void aLockSavedByAnOlderVersionMovesToTheProfile() {
+        String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        settings.set(WarpSuggest.LEARNED, "castle 10 70 -31 1;castle LOCKED;museum 1 70 1 1");
+        game.warp("mini1A", "hub", "Apple", apple);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        menu("Fast Travel", "LOCKED");
+        assertEquals("museum 1 70 1 1;castle 10 70 -31 1", settings.get(WarpSuggest.LEARNED));
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(2L, values.get(WarpSuggest.KNOWN).orElseThrow());
+    }
+
+    @Test
     void aWarpFromAnotherIslandIsLearned() {
         game.warp("mini9Z", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
         type("/warp castle");
