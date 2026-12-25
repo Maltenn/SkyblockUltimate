@@ -2444,6 +2444,10 @@ while the profile is unknown. A saved observation fires `items.island_chest_save
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
 There is no HUD card or alert.
+
+[Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
+lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.
+
 ## Garden tool values
 
 [Mantid and quiet tools](garden.md#mantid-and-quiet-tools) start off. `garden.mantid_stacks`

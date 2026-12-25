@@ -111,3 +111,12 @@ hoe xp > garden.tool_level
 overclocker 3000 needed > garden.tool_level
 tool exp capsule > garden.tool_level
 ironman farming profit > garden.farming
+warn before pests spawn > garden.pest_cooldown
+pest cooldown ready > garden.pest_cooldown
+warn before crop milestone > garden.milestone_alert
+milestone goal > garden.milestone_alert
+sowdust per hour > garden.sowdust
+sowdust goal > garden.sowdust
+atmospheric filter > garden.season_perk
+season perk garden > garden.season_perk
+charmed visitors > garden.visitor_log

@@ -6217,6 +6217,39 @@
           "optional": true
         },
         {
+          "id": "farm_alerts",
+          "title": "Pest cooldown and farming goals",
+          "todo": [
+            "Turn on the pest cooldown warning, set a milestone goal",
+            "Open every page of your Accessory Bag",
+            "Farm until pests spawn twice, look at Tab near the end",
+            "Hold Left Alt while farming, then pause for a minute"
+          ],
+          "judge": [
+            "Countdown matches Tab, one warning per spawn",
+            "Goal time and Sowdust per hour look right",
+            "Filter perk matches your item, no line without one"
+          ],
+          "features": ["farm-pests", "farm-milestones", "farm-rate"],
+          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.sowdust", "garden.season_perk"],
+          "optional": true
+        },
+        {
+          "id": "charmed",
+          "title": "Charmed visitors",
+          "todo": [
+            "Turn on Colour uncharmed visitors",
+            "Open the offer of a charmed visitor, then the Logbook"
+          ],
+          "judge": [
+            "The Logbook panel counts the visitor as charmed",
+            "Only the others are coloured"
+          ],
+          "features": ["farm-visitor-log"],
+          "enable": ["garden.visitor_log"],
+          "optional": true
+        },
+        {
           "id": "mantid",
           "title": "Mantid and tool sounds",
           "todo": [

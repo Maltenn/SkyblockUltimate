@@ -3541,6 +3541,7 @@ Block IDs and timing await a recording.
 | `menu.garden.logbook` | OBSERVED | SkyHanni LogBookStats.kt and Skyblocker VisitorLookup.java · `(10/11) Visitor's Logbook` |
 | `menu.garden.logbook_visited` | OBSERVED | SkyHanni LogBookStats.kt · `Times Visited: 22` |
 | `menu.garden.logbook_accepted` | OBSERVED | SkyHanni LogBookStats.kt · `Offers Accepted: 21` |
+| `menu.garden.visitor_charmed` | OBSERVED | SkyHanni GardenCharmedVisitors.kt · `This Visitor has been Charmed! ❤` |
 
 The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
 partial request changes and never-met entries remain UNVERIFIED (no reference).
@@ -4293,3 +4294,13 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.island_npcs.location` | observed | `Location: [12, 100, 7]`; signs and thousands separators are ours |
 | `lore.island_npcs.set` | observed | `Click to set the location of this NPC!` |
 | `lore.island_npcs.spawn` | observed | `location!`, the last line of a wrapped sentence |
+
+### Farming alerts
+
+| Pattern | Confidence | Source · example |
+| --- | --- | --- |
+| `tab.garden.visitor_queue_full` | observed | SkyHanni GardenVisitorTimer.kt and our recording of 2026-12-14 · `Queue Full!` |
+| `tab.garden.pest_cooldown` | observed | SkyHanni PestSpawnTimer.kt · `READY`, `1m 58s`, `1m`, `58s`, `MAX PESTS` (the last also in our recording) |
+| `sidebar.garden.sowdust` | observed | SkyHanni ScoreboardPattern.kt and our live recording · `Sowdust: 116,235,794`, `Sowdust: 30.1M (+798)` |
+| `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |
+| `item.garden.filter_perk` | observed | Our recording of 2026-12-14 · `Grants +25 Farming Fortune.`, `Earn +5% Brass from Visitors.` |

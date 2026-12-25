@@ -1477,6 +1477,9 @@ garden.mantid_next_seconds	Time until the next stacks end
 garden.mantid_stacks	Mantid stacks
 garden.milestone.best	Fastest crop to its next milestone
 garden.milestone.eta	Time to the next milestone
+garden.milestone.goal	Crop tier you aim for
+garden.milestone.goal_eta	Time to your crop tier
+garden.milestone.goal_remaining	Crops to your crop tier
 garden.milestone.percent	Milestone progress in %
 garden.milestone.remaining	Crops to the next milestone
 garden.milestone.tier	Milestone tier
@@ -1505,6 +1508,7 @@ garden.pest_profit_per_hour	Profit per hour
 garden.pest_profit_per_kill	Profit per pest
 garden.pest_profit_session	Profit this session
 garden.pest_profit_total	Profit in total
+garden.pest_ready_in	Seconds until pests can spawn
 garden.pest_spray_cost	Price of the sprays used
 garden.pest_top_drop	Drop that earned most
 garden.pest_traps	Pest traps as shown
@@ -1544,12 +1548,18 @@ garden.rare_crop_total	Rare crops in total
 garden.repellent	Pest repellent as shown
 garden.repellent_left	Repellent left in seconds
 garden.repellent_tier	Kind of repellent
+garden.season	Season of your Atmospheric Filter
+garden.season_left	Time left in this season
+garden.season_perk	What your Atmospheric Filter does now
 garden.shop_affordable	Good items you can pay for
 garden.shop_brass_value	Coins per Brass
 garden.shop_medal_value	Coins per bronze medal
 garden.shop_open	Shop that is open
 garden.shop_pest_value	Coins per pest
 garden.shop_wallet_value	Value of your Brass, medals and pests
+garden.sowdust	Sowdust you have
+garden.sowdust_goal_eta	Time to your Sowdust goal
+garden.sowdust_per_hour	Sowdust per hour
 garden.speed	Your speed
 garden.speed_delta	Speed too fast or too slow
 garden.speed_state	State of your speed
@@ -1591,6 +1601,7 @@ garden.visitor_brass	Brass from this visitor
 garden.visitor_cost	Price of the items asked for
 garden.visitor_names	Names of the visitors
 garden.visitor_profit	Profit from this visitor
+garden.visitor_queue_full	No more visitors fit
 garden.visitor_rare	Visitors with a rare reward
 garden.visitor_reward_value	Value of the reward
 garden.visitor_stock_cost	Price of all missing items
@@ -3514,6 +3525,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.look_off	You look the wrong way for this crop
 !garden.look_saved	You save the look for a crop
 !garden.mantid_ending	Mantid stacks end soon
+!garden.milestone.soon	A crop milestone is close
 !garden.milestone.tier_up	You reach a crop milestone
 !garden.mouse_lock_off	The mouse lock is turned off
 !garden.mouse_lock_on	The mouse lock is turned on
@@ -3524,6 +3536,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.pest_kill	You kill a pest
 !garden.pest_plot_cleared	A plot has no pests any more
 !garden.pest_plot_infested	A plot gets pests
+!garden.pest_ready_soon	Pests can spawn soon
 !garden.pest_valuable_drop	A pest drops something valuable
 !garden.pest_warp_ready	The pest warp key has a plot to go to
 !garden.pests_clear	All pests are gone
@@ -3534,8 +3547,10 @@ zealots.since_eye	Zealots since the last eye
 !garden.plot_unlocked	You unlock a plot
 !garden.rare_crop	You get a rare crop
 !garden.repellent_ended	Your pest repellent ends
+!garden.season_changed	Your Atmospheric Filter changes with the season
 !garden.shop_best_changed	Another Garden shop item is the best buy
 !garden.shop_read	A Garden shop is read
+!garden.sowdust_goal	You reach your Sowdust goal
 !garden.speed_tuned	You change the speed for a crop
 !garden.speed_wrong	Your speed is wrong for this crop
 !garden.spray_applied	You spray a plot

@@ -39,7 +39,7 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
-| `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
+| `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
@@ -850,6 +850,44 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   Each row is a crop followed by tiers 1–46. Keep this module resource separate from the
   signed release snapshot. MilestoneTableTest checks boundaries and selected final totals.
 
+## Farming alerts (`garden.pest_cooldown`, `garden.milestone_alert`, `garden.sowdust`, `garden.season_perk`)
+
+Nothing here speaks up until you ask for it, except one notice when your Atmospheric Filter changes
+with the season. The lines are in the Garden card's details (Left Alt).
+
+- **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
+  Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
+  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS and does not repeat
+  after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
+  shows its text and no early warning comes until seconds are known. Behind in one thing: SkyHanni can
+  repeat its warning until you open the wardrobe.
+- **Crop milestone goal.** Set `goal` to a tier: the card shows the crops and time left for the crop you
+  farm. `warn` announces your goal (default), every tier or nothing, `lead_seconds` (10) before, once per
+  crop and tier. It needs five seconds of steady farming. Counts from the tab list are approximate: open
+  **Crop Milestones** once for exact ones.
+- **Sowdust.** `Sowdust/h` counts farming time only. While Sowdust rises the sidebar shortens it
+  (`30.1M (+798)`), so a short number counts at the moment it steps, and a large balance needs two steps
+  or a pause. Spending, Greenhouse gains and breaks do not bend the rate. Set `goal` for the time left and
+  one notice when you have it.
+- **Atmospheric Filter.** Shows the perk of the season and the time left, for owners only: open your
+  Accessory Bag once with the filter in it. The text comes from your item's lore, so an upgraded filter
+  shows its own numbers. Reading every bag page without finding it removes the line.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `garden.pest_ready_in` | Seconds until pests can spawn, 0 when they can, absent at MAX PESTS or while only minutes are known |
+| `garden.pest_ready_soon` (`seconds`) | Once per spawn while farming, also with the notice off |
+| `garden.milestone.goal`, `garden.milestone.goal_remaining`, `garden.milestone.goal_eta` | Tier, crops and seconds, while farming below the goal |
+| `garden.milestone.soon` (`crop`, `tier`, `seconds`) | With each warning |
+| `garden.sowdust`, `garden.sowdust_per_hour`, `garden.sowdust_goal_eta` | The whole balance (absent while shortened), rate and seconds |
+| `garden.sowdust_goal` (`goal`) | The goal is reached |
+| `garden.season`, `garden.season_perk`, `garden.season_left` | Season, perk text and seconds left |
+| `garden.season_changed` (`season`, `perk`) | The season changes while you play |
+| `garden.visitor_queue_full` | The tab list says that no more visitors fit |
+
+**Not verified yet:** how the pest cooldown counts and rounds live, whether swapping gear moves it, the
+Sowdust line while farming (from SkyHanni's examples), and whether Filter Upgrade changes the numbers in the lore.
+
 ## Best crop to farm (#313)
 
 Open **Crop Milestones** in the Garden to compare every known unfinished crop beside the menu.
@@ -1341,6 +1379,10 @@ The logbook sums entries with both counters across pages opened this visit to th
 Reopening a page updates it. The panel hides the rate until all pages are read.
 “Not accepted” subtracts accepted and currently waiting visitors from visits, floored
 at zero. It includes departures. The panel names up to three visitors with no accepts.
+
+An offer that says **This Visitor has been Charmed!** is remembered per profile. The panel then
+counts **Charmed**, and the hover card says so. Turn on `mark_uncharmed` (off by default) to colour
+the visitors whose offer has not shown it yet: one you charmed counts from the next offer you open.
 
 ### Settings
 

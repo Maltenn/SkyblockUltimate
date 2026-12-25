@@ -44,6 +44,29 @@ final class GardenPatterns {
     /** Source: Skyblocker JacobsContestWidget.java, SBU raw recording 2026-12-14_09-51-05 ("Starts In: 8m"); OBSERVED */
     static final TextPattern START = TextPattern.of("tab.garden.contest_start",
             "Starts [iI]n: (?<time>.+)", "Starts in: 9m", "Starts In: 1h 5m", "Starts In: 8m");
+    /** Source: SkyHanni GardenVisitorTimer.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
+    static final TextPattern QUEUE_FULL = TextPattern.of("tab.garden.visitor_queue_full",
+            "(?i)Queue Full!?", "Queue Full!");
+    /** Source: SkyHanni PestSpawnTimer.kt, SBU raw recording 2026-12-14_09-51-05 (MAX PESTS); OBSERVED */
+    static final TextPattern PEST_COOLDOWN = TextPattern.of("tab.garden.pest_cooldown",
+            "(?<ready>READY)|(?<max>MAX PESTS)|(?<time>(?:\\d{1,2}m)?\\s*(?:\\d{1,2}s)?(?<=[ms]))",
+            "READY", "1m 58s", "1m", "58s", "MAX PESTS");
+    /**
+     * The whole number, or a short one with the last gain while it rises.
+     * Source: SkyHanni ScoreboardPattern.kt (sowdust, sowdust-gained), SBU live recording 2026-12-14; OBSERVED
+     */
+    static final TextPattern SOWDUST = TextPattern.anchored("sidebar.garden.sowdust", "Sowdust: ",
+            "Sowdust: (?<amount>\\d[\\d,]*(?:\\.(?<decimals>\\d+))?)(?<unit>[kKmMbB]?)(?: \\(\\+[\\d,.]+[kKmMbB]?\\))?",
+            "Sowdust: 30,210,307", "Sowdust: 116,235,794", "Sowdust: 6.5k (+912)", "Sowdust: 30.1M (+798)",
+            "Sowdust: 2.7B (+12)", "Sowdust: 10.7k (+3.3k)", "Sowdust: 10.7k (+1.2M)");
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (Atmospheric Filter lore, filled star on the season now); OBSERVED */
+    static final TextPattern FILTER_SEASON = TextPattern.of("item.garden.filter_season",
+            "[✦✧]\\s*(?<season>Spring|Summer|Autumn|Winter)", "✧ Spring", "✧ Summer", "✧ Autumn", "✦ Winter");
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (Atmospheric Filter lore), icons left out; OBSERVED */
+    static final TextPattern FILTER_PERK = TextPattern.of("item.garden.filter_perk",
+            "(?:(?:Grants|Earn) )?(?<perk>\\S.*?\\d+%?.*?)\\.?",
+            "Grants +25 Farming Fortune.", "Grants +20 Farming Wisdom.", "Pests spawn 15% more often.",
+            "Earn +5% Brass from Visitors.");
     /** Source: SkyHanni ComposterApi.kt, SBU raw recording 2026-12-14_09-51-05 (Time Left, Bonus); OBSERVED */
     static final TextPattern INACTIVE = TextPattern.of("tab.garden.inactive", "(?i)INACTIVE", "INACTIVE");
     /** Source: SkyHanni TabWidget.kt, SBU raw recording 2026-12-14_09-51-05 ("Full Traps: #1"); OBSERVED */
