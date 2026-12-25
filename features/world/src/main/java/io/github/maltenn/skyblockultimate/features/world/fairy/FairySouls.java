@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -355,6 +356,12 @@ public final class FairySouls implements Feature {
         always.rest();
     }
 
+    private List<Pos> missing(Set<Pos> known) {
+        var out = new ArrayList<Pos>(points.size());
+        for (Pos p : points) if (!known.contains(p)) out.add(p);
+        return out;
+    }
+
     private void refresh(boolean force) {
         if (points.isEmpty()) return;
         long now = clock.millis();
@@ -388,7 +395,7 @@ public final class FairySouls implements Feature {
             rest();
         } else {
             boolean moved = origin == null || origin.distanceTo(feet) >= 24;
-            List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
+            List<Pos> ahead = left == 0 ? List.of() : missing(known);
             Pos target = waits ? lead.pause(feet, ahead) : lead.choose(feet, ahead, moved);
             if (waits) {
                 origin = null;

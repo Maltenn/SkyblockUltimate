@@ -76,7 +76,12 @@ final class FusionCard {
     }
 
     private static String recipe(FusionPlan.Preview p) {
-        return String.join(" + ", p.inputs().stream().map(i -> i.required() + " " + i.stock().icon().name()).toList());
+        var out = new StringBuilder(48);
+        for (var i : p.inputs()) {
+            if (!out.isEmpty()) out.append(" + ");
+            out.append(i.required()).append(' ').append(i.stock().icon().name());
+        }
+        return out.toString();
     }
 
     private static Element again(FusionPlan plan, FusionPlan.Preview p) {
@@ -132,24 +137,32 @@ final class FusionCard {
         long limit = Math.max(0, rows - 2L * shown);
         var hints = new LinkedHashSet<String>();
         ToLongFunction<FusionPlan.Ingredient> rank = i -> box ? i.repeats().orElse(0) : i.stock().unit().orElse(-1);
-        items.stream().filter(i -> !box || rank.applyAsLong(i) > 0)
-                .sorted(Comparator.comparingLong(rank).reversed().thenComparing(i -> i.stock().icon().name()))
-                .limit(limit).forEach(i -> {
-                    var s = i.stock();
-                    if (box) {
-                        var set = plan.setValue(i);
-                        lines.add(Ui.row(s.icon().name(), "×" + amount(i.repeats())
-                                + (set.isPresent() ? " · " + amount(set) : "")));
-                        if (!s.age().isEmpty()) hints.add(s.age());
-                    } else {
-                        if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
-                        boolean fresh = s.fresh().orElse(false);
-                        String label = s.icon().name() + (fresh ? " · new" : "");
-                        lines.add(Ui.row(label, plan.pricing ? amount(s.unit()) : amount(s.owned()) + " owned",
-                                fresh ? Tone.INFO : Tone.NEUTRAL));
-                    }
-                });
-        long unknown = items.stream().filter(i -> i.required() == 0).count();
+        var ranked = new ArrayList<FusionPlan.Ingredient>(items.size());
+        int unknown = 0;
+        for (var i : items) {
+            if (limit > 0 && (!box || rank.applyAsLong(i) > 0)) ranked.add(i);
+            if (i.required() == 0) unknown++;
+        }
+        ranked.sort((a, b) -> {
+            int order = Long.compare(rank.applyAsLong(b), rank.applyAsLong(a));
+            return order != 0 ? order : a.stock().icon().name().compareTo(b.stock().icon().name());
+        });
+        for (int n = 0; n < Math.min(limit, ranked.size()); n++) {
+            var i = ranked.get(n);
+            var s = i.stock();
+            if (box) {
+                var set = plan.setValue(i);
+                lines.add(Ui.row(s.icon().name(), "×" + amount(i.repeats())
+                        + (set.isPresent() ? " · " + amount(set) : "")));
+                if (!s.age().isEmpty()) hints.add(s.age());
+            } else {
+                if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
+                boolean fresh = s.fresh().orElse(false);
+                String label = s.icon().name() + (fresh ? " · new" : "");
+                lines.add(Ui.row(label, plan.pricing ? amount(s.unit()) : amount(s.owned()) + " owned",
+                        fresh ? Tone.INFO : Tone.NEUTRAL));
+            }
+        }
         if (box && unknown > 0) hints.add(unknown + " not learned yet");
         if (plan.noMarket) hints.add("no market");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));

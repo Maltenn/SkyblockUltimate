@@ -126,10 +126,18 @@ final class FusionPlan {
     }
 
     Preview preview(FusionRead.Plan plan) {
-        var inputs = plan.inputs().stream().map(i -> new Ingredient(stock(i.icon(), false), i.required())).toList();
+        var inputs = new ArrayList<Ingredient>(plan.inputs().size());
+        long least = Long.MAX_VALUE;
+        boolean known = true;
+        for (var i : plan.inputs()) {
+            var input = new Ingredient(stock(i.icon(), false), i.required());
+            inputs.add(input);
+            var times = input.repeats();
+            if (times.isEmpty()) known = false;
+            else least = Math.min(least, times.getAsLong());
+        }
         var output = plan.output().map(o -> stock(new FusionRead.Icon(-1, o.name(), OptionalLong.empty()), o.fresh()));
-        var repeats = inputs.stream().anyMatch(i -> i.repeats().isEmpty()) ? OptionalLong.empty()
-                : inputs.stream().mapToLong(i -> i.repeats().orElseThrow()).min();
+        var repeats = !known || inputs.isEmpty() ? OptionalLong.empty() : OptionalLong.of(least);
         var name = plan.output().map(FusionRead.Output::name);
         int makes = name.flatMap(o -> book.recipe(plan.inputs(), o)).map(FusionBook.Recipe::count).orElse(0);
         return new Preview(inputs, output, value(plan.inputs(), name, Math.max(1, makes)), repeats, makes);
