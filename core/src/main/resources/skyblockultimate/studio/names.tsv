@@ -2979,6 +2979,7 @@ world.effigy_next_seconds	Time until an effigy is back
 world.enigma_found	Souls found
 world.enigma_guiding	You are looking for Enigma Souls
 world.enigma_known	Souls with a known place
+world.enigma_later	Enigma Souls in zones you have not been to
 world.enigma_missing	Souls missing
 world.enigma_nearest	Nearest soul
 world.enigma_nearest_distance	Distance to the nearest soul in blocks

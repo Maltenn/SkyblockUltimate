@@ -4691,6 +4691,16 @@ learned are marked at once. Without the Guide, marks start at your second find, 
 the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
 
+**Only what you can get.** The parts of the Rift open one after the other with the Timecharms. A soul in a part behind the furthest
+one you have been to waits, and the card counts those: `10 more in zones you have not been to`. Having been there means that the
+sidebar named the zone or that you have a soul of it, kept per profile (from this version on; if that leaves nothing, all count).
+We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
+
+Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
+(Behind a Living Wall, Walk of Fame), 20 Muted Bark (Tough Bark) or a second player (Two Plates, 2 Players Soul). Without it the guide
+leads to the others first, and such a soul gets a dim mark within 48 blocks that says `needs Larva Silk`. The order of the zones and
+the items are from the [Rift guide](game/guides/rift.md).
+
 **And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later
 trip for Motes or a Vampire is not a soul hunt. They last across warps, and opening a page brings them back at once. Meanwhile a missing
 soul within 24 blocks gets a small outline, only while it is in sight. The checklist, the marks in the Guide and all values except
@@ -4750,6 +4760,7 @@ All keys start with `world.enigma_souls.`.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
+- `visited_only` defaults on: souls behind the furthest zone you have been to wait.
 - `hud`, `menu_marks`, `alert` and `buttons` default on. `sound` defaults off.
 - Paste `[zone/]name=x,y,z` into `import`, separating entries with semicolons or newlines.
   Example syntax with illustrative coordinates is `Wyld Woods/Tough Bark=10,70,-20; Some Soul=1,2,3`.
@@ -4761,6 +4772,7 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
+- `world.enigma_later` counts missing souls in zones you have not been to, and is absent without any.
 - `world.enigma_guiding` is true while the guide is up: during a hunt, or on every visit with `hunting_only` off.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no

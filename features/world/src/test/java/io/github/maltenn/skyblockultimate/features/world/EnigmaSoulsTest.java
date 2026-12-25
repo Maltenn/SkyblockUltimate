@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -256,6 +258,85 @@ class EnigmaSoulsTest {
         assertEquals(1, shapes().stream().filter(Shape.Beam.class::isInstance).count());
         for (Shape shape : marks()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul (not checked)"), label.text());
         assertTrue(card().contains("Soul (not checked)") && card().contains("Open the Rift Guide to see what you miss"), card());
+    }
+
+    private void zonePage(String zone, String... souls) {
+        var items = new ArrayList<SlotItem>();
+        for (String soul : souls) items.add(slot(items.size() + 1, "Enigma: " + soul, "✖ Not completed yet!"));
+        game.accept(new Facts.MenuOpened(1, GameText.of(zone + " ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, items));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void area(String name) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ " + name))));
+        game.ticks(20);
+    }
+
+    private String labels() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text())
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    @Test
+    void zonesBehindTheFurthestOneWait() {
+        newPlayer();
+        settings.set(EnigmaSouls.MAX_MARKERS, 52L);
+        zonePage("Wyld Woods", "Next to Enigma");
+        zonePage("Village Plaza", "Horsing Around");
+        assertTrue(labels().contains("Next to Enigma") && !labels().contains("Horsing Around"), labels());
+        assertEquals(1L, values.get(EnigmaSouls.LATER).orElseThrow());
+        assertTrue(card().contains("1 more in zones you have not been to"), card());
+        settings.set(EnigmaSouls.VISITED_ONLY, false);
+        assertTrue(labels().contains("Horsing Around"), labels());
+        settings.set(EnigmaSouls.VISITED_ONLY, true);
+        area("Village Plaza");
+        assertTrue(labels().contains("Horsing Around"), labels());
+        assertTrue(values.get(EnigmaSouls.LATER).isEmpty());
+        area("Wyld Woods");
+        game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        area("Wyld Woods");
+        assertTrue(labels().contains("Horsing Around"), "having been there lasts: " + labels());
+        profile(2);
+        area("Wyld Woods");
+        zonePage("Wyld Woods", "Next to Enigma");
+        zonePage("Village Plaza", "Horsing Around");
+        assertFalse(labels().contains("Horsing Around"), "but not on another profile");
+    }
+
+    @Test
+    void aZoneNotReachedIsBetterThanNothing() {
+        newPlayer();
+        zonePage("Mountaintop", "Ikrus");
+        assertTrue(labels().contains("Ikrus"), labels());
+        assertTrue(values.get(EnigmaSouls.LATER).isEmpty());
+    }
+
+    @Test
+    void soulsWithoutTheirToolComeLast() {
+        newPlayer();
+        var events = game.kernel().events();
+        events.post(new InventorySnapshot(Map.of()));
+        feet = new Vec3(-108, 100, 123);
+        zonePage("Wyld Woods", "Between Branches", "Next to Enigma");
+        assertEquals("Next to Enigma Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        assertTrue(labels().contains("Between Branches Soul · needs Larva Silk"), labels());
+        events.post(new InventorySnapshot(Map.of(0, new SkyblockItem("LARVA_SILK", Optional.empty(), "Larva Silk", List.of(), 1,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()))));
+        game.ticks(20);
+        assertFalse(labels().contains("needs"), labels());
+    }
+
+    /** A renamed soul or zone would lose its place in the order without a word. */
+    @Test
+    void theOrderKnowsEverySoulAndZone() {
+        var names = SoulCatalog.BUNDLED.souls().stream().map(SoulCatalog.Soul::name).toList();
+        for (String soul : SoulReach.souls()) assertTrue(names.contains(soul), soul);
+        for (var soul : SoulCatalog.BUNDLED.souls())
+            assertTrue(SoulReach.stage(soul.zone()) > 0 || List.of("Wyld Woods", "Black Lagoon").contains(soul.zone()), soul.zone());
+        assertEquals(6, SoulReach.stage("Mountaintop"));
+        for (String broken : List.of("", "7", "-1", "x", "11")) assertEquals(0, SoulReach.parse(broken));
+        assertEquals(6, SoulReach.parse("6"));
     }
 
     private static SlotItem slot(int slot, String name, String status) {

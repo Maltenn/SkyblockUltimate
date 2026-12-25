@@ -157,6 +157,7 @@ fastest inquisitor kill > world.diana_times
 is my crown maxed > world.diana_crown
 what should i upgrade for diana > world.diana_gear
 missing enigma souls > world.enigma_souls
+enigma souls in zones i have been to > world.enigma_souls.visited_only
 arrow to waypoint > world.guide_line
 hoppity phone call > world.hoppity_call
 eggs left today > world.hoppity_eggs
