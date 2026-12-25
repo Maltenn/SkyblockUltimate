@@ -2281,6 +2281,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.dungeon.quiz.correct` | observed | Skyblocker Trivia.java — Statue confirms question `number` (1–3) answered correctly |
 | `chat.dungeon.quiz.done` | observed | Skyblocker Trivia.java — Statue announces all questions answered or test passed |
 | `chat.dungeon.quiz.failed` | observed | Skyblocker Trivia.java — Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.start` | observed | Odin QuizSolver.kt — Oruo's greeting, the first question comes 11 seconds later |
+| `chat.dungeon.quiz.more` | observed | Odin QuizSolver.kt — `2 questions left...` or `One more question!`, the next one comes 5 seconds later |
 | `chat.dungeon.quiz.statue` | observed | Skyblocker Trivia.java — Any line from Oruo or Ouro the Omniscient |
 | `chat.dungeon.quiz.q_watcher` | observed | Skyblocker Trivia.java — Watcher status |
 | `chat.dungeon.quiz.a_watcher` | observed | Skyblocker Trivia.java — Stalker |

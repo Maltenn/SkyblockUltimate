@@ -34,7 +34,7 @@ class QuizTest {
     private static final String NPC = "[NPC] Oruo the Omniscient: ";
     private static final String[] RICK = {"   Which brother lives in the Spider's Den?", "  ⓐ Bob", "  ⓑ Rick", "  ⓒ Pat"};
     private static final String NEXT = NPC + "Question 1 answered correctly!";
-    private final Instant now = Instant.ofEpochSecond(SkyblockCalendar.EPOCH_SECOND + 499 * SkyblockCalendar.YEAR_SECONDS + 300);
+    private Instant now = Instant.ofEpochSecond(SkyblockCalendar.EPOCH_SECOND + 499 * SkyblockCalendar.YEAR_SECONDS + 300);
     private ReplayHarness harness;
     private Values values;
     private Settings settings;
@@ -95,6 +95,35 @@ class QuizTest {
         burst(NEXT);
         String[] last = {first[0], "  ⓐ Old Dragon", "  ⓑ Wise Dragon", "  ⓒ Boomer Dragon"};
         assertEquals(List.of(Decision.KEEP, wrong(last[1]), wrong(last[2]), right(last[3])), burst(last));
+    }
+
+    @Test
+    void countsDownToEachQuestion() {
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst("[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know.");
+        assertEquals(11.0, values.get(NEXT_IN).orElseThrow());
+        assertEquals("in 11.0s", values.get(CARD).orElseThrow().label());
+        now = now.plusMillis(9_000);
+        harness.ticks(2);
+        assertEquals(2.0, values.get(NEXT_IN).orElseThrow());
+        burst(RICK);
+        harness.ticks(2);
+        assertTrue(values.get(NEXT_IN).isEmpty());
+        assertEquals("ⓑ Rick", values.get(CARD).orElseThrow().label());
+        burst(NEXT, "[STATUE] Oruo the Omniscient: 2 questions left... Then you will have proven your worth to me!");
+        assertEquals(5.0, values.get(NEXT_IN).orElseThrow());
+        assertEquals(2, values.get(CARD).orElseThrow().number());
+        // The question never came: back to plain waiting.
+        now = now.plusMillis(6_000);
+        harness.ticks(2);
+        assertTrue(values.get(NEXT_IN).isEmpty());
+        assertEquals("waiting", values.get(CARD).orElseThrow().label());
+        burst("[STATUE] Oruo the Omniscient: One more question!");
+        assertEquals(5.0, values.get(NEXT_IN).orElseThrow());
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✖]"));
+        harness.ticks(5);
+        assertTrue(values.get(NEXT_IN).isEmpty());
     }
 
     private void room(String name, RoomFrame frame) {

@@ -563,7 +563,7 @@ or failed tab entry, a named failure in chat or the boss cue stops watching even
 
 Full minimax prefers the quickest win and slowest loss. Among equal moves it favours the most
 losing replies for the AI, then the fewest winning replies, then centre, corners, edges and
-reading order. Rule values clear when the board disappears.
+reading order. A test plays every answer against every reply: it never loses. Rule values clear when the board disappears.
 
 - `dungeon.tictactoe_state` gives `your_move`, `waiting`, `won`, `lost`, `draw` or `unknown`.
 - `dungeon.tictactoe_move` names the suggested cell (such as `top_left` or `center`) only on your turn.
@@ -590,6 +590,10 @@ The HUD shows the round out of three, a short question label and the answer, `un
 `unknown`. Quiz listens before the first tab snapshot or while the tab shows `Quiz: [✦]`.
 A solved or failed tab entry or statue announcement ends the puzzle. Leaving the dungeon
 releases the widget and listeners. A new run starts fresh.
+
+Before a question the card counts down to it: 11 seconds after Oruo's greeting, 5 seconds after
+`2 questions left...` and `One more question!` (lines and times from Odin's QuizSolver.kt).
+It counts server ticks, so lag moves it along.
 
 ### Answer data
 
@@ -635,6 +639,7 @@ the question ends. An unsure answer marks nothing.
 | `dungeon.quiz_answer` | Letter and text, for example `ⓑ Rick`, only for a single answer |
 | `dungeon.quiz_question` | Question slug or `unknown` |
 | `dungeon.quiz_round` | 1 to 3 |
+| `dungeon.quiz_next_in` | Seconds until the next question, only while it counts |
 
 | Trigger | Fields |
 | --- | --- |
@@ -695,7 +700,9 @@ qualifies with three blazes before tab or one while listed. A death counts immed
 as does one disappearance within 16 blocks while the rest remain visible. After three
 seconds without a Blaze failure, the first accepted end kill locks the order. Until then
 a placed chest above the column means highest first, below means lowest first. The nearby
-block scan reaches only a 12-block cube. A remembered chest beats the entry guess. A
+block scan reaches only a 12-block cube. The room name comes before both: Skyblocker and
+Odin agree that Higher Blaze is lowest health first and Lower Blaze highest first, so the
+order stands on entering. A remembered chest beats the entry guess. A
 median more than three blocks above entry suggests lowest first, below suggests highest
 first. An accepted unexpected kill shows **Check order** and corrects the guess when
 possible. A middle kill leaves the order uncertain. DungeonCallouts owns failure titles.
@@ -703,18 +710,19 @@ possible. A middle kill leaves the order uncertain. DungeonCallouts owns failure
 - `dungeon.blaze_state` gives `searching`, `active`, `tie`, `mismatch`, `done` or `failed`.
   The last two stay until the run changes. `dungeon.blaze_hud` mirrors the panel switch.
 - `dungeon.blaze_direction` gives `lowest_first`, `highest_first` or `unknown`.
-  `dungeon.blaze_source` gives `setting`, `kill`, `chest`, `height` or `none`, with
+  `dungeon.blaze_source` gives `setting`, `room`, `kill`, `chest`, `height` or `none`, with
   `_conflict` on disagreement.
 - Read `dungeon.blaze_left`, `dungeon.blaze_total` (largest simultaneous count),
   `dungeon.blaze_killed`, `dungeon.blaze_next_health` when known and
-  `dungeon.blaze_warning` (`multi_arrow` only while holding a listed bow).
+  `dungeon.blaze_warning` (`multi_arrow` only while holding a listed bow, `bouncy_arrows`
+  for an Archer, whose arrows bounce by the wiki; one small line per puzzle, also `warn_bow`).
 - Triggers under `dungeon.` include `blaze_found` once with `total`, `direction`, `source`,
   `blaze_direction` with `direction`, `source` on a new known order, `blaze_killed` with
   `left` and text `in_order` (`true`, `false`, `unknown`), `blaze_done` and `blaze_failed`.
 
-This feature excludes room recognition, maps, chest waypoints, Archer bouncing-arrow
-detection, party messages and other puzzles (Creeper Beams, Boulder, Ice Path,
-Ice Fill, Teleport Maze and Quiz).
+A failed room opens again after somebody uses Architect's First Draft: the tab showed ✖ and
+then ✦. The same holds for Tic Tac Toe, Three Weirdos, Quiz, Ice Fill and the puzzle status.
+Which class shot a wrong blaze is not known: the game does not say whose arrow it was.
 
 **Unverified in game.** Use `/sbu record` in both chest variants. Pause five seconds at
 the door, look up and down the column, kill in order and stop recording. Ideally capture
@@ -1494,6 +1502,11 @@ Follow the brighter steps and the outline on the next tile. Slow down at
 `turn` labels so a corner doesn't register as a diagonal. The route covers
 each open tile once and ends at the opposite middle tile. The solver checks
 chessboard colours and connectivity and stops after 200,000 search steps.
+With a way found it looks on for one with fewer turns.
+
+In the known room (`dungeons.rooms`) the three squares, their entry and their exit are exact
+and nothing is searched. On the 15 squares Odin has recorded ways for, in all four rotations,
+ours have as few turns or fewer, except the emptiest 7×7 (18 or 19 turns, 16 are possible).
 Opposite middle tiles have the same colour, so a complete route needs an odd
 number of walkable cells. A full 3×3 or 7×7 also has the wrong colour counts.
 
@@ -1514,7 +1527,7 @@ out every path on a fully read board. Step off to reset.
 
 | Value | Meaning |
 | --- | --- |
-| `dungeon.ice_fill_state` | `waiting`, `route`, `off_route` (two seconds after recovery), `no_route`, `unreadable` or `done` |
+| `dungeon.ice_fill_state` | `waiting`, `route`, `off_route` (two seconds after recovery), `no_route`, `unreadable`, `failed` or `done` |
 | `dungeon.ice_fill_board` | Board 1, 2 or 3 by size |
 | `dungeon.ice_fill_left` | Free cells still to walk |
 | `dungeon.ice_fill_obstacles_read` | Whether every ice cell has a reading above it |
@@ -1538,8 +1551,7 @@ heights, and whether radius 12 covers the whole 7×7 from its entry. Capture
 a misstep to distinguish a reset from failure and leave an unfinished board
 to check whether it resets.
 
-Outside this work are room recognition and the map (`dungeon-map`), Ice Path
-(silverfish), Boulder, party sharing, automatic movement, key presses and sounds.
+Outside this work are party sharing, automatic movement, key presses and sounds.
 
 ## Boulder (`dungeons.boulder`, #512)
 
@@ -1551,8 +1563,8 @@ Once a gap opens, follow the line to the far edge and walk to the chest.
 All marks respect walls. Nothing clicks, moves you or sends chat or commands.
 
 The reader looks for groups of 3×3 plank footprints on the same layer in
-any rotation. It uses the chest to locate the middle column and the goal
-side, without room recognition. Otherwise it takes the entrance from where
+any rotation. In the known room (`dungeons.rooms`) the board is exact. Without it the
+chest locates the middle column and the goal side, five blocks behind the grid. Otherwise it takes the entrance from where
 you stand outside the boxes and fits the grid to their outer edges. A
 short span can leave the frame uncertain. Look for **tentative** and a
 `?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
@@ -1560,7 +1572,10 @@ Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
 
 Breadth-first search counts only presses. Walking is free, including along
-the entrance. Each plan uses the fewest presses for that board. A click
+the entrance. Each plan uses the fewest presses by those rules. For the eight boards
+Odin knows (`boulder.csv`, BSD-3-Clause) its recorded way is used when it is shorter: some
+of those presses push a box into a place our rules call taken. After every press the board
+is read again, so a way that does not hold is planned anew. A click
 shows a pending hint for up to two seconds. Only a moved box advances the
 plan. A different move, including a teammate's, starts a fresh search.
 **No solution from here** means the search exhausted the possibilities.
@@ -1599,8 +1614,7 @@ wide read see the full board and chest from the door? Capture a correct
 press, a wrong press, a teammate's press and whether a blocked board resets
 or fails.
 
-Outside this work are room recognition and the map (`dungeon-map`), party
-sharing, sounds and titles, automatic presses, key presses and other puzzles.
+Outside this work are party sharing, sounds and titles, automatic presses and key presses.
 
 ## Creeper Beams (`dungeons.creeper`, #539)
 
@@ -1613,11 +1627,11 @@ It never aims, shoots, clicks, moves you or sends anything to the server.
 The nearest creeper standing on a sea lantern or prismarine supplies the
 centre of its bounding box. Its support block is excluded. Without a visible
 creeper, the solver looks for a cluster where at least three segments cross.
-A `?` marks a tentative centre or a greedy plan. There are no room templates,
-fixed heights or assumed beam counts.
+A `?` marks a tentative centre or a greedy plan. In the known room (`dungeons.rooms`)
+the centre is exact without either, and lanterns of other rooms are ignored.
 
-Only segments at least four blocks long passing within 0.9 blocks of the
-centre qualify, with the centre projected between 5% and 95% along them.
+Only segments at least four blocks long passing within 1.85 blocks of the
+centre qualify (the real beams miss it by up to that much), with the centre projected between 5% and 95% along them.
 After reserving completed pairs, the solver maximizes the number of disjoint
 pairs, then minimizes total squared miss. Above 24 candidate endpoints it
 uses a tentative greedy plan. One prismarine block alone can still be a target.
@@ -1627,8 +1641,10 @@ matched again as readings change. Simultaneous links can be ambiguous.
 After ten stable scans with a centre, the wide block read stops. Block
 changes still update remembered targets outside scan range. An unknown
 change or moving over eight blocks from the last full read restarts it.
-The top of the scan is only 12 blocks above the player. An unmatched
-upward line can warn of a missing high partner. Moving higher may help.
+The top of the scan is only 12 blocks above the player. In the known room the
+two lanterns on the ceiling are read one by one, so none is out of reach. In an
+unknown one an unmatched upward line can warn of a missing high partner.
+Lantern places: Odin (`creeper_beams.csv`, BSD-3-Clause).
 
 ### Values and rules
 
@@ -1664,10 +1680,8 @@ possible or reversible and how many beams solve the puzzle.
 
 ### Not in this run
 
-Room recognition and the map (`dungeon-map`), party sharing, sounds,
-titles, aim help, automatic shooting and other puzzles are outside this
-feature. If the recording shows higher targets, follow up with a taller
-wide-read overload while keeping the current clamp.
+Party sharing, sounds, titles, aim help and automatic shooting are outside
+this feature.
 
 ## Ice Path (`dungeons.silverfish`, #540)
 
@@ -1680,8 +1694,9 @@ fainter lines. All marks respect walls.
 The nearest visible silverfish standing on ice selects the floor height.
 The reader follows connected ice and packed ice in four directions and
 takes the bounding rectangle. Holes and any non-air block standing on the
-floor are walls. This needs no room recognition, fixed coordinates or
-assumed board size. The wide scan reaches 24 blocks horizontally and
+floor are walls. The board is 17×17 with an open edge. In the known room
+(`dungeons.rooms`) the way out is exact. Otherwise a 17×17 board leaves
+through the middle of its far side, and other sizes go by their gates. The wide scan reaches 24 blocks horizontally and
 three vertically outside the normal scan.
 
 Adjacent open border cells form a gate. With several gates the solver
@@ -1732,9 +1747,8 @@ appears on solve.
 
 ### Not in this run
 
-Room recognition and the map (`dungeon-map`), hit chat lines (need
-reference-backed patterns), party sharing, sounds, titles, hit, aim or
-movement assistance beyond drawing, and other puzzles are outside #540.
+Hit chat lines (need reference-backed patterns), party sharing, sounds,
+titles, hit, aim or movement assistance beyond drawing are outside #540.
 
 ## Teleport Maze (`dungeons.teleport_maze`, #550)
 
@@ -1745,10 +1759,10 @@ gives its distance and compass direction. All marks respect walls.
 
 The solver reads placed End Portal Frames within 32 blocks horizontally
 and four vertically. It ignores pads over 20 blocks from the centroid and
-waits for at least six pads. The two nearest the remaining centroid form
-the centre. The first centre pad you stand on or leave is the start.
-The other is the presumed end. No room recognition or fixed coordinates
-are needed.
+waits for at least six pads. In the known room (`dungeons.rooms`) the start and
+the end are exact. Otherwise the two pads that share no cell with others form the
+centre, the first of them you stand on or leave is the start and the other
+the presumed end.
 
 A jump must cover more than four blocks in one client tick. Both feet
 positions must be on a pad or within 1.5 blocks of one. This filters out
@@ -1761,13 +1775,18 @@ The solver checks three sources in order.
 
 1. **Seen** means you jumped to the presumed end. The origin wins over
    predictions. Tracking stops on this jump or a solved tab entry.
-2. **By facing** uses only the arrival yaw. A pad must be at least two
-   blocks ahead and within 0.9 blocks of that line. The solver keeps
+2. **By facing** looks along the arrival yaw from where you stand. A pad must be at
+   least two blocks ahead, within 32 blocks, and the line must meet a box .75 blocks
+   wider than the pad on each side. The solver keeps
    unused outer pads common to the hints. One match from two or more
    agreeing hints counts as exact. A single hint or a best guess after
    disagreement gets a `?`. Ties stay visible as possible pads.
 3. **By elimination** picks the last unused outer pad when there is no
    facing answer.
+
+While the answer is open, the pad of your cell worth trying next is marked `next`: the one
+the hints leave, else an unused one. Over 1000 random mazes this always found the end, in
+fewer than nine jumps on average.
 
 ### Values and rules
 
@@ -1785,9 +1804,9 @@ clears the tracker.
 
 ### Settings
 
-Under `dungeons.teleport_maze.`, `enabled`, `hud`, `marks`, `show_used`
-and `look_hint` default on. Turn on `show_centre` for `start` and
-`end ?`. Set `color_good` and `color_used` to RRGGBB or AARRGGBB.
+Under `dungeons.teleport_maze.`, `enabled`, `hud`, `marks`, `show_used`,
+`look_hint` and `next` default on. Turn on `show_centre` for `start` and
+`end`. Set `color_good` and `color_used` to RRGGBB or AARRGGBB.
 Empty fields use 9ECE6A and F7768E respectively.
 
 ### Not verified yet
@@ -1801,15 +1820,34 @@ Note the solved tab mark, chest or chat at the end.
 
 ### Not in this run
 
-Room recognition and the map (`dungeon-map`), teammate teleports, party
-sharing, tracers, sounds, titles and other puzzles are out
+Teammate teleports, party sharing, tracers, sounds and titles are out
 of scope. There is no packet hook. If ticks miss jumps, an experimental
 `PlayerPosition` event could follow. The solver never aims, moves, clicks
 or sends anything.
 
 ## Water Board (`dungeons.water_board`)
 
-With Water Board open in tab, seven placed levers define the rotation and height.
+The room has four boards with ten sets of three closed doors each. For all forty we have two
+plans that players timed (`water_plans.csv`, with their notices beside it), chosen with `plan`:
+
+- `steady` (default): Skyblocker's plans. Some levers before the water, then few and far apart.
+  Their authors measured the time from the water lever to the last door: 10.8 to 16.6 seconds.
+  The card shows it as the finish time.
+- `fast`: Odin's optimised plans. The water first, then 3 to 10 pulls within 5.7 to 10.5 seconds,
+  the last doors soon after. Some follow in under half a second and need speed. Odin gives no
+  finishing time, so the card shows none.
+
+A plan starts from a dry board with any levers already pulled: the ones to put back come first,
+down one side of the room and up the other. Before the water the order does not matter. The
+clock starts when you pull the water lever and counts server ticks. A pull up to 1.5 seconds
+beside its time keeps the plan. In every other case (joined midway, a wrong lever, other doors)
+the solver below plans from what it reads. When it finds nothing while the water runs, the card
+says **Water off, then a new plan**, waits until the board is dry and starts again.
+
+### The solver
+
+With Water Board open in tab, the known room (`dungeons.rooms`) or seven placed levers define
+the rotation and height.
 The solver reads two complete boxes through `Mobs.watchArea`. One holds the 19 × 24 front
 and back planes and the other holds five doors and the wool below them. Air and water
 are passable. A switch material on the back plane means a retracted block. Other solid
@@ -1820,29 +1858,32 @@ order along the left axis. A `?` warns when the default is in use.
 The simulator starts with the observed water and switches. Water falls, then follows
 the closer drop within five cells on landing. Ties feed both sides. With no such drop,
 water spreads up to seven cells each way. A cut supply drains one layer at a time.
-An outlet toggles once per wet interval. Fall, spread and drain each assume four ticks
-per cell pending a recording.
+An outlet toggles once per wet interval. Fall, spread and drain each take five ticks
+per cell, as water does in Minecraft, pending a recording.
 
 The client spends roughly one millisecond per planning slice. It tries pre-water settings
 and up to five timed moves at switch, landing and settled events, bounded to 512 nodes
 and 480 simulated ticks ahead. It rejects contact with open gates and prefers the earliest
-successful finish, then fewer flips. This is a bounded search. The card stays hidden while reading or planning.
+successful finish, counting half a second for each lever before the water, then fewer flips.
+Two pulls are never closer than the walk between their levers, and the first leaves time to
+get there. A late pull keeps the plan when the rest, moved along, still opens the doors. This is a bounded search. The card stays hidden while reading or planning.
 If no plan is found, only a useful aimed result (outlets reached or drainage) appears
 as a single line. Unchanged scans reuse the projected paths and lever marks. Aim at a lever or switch material
 to compare paths and see filled extensions or outlined retractions.
 
 Near the board, the dungeon card and standalone widget show the next numbered step,
 its countdown and the predicted total time once running. Marks respect walls.
-Entrance water starts the clock. When joining mid-flow or missing the event, the first
+The pull of the water lever starts the clock, or the entrance water without one. When joining mid-flow or missing the event, the first
 wet entrance scan supplies the time origin, so times are relative to observation.
 Movement of a switch within one second of lever use checks its identity. A correction
 shows `Levers re-read`. Wrong or missed flips and water deviations trigger a fresh search
 with a short `Re-planned` hint. Nothing clicks, changes input or sends chat.
 
 Under `dungeons.water_board.`, `enabled`, `hud`, `marks`, `path` and `preview` start on.
+`plan` is `steady` or `fast`; a change counts from the next start.
 `color_next` and `color_later` accept optional RRGGBB overrides.
-Values under `dungeon.water_board_` include `state` (reading, planning, ready, running,
-replanned, no_plan or done), `next`, `next_in` in seconds, `steps_left`, `finish` in seconds
+Values under `dungeon.water_board_` include `state` (reading, planning, draining, ready, running,
+replanned, restart, open once every door is open, no_plan or done), `next`, `next_in` in seconds, `steps_left`, `finish` in seconds
 and initial closed `gates`. Triggers under the same prefix are `flip` (lever, step),
 `replanned` (reason water, lever or identity) and `done` (seconds, flips, replans).
 
@@ -1853,11 +1894,12 @@ handedness (+X assumed left), bounds, entrance, walls, door and wool positions, 
 three present gates mean closed, and whether each outlet has a colour marker. Match each
 outlet to the gate it toggles. Measure fall, spread and drain intervals, check the five
 and seven cell limits and whether water sends id changes or only block state changes.
-Compare predicted and actual finishes before drawing speed conclusions.
+Compare predicted and actual finishes before drawing speed conclusions. Time both plans on the
+same board, and check that the water lever turns the water off and that the board then drains.
 
 ### Not in this run
 
-Live speed calibration, a second optimized plan, party sharing and default sounds.
+Live speed calibration, party sharing and default sounds.
 
 ## Simon Says (`dungeons.simon_says`, #446)
 
@@ -2496,7 +2538,8 @@ The panel scans the whole tab list. A sparkle means open, a check means solved a
 means failed. Other symbols show as unknown. A result in chat appears immediately, even
 before the room appears in tab. A completed tab row can correct the result and supply a
 player in parentheses. Without a name the panel keeps the one from chat. A delayed open
-row cannot undo a result. Missing rows stay until reset, with a hint such as `2 of 3 read`.
+row cannot undo a result. A row the tab itself showed as failed and then as open again was reset
+with Architect's First Draft: it counts as open, and a second failure is told again. Missing rows stay until reset, with a hint such as `2 of 3 read`.
 Results stay through the boss fight; a new run, floor or profile clears them.
 
 ### Values and rules

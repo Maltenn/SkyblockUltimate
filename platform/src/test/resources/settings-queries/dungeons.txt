@@ -135,6 +135,7 @@ f7 boss timers > dungeons.tick_timers
 tic tac toe > dungeons.tictactoe
 water board solver > dungeons.water_board
 water puzzle levers > dungeons.water_board
+water board fast plan > dungeons.water_board
 three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter
