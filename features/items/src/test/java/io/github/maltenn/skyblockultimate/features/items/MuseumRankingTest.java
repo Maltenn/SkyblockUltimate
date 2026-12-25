@@ -65,6 +65,6 @@ class MuseumRankingTest {
         assertTrue(row(set, prices, null, Set.of("A", "B", "C", "D")).owned());
         // What nobody can price comes after everything with a price, whatever the order.
         var known = new Row(new MuseumChains.Entry("H", 1, "", false, false, List.of("H")), "H", 1e9, false);
-        for (String sort : List.of("xp_per_coin", "cheapest")) assertTrue(order(sort, false).compare(known, row) < 0, sort);
+        for (String sort : List.of("xp_per_coin", "cheapest")) assertTrue(order(sort, false, 0).compare(known, row) < 0, sort);
     }
 }
