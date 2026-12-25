@@ -825,4 +825,53 @@ class HudRuntimeTest {
         run(moving, clock, space, 300);
         assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
     }
+
+    /** Cards that show nothing are left out of the arranging: what is placed against them must not notice. */
+    @Test
+    void anEmptyCardStillHoldsTheSpotOfTheCardsPlacedAgainstIt() {
+        Id top = Id.of("test.top");
+        Id low = Id.of("test.low");
+        hud.add(HudWidget.builder(top.value()).placement(Placement.screen(Anchor.TOP_LEFT, 60, 80))
+                .content(v -> v.get(PURSE).<Element>map(p -> Element.text("Top")).orElse(Element.EMPTY)).build());
+        hud.add(HudWidget.builder("test.between").placement(Placement.below(top, 3))
+                .content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder(low.value()).placement(Placement.below(Id.of("test.between"), 3))
+                .content(v -> Element.text("Low")).build());
+        hud.add(HudWidget.builder("test.alone").placement(Placement.screen(Anchor.TOP_LEFT, 60, 80))
+                .content(v -> Element.EMPTY).build());
+        frame(null);
+        assertEquals(83, hud.drawnRects().get(low).y(), "its own gap, not that of the empty one");
+        assertEquals(60, hud.drawnRects().get(low).x());
+        values.publish(PURSE).set(1L);
+        frame(null);
+        var above = hud.drawnRects().get(top);
+        assertEquals(above.bottom() + 3, hud.drawnRects().get(low).y());
+    }
+
+    @Test
+    void anEmptyCardInFocusTakesNoRoom() {
+        Id shown = Id.of("test.shown");
+        hud.add(HudWidget.builder("test.empty").content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder(shown.value()).content(v -> Element.text("Shown")).build());
+        hud.setFocus(List.of(shown));
+        frame(null);
+        var alone = hud.drawnRects().get(shown);
+        hud.setFocus(List.of(Id.of("test.empty"), shown));
+        frame(null);
+        assertEquals(alone, hud.drawnRects().get(shown));
+    }
+
+    @Test
+    void aSharedPlaceMakesRoomForACardOfItsOwn() {
+        Id place = Id.of("test.place");
+        Id other = Id.of("test.other");
+        Placement corner = Placement.screen(Anchor.TOP_LEFT, 4, 4);
+        hud.add(HudWidget.builder(place.value()).placement(corner).content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder("test.turn").placement(corner).takesTurns(place.value(), 10)
+                .content(v -> Element.text("Turn")).build());
+        hud.add(HudWidget.builder(other.value()).placement(corner).content(v -> Element.text("Other")).build());
+        frame(null);
+        assertEquals(4, hud.drawnRects().get(other).y());
+        assertTrue(hud.drawnRects().get(Id.of("test.turn")).y() > 4);
+    }
 }
