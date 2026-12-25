@@ -824,6 +824,11 @@ further pearls and makes the result partial. The next own eye, spawn or Protecto
 ends collection early. Leaving or disabling saves partial progress quietly.
 One local chat line has the full breakdown. The card lingers for 20 seconds.
 
+**While the altar fills**, in the Dragon's Nest with an eye in your inventory or one of yours in the altar, the card says how many
+eyes of your own are enough for any armor piece and for the Legendary pet at the place you usually take. That is the middle place
+of your last ten fights, so it needs three with a known place. The numbers are the [guide's table](game/guides/dragons-and-the-end.md#how-many-eyes-to-place):
+enough even far behind the first place. No card before somebody places an eye, so that Zealot farmers with eyes see nothing.
+
 The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt

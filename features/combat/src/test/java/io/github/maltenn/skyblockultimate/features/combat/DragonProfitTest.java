@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 import static io.github.maltenn.skyblockultimate.features.combat.DragonProfit.*;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -273,6 +274,41 @@ class DragonProfitTest {
         assertEquals(3L, values.get(FIGHT_PLACE).orElseThrow());
         chat(DOWN);
         assertTrue(values.get(FIGHT_PLACE).isEmpty() && values.get(FIGHT_WEIGHT).isEmpty());
+    }
+
+    private void usualPlaces(int... places) {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("dragon_profit"));
+        var rows = new ArrayList<String>();
+        for (int place : places) rows.add(new DragonLedger.Result(DragonKind.OLD, place, 10, 270, 0, 0, 0, false, false, false).encode());
+        tracker.setLabel("recent", String.join(";", rows));
+    }
+
+    @Test void theAltarSaysHowManyEyesAreEnough() {
+        usualPlaces(2, 0, 1, 5, 2);
+        chat("☬ Jarre07 placed a Summoning Eye! (1/8)");
+        game.ticks(10);
+        assertTrue(values.get(CARD).isEmpty(), "somebody else's dragon, and no eye to place");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, NpcAskBookTest.stack("Summoning Eye", "SUMMONING_EYE", 1))));
+        game.ticks(10);
+        String card = values.get(CARD).orElseThrow().toString();
+        for (String part : List.of("Altar 1/8", "Usually ~#2", "~2 eyes", "~3 eyes")) assertTrue(card.contains(part), card);
+        assertFalse(card.contains("You placed"));
+        chat("☬ You placed a Summoning Eye! (2/8)");
+        game.ticks(10);
+        assertTrue(values.get(CARD).orElseThrow().toString().contains("You placed"));
+        board("The End");
+        game.ticks(10);
+        assertTrue(values.get(CARD).isEmpty(), "away from the altar");
+        board("Dragon's Nest");
+        chat(SPAWN);
+        assertTrue(values.get(CARD).orElseThrow().toString().contains("Old Dragon"));
+    }
+
+    @Test void theAltarStaysQuietWithoutAKnownPlace() {
+        usualPlaces(2, 0, 2);
+        chat(EYE);
+        game.ticks(10);
+        assertTrue(values.get(CARD).isEmpty());
     }
 
     private void area(String... lines) {

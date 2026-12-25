@@ -50,6 +50,12 @@ record DragonLedger(Store store) {
         return list;
     }
 
+    /** The middle place of the last fights, or 0 with fewer than three of them. The worse one of two middles. */
+    long usualPlace() {
+        long[] places = recent().stream().mapToLong(Result::place).filter(place -> place > 0).sorted().toArray();
+        return places.length < 3 ? 0 : places[places.length / 2];
+    }
+
     long best(String key, long fallback) {
         try {
             return store.label(key).map(Long::parseLong).orElse(fallback);

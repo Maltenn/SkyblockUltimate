@@ -16,6 +16,12 @@ record DragonWeight(long base, long eyes, long share, boolean minimum) {
         return place <= 12 ? 80 : 70;
     }
 
+    /** The fewest own eyes that are enough for a gate at this place, however far behind the first place. */
+    static long eyesFor(int gate, long place) {
+        long sure = base(place, 1) + (place == 1 ? 100 : 0);
+        return Math.max(0, Math.ceilDiv(gate - sure, 100L));
+    }
+
     static DragonWeight of(long place, long eyes, double damage, double top) {
         if (place == 1 && top == 0) top = damage;
         return new DragonWeight(base(place, damage), eyes * 100,
