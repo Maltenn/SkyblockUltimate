@@ -1694,6 +1694,7 @@ the 32-block range limit even for long-distance packets. Range and expiry refres
   separate counters per profile, then extras share Other. The card ranks up to three by session
   value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
   Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
+- Mite Gel from the Endermites of a Nest counts for three minutes after it, picked up or straight into the sack.
   `/sbu tracker reset ender_nodes` clears session counts and active-hour rates, keeping totals.
 - The card starts hidden in `/sbu hud`. Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
   off, `color` is ARGB `FFC77DFF`, `range` defaults to 32 blocks (8–32) and `hold` to five
@@ -3392,6 +3393,9 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
+- A trophy fish counts the Magmafish it is filleted into, at the price of the moment, from its chat line.
+- `fishing.tracker.leave_out` takes parts of item names split by commas, such as `bronze, raw fish`.
+  Those catches add nothing from then on.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
   NPC price. `~` marks a total that misses catches without one, also per fishing area, and
   `fishing.profit_unpriced` counts them. Earlier catches keep their value.

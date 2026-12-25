@@ -24,6 +24,9 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
+import java.util.Locale;
+import java.util.List;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -69,6 +72,7 @@ final class FishingProfit {
     private final Mobs mobs;
     private Subscription watch;
     private boolean cast;
+    private List<String> leftOut = List.of();
 
     FishingProfit(FeatureContext context, Runnable activity) {
         this.activity = activity;
@@ -81,6 +85,8 @@ final class FishingProfit {
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         settings.get(FishingTracker.CATCH_VALUE);
+        leaveOut();
+        context.own(settings.onChange(FishingTracker.LEAVE_OUT, ignored -> leaveOut()));
         Values values = context.service(Values.class);
         profit = context.own(values.publish(FishingTracker.PROFIT));
         rate = context.own(values.publish(FishingTracker.PROFIT_PER_HOUR));
@@ -104,6 +110,18 @@ final class FishingProfit {
                 window();
             }
         });
+    }
+
+    private void leaveOut() {
+        leftOut = Arrays.stream(settings.get(FishingTracker.LEAVE_OUT).toLowerCase(Locale.ROOT).split(","))
+                .map(String::strip).filter(part -> !part.isEmpty()).toList();
+    }
+
+    /** A trophy fish is worth the Magmafish it is filleted into. */
+    void trophy(String fish, String tier, int count) {
+        TrophyCatalog.byName(fish).ifPresent(known -> credit(known.name() + " "
+                + tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), count,
+                known.fillet().get(TrophyTier.valueOf(tier).ordinal()) * price(prices, "MAGMA_FISH")));
     }
 
     void creature(String name, int count) {
@@ -214,6 +232,10 @@ final class FishingProfit {
     private void credit(String name, int count, double unit) {
         double amount = count * unit;
         if (!Double.isFinite(amount) || amount <= 0) return;
+        if (!leftOut.isEmpty()) {
+            String lower = name.toLowerCase(Locale.ROOT);
+            for (String part : leftOut) if (lower.contains(part)) return;
+        }
         tracker.add(COINS, amount);
         tracker.add("item." + name, amount);
         ranked = -1;

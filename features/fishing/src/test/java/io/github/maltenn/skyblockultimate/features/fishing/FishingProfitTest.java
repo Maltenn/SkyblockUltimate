@@ -226,4 +226,16 @@ class FishingProfitTest {
         long total = values.get(FishingTracker.LIFETIME).orElseThrow();
         assertTrue(total >= 20 && total % 10 == 0, "only NPC prices: " + total);
     }
+
+    @Test
+    void trophyFishCountTheirMagmafishAndNamesCanBeLeftOut() {
+        replay.prices().npc("MAGMA_FISH", 20);
+        int fillet = TrophyCatalog.byName("Blobfish").orElseThrow().fillet().getFirst();
+        chat("TROPHY FISH! You caught Blobfish BRONZE x2!");
+        profit(2L * fillet * 20);
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "raw fish, bronze");
+        chat("TROPHY FISH! You caught Blobfish BRONZE!");
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        profit(2L * fillet * 20);
+    }
 }

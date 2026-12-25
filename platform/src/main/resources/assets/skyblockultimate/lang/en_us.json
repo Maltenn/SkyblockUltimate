@@ -484,6 +484,8 @@
   "skyblockultimate.setting.fishing.bait.no_bait_alert": "Empty bait title",
   "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts",
   "skyblockultimate.setting.fishing.tracker.catch_value": "Valuable catch above (coins)",
+  "skyblockultimate.setting.fishing.tracker.leave_out": "Leave out of the profit",
+  "skyblockultimate.setting.fishing.tracker.leave_out.desc": "Item names split by commas, for example bronze, raw fish. For catches from now on.",
   "skyblockultimate.feature.everyday.chat_filter": "Chat filter",
   "skyblockultimate.setting.everyday.chat_filter.warping": "Hide warp messages",
   "skyblockultimate.setting.everyday.chat_filter.profile": "Hide profile and welcome lines",
