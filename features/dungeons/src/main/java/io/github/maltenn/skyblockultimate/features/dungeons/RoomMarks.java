@@ -37,7 +37,7 @@ public final class RoomMarks implements Feature {
     /** Known and placed secrets of this room that are still open, by world block. */
     static final ValueKey<Places> PLACES = ValueKey.of("dungeons.room_places", Places.class);
 
-    record Places(Map<Vec3, String> open) {}
+    record Places(String room, Map<Vec3, String> open) {}
 
     private static final class Run {
         final Set<RoomMark.Spot> taken = new HashSet<>();
@@ -313,7 +313,7 @@ public final class RoomMarks implements Feature {
             if (m.secret() && (m.known() || !m.learned() && book.shown(m)) && !run.taken.contains(m.spot()))
                 open.put(room.frame().toWorld(m.position()), m.label().isEmpty() ? RoomMark.kindName(m.kind()) : m.label());
         }
-        places.set(new Places(Map.copyOf(open)));
+        places.set(new Places(room.name(), Map.copyOf(open)));
     }
 
     /** Remembers the steps, and leads along the way kept for this room. */
