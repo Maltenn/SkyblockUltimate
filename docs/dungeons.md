@@ -228,10 +228,11 @@ not know yet how the dungeon tab list splits into widgets):
 | `Crypts: 2`, `Team Deaths: 1`, `Completed Rooms: 18` | tab | bonus, skill |
 | `Water Board: [✔]` / `[✖]` / `[✦]` | tab | puzzles solved, failed, open |
 
-Score = skill + exploration + speed + bonus, the community formula from the wiki (marked "Confirm"
-there), assuming the boss dies and open puzzles count as failed:
+Score = skill + exploration + speed + bonus, assuming the boss dies and open puzzles count as failed.
+Skyblocker and Odin both compute it this way live:
 
-- skill = 100 − 2 per death − 14 per failed or open puzzle (min 20)
+- skill = 20 + 80 × rooms cleared − 2 per death − 10 per failed or open puzzle (min 20)
+- rooms cleared counts Blood and the boss as done before they are, because a won run does both
 - exploration = 60 × rooms cleared + 40 × secrets found / the floor's secret requirement
 - speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
 - bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1)

@@ -1,15 +1,20 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 /**
- * The community score formula (wiki "Dungeon Score", marked "Confirm" there; docs/game/dungeons.md):
- * skill + exploration + speed + bonus, assuming the boss dies. Unfinished puzzles count like failed
- * ones, as they do when the run ends.
+ * Skill + exploration + speed + bonus, assuming the boss dies. Unfinished puzzles count like failed ones, as they do
+ * when the run ends. Most of the skill part is earned room by room, and a puzzle costs 10 beside its uncleared room
+ * (Skyblocker DungeonScore.java and Odin DungeonUtils.kt read it so live). The wiki's shorter form, 100 minus 14 per
+ * failed puzzle, holds only once every room is cleared (docs/game/dungeons.md).
  */
 record DungeonScore(int skill, int exploration, int speed, int bonus) {
 
-    /** What the run looks like now. Percentages are 0 to 100. */
+    /** Rooms on a map whose size is not known yet (Odin DungeonUtils.kt). */
+    private static final int USUAL_ROOMS = 36;
+
+    /** What the run looks like now. Percentages are 0 to 100. {@code pendingRooms}: Blood and boss, which come anyway. */
     record Run(String floor, long seconds, double clearedPercent, int completedRooms, double secretsPercent,
-            int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles, int specialBonus) {
+            int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles, int specialBonus,
+            int pendingRooms) {
     }
 
     int total() {
@@ -17,13 +22,24 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
     }
 
     static DungeonScore of(Run run) {
-        int skill = clamp(100 - 2 * run.deaths() - 14 * (run.failedPuzzles() + run.openPuzzles()), 20, 100);
+        double cleared = cleared(run);
+        int skill = clamp(20 + (int) Math.floor(80 * cleared) - 2 * run.deaths()
+                - 10 * (run.failedPuzzles() + run.openPuzzles()), 20, 100);
         double required = secretRequirement(run.floor());
-        int rooms = (int) Math.floor(60 * Math.min(1, run.clearedPercent() / 100));
+        int rooms = (int) Math.floor(60 * cleared);
         int secrets = (int) Math.floor(40 * Math.min(1, run.secretsPercent() / 100 / required));
         int speed = speed(run.floor(), run.seconds());
         int bonus = Math.min(run.crypts(), 5) + run.specialBonus();
         return new DungeonScore(skill, rooms + secrets, speed, bonus);
+    }
+
+    /** Share of the rooms cleared, with those that come anyway. The sidebar's percentage is rounded, so rooms are counted. */
+    private static double cleared(Run run) {
+        double shown = run.clearedPercent() / 100;
+        long rooms = shown > 0 ? Math.round(run.completedRooms() / shown) : 0;
+        double share = rooms > 0 ? (double) (run.completedRooms() + run.pendingRooms()) / rooms
+                : shown + (double) run.pendingRooms() / USUAL_ROOMS;
+        return Math.min(1, share);
     }
 
     /** Share of the floor's secrets needed for full secret points. */
