@@ -3369,6 +3369,11 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
 | `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
+| `menu.fishing.speed_total` | verified | live 2026-12-14, Stats & Equipment and Your Stats Breakdown · `Fishing Speed 76` |
+| `menu.fishing.speed_flat` | verified | live 2026-12-14, Your Stats Breakdown · `Flat: +76` |
+| `menu.fishing.speed_cap` | verified | live 2026-12-14, Your Stats Breakdown · `The Hub cap: 100`, `Crimson Isle cap: 350` |
+| `menu.fishing.speed_cap_else` | verified | live 2026-12-14, Your Stats Breakdown · `The cap is 300 everywhere else!` |
+| `tab.fishing.speed` | observed | SkyHanni SkyblockStat.kt (tab list shape and U+E00C) · ` Fishing Speed: 76` (number is ours) |
 
 ## Rod parts (#612)
 

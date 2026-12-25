@@ -51,6 +51,7 @@ class FishingPatternsTest {
         patterns.addAll(TreasurePatterns.ALL);
         patterns.addAll(RecordPatterns.ALL);
         patterns.addAll(ReadyPatterns.ALL);
+        patterns.addAll(SpeedPatterns.ALL);
         patterns.addAll(BottlePatterns.ALL);
         patterns.addAll(RodPartPatterns.ALL);
         patterns.addAll(JunkBookPatterns.ALL);

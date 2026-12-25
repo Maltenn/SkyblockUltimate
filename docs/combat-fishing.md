@@ -7904,6 +7904,18 @@ matcher until the storage pattern changes and reads the current slots on every u
   for data. Frozen Blaze and Ember count by default.
 - **Water rod in lava** suggests a lava rod. Fishing weapons get the other checks.
   Dirt, Carnival and broken rods and an unknown hand skip setup entirely.
+- **Gear that stops trophies:** a Treasure Hook or a Tera Shell Necklace, in the Crimson Isle's lava
+  (trophy fish) and on Lotus Atoll (trophy frogs). It speaks only to someone who hunts trophies: a
+  trophy fish or frog in the last three hours, or two pieces of Hunter Armor. It says it once and
+  comes back after another trophy (so the gear had been changed) or after 12 hours, also across
+  warps. The necklace is known from `items.equipment`. A trophy caught while we think it is worn
+  proves the reading old.
+- **Fishing Speed over the cap** is a tip, not an issue: `fishing.ready` stays true. When 70 or more
+  goes to waste (extreme weather and a hotspot give 65 and pass), one line per island names your speed
+  and the cap. It returns only when 70 more is wasted. A trophy hunter is sent to Trophy Chance. Caps: Hub 100, Backwater Bayou 200, Lotus Atoll 250, Crimson Isle 350, elsewhere 300.
+  Looking at `Your Stats Breakdown` replaces them with what Hypixel lists there. Your speed comes from
+  the tab list's Stats widget (if you put Fishing Speed there; gear must be unchanged for 5 s) or from
+  a stats menu in the last ten minutes with the same rod, armor and pet. Without a reading it is silent.
 - A non-rod hook left in liquid for two seconds with the same item in hand gets a
   separate **Not a rod** warning, once per tool id. This catches a Grappling Hook or
   whip without starting a fishing session.
@@ -7913,7 +7925,7 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 
 ### Settings and rules
 
-Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`,
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `wasted_speed`,
 `wrong_tool` and `chat` default on, `bait` and `armor` off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
@@ -7928,6 +7940,9 @@ blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1
 
 ### Not verified yet
 
+The Stats widget's Fishing Speed line follows SkyHanni, whether it or the menu stops at the cap in the
+Hub is open: then the tip needs the menu's `Flat` line. No recording shows the Tera Shell Necklace or
+Treasure Hook in use; their effect comes from their item texts and the wiki.
 Use `/sbu record` at water and lava spots. Capture both Use Baits From Sacks chat lines,
 the toggle name and lore in both states (does off say `Click to enable!`?), a sack summary
 hover during bait use, exact armor stats and any empty-lore delay. Check whether
@@ -7937,8 +7952,8 @@ their type lines. Confirm lava rod ids, whether a water rod in lava reports
 
 ### Not done yet
 
-Equipment slots (necklace, cloak, belt and gloves) and pets lack the needed API.
-There is no hook, line or sinker advice or built-in ready chip on the Fishing card.
+Of the equipment slots only the necklace is checked, and pets are not.
+There is no other hook, line or sinker advice or built-in ready chip on the Fishing card.
 The values support a custom widget. Bait suitability stays in `fishing.bait`.
 The chat API has no clickable sack shortcut. The hint names the command and sends
 nothing to chat or party.

@@ -4635,6 +4635,28 @@
           "optional": true
         },
         {
+          "id": "ready_gear",
+          "title": "Trophy gear and speed cap",
+          "todo": [
+            "Add Fishing Speed to the Stats widget with /widget",
+            "Have 170+ Fishing Speed, wait 5 s, cast in the Hub",
+            "Open Stats & Equipment, then Fishing Stats",
+            "Crimson Isle: 2 Hunter pieces, Treasure Hook, cast in lava"
+          ],
+          "judge": [
+            "One tip names your speed and the Hub cap of 100",
+            "The speed is the one in the menu, no tip on later casts",
+            "Treasure Hook: no trophies, once"
+          ],
+          "features": [
+            "fish-ready-check"
+          ],
+          "enable": [
+            "fishing.ready_check"
+          ],
+          "optional": true
+        },
+        {
           "id": "crowd",
           "title": "Fishing crowd",
           "todo": [
