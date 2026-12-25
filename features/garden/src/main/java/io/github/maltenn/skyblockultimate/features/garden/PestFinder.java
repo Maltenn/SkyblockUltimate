@@ -146,6 +146,7 @@ public final class PestFinder implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.PESTS.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         alerts = ctx.service(Alerts.class);

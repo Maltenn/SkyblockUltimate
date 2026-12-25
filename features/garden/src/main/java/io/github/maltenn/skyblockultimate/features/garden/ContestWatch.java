@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -48,12 +47,11 @@ public final class ContestWatch implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        ValuePublisher<String> crops = context.own(values.publish(CROPS));
-        ValuePublisher<Long> startsIn = context.own(values.publish(STARTS_IN));
         InstantSource clock = context.service(InstantSource.class);
         AtomicLong warned = WARNED.of(values);
 
@@ -61,22 +59,12 @@ public final class ContestWatch implements Feature {
             if (widget.isEmpty()) {
                 return;
             }
-            TabWidget w = widget.get();
-            List<String> next = new ArrayList<>();
-            OptionalLong seconds = OptionalLong.empty();
-            for (String line : w.lines()) {
-                var start = GardenPatterns.START.compiled().matcher(line);
-                var crop = GardenPatterns.CROP.compiled().matcher(line);
-                if (start.matches()) seconds = GardenTab.seconds(start.group("time"));
-                else if (crop.matches()) next.add(name(crop.group("crop").strip()));
-            }
-            crops.set(String.join(", ", next));
-            if (seconds.isEmpty()) {
-                startsIn.clear();
+            Next read = read(widget.get());
+            if (read.seconds().isEmpty()) {
                 return;
             }
-            long s = seconds.getAsLong();
-            startsIn.set(s);
+            List<String> next = read.crops();
+            long s = read.seconds().getAsLong();
             long start = clock.millis() + s * 1000;
             long warnAt = settings.get(WARN_MINUTES) * 60;
             if (Math.abs(start - warned.get()) >= SAME_CONTEST && warnAt > 0 && s <= warnAt
@@ -89,6 +77,21 @@ public final class ContestWatch implements Feature {
                 triggers.fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", s / 60));
             }
         });
+    }
+
+    /** The next contest's crops, and when it starts. */
+    record Next(List<String> crops, OptionalLong seconds) {}
+
+    static Next read(TabWidget widget) {
+        List<String> crops = new ArrayList<>();
+        OptionalLong seconds = OptionalLong.empty();
+        for (String line : widget.lines()) {
+            var start = GardenPatterns.START.compiled().matcher(line);
+            var crop = GardenPatterns.CROP.compiled().matcher(line);
+            if (start.matches()) seconds = GardenTab.seconds(start.group("time"));
+            else if (crop.matches()) crops.add(name(crop.group("crop").strip()));
+        }
+        return new Next(crops, seconds);
     }
 
     /** The widget says Melon Slice (Skyblocker JacobsContestWidget.java). Everything else here says Melon. */

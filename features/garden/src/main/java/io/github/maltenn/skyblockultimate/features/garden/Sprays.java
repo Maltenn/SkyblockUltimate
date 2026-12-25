@@ -90,6 +90,7 @@ public final class Sprays implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);

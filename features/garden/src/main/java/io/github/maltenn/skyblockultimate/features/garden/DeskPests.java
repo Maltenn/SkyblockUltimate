@@ -69,6 +69,7 @@ public final class DeskPests implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);

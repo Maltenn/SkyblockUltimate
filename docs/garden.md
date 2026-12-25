@@ -44,6 +44,9 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
+Switching off `garden.pests`, `garden.visitors` or `garden.contest` ends its alerts and its rows on the
+panel. The values stay, as the pest finder, plot map, visitor marks and spray advice read them.
+
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
 `garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,

@@ -64,6 +64,7 @@ public final class VisitorValue implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.VISITORS.join(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);

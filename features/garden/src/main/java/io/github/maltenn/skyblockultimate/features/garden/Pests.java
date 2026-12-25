@@ -15,7 +15,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Pests (roadmap area 6, feature 2), from the tab list's {@code Pests} and {@code Pest Traps}
@@ -45,15 +44,11 @@ public final class Pests implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        ValuePublisher<Long> alive = context.own(values.publish(ALIVE));
-        ValuePublisher<String> plots = context.own(values.publish(PLOTS));
-        ValuePublisher<String> cooldown = context.own(values.publish(COOLDOWN));
-        ValuePublisher<String> spray = context.own(values.publish(SPRAY));
-        ValuePublisher<String> repellent = context.own(values.publish(REPELLENT));
         ValuePublisher<String> traps = context.own(values.publish(TRAPS));
         lastAlive = -1;
         KEPT.open(context);
@@ -63,13 +58,7 @@ public final class Pests implements Feature {
                 return;
             }
             TabWidget w = widget.get();
-            long count = w.value("Alive").map(GardenTab::number).filter(n -> n.isPresent())
-                    .map(n -> n.getAsLong()).orElse(0L);
-            alive.set(count);
-            set(plots, w.value("Plots"));
-            set(cooldown, w.value("Cooldown"));
-            set(spray, w.value("Spray"));
-            set(repellent, w.value("Repellent"));
+            long count = alive(w);
             long threshold = settings.get(ALERT_AT);
             if (threshold > 0 && lastAlive >= 0 && lastAlive < threshold && count >= threshold) {
                 alerts.notice("minecraft:rotten_flesh", count + " pests!", 2);
@@ -111,7 +100,8 @@ public final class Pests implements Feature {
         return match.matches() && match.group("list") != null ? match.group("list") : "";
     }
 
-    private static void set(ValuePublisher<String> publisher, Optional<String> value) {
-        value.ifPresentOrElse(publisher::set, publisher::clear);
+    static long alive(TabWidget pests) {
+        return pests.value("Alive").map(GardenTab::number).filter(n -> n.isPresent())
+                .map(n -> n.getAsLong()).orElse(0L);
     }
 }

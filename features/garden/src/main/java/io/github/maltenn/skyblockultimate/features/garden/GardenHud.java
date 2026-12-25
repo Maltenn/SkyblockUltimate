@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
@@ -18,7 +19,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +41,17 @@ public final class GardenHud implements Feature {
     /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
     static final List<String> SOURCE_NAMES = List.of("Insta", "Order", "NPC");
 
+    /** False while the feature with these rows is off. Its values stay, as other features read them. */
+    static final ValueKey<Boolean> PESTS_VISIBLE = ValueKey.of("garden.hud_pests_visible", Boolean.class);
+    static final ValueKey<Boolean> VISITORS_VISIBLE = ValueKey.of("garden.hud_visitors_visible", Boolean.class);
+    static final ValueKey<Boolean> CONTEST_VISIBLE = ValueKey.of("garden.hud_contest_visible", Boolean.class);
+
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
+        follow(context, PESTS_VISIBLE, "garden.pests.enabled");
+        follow(context, VISITORS_VISIBLE, "garden.visitors.enabled");
+        follow(context, CONTEST_VISIBLE, "garden.contest.enabled");
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
@@ -86,12 +97,24 @@ public final class GardenHud implements Feature {
                 .build()));
     }
 
+    private static void follow(FeatureContext context, ValueKey<Boolean> key, String feature) {
+        Settings settings = context.service(Settings.class);
+        var visible = context.own(context.service(Values.class).publish(key));
+        var enabled = Setting.toggle(feature, true);
+        visible.set(settings.get(enabled));
+        context.own(settings.onChange(enabled, visible::set));
+    }
+
+    private static <T> Optional<T> shown(ValueReader values, ValueKey<Boolean> visible, ValueKey<T> key) {
+        return values.get(visible).orElse(true) ? values.get(key) : Optional.empty();
+    }
+
     /**
      * Whether something on the Garden is happening now (round 4): crops broken in the last
      * {@link FarmingRate#IDLE} (the rate clears after that), or pests alive.
      */
     static boolean happening(ValueReader values) {
-        return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0
+        return values.get(FarmingRate.CROP).isPresent() || shown(values, PESTS_VISIBLE, Pests.ALIVE).orElse(0L) > 0
                 || values.get(PestWarp.HINT_PLOT).isPresent()
                 || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
                 || values.get(Sprays.ENDED).isPresent();
@@ -112,7 +135,7 @@ public final class GardenHud implements Feature {
         // queue or a stopped composter is a warning and so moves up; the rest waits for the details
         // key (density first).
         List<Element> lines = new ArrayList<>();
-        Optional<Long> pests = values.get(Pests.ALIVE);
+        Optional<Long> pests = shown(values, PESTS_VISIBLE, Pests.ALIVE);
         // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 8: an icon
         // never stands alone for a number, the row says what it counts.
         pests.filter(n -> n > 0).ifPresent(n ->
@@ -177,7 +200,7 @@ public final class GardenHud implements Feature {
             values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
         });
         values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
-        values.get(Visitors.COUNT).ifPresent(n -> {
+        shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
             if (n < Visitors.MAX) {
                 values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
@@ -214,7 +237,7 @@ public final class GardenHud implements Feature {
             values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse growth in",
                     SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
         }
-        values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
+        shown(values, CONTEST_VISIBLE, ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
             // While one runs the widget lists its own crops and has no start time.
             boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
             lines.add(Ui.row(now ? "Contest crops" : "Next contest", c));

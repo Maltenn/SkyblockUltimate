@@ -77,6 +77,7 @@ public final class PestBait implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         values = context.service(Values.class);
