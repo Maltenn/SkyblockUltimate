@@ -162,9 +162,9 @@ public final class RareCrops implements Feature {
         update(MINUTES, minutes, gap == null ? null : gap.millis() / 60000);
         update(BONUS_SESSION, bonusSession, book.session("tiers"));
         update(BONUS_TOTAL, bonusTotal, book.total("tiers"));
-        update(EXPECTED, expected, RareCropOdds.expected(values.get(BlocksPerSecond.CROP).orElse(""),
+        update(EXPECTED, expected, RareCropOdds.printed(values.get(BlocksPerSecond.CROP).orElse(""),
                 values.get(BlocksPerSecond.RUN).orElse(0d), Fortune.ARMOR.stream()
-                        .flatMap(key -> values.get(key).stream()).map(item -> item.id()).toList())
+                        .flatMap(key -> values.get(key).stream()).toList())
                 .map(odds -> Math.round(odds.perHour() * 10) / 10d).orElse(null));
         update(PANEL, panel, book.panel(now, rows, tiers, always));
     }
