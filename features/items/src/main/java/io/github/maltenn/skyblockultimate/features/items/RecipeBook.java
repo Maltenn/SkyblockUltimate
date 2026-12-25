@@ -26,6 +26,11 @@ public final class RecipeBook implements Feature {
                 && !key.startsWith("ATTRIBUTE_SHARD_") && !key.contains("_RUNE;");
     }
 
+    /** An item's name by its price key, {@code ENCHANTMENT_LOOTING_NEW_5} to {@code Looting V Book}. */
+    public static String name(Prices prices, String key) {
+        return RecipeBookSearch.label(prices, key);
+    }
+
     public static List<String> suggestions(Recipes recipes, Prices prices, String input) {
         return RecipeBookSearch.index(recipes, prices).suggest(input);
     }
