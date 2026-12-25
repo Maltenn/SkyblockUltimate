@@ -1883,6 +1883,7 @@ to show. Trigger `collecting.goal_reached` with `collection` and `amount`.
 
 The menu text comes from our recording of 2026-12-14. Check live: the count against the menu after a sack message, with
 a Personal Compactor, and whether Hypixel really leaves enchanted drops out (SkyHanni assumes the same).
+The tab list can show a `Collection:` section (SkyHanni TabWidget.kt); record its rows, they would keep the number exact.
 
 ## SkyBlock XP left (`everyday.level_tasks`)
 
