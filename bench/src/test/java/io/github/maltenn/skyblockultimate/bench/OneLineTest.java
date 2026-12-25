@@ -455,7 +455,8 @@ class OneLineTest {
     void theRift() {
         warp("rift", new Vec3(-44.5, 122, 69.5));
         var enigma = enigma();
-        var guides = List.of(byHand(), enigma);
+        var guides = List.of(byHand(), enigma, guide("world.montezuma", "Montezuma", Rank.STARTED, 0x8FB6FF,
+                () -> chat("You have already found this Montezuma soul piece!")));
         pairs(guides);
         breaksAndWarps(guides.get(0), enigma);
         // Half an hour later nobody looks for souls, unless the player wants them always.

@@ -1400,6 +1400,8 @@ garden.bps_peak	Fastest second of this run
 garden.bps_run	Average speed of this run
 garden.bps_run_seconds	Time of this run
 garden.bps_state	State of the count
+garden.chip_next	Cheapest chip to level
+garden.chip_next_cost	Sowdust for the cheapest chip level
 garden.coins_per_brass	Coins per Brass at this visitor
 garden.composter_cheapest_matter	Cheapest crop to put in
 garden.composter_composts_per_hour	Compost per hour
@@ -2923,6 +2925,9 @@ world.mirror_room	Room
 world.mirror_seconds	Run time
 world.mirror_stop	Jump you go to
 world.mirror_stops	Jumps of the parkour
+world.montezuma_distance	Distance to the next Montezuma piece in blocks
+world.montezuma_found	Montezuma pieces found
+world.montezuma_left	Montezuma pieces left
 world.motes_bonus_percent	Motes bonus in %
 world.motes_earned_visit	Motes earned this visit
 world.motes_inventory_value	Motes your inventory is worth
@@ -4073,6 +4078,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !world.mirror_fall	You fall in the Mirrorverse
 !world.mirror_learned	The route of a Mirrorverse parkour is learned
 !world.mirror_start	A Mirrorverse parkour starts
+!world.montezuma_all	You have all of Montezuma's soul
+!world.montezuma_piece	You find a piece of Montezuma's soul
 !world.motes_bonus_learned	Your Motes bonus is learned
 !world.motes_visit_end	The Motes of a Rift visit are counted
 !world.mushroom_found	You find a Glowing Mushroom

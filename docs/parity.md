@@ -853,6 +853,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-season-perk | Atmospheric Filter season perk | SH | missing | low | S | done | #1390, `garden.season_perk`. |
 | farm-sowdust-rate | Sowdust per hour and goal | SH | missing | low | S | done | #1390, `garden.sowdust`. |
 | farm-visitor-charmed | Charmed visitors and queue size | SH | missing | low | S | done | #1390. |
+| farm-mutations | What each Greenhouse mutation grows from | ours | missing | med | S | done | #1437. `garden.mutations`, `/sbu mutation`. 40 recipes from SkyShards-Greenhouse (MIT), not checked live. |
+| farm-chips | Garden Chip prices beside Manage Chips | ours | missing | med | S | done | #1437. `garden.chips`. Needs a recording of the inside of Manage Chips: the shape of the price is assumed. |
 
 ### Dungeons
 
@@ -999,6 +1001,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-race | Gunther race route | SH | done | low | S | done | PR #1144, #1125. Gunther in `world.races`, plus a particle switch in `world.rift_orbs`. Live check pending. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
 | rift-buttons | Wooden buttons for the Enigma Soul | SH | missing | med | M | done | #37. `world.rift_buttons`, 56 places from SkyHanni-REPO (MIT), not checked live. |
+| rift-montezuma | Montezuma's nine soul pieces | ours | missing | med | S | done | #1437, #37. `world.montezuma`, nine places from VolcAddons (MIT), not checked live. |
 | rift-vermin-marks | Outline vermin with the vacuum in hand | SH | missing | low | S | done | #37. `world.rift_vermin.outline`. Skins from SkyHanni-REPO (MIT), not checked live. |
 | rift-horsezooka | Hide horses in the Rift while holding a Horsezooka | SH | missing | low | S | done | PR #1233 (#1228), merged 2026-12-23. `performance.horsezooka`, off by default. Live check: fired horses and name labels. |
 

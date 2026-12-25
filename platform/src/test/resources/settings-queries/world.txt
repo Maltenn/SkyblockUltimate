@@ -72,6 +72,9 @@ bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte
 agaricus cap > world.rift_agaricus
 rift mushroom timer > world.rift_agaricus
+montezuma > world.montezuma
+dead cat detector > world.montezuma
+cat soul pieces rift > world.montezuma
 wooden buttons rift > world.rift_buttons
 button enigma soul > world.rift_buttons
 berberis solver > world.rift_berberis

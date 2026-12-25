@@ -6721,6 +6721,53 @@
           "optional": true
         },
         {
+          "id": "chips",
+          "title": "Chip prices",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record and open /chips",
+            "Hover a chip below its cap",
+            "Hover a chip at level 10 or 15",
+            "Level one chip if you can"
+          ],
+          "judge": [
+            "The list shows the price from the chip's lore",
+            "Copies agree with the Redeem line",
+            "Green means your Sowdust is enough",
+            "List and card follow after a new level"
+          ],
+          "features": [
+            "farm-chips"
+          ],
+          "enable": [
+            "garden.chips",
+            "garden.sowdust"
+          ]
+        },
+        {
+          "id": "mutations",
+          "title": "Mutation recipes",
+          "optional": true,
+          "todo": [
+            "Open the Mutations Sack and hover a mutation",
+            "Hold Shift on it",
+            "Open the guide with all mutations, hover two",
+            "Type /sbu mutation"
+          ],
+          "judge": [
+            "The recipe agrees with the game's guide",
+            "Your stock under Shift is right",
+            "Guide icons: no recipe twice",
+            "The list names only what you can grow"
+          ],
+          "features": [
+            "farm-mutations"
+          ],
+          "enable": [
+            "garden.mutations"
+          ]
+        },
+        {
           "id": "visitor_world",
           "title": "Visitor markers",
           "todo": [
@@ -8962,6 +9009,30 @@
           ],
           "enable": [
             "world.rift_buttons"
+          ]
+        },
+        {
+          "id": "montezuma",
+          "title": "Montezuma's soul",
+          "where": "Rift, a Dead Cat Detector helps",
+          "optional": true,
+          "todo": [
+            "Visit the Rift without holding the Detector",
+            "Hold the Dead Cat Detector and hover it",
+            "Follow the line and click the piece",
+            "Click the same piece again"
+          ],
+          "judge": [
+            "Before the Detector: no card, no marks",
+            "The box sits on the piece, the hint fits",
+            "The count goes up by one, line by line",
+            "Detector lore shows Found: N/9 Soul Pieces"
+          ],
+          "features": [
+            "rift-montezuma"
+          ],
+          "enable": [
+            "world.montezuma"
           ]
         },
         {

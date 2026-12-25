@@ -1,0 +1,47 @@
+# What each Greenhouse mutation grows from. Source: SkyShards-Greenhouse, https://github.com/Campionnn/SkyShards-Greenhouse,
+# public/greenhouse/data.json, commit 8b0535c140baa25b0b33c57807426e254008a6a8, MIT, Copyright (c) 2026 Campion (mutations.LICENSE.txt).
+# Built by tools/garden/build_mutations.py. Not checked live by us.
+# Changed: only these columns, with SkyBlock item ids and our own words for the four special ways, and
+# the chance of Ashwreath (30 there) and Lonelily (0.6), as docs/game/guides/greenhouse.md has it from the wiki.
+# needs: count*item id*name*width in slots. chance: percent a growth cycle, 0 when it does not come by itself.
+id,name,rarity,size,ground,stages,chance,needs,way
+ASHWREATH,Ashwreath,common,1,soul sand,0,15,2*NETHER_STALK*Nether Wart*1;2*FIRE*Fire*1,
+CHOCONUT,Choconut,common,1,farmland,0,30,2*INK_SACK:3*Cocoa*1,
+DUSTGRAIN,Dustgrain,common,1,farmland,0,30,2*WHEAT*Wheat*1,
+GLOOMGOURD,Gloomgourd,common,1,farmland,0,30,1*PUMPKIN*Pumpkin*1;1*MELON*Melon*1,
+LONELILY,Lonelily,common,1,farmland,0,6,,Grows with nothing in the 8 slots around it
+SCOURROOT,Scourroot,common,1,farmland,0,30,1*POTATO_ITEM*Potato*1;1*CARROT_ITEM*Carrot*1,
+SHADEVINE,Shadevine,common,1,farmland,0,30,1*CACTUS*Cactus*1;1*SUGAR_CANE*Cane*1,
+VEILSHROOM,Veilshroom,common,1,mycelium,0,30,1*RED_MUSHROOM*Red Mushroom*1;1*BROWN_MUSHROOM*Brown Mushroom*1,
+WITHERBLOOM,Witherbloom,common,1,soul sand,0,30,4*DEAD_PLANT*Dead Plant*1,
+CHOCOBERRY,Chocoberry,uncommon,1,farmland,6,25,6*CHOCONUT*Choconut*1;2*GLOOMGOURD*Gloomgourd*1,
+CINDERSHADE,Cindershade,uncommon,1,soul sand,8,25,4*ASHWREATH*Ashwreath*1;4*WITHERBLOOM*Witherbloom*1,
+COALROOT,Coalroot,uncommon,1,farmland,8,25,5*ASHWREATH*Ashwreath*1;3*SCOURROOT*Scourroot*1,
+CREAMBLOOM,Creambloom,uncommon,1,farmland,6,25,8*CHOCONUT*Choconut*1,
+DUSKBLOOM,Duskbloom,uncommon,1,farmland,8,25,2*MOONFLOWER*Moonflower*1;2*SHADEVINE*Shadevine*1;2*DOUBLE_PLANT*Sunflower*1;2*DUSTGRAIN*Dustgrain*1,
+THORNSHADE,Thornshade,uncommon,1,farmland,8,25,4*WILD_ROSE*Wild Rose*1;4*VEILSHROOM*Veilshroom*1,
+BLASTBERRY,Blastberry,rare,1,sand,6,25,5*CHOCOBERRY*Chocoberry*1;3*ASHWREATH*Ashwreath*1,
+CHEESEBITE,Cheesebite,rare,1,farmland,10,25,4*CREAMBLOOM*Creambloom*1;4*FERMENTO*Fermento*1,
+CHLORONITE,Chloronite,rare,1,farmland,10,25,6*COALROOT*Coalroot*1;2*THORNSHADE*Thornshade*1,
+DO_NOT_EAT_SHROOM,Do-not-eat-shroom,rare,1,farmland,8,25,4*VEILSHROOM*Veilshroom*1;4*SCOURROOT*Scourroot*1,
+FLESHTRAP,Fleshtrap,rare,1,farmland,14,25,4*CINDERSHADE*Cindershade*1;4*LONELILY*Lonelily*1,
+MAGIC_JELLYBEAN,Magic Jellybean,rare,1,sand,120,25,5*SUGAR_CANE*Cane*1;3*DUSKBLOOM*Duskbloom*1,
+NOCTILUME,Noctilume,rare,2,farmland,4,25,6*DUSKBLOOM*Duskbloom*1;6*LONELILY*Lonelily*1,
+SNOOZLING,Snoozling,rare,3,farmland,20,25,4*CREAMBLOOM*Creambloom*1;3*DUSTGRAIN*Dustgrain*1;3*WITHERBLOOM*Witherbloom*1;3*DUSKBLOOM*Duskbloom*1;3*THORNSHADE*Thornshade*1,
+SOGGYBUD,Soggybud,rare,1,farmland,10,25,2*MELON*Melon*1;2*GLOOMGOURD*Gloomgourd*1,
+CHORUS_FRUIT,Chorus Fruit,epic,1,end stone,12,25,5*CHLORONITE*Chloronite*1;3*MAGIC_JELLYBEAN*Magic Jellybean*1,
+PLANTBOY_ADVANCE,PlantBoy Advance,epic,2,farmland,12,25,6*SNOOZLING*Snoozling*3;6*THUNDERLING*Thunderling*1,
+PUFFERCLOUD,Puffercloud,epic,1,farmland,14,25,2*SNOOZLING*Snoozling*3;6*DO_NOT_EAT_SHROOM*Do-not-eat-shroom*1,
+SHELLFRUIT,Shellfruit,epic,1,farmland,0,0,,Blow up a Turtlellini twice with Blastberries
+STARTLEVINE,Startlevine,epic,1,farmland,12,25,4*BLASTBERRY*Blastberry*1;4*CHEESEBITE*Cheesebite*1,
+STOPLIGHT_PETAL,Stoplight Petal,epic,1,farmland,12,25,4*SNOOZLING*Snoozling*3;4*NOCTILUME*Noctilume*2,
+THUNDERLING,Thunderling,epic,1,farmland,16,25,5*SOGGYBUD*Soggybud*1;3*NOCTILUME*Noctilume*2,
+TURTLELLINI,Turtlellini,rare,1,farmland,0,25,4*SOGGYBUD*Soggybud*1;4*CHOCONUT*Choconut*1,
+ZOMBUD,Zombud,epic,1,soul sand,16,25,4*DEAD_PLANT*Dead Plant*1;2*CINDERSHADE*Cindershade*1;2*FLESHTRAP*Fleshtrap*1,
+ALL_IN_ALOE,All-in Aloe,legendary,1,sand,27,25,6*MAGIC_JELLYBEAN*Magic Jellybean*1;2*PLANTBOY_ADVANCE*PlantBoy Advance*2,
+DEVOURER,Devourer,legendary,1,farmland,16,20,4*PUFFERCLOUD*Puffercloud*1;4*ZOMBUD*Zombud*1,
+GLASSCORN,Glasscorn,legendary,2,sand,8,20,6*STARTLEVINE*Startlevine*1;6*CHLORONITE*Chloronite*1,
+GODSEED,Godseed,legendary,3,farmland,40,5,,Grows under every good crop effect at its top tier
+JERRYFLOWER,Jerryflower,legendary,1,farmland,10,0,,Plant a Fertilized Jerryseed
+PHANTOMLEAF,Phantomleaf,legendary,1,soul sand,15,20,4*CHORUS_FRUIT*Chorus Fruit*1;4*SHELLFRUIT*Shellfruit*1,
+TIMESTALK,Timestalk,legendary,1,end stone,14,20,4*STOPLIGHT_PETAL*Stoplight Petal*1;2*CHORUS_FRUIT*Chorus Fruit*1;2*SHELLFRUIT*Shellfruit*1,

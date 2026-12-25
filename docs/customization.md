@@ -172,6 +172,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Farming Fortune](garden.md#farming-fortune-gardenfortune) | `garden.fortune`, `garden.fortune.<crop>` and `garden.fortune_` values `crop`, `source`, `age`, `universal`, `pest_penalty`, `other`, `next`, `next_coins_per` | `garden.fortune` with `enabled`, `hud`, `menu_panel`, `advice`, `prefer`, `change_step` |
 | [Garden level](garden.md#garden-level-and-stereo-harmony) | `garden.level`, `garden.xp_total`, `garden.xp_left`, `garden.xp_past_max` and `garden.xp_session` are whole numbers when known. Tab alone supplies only level. | `garden.level.enabled` |
+| [Mutation recipes](garden.md#mutation-recipes-gardenmutations) | Recipe lines on Greenhouse mutations, `/sbu mutation` | `garden.mutations` with `enabled`, `tooltip` |
+| [Garden Chip prices](garden.md#garden-chip-prices-gardenchips) | `garden.chip_next` and `garden.chip_next_cost` while Manage Chips is open | `garden.chips` with `enabled`, `panel`, `hover` |
 | [Stereo Harmony](garden.md#garden-level-and-stereo-harmony) | `garden.disc` (including None), `garden.disc_pest`, `garden.disc_crop`, and Boolean `garden.disc_fits` when comparable. `garden.disc_changed` fires after the baseline with `disc`, `pest` and `crop` (empty strings for missing details). | `garden.stereo.enabled` and the shared `garden.sprays.aim` |
 | [Vacuum bag](garden.md#vacuum-bag-gardenvacuum) | Bag progress, Phillip’s bonus and hand-in notice | `garden.vacuum` with `enabled`, `hud`, `goal`, `alert`, `sound` |
 | [Crop Fever effects](garden.md#crop-fever-effects-gardenfever_fx) | Edge glow, falling crops and a start sound. Needs Crop Fever. | `garden.fever_fx` with `enabled` (off), `glow`, `strength`, `crops`, `amount`, `sound`. Boolean values `garden.fever_fx_active` and `garden.fever_fx_available` |
@@ -370,6 +372,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
 | [Agaricus Cap timer](combat-fishing.md#agaricus-cap-timer-worldrift_agaricus) | Mushroom timers and an optional sound on red | `world.rift_agaricus.enabled`, `.ping` |
 | [Wooden buttons](combat-fishing.md#wooden-buttons-worldrift_buttons) | Buttons hit and left, the next house and its distance | `world.rift_buttons` with `.markers`, `.beam`, `.hud`, `.alert` |
+| [Montezuma's soul](combat-fishing.md#montezumas-soul-worldmontezuma) | Pieces found, the next place, its distance and what it takes | `world.montezuma` with `.markers`, `.beam`, `.alert` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
@@ -1945,6 +1948,7 @@ Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_coun
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Wooden buttons supply `world.button_hit` (`index`, 0 when unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
+Montezuma's soul supplies `world.montezuma_piece` (`index`, 0 without a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
 [Guides](guides-menu.md) supply `world.guides_step_began` (`guide`, `step`, `number`) and `world.guides_finished` (`guide`).
 Spider's Den relics supply `world.relic_found` (`index`, `found`, `total`, `left`, optional `x`, `y`, `z`) and `world.relics_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).

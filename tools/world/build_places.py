@@ -2,6 +2,9 @@
 Hoppity eggs, Blood Effigies, Wilted Berberis fields, the wooden buttons of the West Village, the way down the Deep Caverns and the Dungeon Hub races. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
+
+The pieces of Montezuma's soul come from a VolcAddons checkout (MIT):
+python tools/world/build_places.py volcaddons <VolcAddons folder> <its commit>
 """
 import heapq
 import json
@@ -46,6 +49,15 @@ NEAR = 4
 
 RACES = "constants/DungeonHubRaces.json"
 CATEGORY = "nothing:no_return"  # The only one with stops in the file.
+
+CATS = "json/catSouls.json"
+# Per place, in the file's order: the zone it names, and what to do there.
+PIECES = (("Wyld Woods", "Under a tree"), ("Rift Gallery", "Press the button by the door"),
+          ("Black Lagoon", "Behind the way into the leech lair"), ("West Village", "On the roof: climb the water"),
+          ("Dreadfarm", "Break the cracked wall: Horsezooka"), ("Otherside", "Beside the alley"),
+          ("Book In A Book", "Click the bookshelf"),
+          ("Living Stillness", "Under the snow: Living Metal suit"),
+          ("Photon Pathway", "Upstairs after the parkour"))
 
 HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
 ENCHANTS = "constants/Enchants.json"
@@ -220,6 +232,29 @@ def hunter(folder, commit):
     file.write_text("\n".join([comment, "hint,place,x,y,z,source,note", *rows]) + "\n", encoding="utf-8", newline="\n")
 
 
+def pieces(source):
+    """Our own short hints: the file's sentences stay out. A profile saves the numbers."""
+    if len(source) != len(PIECES):
+        raise ValueError("The hints no longer fit the places")
+    for index, ((_, zone, _, x, y, z), (theirs, hint)) in enumerate(zip(source, PIECES), 1):
+        if zone != theirs:
+            raise ValueError(f"Place {index} is in {zone} now, its hint is for {theirs}")
+        if "," in zone + hint:
+            raise ValueError(f"A comma does not fit our format: {zone}, {hint}")
+        yield ",".join(map(str, (index, zone, x, y, z, hint, "VOLCADDONS", "")))
+
+
+def montezuma(folder, commit):
+    comment = f"""# VOLCADDONS rows: VolcAddons, https://github.com/volcmc/VolcAddons, {CATS},
+# commit {commit}, MIT, Copyright (c) 2023 Allen Zheng (montezuma.LICENSE.txt).
+# Built by tools/world/build_places.py volcaddons. Not checked live by us.
+# Changed: our own format and hints. Number 7 is the bookshelf that opens the room, not the piece itself.
+# A profile saves these numbers: never change them. Other source: RECORDED (our own)."""
+    rows = pieces(json.loads((Path(folder) / CATS).read_text(encoding="utf-8")))
+    (OUT / "montezuma.csv").write_text("\n".join([comment, "index,zone,x,y,z,hint,source,note", *rows]) + "\n",
+                                       encoding="utf-8", newline="\n")
+
+
 def write(name, path, commit, comment, header, rows):
     lines = [f"SKYHANNI_REPO rows: SkyHanni-REPO, {REPO}, {path},",
              f"commit {commit}, MIT, Copyright (c) 2022 hannibal2 ({name}.LICENSE.txt).",
@@ -275,6 +310,9 @@ def main(folder, commit):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
-    if len(sys.argv) > 3:
-        hunter(*sys.argv[3:5])
+    if sys.argv[1] == "volcaddons":
+        montezuma(*sys.argv[2:4])
+    else:
+        main(*sys.argv[1:3])
+        if len(sys.argv) > 3:
+            hunter(*sys.argv[3:5])

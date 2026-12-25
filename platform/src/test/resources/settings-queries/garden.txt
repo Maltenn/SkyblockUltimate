@@ -102,7 +102,6 @@ elitebot > garden.weight
 garden experience > garden.level
 vacuum disc > garden.stereo
 sowdust per hour > garden.sowdust
-garden chips > garden.sowdust
 sowdust goal > garden.sowdust
 mantid stacks > garden.mantid
 mantid group > garden.mantid
@@ -129,3 +128,9 @@ zorros cape claim > garden.contest_cape
 max extra farming fortune cost > garden.anita_plan
 how many medals for anita fortune > garden.anita_plan
 what to buy with kernels > garden.shops
+mutation recipe > garden.mutations
+greenhouse mutation plants > garden.mutations
+what does a mutation need > garden.mutations
+garden chips > garden.chips
+chip upgrade cost > garden.chips
+cheapest chip level > garden.chips
