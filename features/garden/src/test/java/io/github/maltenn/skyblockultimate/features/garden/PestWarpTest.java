@@ -104,6 +104,7 @@ class PestWarpTest {
         target(null);
     }
 
+    private static final Setting<String> KEY = Setting.text("keybinds.key_1.command", "");
     private Vec3 feet = new Vec3(-96, 70, 0);
 
     private void feet(double x) {
@@ -125,6 +126,7 @@ class PestWarpTest {
 
     /** Plot 2 is the farm; plots 3 and 11 lie east of the middle. */
     private void standing() {
+        settings.set(KEY, "warp {garden.pest_warp_back}");
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -184,6 +186,55 @@ class PestWarpTest {
             back(false);
             if (trip == 1) farm(-96, PestTrip.NEW_FARM);
         }
+    }
+
+    /** The tab list is seconds behind: whoever warped home before it says so has no use for the way home. */
+    @Test
+    void alreadyHomeWhenTheTabListCatchesUp() {
+        standing();
+        farm(-96, 1);
+        tab(1, "3");
+        feet(96);
+        feet(0);
+        tab(1, "3");
+        feet(1);
+        tab(0, "");
+        back(false);
+        farm(-96, 1);
+        tab(1, "3");
+        feet(0); // walks through the barn
+        feet(30);
+        feet(60);
+        tab(0, "");
+        back(true);
+    }
+
+    @Test
+    void theBarnCanBeTheTrip() {
+        standing();
+        farm(-96, 1);
+        chat("YUCK! 4  Pests have spawned in The Barn!");
+        tab(4, "The Barn");
+        feet(0);
+        tab(0, "");
+        back(true);
+    }
+
+    @Test
+    void theCardPromisesTheWayBackOnlyForAKeyThatHasIt() {
+        standing();
+        settings.set(KEY, "plottp {garden.pest_warp}");
+        farm(-96, 1);
+        tab(1, "3");
+        feet(96);
+        tab(0, "");
+        game.ticks(10);
+        assertTrue(values.get(PestWarp.BACK).isPresent());
+        assertTrue(values.get(PestWarp.HINT_BACK).isEmpty());
+        settings.set(Setting.text("keybinds.key_4.when", ""), "[\"warp {garden.pest_warp_back}\"]");
+        assertTrue(values.get(PestWarp.HINT_BACK).isPresent());
+        settings.set(Setting.text("keybinds.key_4.when", ""), "");
+        assertTrue(values.get(PestWarp.HINT_BACK).isEmpty());
     }
 
     @Test
