@@ -237,6 +237,6 @@ class MetalDetectorTest {
         start(false);
         stand(TARGET, 1);
         assertEquals("unavailable", values.get(MetalDetector.STATE).orElseThrow());
-        assertEquals("Position unavailable", values.get(MetalDetector.HINT).orElseThrow());
+        assertEquals("Cannot read your position", values.get(MetalDetector.HINT).orElseThrow());
     }
 }

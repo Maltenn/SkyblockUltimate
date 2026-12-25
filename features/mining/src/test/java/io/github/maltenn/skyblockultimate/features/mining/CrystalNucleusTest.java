@@ -181,7 +181,7 @@ class CrystalNucleusTest {
         chat(share, "Party > name: 734 64 712");
         assertTrue(markers().isEmpty());
         chat("Party > " + share);
-        assertEquals("Khazad-dûm ?", markers().getFirst().name());
+        assertEquals("Khazad-dûm, about here", markers().getFirst().name());
         assertEquals(734, markers().getFirst().x());
         chat(HEADER, "Jade Crystal");
         board("m2B", "Jungle");

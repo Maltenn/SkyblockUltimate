@@ -209,7 +209,7 @@ class SpreadMapTest {
         assertEquals(5, shapes().size());
         assertEquals(3L, values.get(TARGET).orElseThrow());
         assertEquals(8L, values.get(BEST).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().render().toString().contains("measuring"));
+        assertTrue(values.get(CARD).orElseThrow().render().toString().contains("still measuring"));
         settings.set(HUD, false);
         assertTrue(values.get(CARD).isEmpty());
         settings.set(PICK, false);

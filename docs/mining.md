@@ -104,7 +104,7 @@ chat lines and one second. The loot bundle starts a fresh run and keeps the loca
 Locations stay local to the last eight lobbies in memory. An area entry moves toward the
 farthest point reached from the entrance in the first minute (lowest Y in Khazad-dûm).
 A solved Wishing Compass takes priority over area entry, named party coordinates over
-the compass, and a structure NPC over all three. A question mark flags area and party estimates.
+the compass, and a structure NPC over all three. **about** marks area and party estimates.
 The compass can display its own marker. Nucleus avoids duplicating that marker.
 
 Under `mining.nucleus`, `waypoints`, `nucleus_waypoint`, `party_coords`, `hud` and `alert_ready`
@@ -146,7 +146,7 @@ separately. His dialogue no longer marks the Goblin Queen's Den.
 The Nucleus and Hollows helpers share one in-memory book for the last eight server IDs.
 An ID revisited more than 520 minutes after first sight starts fresh. Restoring a lobby is silent.
 From weakest to strongest, evidence is area entry, solved compass, named party share, local
-confirmation and manual edit. A question mark flags area and party estimates. Walk farther
+confirmation and manual edit. **about** marks area and party estimates. Walk farther
 from the entrance during the first minute to refine a pin, or lower in Khazad-dûm. Crystal
 names need the found header and matching area. Ambiguous compass targets are ignored.
 Corleone can move the pin by more than eight blocks. The Nucleus draws missing gems when
@@ -188,10 +188,10 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for this 
 Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M · 9:42**.
 Hover for stacks, cheaper items grouped together, charges, powder, HotM XP, time, net and
 profile average. Set the hover minimum to zero to inspect every stack. A missing price shows
-as `?`. A missing cost also makes the run net read `?`. Numeric totals use known prices only.
+as **no price**. A missing cost makes the run net read **price unknown**. Numeric totals use known prices only.
 
 The **Nucleus** card shows session net, active coins per hour, runs, average, costs, last run,
-the three highest-value drops, profile best and profile average. **Bundle waiting** appears
+the three highest-value drops, profile best and profile average. **Loot bundle · Not opened yet** appears
 more than five seconds after completion and clears when the loot banner arrives. Time runs
 from the first crystal found, placement or Keeper confirmation to that banner, including any
 wait to collect. Runs without a start or over two hours have no time. The per-run hourly rate
@@ -207,9 +207,9 @@ Prices freeze when the block closes at the separator, next banner or three-secon
 Items use the higher of NPC and market value. For a book without an enchantment in chat,
 the next matching inventory gain supplies the price key and freezes that book's value.
 The summary waits up to 15 seconds. Leaving the island or switching profiles ends the wait.
-Unresolved books stay visible at `?`. History keeps per-item quantities and the number of
+Unresolved books stay visible at **no price**. History keeps per-item quantities and the number of
 runs containing each drop. On Ironman, Stranded and Bingo rewards use NPC prices and the run has no costs.
-`~` marks totals that miss loot without an NPC price. Powder counts by kind and can contribute coins. HotM XP counts
+**or more** marks totals that miss loot without an NPC price. Powder counts by kind and can contribute coins. HotM XP counts
 separately without a coin value.
 
 **Costs.** By default each run pays for one Jungle Key and one basic Goblin Egg. Sapphire
@@ -431,7 +431,7 @@ with defaults if none survive.
 
 The estimate is 1 in N, with N equal to remaining points divided by
 `1 + 0.0075 × Surveyor level + 0.10 if Core of the Mountain is at least 9` (minimum N of 1).
-Missing HotM ranks contribute zero and add a question mark. Tunnel Vision gets a label for
+Missing HotM ranks contribute zero and add **or better**. Tunnel Vision gets a label for
 30 seconds after use. Its uncertain bonus is excluded from the number.
 
 The existing portal chat match starts a countdown and resets progress. Mining Events still owns
@@ -493,7 +493,7 @@ If Frozen Corpses shows more looted for that type, only a single remaining seen 
 can inherit the check. Tab rows alone never reveal positions.
 
 Each matching widget row counts toward the total, including unfamiliar types. A positive
-unfound count appears above the distant Exit while corpse markers are enabled. The last
+count of corpses not found appears above the distant Exit while corpse markers are enabled. The last
 live sighting can show one four-second line with the remaining loot count. The hidden
 `state` setting keeps the exit, ladder, up to eight discoveries, loot checks and completion
 flag for the latest sidebar server ID. Restoring that ID is silent, including after a restart.
@@ -553,18 +553,18 @@ value order, the key, Glacite Powder, HotM XP and net.
 Each block closes at the separator, the next header or after three seconds. Prices freeze
 when it closes. Rewards use the higher of NPC and Bazaar sell, falling back from Bazaar
 to one-day median, three-day median and lowest BIN. Books use their enchantment and level.
-Missing quotes show `?` and leave the other rewards intact. An unknown corpse type gets
+Missing quotes show **no price** and leave the other rewards intact. An unknown corpse type gets
 its own bucket without a key charge.
 
 Where only NPC prices count (Ironman, Stranded, Bingo, or [Item values](prices.md#item-values-pricesvaluation)
-set to NPC) rewards use the NPC price and keys cost nothing, whatever `key_price` says. `~` marks a session,
-type or average that misses loot without an NPC price, and `?` one where nothing has a price.
+set to NPC) rewards use the NPC price and keys cost nothing, whatever `key_price` says. **or more** marks a session,
+type or average that misses loot without an NPC price, and **price unknown** one where nothing has a price.
 
 Lapis is free. Umber and Tungsten use their own keys and Vanguard uses a Skeleton Key.
 Resourceful saves the next key within ten seconds on the same island and profile.
 Under `mining.corpse_profit`, set `key_price` to `buy` (default replacement cost) or
 `sell` (foregone proceeds). Missing quotes fall back to the opposite side, one-day
-median and lowest BIN. An unpriced key makes chat net `?`. Numeric totals, averages and
+median and lowest BIN. An unpriced key makes chat net **price unknown**. Numeric totals, averages and
 rules include only known amounts, so they can overstate profit until prices are available
 for future drops. Set `powder_coins` from 0 to 1,000 to include powder in loot value
 (default 0). Corpse powder and HotM XP have separate counters and never change tab powder.
@@ -586,7 +586,7 @@ keep profile totals.
 Record several shafts to check header spacing on both ends, separator
 character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder and
 HotM XP formats, and Resourceful wording and position before or after the header.
-List unresolved names from the `?` entries to check `idForName` and confirm Bazaar
+List unresolved names from the **no price** entries to check `idForName` and confirm Bazaar
 coverage for all three keys.
 
 ## Gemstone profit (#348)
@@ -623,7 +623,7 @@ for example `mining.gem_aquamarine` for units and `mining.gem_aquamarine_coins` 
 
 Pristine chat fires `mining.gem_pristine` with the gem, Flawed count and estimated value if priced.
 Only arriving items earn coins. Unmatched Flawed after 60 seconds increase `mining.gem_missed`.
-Missing or truncated hover data, misses and missing quotes flag Partial. `mining.gem_unpriced`
+Missing or truncated hover data, misses and missing quotes show **Some gems not counted**. `mining.gem_unpriced`
 lists omissions including “Perfect skipped”, or `?` when empty. Enable `pristine_alert` to ping at
 `pristine_min` Flawed, or write the sizes you want in `pristine_sizes` ("20, 24"). A list wins: only
 those exact sizes ping and `pristine_min` is ignored. Parts that are not a number are skipped; with no
@@ -785,7 +785,7 @@ an ability switch and reset chat to verify the patterns. No bonus is inferred fr
 
 Sky Mall costs one token at Heart of the Mountain tier 4. Every SkyBlock day
 (20 minutes), it rolls a mining bonus. The mining card shows the game's numbers
-and time left. If the day changes without a new reading, **New day · /hotm**
+and time left. If the day changes without a new reading, **New buff · open /hotm**
 replaces yesterday's bonus. Open `/hotm` to refresh it. Only the effect under
 the current-effect heading counts, even if the item lists every possible roll.
 The tracker remembers the reading and perk state per profile across restarts.
@@ -938,7 +938,7 @@ median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfir
 
 ## Tick breakpoints (`mining.breakpoints`, #467)
 
-Hold a pickaxe, drill or gauntlet and aim at a block. **Breakpoints** shows the expected
+Hold a pickaxe, drill or gauntlet and aim at a block. **Mining speed** shows the expected
 ticks and seconds before the first swing. The next line gives the extra Mining Speed for
 one tick less. At four ticks the goal switches to instant mining. For example, Jade at
 16,000 effective speed takes six ticks (0.30 s). Another 364 speed brings it to five.
@@ -1080,8 +1080,8 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
 
 ## Fetchur (#582, `mining.fetchur`)
 
-Before talking to Fetchur, look for `20× Yellow Stained Glass? · 3/20` in the
-Dwarven Mines panel. The question mark means a forecast. The row turns green
+Before talking to Fetchur, look for `probably 20× Yellow Stained Glass · 3/20` in the
+Dwarven Mines panel. **probably** means a forecast. The row turns green
 when you carry enough and disappears after his thanks or his come-back line.
 The daily state follows your profile across islands and restarts. A new day
 starts at midnight US Eastern, including daylight saving changes.
@@ -1143,7 +1143,7 @@ is its own feature (`mining.puzzler`). This feature is display only.
 Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/src/main/resources/data/mining/fossil_muncher.csv)
 on this profile. His chat stays visible. Our answer gives the name and your count or the
 estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
-shows e.g. `Claw Fossil? · 412k`. A question mark means a forecast. We prefer Bazaar
+shows e.g. `probably Claw Fossil · 412k`. **probably** means a forecast. We prefer Bazaar
 instant buy, then lowest BIN, and omit the price without a quote.
 
 The first inventory reading enables the row. A green count includes hotbar, inventory
@@ -1460,8 +1460,8 @@ The bar, another header or a three-second timeout ends collection.
   `dust_value` defaults to scrap at 1/500 per dust, using sell for free scrap. Choose none for zero.
   `powder_coins` values each Glacite Powder at 0 to 1,000 coins, initially zero.
 - `chat` shows one local line per dig. `hover_min` hides priced rewards below 20,000 coins by default.
-  Fossils use market prices. Typed books use enchant prices. Missing prices show `?` and the
-  net shows `+?`. Only known amounts enter the ledger, with no later repricing.
+  Fossils use market prices. Typed books use enchant prices. Missing prices show **no price** and the
+  net shows `, some unknown`. Only known amounts enter the ledger, with no later repricing.
   On Ironman, Stranded and Bingo rewards use NPC prices, and scrap and dust count on neither side.
 - `fossil_alert` and `valuable_alert` give titles and sounds. A reward must exceed `valuable`
   (1,000,000 coins by default). `valuable_alert`, chat and `hud` start on, `fossil_alert` off (#1118). `only_center` starts off
@@ -1737,7 +1737,7 @@ Under `mining.tunnels_map.`, `enabled` defaults on. Set `show` to `moving` or
 (default 3). Switch off `learn` to keep the map without recording. Toggle
 `ground`, `veins`, `landmarks`, `portal` and `camp` separately. Changes save every 30
 seconds and on deactivation. Copy `learned` to share, paste to replace, or
-clear to start over. At 4,000 cells or 65,536 encoded bytes, “Map full”
+clear to start over. At 4,000 cells or 65,536 encoded bytes, “Map · Full, no new ground”
 means learning stopped. Old cells stay. Oversized imports keep complete
 entries that fit.
 
@@ -1901,7 +1901,7 @@ could exclude locally created particles.
 ## Crystal Hollows zone borders (`mining.area_walls`)
 
 In the Crystal Hollows, approach a border to see a small grid in the colour of the
-zone across it. Stone hides the grid and its label. The Zone border card gives
+zone across it. Stone hides the grid and its label. The Zone borders card gives
 the name, distance and direction even in a narrow tunnel. Commission targets
 take priority over the Magma Fields heat warning colour. Hold HUD details to
 see the current zone, remaining borders in distance order and Nucleus sides learned.

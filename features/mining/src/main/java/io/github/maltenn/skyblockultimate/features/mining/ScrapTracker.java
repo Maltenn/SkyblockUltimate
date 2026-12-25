@@ -217,7 +217,7 @@ public final class ScrapTracker implements Feature {
             alerts.chat(line);
         }
         if (record && settings.get(BEST_ALERT)) {
-            alerts.notice("minecraft:iron_nugget", "Scrap best " + duration(seconds), 2);
+            alerts.notice("minecraft:iron_nugget", "Fastest scrap yet · " + duration(seconds), 2);
             alerts.sound(Alerts.Sound.PING);
         }
     }

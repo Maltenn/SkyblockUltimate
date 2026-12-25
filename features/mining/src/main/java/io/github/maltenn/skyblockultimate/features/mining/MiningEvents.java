@@ -87,8 +87,8 @@ public final class MiningEvents implements Feature {
             new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.MOB),
             new Rare(FALLEN_STAR, "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
             new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.MOB),
-            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
-            new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
+            new Rare(MINESHAFT_PORTAL, "Mineshaft found", Alerts.Sound.MOB),
+            new Rare(WORM, "Worm or Scatha coming", Alerts.Sound.WARNING));
 
     /**
      * Since patch 0.27.2 (2026-10-06) a Fiesta lasts the mayor's whole term, so it is no event to

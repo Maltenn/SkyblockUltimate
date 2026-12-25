@@ -174,19 +174,24 @@ public final class HotmCost implements Feature {
             if (known.size() >= LIMIT) known.clear();
             List<Element> rows = new ArrayList<>(3);
             String next = plan.next() == null ? "Max" : format(plan.next().amount());
-            String max = plan.known() ? amounts(plan.remaining(), currency) : "?";
+            String max = plan.known() ? amounts(plan.remaining(), currency) : "unknown";
             rows.add(Ui.row(name, next + "/" + max));
             if (details && plan.known()) {
                 rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + " (" + plan.percent() + ")"));
                 int count = Math.min(levels, plan.remaining().size());
                 if (count > 0) {
                     rows.add(Ui.row("Next " + count, amounts(plan.remaining().subList(0, count), currency)
-                            + " · Afford " + plan.affordable(balances)));
+                            + affordable(plan, balances)));
                 }
             }
             known.put(name, new Known(plan, rows));
             return rows;
         }
+    }
+
+    private static String affordable(Plan plan, Map<String, Long> balances) {
+        String count = plan.affordable(balances);
+        return count.equals("?") ? "" : " · you can afford " + count;
     }
 
     static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, int levels, boolean details) {
@@ -209,7 +214,7 @@ public final class HotmCost implements Feature {
             }
             if (!plan.known() && plan.next() == null) {
                 if (details && HotmCosts.RULES.containsKey(plan.name())) {
-                    groups.computeIfAbsent("Unknown", key -> new ArrayList<>()).add(Ui.row(item.name(), "?"));
+                    groups.computeIfAbsent("Unknown", key -> new ArrayList<>()).add(Ui.row(item.name(), "cost not known"));
                 }
                 continue;
             }
@@ -222,15 +227,15 @@ public final class HotmCost implements Feature {
         }
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
-        if (rows.isEmpty() && !groups.isEmpty()) rows.add(Ui.row("Pin", "/sbu perk <name>"));
+        if (rows.isEmpty() && !groups.isEmpty()) rows.add(Ui.row("Pin a perk", "/sbu perk <name>"));
         if (details && menu.item("Reset Heart of the Mountain").isPresent()) {
-            rows.add(Ui.row("Reset refund", "Core excluded"));
-            refundParts(values, plans).forEach((label, amount) -> rows.add(Ui.row(label, amount)));
+            rows.add(Ui.row("Reset gives back", "Without the Core"));
+            refundParts(values, plans).forEach((label, amount) -> rows.add(Ui.row(label, amount.equals("?") ? "Open every page once" : amount)));
         }
         groups.forEach((currency, costs) -> {
             Long have = balances.get(currency);
             boolean priced = !currency.equals("Maxed") && !currency.equals("Unknown");
-            rows.add(Ui.row(currency, priced ? "Have " + (have == null ? "?" : format(have)) : ""));
+            rows.add(Ui.row(currency, priced && have != null ? "Have " + format(have) : ""));
             rows.addAll(costs);
         });
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next / To max"), rows);

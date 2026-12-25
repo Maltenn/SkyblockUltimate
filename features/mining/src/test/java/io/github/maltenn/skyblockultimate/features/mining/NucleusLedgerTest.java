@@ -29,9 +29,9 @@ class NucleusLedgerTest {
         assertTrue(ledger.partial());
         assertEquals("+218", ledger.net());
         String hover = ledger.hover(60);
-        for (String line : List.of("4 cheaper items  80", "Jungle Key -12", "Unknown  ?", "Enchanted Book  ?",
+        for (String line : List.of("4 cheaper items  80", "Jungle Key -12", "Unknown  no price", "Enchanted Book  no price",
                 "ENCHANTMENT_FORTUNE_4  100", "Mithril Powder +100", "HotM XP +800")) assertTrue(hover.contains(line), hover);
-        assertEquals("?", NucleusLedger.quote(block, List.of(new NucleusCosts.Cost("Goblin Egg", 1, 0, false)),
+        assertEquals("price unknown", NucleusLedger.quote(block, List.of(new NucleusCosts.Cost("Goblin Egg", 1, 0, false)),
                 prices, 0, List.of()).net());
     }
 
