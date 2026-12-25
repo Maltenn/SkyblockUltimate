@@ -144,7 +144,7 @@ public final class WarpSuggest implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, next -> relocate(next.orElse(""))));
         context.own(values.observe(SkyblockValues.SERVER, ignored ->
                 relocate(values.get(SkyblockValues.ISLAND).orElse(""))));
-        context.own(waypoints.onChange(this::waypointsChanged));
+        context.own(waypoints.onChange(() -> waypointsChanged(false)));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
@@ -272,10 +272,10 @@ public final class WarpSuggest implements Feature {
                 .anyMatch(warp -> warp.landing() != null || book.landing(warp.id()) != null);
         usable = skipped ? List.of() : book.usable(island).stream().filter(p -> !ignored.contains(p.id())).toList();
         known.set((long) usable.size());
-        waypointsChanged();
+        waypointsChanged(true);
     }
 
-    private void waypointsChanged() {
+    private void waypointsChanged(boolean measure) {
         var saved = waypoints.savedOn(island);
         var all = waypoints.on(island);
         var identities = new IdentityHashMap<Waypoint, Boolean>();
@@ -294,7 +294,7 @@ public final class WarpSuggest implements Feature {
         });
         for (Waypoint marker : markers) visits.computeIfAbsent(marker, ignored -> new Visit(island, now));
         if (named != null) visits.computeIfAbsent(named, ignored -> new Visit(island, now));
-        plan();
+        plan(measure);
     }
 
     private Waypoint choose(long now) {
@@ -311,10 +311,11 @@ public final class WarpSuggest implements Feature {
 
     private void tick() {
         player = context.service(PlayerPosition.class).feet().orElse(null);
-        plan();
+        plan(true);
     }
 
-    private void plan() {
+    /** @param measure false inside another feature's change of its markers: ways are measured on our own next tick */
+    private void plan(boolean measure) {
         long now = clock.millis();
         Waypoint next = choose(now);
         boolean horizontal = settings.get(IGNORE_HEIGHT);
@@ -336,8 +337,8 @@ public final class WarpSuggest implements Feature {
         else distance.set(Math.round(WarpPlanner.distance(player, target.center(), horizontal)));
         var rules = new WarpPlanner.Rules(horizontal, settings.get(WARP_COST), settings.get(MIN_SAVING));
         boolean walks = settings.get(ON_FOOT) && target != null && player != null;
-        if (walks) ways.begin(target.center(), 2);
-        var best = target == null ? null : WarpPlanner.best(player, target.center(), usable, rules, previous,
+        if (walks && measure) ways.begin(target.center(), 2);
+        var best = target == null ? null : walks && !measure ? WarpPlanner.LATER : WarpPlanner.best(player, target.center(), usable, rules, previous,
                 walks ? ways : null).orElse(null);
         if (best == WarpPlanner.LATER) {
             if (previous != null) return;

@@ -6487,7 +6487,7 @@ Enabled by default, rated SAFE. The Warp card compares your distance to the newe
 temporary waypoint on this island with the walk from each usable landing. That includes
 party coordinates from `world.chat_coords`. Where [ways are known](#walked-paths-worldwalked_paths), both sides are
 measured on foot (`on_foot`, on): a warp behind a wall no longer looks close, and one across a gap you would have to
-walk around does. SBO uses a height map of the Hub for this; ours works on every island with ways. Without one, straight lines. With no fresh marker it looks for your named
+walk around does. A new marker is weighed within half a second. SBO uses a height map of the Hub for this; ours works on every island with ways. Without one, straight lines. With no fresh marker it looks for your named
 saved waypoint, ignoring case. Markers are tracked by identity from first sight until
 closed. Reaching one retires it. This feature adds no world shapes.
 

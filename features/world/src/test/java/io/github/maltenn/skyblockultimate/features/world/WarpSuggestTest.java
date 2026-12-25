@@ -208,8 +208,10 @@ class WarpSuggestTest {
         game.ticks(10);
         assertEquals("Bank", suggested.getFirst().get("target"));
         store.temporary("hub", new Waypoint("Bank", 12, 70, -31, 1));
+        game.ticks(10);
         assertEquals(2, suggested.size());
         store.temporary("hub", new Waypoint("Boss", 13, 70, -31, 1));
+        game.ticks(10);
         assertEquals("Boss", suggested.getLast().get("target"));
         settings.set(WarpSuggest.IGNORE, BUNDLED + ", castle, WIZ");
         assertTrue(type("/warp").isEmpty());

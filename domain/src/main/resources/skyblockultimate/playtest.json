@@ -6055,7 +6055,7 @@
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
             "Type /sbu area icy and walk there",
-            "Type /sbu area safari bells, visit one, then /sbu area skip and back"
+            "Type /sbu area safari bells, visit one, then skip and back"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -8422,7 +8422,7 @@
           "where": "West Village then SkyBlock Menu",
           "optional": true,
           "todo": [
-            "Hold the Turbomax Vacuum near flies, spiders and silverfish",
+            "Hold the Turbomax Vacuum near flies, spiders, silverfish",
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
@@ -8647,7 +8647,7 @@
           "judge": [
             "Each mark sits at the foot of its effigy",
             "Numbers match the order of the sidebar symbols",
-            "The card tells all six from the sidebar, and red symbols are the broken ones"
+            "Card tells all six; red sidebar symbols are broken ones"
           ],
           "features": [
             "rift-effigy"
@@ -8866,7 +8866,7 @@
           ],
           "judge": [
             "No card before the first punch",
-            "Then only players you have not punched have an outline",
+            "Then outlines only on players not punched yet",
             "Count, Rift Time and names left look right",
             "Second punch of the same player not counted",
             "Marks sit where hits land, sizes match",
