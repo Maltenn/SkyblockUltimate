@@ -3151,9 +3151,9 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `bits.amount` | observed | SkyHanni BitsPerCookieVisual.kt |
 | `bits.stack` | observed | SkyHanni BitsPerCookieVisual.kt |
 | `chat.everyday.rare_drop` | observed | SkyHanni RareDropMessages.kt, RngDropEnum.kt; Skyblocker RareDropSpecialEffects.java |
-| `chat.drop.helmet_doubled` | observed | Feesh RareDropsPublisher.kt · `JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!` |
-| `chat.drop.helmet_deleted` | observed | Feesh RareDropsPublisher.kt · `WOMP WOMP! You just DELETED a Isopod Husk!` |
-| `chat.drop.helmet_dye` | observed | Feesh RareDropsPublisher.kt · `Tragically, this item was DELETED by their High Class Archfiend Helmet!` |
+| `chat.drop.helmet_doubled` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!`, also `Your High Class Archfiend Helmet just DOUBLED ...` |
+| `chat.drop.helmet_deleted` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `WOMP WOMP! You just DELETED a Isopod Husk!` |
+| `chat.drop.helmet_dye` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `Tragically, this item was DELETED by their High Class Archfiend Helmet!` |
 | `chat.drop.dye_lootshared` | observed | Feesh RareDropsPublisher.kt · `SUPER WOW! [MVP+] Finch lootshared an Iceberg Dye!` |
 | `chat.everyday.pet_caught` | observed | SkyHanni RareDropMessages.kt |
 | `chat.everyday.pet_claimed` | observed | SkyHanni RareDropMessages.kt |
