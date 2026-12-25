@@ -9238,7 +9238,9 @@
             "Read your role on the Next card before the start",
             "Follow the line and the mark on the dungeon map",
             "Try /sbu role rush, then /sbu role auto",
-            "On F7, read your line in each boss phase"
+            "On F7, read your line in each boss phase",
+            "F7: carry one of Maxor's crystals slowly",
+            "F7: let your party leap to you"
           ],
           "judge": [
             "The role is what the party expects of your class",
@@ -9246,6 +9248,8 @@
             "The marked room is one worth going to next",
             "A door teammate has opened is not called locked",
             "Your terminals on F7 match who does what",
+            "Place your crystal goes away once it is placed",
+            "Leaped to you counts everyone who came",
             "Note any step you would have done differently"
           ],
           "features": [
@@ -9253,6 +9257,7 @@
           ],
           "enable": [
             "dungeons.roles",
+            "dungeons.leap_count",
             "dungeons.copilot",
             "dungeons.map",
             "dungeons.teammates"
@@ -9514,6 +9519,7 @@
             "Same room again: follow the solid line",
             "Stand at a hidden wall or closed gate, then open it",
             "Type /sbu room route",
+            "In a boss fight, type /sbu room add here in two phases",
             "Use a Secret Tracker if you have one"
           ],
           "judge": [
@@ -9527,6 +9533,7 @@
             "Etherwarp and pearl spots are where you landed",
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
+            "Boss marks go with their phase and are back next run",
             "Import shows a preview and changes nothing yet"
           ],
           "features": [
@@ -12504,14 +12511,16 @@
             "F7: keep Goldor's room in view through the terminals",
             "If your party is fine with it, leave and rejoin once",
             "Open a reward chest at the end",
-            "Croesus: hover every chest of one unopened run"
+            "Croesus: hover every chest of one unopened run",
+            "Type /sbu runs"
           ],
           "judge": [
             "Dungeon score against the end screen score",
             "The marked Livid is the real one, nobody else vanishes",
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",
-            "Chest profit against the lore"
+            "Chest profit against the lore",
+            "/sbu runs names the run with your class, secrets and deaths"
           ],
           "features": [
             "dungeon-croesus",
@@ -12541,6 +12550,7 @@
             "dungeons.croesus",
             "dungeons.chest_profit",
             "dungeons.stats",
+            "dungeons.run_log",
             "dungeons.rare_rewards",
             "dungeons.party_finder",
             "dungeons.score",
