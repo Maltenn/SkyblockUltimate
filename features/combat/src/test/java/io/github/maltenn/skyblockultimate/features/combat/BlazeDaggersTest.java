@@ -216,6 +216,19 @@ class BlazeDaggersTest {
     }
 
     @Test
+    void aBossWhoseOwnerLineIsMissingForAReadDecidesNothing() {
+        var demon = body(60, 5, "Quazii 1M❤", "CRYSTAL ♨8");
+        var named = body(20, 4, "☠ Inferno Demonlord IV 15M❤", "IMMUNE", "Spawned by: Me");
+        see(List.of(body(20, 4, "☠ Inferno Demonlord IV 15M❤", "IMMUNE"), demon));
+        assertEquals("", values.get(BlazeDaggers.ATTUNEMENT).filter("crystal"::equals).orElse(""));
+        see(List.of(named, demon));
+        assertTrue(boxes().stream().anyMatch(box -> box.argb() == 0xFF55FFFF));
+        // A second demon comes in a read that misses the line: the boss is still yours.
+        see(List.of(body(20, 4, "☠ Inferno Demonlord IV 15M❤", "IMMUNE"), demon, body(70, 6, "Typhoeus 1M❤", "ASHEN ♨8")));
+        assertTrue(boxes().stream().anyMatch(box -> box.argb() == 0xFF8A8A8A));
+    }
+
+    @Test
     void hiddenChatStillCountsAndFallbackExpiresOnTheClock() {
         List<Map<String, Object>> mistakes = new ArrayList<>();
         harness.services().triggers().listen(Id.of("slayer.blaze_wrong_hit"), mistakes::add);
