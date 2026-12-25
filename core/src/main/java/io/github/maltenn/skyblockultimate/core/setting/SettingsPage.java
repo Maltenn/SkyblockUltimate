@@ -2265,7 +2265,7 @@ public final class SettingsPage {
 
         @Override
         public String label() {
-            return count + (count == 1 ? " result for " : " results for ") + query;
+            return "Results for " + query;
         }
 
         @Override
