@@ -4158,8 +4158,8 @@ first and shortens the remaining order in one pass. To the first soul it follows
 (`route_length` above 1), it is straight. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
 a wrong position never holds you up. Its mark stays. Without a known way, a find or 24 blocks from the start give a new order. The card
 hides on a completed island and shares its place with Enigma Souls.
-Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
-a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
+The card shows this island, the next soul and the overall count. Hold HUD details for the four other islands with the most souls left and
+how many earlier finds still lack a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
 and a new soul more than 10 blocks from every listed place raises that island's count at once. Where the list already has as many
 as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
 locations visible. A repeat click can confirm a location silently.

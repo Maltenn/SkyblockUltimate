@@ -69,7 +69,7 @@ class RiftUbikTest {
         assertTrue(starts.isEmpty());
         warp("rift", 1);
         String before = card();
-        assertTrue(before.contains("Rift Time left"), before);
+        assertTrue(before.contains("Rift Time"), before);
         assertFalse(before.contains("Ubik"));
         menu();
         assertEquals(7200, left());

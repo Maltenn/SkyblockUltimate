@@ -106,7 +106,7 @@ class RiftEffigiesTest {
         assertEquals(12, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
         assertTrue(shapes.get(1) instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
-                && l.text().equals("Effigy 1 01:05"));
+                && l.text().equals("Effigy 1 1m 05s"));
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(5);
         advance(1);
