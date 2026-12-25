@@ -20,10 +20,7 @@ final class ParkQuestPatterns {
     /** Source: live recording 2026-12-14 (other tasks in that form; no open Park quest seen yet); VERIFIED */
     static final TextPattern TASK_OPEN = TextPattern.anchored("foraging.quest.task_open", "✖",
             "\\s*✖\\s+(?<quest>.+?)\\s*", " ✖ Into the Woods");
-    /**
-     * Source: SkyHanni 9.8.0 ScoreboardPattern.kt thirdobjectiveline; OBSERVED. SkyHanni has removed that file since,
-     * so it could not be checked again on 2026-12-24.
-     */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt thirdobjectiveline; OBSERVED */
     static final TextPattern PROGRESS = TextPattern.of("foraging.quest.objective_progress",
             "\\s*\\((?<have>[0-9][0-9,.]*[kKmM]?)/(?<need>[0-9][0-9,.]*[kKmM]?)\\)\\s*",
             "(1/100)", "  (41/64)", "(1,024/2k)");

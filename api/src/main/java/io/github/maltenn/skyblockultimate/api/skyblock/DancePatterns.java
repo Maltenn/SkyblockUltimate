@@ -20,7 +20,7 @@ public final class DancePatterns {
                     + "(?:" + JOIN + ACTION + ")*+))?\\s*!?\\s*$",
             "Move!", "Stand!", "Sneak!", "Jump!", "Don't jump!", "Punch!", "Sneak + Jump!", "Move and Punch!");
 
-    /** Title wording named in SkyHanni DanceRoomHelperConfig.kt (it hides these titles). Source: SkyHanni DanceRoomHelperConfig.kt; OBSERVED */
+    /** Source: no reference reads it; SkyHanni DanceRoomHelperConfig.kt names the wording in a setting; UNVERIFIED */
     public static final TextPattern START = TextPattern.of("title.rift.dance_start",
             "(?i)^it'?s happening!?$", "It's happening!");
 

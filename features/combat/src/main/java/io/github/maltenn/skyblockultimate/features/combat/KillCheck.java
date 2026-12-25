@@ -42,7 +42,7 @@ final class KillCheck {
         }
         fighting = SlayerTracker.fighting(progress);
         var m = SlayerTracker.SLAYER_PROGRESS.compiled().matcher(progress);
-        exact = m.matches() && (m.group("unit").equals("Kills") || !rounded(m.group("current")));
+        exact = m.matches() && (m.group("unit").startsWith("Kill") || !rounded(m.group("current")));
         if (!exact) streak.clear();
         if (fighting) clearSamples();
     }
