@@ -107,6 +107,7 @@ public final class Carnival implements Feature {
         player = ctx.service(PlayerPosition.class);
         marks = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
         marks.category(MarkerLook.HELPERS);
+        marks.living();
         activeValue = ctx.own(values.publish(ACTIVE));
         game = ctx.own(values.publish(GAME));
         score = ctx.own(values.publish(SCORE));

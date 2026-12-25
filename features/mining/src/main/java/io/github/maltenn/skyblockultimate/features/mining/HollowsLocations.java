@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -123,6 +124,7 @@ public final class HollowsLocations implements Feature {
         ctx.own(triggers.listen(EDIT, this::edit));
         ctx.own(ctx.service(TextInputs.class).add(ctx.featureId(), this::hint));
         var mobs = ctx.service(Mobs.class);
+        var blocks = ctx.service(VisibleBlocks.class);
         ctx.own(mobs.need());
         ctx.on(MobsUpdated.class, event -> {
             if (!event.self().isEmpty()) self = event.self();
@@ -130,6 +132,9 @@ public final class HollowsLocations implements Feature {
             nextScan = clock.millis() + 1000;
             for (var mob : mobs.nearby()) {
                 if (mob.name().contains("Corleone") && state.compiled(HollowsPatterns.CORLEONE).matcher(mob.name()).matches()) {
+                    // The game loads him behind walls too. His place counts once he has been in sight.
+                    var feet = mobs.player();
+                    if (feet.isEmpty() || !blocks.clearTo(feet.get(), mob.position().add(0, 1.5, 0))) continue;
                     learn(HollowsPlace.CORLEONE, mob.position(), Evidence.NPC, "");
                     break;
                 }

@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth;
+import java.util.OptionalDouble;
+import java.util.Set;
 
 /** Whether to fetch coins before the Dark Auction: its door asks for them in the purse. */
 final class AuctionEntry {
@@ -11,6 +13,7 @@ final class AuctionEntry {
     static final long COINS = 400_000;
     /** Long enough to reach the bank and the door, short enough to matter now. */
     private static final long SOON_SECONDS = 300;
+    private static final Set<String> CANNOT_JOIN = Set.of("Bingo", "Stranded");
 
     private AuctionEntry() {
     }
@@ -23,11 +26,13 @@ final class AuctionEntry {
 
     private static boolean bring(ValueReader reader) {
         long purse = reader.get(SkyblockValues.PURSE).orElse(COINS);
-        if (purse >= COINS || reader.get(SkyblockValues.PROFILE_MODE).filter("Bingo"::equalsIgnoreCase).isPresent()) {
-            return false; // Bingo profiles cannot join at all
+        // Bingo profiles cannot join, and Stranded ones never get to the Hub.
+        if (purse >= COINS || reader.get(SkyblockValues.PROFILE_MODE).filter(CANNOT_JOIN::contains).isPresent()) {
+            return false;
         }
         // Without enough in the bank there is nothing to do about it. An unread bank may have it.
         var bank = NetWorth.bank(reader.get(SkyblockValues.BANK).orElse(""));
-        return bank.isEmpty() || purse + bank.getAsDouble() >= COINS;
+        var own = reader.get(SkyblockValues.PERSONAL_BANK).map(NetWorth::bank).orElse(OptionalDouble.of(0));
+        return bank.isEmpty() || own.isEmpty() || purse + bank.getAsDouble() + own.getAsDouble() >= COINS;
     }
 }

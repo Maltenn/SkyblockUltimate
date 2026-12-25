@@ -5128,7 +5128,7 @@ zone, the distance and what the place takes ("Break the cracked wall: Horsezooka
 last sign of interest all of it is gone, and with nine pieces it never comes back.
 
 **Which ones you have.** `You found a piece of Montezuma's soul!` and `You have already found this Montezuma soul piece!` tick the place within 16
-blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count. When it knows more than we saw, the card
+blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count, and a piece it counts just before the chat line is counted once. When it knows more than we saw, the card
 says how many are not ticked: click them again, or `/sbu montezuma all` and `none` correct the list. Kept per profile.
 
 **Places.** `data/world/montezuma.csv`, nine places from [VolcAddons](https://github.com/zhenga8533/VolcAddons), commit c4c0cb01, MIT, Copyright (c) 2023
@@ -7597,7 +7597,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `label_size` | 1 | 0.5–2 times the usual scale. |
 | `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
-| `through_walls` | keep | keep, always or never for boxes, labels and lines. |
+| `through_walls` | keep | keep, always or never for boxes, labels and lines. Marks on mobs (Dojo, Carnival) stay behind walls either way. |
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys

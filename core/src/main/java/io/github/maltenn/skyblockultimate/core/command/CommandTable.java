@@ -587,6 +587,10 @@ public final class CommandTable {
         String own = entry.verbs().get(verb);
         if (own == null) return input;
         if (own.contains("%s")) return rest.isEmpty() ? input : own.replace("%s", rest);
+        // "/sbu line clear water" is the waypoint "clear water": the verb takes nothing after it there.
+        if (!rest.isEmpty() && entry.forms().stream().anyMatch(f -> f.open() && f.fixed().isEmpty())
+                && entry.forms().stream().noneMatch(f -> f.open() && (f.fixed().equals(List.of(verb))
+                || f.fixed().equals(List.of(own))))) return input;
         return (own + " " + rest).strip();
     }
 

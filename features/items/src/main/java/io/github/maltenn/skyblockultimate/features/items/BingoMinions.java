@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -50,23 +51,33 @@ public final class BingoMinions implements Feature {
         count = context.own(values.publish(COUNT));
         settings.get(SACKS);
         context.own(settings.onChange(SACKS, ignored -> dirty = true));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // After a warp the inventory is read before the id: only a profile that went away takes it along.
+            if (id.isEmpty()) inventory = null;
+            reset();
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> dirty = true));
         context.own(values.observe(SackStock.STOCK, ignored -> dirty = true));
         context.own(values.observe(MinionHelper.UNIQUE, ignored -> {
             crafted = null;
             dirty = true;
         }));
+        // The total stands on every page, so the pages after the first do not change the number above.
+        context.on(MenuChanged.class, event -> {
+            if (event.menu().filter(menu -> menu.type().equals("crafted_minions")).isEmpty()) return;
+            crafted = null;
+            dirty = true;
+        });
         context.on(InventorySnapshot.class, event -> {
             inventory = event;
             dirty = true;
         });
+        inventory = null;
         reset();
         context.scheduler().every(40, this::refresh);
     }
 
     private void reset() {
-        inventory = null;
         crafted = null;
         had.clear();
         dirty = true;

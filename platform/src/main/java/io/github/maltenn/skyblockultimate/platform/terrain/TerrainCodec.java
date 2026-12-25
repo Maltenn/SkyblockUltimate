@@ -1,12 +1,16 @@
 package io.github.maltenn.skyblockultimate.platform.terrain;
 
+import io.github.maltenn.skyblockultimate.core.terrain.TerrainBook;
 import io.netty.buffer.Unpooled;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.function.IntFunction;
 import java.util.zip.CRC32;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
@@ -25,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +42,9 @@ import org.slf4j.LoggerFactory;
 final class TerrainCodec {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static final int MOST = 1 << 20;
+    /** Starts the header: how a column is packed. Files from before 2026-12-25 have no such number. */
+    private static final String PACKING = "2/";
+    private static final int MOST_OLD = 1 << 23;
     /** Marks and end of one slot. */
     private static final int ENTRY = 5;
     private static final int AIR = 1, SEEN = 2, DEFLATED = 4;
@@ -73,8 +81,7 @@ final class TerrainCodec {
         }
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
         for (var biome : biomes) add(sum, String.valueOf(biomes.getKey(biome)));
-        // The first number is how a column is packed.
-        return "2/" + SharedConstants.getCurrentVersion().dataVersion().version() + "/" + HexFormat.of().toHexDigits(sum.getValue(), 8)
+        return PACKING + SharedConstants.getCurrentVersion().dataVersion().version() + "/" + HexFormat.of().toHexDigits(sum.getValue(), 8)
                 + "/" + level.dimension().identifier() + "/" + level.getMinSectionY() + "/" + level.getSectionsCount();
     }
 
@@ -140,7 +147,10 @@ final class TerrainCodec {
      * and where it ends, then the slots. Compressed one by one they take no more room than all in one.
      */
     static byte[] pack(FarColumn column) {
-        int count = column.slots();
+        return pack(column.slots(), column::slot);
+    }
+
+    private static byte[] pack(int count, IntFunction<FarColumn.Slot> slots) {
         var raw = new FriendlyByteBuf(Unpooled.buffer(1 << 13));
         var body = new ByteArrayOutputStream(1 << 13);
         var index = java.nio.ByteBuffer.allocate(1 + count * ENTRY);
@@ -149,7 +159,7 @@ final class TerrainCodec {
         try {
             index.put((byte) count);
             for (int i = 0; i < count; i++) {
-                var slot = column.slot(i);
+                var slot = slots.apply(i);
                 raw.clear();
                 int marks = 0;
                 if (slot.states() != null) {
@@ -182,6 +192,61 @@ final class TerrainCodec {
         byte[] packed = Arrays.copyOf(index.array(), index.capacity() + body.size());
         System.arraycopy(body.toByteArray(), 0, packed, index.capacity(), body.size());
         return packed;
+    }
+
+    /**
+     * Adds a file from before 2026-12-25, packed anew, so that nobody has to walk an island again. The book is
+     * dirty afterwards and the next save writes it as it is packed now. A damaged chunk is left out. Chunks
+     * already seen in this visit win. Returns false when the file was made for other blocks.
+     */
+    static boolean readOld(TerrainBook into, InputStream in, String header, long visit, PalettedContainerFactory factory,
+            int sections) throws IOException {
+        var old = new TerrainBook(visit);
+        if (!old.read(in, header.substring(PACKING.length()))) return false;
+        for (var chunk : old.around(0, 0, Integer.MAX_VALUE, (x, z) -> into.get(x, z) == null)) {
+            try {
+                into.put(new TerrainBook.Chunk(chunk.x(), chunk.z(), chunk.seen(), chunk.sample(), repack(factory, sections, chunk.data())));
+            } catch (DataFormatException | RuntimeException e) {
+                LOG.debug("A chunk of the old packing is damaged", e);
+            }
+        }
+        return true;
+    }
+
+    /** All in one: the sections with their counts, then the block light of every slot, then the sky light if there is any. */
+    private static byte[] repack(PalettedContainerFactory factory, int sections, byte[] old) throws DataFormatException {
+        var out = new ByteArrayOutputStream(old.length * 4);
+        var inflater = new Inflater();
+        try {
+            inflater.setInput(old);
+            byte[] part = new byte[1 << 13];
+            while (!inflater.finished()) {
+                int read = inflater.inflate(part);
+                if (read == 0 && !inflater.finished() || out.size() > MOST_OLD) throw new DataFormatException("Damaged");
+                out.write(part, 0, read);
+            }
+        } finally {
+            inflater.end();
+        }
+        var buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(out.toByteArray()));
+        var ground = new LevelChunkSection[sections];
+        for (int i = 0; i < sections; i++) {
+            ground[i] = new LevelChunkSection(factory);
+            ground[i].read(buffer);
+        }
+        var block = readOld(buffer, sections + 2);
+        var sky = buffer.readBoolean() ? readOld(buffer, sections + 2) : null;
+        return pack(sections + 2, i -> {
+            var section = i == 0 || i == sections + 1 ? null : ground[i - 1];
+            return new FarColumn.Slot(section != null && !section.hasOnlyAir(), section == null ? null : section.getStates(),
+                    section == null ? null : section.getBiomes(), block[i], sky == null ? null : sky[i]);
+        });
+    }
+
+    private static DataLayer[] readOld(FriendlyByteBuf buffer, int count) {
+        var layers = new DataLayer[count];
+        for (int i = 0; i < count; i++) layers[i] = read(buffer);
+        return layers;
     }
 
     /** Returns the level of a flat layer, or -1. */
@@ -220,11 +285,14 @@ final class TerrainCodec {
 
     /** Any thread. A damaged slot is air in daylight. */
     static FarColumn.Slot unpack(Level level, byte[] packed, int slot) {
+        return unpack(level.palettedContainerFactory(), level.dimensionType().hasSkyLight(), packed, slot);
+    }
+
+    static FarColumn.Slot unpack(PalettedContainerFactory factory, boolean skyLight, byte[] packed, int slot) {
         int start = 1 + slots(packed) * ENTRY + end(packed, slot - 1);
         int length = 1 + slots(packed) * ENTRY + end(packed, slot) - start;
         boolean ground = slot > 0 && slot < slots(packed) - 1;
         boolean solid = ground && solid(packed, slot);
-        var factory = level.palettedContainerFactory();
         try {
             byte[] from = packed;
             if ((packed[1 + slot * ENTRY] & DEFLATED) != 0) {
@@ -247,7 +315,7 @@ final class TerrainCodec {
         } catch (DataFormatException | RuntimeException e) {
             LOG.debug("A remembered section is damaged", e);
             return new FarColumn.Slot(solid, ground ? factory.createForBlockStates() : null, ground ? factory.createForBiomes() : null,
-                    FLAT[0], level.dimensionType().hasSkyLight() ? FLAT[15] : null);
+                    FLAT[0], skyLight ? FLAT[15] : null);
         }
     }
 
