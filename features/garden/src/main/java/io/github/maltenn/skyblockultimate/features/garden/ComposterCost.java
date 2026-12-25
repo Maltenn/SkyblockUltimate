@@ -219,7 +219,7 @@ public final class ComposterCost implements Feature {
             triggers.fire(Id.of("garden.composter_cheapest_changed"), Map.of("kind", kind,
                     "item", item.name(), "per_thousand", item.perThousand()));
             if (settings.get(CHANGE_ALERT)) {
-                alert("Cheapest " + kind + ": " + item.name());
+                alert("Cheapest " + kind + " · " + item.name());
             }
         }
     }

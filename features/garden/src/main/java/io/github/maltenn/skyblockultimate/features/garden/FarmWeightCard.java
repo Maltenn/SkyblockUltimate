@@ -53,7 +53,7 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
         if (gains.today() > 0 && gains.session() != gains.today()) rows.add(Ui.row("Today", "+" + format(gains.today())));
         if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", format(gains.hourly())));
         if (expanded) details().forEach(line -> rows.add(Ui.hint(line)));
-        return Ui.card(Ui.header("Farming weight", Ui.value(score, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Farming weight", Ui.value(score)), rows);
     }
 
     private static String format(double n) { return round(BigDecimal.valueOf(n)).toPlainString(); }

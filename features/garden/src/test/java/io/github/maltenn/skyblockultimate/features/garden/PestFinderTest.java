@@ -307,7 +307,7 @@ class PestFinderTest {
         assertEquals("5", values.get(NEXT_PLOT).orElseThrow());
         assertEquals(2L, values.get(NEXT_COUNT).orElseThrow());
         assertTrue(values.get(NEXT_EXACT).orElseThrow());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Plot 13 · 1")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Plot 13 · 1 pest")));
         waitFor(60_000);
         assertFalse(values.get(NEXT_EXACT).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789abc"), false));

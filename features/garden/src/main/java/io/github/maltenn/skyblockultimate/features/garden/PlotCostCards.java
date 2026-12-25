@@ -79,7 +79,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         lines.add(Ui.meter(owned / 24f));
         lines.add(Ui.row("Farming Fortune", "+" + owned * 3 + " · +" + left * 3 + " left"));
         plan.next().ifPresent(next -> lines.add(Ui.row("Next · " + next.group(),
-                next.compost() + " Compost · " + coins(next.coins()), Tone.ACCENT)));
+                next.compost() + " Compost · " + coins(next.coins()))));
         if (left > 0) {
             lines.add(Ui.row("All remaining", plan.remaining().isPresent()
                     ? plan.remaining().getAsLong() + " Compost" : "Unknown"));

@@ -217,7 +217,7 @@ class BlocksPerSecondTest {
         replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/16/26 m2A"))));
         assertTrue(values.get(BLOCKS_RUN).isEmpty());
         lane(42, 60);
-        assertTrue(card().contains(Ui.meter(.83f, Tone.INFO).toString()));
+        assertTrue(card().contains(Ui.meter(.83f, Tone.ACCENT).toString()));
         island("hub");
         assertTrue(values.get(BPS).isEmpty());
     }

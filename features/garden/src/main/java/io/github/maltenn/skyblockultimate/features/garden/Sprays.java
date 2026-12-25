@@ -297,7 +297,7 @@ public final class Sprays implements Feature {
             return;
         }
         details.set(new Details(!plot.isEmpty() && settings.get(SHOW_UNSPRAYED), settings.get(WARN_MINUTES) * 60,
-                advice, sorted.stream().map(e -> "Plot " + e.getKey() + "  " + e.getValue().material()
+                advice, sorted.stream().map(e -> "Plot " + e.getKey() + " · " + e.getValue().material()
                         + " " + time(e.getValue().left(now))).toList()));
     }
 }

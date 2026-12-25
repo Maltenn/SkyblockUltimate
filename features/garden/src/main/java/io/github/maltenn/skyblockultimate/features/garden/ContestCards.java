@@ -31,7 +31,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         if (tally.count() > 0) rows.add(Ui.row("Claim", tally.brackets().replace(", ", " · "), Tone.SUCCESS));
         String medals = tally.medals().text();
         if (!medals.isEmpty()) rows.add(Ui.row("Medals", medals + " waiting"));
-        if (!book.complete) rows.add(Ui.hint("page " + book.page + " of " + book.pages + " read"));
+        if (!book.complete) rows.add(Ui.hint(book.page + "/" + book.pages + " pages read"));
         int index = 0;
         for (var row : tally.rows()) {
             if (index >= limit) break;
@@ -40,7 +40,8 @@ record ContestCards(ContestTally tally, ContestBook book) {
             stats.best().ifPresent(b -> parts.add("best " + b.title()));
             if (stats.score() >= 0) parts.add(score(stats.score()) + " crops");
             parts.add(contests(stats.count()));
-            rows.add(Ui.row(row.crop(), parts.toString(), index++ == 0 ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(row.crop(), parts.toString()));
+            index++;
         }
         var claimed = new StringJoiner(" · ");
         if (tally.tickets() > 0) claimed.add(compact(tally.tickets()) + " tickets");

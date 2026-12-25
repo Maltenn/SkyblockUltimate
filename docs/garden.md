@@ -40,7 +40,7 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
-| `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
+| `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
@@ -203,7 +203,7 @@ map shows numbers and still works.
 
 - Each tile shows the icon you gave the plot, or its number. A blue edge marks your plot, red
   marks pests and a thin green bar shows how much of a 30-minute spray is left. Locked plots are bare.
-- Hover for the name, pests (**or more** when the count is a minimum), spray and time left, preset
+- Hover for the name, pests (**+** when the count is a minimum), spray and time left, preset
   and Greenhouse. The title counts all pests while there are any.
 - Click a plot to send one `/tptoplot <name>` (`barn` for the middle) through the same gate as
   command keys and menu buttons. A locked plot, or a name the command cannot carry, has no click.
@@ -671,7 +671,7 @@ Greenhouse plants use the same blocks.
 Hold your crop's tool after a break or teleport. A beam and filled block mark your last
 stop. An outline marks the usual start on that plot. Markers hide when you reach them.
 Add **Farm start** in `/sbu hud` for the plot, distances, time since stopping, starting
-yaw and pitch when available, and last run's block count. The card can say **at start**.
+yaw and pitch when available, and last run's block count. The card can say **At start**.
 Both the card and markers hide while you farm.
 
 Positions stay on this computer, separately for each profile, crop and plot. Nothing
@@ -732,7 +732,7 @@ avoid waste. The total buys that many items, and the gap shows how much one more
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
 cheaper of the Bazaar quote and the bundled shop price, including the shop alone when available.
 
-**base** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
+**Base levels** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
 The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
@@ -762,7 +762,7 @@ All table entries are unverified. Upgrade payback and plot costs are separate wo
 ## Farming income
 
 The Garden card's **Profit/h** adds the priced parts below. Hover or hold details to see
-positive amounts and the names of unpriced items. **est.** marks a fallback. The total can
+positive amounts and the names of unpriced items. **~** marks a fallback. The total can
 be partial while prices are missing. The price strip applies to items, with NPC fallback
 for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 
@@ -776,7 +776,7 @@ for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 
 **Replanting** appears only in expanded details when the tool has the `replenish`
 enchantment and the matching blocks/s reading gives a priced cost. The affected row
-shows the amount before planting with **est.**. Subtract the displayed cost once to
+shows the amount before planting with **~**. Subtract the displayed cost once to
 get the net amount already used in Profit/h, widget values and saved splits.
 The deduction stops at the value of that part. In a pause it fades with the crop rate. Measured seed pickups and sack gains
 are already net. Switching tools starts a fresh counter window. Older saved splits
@@ -826,8 +826,8 @@ Bountiful hoe and the Cow, then compare purse and sack changes with the expanded
 
 Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
 While farming, look for a meter and a line like **Tier 10 · 3,250 left · 2m 32s**.
-Hold Left Alt for folded lines and **Fastest**, the shortest time to another tier among
-known, unfinished crops, including the current one. A **(default)** label means the
+Hold Left Alt for folded lines and **Fastest tier**, the shortest time to another tier among
+known, unfinished crops, including the current one. A **~** before the time means the
 suggested crop has no measured rate yet. No ETA appears at MAX or without a positive rate.
 
 Widgets can use `garden.milestone.tier` (completed tiers), `garden.milestone.percent`
@@ -858,7 +858,7 @@ your current crop if ranked lower. **Contest** marks crops in the next Jacob's c
 **All crops maxed** refers only to known crops. With no known totals the card stays hidden.
 
 `garden.best_crop` uses the identified profile's totals and last saved 30-second rates from
-`garden.farming`. **est.** means the rate defaults to 2,400 times that crop's tier-one requirement
+`garden.farming`. **~** means the rate defaults to 2,400 times that crop's tier-one requirement
 per hour. Turn off `include_estimated` to compare measured crops only.
 
 - Set `mode` to `garden_xp` (default) for the most Garden XP per hour, or `next_tier` for the
@@ -1042,8 +1042,9 @@ distances. Compare sound origin with player and plant positions and check height
 
 ## Pest profit (#618, `garden.pest_profit`)
 
-Enabled by default on the Garden. The card below the Garden panel shows the most profitable
-pests and kill counts, spray spending, net total, active hourly rate and profit per kill.
+Enabled by default on the Garden. The card below the Garden panel shows the session's net total beside
+its title, then the active hourly rate, profit per kill, the most profitable pests with their kills and
+spray spending.
 Farming between spawns and time with pests alive keep the active clock running.
 
 - Each `chat.garden.pest_loot` line starts a kill unless the previous line named the same pest
@@ -1293,7 +1294,7 @@ items and new names. The old Dicer drop lines no longer exist. We count each tie
 
 The card shows session and profile counts for 60 seconds after a drop. Crops rank by
 session count, then total, then name. The latest crop shows elapsed minutes and crop
-breaks when listed. Avg gap divides all tracked crop breaks by the top crop's drop count.
+breaks when listed. **Avg per** crop divides all tracked crop breaks by the top crop's drop count.
 Each profile keeps the last time, break count and longest completed gap for each crop
 and tier. Until a profile is known only session counts appear.
 

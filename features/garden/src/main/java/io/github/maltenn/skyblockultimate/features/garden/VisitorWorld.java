@@ -204,7 +204,7 @@ public final class VisitorWorld implements Feature {
             triggers.fire(Id.of("garden.visitor_rare_found"), Map.of("name", name, "item", reward.item(),
                     "reason", reward.reason(), "value", reward.value().orElse(-1)));
             if (settings.get(ALERT)) {
-                alerts.notice("minecraft:emerald", "Rare reward: " + reward.item() + " · " + name, 2);
+                alerts.notice("minecraft:emerald", "Rare reward · " + reward.item() + " · " + name, 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }
@@ -237,10 +237,10 @@ public final class VisitorWorld implements Feature {
         List<Element> rows = new ArrayList<>();
         for (Rare reward : entry.rares) {
             rows.add(Ui.row(reward.item(), reward.value().isPresent()
-                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "list", Tone.WARNING));
+                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "On your list", Tone.WARNING));
         }
-        if (!rows.isEmpty()) rows.add(Ui.row("Refusing loses it", "", Tone.DANGER));
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.row("First offer", "", Tone.ACCENT));
+        if (!rows.isEmpty()) rows.add(Ui.value("Refusing loses it", Tone.DANGER));
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.value("First offer"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Rare reward"), rows);
     }
 
@@ -287,7 +287,7 @@ public final class VisitorWorld implements Feature {
             output.add(new Shape.Label(mark.top(), entry.state.label, color, false, false));
             double y = .5;
             for (Rare reward : entry.rares) {
-                output.add(new Shape.Label(mark.top().add(0, y, 0), "! " + reward.item() + " !",
+                output.add(new Shape.Label(mark.top().add(0, y, 0), reward.item(),
                         0xffff5555, false, false));
                 y += .25;
             }

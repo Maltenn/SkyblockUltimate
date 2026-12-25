@@ -8,12 +8,15 @@ final class PhantomleafCard {
 
     static Element draw(long count, long cap, double distance, boolean restart) {
         var rows = new ArrayList<Element>();
+        Element found = Element.EMPTY;
         if (count == 1) {
-            rows.add(Ui.value("1 spot \u00b7 " + (distance < 0.5 ? "<1" : Math.round(distance)) + " m", Tone.SUCCESS));
+            found = Ui.value((distance < 0.5 ? "<1" : Math.round(distance)) + " m", Tone.SUCCESS);
         } else if (count > 1) {
-            rows.add(Ui.value((count > cap ? cap + "+" : Long.toString(count)) + " spots \u00b7 walk and stop"));
+            found = Ui.value((count > cap ? cap + "+" : Long.toString(count)) + " spots");
+            rows.add(Ui.hint("Walk, then stop"));
         }
         if (restart) rows.add(Ui.hint("Moved spot? Starting over"));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Phantomleaf"), rows);
+        return rows.isEmpty() && found == Element.EMPTY ? Element.EMPTY
+                : Ui.card(Ui.header("Phantomleaf", found), rows);
     }
 }

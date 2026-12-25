@@ -141,10 +141,15 @@ public final class HarvestFeast implements Feature {
     private static Element card(Panel p) {
         List<Element> rows = new ArrayList<>();
         if (!p.current.isEmpty()) {
-            rows.add(Ui.row("In season", p.left.isEmpty() ? "Now" : p.left + " left", Tone.SUCCESS));
-            for (String crop : p.current) rows.add(Ui.itemRow(FeastRead.ICONS.get(crop), crop, "In season", Tone.SUCCESS));
+            rows.add(CropIcons.row("In season", p.current, null));
         }
-        for (String line : p.upcoming) rows.add(Ui.row("Next crop", line));
-        return Ui.card("Harvest Feast", rows.toArray(Element[]::new));
+        for (String line : p.upcoming) {
+            int split = line.indexOf(" in ");
+            String crop = line.substring(0, split);
+            rows.add(Ui.itemRow(FeastRead.ICONS.get(crop), crop, line.substring(split + 1)));
+        }
+        Element left = p.current.isEmpty() ? Element.EMPTY
+                : Ui.value(p.left.isEmpty() ? "Now" : p.left + " left");
+        return Ui.card(Ui.header("Harvest Feast", left), rows);
     }
 }

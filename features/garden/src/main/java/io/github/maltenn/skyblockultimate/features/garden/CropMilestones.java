@@ -253,8 +253,8 @@ final class CropMilestones {
         if (winner.isEmpty()) return "";
         boolean measured = rates.containsKey(winner);
         if (hint == null || !hint.crop.equals(winner) || hint.seconds != seconds || hint.measured != measured) {
-            hint = new Hint(winner, seconds, measured, winner + " " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds))
-                    + (measured ? "" : " (default)"));
+            hint = new Hint(winner, seconds, measured, winner + (measured ? " in " : " in ~")
+                    + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)));
         }
         return hint.text;
     }

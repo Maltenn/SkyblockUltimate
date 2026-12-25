@@ -182,7 +182,7 @@ public final class PestProfit implements Feature {
                 .preview(PROFIT_SESSION, 1_200_000L).preview(PROFIT_PER_HOUR, 2_100_000L)
                 .preview(PROFIT_PER_KILL, 30_000L).preview(PROFIT_UNPRICED, false)
                 .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false)).preview(SPRAY_COST, 0L)
-                .preview(LAST_DROP, "Enchanted Potato x7 4.5k").build()));
+                .preview(LAST_DROP, "Enchanted Potato ×7 4.5k").build()));
     }
 
     private void refresh() {
@@ -327,7 +327,7 @@ public final class PestProfit implements Feature {
         }
 
         String label() {
-            return name + (count > 1 ? " x" + count : "")
+            return name + (count > 1 ? " ×" + count : "")
                     + (priced ? (estimate ? " ~" : " ") + compact(value) : "");
         }
     }
@@ -362,7 +362,7 @@ public final class PestProfit implements Feature {
         long threshold = settings.get(ALERT_VALUE);
         if (!drop.alerted && threshold > 0 && drop.value >= threshold) {
             drop.alerted = true;
-            alerts.notice("minecraft:rotten_flesh", drop.label(), 3);
+            alerts.notice(GardenHud.PEST_ICON, drop.label(), 3);
             alerts.sound(Alerts.Sound.RARE);
             triggers.fire(Id.of("garden.pest_valuable_drop"), Map.of("pest", drop.owner,
                     "item", drop.name, "count", drop.count, "value", drop.value));
@@ -517,21 +517,24 @@ public final class PestProfit implements Feature {
         String mark = values.get(PROFIT_UNPRICED).orElse(false) ? "~" : "";
         if (buckets.isEmpty() && spray == 0 && mark.isEmpty()) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        for (Bucket bucket : buckets) {
-            rows.add(bucket.unknown ? Ui.row(bucket.name, bucket.kills + " kills")
-                    : Ui.row(bucket.name, mark + signed(bucket.value) + " · " + bucket.kills + " kills", Tone.SUCCESS));
-            if (rows.size() == (spray > 0 ? 2 : 3)) break;
+        // A pet alone on Ironman is worth an unknown amount, not nothing.
+        boolean unknown = values.get(RANKING).filter(Ranking::unknown).isPresent();
+        if (!unknown) {
+            values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
+                    .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));
+            values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
+        }
+        for (Bucket bucket : buckets.subList(0, Math.min(spray > 0 ? 2 : 3, buckets.size()))) {
+            String kills = bucket.kills + (bucket.kills == 1 ? " kill" : " kills");
+            rows.add(bucket.unknown ? Ui.row(bucket.name, kills)
+                    : Ui.row(bucket.name, mark + signed(bucket.value) + " · " + kills, Tone.SUCCESS));
         }
         if (spray > 0) rows.add(amount("Spray cost", mark, -spray));
-        // A pet alone on Ironman is worth an unknown amount, not nothing.
-        if (values.get(RANKING).filter(Ranking::unknown).isPresent()) {
-            return rows.isEmpty() ? Element.EMPTY : Ui.card("Pest profit", rows.toArray(Element[]::new));
-        }
-        rows.add(amount("Session profit", mark, values.get(PROFIT_SESSION).orElse(0L)));
-        values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
-                .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));
-        values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
-        return Ui.card("Pest profit", rows.toArray(Element[]::new));
+        if (unknown) return rows.isEmpty() ? Element.EMPTY : Ui.card("Pest profit", rows.toArray(Element[]::new));
+        // The session's total beside the title: folded, the card still says what it is about.
+        long session = values.get(PROFIT_SESSION).orElse(0L);
+        return Ui.card(Ui.header("Pest profit", Ui.value(mark + signed(session),
+                session < 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 
     private static Element amount(String label, String mark, long value) {
