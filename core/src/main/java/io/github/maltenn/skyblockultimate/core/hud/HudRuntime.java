@@ -425,6 +425,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return focus != null && focus.contains(slot.widget.id());
     }
 
+    /** The pop-ups at the top right. */
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+
     /**
      * Alert banners, lines and toasts stay where they are in focus mode: a playtest step often
      * checks an alert, and hiding them made working features look broken (playtest, 2026-12-17).
@@ -1046,6 +1049,18 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             CardFlow.flow(rects, settled, this::placementOf, free, docked, loose,
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(),
                     reserved.stream().map(space::toLayout).toList(), hang, screen);
+            // News at its own place steps under what the game draws at the top (a boss bar with its name), never onto it.
+            Rect news = rects.get(NEWS);
+            if (news != null && news.width() > 0 && !asleep.contains(NEWS)
+                    && CardFlow.untouched(placementOf(NEWS), defaultPlacement(NEWS))) {
+                for (VanillaElement element : keepClear) {
+                    Rect taken = vanilla.get(element);
+                    if (taken != null && news.intersects(taken)) {
+                        news = news.withPosition(news.x(), taken.bottom() + CardFlow.GAP);
+                    }
+                }
+                rects.put(NEWS, news);
+            }
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts
