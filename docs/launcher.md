@@ -170,6 +170,9 @@ asked again twice.
 - **Microsoft**: authorization code with PKCE in the system browser, redirect to
   `http://localhost:28562/callback`, then Xbox Live, XSTS (with plain-language errors for no Xbox
   profile, region and child accounts), Minecraft login, entitlement and profile; refresh supported.
+  The profile decides who owns the game: Xbox Game Pass accounts often list no entitlement but have a
+  profile, and are let in (2026-12-25). No entitlement and no profile says "doesn't own Minecraft", with
+  the Game Pass hint to start the game once in the official launcher. Not yet tried with a real Game Pass account.
   Complete and tested against recorded answers. **Switched on since 2026-12-19**: our client id is
   built in by default (`SBU_MSA_CLIENT_ID` at build time overrides it; an empty value switches
   Microsoft sign-in off again).
@@ -286,8 +289,10 @@ on real Windows since PR 1414 (2026-12-24).
 - [ ] Sign in, close, reopen: still signed in; the head shows. Sign out works.
 - [ ] Play with a working internet connection: install shows speed and time left, then the game
       starts and the window follows the "On Play" setting.
-- [ ] Unplug the network (or turn Wi-Fi off) and press Play: "Offline: playing your installed
-      version", and the game starts.
+- [ ] Sign in once, quit the launcher, unplug the network (or turn Wi-Fi off), start the launcher and
+      press Play: you are still shown signed in, "Offline: playing your installed version", and the game
+      starts (singleplayer).
+- [ ] If anyone has Xbox Game Pass for PC: sign in with that account; it should be let in.
 - [ ] Damage a file (delete one jar in `mods/` or a library) and press Settings, **Repair files**:
       "Fixed 1 file".
 - [ ] Settings, Java arguments: type `-javaagent:x.jar`: refused with one line; `-XX:+UseZGC` is accepted.
@@ -392,7 +397,11 @@ after sign-in.
   lists without asking again (`own::prepare(.., offline, ..)`; a saved list too old to know the version is asked for
   after all), and the page says "Offline: playing your
   installed version". Not installed and offline: "Offline. Connect to install."
-  Installed but not signed in (Minecraft tokens are never saved, so a start without internet has none): "Offline. Connect to sign in."
+  A player who signed in before stays signed in without internet: the last sign-in's name, id and skin
+  (`account.json` in the app data folder, never a token) start the installed game for singleplayer, and a
+  real sign-in replaces it once Microsoft answers. Servers such as Hypixel need that real sign-in; nothing
+  plays online without internet. Never signed in on this PC: "Offline. Connect to sign in." (fixed after
+  the 2026-12-25 bug review: before, a launcher started without internet had no account and could not play.)
 - **Installs:** speed and time left follow the step ("Downloading game · 4.2 MB/s · 2 min left"): the
   app counts the bytes every answer brings (`Progress.bytes`), the page averages the last 5 seconds.
   The big button says what it does (Sign in to play, Install with "First run", Play) and "Installing…"
