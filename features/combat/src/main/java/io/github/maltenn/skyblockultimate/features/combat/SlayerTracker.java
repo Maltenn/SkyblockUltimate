@@ -132,6 +132,10 @@ public final class SlayerTracker implements Feature {
     private boolean bossUp;
     /** The quest was seen before its boss, so a boss is news and not a state found on arrival. */
     private boolean beforeBoss;
+    /** Until when a missing quest is the boss in its cocoon. It comes back as the same boss, not as a new one. */
+    private long cocoonedUntil;
+    /** Five seconds in the cocoon, one more until the sidebar says so, and room for lag. */
+    static final long COCOON_MILLIS = 10_000;
 
     /** The quest as the sidebar shows it: boss with tier, and the line under it. */
     record Quest(String boss, String progress, Optional<Progress> amount) {
@@ -169,6 +173,7 @@ public final class SlayerTracker implements Feature {
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
         bossUp = false;
         beforeBoss = false;
+        cocoonedUntil = 0;
         SlayerRng rng = new SlayerRng(context);
         SlayerSpawn spawn = new SlayerSpawn(context);
         kept = MEMORY.open(context, fresh -> {
@@ -194,7 +199,7 @@ public final class SlayerTracker implements Feature {
             rng.sidebar(quest);
             spawn.sidebar(quest);
             if (quest.isEmpty()) {
-                bossUp = false;
+                bossUp &= clock.millis() < cocoonedUntil;
                 return;
             }
             if (kept.questStart == null) {
@@ -208,21 +213,25 @@ public final class SlayerTracker implements Feature {
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }
-            bossUp = up;
+            bossUp = up || bossUp && clock.millis() < cocoonedUntil;
             beforeBoss |= !up;
         });
+        context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, m -> cocoonedUntil = clock.millis() + COCOON_MILLIS));
         context.own(chat.on(context.featureId(), STARTED, m -> {
+            cocoonedUntil = 0;
             spawn.reset();
             beforeBoss = true;
             kept.questStart = clock.instant();
             kept.counted = false;
         }));
         context.own(chat.on(context.featureId(), FAILED, m -> {
+            cocoonedUntil = 0;
             spawn.reset();
             kept.questStart = null;
             kept.counted = false;
         }));
         context.own(chat.on(context.featureId(), SLAIN, m -> {
+            cocoonedUntil = 0;
             if (kept.counted) {
                 kept.counted = false; // the claim line after a "SLAIN" line: same boss
                 return;

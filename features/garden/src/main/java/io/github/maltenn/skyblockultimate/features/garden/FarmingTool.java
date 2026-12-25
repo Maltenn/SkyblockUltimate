@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -132,6 +133,7 @@ public final class FarmingTool implements Feature {
         Runnable reset = () -> {
             check = new ToolCheck();
             check.hold(values.get(SkyblockValues.HELD_ITEM));
+            check.fist(SunsGrasp.active(values));
             warnings = 0;
             publish.run();
         };
@@ -141,6 +143,11 @@ public final class FarmingTool implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset.run()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
             check.hold(item);
+            check.fist(SunsGrasp.active(values));
+            publish.run();
+        }));
+        context.own(values.observe(EquipmentSnapshot.KEY, ignored -> {
+            check.fist(SunsGrasp.active(values));
             publish.run();
         }));
         context.on(BlockBroken.class, e -> {

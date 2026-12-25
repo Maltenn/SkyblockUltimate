@@ -369,7 +369,7 @@ public final class ChatAlerts implements Feature {
             return;
         }
         DropLine line = dropped.as(item, outcome.count(dropped.count()));
-        boolean shared = lootshared || sharedAt != null && now >= sharedAt && now - sharedAt <= 3000;
+        boolean shared = lootshared || sharedAt != null && now >= sharedAt && now - sharedAt <= 3000 && !line.dug();
         var seen = book.record(line, price, shared, now);
         tracker.setLabel("book", book.save());
         tracker.add("drops", 1);

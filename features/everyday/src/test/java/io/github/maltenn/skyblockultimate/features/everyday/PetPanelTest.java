@@ -237,4 +237,20 @@ class PetPanelTest {
         assertEquals(1_886_700, PetLevels.cost("Golden Dragon", Rarity.LEGENDARY, 199));
         assertEquals(0, PetLevels.cost("Golden Dragon", Rarity.LEGENDARY, 200));
     }
+
+    @Test
+    void chatTellsANewHeldItem() {
+        chat("Your pet is now holding Burnt Texts.");
+        assertTrue(values.get(PetPanel.ITEM).isEmpty());
+        tab(7, "Rabbit", "335/670 XP (50%)");
+        chat("Your pet is now holding Combat Exp Boost.");
+        assertEquals("Combat Exp Boost", values.get(PetPanel.ITEM).orElseThrow());
+        tab(7, "Rabbit", "402/670 XP (60%)");
+        assertEquals("Combat Exp Boost", values.get(PetPanel.ITEM).orElseThrow());
+        assertEquals(60, values.get(PetPanel.PERCENT).orElseThrow());
+        chat("You removed Combat Exp Boost from your pet!");
+        assertEquals("", values.get(PetPanel.ITEM).orElseThrow());
+        assertEquals("Rabbit", values.get(PetPanel.NAME).orElseThrow());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
 }

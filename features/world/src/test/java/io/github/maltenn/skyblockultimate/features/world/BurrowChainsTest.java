@@ -38,6 +38,26 @@ class BurrowChainsTest {
         assertTrue(book.stepAt(other, List.of(other)).end());
     }
 
+    /** SBO 96c1a1be: the arrow still points beside it, so this burrow is not the end. */
+    @Test void aCloserArrowGuessKeepsTheChainEnd() {
+        book.dug(3, 4, new Vec3(50, 70, 0), 0);
+        book.linkArrow(List.of(a), 50);
+        var guess = found(0, BurrowKind.GUESS);
+        var near = found(6, BurrowKind.MOB);
+        var on = found(0, BurrowKind.TREASURE);
+        assertNull(book.stepAt(near, List.of(guess, near)));
+        assertTrue(book.stepAt(guess, List.of(guess, near)).end());
+        assertTrue(book.stepAt(near, List.of(near)).end());
+        assertTrue(book.stepAt(on, List.of(guess, on)).end());
+    }
+
+    @Test void aCastsGuessTakesNoStepAway() {
+        book.dug(3, 4, new Vec3(50, 70, 0), 0);
+        book.linkSpade(a, 50);
+        var near = found(6, BurrowKind.MOB);
+        assertTrue(book.stepAt(near, List.of(found(0, BurrowKind.GUESS), near)).end());
+    }
+
     @Test void aBurrowOfAnotherStepTakesNoStepAway() {
         book.dug(3, 4, new Vec3(50, 70, 0), 0);
         book.linkArrow(List.of(new SpadeCurve.Fit(0, 70, 0)), 50);

@@ -34,10 +34,7 @@ final class PestClock {
         } else if (match.group("ready") != null) {
             state = State.READY;
         } else if (match.group("max") != null) {
-            // The next spawn waits for the player to kill some, not for the clock.
-            unknown();
-            armed = false;
-            told = false;
+            full();
         } else {
             waiting(match.group("time"), now);
         }
@@ -58,6 +55,13 @@ final class PestClock {
         // Changing gear also restarts or shortens the cooldown: that is not a new spawn right away.
         if (told && now - toldAt >= MINUTE && ends - now >= MINUTE) told = false;
         if (!told) armed = true;
+    }
+
+    /** The next spawn waits for the player to kill some, not for the clock. */
+    void full() {
+        unknown();
+        armed = false;
+        told = false;
     }
 
     /** The tab list no longer says, for example because the player hid the widget. */

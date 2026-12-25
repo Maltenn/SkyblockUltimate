@@ -67,9 +67,15 @@ final class ToolCheck {
     private String source;
     private FarmingRate.Crop held;
     private boolean generic;
+    private boolean fist;
     private String identity;
     private Long counter;
     private boolean stalled;
+
+    /** An empty hand with Sun's Grasp on: the right tool for every crop. */
+    void fist(boolean on) {
+        fist = on;
+    }
 
     void hold(Optional<SkyblockItem> item) {
         held = item.flatMap(FarmingRate::crop).orElse(null);
@@ -200,7 +206,7 @@ final class ToolCheck {
         String name = held == null ? "" : held.name();
         if (stalled) return new State("wrong", "", "", name, "Crops not counting", "counter");
         if (confirmed == null) return State.IDLE;
-        String status = held == null ? (generic ? "generic" : "no_tool")
+        String status = held == null ? (fist ? "ok" : generic ? "generic" : "no_tool")
                 : held.equals(confirmed.crop) ? "ok" : "wrong";
         return new State(status, confirmed.crop.name(), confirmed.crop.icon(), name, confirmed.tool, source);
     }

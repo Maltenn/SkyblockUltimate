@@ -330,7 +330,8 @@ public final class DianaLoot implements Feature {
     private void drop(String id, long count, boolean shared, String source) { drop(id, count, shared, source, false); }
 
     /** @param doubled the helmet doubled it, which {@code count} already holds */
-    private void drop(String id, long count, boolean shared, String source, boolean doubled) {
+    private void drop(String id, long count, boolean share, String source, boolean doubled) {
+        boolean shared = share && !DianaDrops.DUG_ONLY.contains(id);
         if (!active() || id.isEmpty() || count <= 0) return;
         long now = clock.millis();
         if (doubled) {

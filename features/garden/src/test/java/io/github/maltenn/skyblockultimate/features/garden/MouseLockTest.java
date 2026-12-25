@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.MouseLock.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -24,6 +25,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -313,5 +315,19 @@ class MouseLockTest {
         equip();
         held.clear();
         assertEquals(Lock.NONE, input.current());
+    }
+
+    @Test
+    void autoLocksWithSunsGraspAndAnEmptyHand() {
+        settings.set(AUTO, true);
+        var worn = values.publish(EquipmentSnapshot.KEY);
+        enable();
+        assertEquals(Lock.NONE, input.current());
+        worn.set(new EquipmentSnapshot(Map.of("gloves", "SUNS_GRASP"), false));
+        assertEquals(BOTH, input.current());
+        held.set(ToolCheckTest.tool("ASPECT_OF_THE_END", 0));
+        assertEquals(Lock.NONE, input.current());
+        held.clear();
+        assertEquals(BOTH, input.current());
     }
 }

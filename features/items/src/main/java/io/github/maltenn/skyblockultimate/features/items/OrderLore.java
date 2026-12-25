@@ -31,6 +31,11 @@ final class OrderLore {
         return title.startsWith("BUY ") || title.startsWith("SELL ") || !NAME.compiled().pattern().equals(NAME.regex());
     }
 
+    /** Every book and every shard has the same id, which is no product: those orders go by their name. */
+    static boolean exact(String id) {
+        return !id.isBlank() && !id.equals("ENCHANTED_BOOK") && !id.equals("ATTRIBUTE_SHARD");
+    }
+
     private static Optional<OrderLine> read(String title, Optional<String> id, List<String> lore) {
         var name = NAME.compiled().matcher(title.strip());
         if (!name.matches()) return Optional.empty();
@@ -64,7 +69,7 @@ final class OrderLore {
         }
         if (amount == 0) amount = total;
         if (amount == 0 || price == 0) return Optional.empty();
-        return Optional.of(new OrderLine(name.group("side").equals("BUY"), name.group("product"), id,
+        return Optional.of(new OrderLine(name.group("side").equals("BUY"), name.group("product"), id.filter(OrderLore::exact),
                 amount, full ? amount : Math.min(amount, filled), full, items, coins, price,
                 Optional.ofNullable(owner), expiry, countdown));
     }

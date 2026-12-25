@@ -15,8 +15,7 @@ Single rows were compared with our code. Grouped rows were judged by title and m
 
 ## Open
 
-- `96c1a1be`: a found burrow keeps the chain end color while an arrow guess is closer to that step. It changes only color and order.
-- `1bdc38dc`: SBO hides an own rare mob mark that could belong to two mobs. Not compared with ours in detail.
+Nothing. `96c1a1be` and `1bdc38dc` were settled in [part G](rivals-g-sbo-feesh-jun-nov.md).
 
 ## New features, not built
 
@@ -79,7 +78,7 @@ Left out on purpose: party commands that answer by themselves, resending refused
 | `6dab7c6f` | Hide Messages: Diana spam split into Spade, Warping, Burrows and Burrow loot, each with its own messages to pick, since ... | new feature, listed | Finer hide list. Hiding the Sphinx question block: listed below |
 | `9572c0ad` | Warp By Travel Time: Group Nearby Burrows uses travel times only when it is on, since 0.8.1-beta.5 | had it already | Learned travel times |
 | `33179af9` | Add the Four-leaf Clover to the Diana guide Magic Find sources | had it already | Four-leaf Clover is in `diana_sources.csv` |
-| `1bdc38dc` | Hide ambiguous own rare mob waypoints | open | Not checked closely: an own share that could mean two mobs |
+| `1bdc38dc` | Hide ambiguous own rare mob waypoints | does not apply | Part of their option to hide own marks, which we do not have |
 | `86b308b3` | A party chat line sets isInParty, so a wrong not in a party state no longer drops party messages until the next party packet. It ... | does not apply | Automatic party message |
 | `f3fa688e` | Correct Divine Gift in the Diana Guide | had it already | Divine Gift is in `diana_sources.csv` |
 | `2897779b` | Track Crown of Greed and Hilt of Revelations with a full inventory | had it already | Crown of Greed and Hilt are counted from chat |
@@ -94,7 +93,7 @@ Left out on purpose: party commands that answer by themselves, resending refused
 | `68488bee` | Made it more obvious that the CoA maxed out message can be clicked | does not apply | No clickable line |
 | `402b6f04` | Past events count the CoA profit: Total Profit, Profit/h, the sorting and the details include it and the profit split chart has ... | had it already | Past events count crown coins when the setting asks for it |
 | `2f0b260c` | The Diana tracker counts Ancient Claws right with auto compact in the sacks. Sack messages with removed items were skipped ... | had it already | Sack lines with removed items and auto compact |
-| `96c1a1be` | A burrow isn't the chain end while an arrow guess is closer to the step | open | Part of it: a found burrow still takes the end color while an arrow guess is closer. Colors and order only |
+| `96c1a1be` | A burrow isn't the chain end while an arrow guess is closer to the step | **fixed in part G** | A found burrow is not the end while an arrow guess is closer |
 | `bc9542d4` | Warp By Travel Time: Don't Warp If Burrow Close also skips warps that land within 60 blocks | had it already | A warp needs a minimum gain |
 | `8c3755b7` | Warp By Travel Time: the warp key warps when that is faster than flying, learned from your trips | had it already | Learned travel times |
 | `b8654000` | CoA tracker counts maxed CoAs per tracker and shows them as CoAs maxed. The 1B message comes once when the tracked CoA reaches 1B ... | had it already | Maxed crowns per term, told once |

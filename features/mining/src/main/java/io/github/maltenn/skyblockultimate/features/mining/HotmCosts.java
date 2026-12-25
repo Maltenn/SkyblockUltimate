@@ -156,6 +156,8 @@ final class HotmCosts {
             return new Plan(name, false, List.of(), observed == null ? List.of() : List.of(observed), "");
         }
         List<Cost> steps = cap == rule.cap() ? STEPS.get(name) : prices(rule, cap);
+        // Blue Cheese Goblin Omelette lends every perk a level. The menu then asks the price of the very level it shows.
+        if (rule != CORE_RULE && level >= 2 && steps.get(level - 1).equals(observed)) level--;
         String mismatch = "";
         if (observed != null) {
             Cost expected = level == cap ? null : steps.get(level);

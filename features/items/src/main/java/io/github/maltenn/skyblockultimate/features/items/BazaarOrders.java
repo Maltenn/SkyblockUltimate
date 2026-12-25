@@ -44,7 +44,9 @@ public final class BazaarOrders implements Feature {
 
     /** The best competing price: the top buy order for a buy order, the lowest sell offer for a sell order. */
     static OptionalDouble best(SkyblockItem item, OrderLore.OrderLine order, Prices prices) {
-        String key = prices.priceKey(item);
+        String own = prices.priceKey(item);
+        // A book in this menu may not say which enchantment it holds; its name does.
+        String key = OrderLore.exact(own) ? own : prices.idForName(order.product()).orElse(own);
         return order.buy() ? prices.bazaarSell(key) : prices.bazaarBuy(key);
     }
 

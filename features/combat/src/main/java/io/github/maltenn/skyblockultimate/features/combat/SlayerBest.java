@@ -138,6 +138,7 @@ public final class SlayerBest implements Feature {
         });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> slain(source.millis())));
+        context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, m -> clock.cocooned(source.millis())));
         context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> {
             quest.set(0);
             cancel();

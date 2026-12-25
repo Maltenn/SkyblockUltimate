@@ -258,6 +258,18 @@ class DianaLootTest {
         assertEquals(2, drops.size());
     }
 
+    /** SBO 6ad47821: treasure is dug out, also right after a loot share. */
+    @Test
+    void dugOutTreasureIsNeverShared() {
+        game.kernel().settings().set(LOOT_SHARE, false);
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+        game.kernel().events().post(new ItemGained("BRAIDED_GRIFFIN_FEATHER", "BRAIDED_GRIFFIN_FEATHER",
+                "Braided Griffin Feather", 1));
+        assertEquals(false, drops.getFirst().get("lootshare"));
+        pickup();
+        assertEquals(1, drops.size());
+    }
+
     @Test
     void delayedCoinLineAndCrown() {
         dig();

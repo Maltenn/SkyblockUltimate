@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -85,6 +86,9 @@ public final class Sprays implements Feature {
     private Instant entered;
     private boolean attached;
     private String plot = "";
+    /** When to read the tab once more after a new plot: it is not told again when both plots say the same. */
+    private Instant reread;
+    private static final long TAB_SECONDS = 5;
     private String lastSpray = "";
     private String lastRepellent = "";
 
@@ -113,6 +117,7 @@ public final class Sprays implements Feature {
         ended = context.own(values.publish(ENDED));
         book = null;
         entered = clock.instant();
+        SkyblockState state = context.service(SkyblockState.class);
         profile();
         area();
         context.on(ProfileChanged.class, event -> {
@@ -136,6 +141,7 @@ public final class Sprays implements Feature {
             int minutes = book.minutes(now);
             book.sprayed(name, material, now, minutes);
             if (name.equals(plot)) lastSpray = "";
+            waitForTab(now);
             ended.clear();
             changed(now);
             triggers.fire(Id.of("garden.spray_applied"), Map.of("plot", name, "material", material, "minutes", minutes));
@@ -143,6 +149,7 @@ public final class Sprays implements Feature {
         context.own(chat.on(context.featureId(), SprayPatterns.WASHED, match -> {
             book.washed();
             lastSpray = "";
+            waitForTab(clock.instant());
             changed(clock.instant());
         }));
         context.own(chat.on(context.featureId(), SprayPatterns.DRANK, match -> {
@@ -151,9 +158,22 @@ public final class Sprays implements Feature {
             Instant now = clock.instant();
             book.drank(factor.equals("4") ? "max" : "regular", now, seconds(match.group("time"), 3600));
             lastRepellent = "";
+            waitForTab(now);
             changed(now);
         }));
-        context.scheduler().every(20, () -> tick(clock.instant()));
+        context.scheduler().every(20, () -> {
+            Instant now = clock.instant();
+            if (reread != null && !now.isBefore(reread)) {
+                reread = null;
+                state.tabList().widget("Pests").ifPresent(this::tab);
+            }
+            tick(now);
+        });
+    }
+
+    /** Chat is ahead of the tab list, which would take back what the player just did. */
+    private void waitForTab(Instant now) {
+        if (reread != null) reread = now.plusSeconds(TAB_SECONDS);
     }
 
     private void profile() {
@@ -180,6 +200,7 @@ public final class Sprays implements Feature {
         // The timers are for the player's own plots, not for the same plot of somebody else's Garden.
         plot = match.matches() && !values.get(SkyblockValues.GUEST).orElse(false) ? match.group("plot") : "";
         lastSpray = "";
+        reread = plot.isEmpty() ? null : clock.instant().plusSeconds(TAB_SECONDS);
         publish(clock.instant());
     }
 

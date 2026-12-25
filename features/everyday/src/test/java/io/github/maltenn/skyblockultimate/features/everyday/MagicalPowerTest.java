@@ -293,4 +293,23 @@ class MagicalPowerTest {
         bag("Magical Power: 100");
         assertEquals(1, fired("magical_power_changed"));
     }
+
+    /** Lines from the live recording of 2026-12-14, "(1/3) Loadouts". */
+    @Test
+    void aLoadoutBringsItsOwnPower() {
+        bag("Accessory Power: 1,290", "Selected Power: Itchy");
+        menu("Stats Tuning", button(11, "Strength", "Stat has: 34 points"));
+        menu("(1/3) Loadouts", button(10, "Loadout 1", "Power Stone: Silky"),
+                button(27, "Power Stone", "Choose your selected Power Stone.", "", "Current: Hurtful"),
+                button(36, "Stats Tuning", "Your Tuning Points: 167"));
+        assertEquals("Hurtful", values.get(POWER).orElseThrow());
+        assertEquals(1290L, values.get(MP).orElseThrow());
+        assertEquals(129L, values.get(POINTS).orElseThrow());
+        assertTrue(values.get(STALE).orElseThrow(), "another loadout may be tuned differently");
+        assertEquals(1, fired("power_changed"));
+        profile("Banana", 2);
+        assertTrue(values.get(POWER).isEmpty());
+        profile("Apple", 1);
+        assertEquals("Hurtful", values.get(POWER).orElseThrow());
+    }
 }

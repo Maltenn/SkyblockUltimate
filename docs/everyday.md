@@ -817,6 +817,8 @@ The card shows the power's stat multiplier and the gap to the next point (one pe
 A warning puts unused points first. A `~` on that count means an estimate from AP minus the
 last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on AP means
 the reading is old. Open Your Bags to refresh it. Power selection chat updates the name immediately.
+The Loadouts menu names the power in use as well. When a loadout brought another one, the split counts as old
+until you reopen Stats Tuning.
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows

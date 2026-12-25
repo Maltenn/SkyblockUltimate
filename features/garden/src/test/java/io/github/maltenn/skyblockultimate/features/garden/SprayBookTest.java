@@ -75,4 +75,28 @@ class SprayBookTest {
         assertEquals("max", copy.get("").material());
         assertTrue(copy.load(tracker, now.plusSeconds(62)).isEmpty());
     }
+
+    @Test
+    void theBarIsMeasuredAgainstTheSprayonatorThatWasUsed(@TempDir Path folder) {
+        book.sprayed("6", "Dung", now, 60);
+        assertEquals(1, book.get("6").share(now));
+        var half = now.plusSeconds(1800);
+        // The tab list counts whole minutes.
+        book.tab("6", "Dung", 1840, half.minusSeconds(20));
+        assertEquals(0.5f, book.get("6").share(half), 0.02f);
+        var tracker = ReplayHarness.withServices(folder, () -> now).kernel().services().get(Trackers.class)
+                .tracker(Id.of("garden.sprays"));
+        book.save(tracker);
+        var copy = new SprayBook();
+        copy.load(tracker, half);
+        assertEquals(0.5f, copy.get("6").share(half), 0.02f);
+        // First seen on its way: the shortest one that fits.
+        book.tab("7", "Jelly", 2400, now);
+        assertEquals(2400f / 2700, book.get("7").share(now), 0.001f);
+        book.tab("7", "Jelly", 300, now.plusSeconds(2100));
+        assertEquals(300f / 2700, book.get("7").share(now.plusSeconds(2100)), 0.001f);
+        // Sprayed again with a plain one after the long one is nearly gone.
+        book.tab("7", "Jelly", 1790, now.plusSeconds(2200));
+        assertEquals(1, book.get("7").share(now.plusSeconds(2200)), 0.01f);
+    }
 }

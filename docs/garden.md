@@ -207,7 +207,7 @@ Open your inventory in the Garden to see all 24 plots and the Barn beside it, in
 map shows numbers and still works.
 
 - Each tile shows the icon you gave the plot, or its number. A blue edge marks your plot, red
-  marks pests and a thin green bar shows how much of a 30-minute spray is left. Locked plots are bare.
+  marks pests and a thin green bar shows how much of the spray is left (30, 45 or 60 minutes by Sprayonator). Locked plots are bare.
 - Hover for the name, pests (**+** when the count is a minimum), spray and time left, preset
   and Greenhouse. The title counts all pests while there are any.
 - Click a plot to send one `/tptoplot <name>` (`barn` for the middle) through the same gate as
@@ -285,7 +285,8 @@ for pest counts alongside costs.
 Hold the details key on the Garden card to check the current plot and Pest Repellent.
 The card shows the next plot to expire. Hover it with chat open for all plots in expiry order.
 A spray that just ended moves up for ten seconds. The tab timer corrects the estimate from
-chat for the plot you stand in, never on a Garden you visit. A Portable Washer clears sprays across the Garden.
+chat for the plot you stand in, never on a Garden you visit. Five seconds after you enter a plot it is read once more, as the
+tab does not change when the next plot has the same spray and time. A Portable Washer clears sprays across the Garden.
 The estimate uses the Sprayonator in hand or one put away in the last five seconds
 (basic 30 minutes, Juicy 45, Salty 60, fallback 30). Timers save per known profile.
 Repellent normally lasts an hour. Regular halves spawns and MAX quarters them. MAX takes precedence.
@@ -384,7 +385,8 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
   The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
-and `generic_warn` default off. The last adds a suggestion for general-purpose Garden tools. Warnings repeat
+and `generic_warn` default off. An empty hand counts as the right tool while Sun's Grasp is worn, known once
+Stats & Equipment was open with `items.equipment` on. `generic_warn` adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
 
 **Farming Toolkit.** Each tool in that menu carries a small picture of its crop, since all hoes look alike
@@ -616,7 +618,7 @@ drops your mouse turn on the locked axes. It cannot set a direction, move, click
 send commands for you. Walking, jumping and breaking blocks keep their vanilla inputs.
 
 - `axes` defaults to `both`. Choose `yaw` to keep looking up and down or `pitch` to turn sideways.
-- `auto` (off) requests a lock with a recognised farming tool inside a PlotGrid cell.
+- `auto` (off) requests a lock with a recognised farming tool, or an empty hand with Sun's Grasp on, inside a PlotGrid cell.
   The Barn and unknown positions do not qualify. Leaving the cell grid ends auto mode.
 - `tool_release` (on) also ends a manual lock when you put away a farming tool.
 - `menu_release` (on) releases on menus including pause. Chat only suspends the lock.
@@ -892,7 +894,7 @@ The milestone goal and Sowdust also work with Farming rate off.
 
 - **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
   Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
-  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS and does not repeat
+  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS (also when only the count of 8 is shown) and does not repeat
   after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
   shows its text and no early warning comes until seconds are known. `repeat_seconds` (0, off) says it again as
   a small line while you farm, until you open the Wardrobe or a pest comes.

@@ -350,4 +350,16 @@ class FarmAlertsTest {
         contest("1m");
         assertEquals(1, game.alerts().stream().filter("attention"::equals).count(), game.alerts().toString());
     }
+
+    /** Now and then the widget arrives without its cooldown line. Eight pests are the most there can be. */
+    @Test void aFullGardenIsFullWithoutTheCooldownLine() {
+        settings.set(PestCooldown.ALERT, true);
+        pests(8, "2m 0s");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Info", "Area: Garden", "Pests:",
+                " Alive: 8").stream().map(GameText::of).toList()));
+        seconds(1);
+        pests(7, "READY");
+        farm(3);
+        assertEquals(List.of(), said("Pests can spawn"), "the player made room, no clock ran out");
+    }
 }
