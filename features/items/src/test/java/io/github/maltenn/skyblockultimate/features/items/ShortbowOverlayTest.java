@@ -87,6 +87,6 @@ class ShortbowOverlayTest {
     @Test
     void lineIsInTheCatalogue() {
         assertTrue(harness.session().patterns().entries().stream().anyMatch(entry ->
-                entry.declared() == BowPatterns.INSTANT && entry.confidence() == Confidence.OBSERVED));
+                entry.declared() == BowPatterns.INSTANT && entry.confidence() == Confidence.VERIFIED));
     }
 }

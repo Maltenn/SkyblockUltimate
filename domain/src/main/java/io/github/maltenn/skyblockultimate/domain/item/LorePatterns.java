@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.AbilityLore;
 import io.github.maltenn.skyblockultimate.api.item.BowPatterns;
 import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -86,6 +87,6 @@ public final class LorePatterns {
         catalog.observed("Skyblocker ItemUtils.java", FUEL);
         catalog.observed("SkyHanni PetStoragePatterns.kt", PET_PROGRESS, PET_MAX, PET_XP);
         catalog.observed("SkyHanni UtilsPatterns.kt", NOT_RARITY);
-        catalog.observed("Skysoft ShortbowCooldownHider.kt", BowPatterns.INSTANT);
+        catalog.add(BowPatterns.INSTANT, Confidence.VERIFIED, "live recording 2026-12-14, Skysoft ShortbowCooldownHider.kt");
     }
 }

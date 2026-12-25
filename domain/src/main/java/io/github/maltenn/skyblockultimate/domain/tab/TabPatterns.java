@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.tab;
 
 import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -74,7 +75,7 @@ public final class TabPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.observed("SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05", GardenIconPatterns.TAB);
+        catalog.add(GardenIconPatterns.TAB, Confidence.VERIFIED, "live recording 2026-12-14_09-51-05, SkyHanni TabWidget.kt GARDEN_LEVEL");
         catalog.observed(REFERENCE, PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE,
                 SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK);
     }
