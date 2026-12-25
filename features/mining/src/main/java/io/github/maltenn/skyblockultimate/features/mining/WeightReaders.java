@@ -20,6 +20,7 @@ final class WeightReaders {
     // One matcher per expression for a whole page.
     private final LineMatcher skill = new LineMatcher(SKILL);
     private final LineMatcher max = new LineMatcher(MAX);
+    private final LineMatcher reached = new LineMatcher(REACHED);
     private final LineMatcher counter = new LineMatcher(COUNTER);
     private final LineMatcher coopHeader = new LineMatcher(COOP);
     private final LineMatcher exact = new LineMatcher(TOTAL);
@@ -64,9 +65,18 @@ final class WeightReaders {
         int level = level(name.group("level"));
         if (level > 60) return;
         out.put("level", new Reading(level, KNOWN, now));
+        boolean maxed = false;
         for (String line : item.lore()) {
             if (max.matches(line)) {
                 out.remove("xp");
+                maxed = true;
+                continue;
+            }
+            if (maxed) {
+                // The line under it is all the XP of the skill, not the XP since the last level.
+                var all = reached.match(line);
+                if (all == null) return;
+                MiningTab.number(all.group("total")).ifPresent(amount -> out.put("xp", new Reading(amount, KNOWN, now)));
                 return;
             }
             var progress = counter.match(line);

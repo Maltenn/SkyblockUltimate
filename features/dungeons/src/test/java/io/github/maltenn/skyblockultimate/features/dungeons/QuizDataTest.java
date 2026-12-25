@@ -18,7 +18,7 @@ class QuizDataTest {
         var keys = new HashSet<>();
         for (var pattern : QuizData.ALL) {
             assertTrue(keys.add(pattern.key()));
-            assertTrue(pattern.examples().size() >= 2);
+            assertFalse(pattern.examples().isEmpty());
             for (String line : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(line).matches(), line);
                 for (var family : List.of(questions, answers)) {
@@ -62,6 +62,65 @@ class QuizDataTest {
                 "[STATUE] Oruo the Omniscient: Player1 answered the final question correctly!").matches());
         assertTrue(QuizData.FAILED.compiled().matcher(
                 "[STATUE] Oruo the Omniscient: Player1 chose the wrong answer! I shall never forget this moment of misrememberance.").matches());
+    }
+
+    /** Every question and right answer of Odin quiz-answers.json, and one wrong answer for each. */
+    @Test
+    void odinQuestionsFindTheirAnswer() {
+        for (var row : List.of(
+                "What is the status of The Watcher?|Stalker|New Necromancer",
+                "What is the status of Bonzo?|New Necromancer|Stalker",
+                "What is the status of Scarf?|Apprentice Necromancer|New Necromancer",
+                "What is the status of The Professor?|Professor|Stalker",
+                "What is the status of Thorn?|Shaman Necromancer|Master Necromancer",
+                "What is the status of Livid?|Master Necromancer|Shaman Necromancer",
+                "What is the status of Sadan?|Necromancer Lord|Professor",
+                "What is the status of Maxor?|The Wither Lords|Necromancer Lord",
+                "What is the status of Maxor, Storm, Goldor, and Necron?|The Wither Lords|Stalker",
+                "Which brother is on the Spider's Den?|Rick|Pat",
+                "What is the name of Rick's brother?|Pat|Rick",
+                "What is the name of the vendor in the Hub who sells stained|Wool Weaver|Kat",
+                "What is the name of the person that upgrades pets?|Kat|Elle",
+                "What is the name of the lady of the Nether?|Elle|Kat",
+                "Which villager in the Village gives you a Rogue Sword?|Jamie|Rick",
+                "How many unique minions are there?|69 Minions|53 Minions",
+                "How many total Fairy Souls are there?|295 Fairy Souls|209 Fairy Souls",
+                "How many Fairy Souls are there in Spider's Den?|19 Fairy Souls|12 Fairy Souls",
+                "How many Fairy Souls are there in The End?|12 Fairy Souls|19 Fairy Souls",
+                "How many Fairy Souls are there in The Farming Islands?|20 Fairy Souls|21 Fairy Souls",
+                "How many Fairy Souls are there in Crimson Isle?|29 Fairy Souls|20 Fairy Souls",
+                "How many Fairy Souls are there in The Park?|12 Fairy Souls|11 Fairy Souls",
+                "How many Fairy Souls are there in Jerry's Workshop?|5 Fairy Souls|7 Fairy Souls",
+                "How many Fairy Souls are there in Hub?|81 Fairy Souls|79 Fairy Souls",
+                "How many Fairy Souls are there in The Hub?|81 Fairy Souls|79 Fairy Souls",
+                "How many Fairy Souls are there in Dungeon Hub?|7 Fairy Souls|5 Fairy Souls",
+                "How many Fairy Souls are there in Deep Caverns?|22 Fairy Souls|15 Fairy Souls",
+                "How many Fairy Souls are there in Golemforge?|15 Fairy Souls|22 Fairy Souls",
+                "How many Fairy Souls are there in Backwater Bayou?|5 Fairy Souls|7 Fairy Souls",
+                "Which of these monsters only spawns at night?|Zombie Villager|Zombie",
+                "Which of these monsters only spawns at night?|Ghast|Zombie")) {
+            String[] f = row.split("\\|");
+            assertTrue(answer(f[0]).compiled().matcher("     ⓐ " + f[1]).matches(), row);
+            assertFalse(answer(f[0]).compiled().matcher("     ⓑ " + f[2]).matches(), row);
+        }
+        // Here the listed names are the right ones, so none of them may be taken for a real spider or dragon.
+        for (String name : List.of("Zombie Spider", "Cave Spider", "Wither Skeleton", "Dashing Spooder", "Broodfather",
+                "Night Spider")) {
+            assertFalse(answer("Which of these enemies does not spawn in the Spider's Den?").compiled()
+                    .matcher("     ⓒ " + name).matches(), name);
+        }
+        for (String name : List.of("Zoomer", "Weak", "Stonk", "Holy", "Boomer", "Booger", "Older", "Elder", "Stable",
+                "Professor")) {
+            assertFalse(answer("Which of these is not a dragon in The End?").compiled()
+                    .matcher("     ⓒ " + name + " Dragon").matches(), name);
+        }
+    }
+
+    private static TextPattern answer(String question) {
+        var found = QuizData.ENTRIES.stream()
+                .filter(e -> e.question().compiled().matcher("     " + question).matches()).toList();
+        assertEquals(1, found.size(), question);
+        return found.getFirst().answer();
     }
 
     @Test

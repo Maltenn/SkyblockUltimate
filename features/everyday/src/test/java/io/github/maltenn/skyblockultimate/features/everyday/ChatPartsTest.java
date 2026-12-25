@@ -21,6 +21,20 @@ class ChatPartsTest {
     }
 
     @Test
+    void readsPlayersWhoShowNoLevel() {
+        var ranked = ChatParts.split("[VIP+] Player1: hello", "hub").orElseThrow();
+        assertEquals("public", ranked.channel());
+        assertEquals(List.of(RANK, NAME, SEPARATOR, MESSAGE), ranked.tokens().stream().map(ChatParts.Part::kind).toList());
+        assertNull(ranked.digits());
+        for (String name : List.of("Player1", "Tommy", "PartyFan", "xX_x")) {
+            var plain = ChatParts.split(name + ": hello", "hub").orElseThrow();
+            assertEquals(new ChatParts.Part(NAME, 0, name.length()), plain.find(NAME));
+        }
+        var home = ChatParts.split("[Buddy ツ] [MVP+] Player1: hello", "private_island").orElseThrow();
+        assertEquals(new ChatParts.Part(ISLAND, 0, 9), home.find(ISLAND));
+    }
+
+    @Test
     void countsUtf16OffsetsAndKeepsBadges() {
         for (String icon : List.of("🐸", "\uE010", "α", "ᛝ")) {
             for (String badge : List.of("♲", "Ⓑ", "☀")) {

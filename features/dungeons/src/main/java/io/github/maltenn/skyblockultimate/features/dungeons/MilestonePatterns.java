@@ -9,11 +9,14 @@ final class MilestonePatterns {
     private static final String AMOUNT = "(?<amount>\\d+(?:,\\d{3})*(?:\\.\\d+)?[kKmMbB]?)";
     private static final String RECORD = AMOUNT + "\\s*(?<record>\\(NEW RECORD!\\))?\\s*$";
 
-    /** Source: SkyHanni DungeonMilestonesDisplay.kt dungeon.milestone.colorless, docs/game/dungeons.md; OBSERVED */
+    /**
+     * Source: SkyHanni DungeonMilestonesDisplay.kt dungeon.milestone.colorless; OBSERVED. It takes any text after
+     * "so far!". The Healer line and "this run!" are from a wiki: no reference.
+     */
     static final TextPattern LINE = TextPattern.of("chat.dungeon.class_milestone",
             "^\\s*" + CLASS + " Milestone (?<step>[❶-❾①-⑨1-9\\p{Co}]): You have "
                     + "(?<verb>dealt|healed|tanked and dealt)\\s*" + AMOUNT
-                    + "\\s+[^!]+ (?:this run!|so far!(?:\\s+(?<time>(?:\\d+h )?(?:\\d+m )?\\d+s))?)\\s*$",
+                    + "\\s+[^!]+ (?:this run!|so far!(?:\\s+(?:(?<time>(?:\\d+h )?(?:\\d+m )?\\d+s)|\\S.*))?)\\s*$",
             "Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s",
             "Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s",
             "Healer Milestone ①: You have healed 500 total damage this run!");

@@ -1,6 +1,6 @@
 """python3 -I tools/recipes/build_recipes.py NEU_CHECKOUT
 
-Preserve books (ENCHANTMENT_NAME_LEVEL), TYPE;tier pets and pseudo-items like
+Preserve books (ENCHANTMENT_NAME_LEVEL), shards (SHARD_NAME), TYPE;tier pets and pseudo-items like
 SKYBLOCK_PELT. Restore NEU's '-' escape for ':', extract SKYBLOCK_COIN as
 currency. Rows are kind, output pair, input triples (zero-based grid slot),
 coins, seconds, location, requirement. Missing optional fields are null.
@@ -58,8 +58,16 @@ def convert(item, recipe, kind):
             where, recipe.get("requirement")]
 
 
-def price_key(key, books):
-    # Older NEU books share the semicolon syntax with pets, shards and potions.
+def shard_keys(root):
+    """NEU names a shard by its attribute, the Bazaar by an id of its own."""
+    rows = json.loads((root / "constants/attribute_shards.json").read_text(encoding="utf8"))["attributes"]
+    return {row["internalName"]: row["bazaarName"] for row in rows if row["bazaarName"].strip()}
+
+
+def price_key(key, books, shards):
+    if key in shards:
+        return shards[key]
+    # Older NEU books share the semicolon syntax with pets and potions.
     return "ENCHANTMENT_" + key.replace(";", "_") if key in books else key
 
 
@@ -70,6 +78,7 @@ def build(root):
     skipped = Counter()
     rows = []
     books = set()
+    shards = shard_keys(root)
     for file in sorted((root / "items").glob("*.json"), key=lambda f: f.name):
         raw = file.read_text(encoding="utf8")
         if re.search(r'(?i)copyright|licen[sc]e|"notice"', raw):
@@ -93,7 +102,7 @@ def build(root):
     target = Path(__file__).resolve().parents[2] / "core/src/main/resources/skyblockultimate/recipes.json"
     for row in rows:
         for part in [row[1], *row[2]]:
-            part[0] = price_key(part[0], books)
+            part[0] = price_key(part[0], books, shards)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(json.dumps(dict(notice=notice, recipes=rows), separators=(",", ":")).encode())
     print(len(rows), Counter(r[0] for r in rows), "skipped", skipped, target.stat().st_size, "bytes")
