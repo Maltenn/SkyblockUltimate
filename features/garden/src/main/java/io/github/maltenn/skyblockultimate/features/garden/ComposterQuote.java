@@ -73,7 +73,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
             rows.add(Ui.row("Profit/h", signed(hourly), tone));
             rows.add(Ui.row("Per compost", signed(profit), tone));
         } else {
-            rows.add(Ui.row("Profit/h", "Missing price", Tone.INFO));
+            rows.add(Ui.row("Profit/h", "Missing price", Tone.WARNING));
         }
         section(rows, "Matter", matter, missingMatter, top);
         section(rows, "Fuel", fuel, missingFuel, top);
@@ -81,7 +81,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     }
 
     private static void section(List<Element> rows, String kind, List<Input> inputs, long missing, int top) {
-        rows.add(Ui.row(kind, inputs.isEmpty() ? "No prices" : "Coins/1k", Tone.INFO));
+        rows.add(Ui.row(kind, inputs.isEmpty() ? "No prices" : "Coins/1k"));
         for (int i = 0; i < Math.min(top, inputs.size()); i++) {
             Input item = inputs.get(i);
             String label = item.name();
@@ -92,7 +92,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
             }
             rows.add(Ui.row(label, value, i == 0 ? Tone.ACCENT : Tone.NEUTRAL));
             if (missing >= 0 && !item.gap(missing).isEmpty()) {
-                rows.add(Ui.row("", item.gap(missing), Tone.INFO));
+                rows.add(Ui.row("", item.gap(missing)));
             }
         }
     }

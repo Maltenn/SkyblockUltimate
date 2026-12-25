@@ -40,7 +40,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
             stats.best().ifPresent(b -> parts.add("best " + b.title()));
             if (stats.score() >= 0) parts.add(score(stats.score()) + " crops");
             parts.add(contests(stats.count()));
-            rows.add(Ui.row(row.crop(), parts.toString(), index++ == 0 ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(row.crop(), parts.toString()));
         }
         var claimed = new StringJoiner(" · ");
         if (tally.tickets() > 0) claimed.add(compact(tally.tickets()) + " tickets");

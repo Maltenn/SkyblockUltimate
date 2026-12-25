@@ -114,11 +114,11 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
 
     Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row(order ? "Cost · order" : "Cost · instant", coins(cost), Tone.ACCENT));
+        rows.add(Ui.row(order ? "Cost · order" : "Cost · instant", coins(cost)));
         for (Line line : requests) {
             rows.add(row(line, false));
         }
-        rows.add(Ui.row("Rewards", coins(rewardValue) + (npc ? " NPC" : ""), Tone.ACCENT));
+        rows.add(Ui.row("Rewards", coins(rewardValue) + (npc ? " NPC" : "")));
         for (Line line : rewards) {
             rows.add(row(line, line.rare(minimum)));
         }

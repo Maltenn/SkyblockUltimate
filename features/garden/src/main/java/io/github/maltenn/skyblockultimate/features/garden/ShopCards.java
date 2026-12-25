@@ -81,7 +81,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
         total.ifPresent(n -> tail.add(Ui.row("Wallet value", coins(n)
                 + (omitted.length() == 0 ? "" : DOT + "excl. " + omitted)
-                + (share ? DOT + hints : ""), Tone.ACCENT)));
+                + (share ? DOT + hints : ""))));
         rows.addAll(tail);
         return Ui.card(Ui.header("Garden shops", Ui.value(balance.toString())), rows);
     }
@@ -92,7 +92,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
             values.get(GardenShops.rate(u)).ifPresent(rate -> values.get(GardenShops.best(u))
                     .ifPresent(name -> rows.add(Ui.row(per(u), coins(rate) + DOT + name))));
         }
-        values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet value", coins(n), Tone.ACCENT)));
+        values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet value", coins(n))));
         return Ui.card(Ui.header("Garden shops"), rows);
     }
 }

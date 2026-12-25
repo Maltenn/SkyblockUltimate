@@ -12,11 +12,11 @@ record VacuumCard(long pests, long goal, boolean away, PestBonus bonus) {
         boolean ready = VacuumNotice.ready(pests, bonus, goal);
         var header = ready ? Ui.header("Vacuum", Ui.chip("Ready", Tone.SUCCESS))
                 : Ui.header("Vacuum", Ui.value((pests < goal ? pests + "/" + goal : GardenHud.compact(pests)) + " pests"));
-        if (ready) rows.add(Ui.row("Pests in bag", GardenHud.compact(pests), Tone.SUCCESS));
+        if (ready) rows.add(Ui.row("Pests in bag", GardenHud.compact(pests)));
         else if (pests < goal) rows.add(Ui.meter((float) pests / goal, Tone.ACCENT));
         switch (bonus.state()) {
             case ACTIVE -> rows.add(Ui.row("Bonus", "+" + bonus.fortune() + " Fortune · " + bonus.time() + " left",
-                    bonus.seconds() <= 120 ? Tone.WARNING : Tone.SUCCESS));
+                    bonus.seconds() <= 120 ? Tone.WARNING : Tone.NEUTRAL));
             case INACTIVE -> rows.add(Ui.row("Hand in for", "+" + VacuumBag.fortune(pests) + " Fortune", Tone.SUCCESS));
             case UNKNOWN -> { }
         }

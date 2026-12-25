@@ -246,6 +246,6 @@ public final class CropFever implements Feature {
                 String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever ×" + p.unknown));
         p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "Unpriced", Tone.WARNING)));
-        return Ui.card(Ui.header("Crop Fever", active ? Ui.value(p.left + "s left", Tone.ACCENT) : Ui.value(count)), rows);
+        return Ui.card(Ui.header("Crop Fever", active ? Ui.value(p.left + "s left") : Ui.value(count)), rows);
     }
 }

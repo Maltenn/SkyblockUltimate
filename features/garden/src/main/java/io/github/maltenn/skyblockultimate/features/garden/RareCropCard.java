@@ -28,7 +28,7 @@ final class RareCropCard {
         }
         panel.tiers().forEach(row -> lines.add(counts(tier(row.name()), row)));
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
-            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
+            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks"));
         }
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));
         return Ui.card("Rare crops", lines.toArray(Element[]::new));

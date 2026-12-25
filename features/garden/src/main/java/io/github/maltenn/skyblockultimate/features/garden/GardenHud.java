@@ -130,7 +130,7 @@ public final class GardenHud implements Feature {
                     .orElseGet(() -> Ui.row("Tool", "Wrong crop", Tone.WARNING)));
         } else if (values.get(FarmingTool.STATE).orElse("").equals("generic")
                 && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
-            values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool, Tone.INFO)));
+            values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool)));
         }
         Optional<String> crop = values.get(FarmingRate.CROP);
         crop.ifPresent(name -> {
@@ -193,9 +193,9 @@ public final class GardenHud implements Feature {
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest in", t))))));
         values.get(PestWarp.HINT_PLOT).ifPresent(name ->
-                lines.add(Ui.row("Warp key", "Plot " + name, Tone.WARNING)));
+                lines.add(Ui.row("Warp key", "Plot " + name)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
-                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m", Tone.INFO)));
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {

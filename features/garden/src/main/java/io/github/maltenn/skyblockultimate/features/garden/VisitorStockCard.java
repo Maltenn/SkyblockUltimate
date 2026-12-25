@@ -20,7 +20,7 @@ final class VisitorStockCard {
             if (++shown > limit) break;
             boolean flagged = !row.flag().isEmpty();
             Tone tone = flagged || visitor.stale() ? Tone.WARNING
-                    : row.missing() == 0 ? Tone.SUCCESS : Tone.DANGER;
+                    : row.missing() == 0 ? Tone.SUCCESS : Tone.WARNING;
             lines.add(Ui.row(row.name(), (flagged && !row.flag().equals("Sacks not read") ? "~" : "")
                     + row.have() + "/" + row.need(), tone));
             if (!visitor.stale() && row.crafting()) {
@@ -35,7 +35,7 @@ final class VisitorStockCard {
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(Ui.header("Stock", missing == 0 ? Ui.chip("Ready", Tone.SUCCESS)
-                : Ui.chip("Missing " + missing, Tone.DANGER)), lines);
+                : Ui.chip("Missing " + missing, Tone.WARNING)), lines);
     }
 
     private static void savings(List<Element> lines, double amount) {
@@ -54,13 +54,13 @@ final class VisitorStockCard {
         int more = result.shopping().size() - lines.size();
         if (more > 0) lines.add(Ui.hint("+" + more + " more"));
         if (cost && Math.round(result.cost()) > 0) lines.add(Ui.row("Total cost", (result.complete() ? "" : "~")
-                + GardenHud.compact(Math.round(result.cost())), Tone.ACCENT));
+                + GardenHud.compact(Math.round(result.cost()))));
         long ready = result.visitors().values().stream().filter(Visitor::craftable).count();
         if (ready > 0) lines.add(Ui.chip("Craft " + ready, Tone.SUCCESS));
         if (!result.raw().isEmpty()) {
             lines.add(Ui.chip("Buy to craft", Tone.ACCENT));
             result.raw().entrySet().stream().limit(limit)
-                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + e.getValue(), Tone.ACCENT)));
+                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + e.getValue())));
             if (result.raw().size() > limit) lines.add(Ui.hint("+" + (result.raw().size() - limit) + " more"));
         }
         if (cost && result.complete() && result.craftCost() >= 0)

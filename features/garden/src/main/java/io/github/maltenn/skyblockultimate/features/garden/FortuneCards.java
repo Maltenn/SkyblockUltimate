@@ -60,7 +60,7 @@ final class FortuneCards {
             if (option.coins().isPresent()) {
                 cost = price(option.per()) + "/FF" + (cost.isEmpty() ? "" : " · " + cost);
             }
-            rows.add(Ui.row((first ? "Next · " : "") + option.step(), cost, first ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row((first ? "Next · " : "") + option.step(), cost));
             first = false;
         }
     }
@@ -68,7 +68,7 @@ final class FortuneCards {
     static Element hover(String crop, Card card) {
         if (card == null || card.total == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row(crop, number(card.total.value()), Tone.ACCENT));
+        rows.add(Ui.row(crop, number(card.total.value())));
         details(rows, card, Integer.MAX_VALUE);
         rows.add(Ui.hint("From this menu"));
         return Ui.card(Element.EMPTY, rows);

@@ -134,7 +134,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
         var name = values.get(NEXT);
         if (name.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.row("Next upgrade", name.get() + " " + values.get(LEVEL).orElse(0L)),
-                Ui.row("Pays back in", time(values.get(PAYBACK).orElse(0L)), Tone.SUCCESS),
+                Ui.row("Pays back in", time(values.get(PAYBACK).orElse(0L))),
                 Ui.row("Cost", coins(values.get(COST).orElse(0d))),
                 Ui.row("Brass", brass(values.get(SkyblockValues.BRASS), values.get(BRASS).orElse(0L))));
     }

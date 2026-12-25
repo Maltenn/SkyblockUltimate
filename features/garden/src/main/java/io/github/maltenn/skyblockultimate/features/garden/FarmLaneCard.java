@@ -37,7 +37,7 @@ final class FarmLaneCard {
         v.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time left", s + "s")));
         rows.add(Ui.row("Heading", Character.toUpperCase(heading.charAt(0)) + heading.substring(1)));
         rows.add(Ui.row("Lanes", v.get(PASSES).orElse(0L) + " this run"));
-        return Ui.card(Ui.header(icon, "Lane", Ui.value(v.get(BLOCKS).orElseThrow() + " m left", Tone.INFO)), rows);
+        return Ui.card(Ui.header(icon, "Lane", Ui.value(v.get(BLOCKS).orElseThrow() + " m left")), rows);
     }
 
     record Marker(int x, int y, int z, boolean through) {

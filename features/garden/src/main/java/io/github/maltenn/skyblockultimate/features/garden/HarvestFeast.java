@@ -149,7 +149,7 @@ public final class HarvestFeast implements Feature {
             rows.add(Ui.itemRow(FeastRead.ICONS.get(crop), crop, line.substring(split + 1)));
         }
         Element left = p.current.isEmpty() ? Element.EMPTY
-                : Ui.value(p.left.isEmpty() ? "Now" : p.left + " left", Tone.SUCCESS);
+                : Ui.value(p.left.isEmpty() ? "Now" : p.left + " left");
         return Ui.card(Ui.header("Harvest Feast", left), rows);
     }
 }

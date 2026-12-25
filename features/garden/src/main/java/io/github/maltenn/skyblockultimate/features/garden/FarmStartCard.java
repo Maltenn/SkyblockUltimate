@@ -67,6 +67,6 @@ final class FarmStartCard {
         v.get(PLOT).ifPresent(plot -> rows.add(Ui.row("Start", plot + " · " + v.get(DISTANCE).orElse(0L) + " m")));
         v.get(LOOK).ifPresent(look -> rows.add(Ui.row("Start look", look)));
         v.get(STOP_BLOCKS).ifPresent(blocks -> rows.add(Ui.row("Last run", blocks + " blocks")));
-        return Ui.card(Ui.header(ICONS.getOrDefault(crop, "blue_orchid"), crop, Ui.value(trailing, Tone.INFO)), rows);
+        return Ui.card(Ui.header(ICONS.getOrDefault(crop, "blue_orchid"), crop, Ui.value(trailing)), rows);
     }
 }

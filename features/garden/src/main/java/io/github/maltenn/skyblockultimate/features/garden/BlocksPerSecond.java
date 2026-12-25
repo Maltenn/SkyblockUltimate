@@ -367,7 +367,7 @@ public final class BlocksPerSecond implements Feature {
             return winner.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(winner), Ui.chip("New best", Tone.SUCCESS));
         }
         long percent = v.get(CAP_PERCENT).orElse(0L);
-        Tone tone = percent >= 95 ? Tone.SUCCESS : percent >= 80 ? Tone.INFO : Tone.WARNING;
+        Tone tone = percent >= 95 ? Tone.SUCCESS : percent >= 80 ? Tone.NEUTRAL : Tone.WARNING;
         var rows = new ArrayList<Element>();
         if (status.equals("suspect")) rows.add(Ui.chip("Double counting?", Tone.WARNING));
         String name = v.get(CROP).orElse("Blocks/s");

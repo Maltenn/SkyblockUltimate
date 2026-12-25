@@ -240,7 +240,7 @@ public final class VisitorWorld implements Feature {
                     ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "On your list", Tone.WARNING));
         }
         if (!rows.isEmpty()) rows.add(Ui.value("Refusing loses it", Tone.DANGER));
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.value("First offer", Tone.ACCENT));
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.value("First offer"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Rare reward"), rows);
     }
 

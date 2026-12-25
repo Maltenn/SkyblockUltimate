@@ -167,16 +167,16 @@ public final class DeskPests implements Feature {
         var rows = new ArrayList<Element>();
         var next = values.get(PestFinder.NEXT_PLOT);
         for (var plot : read.infested()) {
-            Tone tone = plot.pests() >= 3 ? Tone.DANGER : plot.pests() == 2 ? Tone.WARNING : Tone.NEUTRAL;
+            Tone tone = plot.pests() >= 3 ? Tone.WARNING : Tone.NEUTRAL;
             boolean first = next.filter(n -> n.equals(plot.number()) || n.equals(plot.name())).isPresent();
             rows.add(Ui.row(DeskPestRead.label(plot), Span.of(String.valueOf(plot.pests()), tone.text()),
-                    Span.of(first ? " · Next" : "", Tone.ACCENT.text())));
+                    Span.of(first ? " · Next" : "", Tone.NEUTRAL.text())));
         }
         if (check) {
             for (var plot : read.tabOnly()) rows.add(Ui.row(DeskPestRead.label(plot), "?", Tone.WARNING));
             if (read.mismatch()) rows.add(Ui.hint("Tab and menu differ, reopen to refresh"));
         }
         values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Cooldown", value, Tone.NEUTRAL)));
-        return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.DANGER)), rows);
+        return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.WARNING)), rows);
     }
 }
