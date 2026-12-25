@@ -5,9 +5,13 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -18,6 +22,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.stream.Collectors;
 
 /** Compare the held tool with independent evidence of what the player is harvesting. */
 @RegisterFeature(id = "garden.tool", islands = {"garden"})
@@ -37,8 +44,13 @@ public final class FarmingTool implements Feature {
     public static final Setting<Boolean> GENERIC_WARN = Setting.toggle("garden.tool.generic_warn", false);
     public static final Setting<Boolean> NO_TOOL_WARN = Setting.toggle("garden.tool.no_tool_warn", false);
     public static final Setting<Boolean> COUNTER_CHECK = Setting.toggle("garden.tool.counter_check", true).more();
+    public static final Setting<Boolean> TOOLKIT_ICONS = Setting.toggle("garden.tool.toolkit_icons", true);
     public static final Setting<Long> BREAKS = Setting.wholeNumber("garden.tool.breaks", 3, 1, 10);
     public static final Setting<Long> REPEAT_SECONDS = Setting.wholeNumber("garden.tool.repeat_seconds", 30, 5, 600);
+
+    private static final SlotDecoration BLANK = new SlotDecoration(Optional.empty(), 0, OptionalInt.empty());
+    private static final Map<FarmingRate.Crop, SlotOverlays.Guide> PICTURES = FarmingRate.TOOLS.values().stream()
+            .collect(Collectors.toUnmodifiableMap(crop -> crop, crop -> new SlotOverlays.Guide(crop.itemId(), BLANK)));
 
     private ToolCheck check;
     private Instant wrongSince;
@@ -152,6 +164,18 @@ public final class FarmingTool implements Feature {
         context.own(settings.onChange(COUNTER_CHECK, ignored -> publish.run()));
         context.own(settings.onChange(BREAKS, ignored -> publish.run()));
         context.scheduler().every(20, publish);
+        toolkit(context);
+    }
+
+    /** Every hoe looks alike in the Farming Toolkit, so each tool carries its crop. */
+    private static void toolkit(FeatureContext context) {
+        var settings = context.service(Settings.class);
+        settings.get(TOOLKIT_ICONS);
+        var title = new TitleMatch(GardenIconPatterns.TOOLKIT);
+        context.own(context.service(SlotOverlays.class).addGuides(context.featureId(), (slot, menu) -> {
+            if (!title.test(menu.title()) || !settings.get(TOOLKIT_ICONS)) return Optional.empty();
+            return menu.item(slot).flatMap(MenuItem::skyblockId).flatMap(FarmingRate::crop).map(PICTURES::get);
+        }));
     }
 
     private static void alert(Settings settings, Alerts alerts, ToolCheck.State result) {

@@ -259,6 +259,7 @@ public final class GameSession {
                 GardenIconPatterns.OVERFLOW, GardenIconPatterns.ICON)) {
             patterns.add(pattern, Confidence.OBSERVED, "live recording 2026-12-14_09-51-05");
         }
+        patterns.observed("SkyHanni GardenApi.kt", GardenIconPatterns.TOOLKIT);
         patterns.observed("SkyHanni PestApi.kt stereo", GardenIconPatterns.STEREO,
                 GardenIconPatterns.PLAYING, GardenIconPatterns.ACTIVE);
         patterns.observed("Skyblocker VacuumCache.java", GardenIconPatterns.STOP);

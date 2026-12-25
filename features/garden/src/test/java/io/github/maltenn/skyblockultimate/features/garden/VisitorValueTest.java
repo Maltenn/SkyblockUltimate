@@ -207,4 +207,14 @@ class VisitorValueTest {
         assertEquals(10, quote.cost().orElseThrow());
         assertTrue(quote.panel(offer, Optional.empty(), false, 0).toString().contains("NPC"));
     }
+
+    @Test
+    void whatYouPayPerBrass() {
+        show("Jacob", "Items Required:", " Enchanted Hay Bale x30", "Rewards:", " +100 Copper");
+        var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
+        var panel = VisitorQuote.price(offer, harness.prices(), false, Optional.empty()).panel(offer, Optional.empty(), false, 0,
+                java.util.OptionalLong.of(125)).toString();
+        assertTrue(panel.contains("3.00 / Brass"), panel);
+        assertTrue(panel.contains("~2m"), panel);
+    }
 }

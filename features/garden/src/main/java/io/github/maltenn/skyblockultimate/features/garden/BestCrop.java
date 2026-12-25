@@ -10,8 +10,14 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
@@ -29,15 +35,19 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 @RegisterFeature(id = "garden.best_crop", islands = {"garden"})
 public final class BestCrop implements Feature {
     private static final String PREFIX = "garden.best_crop.";
     private static final String MENU = "crop_milestones";
-    public static final Setting<String> MODE = Setting.choice(PREFIX + "mode", "garden_xp", "garden_xp", "next_tier");
+    public static final Setting<String> MODE = Setting.choice(PREFIX + "mode", "garden_xp",
+            "garden_xp", "next_tier", "coins");
     public static final Setting<Long> LOOKAHEAD = Setting.wholeNumber(PREFIX + "lookahead", 1, 1, 5);
     public static final Setting<Long> TOP = Setting.wholeNumber(PREFIX + "top", 3, 1, 13);
     public static final Setting<Boolean> SHOW_CURRENT = Setting.toggle(PREFIX + "show_current", true);
@@ -50,10 +60,12 @@ public final class BestCrop implements Feature {
     static final ValueKey<Long> XP = ValueKey.of("garden.best_crop_xp_per_hour", Long.class);
     static final ValueKey<Boolean> ESTIMATED = ValueKey.of("garden.best_crop_estimated", Boolean.class);
     static final ValueKey<Long> RANK = ValueKey.of("garden.best_crop_rank", Long.class);
+    static final ValueKey<Long> COINS = ValueKey.of("garden.best_crop_coins_per_hour", Long.class);
     private static final Id CHANGED = Id.of("garden.best_crop.changed");
 
     // A change below first place must invalidate the cached HUD as well.
-    private record Display(List<CropRanking.Pick> picks, boolean xp, int top, boolean showCurrent) {}
+    private record Display(List<CropRanking.Pick> picks, boolean xp, int top, boolean showCurrent,
+                           List<CropCoins.Row> coins, String average) {}
     private static final ValueKey<Display> DISPLAY = ValueKey.of("garden.best_crop.rows", Display.class);
 
     private Settings settings;
@@ -65,7 +77,13 @@ public final class BestCrop implements Feature {
     private ValuePublisher<Long> xp;
     private ValuePublisher<Boolean> estimated;
     private ValuePublisher<Long> rank;
+    private ValuePublisher<Long> coins;
     private ValuePublisher<Display> display;
+    private Prices prices;
+    private Tracker income;
+    /** The header of the panel, which changes the order when clicked. */
+    private Element header = Element.EMPTY;
+    private Map<Integer, List<Tooltips.MenuLine>> toMax = Map.of();
     private String profile;
 
     @Override
@@ -74,6 +92,9 @@ public final class BestCrop implements Feature {
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden.milestones"));
         triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        income = context.service(Trackers.class).tracker(Id.of("garden.income"));
+        coins = context.own(values.publish(COINS));
         best = context.own(values.publish(BEST));
         eta = context.own(values.publish(ETA));
         xp = context.own(values.publish(XP));
@@ -87,7 +108,9 @@ public final class BestCrop implements Feature {
         context.own(values.observe(FarmingRate.CROP, ignored -> refresh()));
         // FarmingRate reads all the rows first, even when no crop is being farmed.
         context.on(MenuChanged.class, EventPriority.LATE, event -> {
-            if (event.menu().filter(menu -> MENU.equals(menu.type())).isPresent()) {
+            var open = event.menu().filter(menu -> MENU.equals(menu.type()));
+            toMax = open.map(menu -> toMax(menu, CropMilestones.read(tracker))).orElse(Map.of());
+            if (open.isPresent()) {
                 refresh();
             }
         });
@@ -97,6 +120,10 @@ public final class BestCrop implements Feature {
             }
         });
         context.scheduler().every(100, this::refresh);
+        context.on(PricesUpdated.class, ignored -> refresh());
+        context.own(values.observe(FarmingRate.SOURCE, ignored -> refresh()));
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), (menu, item) ->
+                toMax.isEmpty() || !MENU.equals(menu.type()) ? List.of() : toMax.getOrDefault(item.slot(), List.of())));
         context.own(settings.onChange(MODE, ignored -> refresh()));
         context.own(settings.onChange(LOOKAHEAD, ignored -> refresh()));
         context.own(settings.onChange(INCLUDE_ESTIMATED, ignored -> refresh()));
@@ -109,7 +136,8 @@ public final class BestCrop implements Feature {
         toggle(context, HUD, () -> hud.add(widget()));
         toggle(context, PANEL, () -> panels.add(context.featureId(), contents ->
                 contents.menu().filter(menu -> MENU.equals(menu.type())).isPresent()
-                        ? card(values, true) : Element.EMPTY));
+                        ? panel() : Element.EMPTY, element -> element == header
+                ? Optional.of(PanelPart.local(this::nextOrder)) : Optional.empty()));
     }
 
     private void toggle(FeatureContext context, Setting<Boolean> key, Supplier<Subscription> add) {
@@ -137,8 +165,23 @@ public final class BestCrop implements Feature {
         profile = currentProfile;
         var saved = CropMilestones.read(tracker);
         String mode = settings.get(MODE);
-        var picks = CropRanking.rank(saved.counts(), saved.rates(), mode, settings.get(LOOKAHEAD).intValue(),
+        String average = average(saved.counts());
+        var earned = mode.equals("coins") ? CropCoins.rank(saved.rates(), income, prices,
+                values.get(FarmingRate.SOURCE).orElse("insta_sell"), settings.get(INCLUDE_ESTIMATED)) : List.<CropCoins.Row>of();
+        // Without a single price the order by tier stands in for the one by coins.
+        var picks = !earned.isEmpty() ? List.<CropRanking.Pick>of() : CropRanking.rank(saved.counts(), saved.rates(),
+                mode.equals("coins") ? "next_tier" : mode, settings.get(LOOKAHEAD).intValue(),
                 settings.get(INCLUDE_ESTIMATED));
+        if (!earned.isEmpty()) {
+            eta.clear();
+            xp.clear();
+            coins.set(earned.getFirst().perHour());
+            display.set(new Display(picks, false, settings.get(TOP).intValue(), settings.get(SHOW_CURRENT), earned, average));
+            leader(earned.getFirst().crop(), earned.getFirst().estimated(), previous,
+                    earned.stream().map(CropCoins.Row::crop).toList());
+            return;
+        }
+        coins.clear();
         if (picks.isEmpty()) {
             best.clear();
             eta.clear();
@@ -151,25 +194,64 @@ public final class BestCrop implements Feature {
                 return;
             }
         }
-        display.set(new Display(picks, mode.equals("garden_xp"), settings.get(TOP).intValue(), settings.get(SHOW_CURRENT)));
+        display.set(new Display(picks, mode.equals("garden_xp"), settings.get(TOP).intValue(), settings.get(SHOW_CURRENT),
+                List.of(), average));
         if (picks.isEmpty()) {
             return;
         }
         var leader = picks.getFirst();
-        best.set(leader.crop());
         eta.set(leader.seconds());
         xp.set(leader.xpPerHour());
-        estimated.set(leader.estimated());
+        leader(leader.crop(), leader.estimated(), previous, picks.stream().map(CropRanking.Pick::crop).toList());
+    }
+
+    private void leader(String crop, boolean guess, String previous, List<String> order) {
+        best.set(crop);
+        estimated.set(guess);
         String current = values.get(FarmingRate.CROP).orElse("");
-        int index = picks.stream().map(CropRanking.Pick::crop).toList().indexOf(current);
+        int index = order.indexOf(current);
         if (index < 0) {
             rank.clear();
         } else {
             rank.set(index + 1L);
         }
-        if (!previous.isEmpty() && !previous.equals(leader.crop())) {
-            triggers.fire(CHANGED, Map.of("crop", leader.crop(), "previous", previous));
+        if (!previous.isEmpty() && !previous.equals(crop)) {
+            triggers.fire(CHANGED, Map.of("crop", crop, "previous", previous));
         }
+    }
+
+    private void nextOrder() {
+        settings.set(MODE, switch (settings.get(MODE)) {
+            case "garden_xp" -> "next_tier";
+            case "next_tier" -> "coins";
+            default -> "garden_xp";
+        });
+    }
+
+    /** The mean of all crops, once every one of them is known. */
+    static String average(Map<String, Long> counts) {
+        if (!counts.keySet().containsAll(MilestoneTable.CROPS.keySet())) return "";
+        return String.format(Locale.ROOT, "%.1f", MilestoneTable.CROPS.entrySet().stream()
+                .mapToInt(e -> e.getValue().progress(counts.get(e.getKey())).tier()).average().orElse(0));
+    }
+
+    /** What is left to the last tier, under each crop of the menu. */
+    static Map<Integer, List<Tooltips.MenuLine>> toMax(Menu menu, CropMilestones.Saved saved) {
+        Map<Integer, List<Tooltips.MenuLine>> lines = new HashMap<>();
+        for (var item : menu.items()) {
+            String crop = CropMilestones.crop(item.name()).orElse(null);
+            Long count = crop == null ? null : saved.counts().get(crop);
+            if (count == null || item.lore().isEmpty()) continue;
+            long left = MilestoneTable.CROPS.get(crop).total(MilestoneTable.MAX) - count;
+            if (left <= 0) continue;
+            long rate = saved.rates().getOrDefault(crop, 0L);
+            String text = String.format(Locale.ROOT, "To tier %d: %,d crops", MilestoneTable.MAX, left)
+                    + (rate > 0 ? " · " + SkyblockCalendar.countdown(Duration.ofSeconds(
+                    (long) Math.ceil(left * 3600.0 / rate))) + " of farming" : "");
+            lines.put(item.slot(), List.of(new Tooltips.MenuLine(item.lore().size() - 1,
+                    new TooltipLine(text, TooltipLine.GRAY))));
+        }
+        return Map.copyOf(lines);
     }
 
     private static boolean happening(ValueReader reader) {
@@ -180,18 +262,33 @@ public final class BestCrop implements Feature {
         var sample = CropRanking.rank(Map.of("Wheat", 55L, "Carrot", 0L), Map.of("Wheat", 7200L), "garden_xp", 1);
         return HudWidget.builder("garden.best_crop").hiddenByDefault()
                 .placement(Placement.below(Id.of("garden.hud"), 4))
-                .content(reader -> happening(reader) ? card(reader, false) : Element.EMPTY)
+                .content(reader -> happening(reader) ? card(reader) : Element.EMPTY)
                 .happening(BestCrop::happening)
                 .preview(FarmingRate.CROP, "Wheat")
-                .preview(DISPLAY, new Display(sample, true, 3, true))
+                .preview(DISPLAY, new Display(sample, true, 3, true, List.of(), ""))
                 .build();
     }
 
-    private static Element card(ValueReader reader, boolean panel) {
+    private Element panel() {
+        var data = values.get(DISPLAY).orElse(null);
+        if (data == null) return Element.EMPTY;
+        header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : data.xp() ? "Garden XP/h" : "Time to next tier");
+        List<Element> rows = rows(values, data, true);
+        if (!data.average().isEmpty()) rows.add(Ui.row("Average tier", data.average()));
+        rows.add(Ui.hint("Click the title for another order"));
+        return Ui.card(header, rows);
+    }
+
+    private static Element card(ValueReader reader) {
         var data = reader.get(DISPLAY).orElse(null);
         if (data == null) {
             return Element.EMPTY;
         }
+        // Keep the configured picks together under the HUD's two-line folding limit.
+        return Ui.card(Ui.header("Best crop"), List.of(Element.column(Ui.ROW_GAP, rows(reader, data, false))));
+    }
+
+    private static List<Element> rows(ValueReader reader, Display data, boolean panel) {
         String current = reader.get(FarmingRate.CROP).orElse("");
         String contest = reader.get(ContestWatch.CROPS).orElse("");
         List<Element> rows = new ArrayList<>();
@@ -201,29 +298,37 @@ public final class BestCrop implements Feature {
                 rows.add(row(pick, data.xp(), rows.isEmpty(), farming, contest.contains(pick.crop())));
             }
         }
+        for (var earned : data.coins()) {
+            boolean farming = earned.crop().equals(current);
+            if (panel || rows.size() < data.top() || (data.showCurrent() && farming)) {
+                rows.add(line(earned.crop(), GardenHud.compact(earned.perHour()) + " coins/h", earned.estimated(),
+                        rows.isEmpty(), farming, contest.contains(earned.crop())));
+            }
+        }
         if (rows.isEmpty()) {
             rows.add(Ui.hint("All crops maxed"));
         }
-        if (panel) {
-            return Ui.card(Ui.header(data.xp() ? "Garden XP/h" : "Time to next tier"), rows);
-        }
-        // Keep the configured picks together under the HUD's two-line folding limit.
-        return Ui.card(Ui.header("Best crop"), List.of(Element.column(Ui.ROW_GAP, rows)));
+        return rows;
     }
 
     private static Element row(CropRanking.Pick pick, boolean xp, boolean first, boolean farming, boolean contest) {
-        String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(pick.crop()))
-                .map(FarmingRate.Crop::icon).findFirst().orElse("");
         String text = "tier " + pick.target() + " in "
                 + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
         if (xp) {
             text += " · " + GardenHud.compact(pick.xpPerHour()) + " XP/h";
         }
+        return line(pick.crop(), text, pick.estimated(), first, farming, contest);
+    }
+
+    private static Element line(String crop, String text, boolean estimated, boolean first, boolean farming,
+                                boolean contest) {
+        String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(crop))
+                .map(FarmingRate.Crop::icon).findFirst().orElse("");
         Tone tone = first ? Tone.SUCCESS : farming ? Tone.ACCENT : Tone.NEUTRAL;
         Span detail = Span.of(text, tone.text());
-        Span estimate = Span.of(pick.estimated() ? " est." : "", Tone.INFO.text());
-        Element line = icon.isEmpty() ? Ui.row(pick.crop(), detail, estimate)
-                : Ui.itemRow(icon, pick.crop(), detail, estimate);
+        Span estimate = Span.of(estimated ? " est." : "", Tone.INFO.text());
+        Element line = icon.isEmpty() ? Ui.row(crop, detail, estimate)
+                : Ui.itemRow(icon, crop, detail, estimate);
         return contest ? Element.row(Ui.LABEL_GAP, line, Ui.chip("Contest", Tone.WARNING)) : line;
     }
 }

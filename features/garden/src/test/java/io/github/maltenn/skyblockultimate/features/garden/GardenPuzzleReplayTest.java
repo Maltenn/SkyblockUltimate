@@ -95,6 +95,9 @@ class GardenPuzzleReplayTest {
                 board(n);
                 assertEquals((long) n, values.get(DnaAnalyzer.LEFT).orElseThrow());
                 assertFalse(game.services().menuPanels().isEmpty());
+                var shown = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+                assertTrue(game.services().tooltips().hideMenuTooltip(shown, 9, "paper"));
+                assertFalse(game.services().tooltips().hideMenuTooltip(shown, 49, "barrier"));
                 if (n > 0) {
                     assertTrue(marked(16 - 2 * n));
                     assertTrue(marked(43 - 2 * n));
