@@ -62,4 +62,14 @@ class FusionPlanTest {
         assertTrue(value.made().isEmpty());
         assertEquals("", value.missing());
     }
+
+    /** The shard just made is new by definition: the line above the list does not say so again. */
+    @Test void aShardJustMadeIsNotCalledNew() {
+        readBox();
+        var stock = model().stock(new Icon(-1, "Condor", OptionalLong.empty()), false);
+        assertTrue(stock.fresh().orElseThrow());
+        String line = FusionCard.made(stock, 0).toString();
+        assertTrue(line.contains("Condor"), line);
+        assertFalse(line.toLowerCase(Locale.ROOT).contains("new"), line);
+    }
 }

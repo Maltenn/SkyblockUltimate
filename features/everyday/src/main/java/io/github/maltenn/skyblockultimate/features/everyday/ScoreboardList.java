@@ -1,11 +1,15 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
+import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -40,18 +44,47 @@ public final class ScoreboardList implements EditList {
     private final SkyblockState state;
     private final SidebarLines lines;
     private final DisplayMasks masks;
+    private final Values values;
 
-    public ScoreboardList(Settings settings, SkyblockState state, SidebarLines lines, DisplayMasks masks) {
+    public ScoreboardList(Settings settings, SkyblockState state, SidebarLines lines, DisplayMasks masks, Values values) {
         this.settings = settings;
         this.state = state;
         this.lines = lines;
         this.masks = masks;
+        this.values = values;
     }
 
-    @Override public String title() { return "Scoreboard lines"; }
+    /** The island the player is on, as a list of its own is saved under; empty outside SkyBlock. */
+    static String island(Values values) {
+        String id = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        return ScopedRows.valid(id) ? id : "";
+    }
+
+    /** The island whose own list is edited, or empty for the list that counts everywhere. */
+    String scope() {
+        String here = island(values);
+        return ScopedRows.has(settings.get(ScoreboardLines.LINES), here) ? here : "";
+    }
+
+    static String islandName(String id) {
+        return Character.toUpperCase(id.charAt(0)) + id.substring(1).replace('_', ' ');
+    }
+
+    @Override public String title() {
+        String scope = scope();
+        return scope.isEmpty() ? "Scoreboard lines" : "Scoreboard lines: " + islandName(scope) + " only";
+    }
     @Override public String hint() { return "Pick a line or write your own, such as Bank: {skyblock.bank:short}"; }
     @Override public boolean ordered() { return true; }
     @Override public boolean removable(String id) { return id.startsWith("#"); }
+
+    private ScoreboardBook book() {
+        return new ScoreboardBook(ScopedRows.rows(settings.get(ScoreboardLines.LINES), island(values)));
+    }
+
+    private void save(ScoreboardBook book) {
+        settings.set(ScoreboardLines.LINES, ScopedRows.with(settings.get(ScoreboardLines.LINES), scope(), book.save()));
+    }
 
     private static Map<String, String> ready(String... pairs) {
         var lines = new LinkedHashMap<String, String>();
@@ -64,9 +97,6 @@ public final class ScoreboardList implements EditList {
         return READY.entrySet().stream().filter(ready -> ready.getKey().equalsIgnoreCase(typed.strip()))
                 .map(Map.Entry::getValue).findFirst().orElse(typed);
     }
-
-    private ScoreboardBook book() { return new ScoreboardBook(settings.get(ScoreboardLines.LINES)); }
-    private void save(ScoreboardBook book) { settings.set(ScoreboardLines.LINES, book.save()); }
 
     static String name(String kind) {
         return NAMES.getOrDefault(kind, Character.toUpperCase(kind.charAt(0)) + kind.substring(1).replace('_', ' '));

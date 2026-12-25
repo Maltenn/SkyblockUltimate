@@ -89,6 +89,7 @@ public final class VisitorWorld implements Feature {
         shapes.meaning(0xFF5555, Tone.DANGER);
         shapes.meaning(0xFFFF55, Tone.INFO);
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         var id = context.featureId();
         hider = context.own(context.service(NameTagText.class).add(id, tag -> clickIds.contains(tag.entityId())
                 ? Optional.of(NameTagText.Edit.hide()) : Optional.empty()));

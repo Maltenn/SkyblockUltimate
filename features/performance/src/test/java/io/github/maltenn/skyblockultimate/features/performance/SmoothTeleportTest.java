@@ -21,8 +21,12 @@ class SmoothTeleportTest {
     private int distance;
 
     private static ItemUsed use(String id, boolean sneaking) {
-        var item = ItemReader.read(Map.of("id", id, "tuned_transmission", 3, "ethermerge", 1),
-                "", List.of(), 1).orElseThrow();
+        return use(id, sneaking, List.of("IMPLOSION_SCROLL", "WITHER_SHIELD_SCROLL", "SHADOW_WARP_SCROLL"));
+    }
+
+    private static ItemUsed use(String id, boolean sneaking, List<String> scrolls) {
+        var item = ItemReader.read(Map.of("id", id, "tuned_transmission", 3, "ethermerge", 1,
+                "ability_scroll", scrolls), "", List.of(), 1).orElseThrow();
         return new ItemUsed(item, new Vec3(0, 1, 0), new Vec3(1, 0, 0), 0, sneaking);
     }
 
@@ -41,6 +45,7 @@ class SmoothTeleportTest {
         assertEquals(7, range(use("SINSEEKER_SCYTHE", false), true));
         for (String id : List.of("NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE")) {
             assertEquals(10, range(use(id, false), false));
+            assertEquals(0, range(use(id, false, List.of("IMPLOSION_SCROLL")), false), "no Wither Impact, no jump");
         }
         assertEquals(0, range(use("SPIRIT_LEAP", false), true));
     }

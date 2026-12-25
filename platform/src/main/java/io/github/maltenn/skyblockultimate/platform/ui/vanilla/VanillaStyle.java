@@ -7,6 +7,11 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
+import io.github.maltenn.skyblockultimate.domain.tab.TabChoice;
 import io.github.maltenn.skyblockultimate.core.ui.CardEffect;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
@@ -40,6 +45,19 @@ public final class VanillaStyle {
     public static final Setting<Boolean> TAB_LIST = Setting.toggle("appearance.game_ui.tab_list", true);
     /** Hypixel's tab list header and footer (ads, store links): hidden by default (9.8). */
     public static final Setting<Boolean> TAB_HEADER = Setting.toggle("appearance.game_ui.tab_header", false);
+    /**
+     * Which sections of the player list show and in what order ({@link TabChoice} rows, with a list of its own for
+     * some islands). Empty is the list as {@code TabSheet} sorts it.
+     */
+    public static final Setting<String> TAB_SECTIONS = Setting.text("appearance.game_ui.tab_sections", "").main();
+    /** A player's line: everything Hypixel sends after the name (emblems, profile marks), or the name alone. */
+    public static final Setting<String> TAB_NAMES = Setting.choice("appearance.game_ui.tab_names", "full", "full", "name");
+    public static final Setting<Boolean> TAB_LEVELS = Setting.toggle("appearance.game_ui.tab_levels", true);
+    public static final Setting<Boolean> TAB_HEADS = Setting.toggle("appearance.game_ui.tab_heads", true);
+    /** Tight rows and columns, for a list that covers less of the screen. */
+    public static final Setting<Boolean> TAB_NARROW = Setting.toggle("appearance.game_ui.tab_narrow", false);
+    /** The side the players stand on. */
+    public static final Setting<String> TAB_PLAYERS = Setting.choice("appearance.game_ui.tab_players", "left", "left", "right");
     /** The scoreboard as a HUD card; off is "vanilla scoreboard" (9.9). */
     public static final Setting<Boolean> SCOREBOARD = Setting.toggle("appearance.game_ui.scoreboard", true);
     /** Hypixel's "SKYBLOCK" title over the scoreboard: hidden by default. */
@@ -72,7 +90,8 @@ public final class VanillaStyle {
     public static final Setting<Boolean> ORIGINAL_COLORS = Setting.toggle("appearance.game_ui.original_colors", false);
 
     static final Id FEATURE = Id.of("appearance.game_ui");
-    private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, SCOREBOARD,
+    private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
+            TAB_LEVELS, TAB_HEADS, TAB_NARROW, TAB_PLAYERS, SCOREBOARD,
             SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
@@ -97,6 +116,9 @@ public final class VanillaStyle {
             PAINTER.setAmbient(host.ambient());
             active = true;
             context.own(() -> active = false);
+            TabSectionList list = new TabSectionList(settings, context.service(SkyblockState.class));
+            context.own(context.service(ModCommands.class).add(FEATURE, "tablist",
+                    new TabListCommand(settings, list, context.service(ListEditor.class))));
         };
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS);
     }
@@ -139,6 +161,38 @@ public final class VanillaStyle {
     /** The theme item tooltips are drawn in: the look's, or the one the player gave them. */
     static Theme tooltipTheme() {
         return settings == null ? theme() : Appearance.skin(settings, TOOLTIP_SKIN);
+    }
+
+    private static String tabSaved;
+    private static String tabIsland;
+    private static TabChoice tabChoice = TabChoice.NONE;
+
+    /** The island a list of its own is saved under; empty outside SkyBlock. */
+    static String island() {
+        String island = host == null ? null : host.island();
+        if (island == null) {
+            return "";
+        }
+        String id = io.github.maltenn.skyblockultimate.api.skyblock.Islands.id(island);
+        return ScopedRows.valid(id) ? id : "";
+    }
+
+    /** The player's sections for the island they are on; read again only when the setting or the island changes. */
+    static TabChoice tabChoice() {
+        if (settings == null) {
+            return TabChoice.NONE;
+        }
+        String saved = settings.get(TAB_SECTIONS);
+        if (saved.isEmpty()) {
+            return TabChoice.NONE;
+        }
+        String island = island();
+        if (!saved.equals(tabSaved) || !island.equals(tabIsland)) {
+            tabSaved = saved;
+            tabIsland = island;
+            tabChoice = TabChoice.of(ScopedRows.rows(saved, island));
+        }
+        return tabChoice;
     }
 
     static <T> T choice(Setting<T> setting) {

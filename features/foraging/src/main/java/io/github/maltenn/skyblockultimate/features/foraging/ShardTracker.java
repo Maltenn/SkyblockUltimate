@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -74,8 +75,11 @@ public final class ShardTracker implements Feature {
     public static final ValueKey<Long> HUNT_RATE = ValueKey.of("foraging.hunting_coins_per_hour", Long.class);
 
     private final ShardBook book = new ShardBook();
+    /** What came in while the trackers are paused: only here to drop the second line about one catch. */
+    private final ShardBook aside = new ShardBook();
     private final Map<String, OptionalDouble> quotes = new HashMap<>();
     private Settings settings;
+    private Trackers trackers;
     private Tracker tracker;
     private Prices prices;
     private Triggers triggers;
@@ -107,7 +111,8 @@ public final class ShardTracker implements Feature {
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("foraging_shards"));
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(Id.of("foraging_shards"));
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
@@ -146,6 +151,7 @@ public final class ShardTracker implements Feature {
         context.on(ChatReceived.class, e -> {
             if (settings.get(ITEMS) && loot.sacks(e, clock.millis())) publish();
         });
+        context.on(MenuChanged.class, e -> loot.menu(e.menu().isPresent(), clock.millis()));
         context.own(settings.onChange(ITEMS, ignored -> publish()));
 
         var chat = context.service(ChatPatterns.class);
@@ -175,8 +181,9 @@ public final class ShardTracker implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> restore()));
         context.own(triggers.listen(Id.of("foraging.shards_reset"), ignored -> {
             tracker.resetSession();
-            restore();
         }));
+        context.own(tracker.onReset(this::restore));
+        context.own(trackers.onPause(aside::clear));
         context.scheduler().every(20, this::followReset);
         restore();
         context.own(context.service(Hud.class).add(ShardCard.widget()));
@@ -204,13 +211,13 @@ public final class ShardTracker implements Feature {
         if (Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()))) return;
         long now = clock.millis();
         followReset();
-        if (!book.add(gain, now)) return;
+        boolean paused = trackers.paused();
+        if (!(paused ? aside : book).add(gain, now)) return;
         String id = ShardIds.productId(gain.name());
         String suffix = key(id);
         long count = gain.count();
         if (gain.source() == Source.SENT) {
-            tracker.add("sent", count);
-            sent.set((long) tracker.session("sent"));
+            if (tracker.count("sent", count)) sent.set((long) tracker.session("sent"));
             triggers.fire(Id.of("foraging.shard_sent"), Map.of("name", gain.name(), "id", id, "count", count));
             return;
         }
@@ -220,16 +227,21 @@ public final class ShardTracker implements Feature {
         boolean first = !("," + known + ",").contains("," + id + ",");
         if (first) tracker.setLabel("known", known.isEmpty() ? id : known + "," + id);
         tracker.setLabel("name_" + suffix, gain.name());
-        // Only consult timing labels alongside nonzero session counters, never across a reset.
-        if (tracker.session("n_" + suffix) == 0) tracker.setLabel("first_" + suffix, Long.toString(now));
-        tracker.setLabel("last_" + suffix, Long.toString(now));
-        tracker.setLabel("latest", id + "," + gain.source().id() + "," + count);
-        tracker.add("all", count);
-        tracker.add("src_" + gain.source().id(), count);
-        tracker.add("n_" + suffix, count);
-        tracker.add("events_" + suffix, 1);
-        if (gain.source().catchEvent()) tracker.add("catches", 1);
-        publish();
+        // Other lists still hear of the catch; only what this one counts stands still.
+        if (paused) {
+            quotes.computeIfAbsent(id, i -> SellSource.shard(prices, i, SellSource.of(settings, PRICE_SOURCE, prices)));
+        } else {
+            // Only consult timing labels alongside nonzero session counters, never across a reset.
+            if (tracker.session("n_" + suffix) == 0) tracker.setLabel("first_" + suffix, Long.toString(now));
+            tracker.setLabel("last_" + suffix, Long.toString(now));
+            tracker.setLabel("latest", id + "," + gain.source().id() + "," + count);
+            tracker.count("all", count);
+            tracker.count("src_" + gain.source().id(), count);
+            tracker.count("n_" + suffix, count);
+            tracker.count("events_" + suffix, 1);
+            if (gain.source().catchEvent()) tracker.count("catches", 1);
+            publish();
+        }
         long value = worth(id, count);
         triggers.fire(Id.of("foraging.shard_gained"), Map.of("name", gain.name(), "id", id,
                 "count", count, "source", gain.source().id(), "value", value,

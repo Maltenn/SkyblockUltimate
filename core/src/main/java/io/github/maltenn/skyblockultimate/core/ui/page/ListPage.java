@@ -87,6 +87,8 @@ public class ListPage extends Component implements CloseButton.Host {
     private Rect sheet = Rect.EMPTY;
     private IconSearch icons = IconSearch.NONE;
     private final List<Pick> picks = new ArrayList<>();
+    /** How many of them the sheet has room for. */
+    private int room = IconSearch.MOST;
     private TextField searched;
     private String query = "";
     private List<IconSearch.Icon> found = List.of();
@@ -603,7 +605,7 @@ public class ListPage extends Component implements CloseButton.Host {
             all.addAll(control.dots());
             all.add(control.main());
             // Beside their field, so Tab goes from the words to what they found.
-            if (control.main() == iconField()) all.addAll(picks.subList(0, found().size()));
+            if (control.main() == iconField()) all.addAll(picks.subList(0, Math.min(room, found().size())));
         }
         if (draft != null) {
             all.add(add);
@@ -645,6 +647,7 @@ public class ListPage extends Component implements CloseButton.Host {
         float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;
         rows.setBounds(new Rect(sheet.x() + PAD, top, listW, listBottom - top), ctx);
         create.setBounds(new Rect(sheet.x() + PAD, bottom - BUTTON_H, listW, BUTTON_H), ctx);
+        room = Math.max(0, (int) ((right - rows.bounds().right() - PAD - 2) / IconSearch.STEP));
         for (var pick : picks) {
             pick.setBounds(new Rect(rows.bounds().right() + PAD + 2 + pick.index * IconSearch.STEP, top, IconSearch.STEP, IconSearch.STEP), ctx);
         }

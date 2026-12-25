@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
@@ -444,7 +445,8 @@ public final class ItemCatalog {
     }
 
     /**
-     * The ids of a display name, any letter case, colour codes ignored. About a hundred names belong to several items.
+     * The ids of a display name, any letter case, colour codes and an icon before it ignored. About a hundred names
+     * belong to several items.
      * The likelier meaning comes first: a builder's copy of a block ({@code BUILDER_CACTUS}, NPC 10) after the crop
      * itself, then what an NPC buys, then the alphabet.
      */
@@ -452,11 +454,12 @@ public final class ItemCatalog {
         Map<String, List<String>> index = byName;
         if (index == null) {
             Map<String, List<String>> built = new HashMap<>(names.size() * 2);
-            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), List.of(id), (a, b) ->
+            names.forEach((id, name) -> built.merge(ProductNames.withoutIcon(name).toLowerCase(Locale.ROOT), List.of(id), (a, b) ->
                     Stream.concat(a.stream(), b.stream()).sorted(likelier).toList()));
             byName = index = Map.copyOf(built);
         }
-        return index.getOrDefault(displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT), List.of());
+        return index.getOrDefault(ProductNames.withoutIcon(displayName.replaceAll("§.", "").strip()).toLowerCase(Locale.ROOT),
+                List.of());
     }
 
     /** Stand skin to item id. Prefer a deployable when the catalogue reuses a skin. */

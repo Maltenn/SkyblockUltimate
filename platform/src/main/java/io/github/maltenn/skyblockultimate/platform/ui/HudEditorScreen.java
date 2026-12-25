@@ -107,7 +107,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         this.host = host;
         this.back = back;
         this.motion = new CanvasMotion(host.clock());
-        this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
+        // The game's own parts the player may move stand in the list beside the cards (issue #1452).
+        io.github.maltenn.skyblockultimate.core.hud.VanillaMoves parts = host.kernel().services()
+                .get(io.github.maltenn.skyblockultimate.api.hud.HudParts.class)
+                instanceof io.github.maltenn.skyblockultimate.core.hud.VanillaMoves moves ? moves : null;
+        WidgetCatalog cards = parts == null ? host.runtime() : parts.catalog(host.runtime(), () -> editor().space(),
+                space -> host.vanilla().parts(Math.round(space.guiWidth()), Math.round(space.guiHeight())),
+                () -> host.runtime().theme());
+        this.editor = new HudEditor(host.layout(), new TranslatingCatalog(cards), this::openSettings);
         chrome.setFeatureOn(this::featureOn);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
@@ -231,6 +238,9 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
         chrome.setTabPulse(hinting && !chrome.widgetListOpen() && !host.clock().reducedMotion()
                 ? (float) (0.5 - 0.5 * Math.cos(host.clock().now() / 1400.0 * 2 * Math.PI)) * toast : 0);
+        // Cards keep clear of a part of the game's HUD where the player has just put it.
+        host.vanilla().at(width, height);
+        editor.setReserved(host.vanilla().reserved());
         motion.update(editor, host.runtime().theme());
         chrome.setPresence(motion.controls());
         // Recorded once more after the motion ends, so everything rests exactly in place.
@@ -780,6 +790,19 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public Id settingsLink(Id widget) {
             return delegate.settingsLink(widget);
+        }
+
+        @Override
+        public VanillaElement moves(Id widget) {
+            return delegate.moves(widget);
+        }
+
+        @Override
+        public java.util.Map<VanillaElement, io.github.maltenn.skyblockultimate.api.ui.Rect> vanilla(
+                java.util.Map<VanillaElement, io.github.maltenn.skyblockultimate.api.ui.Rect> reported,
+                io.github.maltenn.skyblockultimate.core.hud.HudLayout layout, Id scope,
+                io.github.maltenn.skyblockultimate.core.hud.HudSpace space) {
+            return delegate.vanilla(reported, layout, scope, space);
         }
     }
 }

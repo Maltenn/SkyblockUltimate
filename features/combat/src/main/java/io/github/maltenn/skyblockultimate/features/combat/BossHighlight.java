@@ -45,10 +45,11 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555");
-    /** A line from the crosshair. Blocks in front hide it, so it never tells where a hidden boss is. */
+    /** A line from the crosshair while you can see the boss, so it never tells where a hidden one is. */
     public static final Setting<Boolean> LINE = Setting.toggle("combat.boss_highlight.line", false);
 
     private Settings settings;
+    private CrosshairLine line;
 
     private Mob shown;
 
@@ -56,6 +57,7 @@ public final class BossHighlight implements Feature {
     public void activate(FeatureContext context) {
         Mobs mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
+        line = new CrosshairLine(context);
         Values values = context.service(Values.class);
         ValuePublisher<Long> health = context.own(values.publish(HEALTH));
         ValuePublisher<Long> maxHealth = context.own(values.publish(MAX_HEALTH));
@@ -68,7 +70,7 @@ public final class BossHighlight implements Feature {
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
         box.meaning(0xFF5555, Tone.DANGER);
         shown = null;
-        Runnable draw = () -> box.set(outline(shown, settings, values));
+        Runnable draw = () -> box.set(outline(shown, values));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
             Mob mob = ownedBoss(e.mobs());
@@ -111,7 +113,7 @@ public final class BossHighlight implements Feature {
      * Never through walls: the highlight shows only what you can already see. A Demonlord's box takes the colour of
      * the attunement it needs, and is lightly filled while the dagger in your hand has it.
      */
-    private static List<Shape> outline(Mob mob, Settings settings, Values values) {
+    private List<Shape> outline(Mob mob, Values values) {
         // While it sits in a wolf, Packmaster marks that one, once it is sure which.
         if (mob == null || mob.box().isEmpty() || values.get(Packmaster.STATE).orElse("").equals("possessing")) {
             return List.of();
@@ -123,7 +125,7 @@ public final class BossHighlight implements Feature {
         int color = need == null ? ColorCode.of(settings.get(COLOR), COLOR) : need.argb;
         var shapes = new ArrayList<Shape>(2);
         if (settings.get(BOX)) shapes.add(new Shape.Outline(mob.box().get().grow(0.1), color, ready, false));
-        if (settings.get(LINE)) shapes.add(new Shape.Lead(mob.box().get().center(), color));
+        if (settings.get(LINE)) line.add(shapes, mob.box().get(), color);
         return shapes;
     }
 

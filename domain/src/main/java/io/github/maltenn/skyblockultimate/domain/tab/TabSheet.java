@@ -28,6 +28,8 @@ import java.util.regex.Matcher;
  * original text with its colours and heads.
  */
 public final class TabSheet {
+    /** The heading over what is left of the Area section, whose first line stands in the strip. */
+    public static final String HERE = "This place";
     private static final Set<String> YOU = Set.of("Skills", "Stats");
     private static final Set<String> SOON = Set.of("Event", "Election", "Fire Sales");
 
@@ -131,7 +133,7 @@ public final class TabSheet {
             }
             Part part = widget == profile || SOON.contains(widget.name) ? Part.SOON
                     : widget == pet || YOU.contains(widget.name) ? Part.YOU : Part.HERE;
-            Group group = new Group(part, widget == area ? "This place" : widget.name, shown ? "" : widget.value, widget.slots);
+            Group group = new Group(part, widget == area ? HERE : widget.name, shown ? "" : widget.value, widget.slots);
             (part == Part.HERE ? here : part == Part.YOU ? you : soon).add(group);
         }
         here.addAll(you);

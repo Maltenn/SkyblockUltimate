@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -197,6 +198,35 @@ class TodosTest {
         assertThrows(IllegalArgumentException.class, () -> edit("chat fuel tab: ab"));
     }
 
+    private void tab(String... lines) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.of(lines).map(GameText::of).toList()));
+    }
+
+    @Test void theHeadingOfATabSectionCounts() {
+        edit("add fiesta Fiesta");
+        edit("chat fiesta tab: Mining Fiesta");
+        tab("Info", "Event: Jacob's Contest", " Ends In: 5m");
+        advance(4);
+        tab("Info", "Event: Mining Fiesta", " Ends In: 1h");
+        assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void aTabSectionThatOnlyComesWithItsTextCounts() {
+        edit("add sale Fire Sale");
+        edit("count sale 3");
+        edit("chat sale tab: Blazing Fury");
+        tab("Info", "Skills: Farming 50");
+        advance(4);
+        String[] sale = {"Info", "Skills: Farming 50", "Fire Sales: (1)", " Blazing Fury: 5m"};
+        tab(sale);
+        assertEquals(List.of("todos.done"), events);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        tab(sale);
+        advance(4);
+        tab(sale);
+        assertEquals(1, events.size(), "a warp starts over");
+    }
+
     @Test void aTextThatComesRightAfterTheTaskWasAddedCounts() {
         var title = GameText.of("SKYBLOCK");
         game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Slay the boss!"))));
@@ -212,6 +242,26 @@ class TodosTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
                 Stream.of("Info", "Quests:", " Aranya: DONE").map(GameText::of).toList()));
         assertTrue(fields.stream().anyMatch(data -> "tab".equals(data.get("source"))), fields.toString());
+    }
+
+    /** Many sections are only a header, and both places lose their icons (live recording 2026-12-14). */
+    @Test void aTabHeaderCountsAndIconsDoNotMatter() {
+        Consumer<String> tab = event -> game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Area: Hub", " Gems: 298", event).map(GameText::of).toList()));
+        Consumer<String> side = area -> game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("Late Winter 1st"), GameText.of(" \uE067 " + area))));
+        tab.accept("Event: Harvest Feast");
+        side.accept("Village");
+        advance(4);
+        edit("add feast Feast");
+        edit("chat feast tab: Event: Spooky");
+        edit("add mine Mine");
+        edit("chat mine sidebar: \uE067 Coal Mine");
+        assertTrue(fields.isEmpty());
+        tab.accept("Event: Spooky Festival");
+        assertEquals("tab", fields.getLast().get("source"));
+        side.accept("Coal Mine");
+        assertTrue(fields.stream().anyMatch(data -> "sidebar".equals(data.get("source"))), fields.toString());
     }
 
     @Test void resetsAndFallback() {

@@ -175,6 +175,17 @@ class MobReaderTest {
                 .getFirst().boss());
     }
 
+    /** The tag Feesh EntityUtils.kt quotes, and the same with today's icons. */
+    @Test
+    void jawbusFollowerIsReadByName() {
+        for (String text : List.of("[Lv250] ♆✰☮ Jawbus Follower 3M/3M❤",
+                "[Lv250] \uE07C\uE07D\uE072 Jawbus Follower 3M/3M\uE010")) {
+            var follower = read(tag(1, text, 1, 66, 0)).getFirst();
+            assertEquals("Jawbus Follower", follower.name());
+            assertEquals(OptionalLong.of(3_000_000), follower.health());
+        }
+    }
+
     @Test
     void statusIconsAfterTheHeartDoNotHideTheMob() {
         for (String icons : List.of("", " ✯", " ✯✯Ж", " \uE01A")) {

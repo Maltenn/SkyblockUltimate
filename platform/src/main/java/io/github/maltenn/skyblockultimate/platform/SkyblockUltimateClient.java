@@ -391,6 +391,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.textRewrites().account(Minecraft.getInstance().getUser().getProfileId());
         services.trackers().setAccount(Minecraft.getInstance().getUser().getProfileId());
+        hud.setParts(services.hudParts());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(

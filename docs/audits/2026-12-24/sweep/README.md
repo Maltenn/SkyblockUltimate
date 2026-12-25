@@ -17,6 +17,12 @@ Every fix has a test that failed on the old code, unless its report says otherwi
 | Player lines were taken for server lines | [r2-13](r2-13-chat-swallow.md) |
 | Your own rules stayed silent with the built-in alert off | [r2-14](r2-14-alerts.md) |
 
+PR 1476 (rival mods, rounds 14 and 15) was read by four reviewers: r10-a to r10-d. After their reports, pests, Garden
+visitors and Jerries got the same rule as other mobs (no waypoint look shows them through walls), and the pause of all
+trackers also stops hunting shards and coins.
+
+PR 1479 (the look of everything) and PR 1478 (text audit, round six) were read by four reviewers: r11-a to r11-d.
+
 ## New checks for every feature
 
 `AfterEveryTest` now also plays, after every feature test: the profile lines last, a tracker reset, a change of profile,

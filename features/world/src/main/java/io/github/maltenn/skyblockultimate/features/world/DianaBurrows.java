@@ -80,6 +80,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true).more();
     public static final Setting<String> COLOR_CHAIN_END = Setting.color(PREFIX + "color_chain_end", "FF7DCFFF").onlyIf(CHAIN_END);
     private static final AcrossWarps<boolean[]> PARTICLES_TOLD = new AcrossWarps<>(() -> new boolean[1]);
+    /** A little more than an arm reaches, as a burrow is known to within a block. */
+    private static final double CLICK_REACH = 6;
     private static final int OTHER_COLOUR = 0x99A9B1D6;
     static final int CHAIN_END_COLOUR = 0xFF7DCFFF;
 
@@ -284,7 +286,7 @@ public final class DianaBurrows implements Feature {
             if (!active() || !SpadeCheck.spade(use.item())) return;
             reminder.reset();
             if (guessing()) {
-                guesser.use(use);
+                guesser.use(use, tracker.burrows().stream().anyMatch(b -> b.centre().distanceTo(use.eye()) <= CLICK_REACH));
                 if (guesser.watching()) refresh();
             }
         });

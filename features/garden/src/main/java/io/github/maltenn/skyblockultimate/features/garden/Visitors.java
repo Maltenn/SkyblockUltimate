@@ -92,6 +92,7 @@ public final class Visitors implements Feature {
             boolean isFull = full(coming);
             long n = count(w, waiting);
             long before = timer.interval() * 100 + timer.places();
+            if (isFull && last != null && !last.containsAll(waiting)) timer.replaced(clock.millis());
             timer.read(n, coming.map(text -> GardenTab.seconds(text).orElse(-1)).orElse(-1L), isFull, clock.millis());
             if (before != timer.interval() * 100 + timer.places() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
                 tracker.replace("interval", timer.interval());

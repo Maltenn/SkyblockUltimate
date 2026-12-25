@@ -308,6 +308,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
 | [Streamer mode](everyday.md#streamer-mode-everydaystreamer_mode) | Streamer chip and display privacy on Hypixel. Off by default | `everyday.streamer_mode` with `lobby`, `tab`, `debug`, `chat_coords`, `boss_bar` |
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
+| [Move the game's HUD](ui-toolkit.md#the-games-own-parts-everydayvanilla_hud-1452) | `/sbu hud`, Tab, Game HUD: switch on the hotbar, XP bar, health and mana, action bar, item name or scoreboard and drag it. A place per island | `everyday.vanilla_hud` · `enabled` |
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind HUD cards on a key in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
 | [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |

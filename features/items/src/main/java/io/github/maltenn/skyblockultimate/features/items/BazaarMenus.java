@@ -38,6 +38,9 @@ final class BazaarMenus {
     static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
             "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit", "price");
 
+    /** Source: live recording 2026-12-17 (every product page), SkyHanni BazaarApi.kt; VERIFIED */
+    static final TextPattern BUY = TextPattern.of("menu.items.bazaar_buy_instantly", "Buy Instantly", "Buy Instantly");
+
     private static final TitleMatch INSTANT_TITLE = new TitleMatch(INSTANT);
     private static final TitleMatch ORDER_TITLE = new TitleMatch(ORDER);
     private static final TitleMatch PRICE_TITLE = new TitleMatch(PRICE);
@@ -50,6 +53,22 @@ final class BazaarMenus {
     static Optional<String> productId(Menu menu, Prices prices) {
         return menu.titleDetail().flatMap(name -> prices.idForName(name)
                 .or(() -> menu.item(name).flatMap(i -> i.skyblockId()))).filter(id -> !id.isBlank());
+    }
+
+    /**
+     * The product whose own page is open. "Mining ➜ Coal" lists four products and is no page of Coal, and long titles
+     * are cut, so this goes by the button only a product's page has: its first lore line is the full name.
+     */
+    static Optional<String> openProduct(Menu menu, Prices prices) {
+        if (view(menu).page() != Page.PRODUCT) return Optional.empty();
+        for (MenuItem item : menu.items()) {
+            if (!BUY.compiled().matcher(item.name()).matches()) continue;
+            String name = item.lore().isEmpty() ? "" : item.lore().getFirst().strip();
+            return prices.idForName(name).or(() -> menu.item(name).flatMap(MenuItem::skyblockId))
+                    .filter(id -> prices.bazaarBuy(id).isPresent() || prices.bazaarSell(id).isPresent())
+                    .or(() -> productId(menu, prices));
+        }
+        return Optional.empty();
     }
 
     static View view(Menu menu) {

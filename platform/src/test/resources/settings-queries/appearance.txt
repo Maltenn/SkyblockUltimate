@@ -28,3 +28,5 @@ high contrast > appearance.style
 big text > items.gui_scale
 big chat text > appearance.chat
 accessibility > appearance.chat
+compact tab list > appearance.game_ui
+hide tab section > appearance.game_ui

@@ -14,6 +14,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -102,6 +105,40 @@ class RareHighlightTest {
         game.kernel().settings().set(RareHighlight.BOX, false);
         assertTrue(shapes().isEmpty());
         assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
+    }
+
+    @Test
+    void yourOwnKeepsTheCardUpAndAnotherPlayersOnlyWakesIt(@TempDir Path folder) {
+        var card = Id.of("fishing.rare_highlight");
+        var motion = new AnimationClock();
+        game = ReplayHarness.withMotion(folder, () -> now, motion,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("crimson_isle");
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        read("Squid");
+        frame(motion, 20_000);
+        assertFalse(game.hud().onScreen(card));
+        read("Thunder");
+        frame(motion, 1_000);
+        assertTrue(game.hud().onScreen(card), "somebody else's was just seen");
+        assertFalse(game.hud().happening(card));
+        frame(motion, 60_000);
+        assertFalse(game.hud().onScreen(card), "it is not yours to fight");
+        chat(JAWBUS);
+        read("Lord Jawbus");
+        frame(motion, 1_000);
+        frame(motion, 60_000);
+        assertTrue(game.hud().onScreen(card), "your creature is still alive");
+        assertTrue(game.hud().happening(card));
+    }
+
+    private void frame(AnimationClock motion, long millis) {
+        for (long left = millis; left > 0; left -= 100) {
+            motion.advanceMillis(100);
+            game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        }
     }
 
     @Test

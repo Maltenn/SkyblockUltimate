@@ -353,7 +353,7 @@ public final class TeleportMaze implements Feature {
 
     private Card view() {
         int count = log == null || answer == null ? 0 : log.padsLeft();
-        if ("Done".equals(status)) return new Card(count, "Solved", Tone.SUCCESS);
+        if ("done".equals(status)) return new Card(count, "Solved", Tone.SUCCESS);
         if (answer == null) return new Card(count, "Reading the pads", Tone.NEUTRAL);
         if (answer.candidates() == 0) return new Card(count, "Use any pad", Tone.ACCENT);
         if (answer.pad().isEmpty())

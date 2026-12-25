@@ -30,6 +30,8 @@ import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabSectionList;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -53,7 +55,12 @@ final class PlayerLists {
         if (setting.equals(ScoreboardLines.LINES.id().value())) {
             // This one also shows what the scoreboard says now.
             return Optional.of(new ScoreboardList(kernel.settings(), kernel.services().get(SkyblockState.class),
-                    kernel.services().get(SidebarLines.class), kernel.services().get(DisplayMasks.class)));
+                    kernel.services().get(SidebarLines.class), kernel.services().get(DisplayMasks.class),
+                    kernel.services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)));
+        }
+        if (setting.equals(VanillaStyle.TAB_SECTIONS.id().value())) {
+            // And this one what the player list holds on this island.
+            return Optional.of(new TabSectionList(kernel.settings(), kernel.services().get(SkyblockState.class)));
         }
         return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(kernel.settings()));
     }

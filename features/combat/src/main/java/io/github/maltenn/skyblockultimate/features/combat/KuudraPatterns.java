@@ -99,9 +99,9 @@ final class KuudraPatterns {
             PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\(\\d{1,3}%\\)\\s*",
             "[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)",
             "Alex recovered a Fuel Cell and charged the Ballista! (100%)");
-    /** Every death near you, your own as "You". Source: Athen KuudraAPI.kt (deathRegex); OBSERVED */
+    /** Every death near you, your own as "You". Source: SkyHanni PlayerDeathManager.kt, live recording 2026-12-17; OBSERVED */
     static final TextPattern DEATH = TextPattern.anchored("chat.combat.kuudra_death", "☠",
-            "\\s*☠ (?<player>\\w{1,16}) \\S.*\\.", " ☠ Alex was killed by Kuudra Follower and became a ghost.",
+            "\\s*☠ (?<player>\\w{1,16}) \\S.*\\.", " ☠ Alex was killed by Kuudra Follower.",
             " ☠ You were killed by Kuudra Follower.");
     /** Source: Athen StunHelper.kt, IQ KuudraStunTracker.java; OBSERVED */
     static final TextPattern CANNONBALL = TextPattern.anchored("chat.combat.kuudra_cannonball", "You purchased",
