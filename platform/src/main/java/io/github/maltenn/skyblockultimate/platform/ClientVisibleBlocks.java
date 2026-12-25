@@ -47,6 +47,27 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     private static final Id COST = Id.of("reading.survey");
     private boolean failed;
     private final EtherwarpRay ray = new EtherwarpRay();
+    private final TeleportRay jump = new TeleportRay();
+
+    @Override
+    public Optional<Vec3> landing(int range) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.level == null || client.player == null || client.gui.screen() != null) return Optional.empty();
+            var player = client.player;
+            var look = player.getLookAngle();
+            var source = client.level.getChunkSource();
+            return Optional.ofNullable(jump.floor(client.level, p -> {
+                var chunk = source.getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+                return chunk == null ? null : chunk.getBlockState(p);
+            }, player.getX(), player.getY() + (player.isShiftKeyDown() ? 1.27 : 1.62), player.getZ(),
+                    look.x, look.y, look.z, Math.clamp(range, 1, 24)));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
 
     @Override
     public Optional<EtherwarpHit> etherwarp(int range) {
