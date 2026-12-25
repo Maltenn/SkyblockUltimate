@@ -47,10 +47,12 @@ enum TermReaction {
             case SAME_COLOR -> {
                 var board = SameColorBoard.read(before).orElse(null);
                 if (board == null || !board.steps().containsKey(slot)) yield SILENT;
-                var plan = ColorCycle.plan(board.steps(), true);
-                int move = Integer.signum(plan.clicks().get(slot));
-                if (move == 0 || !ColorCycle.adjacent(board.steps().get(slot), move, next.itemId())) yield SILENT;
-                yield accepted(plan.total() - 1);
+                var now = SameColorBoard.read(after).orElse(null);
+                int from = board.steps().get(slot);
+                if (now == null || !now.steps().containsKey(slot) || !ColorCycle.adjacent(from, 1, next.itemId())
+                        && !ColorCycle.adjacent(from, -1, next.itemId())) yield SILENT;
+                yield ColorCycle.closer(board.steps(), now.steps())
+                        ? accepted(ColorCycle.plan(now.steps(), true).total()) : SILENT;
             }
             case MELODY -> SILENT;
         };

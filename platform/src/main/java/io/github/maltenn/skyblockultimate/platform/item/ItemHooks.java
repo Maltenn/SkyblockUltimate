@@ -633,6 +633,11 @@ public final class ItemHooks {
         }
     }
 
+    /** One mark on a slot of our own menus, which the overlays leave alone. */
+    public static void mark(GuiGraphicsExtractor graphics, SlotWidget widget, SlotDecoration decoration) {
+        draw(graphics, Minecraft.getInstance().font, widget, widget.slot().getItem(), decoration);
+    }
+
     private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, ItemStack stack,
                              SlotDecoration decoration) {
         // The item sits 1 px inside the 18 px slot widget.

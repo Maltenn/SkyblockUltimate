@@ -795,6 +795,16 @@ F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or
   `dungeon.terminal_cleared` fires on the first visible zero with `terminal`, `letter` and `seconds`
   since opening. Closing alone does not confirm completion.
 
+### Your own clicks (all terminals but Melody)
+
+With `instant` on (default, one setting per helper) the marks, counts and values move on as you click, before the
+server answers. Nothing is sent, held back or repeated: only the drawing changes. A click the server has not answered
+after 600 ms counts as lost and its mark comes back (Odin waits as long, commit `925f0863`). Cleared and reset only
+follow the server's board. Hypixel may close and reopen a terminal after a click, so a board of the same title within
+half a second continues the attempt. In Starts With, an item that always glints (a bottle o' enchanting, a nether
+star) looks the same after a click, so it counts as done once you clicked it, also with `instant` off. It is
+marked again if nothing else is left for 1.5 seconds, or when the board resets.
+
 **Needs a live recording.** Check the title and straight versus curly quotes, six rows and pane
 border, name prefixes and formatting, and whether `skyblock.island` or mode reads `dungeon` in
 the boss room. Record correct and wrong clicks to check for glint, item replacement, panes or
@@ -830,13 +840,16 @@ and allows F7, M7 or an unknown floor. Changes update the open menu immediately.
 
 ### Not verified yet
 
+The pane count is 10 since SkyBlock 0.27.2 (6 October 2026, before that 14), says the community wiki's page Terminal
+(read 2026-12-24); the helper takes any count.
+
 Use `/sbu record` during F7 or M7 phase 3. Check the exact title including trailing spaces or
 symbols, rows and border, both pane ids, colour changes and glint, whether stack size always
 gives the number, and today's pane count. Capture a wrong click to see whether contents reset,
 the screen closes or both. Check for a reopen after each click and confirm `skyblock.island`
 reads `dungeon` in the boss room.
 
-Color, Lights On and Melody have separate rows. The progress HUD and
+Color, Lights On and Melody have their own sections. The progress HUD and
 `activated a terminal! (n/7)` tracking belong to `dungeon-terminal-hud`. Moving the local title
 into `MenuTypes` or `TerminalMenu.Kind` can wait until more terminals exist. No reset sound or chat.
 
@@ -854,7 +867,8 @@ resets and reopens. A dropped click cannot advance the count.
 
 Initially each click is assumed to flip one pane. If two snapshots of the same layout
 differ by exactly one pane and all its present orthogonal neighbours (at least two
-changes), the session switches to cross mode. Merged updates can mimic this pattern.
+changes), the session switches to cross mode. A step in which you clicked more than once teaches nothing, and one pane
+flipping alone switches back. Your own clicks are not drawn ahead in cross mode.
 A lit pane can then be a target. The solver tries all solutions up to 4,096, preferring
 the fewest clicks and then lower slots. Above that limit it uses one valid solution.
 An impossible cross board gets single-pane marks for that snapshot only.
@@ -918,7 +932,8 @@ such as `1R` mean right clicks. Dark panes are already on target. The assumed fo
 cycle is red, orange, yellow, green, blue, then red again. A right click goes back one
 step. The helper compares all five totals, breaking ties by most panes already on target
 and then earliest colour in the cycle. Three red, two green and two blue panes take
-five clicks to reach blue, compared with six to reach red.
+five clicks to reach blue, compared with six to reach red. The goal then stays: while you follow the counts it cannot
+flip to another colour that costs the same. Only when another one saves more than two clicks, after wrong clicks, does it move.
 
 ### Values and triggers
 
@@ -1963,13 +1978,19 @@ the id, corner and time. It cannot confirm server acceptance.
 
 Each showing should replay the last sequence plus one flash. Repaired means the previous
 order filled gaps in a compatible partial showing. We cannot infer an unseen new step.
-Conflicting observations are kept and flagged Unsure. Four correct final presses finish
-the device locally (four stages since 0.27.2, five before). After 20 seconds without another showing at stage four we infer completion
-by someone else. Done stays on the card for five seconds.
+Conflicting observations are kept and flagged Unsure. A single flash is a new first stage.
+The device has four stages (community wiki, page Terminal, read 2026-12-24; Odin counts to four as well). Pressing the
+whole fourth stage finishes it locally; a fifth would still be followed. After 20 seconds without another showing at stage
+four, or when the buttons stay away and a device completion line came, we infer completion by someone else.
+If the buttons go away and nothing lights up for three seconds the card says **Stopped**: the device waits for its start button.
+
+Presses of the start button within a second of each other belong together. After several, a first showing of three
+flashes asks for the last two (Odin, commit `925f0863`). Sources differ about any other count, so that says Unsure.
+Presses by teammates cannot be seen. Done stays on the card for five seconds.
 
 ### Values and rules
 
-- `dungeon.simon_state` is `waiting`, `showing`, `input` or `done`. `dungeon.simon_timing` is `event` or `polled`.
+- `dungeon.simon_state` is `waiting`, `showing`, `input`, `stopped` or `done`. `dungeon.simon_timing` is `event` or `polled`.
 - `dungeon.simon_stage`, `dungeon.simon_progress` and `dungeon.simon_left` give sequence length, correct own presses and remaining steps.
 - `dungeon.simon_next` gives the next cell during input. `dungeon.simon_sequence` lists cells separated by spaces.
 - Triggers are `dungeon.simon_stage` (stage, repaired, uncertain, timing), `dungeon.simon_wrong` (stage, expected, pressed) and `dungeon.simon_done` (seconds since the first showing, stages, by_you).
@@ -2014,6 +2035,9 @@ means several directions work across the solutions. The label and total use the
 fewest clicks for that frame. These choices can come from different solutions, so
 Done is a local estimate. At 64 solutions or 50,000 search steps, guidance stops
 and the card asks you to turn by hand.
+
+Of the nine layouts in Odin and Skyblocker the paths decide eight. In the ninth the middle arrow could point up or down;
+both mods say up, so we do too.
 
 When a device completion appears with the board in view and all certain frames
 correct, the reader saves the current cardinal rotations. On the same layout these
@@ -2670,6 +2694,20 @@ Stat amounts and percentages need more evidence. The snapshot covers only Life a
 Power, and Paul's Benediction changes the amounts. No chat or item hiding, drop markers,
 party messages, run or floor history, score card changes or per-type colours.
 
+## Melody terminal (`dungeons.terminal_melody`)
+
+On by default, display only. In `Click the button on time!` the cell of the running row under the magenta column is purple.
+When the lime pane reaches it, that cell and the lime button turn green: click now. The board is read as Odin reads it
+(magenta pane, last lime pane and button; `MelodyHandler.kt`, commit `925f0863`), with any number of rows. The community wiki
+says three rows since SkyBlock 0.27.2, four before (page Terminal, read 2026-12-24).
+
+`dungeon.terminal_melody_left` and `dungeon.terminal_melody_total` count rows. `dungeon.terminal_opened` carries
+`terminal = melody`, `left` and `total`. Under `dungeons.terminal_melody.`, `button` lights the button and `floor7_only`
+allows F7, M7 or an unknown floor; both are on. There is no cleared trigger: nobody has recorded the last picture.
+
+**Not verified yet.** Record one: the item ids, whether finished rows keep a lime button, how fast the pane moves, and
+what a click at the wrong time does (the wiki says about two seconds of waiting, without a source).
+
 ## Terminal sounds (`dungeons.term_sounds`)
 
 Off by default. Turn it on and try `/sbu practice order 100`. A correct click gives a ping
@@ -2678,7 +2716,7 @@ practice section has its own finish. See [sound choices](customization.md#sounds
 
 In a dungeon the first board is silent. Order checks the next number, Panes checks a newly
 lit pane, Starts With and Color check a newly selected target, and Same Color checks one
-step toward the solver's target. Misses, repeated snapshots, changes to several slots and
+step that brings the terminal closer to done, on any of the equally short ways. Misses, repeated snapshots, changes to several slots and
 Melody movement give no click cue. A solved board or your own terminal line finishes the
 attempt once. Like Terminal times, the line can arrive up to 1.5 seconds after closing.
 Melody waits for the line. This works with Terminal times switched off.
@@ -2707,8 +2745,8 @@ player name there is no personal time. Other players contribute only to counts.
 Section 1 starts at the greeting. As in Odin's `TerminalTimes.kt`, the first three
 sections need both a full counter and a destroyed gate, in either order. The later
 signal starts the next timer. The core opening ends section 4. Repeated counts do
-not change the timer or personal tally. Only a lower count with a different total
-indicates a missed boundary. Unknown starts get no time or best.
+not change the timer or personal tally. A lower count means a missed boundary: with a
+different total the next section, with seven again section 4 (or unknown if section 2 was never seen). Unknown starts get no time or best.
 On a late join, /8 identifies section 2 and /7 alone
 leaves the section unidentified. An unknown floor permits timing without a section
 record. Timing stops after section 4 or at the core. The card hides eight seconds
@@ -2814,21 +2852,25 @@ playable click (including a miss), before simulated ping. Section keeps that clo
 across four distinct random boards until the final solve.
 Esc abandons the run and drops pending clicks.
 
-- **Order** uses 14 shuffled stacks across two rows. Click the lowest red number first.
+- **Order** uses 10 shuffled stacks across two rows. Click the lowest red number first.
 - **Panes** toggles one of 15 panes. Turn all of them lime.
 - **Starts With** uses 21 names and one of A B C D G M N R S T W. Select each match once.
   A naturally shiny target changes to a glinting book when selected.
 - **Color** uses 28 items. SILVER means light gray. Select each matching item once.
 - **Same color** cycles nine panes forward on left click and backward on right click.
 - **Melody** advances when a button click takes effect while lime is aligned with the target.
-  There are four playable rows between two marker rows.
+  There are three playable rows between two marker rows.
 
 The first five use the live readers on local `Menu` snapshots. Order uses the next stack,
 Panes uses `PaneSolver` with `SINGLE`, the two selection boards use remaining matches and
-Same color uses the shortest two-way `ColorCycle` plan. Generation rejects solved boards and
-requires a plan. Melody checks alignment locally and needs four hits. The start menu shows
+Same color uses the shortest two-way `ColorCycle` plan and takes any step that shortens the way. Generation rejects solved boards and
+requires a plan. Melody checks alignment locally and needs three hits. The start menu shows
 last, best, median and the latest clicks used versus optimal in this session. Wrong clicks
 stay quiet. Click Reset bests twice within three seconds to clear practice history.
+
+With **Marks on** (the dye in the start menu, setting `marks`, on by default) the boards carry the marks of the live helpers in
+their default look, and they move on with your clicks under simulated ping as they do in a dungeon. Every press of a fast
+double click counts.
 
 Under `dungeons.term_practice`, `enabled` defaults on. `ping` (0–500 ms) and `jitter` (0–100 ms)
 default to zero. Each click samples ping ± jitter, floored at zero and rounded up to ticks.
@@ -2849,11 +2891,13 @@ The experimental `ClientMenus` service shows a local vanilla chest. Its screen i
 from menu capture. No inventory transfers or server clicks occur. Only the open trigger
 listener runs while idle. The screen ticks the model while open and reads items on version changes.
 
+The counts of 10 and 3 are those of SkyBlock 0.27.2 (community wiki, page Terminal, read 2026-12-24).
+
 **Not verified yet.** Compare Melody speed, row count and button column 7 with live play.
 Check the letters and match counts, single-pane toggles, backward right clicks and queued
 click order under lag. Check the container look in the game test screenshots and then in game.
 
-**Not in this run.** Hints (the existing slot painter is private), an opening key bind,
+**Not in this run.** An opening key bind,
 Lights On and Target Practice devices, online leaderboards and movement
 through Goldor's full phase.
 

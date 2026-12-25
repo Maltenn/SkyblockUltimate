@@ -48,7 +48,7 @@ record PracticeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                 screen.resize(screen.width, screen.height);
                 return screen.getMenu().containerId == 0 && screen.getTitle().getString().equals("Click in order!")
                         && screen.getMenu().slots.stream().filter(s -> s.container == screen.getMenu().getContainer()
-                        && s.getItem().is(Items.STAINED_GLASS_PANE.red())).count() == 14;
+                        && s.getItem().is(Items.STAINED_GLASS_PANE.red())).count() == 10;
             }));
             context.waitTicks(3);
             isolated();
@@ -91,8 +91,8 @@ record PracticeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                 click(second);
                 check.accept("practice wrong click unchanged and silent", second == red(2) && notes.isEmpty());
                 solveOrder();
-                check.accept("practice 13 clicks then one finish", notes.size() == 14
-                        && notes.subList(0, 13).stream().allMatch("ping"::equals)
+                check.accept("practice 9 clicks then one finish", notes.size() == 10
+                        && notes.subList(0, 9).stream().allMatch("ping"::equals)
                         && notes.getLast().equals("level_up"));
             } finally {
                 context.runOnClient(c -> restore.run());
@@ -206,10 +206,10 @@ record PracticeGameTest(ClientGameTestContext context, TestSingleplayerContext w
     }
 
     private void solveOrder() {
-        for (int number = 1; number <= 14; number++) {
+        for (int number = 1; number <= 10; number++) {
             int index = red(number);
             click(index);
-            if (number < 14) check.accept("practice lime " + number, context.computeOnClient(c ->
+            if (number < 10) check.accept("practice lime " + number, context.computeOnClient(c ->
                     screen(c).getMenu().getSlot(index).getItem().is(Items.STAINED_GLASS_PANE.lime())));
         }
         check.accept("practice returned to start", context.computeOnClient(c ->

@@ -127,6 +127,8 @@ terminals left goldor > dungeons.terminal_hud
 where are the terminals > dungeons.terminal_hud
 correct all the panes > dungeons.terminal_lights
 red green panes terminal > dungeons.terminal_lights
+melody terminal > dungeons.terminal_melody
+click the button on time > dungeons.terminal_melody
 click in order terminal > dungeons.terminal_order
 numbers terminal > dungeons.terminal_order
 change all to same color > dungeons.terminal_same_color
