@@ -52,7 +52,7 @@ public final class Earnings implements Feature {
             new Source("Kuudra", "combat.kuudra_profit", "profit"),
             new Source("Ghosts", "ghosts", "profit"),
             new Source("Ender Nodes", "ender_nodes", "coins"),
-            new Source("Fishing", "fishing_profit", "coins"),
+            new Source("Fishing", "fishing_profit", "coins", "cost"),
             new Source("Pests", "garden_pest_profit", "profit"),
             new Source("Visitors", "garden_visitors", "profit"),
             new Source("Gemstones", "mining_gem", "coins"),
