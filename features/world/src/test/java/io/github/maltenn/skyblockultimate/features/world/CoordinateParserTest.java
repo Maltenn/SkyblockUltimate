@@ -53,7 +53,7 @@ class CoordinateParserTest {
             assertEquals(new Found(143, 108, -93, ""), new CoordinateParser(false)
                     .parse(String.join(space, "x:", "143", "y:", "108", "z:", "-93")).orElseThrow());
         }
-        assertTrue(parser.parse("1\u202f250\u202f000 coins").isEmpty());
+        assertTrue(parser.parse("1\u202f250\u202f000 coins").isEmpty(), "one number");
     }
 
     @Test
