@@ -3429,11 +3429,11 @@ derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
 Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
 additional segments of that same room. Other results are discarded.
 
-The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it, as Skyblocker
-(`Room.getPossibleDirections`), Odin and IllegalMap read it: an L has one way, shown by the missing cell, and needs no look. A long
-room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells are enough to know the fourth). An earlier
-version took 0 for every 2x2 and one way for every long room; no reference does, and it would have turned marks and ways the wrong
-way round in such rooms. Single-block reads look at the possible corners until one is blue. The corners are read
+The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it. An L has one way, shown by
+the missing cell, and needs no look. A long room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells
+are enough to know the fourth), the same ways Skyblocker tries (`Room.getPossibleDirections`). Odin 925f086 (`DungeonRoom.kt`)
+looks for the clay in single cells only and takes 0 for every 2x2, 0 along x and 90 along z. We look at that corner first, so both agree
+where Odin is right; which of the two holds is not settled live. Single-block reads look at the possible corners until one is blue. The corners are read
 one block each through `Mobs.watchBlock`, at any distance inside the room you are in, so a high roof or the far end of a long
 room no longer matters (until 2026-12-25 a read reached 40 blocks). In a room of several cells the last corner left counts as
 blue, so one corner of a long room is enough and three of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the

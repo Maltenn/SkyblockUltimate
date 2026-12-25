@@ -26,8 +26,9 @@ public record RoomFrame(int x, int top, int z, int degrees) {
 
     /**
      * The ways a room of this shape can lie on these cells, in degrees. An L has one, shown by the missing cell. A long room
-     * has two and a square four, and only the blue clay tells which: Skyblocker, Odin and IllegalMap all look for it at
-     * every corner. Empty for cells that do not fit the shape.
+     * has two and a square four, as in Skyblocker (Room.getPossibleDirections), and the blue clay tells which. Odin
+     * (DungeonRoom.kt) looks for clay in single cells only and always takes the first way named here; nobody has settled
+     * it live. Empty for cells that do not fit the shape.
      */
     static List<Integer> turns(String shape, Set<Integer> cells) {
         int west = 6, east = 0, north = 6, south = 0;
