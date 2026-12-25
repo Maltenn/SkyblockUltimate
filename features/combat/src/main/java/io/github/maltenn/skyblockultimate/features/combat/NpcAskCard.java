@@ -34,9 +34,9 @@ record NpcAskCard(List<Status> rows) {
         Status first = rows.getFirst();
         var body = new ArrayList<Element>();
         body.add(switch (first.phase()) {
-            case "ready" -> Ui.row("Ready", "hand it in", Tone.SUCCESS);
+            case "ready" -> Ui.row("Ready", "Hand it in", Tone.SUCCESS);
             case "in_sacks" -> Ui.row("In sacks", count(first), Tone.WARNING);
-            default -> Ui.row("Held", "none" + price(first), Tone.WARNING);
+            default -> Ui.row("Held", "None" + price(first), Tone.WARNING);
         });
         for (Status row : rows.subList(1, rows.size())) {
             String detail = switch (row.phase()) {

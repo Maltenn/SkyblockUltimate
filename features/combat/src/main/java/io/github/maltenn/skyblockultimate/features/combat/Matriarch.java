@@ -204,7 +204,7 @@ public final class Matriarch implements Feature {
             exited = now;
         }
         if (lair && !inLair && seenArea && settings.get(LAIR_LINE) && clock.remind(now)) {
-            alerts.line("Matriarch: pearls in " + waitText(clock.remaining(now)), 4);
+            alerts.line("Heavy Pearls in " + waitText(clock.remaining(now)), 4);
             tracker.setLabel("clock", clock.save());
         }
         seenArea = true;

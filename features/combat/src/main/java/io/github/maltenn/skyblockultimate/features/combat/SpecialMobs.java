@@ -365,7 +365,7 @@ public final class SpecialMobs implements Feature {
         long runic = values.get(RUNIC_NEAR).orElse(0L);
         long corrupted = values.get(CORRUPTED_NEAR).orElse(0L);
         String closest = values.get(SPECIAL_NEAREST)
-                .map(name -> name + " · " + values.get(SPECIAL_DISTANCE).orElse(0L) + " m").orElse("—");
+                .map(name -> name + " · " + values.get(SPECIAL_DISTANCE).orElse(0L) + " m").orElse("–");
         return Ui.card(
                 Ui.row("Runic near", Long.toString(runic), runic > 0 ? Tone.ACCENT : Tone.NEUTRAL),
                 Ui.row("Corrupted near", Long.toString(corrupted), corrupted > 0 ? Tone.ACCENT : Tone.NEUTRAL),

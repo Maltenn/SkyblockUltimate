@@ -451,7 +451,7 @@ public final class VoidHeads implements Feature {
         if (reader.get(AIM).isEmpty()) {
             rows.add(Ui.row("Cleared in", round(reader.get(LAST_CLEAR).orElseThrow()) + "s · best "
                     + round(reader.get(BEST_CLEAR).orElseThrow()) + "s"));
-            return Ui.card(Ui.header("Heads", Ui.value("0", Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Heads", Ui.value("Clear", Tone.SUCCESS)), rows);
         }
         var percent = reader.get(DPS_PERCENT);
         long limit = settings.get(WARN_PERCENT);

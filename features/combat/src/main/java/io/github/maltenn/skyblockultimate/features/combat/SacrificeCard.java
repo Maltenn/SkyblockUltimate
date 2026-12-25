@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -10,7 +11,7 @@ import java.util.OptionalDouble;
 record SacrificeCard(Element content, Element details) {
     static SacrificeCard preview() {
         var card = Ui.card(Ui.row("Wise Dragon Helmet", "25 essence · −120k", Tone.WARNING),
-                Ui.row("Session", "3× · 75 essence · −250k"));
+                Ui.row("Session", "×3 · 75 essence"), Ui.row("Session profit", "−250k", Tone.WARNING));
         return new SacrificeCard(card, card);
     }
 
@@ -18,11 +19,11 @@ record SacrificeCard(Element content, Element details) {
         if (!show || net.isEmpty()) return "";
         long value = Math.round(net.getAsDouble());
         if (value == 0) return "";
-        return " · " + (value < 0 ? "−" : "+") + CompactNumber.format(Math.abs(value), 3);
+        return " · " + (value < 0 ? "−" : "+") + ShortNumber.of(Math.abs(value));
     }
 
     private static String summary(SacrificeBook.Stats stats, boolean show) {
-        return stats.count() + "× · " + stats.essence() + " essence" + coins(stats.net(), show);
+        return "×" + stats.count() + " · " + stats.essence() + " essence" + coins(stats.net(), show);
     }
 
     static SacrificeCard build(SacrificeBook book, boolean show) {
@@ -40,9 +41,13 @@ record SacrificeCard(Element content, Element details) {
             var rows = new ArrayList<Element>();
             double rate = current ? book.rate() : 0;
             var total = Ui.row(current ? "Session" : "All time",
-                    summary(stats, show) + Ui.perHour(rate, Long.toString(Math.round(rate))));
-            if (current && missing == Element.EMPTY) compact = total;
+                    summary(stats, false) + Ui.perHour(rate, Long.toString(Math.round(rate))));
+            String net = coins(stats.net(), show);
+            var profit = net.isEmpty() ? Element.EMPTY : Ui.row(current ? "Session profit" : "All time profit",
+                    net.substring(3), stats.net().getAsDouble() < 0 ? Tone.WARNING : Tone.SUCCESS);
+            if (current && missing == Element.EMPTY) compact = profit == Element.EMPTY ? total : profit;
             rows.add(total);
+            rows.add(profit);
             if (show && book.read("unpriced_essence", current) > 0)
                 rows.add(Ui.row("Unpriced", "Dragon Essence"));
             for (var item : book.top(current)) {
@@ -52,7 +57,7 @@ record SacrificeCard(Element content, Element details) {
             }
             for (String name : book.names("loot")) {
                 long amount = Math.round(book.read("loot:" + name, current));
-                if (amount > 0) rows.add(Ui.row(name, amount + "×"
+                if (amount > 0) rows.add(Ui.row(name, "×" + amount
                         + (show && book.read("unpriced:" + name, current) > 0 ? " · unpriced" : "")));
             }
             details.add(Element.column(Ui.ROW_GAP, rows));

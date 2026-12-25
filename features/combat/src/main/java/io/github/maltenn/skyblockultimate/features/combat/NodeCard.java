@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -31,7 +32,7 @@ final class NodeCard {
                         new Row("Enchanted Ender Pearl", 40, 10000, false)), 0)).build();
     }
 
-    private static String number(long n) { return CompactNumber.format(n, 3); }
+    private static String number(long n) { return ShortNumber.of(n); }
 
     private static String hourly(long rate) { return Ui.perHour(rate, number(rate)); }
 
@@ -42,19 +43,19 @@ final class NodeCard {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Mined", number(mined)
                 + hourly(Math.round(values.get(EnderNodes.PER_HOUR).orElse(0.0)))));
+        values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
+                "+" + number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.SUCCESS)));
         long nests = values.get(EnderNodes.NESTS).orElse(0L);
         if (nests > 0) rows.add(Ui.row("Nests", number(nests)));
         String hint = values.get(EnderNodes.NPC).orElse(false) ? "NPC prices" : "";
         if (view.unpriced > 0) hint += (hint.isEmpty() ? "" : " · ") + number(view.unpriced) + " unpriced";
         long near = values.get(EnderNodes.NEAR).orElse(0L);
-        int space = 7 - rows.size() - 1 - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
+        int space = 7 - rows.size() - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
         for (Row row : view.drops.stream().limit(space).toList()) {
             String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "unpriced";
             rows.add(Ui.row(row.name, "×" + number(row.count) + " · " + price));
         }
-        values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
-                number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.ACCENT)));
-        if (near > 0) rows.add(Ui.row("Near", near + " · "
+        if (near > 0) rows.add(Ui.row("Near", near + (near == 1 ? " node · " : " nodes · ")
                 + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " m"));
         if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));
         return Ui.card("Ender Nodes", rows.toArray(Element[]::new));

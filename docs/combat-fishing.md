@@ -187,7 +187,7 @@ and boss bar reading.
 
 Enabled by default in Kuudra's Hollow only. Rated `SAFE`. All alerts and markers are local.
 Nothing clicks, sends commands or talks to the server. The Danger card sits below Kuudra health.
-It shows the highest floor level underfoot, the nearest overhead Dropship and the horizontal gap
+Its header shows the highest floor level underfoot, its rows the nearest overhead Dropship and the horizontal gap
 to Kuudra. A dash means no current reading or threat. Check the availability hints before relying
 on “Safe”, which means no threat detected by the active readers.
 
@@ -306,7 +306,7 @@ and party sharing of build progress.
 ### Kuudra Fresh Tools (`combat.kuudra_fresh`)
 
 The Ballista card adds **Fresh** while a builder has double speed. Your timer comes first
-in the accent colour. The build speed row marks your bonus with **×2**. The measured team
+in the accent colour. The measured team
 rate and ETA already reflect progress, so the bonus does not multiply those estimates.
 The next timers to expire come first after yours. Three names fit, then a count like
 **+2**. Seconds round up and the row disappears when the last timer ends.
@@ -2214,9 +2214,8 @@ Filled discs, spheres and filtering just your own flame particles.
 
 Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks
 or a positive Ferocity bonus are active. It shows the bonus name and glyph, count
-and limit. Hold HUD details for peak and time at max when Ferocity takes the second
-line. Green means full and amber marks
-losses. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
+and limit, the next loss and Ferocity. Hold HUD details for peak and time at max. Green means full and amber marks
+losses; **Next loss in** counts down to the first one. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
 
 Each gain restarts the first loss countdown. After two consecutive losses the
 measured gap predicts later losses for that symbol this session. The count always
@@ -2682,7 +2681,7 @@ records, highest tier first within each line.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
-`not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+`Not from spawn`. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
 Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
@@ -3838,10 +3837,9 @@ short names without icons, then the original tag. The name and health are never 
 glyphs stay visible. Corrupted tags stay unchanged to preserve obfuscation. Dungeons are quiet
 by default because only the first matching rewriter can edit a tag.
 
-The hidden **Types** card sits below Target. It follows the nearest match for the health
+The hidden **Types** card, headed by the mob's name, sits below Target. It follows the nearest match for the health
 tracker's target name and level, falling back to the nearest typed mob within range. Each
-row gives an enchant or tool when known. Best enchant shows the shared advice once, or
-`Mixed` for conflicting advice. With no advice the row is omitted.
+row gives an enchant or tool when known.
 
 Rules can read `combat.target_types` (`Undead, Skeletal`), `combat.target_type_ids`
 (`undead,skeletal`) and `combat.target_enchant` (`Smite` here). `combat.mob_types_unknown`

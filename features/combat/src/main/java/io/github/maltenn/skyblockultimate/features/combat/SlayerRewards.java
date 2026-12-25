@@ -405,8 +405,8 @@ public final class SlayerRewards implements Feature {
         reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest for", n + "s", Tone.WARNING)));
         long left = reader.get(PHONE).orElse(-1L);
         if (items.isEmpty() && left <= 0) return Element.EMPTY;
-        if (left >= 0) items.add(left == 0 ? Ui.chip("Phone ready", Tone.SUCCESS)
-                : Ui.chip("Phone in " + left + "s", Tone.WARNING));
+        if (left >= 0) items.add(left == 0 ? Ui.row("Phone", "Ready", Tone.SUCCESS)
+                : Ui.row("Phone ready in", left + "s", Tone.WARNING));
         return Ui.card(Ui.header("Maddox"), items);
     }
 }

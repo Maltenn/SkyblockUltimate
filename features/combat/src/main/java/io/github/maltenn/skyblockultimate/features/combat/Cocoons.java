@@ -219,7 +219,7 @@ public final class Cocoons implements Feature {
         for (int i = 0; i < live.size(); i++) {
             var c = live.get(i);
             double left = estimate - (now - c.firstSeenMillis()) / 1000.0;
-            String time = left <= 0 ? "hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
+            String time = left <= 0 ? "Hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
             Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
             if (settings.get(LABELS)) {
                 int color = tone == Tone.DANGER ? BURST : tone == Tone.WARNING ? SOON : EARLY;

@@ -27,7 +27,7 @@ final class KuudraOverviewCard {
         String name = reader.get(TIER_NAME).orElse("");
         int tier = KuudraSteps.number(name);
         Tone tone = reader.get(KuudraDanger.LEVEL).orElse(0L) > 0 ? Tone.WARNING : Tone.ACCENT;
-        var header = Ui.header(label(step), Ui.value(tier == 0 ? "" : name + " T" + tier, tone));
+        var header = Ui.header(tier == 0 ? "Kuudra" : "Kuudra T" + tier, Ui.value(label(step), tone));
         var rows = new ArrayList<Element>();
         String objective = reader.get(OBJECTIVE).orElse("");
         switch (step) {
@@ -39,41 +39,41 @@ final class KuudraOverviewCard {
                     reader.get(KuudraHealth.PERCENT).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Health", n + "%")));
                     reader.get(KuudraHealth.DPS).filter(n -> n > 0)
-                            .ifPresent(n -> rows.add(Ui.row("DPS", HealthLabel.number(n))));
+                            .ifPresent(n -> rows.add(Ui.row("Team damage/s", HealthLabel.number(n))));
                     positive(reader, rows, KuudraHealth.TIME_TO_KILL, "Dies in", "s");
                 }
             }
             default -> rows.add(Ui.line(objective));
         }
-        positive(reader, rows, SECONDS, "Time", "s");
+        positive(reader, rows, SECONDS, "Phase time", "s");
         reader.get(DELTA).filter(n -> n != 0)
-                .ifPresent(n -> rows.add(Ui.row("Split", String.format(Locale.ROOT, "%+.1fs", n))));
+                .ifPresent(n -> rows.add(Ui.row("Split", String.format(Locale.ROOT, "%+.1fs vs best", n))));
         reader.get(PACE).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Pace", String.format(Locale.ROOT, "%.1fs", n))));
-        reader.get(THEN).ifPresent(next -> rows.add(Ui.chip("Then " + next, Tone.INFO)));
+                .ifPresent(n -> rows.add(Ui.row("Run time", "~" + AshfangCard.duration(Math.round(n)))));
+        reader.get(THEN).ifPresent(next -> rows.add(Ui.row("Next", next.split(" > ", 2)[0], Tone.INFO)));
         return Ui.card(header, rows);
     }
 
     private static void supplies(ValueReader r, List<Element> rows, String objective) {
         long done = r.get(KuudraSupplies.DONE).orElse(0L);
         long total = r.get(KuudraSupplies.TOTAL).orElse(0L);
-        rows.add(Ui.line(total > 0 ? "Supplies " + done + "/" + total : objective));
-        if (r.get(KuudraSupplies.CARRYING).orElse(false)) rows.add(Ui.line("Carrying"));
+        rows.add(total > 0 ? Ui.row("Supplies", done + "/" + total) : Ui.line(objective));
+        if (r.get(KuudraSupplies.CARRYING).orElse(false)) rows.add(Ui.line("Carrying a crate"));
         else {
-            r.get(KuudraPriority.PICKUP).map(CrateSpot::parse).ifPresent(s -> rows.add(Ui.line("Next " + s.label)));
-            r.get(KuudraSupplies.DISTANCE).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.line("Crate " + n + " m")));
+            r.get(KuudraPriority.PICKUP).map(CrateSpot::parse).ifPresent(s -> rows.add(Ui.row("Next crate", s.label)));
+            r.get(KuudraSupplies.DISTANCE).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Nearest crate", n + " m")));
         }
         positive(r, rows, KuudraSupplies.PILES, "Piles", "");
     }
 
     private static void build(ValueReader r, List<Element> rows, int tier, String objective) {
-        rows.add(Ui.line(r.get(KuudraBuild.PERCENT).filter(n -> n > 0)
-                .map(n -> "Ballista " + n + "%").orElse(objective)));
+        rows.add(r.get(KuudraBuild.PERCENT).filter(n -> n > 0)
+                .map(n -> Ui.row("Ballista", n + "%")).orElseGet(() -> Ui.line(objective)));
         positive(r, rows, KuudraBuild.ETA, "Done in", "s");
-        positive(r, rows, KuudraBuild.HELPERS, "Helpers", "");
+        positive(r, rows, KuudraBuild.HELPERS, "Players building", "");
         positive(r, rows, KuudraBuild.PILES_LEFT, "Piles left", "");
         if (tier >= 3) r.get(KuudraBuild.STUN_TARGET).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.line("Stunner leaves at " + n + "%")));
+                .ifPresent(n -> rows.add(Ui.row("Stunner leaves", "at " + n + "%")));
     }
 
     private static void positive(ValueReader r, List<Element> rows, ValueKey<Long> key, String label, String unit) {

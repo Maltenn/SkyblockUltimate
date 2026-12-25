@@ -175,7 +175,7 @@ class KuudraProfitTest {
                 icon(2, "Paid", "Reward", "Infernal Kuudra Key", ""));
         assertEquals("4M", mark(0).text().orElseThrow());
         assertEquals(0x403adf86, mark(0).highlight().orElseThrow());
-        assertEquals("991.98k", mark(1).text().orElseThrow());
+        assertEquals("992k", mark(1).text().orElseThrow());
         assertTrue(mark(1).highlight().isEmpty());
         assertTrue(panel().contains("Difference"));
         assertTrue(values.get(RECENT).isEmpty());

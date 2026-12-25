@@ -320,14 +320,13 @@ public final class AbilityAreas implements Feature {
             var rows = new ArrayList<Element>();
             if (time > 0) {
                 Tone tone = time <= 10 ? Tone.DANGER : Tone.WARNING;
-                rows.add(Ui.header("Fire Veil", Ui.value(time / 10 + "." + time % 10 + "s left", tone)));
-                if (!confirmed) rows.add(Ui.value("~Burning", Tone.NEUTRAL));
+                rows.add(Ui.header("Fire Veil", Ui.value((confirmed ? "" : "~") + time / 10 + "." + time % 10 + "s left", tone)));
                 rows.add(Ui.meter(Math.min(1f, time * 100f / duration), tone));
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {
-                rows.add(Ui.header("Gyro"));
-                rows.add(Ui.row("In range", label(targets), Tone.NEUTRAL));
+                rows.add(rows.isEmpty() ? Ui.header("Gyro", Ui.value(label(targets)))
+                        : Ui.row("Gyro", label(targets), Tone.NEUTRAL));
             }
             return Ui.card(rows.removeFirst(), rows);
         }

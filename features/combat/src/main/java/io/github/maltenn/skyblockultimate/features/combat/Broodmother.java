@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -362,8 +363,8 @@ public final class Broodmother implements Feature {
     }
 
     static String health(Optional<Long> hp, Optional<Long> max) {
-        return hp.isPresent() && max.isPresent() ? " · " + CompactNumber.format(hp.get(), 3)
-                + "/" + CompactNumber.format(max.get(), 3) : "";
+        return hp.isPresent() && max.isPresent() ? " · " + ShortNumber.of(hp.get())
+                + "/" + ShortNumber.of(max.get()) : "";
     }
 
     static String range(Window bounds) {

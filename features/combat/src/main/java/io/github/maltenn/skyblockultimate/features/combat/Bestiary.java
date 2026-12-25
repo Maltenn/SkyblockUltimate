@@ -250,7 +250,7 @@ public final class Bestiary implements Feature {
         if (threshold > 0 && left > 0 && left <= threshold && old.toNext() > threshold
                 && old.tier().equals(f.tier()) && pace.focus(now).orElse("").equals(f.key())
                 && near.add(f.key() + ":" + tier)) {
-            alerts.line(f.name() + ": " + (f.exact() ? "" : "~") + left + " kills to tier " + (tier + 1), 3);
+            alerts.line(f.name() + " · " + (f.exact() ? "" : "~") + left + " kills to tier " + (tier + 1), 3);
             triggers.fire(Id.of("bestiary.near"), Map.of("family", f.name(), "left", left, "tier", tier + 1L));
         }
     }

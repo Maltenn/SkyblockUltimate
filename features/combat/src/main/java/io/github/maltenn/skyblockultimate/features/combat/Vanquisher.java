@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -415,7 +416,7 @@ public final class Vanquisher implements Feature {
     }
 
     private static String hp(Tracked mob) {
-        return mob.health().isPresent() ? CompactNumber.format(mob.health().getAsLong(), 3) : "";
+        return mob.health().isPresent() ? ShortNumber.of(mob.health().getAsLong()) : "";
     }
 
     private void draw() {
@@ -481,7 +482,7 @@ public final class Vanquisher implements Feature {
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
             if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
-                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
+                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · ×" + pity.multiplier() + " chance" : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             if (count > 0) rows.add(new Row("Spawned this session", Long.toString(count), Tone.NEUTRAL));

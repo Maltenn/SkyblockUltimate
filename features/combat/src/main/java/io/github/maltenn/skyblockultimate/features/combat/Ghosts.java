@@ -365,6 +365,6 @@ public final class Ghosts implements Feature {
         } else if (xp) {
             rows.add(Ui.value("Kills are estimated · add Bestiary to /widget", Tone.INFO));
         }
-        return Ui.card(values.get(NPC).orElse(false) ? "Ghosts NPC" : "Ghosts", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Ghosts · NPC prices" : "Ghosts", rows.toArray(Element[]::new));
     }
 }

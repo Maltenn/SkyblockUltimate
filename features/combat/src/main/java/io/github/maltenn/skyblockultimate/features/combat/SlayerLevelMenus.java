@@ -198,7 +198,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
             long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
             long cost = count * tier.cost() / (half ? 2 : 1);
             long time = feature.seconds(count);
-            rows.add(Ui.row("Tier " + tier.roman(), count + " · " + SlayerTracker.shortNumber(cost)
+            rows.add(Ui.row("Tier " + tier.roman(), "×" + count + " · " + SlayerTracker.shortNumber(cost) + " coins"
                     + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.ACCENT : Tone.NEUTRAL));
         }
         return Ui.card(Ui.header(line.boss, Ui.value(line.unit())), rows);

@@ -331,7 +331,7 @@ public final class FireFreeze implements Feature {
             status = "Missed";
             tone = Tone.DANGER;
         } else if (count > 0) {
-            status = "Frozen";
+            status = time(tenths(left)) + " left";
             tone = left <= settings.get(AGAIN_SECONDS) * 1000 ? Tone.DANGER : Tone.SUCCESS;
             meter = (float) left / duration();
         } else if (cueTime >= 0) {
@@ -402,7 +402,7 @@ public final class FireFreeze implements Feature {
             }
             if (count > 0) {
                 if (impact == 0) rows.add(Ui.meter(meter, tone));
-                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob · " : " mobs · ") + time(left) + " left", tone));
+                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob" : " mobs"), tone));
             }
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
             if (cue >= 0) rows.add(Ui.row("Professor", cue == 0 ? "Cast now" : "Cast in " + time(cue),

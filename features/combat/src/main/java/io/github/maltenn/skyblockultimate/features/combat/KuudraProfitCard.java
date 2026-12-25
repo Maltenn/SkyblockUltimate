@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraChestValue.Result;
 
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -12,7 +13,7 @@ final class KuudraProfitCard {
     record Card(Element normal, Element expanded) {}
 
     private static String amount(long coins) {
-        return (coins < 0 ? "−" : "") + KeyCard.compact(Math.abs((double) coins));
+        return (coins < 0 ? "−" : "") + ShortNumber.of(Math.abs(coins));
     }
 
     private static String signed(long coins) {
@@ -20,12 +21,12 @@ final class KuudraProfitCard {
     }
 
     private static String title(KeyTier tier) {
-        return tier == null ? "Kuudra" : "Kuudra · T" + tier.number;
+        return tier == null ? "Kuudra" : "Kuudra T" + tier.number;
     }
 
     private static void key(List<Element> rows, Result result) {
         if (result.cost() != null && result.cost() > 0)
-            rows.add(Ui.row("Key", amount(-result.cost()) + " · " + result.source()));
+            rows.add(Ui.row("Key cost", (result.source().equals("your shop") ? "" : "~") + amount(result.cost())));
     }
 
     private static void hints(List<Element> rows, Result result) {
@@ -38,17 +39,17 @@ final class KuudraProfitCard {
                 ? Ui.chip(signed(result.net()), result.net() < 0 ? Tone.DANGER : Tone.SUCCESS)
                 : Ui.chip("?", Tone.WARNING));
         var rows = new ArrayList<Element>();
-        if (result.value() != null && result.value() != 0) rows.add(Ui.row("Chest", amount(result.value())));
+        if (result.value() != null && result.value() != 0) rows.add(Ui.row("Chest value", amount(result.value())));
         key(rows, result);
         hints(rows, result);
-        if (ledger.session != 0) rows.add(Ui.row("Session", signed(ledger.session) + " · " + ledger.runs
+        if (ledger.session != 0) rows.add(Ui.row("Session profit", signed(ledger.session) + " · " + ledger.runs
                 + (ledger.runs == 1 ? " run" : " runs")));
         if (rate != null && rate != 0) rows.add(Ui.row("Profit/h", signed(rate)));
         var normal = Ui.card(header, List.copyOf(rows));
         var stats = ledger.stats(tier);
         if (stats != null) {
-            if (stats.total() != 0) rows.add(Ui.row("Lifetime", signed(stats.total())));
-            if (stats.best() != 0) rows.add(Ui.row("Best", signed(stats.best())));
+            if (stats.total() != 0) rows.add(Ui.row("All time", signed(stats.total())));
+            if (stats.best() != 0) rows.add(Ui.row("Best run", signed(stats.best())));
         }
         return new Card(normal, Ui.card(header, rows));
     }
@@ -109,9 +110,9 @@ final class KuudraProfitCard {
         if (open != null) {
             for (var line : open.lines()) drop(rows, line);
             key(rows, open);
-            if (open.complete() && open.net() != 0) rows.add(Ui.row("Net", signed(open.net())));
+            if (open.complete() && open.net() != 0) rows.add(Ui.row("Profit", signed(open.net())));
         }
         var current = open == null ? results.getFirst() : open;
-        return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC" : "")), rows);
+        return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC prices" : "")), rows);
     }
 }

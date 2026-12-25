@@ -13,20 +13,21 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
 
     Element render() {
         var rows = new ArrayList<Element>();
-        if (!rarity.isEmpty()) rows.add(Ui.row("Hunt", rarity, Tone.ACCENT));
+        if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
         if (!zone.isEmpty()) {
             if (inside) rows.add(Ui.row("In zone", zone, Tone.SUCCESS));
             else rows.add(Ui.row("Go to", zone + distance(zoneDistance), Tone.NEUTRAL));
         }
-        if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
-        if (height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
-        if (spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.ACCENT));
+        // Once the animal is in sight the estimates only repeat it.
+        if (animal == null && height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
+        if (animal == null && spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.ACCENT));
         if (seconds != null && seconds > 0) {
             rows.add(Ui.row("Time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "")
                     + seconds % 60 + " left", Tone.NEUTRAL));
         }
         if (pelts > 0) rows.add(Ui.row("Pelts", "+" + pelts + Ui.perHour(rate, Long.toString(rate)), Tone.SUCCESS));
-        return Ui.card(Ui.header("Trevor hunt"), rows);
+        return Ui.card(rarity.isEmpty() ? Ui.header("Trevor hunt")
+                : Ui.header("Trevor hunt", Ui.value(rarity, Tone.ACCENT)), rows);
     }
 
     private static String distance(Long blocks) {

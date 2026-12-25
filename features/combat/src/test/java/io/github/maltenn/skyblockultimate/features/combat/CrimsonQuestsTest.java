@@ -94,7 +94,7 @@ class CrimsonQuestsTest {
         for (String text : List.of("Mage · Honored", "12/20", "Force rank A", "Basic tier", "To Hero", "2,380"))
             assertTrue(card.contains(text), text);
         stock(20);
-        assertEquals("Fetch quest ready: claim at the Town Board", get(LINE));
+        assertEquals("Fetch quest ready · Town Board", get(LINE));
         assertEquals(Map.of("category", "fetch", "name", "Digested Mushrooms", "faction", "mage"), ready.getFirst());
         assertTrue(get(CARD).toString().contains("Claim at the Town Board"));
         game.accept(new Facts.Chat(GameText.of(RescuePatterns.DONE.examples().getLast()), false));

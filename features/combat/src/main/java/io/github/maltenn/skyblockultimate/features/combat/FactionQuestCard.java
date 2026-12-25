@@ -75,7 +75,7 @@ final class FactionQuestCard {
         }
         if (book.today > 0) summary.add(Ui.row("Rep today", "+" + number(book.today)));
         var gate = FactionTitles.next(book.best());
-        if (gate != null && !book.reputation.isEmpty()) summary.add(Ui.line(gate.label + " in " + number(gate.gate - book.best())));
+        if (gate != null && !book.reputation.isEmpty()) summary.add(Ui.row("To " + gate.label + " Kuudra", number(gate.gate - book.best()) + " rep"));
 
         List<Element> rows = daily ? worth(book) : List.of();
         var quests = new ArrayList<Element>();
@@ -106,7 +106,11 @@ final class FactionQuestCard {
     }
 
     static Element preview() {
-        return Ui.card("Mage", Ui.row("Reputation", "9,620"), Ui.row("To Hero", "2,380"),
-                Ui.row("Rescue", "Ready", Tone.SUCCESS), Ui.row("Kuudra", "Basic"));
+        return Ui.card(Element.column(Ui.ROW_GAP, List.of(Ui.value("Mage · Honored", Tone.ACCENT),
+                        Ui.row("Reputation", "9,620"), Ui.meter(.8f), Ui.row("To Hero", "2,380"))),
+                List.of(Element.column(Ui.ROW_GAP, List.of(
+                        Element.row(4, Ui.chip("Rescue", Tone.NEUTRAL), Ui.line("Rescue mission"),
+                                Ui.chip("Ready", Tone.SUCCESS)),
+                        Ui.hint("Claim at the Town Board")))));
     }
 }

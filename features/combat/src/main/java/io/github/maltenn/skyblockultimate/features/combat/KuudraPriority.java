@@ -242,10 +242,10 @@ public final class KuudraPriority implements Feature {
     private record Card(String pickup, String place, String then, String missing, String pre) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (place != null) rows.add(Ui.row("Place on", place));
+            if (place != null) rows.add(Ui.row("Place at", place));
             if (then != null) rows.add(Ui.row("Then", then));
-            rows.add(Ui.row("Missing", missing));
-            rows.add(Ui.row("Pre", pre));
+            rows.add(Ui.row("No crate at", missing));
+            rows.add(Ui.row("Start spot", pre));
             return Ui.card(Ui.header("Crate", Ui.value(pickup, Tone.WARNING)), rows);
         }
     }

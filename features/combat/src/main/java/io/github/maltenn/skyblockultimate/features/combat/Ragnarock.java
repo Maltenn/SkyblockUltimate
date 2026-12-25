@@ -328,8 +328,7 @@ public final class Ragnarock implements Feature {
                 case ACTIVE -> {
                     rows.add(Ui.row("Strength", gain, Tone.SUCCESS));
                     rows.add(Ui.meter(1 - progress, Tone.SUCCESS));
-                    rows.add(Ui.row("Buff left", seconds + "s", Tone.SUCCESS));
-                    yield Ui.value("Active", Tone.SUCCESS);
+                    yield Ui.value(seconds + "s left", Tone.SUCCESS);
                 }
                 case CANCELLED -> Ui.value("Cancelled", Tone.DANGER);
                 case IDLE -> Ui.value(cooldown.isEmpty() ? "Ready" : "Cooldown", Tone.NEUTRAL);

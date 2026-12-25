@@ -35,10 +35,12 @@ record BestiaryCard(Family family, OptionalDouble rate) {
         var left = family.leftToNext();
         left.ifPresent(n -> rows.add(Ui.row("To tier " + (tier + 1), mark + number(n) + " kills")));
         family.nextShare().ifPresent(v -> rows.add(Ui.meter((float) v)));
-        rate.ifPresent(r -> rows.add(Ui.row("Kills/h", mark + number(Math.round(r))
-                + (left.isPresent() ? " · tier in " + mark + eta(left.getAsLong(), r) : ""))));
+        rate.ifPresent(r -> {
+            left.ifPresent(n -> rows.add(Ui.row("Tier " + (tier + 1) + " in", mark + eta(n, r))));
+            rows.add(Ui.row("Kills/h", mark + number(Math.round(r))));
+        });
         var max = family.leftToMax();
         rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " kills" : "open /bestiary once"));
-        return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier + " → " + (tier + 1), Tone.ACCENT)), rows);
+        return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier, Tone.ACCENT)), rows);
     }
 }

@@ -311,7 +311,7 @@ public final class KuudraDanger implements Feature {
             next.add(new Shape.Outline(box.grow(.1), color, false, false));
             Vec3 center = box.center();
             Vec3 top = new Vec3(center.x(), box.max().y() + .5, center.z());
-            next.add(new Shape.Label(top, "Dropship " + Math.round(ship.distance()) + "m", color, false, false));
+            next.add(new Shape.Label(top, "Dropship " + Math.round(ship.distance()) + " m", color, false, false));
         }
         replace(next);
     }
@@ -331,9 +331,8 @@ public final class KuudraDanger implements Feature {
                 : reader.get(CLOSE).orElse(false) ? "Kuudra" : "Safe";
         Tone tone = level >= 5 ? Tone.DANGER : status.equals("Safe") ? Tone.SUCCESS : Tone.WARNING;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Floor", level > 0 ? "Danger level " + level : "Safe"));
-        rows.add(Ui.row("Dropship", ship.map(m -> m + " m away").orElse("-")));
-        rows.add(Ui.row("Kuudra", reader.get(BOSS_GAP).map(m -> m + " m away").orElse("-")));
+        rows.add(Ui.row("Dropship", ship.map(m -> m + " m").orElse("–")));
+        rows.add(Ui.row("Kuudra", reader.get(BOSS_GAP).map(m -> m + " m").orElse("–")));
         if (!reader.get(FLOOR_AVAILABLE).orElse(false)) rows.add(Ui.hint("Floor reading unavailable"));
         if (reader.get(KuudraHealth.SEEN).isEmpty()) rows.add(Ui.hint("Kuudra reading needs Kuudra health"));
         return Ui.card(Ui.header("Danger", Ui.value(status, tone)), rows);

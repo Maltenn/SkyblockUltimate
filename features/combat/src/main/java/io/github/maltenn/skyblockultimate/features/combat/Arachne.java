@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -519,7 +520,7 @@ public final class Arachne implements Feature {
                     long max = v.get(MAX_HP).orElseThrow();
                     float ratio = (float) hp / max;
                     Tone tone = ratio > .5f ? Tone.SUCCESS : ratio < .2f ? Tone.DANGER : Tone.WARNING;
-                    rows.add(Ui.row("Health", CompactNumber.format(hp, 3) + "/" + CompactNumber.format(max, 3), tone));
+                    rows.add(Ui.row("Health", ShortNumber.of(hp) + "/" + ShortNumber.of(max), tone));
                     rows.add(Ui.meter(Math.min(1, ratio), tone));
                     rows.add(Ui.row("Next", ratio > .5f ? "Brood at 50% HP" : ratio > .2f ? "Brood at 20% HP" : "Last phase"));
                 }
@@ -530,11 +531,12 @@ public final class Arachne implements Feature {
             }
             case "down" -> {
                 rows.add(Ui.row("Killed in", duration(v.get(LAST_SECONDS).orElse(0L), show.known), Tone.SUCCESS));
-                if (show.record) rows.add(Ui.chip("best", Tone.SUCCESS));
+                if (show.record) rows.add(Ui.chip("New best", Tone.SUCCESS));
                 v.get(BEST_SECONDS).ifPresent(n -> rows.add(Ui.row("Best time", clock(n))));
-                v.get(DAMAGE).ifPresent(n -> rows.add(Ui.row("Damage", grouped(n) + " · #" + v.get(POSITION).orElse(0L))));
+                v.get(DAMAGE).ifPresent(n -> rows.add(Ui.row("Damage", grouped(n))));
+                v.get(POSITION).ifPresent(n -> rows.add(Ui.row("Damage place", "#" + n)));
             }
-            case "bored" -> rows.add(Ui.row("Despawned", "", Tone.NEUTRAL));
+            case "bored" -> rows.add(Ui.line("Despawned"));
             default -> { }
         }
         if (show.keepers) {
