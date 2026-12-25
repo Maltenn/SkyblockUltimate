@@ -53,6 +53,7 @@ stop my screen moving when farming > garden.mouse_lock
 lower mouse sensitivity while farming > garden.mouse_lock
 pest trap bait > garden.pest_bait
 which bait for mosquito > garden.pest_bait
+get trap bait from sacks > garden.pest_bait
 where are the pests > garden.pest_finder
 pest waypoint > garden.pest_finder
 red beam on plot > garden.pest_finder
