@@ -98,6 +98,22 @@ class RareCreaturesTest {
     }
 
     @Test
+    void oneFollowerOutOfSightIsEnoughToPromiseNothing() {
+        Mob low = mob(1, JAWBUS.name(), 28, 58);
+        // Both vanish in the same moment, whichever of them is looked at last.
+        read(0, low, follower(2, 28, 100), follower(3, 32, 100));
+        assertEquals("", read(800, low).getFirst().shield());
+        read(1000, low, follower(4, 32, 100), follower(5, 28, 100));
+        assertEquals("", read(1800, low).getFirst().shield());
+        // The far one is lost first, then the near one dies.
+        read(2000, low, follower(6, 28, 100), follower(7, 32, 100));
+        read(2700, low, follower(6, 28, 100));
+        assertEquals("", read(3400, low).getFirst().shield());
+        read(4000, low, follower(8, 28, 100));
+        assertEquals("shield ends ~2s", read(4700, low).getFirst().shield());
+    }
+
+    @Test
     void eachFollowerBelongsToTheNearestJawbus() {
         var both = read(0, mob(1, JAWBUS.name(), 5, 58), mob(2, JAWBUS.name(), 11, 58), follower(3, 6, 100));
         assertEquals(List.of("shielded · 1 follower", ""), both.stream().map(RareCreature::shield).toList());

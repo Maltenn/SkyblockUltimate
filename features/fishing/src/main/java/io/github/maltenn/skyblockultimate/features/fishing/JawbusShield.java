@@ -31,6 +31,8 @@ final class JawbusShield {
 
     private final Map<Integer, Follower> followers = new HashMap<>();
     private Instant falling;
+    /** One of these followers left our sight alive, as far as we know. */
+    private boolean unseen;
 
     static boolean follower(Mob mob) {
         return FOLLOWER.equalsIgnoreCase(mob.name().strip());
@@ -57,15 +59,16 @@ final class JawbusShield {
 
     void advance(Instant now) {
         if (followers.isEmpty()) return;
-        boolean dead = false;
         for (var it = followers.values().iterator(); it.hasNext();) {
             Follower follower = it.next();
             if (Duration.between(follower.last, now).toMillis() < LOST_MILLIS) continue;
-            dead = follower.near;
+            unseen |= !follower.near;
             it.remove();
         }
         // One that only left our sight says nothing about the shield.
-        if (followers.isEmpty() && dead) falling = now;
+        if (!followers.isEmpty()) return;
+        if (!unseen) falling = now;
+        unseen = false;
     }
 
     /** What to know now, or empty. */
