@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod reads these 238 things from the game, but no recording and no other mod shows that they look the way we
+The mod reads these 240 things from the game, but no recording and no other mod shows that they look the way we
 expect. If one is wrong, its feature stays silent or shows something wrong. They are sorted by how many
 players would notice. Playing the walk below once with `/sbu record start` on settles the most.
 
@@ -8,8 +8,8 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 
 ## The first hour
 
-15 stops, about 72 minutes by estimate. They settle 77 of the 238 rows, and 37 of the
-45 that every or most players meet. Stop whenever you like; each stop counts on its own.
+15 stops, about 72 minutes by estimate. They settle 78 of the 240 rows, and 37 of the
+46 that every or most players meet. Stop whenever you like; each stop counts on its own.
 
 1. Run `/sbu record start` once. Nothing has to be written down.
 2. Keep each menu open for a second, and hover what the stop names.
@@ -49,6 +49,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 - Players in each hub: Already connected!
 - Fairy Souls: SOUL! You found a Fairy Soul! / You have already found that Fairy Soul!
 - Clock and events: Harvest Feast runs Early Autumn 1 to Late Autumn 31
+- Short warp commands: /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture
 - Short warp commands: /atoll, /torrhus and /springs warp there
 - Warp suggestions: You haven't unlocked this fast travel destination!
 - Area guide: /warp safari works
@@ -158,7 +159,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 What is on by default comes first in each group. The name in brackets is the playtest step that visits the place:
 `/sbu playtest start <area> full` walks through all steps of that area.
 
-### Every player, in the first hours (10)
+### Every player, in the first hours (11, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -172,6 +173,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Fairy Souls | SOUL! You found a Fairy Soul! / You have already found that Fairy Soul! | Click one new and one old Fairy Soul (`world.fairy_souls`) | A found soul stays marked |
 | Area guide | Copper Mine, Golemheart Mine, Iron Mine, Piglin's Den, Redstone Caverns, Southern Reaches | Walk through the Gold Mine and the Deep Caverns (`mining.deep_caverns`) | The way there does not end when you arrive |
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
+| Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
 ### Most active players, every week (35, 1 off by default)
 
@@ -213,7 +215,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (135, 6 off by default)
+### Regulars of one activity (136, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -227,6 +229,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Auction alerts | Bid of 1,000,000 coins placed for Hyperion! | Bid on an auction (`hub.auction`) | A bid you placed is not noted |
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
+| Short warp commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
 | Short warp commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |

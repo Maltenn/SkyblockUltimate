@@ -1295,7 +1295,9 @@
             "Type /atoll, /torrhus and /springs",
             "Type /wasteland, /scarleton and /dragontail",
             "Answer a prompt that is not YES or NO, or costs coins",
-            "If a server restart is announced, stay and see the alert"
+            "If a server restart is announced, stay and see the alert",
+            "Try /warp trees, foraging, canyon, spring, deeper",
+            "Try /warp mound, dragon, sepulture"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
@@ -2410,7 +2412,8 @@
             "Set name colour to level, level brackets off",
             "Read all chat, party and guild lines",
             "Hover and click a moved name",
-            "Have a guest talk on your private island"
+            "Have a guest talk on your private island",
+            "Look at server lines that start with a word and a colon"
           ],
           "judge": [
             "Defaults look exactly like Hypixel",
