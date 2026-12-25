@@ -124,6 +124,7 @@ final class SoulBook {
         boolean keep = old.pos().isPresent() && (next.pos().isEmpty() || old.source().compareTo(next.source()) > 0);
         Soul best = keep ? old : next;
         Soul other = keep ? next : old;
+        if (!best.zone().isEmpty() && !best.name().isEmpty()) return best;
         return new Soul(best.zone().isEmpty() ? other.zone() : best.zone(),
                 best.name().isEmpty() ? other.name() : best.name(), best.pos(), best.source());
     }
@@ -228,9 +229,21 @@ final class SoulBook {
         return result;
     }
 
+    /** Our list as an empty book takes it: every island change starts from there. */
+    private static final class Bundled {
+        static final List<Soul> MERGED = merged();
+
+        private static List<Soul> merged() {
+            SoulBook book = new SoulBook();
+            book.merge(SoulCatalog.BUNDLED.souls());
+            return List.copyOf(book.entries);
+        }
+    }
+
     static SoulBook restore(List<Soul> bundled, String global, Map<String, String> labels) {
         SoulBook book = new SoulBook();
-        book.merge(bundled);
+        if (bundled == SoulCatalog.BUNDLED.souls()) book.entries.addAll(Bundled.MERGED);
+        else book.merge(bundled);
         try {
             List<Soul> saved = new ArrayList<>();
             for (String line : global.lines().toList()) {

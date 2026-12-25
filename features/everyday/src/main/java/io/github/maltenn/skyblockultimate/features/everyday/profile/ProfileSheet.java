@@ -18,6 +18,15 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
             lore = List.copyOf(lore);
             if (count < 1 || page == Page.PROFILES) throw new IllegalArgumentException();
         }
+
+        /** Nothing a summary leaves out. */
+        private boolean small() {
+            return switch (page) {
+                case OVERVIEW, COMBAT, SKILLS -> true;
+                case GEAR -> count == 1 && lore.isEmpty() && worth == 0;
+                default -> false;
+            };
+        }
     }
 
     ProfileSheet {
@@ -44,6 +53,7 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
     }
 
     ProfileSheet summary() {
+        if (sackTotal == 0 && rows.values().stream().allMatch(Row::small)) return this;
         var small = new HashMap<String, Row>();
         rows.forEach((id, row) -> {
             switch (row.page) {

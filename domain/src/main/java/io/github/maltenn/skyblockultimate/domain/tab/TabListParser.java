@@ -130,12 +130,11 @@ public final class TabListParser {
     }
 
     private boolean matches(TextPattern declared, String text) {
-        return catalog.compiled(declared).matcher(text).matches();
+        return catalog.match(declared, text) != null;
     }
 
     private Matcher matcher(TextPattern declared, String text) {
-        Matcher matcher = catalog.compiled(declared).matcher(text);
-        return matcher.matches() ? matcher : null;
+        return catalog.match(declared, text);
     }
 
     /** The values read from the lines, wherever in the list they appear. */

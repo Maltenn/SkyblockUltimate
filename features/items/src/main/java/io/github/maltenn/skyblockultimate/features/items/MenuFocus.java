@@ -57,6 +57,7 @@ public final class MenuFocus implements Feature {
     private long judgedVersion;
     // Only player snapshots that actually received a tint, never equal copies in the menu.
     private final IdentityHashMap<SkyblockItem, Reason> dimmed = new IdentityHashMap<>();
+    private final ShopCheck shops = new ShopCheck();
     private Settings settings;
     private SkyblockState state;
     private Values values;
@@ -160,7 +161,8 @@ public final class MenuFocus implements Feature {
     private void repaint() {
         forgetDrawn();
         current = state.menu().orElse(null);
-        Group group = current == null ? Group.OTHER : MenuFocusRules.group(current, island());
+        if (current == null) shops.clear();
+        Group group = current == null ? Group.OTHER : MenuFocusRules.group(current, island(), shops::test);
         boolean enabled = switch (group) {
             case AUCTION -> settings.get(AUCTION);
             case BAZAAR -> settings.get(BAZAAR);

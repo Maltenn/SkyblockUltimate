@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.api;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
-import java.util.regex.Pattern;
 
 /**
  * A stable, explicit identifier such as {@code garden.visitor_timer}.
@@ -12,12 +11,28 @@ import java.util.regex.Pattern;
  */
 @Experimental
 public record Id(String value) implements Comparable<Id> {
-    private static final Pattern FORMAT = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*");
-
     public Id {
-        if (value == null || !FORMAT.matcher(value).matches()) {
+        if (value == null || !valid(value)) {
             throw new IllegalArgumentException("Invalid id: '" + value + "'");
         }
+    }
+
+    /** {@code [a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*}, by hand: an island change makes over a thousand ids. */
+    private static boolean valid(String value) {
+        boolean start = true;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c >= 'a' && c <= 'z') {
+                start = false;
+            } else if (start) {
+                return false;
+            } else if (c == '.') {
+                start = true;
+            } else if (c != '_' && (c < '0' || c > '9')) {
+                return false;
+            }
+        }
+        return !start;
     }
 
     public static Id of(String value) {
