@@ -166,7 +166,13 @@ public final class ChatStyle {
     /** The patterns the classifier reads (the session's catalogue, so data-repo overrides apply). */
     public static void setCatalog(PatternCatalog value) {
         catalog = value;
-        classifier = value == null ? null : new ChatClassifier(value);
+        classifier = value == null ? null
+                : new ChatClassifier(value, ChatStyle::ownName);
+    }
+
+    private static String ownName() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null ? "" : minecraft.getUser().getName();
     }
 
     /** Where the player is, so a tab click sends {@code /chat} only on Hypixel. */

@@ -1250,7 +1250,7 @@ Existing settings carry over. Changes apply to the next line.
 | `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
-| `ads` | Public player messages containing advertising keywords | Any | No |
+| `ads` | Other players' public messages containing advertising keywords | Any | No |
 | `chest_notices` | Uncovered a chest, picked the lock or already looted | Any | No |
 | `metal` | Metal Detector finds except Scavenged tools, plus the immediately following pickup prompt within one second (never routed, it names nothing) | Crystal Hollows | No |
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
