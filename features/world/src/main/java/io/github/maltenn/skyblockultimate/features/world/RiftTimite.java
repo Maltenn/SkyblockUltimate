@@ -69,7 +69,7 @@ public final class RiftTimite implements Feature {
     private TimiteDisplay display;
     private Subscription watch, widget, task;
     private int period;
-    private BlockBroken broken;
+    private BlockMined broken;
     private boolean gun, tool, chrono;
     private long until;
 
@@ -103,7 +103,7 @@ public final class RiftTimite implements Feature {
         });
         context.on(BlockUsed.class, this::use);
         context.on(BlockChanged.class, this::change);
-        context.on(BlockBroken.class, event -> {
+        context.on(BlockMined.class, event -> {
             if (watch != null && BLOCKS.contains(event.block())) broken = event;
         });
         context.on(ItemGained.class, this::gain);

@@ -2288,7 +2288,7 @@ Markers respect walls. If placed blocks cannot be read, the card says **Glyph ma
 The first watched scan excludes existing beacons. A new block must be within three blocks of the
 last flight sample or within `link_range` (12 blocks) of your boss. A new flying stand must start
 in that range or appear within three seconds of release. Nearby simultaneous fights can overlap.
-A predicted local break within one block and one second of disappearance counts as a clear.
+Your own break (`BlockMined`) within one block and one second of disappearance counts as a clear.
 Without a break, disappearance from 0.75 seconds before expiry onward counts as a likely explosion.
 Earlier losses and blocks still present three seconds after expiry count as neither. The timer starts
 at five seconds, then uses the median of the last five inferred explosions, limited to 3–8 seconds.
@@ -7552,7 +7552,7 @@ list or HUD card, world border labels and sharing.
   delay between chat and the name tag.
 - **Unverified (#329)**. Record higher-tier fights with `/sbu record`. Check the carried block,
   flying helmet and real placed `minecraft:beacon` versus a display entity, explosion timing,
-  local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
+  `BlockMined` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
   skull skin (built in, not seen live), height and count by tier, and which tiers use each mechanic. Watch tick time
   in `/sbu status` during the 25³ scan.
 - Hiding Voidgloom particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`; the laser countdown is `combat.void_laser` (#393).
