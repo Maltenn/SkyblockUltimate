@@ -120,6 +120,9 @@ class SettingMovesTest {
                 "\"dungeons.breaker_slots.enabled\":false");
         moves("\"fishing.tracker.trophy_alerts\":false", "\"fishing.trophy_collection.catch_alert\":false");
         moves("\"fishing.tracker.gold_alerts\":true", "\"fishing.trophy_collection.gold_alert\":true");
+        moves("\"fishing.tracker.gold_alerts\":true,\"fishing.trophy_collection.gold_alert\":false",
+                "\"fishing.trophy_collection.gold_alert\":false");
+        moves("\"fishing.tracker.enabled\":false,\"fishing.tracker.gold_alerts\":true", "\"fishing.tracker.enabled\":false");
         moves("\"items.sack_watch.alert\":\"title\"", "\"items.sack_watch.alert\":\"toast\"");
         moves("\"items.sack_watch.alert\":\"chat\"", "\"items.sack_watch.alert\":\"chat\"");
     }

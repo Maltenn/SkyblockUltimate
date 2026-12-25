@@ -26,7 +26,7 @@ import java.util.*;
 @RegisterFeature(id = "combat.sacrifice", islands = {"combat_3", "the_end"})
 public final class Sacrifice implements Feature {
     public static final Setting<Boolean> CARD_ON = Setting.toggle("combat.sacrifice.card", true);
-    public static final Setting<Boolean> SHOW_NET = Setting.toggle("combat.sacrifice.show_net", true).onlyIf(CARD_ON);
+    public static final Setting<Boolean> SHOW_NET = Setting.toggle("combat.sacrifice.show_net", true);
     public static final Setting<Boolean> ESTIMATE = Setting.toggle("combat.sacrifice.estimate", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("combat.sacrifice.tooltip", true);
     /** The middle of the Void Slate's floor. Source: SkyHanni DraconicSacrificeTracker.kt. */

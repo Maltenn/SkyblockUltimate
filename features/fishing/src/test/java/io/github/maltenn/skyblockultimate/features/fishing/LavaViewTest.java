@@ -47,6 +47,12 @@ class LavaViewTest {
         assertEquals(List.of(), replay.errors());
     }
 
+    /** Thinner fog has no color: without seeing through lava neither the tint nor the own color shows. */
+    @Test
+    void bothColorsNeedLavaToSeeThrough() {
+        assertEquals(LavaView.TINT.needs(), LavaView.COLOR.needs());
+    }
+
     @Test
     void quietChangesAndExit() {
         var held = values.publish(SkyblockValues.HELD_ITEM);
