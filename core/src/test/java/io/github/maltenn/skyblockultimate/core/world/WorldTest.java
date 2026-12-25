@@ -45,6 +45,9 @@ class WorldTest {
         assertEquals(List.of(new Shape.Beam(new Vec3(1, 2, 3), 0x4086DCFF), picked,
                 new Shape.Label(word.position(), "Ready", 0xFF86DCFF, false, false), good), registry.shapes(),
                 "only this group's green means good, and a color the player picked stays");
+        var later = new Shape.Label(word.position(), "12s", 0xFFFFFFFF, false, false);
+        mark.set(List.of(good, picked), List.of(later));
+        assertEquals(later, registry.shapes().get(2), "a word that counts down, over a mark that stays");
         mark.set(List.of(picked));
         assertEquals(List.of(picked, good), registry.shapes(), "the words go with their marks");
         registry.setSafeColors(false);
