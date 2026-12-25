@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -105,10 +106,10 @@ public final class PickupLog implements Feature {
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         resume();
         context.scheduler().every(10, this::showCoins);
-        var menu = new MenuCoins();
-        context.on(MenuChanged.class, e -> menu.menu(e.menu().isPresent(), clock.millis()));
+        var found = FoundCoins.of(context);
         context.on(PurseChanged.class, e -> {
-            if (settings.get(COINS) && menu.found(e.difference(), clock.millis())) coins(e.difference());
+            long coins = found.in(e);
+            if (settings.get(COINS) && coins > 0) coins(coins);
         });
         context.on(ItemGained.class, e -> inventory(e.priceKey(), e.id(), e.name(), e.count()));
         context.on(ItemLost.class, e -> inventory(e.priceKey(), e.id(), e.name(), -e.count()));

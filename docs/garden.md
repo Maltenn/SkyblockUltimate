@@ -1212,7 +1212,7 @@ Farming between spawns and time with pests alive keep the active clock running.
   A pet starts at the cheapest known tier (**~**). A matching inventory key within ten seconds
   corrects the value once.
 - `coins` counts one purse rise from 1,000 through `coins_cap` (default 10,000) within two
-  seconds, outside menus. Sidebar Bits increases within three seconds count at `bits_value`
+  seconds. Open menus, the three seconds after a menu closed and collected auctions never count. Sidebar Bits increases within three seconds count at `bits_value`
   coins each (default zero). `sprays` subtracts the sprayed quantity at instant-buy prices.
   Both switches default on. Sprays affect the overall total only.
 - `chat` defaults to `value` (priced loot). Choose `keep` or `hide` without changing accounting.

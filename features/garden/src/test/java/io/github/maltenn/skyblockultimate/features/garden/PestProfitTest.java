@@ -162,7 +162,16 @@ class PestProfitTest {
         chat(LOOT);
         game.accept(new Facts.MenuOpened(1, GameText.of("SkyBlock Menu"), 54));
         purse(4000);
+        game.accept(new Facts.MenuClosed(1));
+        purse(4000); // the sale reaches the sidebar late
         assertEquals(4000L, values.get(COINS_SESSION).orElseThrow());
+        now = now.plusSeconds(3);
+        chat(LOOT);
+        chat("You collected 5,000 coins from selling Hyperion to Alex in an auction!");
+        purse(5000);
+        assertEquals(4000L, values.get(COINS_SESSION).orElseThrow());
+        purse(3000);
+        assertEquals(7000L, values.get(COINS_SESSION).orElseThrow());
     }
 
     @Test void measuredBits() {

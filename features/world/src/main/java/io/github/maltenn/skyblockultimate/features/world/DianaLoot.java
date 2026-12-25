@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.*;
@@ -53,6 +54,7 @@ public final class DianaLoot implements Feature {
     private Settings settings;
     private Values values;
     private InstantSource clock;
+    private FoundCoins found;
     private Tracker tracker;
     private Triggers triggers;
     private SkyblockState state;
@@ -78,6 +80,7 @@ public final class DianaLoot implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        found = FoundCoins.of(context);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
@@ -212,12 +215,13 @@ public final class DianaLoot implements Feature {
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, e -> {
             if (!active()) return;
-            String kind = window.purse(clock.millis(), e.difference());
+            long rise = found.in(e);
+            String kind = window.purse(clock.millis(), rise);
             // Sidebar and reward chat can arrive in either order.
-            if (kind.equals("burrow") && settings.get(BURROW_COINS)) pendingRise = e.difference();
-            if (kind.equals("scavenger") && settings.get(SCAVENGER)) coins(e.difference(), kind);
-            if (kind.isEmpty() && e.difference() <= 150000 && clock.millis() - deathAt <= 1000) {
-                earlyRise = e.difference();
+            if (kind.equals("burrow") && settings.get(BURROW_COINS)) pendingRise = rise;
+            if (kind.equals("scavenger") && settings.get(SCAVENGER)) coins(rise, kind);
+            if (kind.isEmpty() && rise > 0 && rise <= 150000 && clock.millis() - deathAt <= 1000) {
+                earlyRise = rise;
                 earlyRiseAt = clock.millis();
             }
         });

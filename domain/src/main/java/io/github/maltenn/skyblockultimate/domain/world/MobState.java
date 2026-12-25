@@ -988,7 +988,9 @@ public final class MobState implements Mobs {
         bodies = List.copyOf(visible);
         List<Mob> previous = nearby;
         colors.clear();
-        nearby = List.copyOf(reader.read(seen, colors));
+        List<Mob> read = reader.read(seen, colors);
+        MobReader.keepOwners(read, previous, seen.self());
+        nearby = List.copyOf(read);
         credits.nextRead();
         if (!previous.isEmpty()) {
             deaths(previous, seen);

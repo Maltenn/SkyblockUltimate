@@ -145,6 +145,21 @@ class DianaLootTest {
     }
 
     @Test
+    void aSaleRightAfterAKillIsNoScavenger() {
+        dig();
+        now += 10000;
+        kill();
+        chat("You collected 90,000 coins from selling Hyperion to Alex in an auction!");
+        game.kernel().events().post(new PurseChanged(0, 90000));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Bazaar"), 54));
+        game.kernel().events().post(new PurseChanged(0, 40000));
+        game.accept(new Facts.MenuClosed(1));
+        game.kernel().events().post(new PurseChanged(0, 30000));
+        assertEquals(0, value("profit"));
+        assertEquals(List.of(), coins);
+    }
+
+    @Test
     void digToProfit() {
         assertTrue(values.get(CARD).isEmpty());
         game.kernel().settings().set(GOAL, 1400L);

@@ -376,6 +376,42 @@ class MobReaderTest {
     }
 
     @Test
+    void aBossKeepsItsOwnerWhenTheLineIsMissed() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var state = new MobState(reader, new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var boss = body(20, 10, 64, 10, 0.6, 2.9);
+        var hurt = tag(21, "[Lv377] Atoned Horror 8M/10M❤", 10, 67.4, 10);
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(boss,
+                tag(21, "[Lv377] Atoned Horror 9M/10M❤", 10, 67.4, 10), tag(23, "Me's SLAYER BOSS", 10, 66.8, 10))));
+        for (int i = 0; i < 2; i++) {
+            state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(boss, hurt)));
+            Mob later = state.nearby().getFirst();
+            assertTrue(later.ownedByPlayer() && later.boss());
+            assertEquals(OptionalLong.of(8_000_000), later.health());
+        }
+        // Gone for a read: whoever has the id next is unknown.
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(boss, hurt)));
+        assertFalse(state.nearby().getFirst().ownedByPlayer());
+        need.close();
+    }
+
+    @Test
+    void aPlayerInsideABossDoesNotTakeItsOwnerLine() {
+        var boss = body(30, 20, 64, 20, 0.6, 2.9);
+        var name = tag(31, "[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", 20, 67.4, 20);
+        List<Mob> mobs = read(boss, name, body(32, 20.7, 64, 20, 0.6, 1.8), tag(33, "Me's SLAYER BOSS", 20.75, 66.8, 20));
+        assertEquals(1, mobs.size());
+        assertTrue(mobs.getFirst().ownedByPlayer());
+        assertEquals(List.of(name.name()), mobs.getFirst().lines());
+        // The line of an orb names whoever placed the orb.
+        assertTrue(read(boss, name, tag(42, "Overflux 32s", 20.8, 66.5, 20), tag(43, "Spawned by: Me", 20.8, 66, 20))
+                .getFirst().spawnedBy().isEmpty());
+    }
+
+    @Test
     void aNamedTagWithNoBodyStillCountsWithoutABox() {
         List<Mob> mobs = read(tag(40, "[Lv5] Yeti 1.5M/2M❤", 3, 70, 3), tag(41, "Some hologram", 30, 70, 30));
         assertEquals(1, mobs.size());

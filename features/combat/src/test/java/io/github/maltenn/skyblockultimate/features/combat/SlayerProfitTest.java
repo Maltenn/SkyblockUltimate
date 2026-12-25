@@ -142,6 +142,16 @@ class SlayerProfitTest {
     }
 
     @Test
+    void whatASackCompactsIsNoSecondDrop() {
+        harness.prices().name("ROTTEN_FLESH", "Rotten Flesh").bazaar("ROTTEN_FLESH", 3, 2)
+                .name("ENCHANTED_ROTTEN_FLESH", "Enchanted Rotten Flesh").bazaar("ENCHANTED_ROTTEN_FLESH", 400, 320);
+        settings.set(SlayerProfit.SACK_ITEMS, "all");
+        start(REV);
+        chat(SUMMARY, "+200 Rotten Flesh (Combat Sack)\n+1 Enchanted Rotten Flesh (Combat Sack)", "-160 Rotten Flesh (Combat Sack)");
+        assertEquals(400, tracker.session("profit_sacks"));
+    }
+
+    @Test
     void theFirstProfileNameDoesNotForgetTheRunningQuest() {
         // After joining, the sidebar can show the quest before chat names the profile.
         harness.accept(sidebar("Slayer Quest", REV, "12/100 Combat XP"));
@@ -177,8 +187,11 @@ class SlayerProfitTest {
         harness.accept(new Facts.MenuOpened(1, GameText.of("Slayer"), 54));
         harness.kernel().events().post(new PurseChanged(0, 400));
         harness.accept(new Facts.MenuClosed(1));
+        harness.kernel().events().post(new PurseChanged(0, 150)); // the sale reaches the sidebar late
         assertEquals(300, tracker.session("profit_mob_coins"));
-        harness.kernel().events().post(new PurseChanged(0, 100));
+        now = now.plusSeconds(3);
+        chat("You collected 5,000 coins from selling Hyperion to Alex in an auction!");
+        harness.kernel().events().post(new PurseChanged(0, 5100));
         assertEquals(1, goals.size());
         assertEquals(List.of("title Slayer goal reached", "sound LEVEL_UP"), harness.alerts());
         chat(KILL);
