@@ -27,6 +27,9 @@ public final class ChocolateFactory implements Feature {
     public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
+    /** On by default: a rabbit that finds the barn full is gone. */
+    public static final Setting<Boolean> BARN = Setting.toggle(ID + ".barn", true);
+    public static final Setting<Long> BARN_LOW = Setting.wholeNumber(ID + ".barn_low", 4, 0, 20);
 
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);
@@ -43,6 +46,7 @@ public final class ChocolateFactory implements Feature {
     public static final ValueKey<Boolean> READY = ValueKey.of("items.chocolate_prestige_ready", Boolean.class);
     public static final ValueKey<Long> FULL_IN = ValueKey.of("items.chocolate_full_in", Long.class);
     public static final ValueKey<Boolean> CHECKED = ValueKey.of("items.chocolate_upgrade_checked", Boolean.class);
+    public static final ValueKey<Long> BARN_FREE = ValueKey.of("items.barn_free", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("items.chocolate_factory_card", Element.class);
 
     private ValuePublisher<String> best;
@@ -73,6 +77,7 @@ public final class ChocolateFactory implements Feature {
     private MenuContents last;
     private ChocolateWallet wallet;
     private Plan plan;
+    private BarnSpace barn;
     private long active;
     private boolean baseline = true, warned;
     private final Set<String> announced = new HashSet<>();
@@ -106,6 +111,7 @@ public final class ChocolateFactory implements Feature {
         fullIn = context.own(values.publish(FULL_IN));
         checked = context.own(values.publish(CHECKED));
         card = context.own(values.publish(CARD));
+        barn = new BarnSpace(context);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate Factory")
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
@@ -125,7 +131,7 @@ public final class ChocolateFactory implements Feature {
             baseline = true;
             if (plan != null) refresh(true);
         });
-        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES)) {
+        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES, BARN, BARN_LOW)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (plan != null) update(plan.reading(), true);
                 panels.close();
@@ -182,6 +188,7 @@ public final class ChocolateFactory implements Feature {
 
     private void close() {
         open = null;
+        barn.closed();
         last = null;
         tips.clear();
         panel = Element.EMPTY;
@@ -214,6 +221,7 @@ public final class ChocolateFactory implements Feature {
             return;
         }
         open = menu;
+        barn.read(menu, reading);
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {
             warned = true;
@@ -278,7 +286,7 @@ public final class ChocolateFactory implements Feature {
         if (r.ready() && prestiges.add(p.level()) && !quiet)
             triggers.fire(Id.of("items.chocolate_prestige_ready"), Map.of("level", (long) p.level()));
         if (open == null) return;
-        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS)) : Element.EMPTY;
+        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS), barn.row()) : Element.EMPTY;
         updateMarks(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of());
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {

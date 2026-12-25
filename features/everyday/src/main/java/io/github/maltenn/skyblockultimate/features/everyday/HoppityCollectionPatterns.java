@@ -19,11 +19,7 @@ final class HoppityCollectionPatterns {
             "HOPPITY'S HUNT You found Test (DIVINE)!");
 
     /** Source: SkyHanni HoppityEggsManager.kt rabbit.found.new; OBSERVED */
-    static final TextPattern NEW = TextPattern.anchored("chat.everyday.hoppity_new", "NEW RABBIT!",
-            "^NEW RABBIT! (?:(?:\\+(?<chocolate>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate and )?\\+(?<multiplier>[0-9]+(?:\\.[0-9]+)?)x (?:\\p{Co} *)?Chocolate per second!|(?<other>.+))$",
-            "NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!",
-            "NEW RABBIT! +0.02x Chocolate per second!",
-            "NEW RABBIT! Your Time Tower charge time is now 7h!");
+    static final TextPattern NEW = HoppityEggPatterns.NEW;
 
     /** Source: SkyHanni HoppityEggsManager.kt rabbit.duplicate; OBSERVED */
     static final TextPattern DUPLICATE = TextPattern.anchored("chat.everyday.hoppity_duplicate", "DUPLICATE RABBIT!",
@@ -32,10 +28,7 @@ final class HoppityCollectionPatterns {
             "DUPLICATE RABBIT! +512 Chocolate");
 
     /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
-    static final TextPattern CRUSHED = TextPattern.anchored("chat.everyday.hoppity_crushed", "BARN FULL!",
-            "^BARN FULL! (?<name>.+) got crushed! \\+(?<amount>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate$",
-            "BARN FULL! Arnie got crushed! +1,234 Chocolate",
-            "BARN FULL! Olivette got crushed! +290,241 Chocolate");
+    static final TextPattern CRUSHED = HoppityEggPatterns.CRUSHED;
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.found; OBSERVED */
     static final TextPattern EGG = TextPattern.anchored("chat.everyday.hoppity_egg", "HOPPITY'S HUNT You found ",
