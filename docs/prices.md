@@ -3925,6 +3925,35 @@ more, also when the next menu opens under the pointer. There are no menu clicks,
 What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
 Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
 
+## Bazaar order check (`items.order_guard`)
+
+On the page that confirms a custom buy order or sell offer, one more click is asked when the order is worse than
+trading at once:
+
+- a buy order that costs more than buying the same amount right now, "costs 20.7M more than buying now";
+- a sell offer that gives less than selling right now, "gives 2M less than selling now".
+
+"Right now" walks the orders that are waiting (`Prices.bazaarBook`), so a large order is compared with what it would
+really pay, not with the best price times the amount; what lies beyond the known depth counts at the order's own
+price, which can only make the check quieter. It asks when the loss is at least `percent` (default 10) of the trade
+**and** at least `min_loss` coins (default 100k). An order at or near the market, which is nearly every order, never
+asks. The same line stands in red in the button's tooltip, so the mistake is seen before the click.
+
+The question goes through the item guard: "Kept Buy Order: costs 20.7M more than buying now. Click again within 3s to
+click it." It never blocks. **Quiet when it cannot know:** Bazaar prices older than five minutes, a product we cannot
+name, a line it cannot read. `items.bulk_sell` guards the two "sell everything" buttons; this one guards your own price.
+
+| Setting | Default | What |
+| --- | --- | --- |
+| `items.order_guard.percent` | 10 | Ask when the order is worse than trading at once by this share |
+| `items.order_guard.min_loss` | 100,000 | and by at least this many coins |
+
+### Not verified yet
+
+The titles "Confirm Buy Order" and "Confirm Sell Offer", the button names "Buy Order" and "Sell Offer" and the lore
+lines "Price per unit:", "Order: 64x Name" and "Selling: 64x Name" are OBSERVED from BtrBz only; our recordings stop
+before this page. A wrong text means no question. Playtest step `bazaar`.
+
 ## Price alerts (`items.price_alerts`)
 
 `/sbu alert booster cookie below 9m` tells you once, with a small notice and a ping, when Booster Cookies can be

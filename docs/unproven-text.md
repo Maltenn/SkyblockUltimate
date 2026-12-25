@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 292 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 294 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 56 that most players meet.
+14 stops, about 67 minutes. It can settle 82 texts, 45 of them among the 58 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -47,17 +47,19 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 - Type /atoll, /torrhus, /springs and /warp safari
 - Type /warp with trees, foraging, canyon, spring, deeper, mound, dragon and sepulture
 
-**Stop 5** (3 min)
+**Stop 5** (4 min)
 
 - Auctions Browser: search for bow
 - Show Auctions Only and hover one with bids
 - Click a Buy It Now item, open Confirm Purchase and cancel
+- Create a BIN auction for any item at a price of 1 coin, up to the button, and do not confirm
 
-**Stop 6** (4 min)
+**Stop 6** (5 min)
 
 - Bazaar: put up a cheap sell offer at your own price
 - Claim it when it fills
 - Sell one Cobblestone to an NPC
+- Set up a buy order at ten times the price up to its confirm page, then go back
 
 **Stop 7** (3 min)
 
@@ -141,7 +143,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (44, 1 off by default)
+### Most active players, every week (46, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -155,6 +157,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction price check | Cost: 9,000 coins on Confirm Purchase | Click a Buy It Now item, open Confirm Purchase and cancel (`hub.auction`) | No price comparison on the confirm screen |
 | Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
+| Auction listing price | Create BIN Auction, and Item price: 5,000 coins on the button or the price icon | Create a BIN auction far under the lowest BIN, up to the button (`hub.auction_sell`) | No question before a BIN far from the market (never a wrong one) |
+| Bazaar order check | Confirm Buy Order, the button Buy Order with Price per unit: and Order: 64x Coal | Set up a buy order at ten times the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped Bazaar order (never a wrong one) |
 | Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
 | Wardrobe overview | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
