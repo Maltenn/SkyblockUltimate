@@ -69,6 +69,7 @@ public final class JerryMarker implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        MayorPerks.READING.join(context);
         settings = context.service(Settings.class);
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);

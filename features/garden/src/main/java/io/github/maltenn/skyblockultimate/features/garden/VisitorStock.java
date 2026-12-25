@@ -209,7 +209,7 @@ public final class VisitorStock implements Feature {
         boolean before = current != null || bazaar;
         menu = open;
         bazaar = open.map(Menu::type).filter("bazaar_category"::equals).isPresent();
-        current = island().equals("garden") ? open.flatMap(m ->
+        current = Islands.own(values, "garden") ? open.flatMap(m ->
                 VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(trip.book::read).orElse(null) : null;
         // Any other menu changes nothing on the list.
         if (before || current != null || bazaar || outdated()) refresh();

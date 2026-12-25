@@ -127,6 +127,7 @@ public final class CapsuleHelper implements Feature {
             values = context.service(Values.class);
             triggers = context.service(Triggers.class);
             book = new CapsuleBook(context.service(Trackers.class).tracker(Id.of("foraging_capsule")));
+            context.own(book.tracker().onReset(this::refresh));
             shapes = context.own(context.service(WorldShapes.class).add(List.of()));
             card = new Output<>(context, CapsuleCard.KEY);
             target = new Output<>(context, TARGET);
@@ -423,7 +424,7 @@ public final class CapsuleHelper implements Feature {
                     return;
                 }
                 lowArmed = false;
-                context.service(Alerts.class).line(plain + " Critter Capsules left", 3);
+                context.service(Alerts.class).line(plain + (plain == 1 ? " Critter Capsule left" : " Critter Capsules left"), 3);
                 triggers.fire(Id.of("foraging.capsules_low"), Map.of("left", plain));
             });
         }

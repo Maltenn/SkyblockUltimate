@@ -30,8 +30,12 @@ final class LeapRoster {
     static final TextPattern TOKEN = TextPattern.of("menu.dungeon.leap_name", "\\w{1,16}", "Player2");
     private final Map<String, Member> history = new HashMap<>();
     private final Map<String, Member> current = new LinkedHashMap<>();
-    private final Map<String, Integer> wither = new HashMap<>();
+    private final Map<String, Integer> wither = new LinkedHashMap<>();
     private final Map<String, Long> deaths = new HashMap<>();
+    /** The two pickup lines of one key come together. Only one of them has a name. */
+    private long named = Long.MIN_VALUE / 2, unnamed = Long.MIN_VALUE / 2;
+    /** Wither keys in the team whose finder no line named. */
+    private int loose;
     private String blood;
     private String last;
 
@@ -79,13 +83,36 @@ final class LeapRoster {
         return Optional.ofNullable(current.get(id(player))).flatMap(Member::cls);
     }
 
-    void key(String player, String key) {
-        if (key.equals("Wither")) wither.merge(id(player), 1, Integer::sum);
+    void key(String player, String key, long now) {
+        if (key.equals("Wither")) {
+            wither.merge(id(player), 1, Integer::sum);
+            named = now;
+            if (loose > 0 && now - unnamed <= KeyLedger.DEDUPE_MILLIS) {
+                loose--;
+                unnamed = Long.MIN_VALUE / 2;
+            }
+        }
         if (key.equals("Blood")) blood = id(player);
     }
 
+    void unnamedWither(long now) {
+        if (now - named <= KeyLedger.DEDUPE_MILLIS) return;
+        loose++;
+        unnamed = now;
+    }
+
+    /** Any teammate can use any key: without one of their own it was a key nobody was named for, else the oldest one. */
     void witherUsed(String player) {
-        wither.computeIfPresent(id(player), (ignored, count) -> count > 1 ? count - 1 : null);
+        String holder = id(player);
+        if (!wither.containsKey(holder)) {
+            if (loose > 0) {
+                loose--;
+                return;
+            }
+            if (wither.isEmpty()) return;
+            holder = wither.keySet().iterator().next();
+        }
+        wither.computeIfPresent(holder, (ignored, count) -> count > 1 ? count - 1 : null);
     }
 
     void bloodUsed() {
@@ -104,6 +131,8 @@ final class LeapRoster {
         history.clear();
         current.clear();
         wither.clear();
+        named = unnamed = Long.MIN_VALUE / 2;
+        loose = 0;
         deaths.clear();
         blood = null;
         last = null;

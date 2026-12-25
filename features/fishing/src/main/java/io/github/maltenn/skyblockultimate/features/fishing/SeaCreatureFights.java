@@ -101,6 +101,7 @@ public final class SeaCreatureFights implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);

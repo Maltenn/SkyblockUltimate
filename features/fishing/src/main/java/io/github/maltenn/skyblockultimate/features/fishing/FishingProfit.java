@@ -91,6 +91,7 @@ final class FishingProfit {
                 craft -> loot.crafted(craft.group("item"), clock.instant())));
         context.on(ItemGained.class, this::pickup);
         context.on(ChatReceived.class, this::sacks);
+        context.own(tracker.onReset(this::publish));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             stopWatching();
             until = Instant.MIN;

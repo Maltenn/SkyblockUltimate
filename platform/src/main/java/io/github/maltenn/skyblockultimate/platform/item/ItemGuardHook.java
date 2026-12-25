@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -46,7 +47,7 @@ public final class ItemGuardHook {
     private static Consumer<String> tell;
     private static boolean failed;
     private static boolean useHook;
-    private static boolean stoppedPress;
+    private static final UsePress PRESS = new UsePress();
     private static boolean stoppedDrop;
     /** This press already put something into a frame. */
     private static boolean framed;
@@ -66,9 +67,9 @@ public final class ItemGuardHook {
             UseItemCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
             UseBlockCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
             UseItemCallback.EVENT.register(phase, (player, level, hand) ->
-                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+                    mayUse(player, hand, false) ? InteractionResult.PASS : InteractionResult.FAIL);
             UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
-                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+                    mayUse(player, hand, true) ? InteractionResult.PASS : InteractionResult.FAIL);
             UseEntityCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
             UseEntityCallback.EVENT.register(phase, (player, level, hand, entity, hit) ->
                     mayFrame(player, hand, entity) ? InteractionResult.PASS : InteractionResult.FAIL);
@@ -85,7 +86,7 @@ public final class ItemGuardHook {
                     }
                 }
                 if (!client.options.keyUse.isDown()) {
-                    stoppedPress = false;
+                    PRESS.released();
                     framed = false;
                 }
             });
@@ -100,7 +101,7 @@ public final class ItemGuardHook {
         return useHook;
     }
 
-    public static boolean mayUse(Player player, InteractionHand hand) {
+    private static boolean mayUse(Player player, InteractionHand hand, boolean block) {
         try {
             if (!useHook || !active() || player != Minecraft.getInstance().player) {
                 return true;
@@ -109,12 +110,9 @@ public final class ItemGuardHook {
             if (stack.isEmpty()) {
                 return true;
             }
-            // Repeats from holding use must never reach the confirmation window.
-            if (stoppedPress) {
-                return false;
-            }
-            stoppedPress = !allowed(stack, Action.USE);
-            return !stoppedPress;
+            BooleanSupplier ask = () -> allowed(stack, Action.USE);
+            return block ? PRESS.block(player.tickCount, hand.ordinal(), ask)
+                    : PRESS.item(player.tickCount, hand.ordinal(), ask);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
@@ -127,10 +125,8 @@ public final class ItemGuardHook {
                     || !active() || player != Minecraft.getInstance().player) return true;
             ItemStack stack = player.getItemInHand(hand);
             if (stack.isEmpty()) return true;
-            if (stoppedPress) return false;
             int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : ItemGuard.NO_SLOT;
-            framed = allowed(stack, Action.FRAME, slot);
-            stoppedPress = !framed;
+            framed = PRESS.block(player.tickCount, hand.ordinal(), () -> allowed(stack, Action.FRAME, slot));
             return framed;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
@@ -170,9 +166,6 @@ public final class ItemGuardHook {
 
     private static boolean move(Player player, Slot target, int button, ContainerInput input) {
         int slot = playerSlot(player, target);
-        if (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE) {
-            return slot == ItemGuard.NO_SLOT || !target.hasItem() || allowed(target.getItem(), Action.MOVE, slot);
-        }
         if (input == ContainerInput.SWAP) {
             List<Slotted> moved = new ArrayList<>(2);
             if (slot != ItemGuard.NO_SLOT) {
@@ -239,15 +232,18 @@ public final class ItemGuardHook {
             if (input == ContainerInput.THROW) {
                 return drop(target.getItem(), playerSlot(player, target));
             }
-            if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> container
+            boolean single = input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE;
+            if (!single && Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> container
                     && container.getMenu() == menu && !move(player, target, button, input)) {
                 return false;
             }
-            if ((input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE
-                    && input != ContainerInput.SWAP)
+            if (!single && input != ContainerInput.SWAP
                     || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
-                    || screen.getMenu() != menu || menu == player.inventoryMenu) {
+                    || screen.getMenu() != menu) {
                 return true;
+            }
+            if (menu == player.inventoryMenu) {
+                return !single || ownItem(player, target, List.of(Action.MOVE));
             }
             boolean inventory = target.container == player.getInventory();
             boolean menuClick = !inventory && target.hasItem() && menu.getCarried().isEmpty();
@@ -264,6 +260,10 @@ public final class ItemGuardHook {
             var patterns = session.patterns();
             String title = GameTexts.title(screen.getTitle());
             var kind = GuardMenus.classify(patterns, session.context().island().orElse(""), title, icons);
+            if (inventory && single) {
+                boolean takes = input == ContainerInput.QUICK_MOVE || menu.getCarried().isEmpty();
+                return ownItem(player, target, GuardMenus.ownItemClick(kind, takes));
+            }
             if (kind.isEmpty()) {
                 if (!menuClick) {
                     return true;
@@ -295,9 +295,6 @@ public final class ItemGuardHook {
                 return show(guard.check(item, action).map(reason -> new ItemGuardRegistry.Warning(item, reason, 1)),
                         action);
             }
-            if (inventory) {
-                return input != ContainerInput.QUICK_MOVE || allowed(target.getItem(), action, playerSlot(player, target));
-            }
             if (!target.hasItem() || !GuardMenus.bulk(patterns, action, ItemBridge.plain(target.getItem()).name())) {
                 return !placing || allowed(menu.getCarried(), action);
             }
@@ -315,6 +312,18 @@ public final class ItemGuardHook {
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
+    }
+
+    /** Without an inventory slot of its own, such as armor, an item can be handed over but not be moved from one. */
+    private static boolean ownItem(Player player, Slot target, List<Action> meanings) {
+        int slot = playerSlot(player, target);
+        if (slot == ItemGuard.NO_SLOT) {
+            meanings = meanings.stream().filter(action -> action != Action.MOVE).toList();
+        }
+        var item = bridge.read(target.getItem());
+        if (item.isEmpty() || meanings.isEmpty()) return true;
+        var stopped = guard.checkClick(item.get(), meanings, slot);
+        return stopped.isEmpty() || show(Optional.of(stopped.get().warning()), stopped.get().action());
     }
 
     private static boolean allowed(ItemStack stack, Action action) {

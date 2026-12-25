@@ -246,4 +246,14 @@ class CrimsonNpcsTest {
         now = now.plusSeconds(1);
         return help.press(sent::add);
     }
+
+    @Test
+    void factionBeforeTheProfileIdStillTurnsTheOtherSideAway() {
+        visit("crimson_isle");
+        faction("Mage");
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        chat(PIG);
+        chat(CALL);
+        assertEquals(1, asked.size(), asked.toString());
+    }
 }

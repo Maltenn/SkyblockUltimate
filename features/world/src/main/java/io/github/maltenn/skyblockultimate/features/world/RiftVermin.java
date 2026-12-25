@@ -74,6 +74,8 @@ public final class RiftVermin implements Feature {
     private Subscription widget, timer, expiry;
     private VerminMarks marks;
     private boolean waiting, holding, seen, goalAnnounced;
+    /** The first vacuum read after a start only says where the counts stand. */
+    private boolean baseline;
 
     @Override
     public void activate(FeatureContext context) {
@@ -132,10 +134,14 @@ public final class RiftVermin implements Feature {
         book = waiting ? new VerminBook() : values.get(SkyblockValues.PROFILE_ID)
                 .map(id -> BOOKS.of(values, id)).orElseGet(VerminBook::new);
         holding = false;
+        baseline = true;
         seen = !waiting && tracker.label("vacuum_seen").isPresent();
         if (!waiting) {
             for (Kind kind : Kind.values())
                 tracker.label(kind.label()).ifPresent(value -> book.restore(kind, value));
+            // The kept book still has its goal, so nothing would tell that it was reached on an earlier visit.
+            book.goal(settings.get(GOAL));
+            goalAnnounced = book.leftTotal() == 0;
         }
         if (waiting) {
             if (expiry != null) expiry.close();
@@ -179,7 +185,10 @@ public final class RiftVermin implements Feature {
             }
         });
         refresh();
-        checkGoal();
+        if (vacuum.isPresent() && baseline) {
+            baseline = false;
+            goalAnnounced |= book.leftTotal() == 0;
+        } else checkGoal();
     }
 
     private void checkGoal() {

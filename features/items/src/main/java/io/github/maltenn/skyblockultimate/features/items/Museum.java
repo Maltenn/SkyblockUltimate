@@ -113,11 +113,8 @@ public final class Museum implements Feature, ItemGuard.Guard {
             publish();
         });
         ctx.on(InventorySnapshot.class, snapshot -> {
-            if (profile == null) return;
             inventory = snapshot.slots().values();
-            var flags = new MuseumMenuRead();
-            for (var item : inventory) flag(item, flags);
-            if (!flags.states.isEmpty()) apply(flags);
+            if (profile != null) flagInventory();
         });
         ctx.own(ctx.service(Tooltips.class).add(ctx.featureId(), this::tooltip));
         ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
@@ -144,6 +141,8 @@ public final class Museum implements Feature, ItemGuard.Guard {
     }
 
     private void identify(String id) {
+        // After a warp the id arrives after the inventory, and the next snapshot only comes with a change.
+        boolean first = profile == null && id != null;
         baseline();
         // A warp withdraws the ID while the tracker still belongs to this profile, then restarts the feature.
         if (id == null) save();
@@ -152,13 +151,20 @@ public final class Museum implements Feature, ItemGuard.Guard {
         profile = id;
         asked = id == null ? new HashSet<>() : ASKED.of(values, id);
         ranked.clear();
-        inventory = List.of();
+        if (!first) inventory = List.of();
         book = id == null ? new MuseumBook() : MuseumBook.decode(tracker.label("museum").orElse(""));
         dirty = unsaved.containsKey(id);
         if (dirty) book = unsaved.remove(id);
         cheapest.clear();
         catalog();
         publish();
+        if (first) flagInventory();
+    }
+
+    private void flagInventory() {
+        var flags = new MuseumMenuRead();
+        for (var item : inventory) flag(item, flags);
+        if (!flags.states.isEmpty()) apply(flags);
     }
 
     private void save() {

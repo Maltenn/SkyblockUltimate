@@ -45,6 +45,9 @@ class PerformanceTest {
         settings.set(PerformanceLimits.HIDDEN_PARTICLES, "crit, minecraft:flame");
         assertEquals(Set.of("minecraft:crit", "minecraft:flame"), limits.current().hiddenParticles());
         assertTrue(limits.current().keepNames().contains("slayer"));
+        settings.set(PerformanceLimits.HIDDEN_PARTICLES, "Crit, minecraft:Smoke");
+        assertEquals(Set.of("minecraft:crit", "minecraft:smoke"), limits.current().hiddenParticles(),
+                "a capital letter still names the particle");
     }
 
     @Test

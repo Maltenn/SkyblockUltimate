@@ -101,6 +101,7 @@ public final class CorpseProfit implements Feature {
         }
         context.own(context.service(ModCommands.class).add(context.featureId(), "corpses",
                 new LootCommand("corpses", "corpse", log, kinds)));
+        context.own(tracker.onReset(this::publish));
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);

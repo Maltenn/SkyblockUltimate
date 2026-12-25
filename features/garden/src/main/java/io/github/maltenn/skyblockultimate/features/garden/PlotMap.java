@@ -30,7 +30,7 @@ import java.util.Optional;
  * (names, icons and locks from Configure Plots, pests from the tab list, running sprays). One click asks
  * the platform for one teleport.
  */
-@RegisterFeature(id = "garden.plot_map", islands = {"garden"})
+@RegisterFeature(id = "garden.plot_map", islands = {"garden"}, ownOnly = true)
 public final class PlotMap implements Feature {
     public static final Setting<Boolean> CLICK = Setting.toggle("garden.plot_map.click", true);
     /** Desk, spawn and set spawn below the map, and Phillip while a full vacuum waits for him. */
@@ -50,6 +50,7 @@ public final class PlotMap implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

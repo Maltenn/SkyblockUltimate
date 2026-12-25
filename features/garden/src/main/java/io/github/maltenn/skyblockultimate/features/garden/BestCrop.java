@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-@RegisterFeature(id = "garden.best_crop", islands = {"garden"})
+@RegisterFeature(id = "garden.best_crop", islands = {"garden"}, ownOnly = true)
 public final class BestCrop implements Feature {
     private static final String PREFIX = "garden.best_crop.";
     private static final String MENU = "crop_milestones";
@@ -88,6 +88,7 @@ public final class BestCrop implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden.milestones"));

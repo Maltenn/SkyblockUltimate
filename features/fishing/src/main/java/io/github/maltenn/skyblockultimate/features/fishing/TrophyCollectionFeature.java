@@ -133,6 +133,7 @@ public final class TrophyCollectionFeature implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         context.own(menus::clear);
         var values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
@@ -230,6 +231,7 @@ public final class TrophyCollectionFeature implements Feature {
                         tracker.replace(counter, count);
                     }
                 }
+                known(counter, count);
                 row.put(tier, count);
                 sum += count;
             }
@@ -240,6 +242,11 @@ public final class TrophyCollectionFeature implements Feature {
             tracker.setLabel("seeded", "v1");
         }
         publish();
+    }
+
+    /** The fishing panel calls a tier new while its own count is zero, so tell it what Odger showed. */
+    private void known(String counter, long count) {
+        if (count > 0 && legacy.total(counter) == 0) legacy.replace(counter, count);
     }
 
     // GameCapture queues the fact first, but the display filter runs before the next tick
@@ -326,7 +333,10 @@ public final class TrophyCollectionFeature implements Feature {
             String key = entry.getKey();
             if (!book.sync(key, entry.getValue())) continue;
             changed++;
-            entry.getValue().forEach((tier, n) -> tracker.replace(tier.counter(key), n));
+            entry.getValue().forEach((tier, n) -> {
+                tracker.replace(tier.counter(key), n);
+                known(tier.counter(key), n);
+            });
         }
         if (changed > 0) {
             tracker.replace("total", TrophyCatalog.all().stream().mapToLong(f -> book.total(f.key())).sum());

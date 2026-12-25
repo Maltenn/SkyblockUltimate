@@ -271,11 +271,7 @@ public final class PriceService implements Prices {
         if (id.equals("POTION") && item.attribute("potion").orElse(null) instanceof String potion) {
             return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + item.number("potion_level").map(Number::intValue).orElse(0);
         }
-        // Every shard has this one id. The Bazaar sells each under its own.
-        if (id.equals("ATTRIBUTE_SHARD") && item.name().endsWith(" Shard")) {
-            return ProductNames.shard(item.name().substring(0, item.name().length() - 6));
-        }
-        return id;
+        return id.equals("ATTRIBUTE_SHARD") ? ProductNames.shardItem(item.name()).orElse(id) : id;
     }
 
     private static int level(Object value) {
@@ -314,9 +310,8 @@ public final class PriceService implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        // The item list has no enchanted books by enchantment and no shards.
-        return catalog.get().idForName(displayName).or(() -> ProductNames.guess(displayName.replaceAll("§.", ""))
-                .filter(id -> bazaar.table().prices().containsKey(id)));
+        return catalog.get().idForName(displayName)
+                .or(() -> ProductNames.find(displayName, bazaar.table().prices()::containsKey));
     }
 
     @Override

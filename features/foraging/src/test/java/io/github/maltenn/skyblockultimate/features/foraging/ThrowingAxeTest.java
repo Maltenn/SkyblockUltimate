@@ -294,4 +294,17 @@ class ThrowingAxeTest {
         assertEquals(0, watches);
         assertTrue(values.get(FACTOR).isEmpty());
     }
+
+    @Test void theResetCommandStartsTheCountAgain() {
+        lines(profile + "6");
+        for (int i = 0; i < 2; i++) {
+            aim();
+            use();
+            particle();
+            assertEquals(1L, values.get(THROWS_SESSION).orElseThrow());
+            game.services().trackers().tracker(Id.of("foraging_throwing_axe")).resetSession();
+            now += 10_000;
+            game.ticks(2);
+        }
+    }
 }

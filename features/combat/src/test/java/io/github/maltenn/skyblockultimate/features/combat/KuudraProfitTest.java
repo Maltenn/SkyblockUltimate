@@ -461,6 +461,32 @@ class KuudraProfitTest {
     }
 
     @Test
+    void trackerResetStartsANewSession() {
+        time = 1_000_000;
+        stock(true);
+        open("Paid", "Click to open!");
+        stock(false);
+        assertEquals(1L, values.get(SESSION_RUNS).orElseThrow());
+        game.kernel().services().get(Trackers.class).tracker(Id.of("combat.kuudra_profit")).resetSession();
+        game.ticks(20);
+        for (var key : List.of(SESSION, SESSION_RUNS, LAST_RUN, PER_RUN)) assertTrue(values.get(key).isEmpty());
+        assertEquals(991_980L, values.get(TOTAL).orElseThrow());
+
+        location("crimson_isle");
+        location("kuudra");
+        stock(true);
+        open("Paid", "Click to open!");
+        stock(false);
+        assertEquals(1L, values.get(SESSION_RUNS).orElseThrow());
+        assertEquals(991_980L, values.get(SESSION).orElseThrow());
+        assertEquals(1_983_960L, values.get(TOTAL).orElseThrow());
+        location("crimson_isle");
+        location("kuudra");
+        time += 1800;
+        game.ticks(20);
+        assertEquals(1_983_960L, values.get(PER_HOUR).orElseThrow());
+    }
+
     void aChestClaimedBeforeTheProfileIsKnownIsSavedOnce() {
         profile.clear();
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"),

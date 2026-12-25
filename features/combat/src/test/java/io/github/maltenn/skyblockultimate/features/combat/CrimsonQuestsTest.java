@@ -251,4 +251,26 @@ class CrimsonQuestsTest {
         assertTrue(help.next().isEmpty(), "Handed in");
         assertTrue(sent.isEmpty());
     }
+
+    /** Only this feature runs here, so nobody publishes the tier. */
+    @Test void kuudraRunCountsWithoutKuudraHealth() {
+        tab("Mage", "9,620", FIVE);
+        visit("kuudra");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T1)"))));
+        values.publish(KuudraSupplies.PHASE).set("done");
+        visit("crimson_isle");
+        assertEquals(1, get(QUESTS_READY));
+    }
+
+    /** Hypixel names the profile seconds after a warp, when the inventory has been read already. */
+    @Test void theItemsStayKnownWhenTheProfileIsNamedLate() {
+        tab("Mage", "9,600", FIVE);
+        stock(12);
+        values.publish(SkyblockValues.PROFILE_ID).set("first");
+        tab("Mage", "9,610", FIVE);
+        assertTrue(get(CARD).toString().contains("12/20"), get(CARD).toString());
+        assertTrue(ready.isEmpty());
+        stock(20);
+        assertEquals(1, ready.size());
+    }
 }

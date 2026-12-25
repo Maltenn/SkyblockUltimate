@@ -20,6 +20,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Garden visitors (roadmap area 6, feature 1), from the tab list's {@code Visitors: (5)} widget:
@@ -28,7 +29,7 @@ import java.util.Map;
  * fit is the player's own number: five, and up to ten with SkyMart's Max Occupancy. Fires
  * {@code garden.visitor_arrived} (field {@code name}). Verified in the 2026-12-14 live recording.
  */
-@RegisterFeature(id = "garden.visitors", islands = {"garden"})
+@RegisterFeature(id = "garden.visitors", islands = {"garden"}, ownOnly = true)
 public final class Visitors implements Feature {
     public static final ValueKey<Long> COUNT = ValueKey.of("garden.visitors", Long.class);
     public static final ValueKey<String> NAMES = ValueKey.of("garden.visitor_names", String.class);
@@ -47,14 +48,10 @@ public final class Visitors implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        GardenReadings.VISITORS.join(context);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        ValuePublisher<Long> count = context.own(values.publish(COUNT));
-        ValuePublisher<String> names = context.own(values.publish(NAMES));
-        ValuePublisher<String> next = context.own(values.publish(NEXT));
-        ValuePublisher<Boolean> full = context.own(values.publish(FULL));
         ValuePublisher<Long> fullIn = context.own(values.publish(FULL_IN));
         ValuePublisher<Long> behindIn = context.own(values.publish(BEHIND_IN));
         InstantSource clock = context.service(InstantSource.class);
@@ -86,18 +83,10 @@ public final class Visitors implements Feature {
                 return;
             }
             TabWidget w = widget.get();
-            List<String> waiting = new ArrayList<>();
-            for (String line : w.lines()) {
-                String name = GardenTab.name(line);
-                if (!name.isEmpty()) waiting.add(name);
-            }
-            long n = GardenTab.number(w.headerValue()).orElse(waiting.size());
-            count.set(n);
-            names.set(String.join(", ", waiting));
-            var coming = w.value("Next Visitor");
-            coming.ifPresentOrElse(next::set, next::clear);
-            boolean isFull = coming.filter(GardenPatterns.QUEUE_FULL.compiled().asMatchPredicate()).isPresent();
-            full.set(isFull);
+            List<String> waiting = waiting(w);
+            var coming = next(w);
+            boolean isFull = full(coming);
+            long n = count(w, waiting);
             long before = timer.interval() * 100 + timer.places();
             timer.read(n, coming.map(text -> GardenTab.seconds(text).orElse(-1)).orElse(-1L), isFull, clock.millis());
             if (before != timer.interval() * 100 + timer.places() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
@@ -128,5 +117,26 @@ public final class Visitors implements Feature {
     private static void set(Values values, ValueKey<Long> key, ValuePublisher<Long> out, long seconds) {
         if (seconds < 0) out.clear();
         else out.set(seconds > 60 ? Math.ceilDiv(seconds, 60) * 60 : seconds);
+    }
+
+    static List<String> waiting(TabWidget visitors) {
+        List<String> waiting = new ArrayList<>();
+        for (String line : visitors.lines()) {
+            String name = GardenTab.name(line);
+            if (!name.isEmpty()) waiting.add(name);
+        }
+        return waiting;
+    }
+
+    static Optional<String> next(TabWidget visitors) {
+        return visitors.value("Next Visitor").filter(text -> !GardenPatterns.VISITORS_LOCKED.compiled().matcher(text).matches());
+    }
+
+    static boolean full(Optional<String> nextVisitor) {
+        return nextVisitor.filter(GardenPatterns.QUEUE_FULL.compiled().asMatchPredicate()).isPresent();
+    }
+
+    static long count(TabWidget visitors, List<String> waiting) {
+        return GardenTab.number(visitors.headerValue()).orElse(waiting.size());
     }
 }

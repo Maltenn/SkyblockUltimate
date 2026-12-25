@@ -282,6 +282,43 @@ class GemProfitTest {
         assertEquals(30L, value("profit_total"));
     }
 
+    private void menu(String title) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    /** The inventory is only read with menus closed, so the first reading after one holds what came out of it. */
+    @Test
+    void gemsTakenOutOfAMenuAreNotMined() {
+        inventory(item("ROUGH_RUBY_GEM", "", 10, ""));
+        menu("Bazaar ➜ Gemstones");
+        inventory(item("ROUGH_RUBY_GEM", "", 74, ""));
+        assertEquals(0L, value("profit"));
+        inventory(item("ROUGH_RUBY_GEM", "", 80, ""));
+        assertEquals(6L, value("rough"));
+        // Bought and mined gems going into the sack are not mined again.
+        inventory();
+        sack("+80 Rough Ruby Gemstone (Gemstone Sack)");
+        assertEquals(6L, value("rough"));
+    }
+
+    @Test
+    void takingGemsOutOfTheSackMenuKeepsWhatWasMined() {
+        inventory();
+        inventory(item("ROUGH_RUBY_GEM", "", 20, ""));
+        menu("Gemstone Sack");
+        inventory(item("ROUGH_RUBY_GEM", "", 60, ""));
+        sack("-40 Rough Ruby Gemstone (Gemstone Sack)");
+        assertEquals(20L, value("rough"));
+        inventory(item("ROUGH_RUBY_GEM", "", 63, ""));
+        assertEquals(23L, value("rough"));
+        // The other way round: the sack line came while the menu was still open.
+        sack("-7 Rough Ruby Gemstone (Gemstone Sack)");
+        menu("Gemstone Sack");
+        inventory(item("ROUGH_RUBY_GEM", "", 70, ""));
+        assertEquals(23L, value("rough"));
+    }
+
     @Test
     void crossingsAndPauseOnce() {
         var pauses = listen("paused");

@@ -126,6 +126,7 @@ public final class FossilProfit implements Feature {
         log = new LootLog(tracker, "log");
         context.own(context.service(ModCommands.class).add(context.featureId(), "fossils",
                 new LootCommand("fossils", "excavation", log, Map.of())));
+        context.own(tracker.onReset(this::publish));
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);

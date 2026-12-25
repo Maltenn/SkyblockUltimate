@@ -127,6 +127,8 @@ public final class PlotBorders implements Feature {
             if (book.readMenu(menu.title(), menu.items())) save();
         }));
         ctx.on(SidebarChanged.class, e -> {
+            // On another player's Garden the sidebar has that player's plot names.
+            if (values.get(SkyblockValues.GUEST).orElse(false)) return;
             var match = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
             if (!match.matches()) return;
             Vec3 player = feet();

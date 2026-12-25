@@ -248,4 +248,22 @@ class AuctionsTest {
         assertEquals(0x60FF9E64, Auctions.mark(outbid, bids).orElseThrow().highlight().getAsInt());
         assertTrue(Auctions.mark(sold, other).isEmpty());
     }
+
+    @Test
+    void anUnclaimedExpiredAuctionIsNamedOnceNotAtEveryVisit() {
+        menu("Manage Auctions", "Status: Expired!");
+        for (int visit = 0; visit < 4; visit++) {
+            advance(900);
+            menu("Manage Auctions", "Status: Expired!");
+        }
+        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+    }
+
+    @Test
+    void anotherPlayersExpiredAuctionIsNotAnnounced() {
+        menu("BIN Auction View", "Status: Expired!");
+        assertEquals(List.of(), game.alerts());
+        menu("Manage Auctions", "Status: Expired!");
+        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+    }
 }

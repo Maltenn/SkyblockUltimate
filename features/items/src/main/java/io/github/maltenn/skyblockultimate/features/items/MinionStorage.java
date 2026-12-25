@@ -197,7 +197,7 @@ public final class MinionStorage implements Feature {
     }
 
     private boolean home() {
-        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
+        return Islands.own(values, "private_island");
     }
 
     private void read(Menu next) {

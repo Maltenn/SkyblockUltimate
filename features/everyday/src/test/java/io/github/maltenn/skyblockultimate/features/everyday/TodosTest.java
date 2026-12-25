@@ -92,6 +92,36 @@ class TodosTest {
         assertEquals(0L, value("done"));
     }
 
+    @Test void ticksFromTheLobbyBelongToTheProfileThatIsJoined() {
+        edit("add bank Bank");
+        edit("add runs Runs");
+        edit("count runs 3");
+        edit("add minions Minions");
+        profile("Apple", 1);
+        mark("runs", true);
+        // A new game: nothing names a profile in the main lobby.
+        String tasks = settings.get(Todos.TASKS);
+        game.services().flush();
+        start();
+        settings.set(Todos.TASKS, tasks);
+        mark("bank", true);
+        mark("runs", true);
+        mark("minions", true);
+        mark("minions", false);
+        assertEquals(1L, value("done"));
+        profile("Apple", 1);
+        assertEquals(1L, value("done"));
+        assertTrue(card().contains("2/3"), card());
+        assertEquals(2L, value("open"));
+        // Only once, and only on this profile.
+        profile("Pear", 2);
+        assertEquals(0L, value("done"));
+        assertTrue(card().contains("0/3"), card());
+        profile("Apple", 1);
+        assertTrue(card().contains("2/3"), card());
+        assertEquals(1L, value("done"));
+    }
+
     @Test void typedAndFiltered() {
         edit("template mining");
         edit("add item Special");

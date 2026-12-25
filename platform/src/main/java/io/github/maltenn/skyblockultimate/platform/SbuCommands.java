@@ -37,6 +37,7 @@ import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyCombo;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
+import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
@@ -671,7 +672,8 @@ final class SbuCommands {
             if (edit.strip().equals("import clipboard")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
-            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(settings.get(key), edit);
+            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(
+                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit);
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())
@@ -712,10 +714,7 @@ final class SbuCommands {
                     plans.put(n, keys.book.plan(n));
                 }
             } else {
-                for (String token : numbers.strip().split("\\s+")) {
-                    int n = Integer.parseInt(token);
-                    plans.put(n, keys.book.plan(n));
-                }
+                for (int n : KeyBook.numbers(numbers)) plans.put(n, keys.book.plan(n));
             }
             String share = KeyShare.export(plans);
             ctx.getSource().sendFeedback(Component.literal("[SBU] Click to copy " + share)
@@ -965,6 +964,10 @@ final class SbuCommands {
         Optional<String> island = mod.session().context().island();
         if (island.isEmpty()) {
             say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
+            return 0;
+        }
+        if (mod.session().context().visiting()) {
+            say(ctx, "You are visiting. Waypoints here are kept for your own island/Garden");
             return 0;
         }
         String name = StringArgumentType.getString(ctx, "name").strip();
@@ -1235,7 +1238,10 @@ final class SbuCommands {
     private static int resetTracker(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         String name = StringArgumentType.getString(ctx, "tracker");
         try {
-            mod.services().trackers().tracker(Id.of(name)).resetSession();
+            if (!mod.services().trackers().resetSession(Id.of(name))) {
+                say(ctx, "No tracker called " + name);
+                return 0;
+            }
             say(ctx, "Tracker " + name + ": session reset");
             return 1;
         } catch (IllegalArgumentException e) {

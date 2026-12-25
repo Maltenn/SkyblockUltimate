@@ -132,6 +132,12 @@ public final class PestProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("garden_pest_profit"));
+        context.own(tracker.onReset(() -> {
+            best = null;
+            topDrop.clear();
+            pets.removeIf(drop -> drop.owner != null); // its estimate is gone, so there is nothing to correct
+            publish();
+        }));
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         prices = context.service(Prices.class);

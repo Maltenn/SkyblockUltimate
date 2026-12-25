@@ -17,6 +17,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -67,6 +69,10 @@ public final class WarpSuggest implements Feature {
     static final ValueKey<Long> SAVING = ValueKey.of("world.warp_saving", Long.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("world.warp_target_distance", Long.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("world.warp_landings_known", Long.class);
+    /** What is locked on this profile, for features that read the same book. */
+    record Locks(String text) {}
+    static final ValueKey<Locks> LOCKS = ValueKey.of("world.warp_locks", Locks.class);
+    static final Id PROFILE = Id.of("world.warp_suggest");
     static final Id SUGGESTED = Id.of("world.warp_suggested");
     static final Id WARP_LEARNED = Id.of("world.warp_learned");
 
@@ -101,6 +107,8 @@ public final class WarpSuggest implements Feature {
     private Settings settings;
     private Waypoints waypoints;
     private LandingBook book;
+    private Tracker profile;
+    private ValuePublisher<Locks> locks;
     private ValuePublisher<String> suggestion;
     private ValuePublisher<Long> saving, distance, known;
     private Subscription learning, planning, widget, changed;
@@ -134,7 +142,9 @@ public final class WarpSuggest implements Feature {
         saving = context.own(values.publish(SAVING));
         distance = context.own(values.publish(DISTANCE));
         known = context.own(values.publish(KNOWN));
-        book = LandingBook.decode(settings.get(LEARNED));
+        locks = context.own(values.publish(LOCKS));
+        profile = context.service(Trackers.class).tracker(PROFILE);
+        book = LandingBook.load(settings, profile);
         island = values.get(SkyblockValues.ISLAND).orElse("");
         kept = KEPT.of(values);
         visits = kept.visits;
@@ -171,10 +181,14 @@ public final class WarpSuggest implements Feature {
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
                 ignored -> refused()));
         context.own(settings.onChange(LEARNED, text -> {
-            if (!text.equals(book.encode())) {
-                book = LandingBook.decode(text);
+            if (!text.equals(book.landings())) {
+                book = LandingBook.load(settings, profile);
                 configure();
             }
+        }));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            book = LandingBook.load(settings, profile);
+            configure();
         }));
         for (var setting : List.of(USE_MARKERS, TARGET, TARGET_MINUTES, MIN_SAVING, WARP_COST, IGNORE_HEIGHT, ON_FOOT,
                 REACHED, IGNORE, SKIP_ISLANDS, LANDINGS, CHAT_HINT, HUD, HUD_LEARNING, NOTIFY, SOUND))
@@ -270,14 +284,17 @@ public final class WarpSuggest implements Feature {
         boolean other = pending != null && !pending.id().equals(lastShown);
         stopLearning();
         if (other) return;
-        if (lastShown == null || clock.millis() - shownAt > 10000 || book.learned(lastShown)) return;
+        if (lastShown == null || clock.millis() - shownAt > 10000
+                || book.learned(lastShown) && book.access(lastShown) == Access.UNLOCKED) return;
         book.access(lastShown, Access.LOCKED);
         lastShown = null;
         save();
     }
 
     private void save() {
-        String text = book.encode();
+        profile.setLabel(LandingBook.ACCESS, book.locks());
+        locks.set(new Locks(book.locks()));
+        String text = book.landings();
         if (!text.equals(settings.get(LEARNED))) settings.set(LEARNED, text);
         configure();
     }

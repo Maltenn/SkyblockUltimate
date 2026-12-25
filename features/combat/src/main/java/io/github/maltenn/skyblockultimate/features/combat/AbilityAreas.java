@@ -240,7 +240,8 @@ public final class AbilityAreas implements Feature {
         int color = left <= 1000 ? ending : normal;
         fire.draw(active ? feet : null, real ? color : half(color), 0);
         boolean cooling = hit != null && values.get(AbilityCooldowns.COOLDOWNS)
-                .flatMap(c -> c.forItem(WAND)).filter(e -> e.readyMillis() > now).isPresent();
+                .filter(c -> c.entries().stream().anyMatch(e -> e.itemId().equals(WAND)
+                        && !e.ability().equals("Cells Alignment") && e.readyMillis() > now)).isPresent();
         gyro.draw(hit, cooling ? 0x7F999999 : ready, .1);
         filter(active && settings.get(HIDE_FLAMES) ? feet : null);
 

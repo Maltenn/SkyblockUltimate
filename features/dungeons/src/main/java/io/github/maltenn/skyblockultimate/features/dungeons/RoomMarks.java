@@ -37,7 +37,7 @@ public final class RoomMarks implements Feature {
     /** Known and placed secrets of this room that are still open, by world block. */
     static final ValueKey<Places> PLACES = ValueKey.of("dungeons.room_places", Places.class);
 
-    record Places(Map<Vec3, String> open) {}
+    record Places(String room, Map<Vec3, String> open) {}
 
     private static final class Run {
         final Set<RoomMark.Spot> taken = new HashSet<>();
@@ -164,6 +164,9 @@ public final class RoomMarks implements Feature {
                     if (listening) accept(signals.line(kind, time.millis()));
                     if (listening && kind.equals("searched")) searched();
                 })));
+        context.own(chat.on(context.featureId(), SecretSignals.REFILL, m -> {
+            if (signals != null) signals.refilled(m.group("item"), time.millis());
+        }));
         context.own(chat.on(context.featureId(), DungeonCallouts.DEATH, m -> {
             if (m.group("text").startsWith("You ")) recorder.died();
         }));
@@ -247,11 +250,12 @@ public final class RoomMarks implements Feature {
             enteredAt = time.millis();
         }
         room = next;
+        if (signals != null) signals.single(room == null || room.frame() == null ? Set.of() : RoomSecrets.chests(room.name(), room.frame()));
         refresh();
         if (listening && room.frame() != null && !waiting.isEmpty()) {
             var ready = List.copyOf(waiting);
             waiting.clear();
-            accept(ready);
+            accept(ready, false);
         }
     }
 
@@ -354,7 +358,7 @@ public final class RoomMarks implements Feature {
             if (m.secret() && (m.known() || !m.learned() && book.shown(m)) && !run.taken.contains(m.spot()))
                 open.put(room.frame().toWorld(m.position()), m.label().isEmpty() ? RoomMark.kindName(m.kind()) : m.label());
         }
-        places.set(new Places(Map.copyOf(open)));
+        places.set(new Places(room.name(), Map.copyOf(open)));
     }
 
     /** Remembers the steps, and leads along the way kept for this room. */
@@ -372,7 +376,8 @@ public final class RoomMarks implements Feature {
             if (open.stream().allMatch(RoomGoal::lever)) ways.leave();
             else ways.enter(room, feet, open, routes.in(room.name()));
             // The way to another room, or a line the player asked for, goes first.
-            var way = values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) || lines.outranked(GuideLines.Rank.CHOSEN)
+            var way = values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) || values.get(DoorKeys.LINE_SHOWN).orElse(false)
+                    || lines.outranked(GuideLines.Rank.CHOSEN)
                     ? null : ways.lead(feet);
             if (way != null) {
                 next = guide.draw(way, count, feet);
@@ -390,13 +395,14 @@ public final class RoomMarks implements Feature {
     /** What is open in this room, each secret once. */
     private Map<RoomGoal, RoomMark> goals() {
         var open = new LinkedHashMap<RoomGoal, RoomMark>();
-        var seen = new ArrayList<RoomRoute.Step>();
+        var seen = new LinkedHashMap<RoomRoute.Step, RoomMark>();
         int secrets = 0, left = 0;
         for (var m : all()) {
             if (!m.secret() || !m.known() && (m.learned() || !settings.get(PLACED) || !book.shown(m))) continue;
             var step = new RoomRoute.Step(m.kind(), m.x(), m.y(), m.z());
-            if (seen.stream().anyMatch(o -> RoomRoute.same(o, step))) continue;
-            seen.add(step);
+            // A mark somebody placed may stand on a found secret. Found and listed ones are each their own, also side by side.
+            if (seen.entrySet().stream().anyMatch(o -> !(o.getValue().known() && m.known()) && RoomRoute.same(o.getKey(), step))) continue;
+            seen.put(step, m);
             boolean taken = run.taken.contains(m.spot());
             if (!step.kind().equals("lever")) {
                 secrets++;
@@ -502,7 +508,10 @@ public final class RoomMarks implements Feature {
                         mobs.bodiesAvailable() ? Optional.of(mobs.bodies()) : Optional.empty(), time.millis())));
     }
 
-    private void accept(List<SecretSignals.Chime> finds) {
+    private void accept(List<SecretSignals.Chime> finds) { accept(finds, true); }
+
+    /** @param now false for finds from before the rotation was known: the steps since do not lead to them */
+    private void accept(List<SecretSignals.Chime> finds, boolean now) {
         if (finds.isEmpty()) return;
         for (var find : finds) {
             Vec3 p = find.position() == null ? player.feet().orElse(null) : find.position();
@@ -512,7 +521,7 @@ public final class RoomMarks implements Feature {
                     && block.distanceTo(clicked) <= 3) continue;
             boolean learning = settings.get(LEARN);
             String kind = kind(find.kind());
-            if (learning) recorder.reach(kind, block);
+            if (learning) recorder.reach(kind, block, time.millis());
             if (room.frame() == null) {
                 if (waiting.size() < 8) waiting.add(new SecretSignals.Chime(find.kind(), find.confirmed(), block));
                 continue;
@@ -525,7 +534,8 @@ public final class RoomMarks implements Feature {
                 continue;
             }
             var ours = ours(kind, local);
-            var result = book.learn(room.name(), find.kind(), local, run.taken, learning);
+            boolean exact = kind.equals("chest") && RoomSecrets.chests(room.name(), room.frame()).contains(block);
+            var result = book.learn(room.name(), find.kind(), local, run.taken, learning, exact);
             // After learning, which counts a find only once.
             boolean placed = book.take(room.name(), find.kind(), local, run.taken) || ours != null;
             if (ours != null) run.taken.add(ours.spot());

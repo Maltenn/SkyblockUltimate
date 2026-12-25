@@ -55,6 +55,13 @@ class ContestRewardsTest {
         assertTrue(game.alerts().isEmpty());
     }
 
+    /** The tab list's contest widget with these crops. */
+    private void contest(String... crops) {
+        var lines = new ArrayList<>(List.of("Info", "Jacob's Contest:", " Starts in: 1h"));
+        lines.addAll(List.of(crops));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+    }
+
     private static SlotItem item(int slot, String name, String... lore) {
         return new SlotItem(slot, "minecraft:paper", null, 1, GameText.of(name),
                 Arrays.stream(lore).map(GameText::of).toList());
@@ -242,16 +249,19 @@ class ContestRewardsTest {
     @Test void participationIsSeparateSavedAndClearedByReading() {
         profile(1);
         settings.set(Setting.toggle("garden.contest.enabled", true), false);
-        settings.set(Setting.toggle("garden.farming.enabled", true), false);
+        // Everything that reads the crop from the tool, as the test says it here.
+        for (String id : List.of("farming", "milestone_alert", "sowdust")) {
+            settings.set(Setting.toggle("garden." + id + ".enabled", true), false);
+        }
         game.kernel().features().refresh();
+        game.ticks(1);
         var likely = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("garden.contest_likely"), likely::add);
         try (var running = values.publish(ContestWatch.RUNNING);
-             var crops = values.publish(ContestWatch.CROPS);
              var crop = values.publish(FarmingRate.CROP)) {
             running.set(true);
-            crops.set("Wheat, Potato");
-            crops.clear();
+            contest(" ○ Wheat", " ○ Potato");
+            contest();
             crop.set("Wheat");
             game.ticks(1200);
             running.set(false);
@@ -268,6 +278,28 @@ class ContestRewardsTest {
             open("Your Contests", GOLD);
             assertTrue(values.get(LIKELY_NEW).isEmpty());
             assertEquals("1 contest", values.get(REWARDS_CARD).orElseThrow().claim());
+        }
+    }
+
+    /** The likely contest needs the crops of the tab list, whichever other contest features are on. */
+    @Test void likelyWithEveryOtherContestFeatureOff() {
+        profile(1);
+        for (var module : new GeneratedModule().modules()) {
+            for (var feature : module.features()) {
+                String id = feature.id().toString();
+                if (!id.equals("garden.contest_rewards")) settings.set(Setting.toggle(id + ".enabled", true), false);
+            }
+        }
+        game.kernel().features().refresh();
+        game.ticks(2);
+        try (var running = values.publish(ContestWatch.RUNNING);
+             var crop = values.publish(FarmingRate.CROP)) {
+            running.set(true);
+            contest(" ○ Wheat", " ○ Potato");
+            crop.set("Wheat");
+            game.ticks(1300);
+            running.set(false);
+            assertEquals("1 contest likely", values.get(REWARDS_CARD).orElseThrow().claim());
         }
     }
 

@@ -57,6 +57,7 @@ public final class DungeonStats implements Feature {
 
     private Settings settings;
     private Alerts alerts;
+    /** Read here, not from the score card, which the player can switch off. */
     private final RunClock clock = new RunClock();
     private ValuePublisher<Long> best;
     private ValuePublisher<RunSummary> summary;
@@ -67,6 +68,7 @@ public final class DungeonStats implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         Values values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -77,6 +79,7 @@ public final class DungeonStats implements Feature {
         ValuePublisher<Long> runs = context.own(values.publish(RUNS));
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
+        context.own(tracker.onReset(() -> runs.set(0L)));
 
         context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
         sidebar(context.service(SkyblockState.class).sidebar());

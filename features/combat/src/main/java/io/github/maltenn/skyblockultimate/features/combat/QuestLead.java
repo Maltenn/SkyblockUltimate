@@ -149,9 +149,11 @@ final class QuestLead {
     void update() {
         if (aim == Aim.NONE) return;
         Vec3 feet = player.feet().orElse(null);
-        if (feet == null || values.get(Rescue.ACTIVE).orElse(false) || values.get(Matriarch.IN_BELLY).orElse(false)) {
+        boolean busy = values.get(Rescue.ACTIVE).orElse(false) || values.get(Matriarch.IN_BELLY).orElse(false);
+        if (feet == null || busy) {
             hide();
             rest();
+            if (busy) pause();
             return;
         }
         var places = places();
@@ -255,7 +257,7 @@ final class QuestLead {
         return nearest;
     }
 
-    /** While another guide leads: mark and place stay, and the time to follow begins again afterwards. */
+    /** While another guide leads: the place stays, and the time to follow begins again afterwards. */
     private void pause() {
         way = Route.NONE;
         walked = false;

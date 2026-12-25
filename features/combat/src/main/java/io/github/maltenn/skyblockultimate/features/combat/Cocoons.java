@@ -183,7 +183,7 @@ public final class Cocoons implements Feature {
             painted = -1;
         }
         if (!update.ended().isEmpty()) {
-            for (var end : update.ended()) times.record(end.lifetimeMillis() / 1000.0);
+            for (var end : update.ended()) if (end.whole()) times.record(end.lifetimeMillis() / 1000.0);
             estimate();
             for (var end : update.ended()) {
                 if (end.hatched()) triggers.fire(Id.of("cocoon.hatched"),
@@ -231,7 +231,7 @@ public final class Cocoons implements Feature {
         for (var c : live) {
             if (!wanted(c.name(), quest)) continue;
             int i = near++;
-            double left = estimate - (now - c.firstSeenMillis()) / 1000.0;
+            double left = estimate - (now - c.startedMillis()) / 1000.0;
             String time = left <= 0 ? "hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
             Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
             if (settings.get(LABELS)) {

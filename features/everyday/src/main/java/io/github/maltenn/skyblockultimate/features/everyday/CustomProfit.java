@@ -448,6 +448,7 @@ public final class CustomProfit implements Feature {
         final ValuePublisher<Double> amount, rate, total;
         final Map<Period, ValuePublisher<Double>> dated = new EnumMap<>(Period.class);
         final ValuePublisher<Long> items;
+        final Subscription resets;
         List<Row> rows = List.of();
         /** Of the shown period, and of the session. */
         double coins, session;
@@ -466,6 +467,11 @@ public final class CustomProfit implements Feature {
             rate = values.publish(ValueKey.of(prefix + "per_hour", Double.class));
             total = values.publish(ValueKey.of(prefix + "total", Double.class));
             items = values.publish(ValueKey.of(prefix + "items", Long.class));
+            resets = tracker.onReset(() -> {
+                basket.partial = false;
+                price();
+                CustomProfit.this.refresh();
+            });
         }
 
         ProfitBasket remembered() {
@@ -560,6 +566,7 @@ public final class CustomProfit implements Feature {
             rate.close();
             total.close();
             items.close();
+            resets.close();
         }
     }
 }

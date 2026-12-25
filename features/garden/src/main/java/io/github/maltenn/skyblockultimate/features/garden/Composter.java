@@ -17,7 +17,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
  * matter, fuel, time left and stored compost. An alert when it stops ({@code Time Left: INACTIVE})
  * while it was running. Verified in the 2026-12-14 live recording.
  */
-@RegisterFeature(id = "garden.composter", islands = {"garden"})
+@RegisterFeature(id = "garden.composter", islands = {"garden"}, ownOnly = true)
 public final class Composter implements Feature {
     public static final ValueKey<Long> ORGANIC_MATTER = ValueKey.of("garden.organic_matter", Long.class);
     public static final ValueKey<Long> FUEL = ValueKey.of("garden.composter_fuel", Long.class);

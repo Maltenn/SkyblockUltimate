@@ -161,8 +161,7 @@ public final class SlayerTracker implements Feature {
         Settings settings = context.service(Settings.class);
         Triggers triggers = context.service(Triggers.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        ValuePublisher<String> boss = context.own(values.publish(BOSS));
-        ValuePublisher<String> progress = context.own(values.publish(PROGRESS));
+        SlayerSidebar.READING.join(context);
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
@@ -187,18 +186,15 @@ public final class SlayerTracker implements Feature {
                 average.clear();
             }
         };
+        context.own(tracker.onReset(publishRates));
         context.on(SidebarChanged.class, e -> {
             Optional<Quest> quest = quest(e.sidebar());
             rng.sidebar(quest);
             spawn.sidebar(quest);
             if (quest.isEmpty()) {
-                boss.clear();
-                progress.clear();
                 bossUp = false;
                 return;
             }
-            boss.set(quest.get().boss());
-            progress.set(quest.get().progress());
             if (kept.questStart == null) {
                 kept.questStart = clock.instant();
             }
@@ -239,7 +235,7 @@ public final class SlayerTracker implements Feature {
             }
             triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;
-            bossUp = false;
+            // The sidebar still says "Slay the boss!" for a moment: bossUp waits for its next line.
             publishRates.run();
         }));
         context.scheduler().every(100, publishRates);

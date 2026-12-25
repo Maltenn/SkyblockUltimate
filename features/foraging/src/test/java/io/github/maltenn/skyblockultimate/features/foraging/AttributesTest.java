@@ -340,4 +340,32 @@ class AttributesTest {
         assertNotEquals(OptionalInt.of(0x66FF5555), mark(13).orElseThrow().highlight());
         assertFalse(draw(13, false).contains("Switched off"));
     }
+
+    /** A warp whose profile lines come after the player already opened something. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+    }
+
+    @Test void aMenuOpenedBeforeTheProfileIsKnownIsRead() {
+        warp();
+        page(5);
+        assertTrue(reads.isEmpty());
+        profile(1);
+        assertEquals(1, reads.size());
+        assertTrue(panel().contains("Attributes"), panel());
+        assertEquals("5", mark(9).orElseThrow().text().orElseThrow());
+    }
+
+    @Test void shardsSentAfterTheBoxWasReadCount() {
+        open("Hunting Box", icon(7, "Molthorn Shard", "Almighty Echo V (Global)", "Owned: 1 Shard"));
+        page(5);
+        assertEquals(0, values.get(READY).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        chat("You sent 3 Molthorn Shards to your Hunting Box.");
+        assertEquals(1, values.get(READY).orElseThrow());
+        page(5);
+        assertTrue(draw(9, false).contains("4 of 2 in box"), draw(9, false));
+    }
 }

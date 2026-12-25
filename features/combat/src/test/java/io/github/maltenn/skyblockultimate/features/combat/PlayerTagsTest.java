@@ -250,6 +250,23 @@ class PlayerTagsTest {
     }
 
     @Test
+    void afterAWarpAFriendAlreadyThereIsNoArrival() {
+        settings.set(ENTRIES, "Name||yellow|\nFriend||red|");
+        settings.set(LOBBY_ALERT, true);
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        // Every feature starts again, and the list comes before the first look around says who you are.
+        game.warp("mini2A", "hub", "Apple", uuid(9));
+        tab("Player1");
+        scan(new ArrayList<>());
+        tab("Player1", "Name");
+        assertTrue(events.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        tab("Player1", "Name", "Friend");
+        assertEquals(List.of(Map.of("name", "Friend")), events);
+    }
+
+    @Test
     void taggingSomeonePresentAndTransferringWithinTheHubStayQuiet() {
         settings.set(ENTRIES, "Name||yellow|");
         settings.set(LOBBY_ALERT, true);

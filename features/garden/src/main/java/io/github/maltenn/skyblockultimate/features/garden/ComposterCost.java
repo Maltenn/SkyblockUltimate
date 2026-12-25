@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@RegisterFeature(id = "garden.composter_cost", islands = {"garden"})
+@RegisterFeature(id = "garden.composter_cost", islands = {"garden"}, ownOnly = true)
 public final class ComposterCost implements Feature {
     private static final String PREFIX = "garden.composter_cost.";
     public static final Setting<String> INPUT = Setting.choice(PREFIX + "input_price", "buy", "buy", "order");
@@ -315,7 +315,10 @@ public final class ComposterCost implements Feature {
         long threshold = settings.get(WARN) * 60;
         boolean warning = !stopped && seconds < threshold;
         low.set(warning);
-        if (refill && seconds > 2 * threshold) {
+        // A small tank never reaches twice a long lead. Half way from the lead to full rearms it then.
+        long full = math.remaining(math.maxMatter(), math.maxFuel(), -1).seconds();
+        long rearm = full > threshold ? Math.min(2 * threshold, (threshold + full) / 2) : 2 * threshold;
+        if (refill && seconds > rearm) {
             lowSent(false);
         } else if (warning && !sent.low) {
             lowSent(true);

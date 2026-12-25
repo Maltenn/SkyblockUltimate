@@ -125,4 +125,26 @@ class ProfileIconsTest {
         harness.kernel().features().refresh();
         assertTrue(filter.decide(line).keeps());
     }
+
+    @Test
+    void aWarpKeepsRememberedNamesButNotTheLobby() {
+        var events = new ArrayList<Map<String, Object>>();
+        harness.services().triggers().listen(ProfileIcons.SEEN, events::add);
+        tab("[290] Skirtwearer ♲");
+        var filter = harness.services().chatFilter();
+        String line = "Party > Skirtwearer: hi";
+        assertTrue(filter.decide(line).decorates());
+        harness.warp("mini2B", "garden", "Lime", "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+        assertTrue(filter.decide(line).decorates());
+        var values = harness.kernel().services().get(Values.class);
+        assertEquals(2L, values.get(ProfileIcons.DECORATED).orElseThrow());
+        settings.set(ProfileIcons.REMEMBER, 0L);
+        assertTrue(filter.decide(line).keeps());
+        tab("[290] Skirtwearer ♲");
+        assertEquals(1, events.size());
+        settings.set(ProfileIcons.REMEMBER, 60L);
+        now = now.plusSeconds(3600);
+        harness.warp("mini3B", "hub", "Lime", "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+        assertTrue(filter.decide(line).keeps());
+    }
 }

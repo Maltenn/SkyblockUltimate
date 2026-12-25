@@ -164,4 +164,18 @@ class CocoonsTest {
         assertFalse(Cocoons.wanted("Tarantula Beast", "Revenant Horror IV"));
         assertTrue(Cocoons.wanted("Revenant Horror", "Revenant Horror IV"));
     }
+
+    /** The player walks up to somebody's cocoon that has been there for four seconds. */
+    @Test
+    void aCocoonFoundHalfwayDoesNotTeachAShortTime() {
+        settings.set(COCOON_TEXTURES, "abc");
+        settings.set(DEFAULT_HATCH, 70L);
+        for (int i = 0; i < 3; i++) {
+            read(TAG, BODY, new SeenEntity(10 + i, SeenEntity.HEAD, "texture:abc", 1, 64, 0, 1, 2, 80L));
+            label("Crypt Ghoul 3.0s");
+            now = now.plusSeconds(3);
+            read(TAG, BODY);
+        }
+        assertEquals(7.0, values.get(HATCH_SECONDS).orElseThrow());
+    }
 }

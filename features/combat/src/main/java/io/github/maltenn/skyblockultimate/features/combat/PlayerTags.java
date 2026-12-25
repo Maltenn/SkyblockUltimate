@@ -292,7 +292,7 @@ public final class PlayerTags implements Feature {
         if (partyCount == 0) partyNearby.clear();
         else partyNearby.set((long) partyCount);
         publish(n, joined.toString(), next);
-        if (changed) settings.set(ENTRIES, book.save());
+        if (changed) settings.set(ENTRIES, book.saveAll());
     }
 
     private void publish(int n, String list, List<Shape> next) {
@@ -351,6 +351,13 @@ public final class PlayerTags implements Feature {
         }
     }
 
+    /** After a warp the list can come before we know the player's own name. One name without a tag is then the player. */
+    private boolean onlyYou() {
+        if (incoming.size() != 1) return false;
+        String name = incoming.iterator().next();
+        return self.isBlank() ? book.named(name) == null : name.equalsIgnoreCase(self);
+    }
+
     private void readTab() {
         if (poll == null) return;
         var tab = state.tabList();
@@ -374,7 +381,7 @@ public final class PlayerTags implements Feature {
         }
         if (baseline && settings.get(LEAVE_ALERT) && incoming.contains(self.toLowerCase(Locale.ROOT))) left();
         // A new lobby lists the player alone for about a second before everyone else (live recording 2026-12-14).
-        if (!baseline && incoming.size() == 1 && incoming.contains(self.toLowerCase(Locale.ROOT))) {
+        if (!baseline && onlyYou()) {
             if (alone == 0) alone = 6;
         } else if (!incoming.isEmpty()) {
             baseline = true;

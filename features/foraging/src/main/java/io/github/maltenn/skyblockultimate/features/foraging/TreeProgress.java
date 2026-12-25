@@ -101,6 +101,8 @@ public final class TreeProgress implements Feature {
     private Integer lingering;
     private long shareUntil;
     private Double contribution;
+    /** The published session count. */
+    private long felled;
 
     @Override
     public void activate(FeatureContext context) {
@@ -339,12 +341,18 @@ public final class TreeProgress implements Feature {
     }
 
     private void publishSession() {
-        session.set((long) tracker.session("felled"));
+        felled = (long) tracker.session("felled");
+        session.set(felled);
         rate.set(tracker.perHour("felled"));
     }
 
     private void expire() {
         long now = clock.millis();
+        if (felled > 0 && tracker.session("felled") == 0) {
+            // Reset with /sbu tracker reset.
+            publishSession();
+            last.clear();
+        }
         if (run != null && run.expired(now)) run = null;
         if (shareUntil != 0 && now >= shareUntil) {
             share.clear();

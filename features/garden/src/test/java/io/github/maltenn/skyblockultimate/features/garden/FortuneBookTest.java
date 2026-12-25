@@ -88,5 +88,6 @@ class FortuneBookTest {
         public double perHour(String key) { throw new UnsupportedOperationException(); }
         public Duration activeTime() { throw new UnsupportedOperationException(); }
         public void resetSession() { throw new UnsupportedOperationException(); }
+        public io.github.maltenn.skyblockultimate.api.event.Subscription onReset(Runnable listener) { throw new UnsupportedOperationException(); }
     }
 }

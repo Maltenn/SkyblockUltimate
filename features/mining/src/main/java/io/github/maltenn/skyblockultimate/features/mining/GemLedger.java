@@ -27,6 +27,10 @@ final class GemLedger {
     private final ArrayDeque<Batch> deposits = new ArrayDeque<>();
     /** Gems a chest, corpse, dig or Nucleus bundle named in chat and that have not shown up yet. */
     private final ArrayDeque<Batch> gifts = new ArrayDeque<>();
+    /** Came out of a menu and was never counted: a later sack withdrawal of it has nothing to take back. */
+    private final ArrayDeque<Batch> moved = new ArrayDeque<>();
+    /** Taken back by a sack line that may come before the gems do: they are given back when they arrive. */
+    private final ArrayDeque<Batch> reversed = new ArrayDeque<>();
     private final ArrayDeque<Batch> pending = new ArrayDeque<>();
     private final ArrayDeque<Batch> window = new ArrayDeque<>();
     private Map<Type, Long> previous;
@@ -93,7 +97,7 @@ final class GemLedger {
     }
 
     private void prune(long now) {
-        for (var queue : java.util.List.of(credits, withdrawals, deposits, gifts)) {
+        for (var queue : java.util.List.of(credits, withdrawals, deposits, gifts, moved, reversed)) {
             while (!queue.isEmpty() && now - queue.getFirst().at > MATCH) queue.removeFirst();
         }
     }
@@ -112,10 +116,15 @@ final class GemLedger {
     }
 
     Map<Type, Long> inventory(Map<Type, Long> reading, long now) {
-        return inventory(reading, Map.of(), now);
+        return inventory(reading, Map.of(), false, now);
     }
 
     Map<Type, Long> inventory(Map<Type, Long> reading, Map<Type, Long> flawed, long now) {
+        return inventory(reading, flawed, false, now);
+    }
+
+    /** @param menu whether a menu was open since the last reading: what is new then was bought, taken out or claimed */
+    Map<Type, Long> inventory(Map<Type, Long> reading, Map<Type, Long> flawed, boolean menu, long now) {
         var old = previous;
         var oldFlawed = previousFlawed;
         previous = Map.copyOf(reading);
@@ -129,6 +138,9 @@ final class GemLedger {
             if (delta <= 0 || !gate(now)) continue;
             long amount = consume(gifts, type, consume(withdrawals, type, delta, now), now);
             long received = flawed.getOrDefault(type, 0L) - oldFlawed.getOrDefault(type, 0L);
+            long back = amount - consume(reversed, type, amount, now);
+            if (menu && amount > back) moved.add(new Batch(type, now, amount - back));
+            if (menu) amount = back;
             if (amount > 0) credits.add(record(gains, type, amount, received, now));
         }
         return gains;
@@ -145,9 +157,13 @@ final class GemLedger {
         var gains = new EnumMap<Type, Long>(Type.class);
         net.forEach((type, delta) -> {
             if (delta < 0) {
-                long remaining = consume(credits, type, -delta, now);
+                long counted = consume(moved, type, -delta, now);
+                long remaining = consume(credits, type, counted, now);
                 if (remaining > 0) withdrawals.add(new Batch(type, now, remaining));
-                if (remaining < -delta) gains.put(type, delta + remaining);
+                if (remaining < counted) {
+                    gains.put(type, remaining - counted);
+                    reversed.add(new Batch(type, now, counted - remaining));
+                }
             } else {
                 long amount = consume(gifts, type, consume(deposits, type, delta, now), now);
                 if (amount > 0) record(gains, type, amount, flawed.getOrDefault(type, 0L), now);
