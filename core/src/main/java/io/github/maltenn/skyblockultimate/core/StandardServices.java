@@ -657,6 +657,11 @@ public final class StandardServices {
         paths.setFooting(source);
     }
 
+    /** Corrections to the ways that come with the mod, from the data repository. */
+    public void setWayFixes(java.util.List<io.github.maltenn.skyblockultimate.core.data.WayFix> fixes) {
+        paths.setWayFixes(fixes);
+    }
+
     public void setVisibleBlocks(VisibleBlocks source) {
         visible = Objects.requireNonNull(source);
     }

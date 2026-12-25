@@ -697,6 +697,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
+        services.setWayFixes(directives.ways());
         var rejected = session.setPatternOverrides(directives.patternOverrides(), directives.patternKillTest());
         ChatStyle.patternsChanged();
         ChatHistory.patternsChanged();
