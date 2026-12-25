@@ -67,6 +67,19 @@ class SettingMovesTest {
     }
 
     @Test
+    void aNameTagDistanceForCrowdedIslandsStaysOnThem() {
+        String busy = "\"performance.preset\":\"light\",\"performance.preset_busy\":\"custom\",";
+        moves(busy + "\"performance.name_tag_distance\":40", busy + """
+                "performance.distance.enabled":true,
+                "performance.distance.where":"busy","performance.distance.players":0,"performance.distance.mobs":0,
+                "performance.distance.stands":0,"performance.distance.frames":0,"performance.distance.items":0,
+                "performance.distance.name_tags":40,"performance.distance.keep_names":"[lv, slayer"
+                """);
+        String far = busy + "\"performance.distance.enabled\":true,\"performance.distance.where\":\"everywhere\",";
+        moves(far + "\"performance.name_tag_distance\":40", far + "\"performance.name_tag_distance\":40");
+    }
+
+    @Test
     void theStricterNameTagDistanceWins() {
         String on = "\"performance.preset\":\"custom\",\"performance.distance.enabled\":true,";
         String keep = ",\"performance.distance.keep_names\":\"[lv, slayer\"";

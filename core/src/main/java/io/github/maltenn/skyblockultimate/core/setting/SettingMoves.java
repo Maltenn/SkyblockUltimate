@@ -41,7 +41,7 @@ final class SettingMoves {
     }
 
     /**
-     * Hide players and clutter had its own name tag distance, used with "My own numbers" only. It is now the one of
+     * Hide players and clutter had its own name tag distance, used with "My own numbers" only (everywhere or on crowded islands). It is now the one of
      * Hide far-away things, which is turned on for it with nothing else hidden. Without that preset it had no effect
      * and waits under its old id. Who already hides far-away things on crowded islands only keeps it that way.
      * Crowded islands can have the preset to themselves: then the limit is for those only, and waits where the new
