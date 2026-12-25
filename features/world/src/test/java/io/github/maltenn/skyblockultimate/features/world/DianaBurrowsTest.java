@@ -70,7 +70,8 @@ class DianaBurrowsTest {
             public Optional<ClickFaces> clickFaces(Vec3 corner) {
                 reads.add(corner);
                 if (open < 0) return Optional.empty();
-                var patch = new Box(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 1));
+                var patch = List.of(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 0), corner.add(.4, 1.004, .5),
+                        corner.add(.25, 1.004, 1), corner.add(0, 1.004, 1));
                 return Optional.of(new ClickFaces(corner, 64, open, open == 0 ? List.of() : List.of(patch)));
             }
         });
@@ -669,7 +670,7 @@ class DianaBurrowsTest {
         assertTrue(values.get(BurrowFaces.COVERED).isEmpty());
         assertTrue(values.get(BurrowFaces.PERCENT).isEmpty());
         assertFalse(shapes().toString().contains("step aside"));
-        assertFalse(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().min().y() == o.box().max().y()));
+        assertFalse(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
     }
 
     @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
@@ -683,8 +684,11 @@ class DianaBurrowsTest {
         var marker = Box.block(3, 69, 0).grow(.02);
         int colour = BurrowKind.TREASURE.colour;
         assertTrue(shapes().contains(new Shape.Outline(marker, colour, false, true)));
-        var patch = new Box(new Vec3(3, 70.004, 0), new Vec3(3.25, 70.004, 1));
-        assertTrue(shapes().contains(new Shape.Outline(patch, colour, true, false)));
+        // Five corners: one piece with four, and a triangle.
+        Vec3 first = new Vec3(3, 70.004, 0), bend = new Vec3(3.25, 70.004, 1), last = new Vec3(3, 70.004, 1);
+        int fill = colour & 0xFFFFFF | 0x60000000;
+        assertTrue(shapes().contains(new Shape.Quad(first, new Vec3(3.25, 70.004, 0), new Vec3(3.4, 70.004, .5), bend, fill)));
+        assertTrue(shapes().contains(new Shape.Quad(first, bend, last, last, fill)));
         assertTrue(values.get(BurrowFaces.COVERED).orElseThrow());
         assertEquals(25L, values.get(BurrowFaces.PERCENT).orElseThrow());
         assertFalse(shapes().toString().contains("step aside"));
@@ -735,8 +739,8 @@ class DianaBurrowsTest {
         feet = target.add(-3, 0, 0);
         game.ticks(5);
         assertEquals(new Vec3(60, 69, 0), reads.getFirst());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled()
-                && o.argb() == BurrowKind.GUESS.colour && !o.throughWalls()));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Quad q
+                && (q.argb() & 0xFFFFFF) == (BurrowKind.GUESS.colour & 0xFFFFFF)));
     }
 
     @Test void diggingClearsImmediately() {

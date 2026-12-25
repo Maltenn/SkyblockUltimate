@@ -88,6 +88,11 @@ public final class WarpSuggest implements Feature {
         private long typedAt;
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    /** The target when it was taken away. One that is put back close by with the same name is the same thing, moved. */
+    private record Gone(Waypoint marker, Visit visit, long at) {}
+    private static final long MOVES = 5_000;
+    private static final double MOVED = 48;
+    private Gone gone;
     private Kept kept;
     private Map<Waypoint, Visit> visits;
     private FeatureContext context;
@@ -97,7 +102,7 @@ public final class WarpSuggest implements Feature {
     private LandingBook book;
     private ValuePublisher<String> suggestion;
     private ValuePublisher<Long> saving, distance, known;
-    private Subscription learning, planning, widget;
+    private Subscription learning, planning, widget, changed;
     private String island, widgetTarget, previous, lastShown;
     private long shownAt;
     private WarpWays ways;
@@ -105,6 +110,7 @@ public final class WarpSuggest implements Feature {
     private boolean skipped, hasLanding;
     private List<Waypoint> markers = List.of();
     private Waypoint target, named;
+    private Visit visit;
     private Vec3 player;
     private TextInputs.Hint edit;
     private Warp pending;
@@ -144,7 +150,18 @@ public final class WarpSuggest implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, next -> relocate(next.orElse(""))));
         context.own(values.observe(SkyblockValues.SERVER, ignored ->
                 relocate(values.get(SkyblockValues.ISLAND).orElse(""))));
-        context.own(waypoints.onChange(() -> waypointsChanged(false)));
+        context.own(waypoints.onChange(() -> {
+            if (changed != null) return;
+            if (target == null || waypoints.on(island).stream().anyMatch(w -> w == target)) {
+                waypointsChanged(false);
+                return;
+            }
+            // A feature moves its marker by taking it away and putting it back: look once it did both.
+            changed = context.scheduler().after(1, () -> {
+                changed = null;
+                waypointsChanged(true);
+            });
+        }));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
@@ -194,6 +211,7 @@ public final class WarpSuggest implements Feature {
         }
         player = null;
         target = null;
+        visit = null;
         previous = lastShown = null;
         configure();
     }
@@ -289,12 +307,24 @@ public final class WarpSuggest implements Feature {
         Map<String, List<Waypoint>> elsewhere = new HashMap<>();
         visits.entrySet().removeIf(entry -> {
             String origin = entry.getValue().island;
-            if (origin.equals(island)) return !identities.containsKey(entry.getKey());
+            if (origin.equals(island)) {
+                if (identities.containsKey(entry.getKey())) return false;
+                if (entry.getValue() == visit) gone = new Gone(entry.getKey(), visit, now);
+                return true;
+            }
             return elsewhere.computeIfAbsent(origin, waypoints::on).stream().noneMatch(w -> w == entry.getKey());
         });
-        for (Waypoint marker : markers) visits.computeIfAbsent(marker, ignored -> new Visit(island, now));
+        for (Waypoint marker : markers) visits.computeIfAbsent(marker, moved -> visit(moved, now));
         if (named != null) visits.computeIfAbsent(named, ignored -> new Visit(island, now));
         plan(measure);
+    }
+
+    private Visit visit(Waypoint marker, long now) {
+        Gone old = gone;
+        if (old == null || now - old.at > MOVES || !old.visit.island.equals(island) || !old.marker.name().equals(marker.name())
+                || old.marker.center().distanceTo(marker.center()) > MOVED) return new Visit(island, now);
+        gone = null;
+        return old.visit;
     }
 
     private Waypoint choose(long now) {
@@ -324,7 +354,9 @@ public final class WarpSuggest implements Feature {
             visits.get(next).reached = true;
             next = choose(now);
         }
-        if (target != next) previous = null;
+        Visit of = next == null ? null : visits.get(next);
+        if (of != visit) previous = null;
+        visit = of;
         target = next;
         if (target == null) {
             if (planning != null) planning.close();

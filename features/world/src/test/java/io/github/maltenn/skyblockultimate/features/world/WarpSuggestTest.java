@@ -321,6 +321,26 @@ class WarpSuggestTest {
         assertEquals("castle", values.get(WarpSuggest.SUGGESTION).orElseThrow());
     }
 
+    @Test
+    void aMarkerThatKeepsMovingStillGetsAWarp() {
+        settings.set(WarpSuggest.IGNORE, "");
+        feet = new Vec3(.5, 77, -.5);
+        var store = game.services().waypoints();
+        var marker = store.temporary("hub", new Waypoint("Inquisitor", 44, 119, 95, 1));
+        boolean shown = false;
+        for (int step = 1; step <= 30; step++) {
+            game.ticks(4);
+            boolean now = values.get(WarpSuggest.SUGGESTION).isPresent();
+            assertTrue(now || !shown, "gone again at step " + step);
+            shown = now;
+            // As the features do it: the old one goes, a new one comes.
+            marker.close();
+            marker = store.temporary("hub", new Waypoint("Inquisitor", 44 + step % 7, 119, 95 + step % 5, 1));
+        }
+        assertEquals("wizard_tower", values.get(WarpSuggest.SUGGESTION).orElseThrow());
+        assertEquals(1, suggested.size(), "one thing, however often it moves");
+    }
+
     /** Only a few landings are measured at a time. */
     private void settle() { game.ticks(80); }
 
