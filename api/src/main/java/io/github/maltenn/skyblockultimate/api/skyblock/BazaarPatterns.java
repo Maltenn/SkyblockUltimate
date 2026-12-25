@@ -17,10 +17,10 @@ public final class BazaarPatterns {
 
     /** The tax rate a Bazaar page shows, as a fraction. */
     public static OptionalDouble tax(Menu menu) {
+        var match = TAX.compiled().matcher(""); // one for the page: a matcher per line was 12 KB each time a page changed
         for (var item : menu.items()) {
             for (String line : item.lore()) {
-                var match = TAX.compiled().matcher(line.strip());
-                if (match.matches()) {
+                if (match.reset(line.strip()).matches()) {
                     double percent = Double.parseDouble(match.group("tax"));
                     if (percent > 0 && percent <= 10) return OptionalDouble.of(percent / 100);
                 }
