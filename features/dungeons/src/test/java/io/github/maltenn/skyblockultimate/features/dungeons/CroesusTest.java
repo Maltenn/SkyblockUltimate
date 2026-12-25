@@ -160,6 +160,10 @@ class CroesusTest {
         assertEquals("T5", kuudra.label());
         assertEquals(CroesusLore.Status.OPENED, kuudra.status());
         assertFalse(kuudra.decoration().highlight().isPresent());
+        // Kuudra has no "No chests opened yet!" line.
+        var fresh = CroesusLore.run("Kuudra", List.of("Hot Tier", "")).orElseThrow();
+        assertEquals(CroesusLore.Status.UNOPENED, fresh.status());
+        assertEquals("T2", fresh.label());
         assertEquals(CroesusLore.Status.DONE, CroesusLore.run("Run", List.of(DONE, OPEN)).orElseThrow().status());
         assertTrue(CroesusLore.run("Next Page", List.of("Floor V")).isEmpty());
     }
@@ -210,7 +214,7 @@ class CroesusTest {
         assertEquals(1L, values.get(Croesus.UNCLAIMED).orElseThrow());
         travel("dungeon_hub");
         assertEquals(1, harness.alerts().size());
-        page("Croesus", new SlotItem(22, "minecraft:chest", null, 1, GameText.of("No Treasures!"), List.of()));
+        page("Croesus", new SlotItem(22, "minecraft:chest", null, 1, GameText.of("No treasures!"), List.of()));
         assertEquals(60L, values.get(Croesus.LEFT).orElseThrow());
         page("Croesus", icon(10, DONE), icon(11, OPEN));
         travel("hub");
@@ -257,5 +261,88 @@ class CroesusTest {
         var profit = CroesusLore.profit(lore, prices).orElseThrow();
         assertEquals(150, profit.coins());
         assertTrue(profit.decoration(false).toString().contains("150 NPC"));
+    }
+
+    private boolean covered(int slot) {
+        var menu = harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return harness.services().slotOverlays().menuPicture(menu.item(slot).orElseThrow(), menu).isPresent();
+    }
+
+    @Test
+    void hidesFinishedRunsWhenAsked() {
+        page("Croesus", run(10, "The Catacombs", NEW), run(11, "The Catacombs", DONE));
+        assertFalse(harness.services().slotOverlays().hasMenuPictures());
+        harness.kernel().services().get(Settings.class).set(Croesus.FINISHED, "hide");
+        page("Croesus", run(10, "The Catacombs", NEW), run(11, "The Catacombs", DONE));
+        assertTrue(covered(11));
+        assertFalse(covered(10));
+        assertTrue(mark(11).orElseThrow().text().isEmpty());
+        harness.accept(new Facts.MenuClosed(1));
+        assertFalse(harness.services().slotOverlays().hasMenuPictures());
+    }
+
+    @Test
+    void aUsedFeatherIsMarkedOnARunStillToOpen() {
+        page("Croesus", feather(10, NEW), feather(11, DONE), run(12, "The Catacombs", NEW, "Kismet Feather"));
+        assertEquals("K", mark(10).orElseThrow().corner().orElseThrow());
+        assertTrue(mark(11).orElseThrow().corner().isEmpty());
+        assertTrue(mark(12).orElseThrow().corner().isEmpty());
+    }
+
+    private static SlotItem feather(int slot, String status) {
+        String struck = CroesusLore.KISMET.examples().getFirst();
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of("The Catacombs"),
+                List.of(GameText.of(status), new GameText(struck, "§m" + struck)));
+    }
+
+    @Test
+    void onlyWonRunsAboveTheEntranceAreStored() {
+        var triggers = harness.kernel().services().get(Triggers.class);
+        triggers.fire(Id.of("dungeon.run_finished"), java.util.Map.of("floor", "F7"));
+        triggers.fire(DungeonStats.BOSS_DEFEATED, java.util.Map.of("floor", "E"));
+        assertEquals(60L, values.get(Croesus.LEFT).orElseThrow());
+        triggers.fire(DungeonStats.BOSS_DEFEATED, java.util.Map.of("floor", "F1"));
+        triggers.fire(Id.of("kuudra.run_recorded"), java.util.Map.of());
+        assertEquals(58L, values.get(Croesus.LEFT).orElseThrow());
+        assertEquals(2L, values.get(Croesus.UNCLAIMED).orElseThrow());
+        page("Croesus", new SlotItem(22, "minecraft:chest", null, 1, GameText.of("No treasures!"), List.of()));
+        assertEquals(60L, values.get(Croesus.LEFT).orElseThrow());
+    }
+
+    @Test
+    void saysOnceThatUnopenedRunsAreGoneSoon() {
+        List<Object> counts = new ArrayList<>();
+        harness.kernel().services().get(Triggers.class).listen(Id.of("dungeon.croesus_expiring"),
+                fields -> counts.add(fields.get("count")));
+        page("Croesus", run(10, "The Catacombs", NEW), run(11, "The Catacombs", NEW), run(12, "The Catacombs", DONE));
+        harness.accept(new Facts.MenuClosed(1));
+        travel("hub");
+        travel("dungeon_hub");
+        assertEquals(List.of(), counts);
+        time = time.plusSeconds(67 * 3600);
+        travel("hub");
+        travel("dungeon_hub");
+        travel("hub");
+        travel("dungeon_hub");
+        assertEquals(List.of(2L), counts);
+        assertEquals(List.of("chat [SBU] Croesus: 2 unopened runs are gone within 6h."), harness.alerts());
+    }
+
+    @Test
+    void anEveningOfRunsBringsOneLineAndNotOneAtEveryVisit() {
+        List<Object> counts = new ArrayList<>();
+        harness.kernel().services().get(Triggers.class).listen(Id.of("dungeon.croesus_expiring"),
+                fields -> counts.add(fields.get("count")));
+        for (int i = 0; i < 12; i++) {
+            harness.kernel().services().get(Triggers.class).fire(DungeonStats.BOSS_DEFEATED, java.util.Map.of("floor", "F7"));
+            time = time.plusSeconds(1800);
+        }
+        time = time.plusSeconds(62 * 3600);
+        for (int i = 0; i < 6; i++) {
+            travel("hub");
+            travel("dungeon_hub");
+            time = time.plusSeconds(1800);
+        }
+        assertEquals(1, counts.size(), counts.toString());
     }
 }

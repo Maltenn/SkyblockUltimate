@@ -1,0 +1,73 @@
+# Game text audit, 2026-12-24
+
+Rule 14 check of every piece of game text added or changed since the [audit of 2026-12-21](../../2026-12-21/README.md):
+about 1,100 patterns, the text compared without a pattern, 57 data tables, island scopes, sounds and commands. 18 areas,
+one report each beside this page. Proof was, in this order: Marc's recordings of 2026-12-14 and 2026-12-17 (private,
+never committed), then a reference mod that reads the same text live. Nothing here was checked in the live game.
+
+## Would have been dead or wrong live, most players first
+
+| What | Why | Report |
+| --- | --- | --- |
+| Mana cost of a held item read as 0 | The live line ends with a private-use icon | [api1](api1.md) |
+| Favourite pets not recognised in the Pets menu, Exp Share and item level | The live name starts with a star | [api1](api1.md), [items2](items2.md) |
+| Slayer bosses never counted as bosses (card, health, Voidgloom, Blaze and Revenant guides) | Live tags have no skull | [engine](engine.md) |
+| Slayer RNG meter, slayer level and tiers not read from the menus | The numbers are on the next line | [combat2](combat2.md) |
+| No price for renamed enchantment books, books by name and seven shards | The game kept the old ids | [data](data.md) |
+| Warps to Lotus Atoll, Torrhus and others unknown | Missing in our lists, present in the live menu | [scopes](scopes.md), [world2](world2.md) |
+| Protector, Broodmother and dragon never read from the tab list | They are lines under `Area:`, not widgets | [combat1](combat1.md) |
+| Stats and Guide menus taken for Bazaar products | The title pattern was too wide | [engine](engine.md) |
+| Empty Croesus runs never cleared, unopened Kuudra runs not counted | Capital letter; no status line at all | [dungeons2](dungeons2.md) |
+| Carnival prompts without keys | Each choice is on its own line | [everyday2](everyday2.md) |
+| Mining weight had no XP with Mining maxed | A maxed skill shows only the total | [minefish](minefish.md) |
+
+What could not be proven, most players first, with a walk to settle it: [unproven texts](../../../unproven-text.md).
+
+## Second round (2026-12-25)
+
+12 more passes over the joined result (`r2-*.md`): Marc's recordings replayed through all features, a review of every
+fix, SkyHanni 9.8.0 for the sidebar, what the reference mods changed since October, and patterns older than the last
+audit. The review found no wrong fix. Newly found, dead or wrong live, most players first:
+
+| What | Why | Report |
+| --- | --- | --- |
+| "God Potion Off" while one was running | The tab footer says it in words | [replay2](r2-replay2.md), [replay1](r2-replay1.md) |
+| Chat lines of Crimson Isle faction members not seen as player chat | Their badge follows the name | [old1](r2-old1.md), [mutate](r2-mutate.md) |
+| Your own slayer miniboss never announced | The live line has no "SLAYER" | [replay2](r2-replay2.md) |
+| Collection tier numbers missing, Crafted Minions wrong, Bits per cookie 20 % low, Fairy Souls guide half read | Tests used made-up pages | [replay1](r2-replay1.md), [replay2](r2-replay2.md) |
+| Slayer progress lost, objective lost with four of eight arrows, server not read in dungeons | The sidebar cuts long lines and adds words | [board](r2-board.md) |
+| Pages of starred backpacks unknown | The star is part of the title | [drift1](r2-drift1.md) |
+| Power Stone tiers, labels of Bazaar books | Arabic levels, other words | [old2](r2-old2.md) |
+| Mining ticks of 7 gemstones | Strengths from before patch 0.27.3 | [drift2](r2-drift2.md) |
+| Raw ids of shards and books in the recipe viewers | Old ids, new names | [platform](r2-platform.md) |
+
+## Third round (2026-12-25)
+
+What only shows with real server data: a replay with menus cut in half ([live](r3-live.md)) and the output of 42 features
+put beside the recorded page by hand ([compare](r3-compare.md)).
+
+| What | Why |
+| --- | --- |
+| Seven menu cards could miss half of a page (Museum, Gifts, Garden shops, Hoppity's Collection, both weights, Greenhouse) | In 67 of 1,197 recorded menus the items came over two ticks. Capture now waits for the whole menu (`MenuArrival`) |
+| 35 rows for one God Potion | `/effects` lists each of its effects |
+| "No Bits left to earn" at every start | The first reading counted as news |
+| A stack taken from an open sack subtracted twice | The chat summary came six seconds later |
+| Next special mayor one year early | The election of a year decides the next one |
+| "Salvage: safe" on dungeon accessories and the Dungeonbreaker, a class icon priced as a Water Bottle | They share a lore line or an id |
+
+The seven features that landed the same night (PR 1428) got the same check ([garden and everyday](r4-a.md), [mining and fishing](r4-b.md)): the zoo pet
+shortly before a zoo, "Not Unlocked!" on a new Garden and a friend's Vanquisher were wrong.
+
+24 features that read a menu we have no recording of stay unchecked against a real page: listed in [compare](r3-compare.md).
+
+What nobody could prove is in one ranked list for a live playtest: [unproven-text.md](../../../unproven-text.md).
+
+## Lessons
+
+- A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.
+- SkyHanni removed `ScoreboardPattern.kt` after 9.8.0. Check sidebar text against the tag `9.8.0`, not the newest version.
+- Lore keeps the icons Hypixel puts behind numbers. A whole-line pattern for lore needs them optional.
+- A menu often splits a label and its value over two lines. Test with a recorded page, not a made-up one.
+- The sidebar cuts long lines anywhere. Read what is left of a word, too.
+- Replay the recordings through a new feature before calling it done. It found faults that careful reading had missed.
+- An example nobody can find in a recording or a reference mod is a guess, whatever its label says.

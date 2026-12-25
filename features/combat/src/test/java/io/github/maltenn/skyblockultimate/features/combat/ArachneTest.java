@@ -285,6 +285,29 @@ class ArachneTest {
     }
 
     @Test
+    void crystalSpeechKeepsTheCountdown() {
+        // Order and times from a live recording (2026-12-17).
+        chat(CRYSTAL);
+        chat("[BOSS] Arachne: So it is time.");
+        assertEquals("summoning", values.get(STATE).orElseThrow());
+        now += 6000;
+        chat("[BOSS] Arachne: I have been waiting.");
+        chat("[BOSS] Arachne: A line nobody has recorded.");
+        assertEquals("summoning", values.get(STATE).orElseThrow());
+        assertEquals(0, events.getOrDefault("arachne.started", List.of()).size());
+        now += 15000;
+        chat(START);
+        assertEquals("alive", values.get(STATE).orElseThrow());
+        now += 45000;
+        chat(DOWN);
+        assertEquals(45L, values.get(LAST_SECONDS).orElseThrow());
+        now += 31000;
+        read();
+        chat("[BOSS] Arachne: This isn't the end. You will learn how resourceful spiders are.");
+        assertTrue(values.get(STATE).isEmpty());
+    }
+
+    @Test
     void forgottenFightExpiresWithoutDespawnLine() {
         chat(START);
         now += 659_000;
@@ -348,7 +371,7 @@ class ArachneTest {
         for (int i = 0; i < 2; i++) {
             chat(AreaBosses.CALLING.examples().getFirst());
             now += 17000;
-            chat("[BOSS] Arachne: Welcome!");
+            chat("[BOSS] Arachne: A befitting welcome!");
             now += 30000;
             chat(DOWN);
         }
@@ -359,5 +382,60 @@ class ArachneTest {
         assertTrue(values.get(STATE).isEmpty());
         chat(AreaBosses.CALLING.examples().getFirst());
         assertEquals(19L, values.get(COUNTDOWN_SECONDS).orElseThrow());
+    }
+
+    private String card() {
+        return io.github.maltenn.skyblockultimate.core.ui.ElementText.of(content(values));
+    }
+
+    @Test
+    void theCardNamesWhatComesNextInEveryPhase() {
+        assertEquals("", card());
+        chat(CRYSTAL);
+        assertTrue(card().contains("Arrives in  0:21–0:37"), card());
+        now = 21000;
+        chat(START);
+        read(BOSS.replace("100k/", "62k/"));
+        assertTrue(card().contains("Health  62k/100k") && card().contains("Next  Brood at 50% HP"), card());
+        read("Arachne's Brood 12❤", "Arachne's Brood 9❤");
+        assertTrue(card().contains("Brood  2 left") && !card().contains("Health"), card());
+        read(BOSS.replace("100k/", "45k/"));
+        assertTrue(card().contains("Next  Brood at 20% HP"), card());
+        chat(ArachnePatterns.VENOM.examples().getFirst());
+        assertTrue(card().contains("Venom  1 hit") && !card().contains("hits"), card());
+        read(BOSS.replace("100k/", "15k/"));
+        assertTrue(card().contains("Next  Last phase"), card());
+        now += 90_000;
+        chat(DOWN);
+        chat("                 Your Damage: 1,155,000 (Position #1)");
+        for (String part : List.of("Killed in  1:30", "| Best |", "Best time  1:30", "Damage  1,155,000 · #1"))
+            assertTrue(card().contains(part), part + " in " + card());
+    }
+
+    @Test
+    void alertsAndLearningCanBeSwitchedOff() {
+        settings.set(PHASE_ALERT, false);
+        settings.set(VENOM_ALERT, false);
+        settings.set(RECAP, false);
+        settings.set(LEARN, false);
+        for (int i = 0; i < 2; i++) {
+            chat(AreaBosses.CALLING.examples().getFirst());
+            now += 17000;
+            chat("[BOSS] Arachne: Welcome!");
+            read(BOSS);
+            read(BOSS.replace("100k/", "49k/"));
+            read("Arachne's Brood 12❤");
+            chat(ArachnePatterns.VENOM.examples().getFirst());
+            read(BOSS.replace("100k/", "49k/"));
+            now += 30000;
+            chat(DOWN);
+            now += 16000;
+            game.ticks(20);
+        }
+        assertEquals(List.of(), game.alerts());
+        assertFalse(lines.contains("Arachne returns"));
+        assertTrue(events.containsKey("arachne.brood"));
+        chat(AreaBosses.CALLING.examples().getFirst());
+        assertEquals(19L, values.get(COUNTDOWN_SECONDS).orElseThrow(), "nothing was learned");
     }
 }

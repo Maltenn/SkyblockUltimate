@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -76,6 +77,34 @@ class AbilityCooldownsTest {
         game.kernel().events().post(new ItemUsed(stack, new Vec3(0, 0, 0), new Vec3(0, 0, 1), now.toEpochMilli()));
     }
 
+    private void sound(float pitch) {
+        game.kernel().events().post(new SoundHeard("minecraft:entity.enderman.teleport", pitch, 1,
+                new Vec3(3, 64, 3), false, now.toEpochMilli()));
+    }
+
+    /** Lore: live recording. The action bar has no mana line for this pull any more, only the sound tells. */
+    @Test
+    void gravityStormStartsFromItsSound() {
+        sound(0.61904764f);
+        assertTrue(used.isEmpty(), "no wand in hand");
+        held.set(ItemReader.read(Map.of("id", "GYROKINETIC_WAND"), "Gyrokinetic Wand", List.of(
+                "Ability: Gravity Storm LEFT CLICK", "Soulflow Cost: 10", "Mana Cost: 1,200", "Cooldown: 30s", "",
+                "Ability: Cells Alignment RIGHT CLICK", "Soulflow Cost: 5", "Mana Cost: 220", "Cooldown: 10s"), 1).orElseThrow());
+        sound(0.6984127f);
+        assertTrue(used.isEmpty(), "the wormhole's pitch");
+        sound(0.61904764f);
+        game.accept(new Facts.Chat(GameText.of("-1200 Mana (Gravity Storm)"), true));
+        advance(5000);
+        sound(0.61904764f);
+        assertEquals(List.of(Map.of("ability", "Gravity Storm", "item", "GYROKINETIC_WAND", "seconds", 30.0)), used);
+        assertEquals(30000, values.get(COOLDOWNS).orElseThrow().entries().getFirst().readyMillis());
+        held.clear();
+        advance(26000);
+        sound(0.61904764f);
+        assertEquals(1, used.size());
+        assertEquals(1, ready.size());
+    }
+
     @Test
     void confirmsPublishesAndAlertsOnce() {
         settings.set(AbilityCooldowns.TITLE, true);
@@ -114,7 +143,7 @@ class AbilityCooldownsTest {
 
     @Test
     void clicksRequirePlainRightClickNoManaAndEnabledDetection() {
-        click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45", "Cooldown: 3s"));
+        click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45\uE003", "Cooldown: 3s"));
         click(item("Ability: Test SNEAK RIGHT CLICK", "Cooldown: 3s"));
         cast("Instant Transmission", 0);
         var leap = item("Ability: Spirit Leap RIGHT CLICK", "Cooldown: 3s");

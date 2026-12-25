@@ -200,6 +200,13 @@ public final class BitsStatus implements Feature {
         if (reading.seconds() != null) pool.until = clock.millis() + reading.seconds() * 1000;
         if (reading.purse() != null && purse != null) purse = reading.purse();
         if (reading.available() != null) pool.read(reading.available(), clock.millis());
+        if (before < 0) {
+            // The first number of a profile is what already was, not news.
+            pool.low = pool.available <= settings.get(WARN);
+            pool.empty = pool.available == 0;
+        }
+        // The table of ranks is a fallback: the menu's own number has the profile's bonuses in it.
+        if (reading.perCookie() != null && reading.perCookie() > 0) pool.perCookie = reading.perCookie();
         publish();
         if (before >= 0 && pool.available > before) gained(pool.available - before, "menu");
     }

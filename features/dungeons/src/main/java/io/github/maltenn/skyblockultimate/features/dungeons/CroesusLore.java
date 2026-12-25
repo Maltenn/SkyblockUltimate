@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 
 /** Plain-text menu patterns. A live recording is still needed for both NPCs. */
 final class CroesusLore {
+    /** Source: SkyHanni CroesusChestTracker.kt, a crossed-out line; OBSERVED */
+    static final TextPattern KISMET = pattern("kismet_used", "Kismet Feather", "Kismet Feather");
     /** Source: Odin Croesus.kt; OBSERVED */
     static final TextPattern CATACOMBS = pattern("catacombs", "(?:Master Mode )?The Catacombs",
             "The Catacombs", "Master Mode The Catacombs");
@@ -19,6 +21,8 @@ final class CroesusLore {
     static final TextPattern MASTER = pattern("master", ".*Master.*", "Master Mode The Catacombs");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern UNOPENED = pattern("unopened", "No chests opened yet!", "No chests opened yet!");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern EMPTY = pattern("empty", "(?i)No treasures!", "No treasures!");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern OPENED = pattern("opened", "Opened [cC]hest:.*", "Opened Chest: Wood", "Opened chest:");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
@@ -119,6 +123,8 @@ final class CroesusLore {
                     }
                 }
             }
+            // A Kuudra run prints no line while it is unopened (SkyHanni CroesusChestTracker.kt).
+            if (status == null && tier > 0) status = Status.UNOPENED;
             String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
             return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
         }

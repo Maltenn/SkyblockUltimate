@@ -44,6 +44,7 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -419,7 +420,7 @@ public final class ItemHooks {
                 }
                 if (!edits.isEmpty()) {
                     int start = lore.isEmpty() && dye != null ? lines.size()
-                            : LoreSplice.locate(lines, lore, Component::getString);
+                            : LoreSplice.locate(lines, lore, GameTexts::plain);
                     if (start >= 0) {
                         if (rewrite) beforeEdits = List.copyOf(lines);
                         var originals = List.copyOf(lines.subList(start, start + lore.size()));
@@ -631,6 +632,11 @@ public final class ItemHooks {
                 LOG.error("Skyblock Ultimate could not draw slot overlays", e);
             }
         }
+    }
+
+    /** One mark on a slot of our own menus, which the overlays leave alone. */
+    public static void mark(GuiGraphicsExtractor graphics, SlotWidget widget, SlotDecoration decoration) {
+        draw(graphics, Minecraft.getInstance().font, widget, widget.slot().getItem(), decoration);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, ItemStack stack,

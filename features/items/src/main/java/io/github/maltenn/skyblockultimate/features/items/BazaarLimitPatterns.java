@@ -7,7 +7,7 @@ final class BazaarLimitPatterns {
 
     private static final String NUMBER = "[0-9][0-9,]*(?:\\.[0-9]+)?[kmb]?";
 
-    /** Source: SkyHanni BazaarApi.kt (inventory.bazaar.transaction); OBSERVED */
+    /** Source: SBU raw recordings (not committed), SkyHanni BazaarApi.kt (inventory.bazaar.transaction); VERIFIED for Bought, OBSERVED for Sold */
     static final TextPattern INSTANT = TextPattern.anchored("chat.bazaar.instant", "[Bazaar]",
             "(?i)^\\[Bazaar] (?<kind>Bought|Sold) (?<amount>" + NUMBER + ")x (?<item>.+?) for "
                     + "(?<coins>" + NUMBER + ") coins?[!.]?$",

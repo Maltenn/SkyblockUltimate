@@ -49,7 +49,7 @@ class VisitorTallyTest implements VisitorTally.Store {
             var button = new MenuItem(2, "button", Optional.empty(), 1, "Accept Offer",
                     List.of("+2 Bits", "Items Required:", "Wheat x" + quantity, "Rewards:", "+20 Garden Experience",
                             "+18.2k Farming XP ❤", "Space Helmet", "+12 Bits", "+968 Mithril Powder",
-                            "+754 Gemstone Powder", "+2 Pelts", "+150 Copper ❤", "Click to give!", "+3 Bits"));
+                            "+754 Gemstone Powder", "+1 Pelt", "+150 Copper ❤", "Click to give!", "+3 Bits"));
             var menu = new Menu("", "Duke", Optional.empty(), 54, List.of(button));
             stay.observe(VisitorOffer.read(menu, "").orElseThrow(), menu, 0);
         }
@@ -68,7 +68,7 @@ class VisitorTallyTest implements VisitorTally.Store {
         assertEquals(12, counts.get("bits"));
         assertEquals(968, counts.get("mithril"));
         assertEquals(754, counts.get("gemstone"));
-        assertEquals(2, counts.get("pelts"));
+        assertEquals(1, counts.get("pelts"));
         assertEquals(1, counts.get("reward.space_helmet"));
         tally.record(result, Optional.of(new VisitorQuote(List.of(), List.of(), OptionalDouble.of(50),
                 OptionalDouble.empty(), OptionalDouble.empty())), 3);

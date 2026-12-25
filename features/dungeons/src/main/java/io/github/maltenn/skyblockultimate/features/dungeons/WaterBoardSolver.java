@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 
 @RegisterFeature(id = "dungeons.water_board", islands = {"dungeon"})
 public final class WaterBoardSolver implements Feature {
+    public static final Setting<String> PLAN = Setting.choice("dungeons.water_board.plan", "steady", "steady", "fast");
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.water_board.marks", true);
     public static final Setting<Boolean> PATH = Setting.toggle("dungeons.water_board.path", true);
     public static final Setting<Boolean> PREVIEW = Setting.toggle("dungeons.water_board.preview", true);
@@ -31,6 +32,8 @@ public final class WaterBoardSolver implements Feature {
     public static final ValueKey<Long> STEPS_LEFT = ValueKey.of("dungeon.water_board_steps_left", Long.class);
     public static final ValueKey<Double> FINISH = ValueKey.of("dungeon.water_board_finish", Double.class);
     public static final ValueKey<String> GATES = ValueKey.of("dungeon.water_board_gates", String.class);
+    /** A timed plan stays this many ticks past a lever that was not pulled. */
+    private static final int LATE = 30;
     static final ValueKey<Card> CARD = ValueKey.of("dungeon.water_board_card", Card.class);
 
     record Card(String step, String next, String finish, String hint) {
@@ -56,6 +59,7 @@ public final class WaterBoardSolver implements Feature {
     private ValuePublisher<String> gates;
     private ValuePublisher<Card> card;
     private final RunClock clock = new RunClock();
+    private final TickClock ticks = new TickClock();
     private final PuzzleRows rows = new PuzzleRows();
     private final List<Subscription> watches = new ArrayList<>();
     private final List<Integer> positions = new ArrayList<>();
@@ -71,6 +75,7 @@ public final class WaterBoardSolver implements Feature {
     private InstantSource time;
     private Pattern name;
     private TabList previous;
+    private PuzzleRoom room;
     private WaterFrame frame;
     private WaterBoard board;
     private WaterPlanner planner;
@@ -78,7 +83,7 @@ public final class WaterBoardSolver implements Feature {
     private WaterSim prediction;
     private long start = -1, usedAt, hintUntil, outletAt;
     private int step, flips, replans, used = -1, outlet = -1, shown = -1;
-    private boolean near, planned, fired, corrected, mirrored;
+    private boolean near, planned, fired, corrected, mirrored, timed, draining, restart;
 
     @Override
     public void activate(FeatureContext context) {
@@ -104,16 +109,23 @@ public final class WaterBoardSolver implements Feature {
                 .content(v -> DungeonCard.alone(v, WaterBoardSolver::part))
                 .preview(CARD, new Card("Step 2/5", "Gold  now", "12.3s", "")).build()));
         context.own(this::release);
+        room = new PuzzleRoom(context, () -> { }, "Water Board");
+        context.on(ConnectionSample.class, sample -> ticks.accept(sample, time.millis()));
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, time.millis()));
+        context.own(settings.onChange(PLAN, value -> {
+            if (board != null && start < 0) search(null);
+            draw();
+        }));
         for (var setting : List.of(MARKS, PATH, PREVIEW, HUD, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> draw()));
         }
         var chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> reset()));
-        context.own(chat.on(context.featureId(), SplitCues.END, m -> reset()));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> leave()));
+        context.own(chat.on(context.featureId(), SplitCues.END, m -> leave()));
         clock.update(DungeonText.lines(game.sidebar()));
         context.on(SidebarChanged.class, event -> {
             boolean running = clock.floor() != null;
-            if (clock.update(DungeonText.lines(event.sidebar())) && running) reset();
+            if (clock.update(DungeonText.lines(event.sidebar())) && running) leave();
         });
         context.on(TabWidgetChanged.class, e -> refresh());
         context.on(MobsUpdated.class, e -> scan());
@@ -160,6 +172,11 @@ public final class WaterBoardSolver implements Feature {
         finish.clear();
     }
 
+    private void leave() {
+        room.forget();
+        reset();
+    }
+
     private void reset() {
         previous = game.tabList();
         release();
@@ -172,7 +189,7 @@ public final class WaterBoardSolver implements Feature {
         used = outlet = shown = -1;
         step = flips = replans = 0;
         hintUntil = 0;
-        near = planned = fired = corrected = false;
+        near = planned = fired = corrected = timed = draining = restart = false;
         mapping = new WaterOutlets();
         clearOrder();
         gates.clear();
@@ -208,6 +225,7 @@ public final class WaterBoardSolver implements Feature {
             reset();
             return;
         }
+        if (frame == null && room.here() && room.frame() != null) lock(WaterFrame.of(room.frame()));
         if (frame == null) WaterFrame.find(mobs.blocks()).ifPresent(this::lock);
         if (frame == null) return;
         if (frame.at(15, 70, 26).distanceTo(player) > 40) {
@@ -247,13 +265,18 @@ public final class WaterBoardSolver implements Feature {
                 if (Integer.bitCount(changed) == 1) moved(Integer.numberOfTrailingZeros(changed));
                 else search("lever");
             }
-            if (start < 0 && board.wet.get(WaterBoard.ENTRY)) water(time.millis());
-            if (old.wet.get(WaterBoard.ENTRY) && !board.wet.get(WaterBoard.ENTRY)) {
-                start = -1;
-                search("water");
+            boolean on = board.wet.get(WaterBoard.ENTRY);
+            if (old.wet.get(WaterBoard.ENTRY) != on) {
+                source(on, time.millis());
+            } else if (start < 0 && (draining ? board.wet.isEmpty() : timed && !board.wet.isEmpty())) {
+                search(null);
+            } else if (timed && start >= 0) {
+                // Players timed this plan. The board is judged when it should be done.
+                draw();
+                return;
             } else if (start < 0 && (old.closed != board.closed || !Arrays.equals(old.outlets, board.outlets))) {
                 search("water");
-            } else if (prediction != null && start >= 0) {
+            } else if (prediction != null && start >= 0 && !restart) {
                 prediction.run(elapsed());
                 var delta = prediction.wet();
                 delta.xor(board.wet);
@@ -265,7 +288,7 @@ public final class WaterBoardSolver implements Feature {
     }
 
     private int elapsed() {
-        return start < 0 ? 0 : (int) Math.max(0, (time.millis() - start) / 50);
+        return start < 0 ? 0 : (int) ticks.since(start, time.millis()).ticks();
     }
 
     private void fire(String event, Map<String, Object> fields) {
@@ -275,10 +298,15 @@ public final class WaterBoardSolver implements Feature {
     private void search(String reason) {
         plan = null;
         clearOrder();
-        planner = new WaterPlanner(board, elapsed());
-        prediction = new WaterSim(board, elapsed());
         step = 0;
-        fired = false;
+        fired = timed = restart = false;
+        if (!board.wet.get(WaterBoard.ENTRY)) start = -1;
+        draining = start < 0 && !board.wet.isEmpty() && WaterPlans.known(board);
+        planner = null;
+        if (start < 0) plan = WaterPlans.plan(board, settings.get(PLAN).equals("fast")).orElse(null);
+        if (plan != null) timed = planned = true;
+        else if (!draining) planner = new WaterPlanner(board, elapsed(), lead());
+        prediction = new WaterSim(board, elapsed());
         if (reason != null && near) {
             replans++;
             hintUntil = time.millis() + 2000;
@@ -286,29 +314,101 @@ public final class WaterBoardSolver implements Feature {
         }
     }
 
+    private int[] lead() {
+        int[] lead = new int[6];
+        var player = mobs.player().orElse(null);
+        if (start < 0 || player == null) return lead;
+        for (int type = 0; type < 6; type++) {
+            lead[type] = 6 + WaterFrame.walk(player.distanceTo(frame.lever(positions.get(type))) + 4);
+        }
+        return lead;
+    }
+
     private WaterPlanner.Move current() {
         return plan == null || step >= plan.moves().size() ? null : plan.moves().get(step);
     }
 
+    /** The step this lever does now, or -1. Levers before the water go in any order. */
+    private int due(int type) {
+        if (plan == null) return -1;
+        int now = elapsed();
+        for (int i = step; i < plan.moves().size(); i++) {
+            var move = plan.moves().get(i);
+            if (move.type() == type) {
+                if (type == WaterFrame.SOURCE && move.tick() == 0) return i == step ? i : -1;
+                return start < 0 || Math.abs(move.tick() - now) <= (timed ? LATE : 5) ? i : -1;
+            }
+            if (start < 0 && move.type() == WaterFrame.SOURCE) return -1;
+        }
+        return -1;
+    }
+
     private void moved(int type) {
         flips++;
+        int found = due(type);
+        prediction.run(elapsed());
+        prediction.flip(type);
         var move = current();
-        if (move == null || move.type() != type || start >= 0 && Math.abs(move.tick() - elapsed()) > 5) {
-            search("lever");
-        } else {
+        if (found > step) {
+            var moves = new ArrayList<>(plan.moves());
+            moves.add(step, moves.remove(found));
+            plan = new WaterPlanner.Plan(List.copyOf(moves), plan.finish());
+        }
+        if (found >= 0 || !timed && start >= 0 && move != null && move.type() == type
+                && shift(step + 1, prediction.snapshot())) {
             step++;
             fired = false;
-            prediction.run(elapsed());
-            prediction.flip(type);
+        } else {
+            search("lever");
         }
         draw();
     }
 
+    /** A lever came late: keeps the plan when its other steps, moved along, still open the doors. */
+    private boolean shift(int from, WaterSim sim) {
+        var moves = new ArrayList<>(plan.moves());
+        int wrong = ~sim.closed, before = sim.tick;
+        for (int i = from; i < moves.size(); i++) {
+            var move = moves.get(i);
+            int previous = i == 0 ? move.type() : moves.get(i - 1).type();
+            before = Math.max(move.tick(), i == step ? before : before + WaterFrame.walk(previous, move.type()));
+            moves.set(i, new WaterPlanner.Move(move.type(), before));
+            sim.run(before);
+            if ((sim.closed & wrong) != 0) return false;
+            sim.flip(move.type());
+        }
+        while (!sim.settled() && sim.tick - before < 480) {
+            sim.pulse();
+            if ((sim.closed & wrong) != 0) return false;
+        }
+        if (sim.closed != 0) return false;
+        plan = new WaterPlanner.Plan(List.copyOf(moves), Math.max(plan.finish(), sim.lastToggle));
+        return true;
+    }
+
     private void water(long at) {
-        start = at;
+        // The times of a plan count from the pull, the water shows a moment later.
+        start = used == WaterFrame.SOURCE && at >= usedAt && at - usedAt <= 1000 ? usedAt : at;
         if (board != null) {
             board.wet.set(WaterBoard.ENTRY);
             moved(WaterFrame.SOURCE);
+        }
+    }
+
+    /** The water at the entrance came or went. */
+    private void source(boolean on, long at) {
+        if (on && start < 0) {
+            water(at);
+            return;
+        }
+        board.wet.set(WaterBoard.ENTRY, on);
+        if (start < 0) return;
+        if (timed && due(WaterFrame.SOURCE) >= 0) {
+            moved(WaterFrame.SOURCE);
+        } else if (!on || timed) {
+            boolean asked = restart;
+            if (!on) start = -1;
+            search(asked ? null : "water");
         }
     }
 
@@ -316,8 +416,12 @@ public final class WaterBoardSolver implements Feature {
         if (frame == null) return;
         var p = event.position();
         int to = WaterFrame.IDS.indexOf(event.to());
-        if (to == WaterFrame.SOURCE && p.equals(frame.cell(WaterBoard.ENTRY, 0)) && start < 0) {
-            water(event.atMillis());
+        if (p.equals(frame.cell(WaterBoard.ENTRY, 0))) {
+            boolean on = to == WaterFrame.SOURCE;
+            if (board != null && board.wet.get(WaterBoard.ENTRY) != on) {
+                source(on, event.atMillis());
+                draw();
+            } else if (board == null && on && start < 0) water(event.atMillis());
             return;
         }
         if (board == null) return;
@@ -345,15 +449,9 @@ public final class WaterBoardSolver implements Feature {
             board.wet.set(i);
         } else if (front) {
             board.wet.clear(i);
-            if (i == WaterBoard.ENTRY && start >= 0) {
-                start = -1;
-                search("water");
-                draw();
-                return;
-            }
         }
         if (type < 0 || type >= 6 || board.cells[i] != type) return;
-        boolean extended = front == (to == type);
+        boolean extended = front == (to == type) != board.inverse.get(i);
         if (extended == ((board.extended & (1 << type)) != 0)) return;
         board.extended ^= 1 << type;
         if (used >= 0 && used < 6 && event.atMillis() >= usedAt && event.atMillis() - usedAt <= 1000) {
@@ -375,20 +473,46 @@ public final class WaterBoardSolver implements Feature {
     }
 
     private void tick() {
+        // First: while water runs the countdown below changes every tick and would keep the hint until the last lever.
+        if (hintUntil > 0 && time.millis() >= hintUntil) {
+            hintUntil = 0;
+            corrected = false;
+            if (planner == null) update();
+        }
         if (planner != null) {
             planner.slice(6000);
             if (!planner.done()) return;
             plan = planner.result();
             planned |= plan != null;
             planner = null;
+            if (plan == null && start >= 0 && board.closed != 0 && board.wet.get(WaterBoard.ENTRY)) {
+                // No lever helps any more: the water off, and a new start from a dry board.
+                plan = new WaterPlanner.Plan(List.of(new WaterPlanner.Move(WaterFrame.SOURCE, elapsed())), -1);
+                restart = true;
+            }
             update();
         } else if (near && plan != null && start >= 0 && current() != null && elapsed() != shown) {
-            if (elapsed() > current().tick() + 6) search("lever");
+            late(elapsed() - current().tick());
             update();
-        } else if (hintUntil > 0 && time.millis() >= hintUntil) {
-            hintUntil = 0;
-            corrected = false;
+        } else if (near && timed && start >= 0 && board.closed != 0 && current() == null && elapsed() > end()) {
+            search("water");
             update();
+        }
+    }
+
+    /** When a timed plan must have opened the doors. The fast ones have no measured end. */
+    private int end() {
+        return plan.finish() >= 0 ? plan.finish() + 40 : plan.moves().getLast().tick() + 240;
+    }
+
+    private void late(int by) {
+        if (restart || by <= 6 || board.closed == 0) return;
+        if (timed) {
+            if (by > LATE) search("lever");
+        } else {
+            var sim = prediction.snapshot();
+            sim.run(elapsed());
+            if (!shift(step, sim)) search("lever");
         }
     }
 
@@ -412,21 +536,30 @@ public final class WaterBoardSolver implements Feature {
             return;
         }
         shown = elapsed();
-        String status = board == null ? "reading" : planner != null ? "planning" : plan == null ? "no_plan"
+        String status = board == null ? "reading" : planner != null ? "planning" : draining ? "draining"
+                : start >= 0 && board.closed == 0 ? "open" : restart ? "restart" : plan == null ? "no_plan"
                 : hintUntil > 0 ? "replanned" : start < 0 ? "ready" : "running";
         state.set(status);
-        if (board != null) marks.order(frame, positions, plan, step, shown);
+        boolean open = status.equals("open");
+        if (board != null) marks.order(frame, positions, open ? null : plan, step, shown);
         if (board == null || plan == null) {
-            if (board != null && planner == null && settings.get(HUD) && !marks.hint().isEmpty()) {
-                card.set(new Card("", "", "", marks.hint()));
+            String only = draining ? "Wait until the water is gone" : marks.hint();
+            if (board != null && planner == null && settings.get(HUD) && !only.isEmpty()) {
+                card.set(new Card("", "", "", only));
             } else card.clear();
             return;
         }
+        if (open) {
+            clearOrder();
+            card.clear();
+            return;
+        }
         String header = "", instruction = "", end = "";
-        String hint = corrected ? "Levers re-read" : hintUntil > 0 ? "Re-planned" : "";
+        String hint = restart ? "Water off, then a new plan" : corrected ? "Levers re-read" : hintUntil > 0 ? "Re-planned" : "";
         var move = current();
-        finish.set(plan.finish() / 20.0);
-        if (start >= 0) end = when(plan.finish());
+        if (plan.finish() < 0) finish.clear();
+        else finish.set(plan.finish() / 20.0);
+        if (start >= 0 && plan.finish() >= 0) end = when(plan.finish());
         stepsLeft.set((long) plan.moves().size() - step);
         if (move == null) {
             next.clear();

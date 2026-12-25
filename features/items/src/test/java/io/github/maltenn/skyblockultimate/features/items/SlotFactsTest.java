@@ -139,6 +139,7 @@ class SlotFactsTest {
         var one = icon(SQUID, 1, "RARE PET");
         var two = new MenuItem(11, "minecraft:player_head", Optional.empty(), 1, SQUID, List.of("RARE PET"));
         assertEquals(10, active.select(pets(one), current));
+        assertEquals(10, active.select(pets(icon("⭐ " + SQUID, 1, "RARE PET")), current), "a favourite");
         assertEquals(-1, active.select(pets(one, two), current));
         assertEquals(-1, active.select(pets(icon(SQUID, 1, "COMMON PET")), current));
         assertEquals(-1, active.select(pets(icon("[Lvl 9] Squid", 1, "RARE PET")), current));
@@ -204,6 +205,19 @@ class SlotFactsTest {
                 GameText.of("Day 31"), List.of()))));
         assertEquals(-1, tooltips.menuLines(page(game), page(game).items().getFirst()).getFirst().after());
         assertTrue(game.alerts().isEmpty());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test void despawningThePetTakesTheMarkAwayAtOnce(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> NOW, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.warp("mini1", "hub", "Apple", new UUID(0, 1).toString()).ticks(2);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Pets"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(squid(10, 1, true), squid(11, 2, false))));
+        assertEquals(List.of(10), marked(game, page(game)));
+        game.accept(new Facts.Chat(GameText.of("You despawned your Squid!"), false));
+        assertTrue(marked(game, page(game)).isEmpty());
+        game.accept(new Facts.MenuContents(1, List.of(squid(10, 1, false), squid(11, 2, true))));
+        assertEquals(List.of(11), marked(game, page(game)));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 }

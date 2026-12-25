@@ -50,6 +50,7 @@ public final class ItemCatalog {
     final Map<String, List<UpgradeCost>> salvages;
     /** The bits above, only for items with one: about 700 of 6,000. */
     private final Map<String, Byte> flags;
+    final Map<String, Integer> catacombs;
     final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
@@ -72,6 +73,7 @@ public final class ItemCatalog {
         stars = Map.copyOf(upgrades.stars);
         salvages = Map.copyOf(upgrades.salvages);
         flags = Map.copyOf(upgrades.flags);
+        catacombs = Map.copyOf(upgrades.catacombs);
         gemSlots = Map.copyOf(upgrades.gemSlots);
         prestiges = Map.copyOf(upgrades.prestiges);
         memberships = List.copyOf(upgrades.memberships);
@@ -167,6 +169,7 @@ public final class ItemCatalog {
         final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
         final Map<String, List<UpgradeCost>> salvages = new HashMap<>();
         final Map<String, Byte> flags = new HashMap<>();
+        final Map<String, Integer> catacombs = new HashMap<>();
         final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
@@ -255,8 +258,21 @@ public final class ItemCatalog {
             skipped++;
         }
 
+        /** {@code "catacombs_requirements":[{"type":"DUNGEON_SKILL","dungeon_type":"CATACOMBS","level":12}]}. */
+        private void catacombs(String key, JsonElement requirements) {
+            if (!(requirements instanceof JsonArray list)) return;
+            for (JsonElement entry : list) {
+                if (entry instanceof JsonObject one && "DUNGEON_SKILL".equals(string(one, "type"))
+                        && one.get("level") instanceof JsonPrimitive level && level.isNumber()
+                        && level.getAsInt() > 0 && level.getAsInt() <= 50) {
+                    catacombs.merge(key, level.getAsInt(), Math::max);
+                }
+            }
+        }
+
         void read(String key, JsonObject item) {
             flags(key, item);
+            catacombs(key, item.get("catacombs_requirements"));
             if (item.has("salvages")) {
                 var returns = costs(item.get("salvages"));
                 if (!returns.isEmpty()) salvages.put(key, returns);

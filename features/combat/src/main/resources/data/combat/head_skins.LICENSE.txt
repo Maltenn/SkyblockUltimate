@@ -1,4 +1,4 @@
-The five head skins in HeadSkins.java come from constants/Skulls.json in the SkyHanni data repository
+The six head skins in HeadSkins.java come from constants/Skulls.json in the SkyHanni data repository
 (https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
 
 MIT License

@@ -21,8 +21,9 @@ final class MuncherPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern REWARD = TextPattern.anchored("chat.mining.muncher_reward", "Fossil Essence!",
             "You received \\+(?<powder>[0-9]{1,3}(?:,[0-9]{3}){1,2}|[0-9]{1,9}) Glacite Powder and "
-                    + "\\+(?<essence>[0-9]{1,9}) Fossil Essence!",
-            "You received +25,000 Glacite Powder and +100 Fossil Essence!");
+                    + "\\+(?<essence>[0-9]{1,3}(?:,[0-9]{3}){1,2}|[0-9]{1,9}) Fossil Essence!",
+            "You received +25,000 Glacite Powder and +100 Fossil Essence!",
+            "You received +25,000 Glacite Powder and +1,200 Fossil Essence!");
 
     /** Source: no reference; UNVERIFIED */
     static final TextPattern FULL = TextPattern.anchored("chat.mining.muncher_full", NPC,

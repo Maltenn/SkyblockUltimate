@@ -10,6 +10,8 @@ import java.util.Set;
 /** Absolute deadlines except for suspended mixins, whose time is a remaining duration. */
 final class EffectBook {
     static final String MOBY_DUCK = "Moby-Duck";
+    /** Hypixel's short name for the effect of a Refined Bottle of Jyrre. */
+    static final String JYRRE = "Refined Jyrre";
     // Feesh observed server lag beyond the estimate. Wait for the game's expiry announcement.
     static final long GRACE_MS = 300_000;
     static final String SMOLDERING = "Smoldering Polarization";
@@ -25,6 +27,8 @@ final class EffectBook {
     private final Map<String, Timer> timers = new LinkedHashMap<>();
     private final List<Change> changes = new ArrayList<>();
     long warnSeconds = 60;
+    private long godSeconds;
+    private long godAt;
 
     private record Timer(long deadline, String source, long observed, boolean warned, boolean paused) {}
     record Effect(String name, long seconds, String group) {}
@@ -41,13 +45,34 @@ final class EffectBook {
     }
 
     void read(EffectPatterns.Reading reading, String source, long now) {
+        // Not ended, only counted as the potion they come from.
+        reading.godParts().forEach(timers::remove);
+        Long menuGod = source.equals("menu") ? reading.times().get(GOD) : null;
+        if (menuGod != null) {
+            godSeconds = menuGod;
+            godAt = now;
+        }
         if (reading.full()) {
             smolderingKnown = true;
-            List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n))
+            // Nobody has recorded whether /effects lists the bottle, so its absence there proves nothing.
+            List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n) && !n.equals(JYRRE))
                     .forEach(this::remove);
         }
-        reading.times().forEach((name, seconds) -> set(name, seconds, source, now));
+        reading.times().forEach((name, seconds) -> {
+            if (source.equals("menu") && partOfGod(name, seconds, now)) timers.remove(name);
+            else set(name, seconds, source, now);
+        });
         suspend(now);
+    }
+
+    /**
+     * The last page of the menu can hold only a few of the God Potion's effects. They have its time from the page
+     * before, less what passed since then, or not even that: the menu says the timers are paused on some islands.
+     */
+    private boolean partOfGod(String name, long seconds, long now) {
+        long passed = (now - godAt) / 1000;
+        return godSeconds > 0 && passed < 600 && !name.equals(GOD) && !group(name).equals("mixin")
+                && seconds <= godSeconds + 1 && seconds >= godSeconds - passed - 1;
     }
 
     void set(String name, long seconds, String source, long now) {

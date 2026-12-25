@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 class FillPatternsTest {
     @Test void examplesAndNonLevels() {
         var top = FillPatterns.TOP;
-        var expected = List.of(List.of("1,023.4", "2,140", "8"), List.of("7.2", "96", "1"),
-                List.of("1,023.4", "2,140", "8"), List.of("5.1", "64", "1"));
+        var expected = List.of(List.of("13,432,123.5", "1", "1"), List.of("13,432,123.3", "31", "2"),
+                List.of("13,535,048.2", "3", "1"), List.of("13,588,999.9", "130", "5"));
         for (int i = 0; i < top.examples().size(); i++) {
             var m = top.compiled().matcher(top.examples().get(i));
             assertTrue(m.matches());

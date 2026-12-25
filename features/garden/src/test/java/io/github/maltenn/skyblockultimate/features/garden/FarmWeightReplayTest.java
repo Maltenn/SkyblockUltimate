@@ -33,8 +33,7 @@ class FarmWeightReplayTest {
     }
 
     private void open(String title, SlotItem... items) {
-        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
-        game.accept(new Facts.MenuContents(1, List.of(items)));
+        game.menuInTwoParts(1, title, List.of(items));
     }
 
     private double weight(String suffix) {
@@ -78,7 +77,7 @@ class FarmWeightReplayTest {
         var pests = new ArrayList<SlotItem>();
         for (String name : FarmWeightTable.DEFAULT.pests().values())
             pests.add(item(10 + pests.size(), null, name, "Kills: 0"));
-        open("Bestiary ➜ Garden", pests.toArray(SlotItem[]::new));
+        open("Bestiary ➜ The Garden", pests.toArray(SlotItem[]::new));
         open("(1/2) Your Contests", item(10, null, "Early Spring 17th, Year 473", "Melon Slice Contest",
                 "Your score: 1,240,000", "You placed in the GOLD bracket!"));
         assertTrue(done.isEmpty());

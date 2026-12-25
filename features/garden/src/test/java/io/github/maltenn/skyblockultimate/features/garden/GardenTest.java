@@ -74,7 +74,7 @@ class GardenTest {
                 "Pest Traps: 1/3", " Full Traps: #1", " No Bait: #1",
                 visitorsHeader));
         visitors.forEach(v -> entries.add(" " + v));
-        entries.add(" Next Visitor: Queue Full!");
+        entries.add(" Next Visitor: " + (visitorsHeader.equals("Visitors: (4)") ? "4m 12s" : "Queue Full!"));
         return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
     }
 
@@ -107,7 +107,7 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5/5\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5 · full\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nOrganic matter 2k\nCompost fuel 220k"), panel);
         assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
     }
@@ -176,6 +176,47 @@ class GardenTest {
         int seen = harness.alerts().size();
         harness.accept(tab("5", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "1m"));
         assertEquals(seen, harness.alerts().size(), "each alert once");
+    }
+
+    private void queue(int waiting, String next) {
+        List<String> lines = new ArrayList<>(List.of("               Info", "Area: Garden", "Visitors: (" + waiting + ")"));
+        for (int i = 0; i < waiting; i++) lines.add(" Visitor " + (char) ('A' + i));
+        lines.add(" Next Visitor: " + next);
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+    }
+
+    /** SkyMart's Max Occupancy lets up to ten wait: only the tab list knows when the queue is full. */
+    @Test
+    void theQueueIsFullWhenTheGameSaysSo() {
+        enterGarden();
+        queue(4, "2m");
+        queue(5, "11m");
+        assertEquals(List.of(), harness.alerts());
+        assertEquals(Optional.of(false), values.get(Visitors.FULL));
+        assertTrue(plain(GardenHud.content(values)).contains("Visitors 5\nNext visitor in 11m"));
+        queue(7, "Queue Full!");
+        assertTrue(harness.alerts().contains("title Visitor queue full"), harness.alerts().toString());
+        assertTrue(plain(GardenHud.content(values)).contains("Visitors 7 · full"));
+        int seen = harness.alerts().size();
+        queue(7, "Queue Full!");
+        assertEquals(seen, harness.alerts().size());
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("               Info"),
+                GameText.of("Area: Garden"), GameText.of("Visitors: (7)"), GameText.of(" Visitor A"))));
+        queue(7, "Queue Full!");
+        assertEquals(seen, harness.alerts().size(), "the line was only missing for a moment");
+        queue(6, "11m");
+        queue(7, "Queue Full!");
+        assertTrue(harness.alerts().size() > seen, "a place was free in between");
+    }
+
+    @Test
+    void lockedVisitorsAreNoCountdown() {
+        enterGarden();
+        queue(0, "Not Unlocked!");
+        assertEquals(Optional.empty(), values.get(Visitors.NEXT));
+        assertFalse(plain(GardenHud.content(values)).contains("Next visitor"));
+        queue(1, "11m");
+        assertEquals(Optional.of("11m"), values.get(Visitors.NEXT));
     }
 
     @Test

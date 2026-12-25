@@ -164,6 +164,7 @@ final class DiagnosticsGather {
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
+        detail(result, "Dragon hit flash", RenderLimitHook::dragonTintStatus);
         detail(result, "Unridden animals", RenderLimitHook::unriddenStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());

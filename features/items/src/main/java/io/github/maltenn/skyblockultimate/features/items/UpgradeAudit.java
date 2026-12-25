@@ -37,7 +37,7 @@ public final class UpgradeAudit implements Feature {
     }
 
     static List<String> missing(SkyblockItem item) {
-        String base = item.type().startsWith("DUNGEON ") ? item.type().substring("DUNGEON ".length()) : item.type();
+        String base = ReforgeTable.baseType(item);
         boolean weapon = WEAPONS.contains(base);
         boolean armor = ARMOR.contains(base);
         boolean accessory = ACCESSORIES.contains(base);

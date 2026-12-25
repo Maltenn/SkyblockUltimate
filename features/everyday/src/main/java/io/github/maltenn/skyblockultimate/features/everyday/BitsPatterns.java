@@ -54,18 +54,29 @@ final class BitsPatterns {
     /** Source: SkyHanni BitsPerCookieVisual.kt; OBSERVED */
     private static final TextPattern STACK = TextPattern.of("bits.stack", "Booster Cookie x" + NUMBER + "(?: .*)?", "Booster Cookie x3",
             "Booster Cookie x3 (3x)", "Booster Cookie x6");
-    static final List<TextPattern> ALL = List.of(COOKIE, BONUS, UP, AVAILABLE, PURSE, FAME_ITEM, FAME, OFF, DURATION, AMOUNT, STACK);
+    /** Source: live recording 2026-12-14 (the Bits icon of the Booster Cookie menu); VERIFIED */
+    private static final TextPattern PER_COOKIE = TextPattern.of("bits.per_cookie_line",
+            "Per Cookie: \\+" + NUMBER + " bits available", "Per Cookie: +12,442 bits available",
+            "Per Cookie: +4,800 bits available");
+    static final List<TextPattern> ALL = List.of(COOKIE, BONUS, UP, AVAILABLE, PURSE, FAME_ITEM, FAME, OFF, DURATION, AMOUNT, STACK,
+            PER_COOKIE);
 
     private BitsPatterns() {}
 
-    record Reading(Long available, Long seconds, Long purse, String rank) {}
+    /** Live recording 2026-12-14: the Booster Cookie of the SkyBlock Menu. */
+    private static final int COOKIE_SLOT = 51;
+
+    /** {@code perCookie}: what the game says one cookie gives, with every bonus in it. */
+    record Reading(Long available, Long seconds, Long purse, String rank, Long perCookie) {}
 
     static Reading read(Menu menu) {
         if (menu.items().isEmpty()) return null; // Opening packet precedes contents.
         boolean sky = menu.type().equals("skyblock_menu");
         if (!sky && !menu.type().equals("community_shop") && !menu.type().equals("booster_cookie")) return null;
         var item = menu.item(sky ? "Booster Cookie" : "Bits");
-        if (sky && item.isEmpty()) return new Reading(0L, 0L, null, null);
+        // Another item in its place says there is no cookie. An empty place says nothing yet: the menu is still
+        // arriving, or the cookie was clicked and is gone until the server puts it back.
+        if (sky && item.isEmpty()) return menu.item(COOKIE_SLOT).isEmpty() ? null : new Reading(0L, 0L, null, null, null);
         List<String> lore = item.map(i -> i.lore()).orElse(List.of());
         Long seconds = null;
         String rank = null;
@@ -86,7 +97,8 @@ final class BitsPatterns {
                     + part(time, "h")) * 60 + part(time, "m")) * 60 + part(time, "s");
             if (fame != null) rank = fame.group("rank");
         }
-        return new Reading(amount(AVAILABLE, lore), seconds, sky ? null : amount(PURSE, lore), rank);
+        return new Reading(amount(AVAILABLE, lore), seconds, sky ? null : amount(PURSE, lore), rank,
+                sky ? null : amount(PER_COOKIE, lore));
     }
 
     static long count(SkyblockItem item) {

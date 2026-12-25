@@ -126,6 +126,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.profile.id` | SkyHanni ChatFilter.kt | matched | Kept wording |
 | `actionbar.skyblock_xp` | SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java | fixed | Broader reasons and numeric targets |
 | `actionbar.ability_used` | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java | matched | Kept wording |
+| `actionbar.room_secrets` | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt | new | Found anywhere in the bar |
 | `actionbar.treasure_distance` | SkyHanni MetalDetectorSolver.kt | fixed | Trailing decimal point |
 | `actionbar.health` | Skyblocker StatusBarTrackerTest.java | fixed | Heart and healing suffix |
 | `actionbar.defense` | Skyblocker StatusBarTrackerTest.java | fixed | Legacy symbol and Defense label |
@@ -207,7 +208,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `items.essence_shop_owned` | SkyHanni EssenceShopHelper.kt | fixed | Multiword essence types |
 | `items.essence_perk_done` | Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt | fixed | Prefixed UNLOCKED |
 | `items.essence_cost` | Skyblocker EssenceShopPrice.java | fixed | Multiword essence types |
-| `items.essence_tab` | no reference | no reference | Multiword essence types · Record in `hotm` |
+| `items.essence_tab` | SkyHanni CurrencyApi.kt | observed | Multiword essence types · Record in `hotm` |
 | `items.essence_cost_label` | Skyblocker EssenceShopPrice.java | matched | Reference added by module audit · Record in `hotm` |
 | `chat.pet.autopet` | Skyblocker AutopetFilterTest.java | fixed | Grouped levels |
 | `chat.pet.summon` | SkyHanni CurrentPetApi.kt | fixed | Grouped levels |

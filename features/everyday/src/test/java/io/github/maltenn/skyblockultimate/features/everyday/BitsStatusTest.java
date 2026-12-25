@@ -228,10 +228,21 @@ class BitsStatusTest {
         assertEquals(12000, count());
         assertEquals("Citizen", values.get(BitsStatus.RANK).orElseThrow());
         assertTrue(values.get(BitsStatus.EXACT).orElseThrow());
+        // Live recording 2026-12-14: the menu's own number is 20 % above the table for this rank.
+        menu("Booster Cookie", button(11, "Bits", "Bits Purse: 16,278", "", "Bits Available: 12,000/995,328",
+                "Eligible to farm while you have", "the cookie buff.", "", "Bits Multiplier: 2.592x",
+                "Per Cookie: +12,442 bits available"),
+                button(15, "Fame Rank", "Your rank: Councilor", "Bits Multiplier: 2.592x"));
+        assertEquals(12000, count());
+        assertEquals(12442, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        menu("Booster Cookie", button(2, "Bits", "Bits Available: 12,000"), button(3, "Fame Rank", "Fame Rank: Citizen"));
+        assertEquals(5760, values.get(BitsStatus.PER_COOKIE).orElseThrow());
         menu("Unknown", button(1, "Other"));
         assertEquals(12000, count());
         assertEquals(0, fired("empty"));
         menu("SkyBlock Menu", button(1, "Other"));
+        assertEquals(12000, count(), "the place of the cookie is still empty");
+        menu("SkyBlock Menu", button(1, "Other"), button(51, ""));
         assertEquals(0, count());
         assertEquals(false, values.get(BitsStatus.EARNING).orElseThrow());
     }
@@ -300,6 +311,7 @@ class BitsStatusTest {
 
     @Test
     void lowAndEmptyRearmSeparately() {
+        pool(5000);
         pool(500);
         row("500", Tone.WARNING);
         pool(750);
@@ -319,6 +331,26 @@ class BitsStatusTest {
         pool(50);
         pool(0);
         assertEquals(2, fired("empty"));
+    }
+
+    /** Live recordings of 2026-12-14 and -17: every session began with "No Bits left to earn". */
+    @Test
+    void theFirstReadingOfAProfileIsNotNews() {
+        var recorded = button(51, "Booster Cookie", "Obtain the Cookie Buff from Booster",
+                "Cookies in the hub's Community Shop.", "", "Duration: 12d 10h 7m 20s", "Bits Available: 0", "",
+                "Also accessible via /boostercookie", "", "Click to view!");
+        game.menuInTwoParts(1, "SkyBlock Menu", List.of(button(13, "Your Skills"), recorded));
+        game.ticks(60);
+        assertEquals(0, count());
+        assertEquals(List.of(), events);
+        assertTrue(game.alerts().isEmpty());
+        // A clicked icon is gone until the server puts it back.
+        pool(800);
+        menu("SkyBlock Menu", button(13, "Your Skills"));
+        assertEquals(800, count());
+        assertTrue(game.alerts().isEmpty());
+        pool(0);
+        assertEquals(1, fired("empty"));
     }
 
     @Test

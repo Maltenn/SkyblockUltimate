@@ -53,6 +53,16 @@ test('a PR claims its free issue for the author', async () => {
   assert.equal(comments.length, 1);
 });
 
+test('a PR from a fork passes although its token may not claim the issue', async () => {
+  const fn = async (url, init = {}) =>
+    (init.method ?? 'GET') === 'GET'
+      ? new Response(JSON.stringify(iss(48, ['todo'])), { status: 200 })
+      : new Response('{"message":"Resource not accessible by integration"}', { status: 403 });
+  const r = await checkPr(github('t', 'x/y', fn), { ...pr('Closes #48'), user: { login: 'stranger' } });
+  assert.equal(r.ok, true);
+  assert.match(r.messages[0], /#48 is linked/);
+});
+
 test('someone else\'s issue is a warning, a missing one fails', async () => {
   const { gh, store } = fake([iss(5, ['doing'], ['Maltenn'])]);
   const r = await checkPr(gh, pr('Part of #5, closes #999'));

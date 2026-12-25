@@ -333,7 +333,11 @@ final class SlotMarksGameTest {
                 chest.setItem(31, plain(Items.CHEST, "Open Reward Chest", "Cost", "FREE"));
                 chest.setItem(32, plain(Items.FEATHER, "Reroll Chest"));
             });
-            context.waitTicks(14);
+            // Not a number of ticks: the reveal lasts three seconds, which a slow machine spends in a few of them.
+            for (int i = 0; i < 40 && context.computeOnClient(c -> ItemHooks.picturesDrawn() <= before); i++) {
+                context.waitTick();
+            }
+            context.waitTicks(2);
             check.accept("the chest draws covers over unchanged loot", context.computeOnClient(c -> {
                 if (ItemHooks.picturesDrawn() <= before) return false;
                 for (int i = 0; i < drops.size(); i++) {
@@ -345,12 +349,14 @@ final class SlotMarksGameTest {
                 var menu = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
                 var stack = c.player.containerMenu.getSlot(24).getItem();
                 return mod.services().slotOverlays().menuPicture(menu.item(24).orElseThrow(), menu).isPresent()
-                        && TooltipStyle.lastShown(200) != null
+                        && TooltipStyle.lastShown(Pace.recent(200)) != null
                         && net.minecraft.client.gui.screens.Screen.getTooltipFromItem(c, stack)
                                 .getFirst().getString().contains("Reward Sword");
             }));
             context.takeScreenshot("sbu-chest-reveal");
-            context.waitTicks(50);
+            for (int i = 0; i < 100 && context.computeOnClient(c -> mod.services().slotOverlays().hasMenuPictures()); i++) {
+                context.waitTick();
+            }
             check.accept("chest pictures unregister after the reveal", context.computeOnClient(c ->
                     !mod.services().slotOverlays().hasMenuPictures()));
         } finally {
@@ -402,9 +408,9 @@ final class SlotMarksGameTest {
                 context.waitTicks(6);
                 context.takeScreenshot("sbu-equipment-hover-" + gui);
                 check.accept("a remembered piece shows its tooltip at GUI scale " + gui,
-                        context.computeOnClient(c -> TooltipStyle.lastShown(100) != null));
+                        context.computeOnClient(c -> TooltipStyle.lastShown(Pace.recent(100)) != null));
                 check.accept("the tooltip leaves its own card readable at GUI scale " + gui, context.computeOnClient(c -> {
-                    int[] tip = TooltipStyle.lastShown(200);
+                    int[] tip = TooltipStyle.lastShown(Pace.recent(200));
                     Rect at = mod.menuExtras().panelBounds().orElse(null);
                     return tip != null && at != null && !at.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
                 }));
@@ -509,7 +515,7 @@ final class SlotMarksGameTest {
         hover(10, false);
         check.accept("coupon shop leaves the item tooltip visible " + gui, context.computeOnClient(c -> {
             var card = mod.menuExtras().panelBounds().orElse(null);
-            int[] tip = TooltipStyle.lastShown(200);
+            int[] tip = TooltipStyle.lastShown(Pace.recent(200));
             return tip != null && (card == null || !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3])));
         }));
         context.getInput().setCursorPos(0, 0);
@@ -657,7 +663,7 @@ final class SlotMarksGameTest {
                 context.waitTicks(6);
                 context.takeScreenshot("sbu-plot-map-hover-" + gui);
                 check.accept("a plot shows its tooltip at GUI scale " + gui,
-                        context.computeOnClient(c -> TooltipStyle.lastShown(100) != null));
+                        context.computeOnClient(c -> TooltipStyle.lastShown(Pace.recent(100)) != null));
                 if (gui == 3) {
                     context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
                     context.waitTicks(4);
@@ -890,7 +896,7 @@ final class SlotMarksGameTest {
     private void apart(String what) {
         String clash = context.computeOnClient(c -> {
             Rect card = mod.menuExtras().hoverBounds().orElse(null);
-            int[] tip = TooltipStyle.lastShown(200);
+            int[] tip = TooltipStyle.lastShown(Pace.recent(200));
             if (card == null || tip == null) return "card " + card + ", tooltip " + java.util.Arrays.toString(tip);
             boolean inside = card.x() >= 0 && card.y() >= 0 && card.right() <= c.getWindow().getGuiScaledWidth()
                     && card.bottom() <= c.getWindow().getGuiScaledHeight();

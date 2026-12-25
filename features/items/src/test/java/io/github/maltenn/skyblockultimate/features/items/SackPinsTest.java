@@ -73,7 +73,7 @@ class SackPinsTest {
                 GameText.of("Coal"), List.of(GameText.of("Stored: " + amount + "/40,320"))))));
         game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
     }
 
     private void move(String delta) {
@@ -136,7 +136,7 @@ class SackPinsTest {
     void takingItemsOutOfTheOpenSackCountsOnce() {
         mining(20);
         mining(6);
-        now -= 29_000;
+        now -= 31_000;
         move("-14");
         assertEquals("Coal ↻6", values.get(TEXT).orElseThrow());
         assertEquals(-14L, changes.getLast().get("delta"));

@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Set;
 
-/** Unverified registry ids and kind mapping, pending a ritual recording. */
+/** OBSERVED: SkyHanni GriffinBurrowParticleFinder.kt and SBO read the same ids and kinds; no ritual of ours recorded yet. */
 public final class BurrowParticles {
     private BurrowParticles() {}
 

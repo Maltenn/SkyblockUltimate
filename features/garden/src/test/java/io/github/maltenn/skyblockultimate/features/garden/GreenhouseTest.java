@@ -189,6 +189,16 @@ class GreenhouseTest {
     }
 
     @Test
+    void diagnosedOnceWhenTheStatusComesATickLater() {
+        var diagnosis = listen("diagnosed");
+        game.menuInTwoParts(1, "Crop Diagnostics", List.of(item(20, "clock", "Next Stage: 20s"),
+                item(21, "water_bucket", "This crop doesn't need water!"), item(24, "beacon", "Status: Harvestable"),
+                item(49, "barrier", "")));
+        contents("20s", "Status: Harvestable", "This crop doesn't need water!");
+        assertEquals(List.of(Map.of("status", "harvestable", "harvestable", true, "water", "ok")), diagnosis);
+    }
+
+    @Test
     void staleClearsValuesAndHud() {
         game.kernel().settings().set(Greenhouse.READY_HOURS, 1L);
         open();

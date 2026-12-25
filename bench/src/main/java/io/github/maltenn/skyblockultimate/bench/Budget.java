@@ -106,6 +106,8 @@ final class Budget {
             Map.entry("crowd tick", new Limit(100, 500)),
             Map.entry("crowd mobs", new Limit(100, 2_350)),
             Map.entry("dungeon tick", new Limit(100, 600)),
+            Map.entry("dungeon map tick", new Limit(100, 3_600)),
+            Map.entry("dungeon map frame", new Limit(190, 9_000)),
             Map.entry("dungeon sidebar", new Limit(520, 5_200)),
             Map.entry("dungeon mobs", new Limit(240, 10_500)),
             Map.entry("dungeon frame", new Limit(190, 5_100)),

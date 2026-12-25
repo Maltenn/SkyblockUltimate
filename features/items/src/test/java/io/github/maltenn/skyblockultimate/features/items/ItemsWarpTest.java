@@ -172,7 +172,7 @@ class ItemsWarpTest {
         menu("Mining Sack", slot(11, "Coal", "COAL", 1, "Stored: 40,310/40,320"));
         game.accept(new Facts.MenuClosed(1));
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
         sacks(10);
         assertEquals(1, lines.stream().filter(l -> l.startsWith("Coal sack full")).count(), lines.toString());
         warp(1);

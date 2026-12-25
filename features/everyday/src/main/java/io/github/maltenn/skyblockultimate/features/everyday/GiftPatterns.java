@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
@@ -15,7 +16,7 @@ final class GiftPatterns {
     private static final String RANK = "(?:\\[[^\\]]+\\] )?";
     private static final String LEVEL = "(?<tier>[IVXLCDM]+)";
 
-    /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.* and SkillApi.kt chat.gift.skillxp; OBSERVED */
+    /** Source: Recording 2026-12-17_15-46-38, SkyHanni GiftProfitTracker.kt; VERIFIED */
     static final TextPattern REWARD = TextPattern.anchored("chat.gift.reward", " gift with ",
             "(?<rarity>COMMON|RARE|SWEET|SANTA|PARTY)(?: TIER)?! (?<reward>.+) gift with "
                     + RANK + "(?<partner>.+)!",
@@ -37,20 +38,20 @@ final class GiftPatterns {
             "SANTA TIER! Cryopowder Shard gift with MicrosoftDotInc!",
             "PARTY TIER! Cryopowder Shard gift with MicrosoftDotInc!");
 
-    /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.coins; OBSERVED */
+    /** Source: Recording 2026-12-17_15-46-38, SkyHanni GiftProfitTracker.kt; VERIFIED */
     static final TextPattern COINS = TextPattern.of("chat.gift.reward_coins", "\\+(?<amount>" + NUMBER + ") Coins",
             "+5,000 Coins", "+20,000 Coins", "+100,000 Coins");
-    /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.skillxp; OBSERVED */
+    /** Source: Recording 2026-12-17_15-46-38, SkyHanni GiftProfitTracker.kt; VERIFIED */
     static final TextPattern XP = TextPattern.of("chat.gift.reward_xp",
             "\\+(?<amount>" + NUMBER + ") (?<skill>[\\w ]+) XP", "+500 Combat XP", "+500 Enchanting XP");
-    /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.boostpotion; OBSERVED */
+    /** Source: Recording 2026-12-17_15-46-38, SkyHanni GiftProfitTracker.kt; VERIFIED */
     static final TextPattern POTION = TextPattern.of("chat.gift.reward_potion",
             "(?<skill>[\\w ]+) XP Boost " + LEVEL + " Potion",
             "Foraging XP Boost III Potion", "Farming XP Boost III Potion", "Enchanting XP Boost III Potion");
     /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.enchantmentbook; OBSERVED */
     static final TextPattern BOOK = TextPattern.of("chat.gift.reward_book", "(?<name>.+) " + LEVEL,
             "Scavenger IV", "Looting IV", "Luck VI");
-    /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.generic; OBSERVED */
+    /** Source: Recording 2026-12-17_15-46-38, SkyHanni GiftProfitTracker.kt; VERIFIED */
     static final TextPattern RUNE = TextPattern.of("chat.gift.reward_rune", "◆ Ice Rune", "◆ Ice Rune");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern STACK = TextPattern.of("chat.gift.reward_stack",
@@ -63,6 +64,11 @@ final class GiftPatterns {
     /** Source: SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless; OBSERVED */
     static final TextPattern UNIQUE = TextPattern.anchored("chat.gift.unique", "Unique Gift given!",
             "\\+1 Unique Gift given! To " + RANK + "(?<player>.+)!", "+1 Unique Gift given! To oBlazin!");
+    /**
+     * The sign alone on a stand over a player, green before your first gift to them and red after it. As an emblem in a
+     * name it is gold. Source: SkyHanni UniqueGiftingOpportunitiesFeatures.kt HAS_GIFTED_NAMETAG; OBSERVED
+     */
+    static final TextPattern SIGN = TextPattern.of("mob.gift.sign", "ꤥ", "ꤥ");
     /** Source: SkyHanni GiftProfitTracker.kt spamPatterns; OBSERVED */
     static final TextPattern REFUNDED = TextPattern.anchored("chat.gift.refunded", "gift refunded!",
             ".+ disconnected, gift refunded!", "oBlazin disconnected, gift refunded!");
@@ -76,7 +82,7 @@ final class GiftPatterns {
             "Unique Players Gifted: (?<amount>" + NUMBER + ")", "Unique Players Gifted: 123", "Unique Players Gifted: 1,234");
 
     static final List<TextPattern> ALL = List.of(REWARD, COINS, XP, POTION, BOOK, RUNE, STACK, STARS,
-            UNIQUE, REFUNDED, WRONG, GENEROW, PLAYERS);
+            UNIQUE, SIGN, REFUNDED, WRONG, GENEROW, PLAYERS);
 
     record Reward(String line, String text, String rarity, String kind, String item, long amount, String partner) {
         boolean festive() {
@@ -108,7 +114,7 @@ final class GiftPatterns {
         var id = lookup.apply(name);
         Matcher book = BOOK.compiled().matcher(text);
         if (rarity.equals("rare") && id.isEmpty() && book.matches()) return new Reward(line, text, rarity, "book",
-                "ENCHANTMENT_" + key(book.group("name")) + "_" + level(book), 1, partner);
+                ProductNames.book(book.group("name"), level(book)), 1, partner);
         return new Reward(line, text, rarity, "item", id.orElse(name), count, partner);
     }
 

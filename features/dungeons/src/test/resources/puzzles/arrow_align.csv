@@ -1,0 +1,13 @@
+# The nine Arrow Align walls with every arrow in its final direction (R, D, L, U), S start, E end, rows from the top:
+# https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
+#   src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/ArrowAlign.java
+#   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in arrow_align.LICENSE.txt
+RRD../U.D../S.D.E/..D.U/..RRU
+RRELL/U...U/UL.RU/.U.U./.S.S.
+DLL../D.U../E.S.E/..D.U/..RRU
+S...S/D...D/D.E.D/D.U.D/RRULL
+RRRRD/U...D/U.E.D/U.U.D/S.ULL
+RRD.E/U.D.U/U.D.U/U.D.U/S.RRU
+SRRRE/...../SRRRE/...../SRRRE
+.RRD./.U.D./.U.D./.U.D./SU.RE
+SRD../..RRE/SRU../..RRE/SRU..

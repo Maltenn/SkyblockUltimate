@@ -78,6 +78,23 @@ class DungeonBonusTest {
     }
 
     @Test
+    void everyTeammatesBatCountsButAnEchoDoesNot() {
+        BonusEvents events = new BonusEvents(new RunClock());
+        events.update(List.of("The Catacombs (F7)", "Time Elapsed: 1s"));
+        events.report(BonusEvent.BAT, Source.HYPIXEL);
+        events.bat(Source.HYPIXEL, "");
+        events.bat(Source.PARTY, "Me");
+        assertEquals(1, events.points("Me"));
+        assertEquals(1, events.points(""), "the call may be ours");
+        events.bat(Source.PARTY, "Alex");
+        events.bat(Source.PARTY, "Alex");
+        assertEquals(2, events.points("Me"));
+        assertEquals(2, events.points(""));
+        for (String name : List.of("A", "B", "C", "D")) events.bat(Source.PARTY, name);
+        assertEquals(5, events.points("Me"));
+    }
+
+    @Test
     void onlyExactPartyReportsDuringEligibleRuns() {
         var reports = listen("dungeon.mimic_killed");
         String line = "Party > [MVP+] Alex: Mimic dead!";
@@ -124,7 +141,7 @@ class DungeonBonusTest {
         game.accept(chat("Mimic Killed!"));
         assertEquals("killed", values.get(DungeonSpecial.MIMIC_STATE).orElseThrow());
         assertEquals(List.of(Map.of("source", "inferred", "player", "")), reports);
-        assertEquals(List.of("Mimic ?"), lines);
+        assertEquals(List.of(), lines, "a guess is no news");
         game.accept(chat("Party > Alex: BAT KILLED"));
         game.accept(chat("Party > Alex: prince dead"));
         assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
@@ -153,6 +170,33 @@ class DungeonBonusTest {
         game.accept(new Facts.Location("hub", "SKYBLOCK", null, "hub", null));
         assertFalse(game.session().mobs().wanted());
         assertTrue(values.get(DungeonSpecial.BONUS_POINTS).isEmpty());
+    }
+
+    private void bodies(double height, String armor, boolean dead) {
+        var rows = new ArrayList<Facts.SeenEntity>();
+        rows.add(dead ? new Facts.SeenEntity(9, Facts.SeenEntity.DEAD, null, 2, 64, 0, 0, 0, "minecraft:zombie", 40L)
+                : new Facts.SeenEntity(9, Facts.SeenEntity.BODY, "minecraft:zombie", 2, 64, 0, .3, height));
+        if (!dead) rows.add(new Facts.SeenEntity(9, "armor", "minecraft:zombie", 2, 64, 0, 0, 0, armor, null));
+        game.accept(new Facts.Entities("Alex", 0, 64, 0, rows));
+    }
+
+    @Test
+    void aSmallZombieWithoutArmourIsTheMimic() {
+        var reports = listen("dungeon.mimic_killed");
+        sidebar("F7", 30, 40);
+        bodies(1.95, ",,,", false);
+        bodies(1.95, ",,,", true);
+        assertTrue(reports.isEmpty(), "a grown zombie");
+        bodies(.98, ",minecraft:iron_chestplate,,", false);
+        bodies(.98, "", true);
+        assertTrue(reports.isEmpty(), "armour");
+        bodies(.98, ",,,", false);
+        assertTrue(reports.isEmpty());
+        bodies(.98, ",,,", true);
+        assertEquals(List.of(Map.of("source", "seen", "player", "")), reports);
+        assertEquals("killed", values.get(DungeonSpecial.MIMIC_STATE).orElseThrow());
+        assertEquals(2L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
+        assertEquals(List.of("Mimic killed: tell your party"), lines);
     }
 
     @Test

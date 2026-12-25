@@ -113,8 +113,8 @@ class M7DragonsTest {
         clear();
     }
 
-    @Test void mage() { split("mage", PURPLE); }
-    @Test void archer() { split("archer", GREEN); }
+    @Test void mage() { split("mage", GREEN); }
+    @Test void archer() { split("archer", PURPLE); }
 
     private void split(String role, DragonKind target) {
         enter();
@@ -130,12 +130,13 @@ class M7DragonsTest {
         assertEquals(2, spawning.size());
         assertTrue(spawning.stream().allMatch(row -> Boolean.TRUE.equals(row.get("split"))));
         assertEquals(List.of("title " + target.label + " spawning"), game.alerts());
-        game.kernel().services().get(Settings.class).set(SPLIT_POWER, 10L);
+        var power = values.publish(POWER);
+        power.set(17L);
         advance(2);
-        assertEquals("green", values.get(PRIORITY).orElseThrow());
-        values.publish(POWER).set(10L);
+        assertEquals("purple", values.get(PRIORITY).orElseThrow(), "too weak to split, so everyone takes the same");
+        values.publish(TIME).set(1L);
         advance(2);
-        assertEquals(target.id, values.get(PRIORITY).orElseThrow());
+        assertEquals(target.id, values.get(PRIORITY).orElseThrow(), "Time lifts 17 to 19.5");
     }
 
     @Test void observedDeathOnlyOnceAndEnd() {
@@ -230,5 +231,73 @@ class M7DragonsTest {
         assertEquals(1, deaths.size());
         assertEquals(-1.0, kills.getFirst().get("seconds"));
         assertTrue(values.get(BEST).isEmpty());
+    }
+
+    private void king() {
+        game.accept(new Facts.Chat(GameText.of("[BOSS] Wither King: I have more of those."), false));
+    }
+
+    private void statue(DragonKind k) {
+        game.kernel().events().post(new BlockChanged("minecraft:cobblestone_slab", "minecraft:air", k.statue, now));
+    }
+
+    private void kill(DragonKind k, int id) {
+        flame(k);
+        advance(100);
+        scan(new SeenEntity(id, SeenEntity.BODY, DragonBoard.TYPE, k.spawn.x(), 14, k.spawn.z(), 16, 8, null, null, 1e9, 200.0));
+        advance(2);
+        scan(new SeenEntity(id, SeenEntity.DEAD, null, k.spawn.x(), 14, k.spawn.z(), 0, 0, DragonBoard.TYPE, 140L));
+    }
+
+    @Test void countsStatuesAndTellsAMiss() {
+        enter();
+        kill(RED, 200);
+        king();
+        statue(RED);
+        statue(RED);
+        assertEquals(1L, values.get(DONE).orElseThrow());
+        kill(BLUE, 201);
+        advance(45);
+        var line = values.get(Id.of("sbu.alert.line")).orElseThrow();
+        assertEquals("Blue missed its statue, it spawns again", line);
+        assertEquals(1L, values.get(DONE).orElseThrow());
+        kill(BLUE, 202);
+        king();
+        assertEquals(2L, values.get(DONE).orElseThrow());
+        flame(GREEN);
+        advance(2);
+        assertTrue(values.get(CARD).orElseThrow().render().toString().contains("2/5 done"));
+    }
+
+    @Test void secondRunWithoutRestartStartsClean() {
+        enter();
+        kill(RED, 200);
+        statue(RED);
+        flame(BLUE);
+        game.accept(new Facts.Location("mini90A", "SKYBLOCK", null, "dungeon", null));
+        clear();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("The Catacombs (M7)"), GameText.of("Time Elapsed: 5s"))));
+        advance(20);
+        enter();
+        assertTrue(values.get(DONE).isEmpty());
+        flame(RED);
+        advance(2);
+        assertEquals("red", values.get(PRIORITY).orElseThrow());
+        assertEquals(1L, values.get(SPAWNING).orElseThrow());
+    }
+
+    @Test void iceSprayMarksItsDragon() {
+        enter();
+        flame(RED);
+        flame(BLUE);
+        advance(100);
+        var red = new SeenEntity(155, SeenEntity.BODY, DragonBoard.TYPE, 27, 14, 59, 16, 8, null, null, 1e9, 200.0);
+        var blue = new SeenEntity(156, SeenEntity.BODY, DragonBoard.TYPE, 84, 14, 94, 16, 8, null, null, 1e9, 200.0);
+        scan(red, blue);
+        advance(4);
+        scan(red, blue, new SeenEntity(300, SeenEntity.WORN_BLOCK, "minecraft:packed_ice", 29, 15, 60, 0, 0));
+        advance(4);
+        for (var row : values.get(CARD).orElseThrow().rows()) assertEquals(row.kind() == RED, row.sprayed());
     }
 }

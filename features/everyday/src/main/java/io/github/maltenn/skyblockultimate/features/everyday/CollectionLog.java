@@ -247,12 +247,13 @@ public final class CollectionLog implements Feature {
         if (betweenProfiles || name.isBlank() || name.equalsIgnoreCase("coins")) return;
         long now = clock.millis();
         var keys = CollectionCatalog.keys(name);
-        String dedupe = String.join(" ", keys);
+        var slots = catalog.findById(id);
+        if (slots.isEmpty()) slots = catalog.findByName(keys);
+        // One book is "Smite VI" in chat and "Enchanted Book" in the inventory.
+        String dedupe = String.join(" ", slots.isEmpty() ? keys : CollectionCatalog.keys(slots.getFirst().item().name()));
         recent.values().removeIf(t -> now - t > SAME_DROP_MS);
         if (recent.containsKey(dedupe)) return;
         recent.put(dedupe, now);
-        var slots = catalog.findById(id);
-        if (slots.isEmpty()) slots = catalog.findByName(keys);
         if (slots.isEmpty() && name.equalsIgnoreCase("Enchanted Book") && forcedRun.isEmpty()) {
             bookPendingUntil = now + 3000;
             bookPendingCount += count;

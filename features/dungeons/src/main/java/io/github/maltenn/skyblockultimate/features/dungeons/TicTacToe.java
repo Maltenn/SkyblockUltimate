@@ -43,7 +43,7 @@ public final class TicTacToe implements Feature {
     private SkyblockState game;
     private Mobs mobs;
     private Subscription watching;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private TicTacToeMarks marks;
     private Triggers triggers;
     private ValuePublisher<String> state;
@@ -79,11 +79,11 @@ public final class TicTacToe implements Feature {
                 finish();
             }
         }));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finish()));
-        context.own(chat.on(context.featureId(), SplitCues.END, match -> finish()));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finishRun()));
+        context.own(chat.on(context.featureId(), SplitCues.END, match -> finishRun()));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, match -> {
             if ("E".equals(clock.floor())) {
-                finish();
+                finishRun();
             }
         }));
         clock.update(DungeonText.lines(game.sidebar()));
@@ -93,7 +93,7 @@ public final class TicTacToe implements Feature {
                 finish();
                 previous = game.tabList();
                 // Release the old run's scan immediately. Resume after the sidebar transition.
-                finished = false;
+                end.clear();
             }
         });
         context.on(TabWidgetChanged.class, change -> tab());
@@ -105,7 +105,8 @@ public final class TicTacToe implements Feature {
     }
 
     private void refresh() {
-        if (!finished && watching == null) {
+        if (end.reopened(game.tabList(), puzzleRows, CluePatterns.TIC.compiled())) previous = null;
+        if (!end.over() && watching == null) {
             watching = mobs.need();
         }
         tab();
@@ -120,6 +121,7 @@ public final class TicTacToe implements Feature {
         for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.TIC.compiled())) {
             if (!statusLine.equals("✦")) {
                 finish();
+                end.shown();
                 return;
             }
         }
@@ -191,8 +193,13 @@ public final class TicTacToe implements Feature {
         }
     }
 
+    private void finishRun() {
+        finish();
+        end.run();
+    }
+
     private void finish() {
-        finished = true;
+        end.puzzle();
         release();
         clear();
         pictures.clear();

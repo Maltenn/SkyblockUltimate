@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -894,5 +895,218 @@ class HudRuntimeTest {
         frame(null);
         frame(null);
         assertEquals(List.of(), seen);
+    }
+
+    private static HudWidget words(String id, String words) {
+        return HudWidget.builder(id).name(words).placement(Placement.screen(Anchor.TOP_LEFT, 10, 10))
+                .content(v -> Element.text(words)).build();
+    }
+
+    @Test
+    void aClickThatFailsIsReportedAndCountsAsAClick() {
+        hud.add(HudWidget.builder("test.broken").content(v -> Element.text("x"))
+                .onClick(() -> { throw new IllegalStateException("no page"); }).build());
+        hud.add(words("test.plain", "y"));
+        frame(null);
+        assertTrue(hud.click(Id.of("test.broken")));
+        assertEquals(List.of("test.broken: no page"), errors);
+        assertFalse(hud.click(Id.of("test.plain")));
+        assertFalse(hud.click(Id.of("test.gone")));
+        assertTrue(frame(null).toString().contains("text x"), "the card stays");
+    }
+
+    @Test
+    void anActivitySignalThatFailsIsReportedAndTheCardStillWorks() {
+        hud.add(HudWidget.builder("test.signal").content(v -> Element.text("x"))
+                .happening(v -> { throw new IllegalStateException("no signal"); }).build());
+        assertTrue(frame(null).toString().contains("text x"));
+        assertEquals(List.of("test.signal: no signal"), errors);
+        assertFalse(hud.happening(Id.of("test.signal")));
+    }
+
+    @Test
+    void whoAsksToKnowIsToldWhenACardComesAndGoes() {
+        var seen = new ArrayList<Boolean>();
+        var purse = values.publish(PURSE);
+        hud.add(purseWidget(), seen::add);
+        hud.add(words("test.deaf", "x"), shown -> { throw new IllegalStateException("not now"); });
+        frame(null);
+        assertEquals(List.of(), seen, "nothing to show yet");
+        purse.set(5L);
+        frame(null);
+        frame(null);
+        layout.put(null, Id.of("test.purse"), hud.defaultLayout(Id.of("test.purse")).withHidden(true));
+        frame(null);
+        assertEquals(List.of(true, false), seen);
+        assertEquals(List.of("test.deaf: not now"), errors, "told once, and its failure stops nobody");
+    }
+
+    @Test
+    void sampleValuesLieOverTheRealOnesOnlyForTheCardsOnShow() {
+        values.publish(PURSE).set(7L);
+        hud.add(purseWidget());
+        hud.add(HudWidget.builder("test.other").content(v -> Element.text("Other " + v.get(PURSE).orElseThrow()))
+                .preview(PURSE, 99L).build());
+        hud.preview(java.util.Set.of(Id.of("test.purse")));
+        String calls = frame(null).toString();
+        assertTrue(calls.contains("Purse 12345") && calls.contains("Other 7"), calls);
+        hud.preview(java.util.Set.of());
+        assertTrue(frame(null).toString().contains("Purse 7"));
+    }
+
+    @Test
+    void wakingBringsAnIdleCardBack() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        clock.setReducedMotion(true);
+        hud = withClock(clock);
+        Id one = Id.of("test.one");
+        Id two = Id.of("test.two");
+        hud.add(words("test.one", "one"));
+        hud.add(words("test.two", "two"));
+        run(hud, clock, space, (HudWidget.IDLE_SECONDS + 1) * 1000);
+        assertTrue(hud.drawnRects().isEmpty());
+        hud.wake(java.util.Set.of(two));
+        frame(null);
+        assertEquals(java.util.Set.of(two), hud.drawnRects().keySet());
+        hud.wake();
+        frame(null);
+        assertEquals(java.util.Set.of(one, two), hud.drawnRects().keySet());
+    }
+
+    @Test
+    void theShareOfTheScreenCountsEachCardAtItsSize() {
+        assertEquals(0, hud.coverage(), "before the first frame");
+        hud.add(words("test.ten", "0123456789"));
+        frame(null);
+        assertEquals(60 * 9 / (400f * 300), hud.coverage(), 1e-6);
+        layout.put(null, Id.of("test.ten"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 10, 10).withScale(2)));
+        frame(null);
+        assertEquals(4 * 60 * 9 / (400f * 300), hud.coverage(), 1e-6);
+    }
+
+    @Test
+    void aCardStartsOnTheNextColumnWhenThePlaytestListIsFull() {
+        var ids = new ArrayList<Id>();
+        for (int i = 0; i < 5; i++) {
+            ids.add(Id.of("test.c" + i));
+            hud.add(HudWidget.builder("test.c" + i).content(v -> Element.column(0, java.util.Collections.nCopies(10,
+                    (Element) Element.text("line")).toArray(new Element[0]))).build());
+        }
+        hud.setFocus(ids);
+        frame(null);
+        var at = hud.drawnRects();
+        for (Id id : ids) {
+            assertTrue(at.get(id).bottom() <= 300, id + " " + at.get(id));
+            for (Id other : ids) {
+                assertTrue(id.equals(other) || !at.get(id).intersects(at.get(other)), id + " on " + other);
+            }
+        }
+        assertTrue(at.get(ids.getLast()).x() > at.get(ids.getFirst()).x());
+        assertEquals(at.get(ids.getFirst()).y(), at.values().stream().filter(r -> r.x() > at.get(ids.getFirst()).x())
+                .findFirst().orElseThrow().y(), "at the top again");
+    }
+
+    @Test
+    void cardsAtTheirOwnPlaceKeepOffTheGamesElements() {
+        Id card = Id.of("test.card");
+        hud.add(words("test.card", "0123456789"));
+        var boss = new io.github.maltenn.skyblockultimate.api.ui.Rect(0, 0, 200, 40);
+        var painter = new RecordingPainter();
+        var vanilla = Map.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR, boss);
+        hud.frame(painter, space, vanilla, null);
+        assertTrue(hud.drawnRects().get(card).intersects(boss), "nothing is showing there");
+        hud.setKeepClear(vanilla.keySet());
+        hud.frame(painter, space, vanilla, null);
+        assertFalse(hud.drawnRects().get(card).intersects(boss), hud.drawnRects().toString());
+    }
+
+    @Test
+    void aPreviewCanBeAsWideAsItsStack() {
+        Id id = Id.of("test.card");
+        hud.add(HudWidget.builder("test.card").name("Card").content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("a", "1"))).build());
+        float own = hud.previewSize(id).width();
+        for (float width : new float[] {own - 10, own, own + 50}) {
+            var out = new io.github.maltenn.skyblockultimate.core.ui.DrawList();
+            hud.paintPreview(id, width, out);
+            var painter = new RecordingPainter();
+            out.replay(painter);
+            float widest = 0;
+            for (String c : painter.calls) if (c.startsWith("fill ")) widest = Math.max(widest, Float.parseFloat(c.split(" ")[2].split("x")[0]));
+            assertEquals(Math.max(own, width), widest, 0.01, "asked for " + width);
+        }
+    }
+
+    @Test
+    void aContentThatCannotBePreviewedIsStillACardToGrab() {
+        hud.add(HudWidget.builder("test.bad").name("Bad card").content(v -> { throw new IllegalStateException("no sample"); }).build());
+        assertTrue(hud.previewSize(Id.of("test.bad")).width() >= 8 * 6);
+        assertEquals(List.of("test.bad: no sample"), errors);
+    }
+
+    @Test
+    void theOutlineOfThePlayersChoiceReachesEveryWord() {
+        Element card = Element.column(0, Element.text("one"), new Element.Flow(true, List.of(Element.flex(Element.text("two")),
+                new Element.Stack(List.of(Element.text("three")), Anchor.CENTER)), 0,
+                io.github.maltenn.skyblockultimate.api.ui.Align.CENTER), new Element.Box(Element.text("four"),
+                io.github.maltenn.skyblockultimate.api.ui.BoxStyle.NONE), Element.bar(0.5f, 10, 2));
+        WidgetStyle outline = new WidgetStyle(null, null, null, TextShadow.OUTLINE);
+        var node = new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(new FixedWidthMeasurer());
+        var out = new io.github.maltenn.skyblockultimate.core.ui.DrawList();
+        node.paint(node.layout(HudRuntime.styled(card, outline), io.github.maltenn.skyblockultimate.core.ui.Constraints.UNBOUNDED), 0, 0,
+                Themes.MODERN, out);
+        var shadows = new java.util.LinkedHashMap<String, TextShadow>();
+        out.replay(new io.github.maltenn.skyblockultimate.core.ui.Painter() {
+            @Override public void fillRect(float x, float y, float w, float h, float r, int argb) { }
+            @Override public void strokeRect(float x, float y, float w, float h, float line, float r, int argb) { }
+            @Override public void text(String text, float x, float y, io.github.maltenn.skyblockultimate.core.ui.TextStyle style,
+                    int argb, TextShadow shadow) { shadows.put(text, shadow); }
+            @Override public void item(String item, float x, float y, float size) { }
+            @Override public void pushClip(float x, float y, float w, float h) { }
+            @Override public void popClip() { }
+            @Override public void pushTransform(float x, float y, float scale) { }
+            @Override public void popTransform() { }
+        });
+        assertEquals(java.util.Set.of("one", "two", "three", "four"), shadows.keySet());
+        assertEquals(java.util.Set.of(TextShadow.OUTLINE), java.util.Set.copyOf(shadows.values()));
+    }
+
+    @Test
+    void theLooksKeepEveryWordOfACard() {
+        Id coins = Id.of("everyday.skill_tracker");
+        Element.Box card = panel(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Farming", "42"),
+                Element.column(0, io.github.maltenn.skyblockultimate.api.ui.Ui.row("Per hour", "1.2M"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.line("Double drops")),
+                Element.bar(0.5f, 60, 2));
+        for (String name : List.of("ring", "number", "tiles", "bare", "line", "badge", "from an older version")) {
+            CardLook look = CardLook.of(name);
+            String open = ElementText.of(look.apply(card, coins, true));
+            for (String word : List.of("Farming", "42", "Per hour", "1.2M", "Double drops")) {
+                assertTrue(open.contains(word), name + " lost " + word + ": " + open);
+            }
+        }
+        assertEquals(CardLook.BADGE, CardLook.of("from an older version"));
+        String slim = ElementText.of(CardLook.of("line").apply(card, coins, false));
+        assertTrue(slim.contains("Farming") && !slim.contains("Per hour"), slim);
+    }
+
+    @Test
+    void aPlaceWhoseOwnCardIsOffStillStandsForTheCardsThere() {
+        Id place = Id.of("test.run");
+        Id boss = Id.of("test.boss");
+        values.publish(BITS).set(1L);
+        var run = hud.add(turn(place.value(), 0, PURSE, Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        hud.add(turn(boss.value(), 9, BITS, Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        run.close(); // its feature is switched off in the settings
+        frame(null);
+        assertEquals(List.of(boss, place), hud.widgets());
+        assertEquals(place, hud.place(boss));
+        var editor = new io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor(layout, hud, id -> { });
+        editor.setScreen(400, 300, 2, Map.of());
+        assertTrue(editor.onCanvas(place));
+        editor.select(boss);
+        editor.nudge(50, 0);
+        frame(null);
+        assertEquals(58, hud.drawnRects().get(boss).x(), "the card moves with its place");
     }
 }

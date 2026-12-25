@@ -174,6 +174,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
+- **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
+  alerts. Several features may now write lines on one menu icon (`Tooltips.addMenu`). A player name in a pattern example must be made up, never copied from a mod's comment or a recording.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
   Combat XP); `MobDied` is every death in sight. A feature test that posts a hand-made event does not prove the game ever sends it: also feed real facts once.
 - **One guide line at a time (PR #1348, 2026-12-24):** the experimental `api.world.GuideLines` decides which guide of all modules draws its ground line. A guide that
@@ -187,12 +189,27 @@ Read the last one before picking up anything the other side started.
 - **Speedrun roles (#1363, 2026-12-24):** `dungeons.roles` and `/sbu role` pick a job in the run; `RolePlanner` finds the next room from the held map
   alone and publishes it, the Next card (`CopilotRules`) says it. Tables from guides, not yet played: [research](docs/research/dungeon-speedrun-roles.md),
   questions for Lucas in #1365. A new clear-phase step for a role is a `RoleStep`, never a second card.
+- **Routes to secrets (#1369, 2026-12-24):** `dungeons.room_marks` knows secret places from the first visit (`secrets.csv`, plain facts,
+  [decision](docs/decisions.md)), learns the player's best way through each room and leads along it (`/sbu room route`). `dungeons.secret_tracker`
+  marks where the item points. A feature that needs the open secrets of a room reads `RoomMarks.PLACES`.
+
+- **Dungeons, second pass (#1432, 2026-12-25):** ten lanes and five reviews over every dungeon feature; notes in [docs/dungeons.md](docs/dungeons.md) and
+  [the audit](docs/audits/2026-12-24/dungeons.md). A way around walls asks the experimental `GroundBlocks` (budgeted reads, closed doors are walls); a room's own
+  secrets come from `SecretsShown`. The four-stage Simon Says, new score formula and boss times are not played live yet. `WholeRunTest` plays four runs in a row
+  with every default and writes what the player would see to `features/dungeons/build/whole-run.txt`: read it after changing a card or a callout.
+  `dungeons.next_floor` says what the next floor needs and how many +40% clears are left. One block far away: the experimental `Mobs.watchBlock`.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
+
+- **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
+  [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
+  SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
@@ -233,6 +250,10 @@ Read the last one before picking up anything the other side started.
   [stress-test.md](docs/audits/2026-12-23/stress-test.md), tools in [docs/testing.md](docs/testing.md) (`:bench:longSession`, `-PsbuEverything`,
   `-PsbuWindow`, `-PsbuLanguage`). The build stops on `String.format` without `Locale.ROOT` and on `.formatted(...)`.
   A new kind of card beside menus also goes into `MenuExtras.around`, so JEI, REI and Reliable Recipe Viewer keep off it.
+
+- **Game test in parts (#1383, 2026-12-25):** every pull request with code runs the full client game test on GitHub in five parts, about 8 minutes;
+  in the cloud `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh [sections]`. All of it must be green, no failure is expected anywhere any more.
+  How to run one section and write a steady check: [testing.md](docs/testing.md#the-game-test).
 
 - **Bug hunt (#985, 2026-12-22):** every module and the engine read for bugs, about 160 fixes; reports in
   [docs/audits/2026-12-22/](docs/audits/2026-12-22/README.md). Its lesson for every feature: **a warp is a restart.** Hypixel opens a new
@@ -419,6 +440,10 @@ mod's own source repository (its licence forbids using it as a reference). Essen
 libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 
 ## Game knowledge (docs/game/)
+
+**49 how-to guides** ([docs/game/guides/](docs/game/guides/README.md)), checked on 2026-12-25 against patch 0.28, both wikis and our
+recordings: ask them before a wiki or your own memory. [read-sources.md](docs/game/guides/read-sources.md) says how to read both
+wikis whole. Mod data they contradict: issue #1423.
 
 How Hypixel SkyBlock works, area by area, with the data each area shows and mod ideas:
 [docs/game/README.md](docs/game/README.md). The official wiki closed in July 2026; use the community

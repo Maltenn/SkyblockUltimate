@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -36,8 +38,6 @@ final class ChestProfitLedger {
             Map.entry("Watcher Disc", "DUNGEON_DISC_3"),
             Map.entry("Old Disc", "DUNGEON_DISC_4"),
             Map.entry("Necron Disc", "DUNGEON_DISC_5"));
-    private static final Set<String> ULTIMATE = Set.of("BANK", "COMBO", "NO_PAIN_NO_GAIN", "WISDOM",
-            "LAST_STAND", "REND", "LEGION", "SWARM", "ONE_FOR_ALL", "SOUL_EATER");
     private static final Set<String> UNSOLD = Set.of("DUNGEON_DISC_1", "DUNGEON_DISC_2", "DUNGEON_DISC_3",
             "DUNGEON_DISC_4", "DUNGEON_DISC_5", "MAXOR_THE_FISH", "STORM_THE_FISH", "GOLDOR_THE_FISH",
             "ULTIMATE_NO_PAIN_NO_GAIN", "ULTIMATE_COMBO", "ULTIMATE_BANK", "ULTIMATE_JERRY");
@@ -53,11 +53,26 @@ final class ChestProfitLedger {
         default String stackKey(Drop drop) { return drop.stack().id(); }
     }
 
+    /** What the price setting means now: NPC prices for a profile that cannot trade, unless a source was chosen. */
+    static boolean npc(Prices prices, String source) {
+        return source.equals("auto") && prices.valuation() == Valuation.NPC;
+    }
+
     static Market market(Prices prices, Options options) {
+        return market(prices, options, false);
+    }
+
+    static Market market(Prices prices, Options options, boolean npc) {
         return new Market() {
             public String resolve(String name) { return prices.idForName(name).orElse(null); }
             public String stackKey(Drop drop) { return prices.priceKey(drop.stack()); }
             public double price(String id) {
+                if (npc) {
+                    // Nobody on such a profile buys a key or a feather, so using one costs no coins.
+                    if (id.equals("DUNGEON_CHEST_KEY") || id.equals("KISMET_FEATHER")) return 0;
+                    double coins = prices.npcSell(id).orElse(0);
+                    return coins > 0 ? coins : -1;
+                }
                 var bazaar = options.buy ? prices.bazaarBuy(id) : prices.bazaarSell(id);
                 if (bazaar.isPresent()) return bazaar.getAsDouble();
                 var bin = prices.lowestBin(id);
@@ -80,6 +95,12 @@ final class ChestProfitLedger {
             return topTier && threshold > 0 && current.complete && !current.chest.rerolled()
                     && !current.chest.opened() && current.profit < threshold;
         }
+    }
+
+    /** Whether a reroll would throw away a good chest: worth this much, or with something on the player's list. */
+    static boolean keep(Result open, long threshold, boolean favorite) {
+        return !open.chest.rerolled() && !open.chest.opened()
+                && (favorite || threshold > 0 && open.knownCost() && open.profit >= threshold);
     }
 
     static Ranking rank(Collection<Chest> chests, Market market, Options options) {
@@ -127,12 +148,11 @@ final class ChestProfitLedger {
         String id;
         if (drop.stack() != null) id = market.stackKey(drop);
         else if (book.matches()) {
-            String enchant = key(book.group("name"));
             int level = Roman.parse(book.group("level")).orElse(0);
             if (level == 0) return unknown;
-            id = "ENCHANTMENT_" + (ULTIMATE.contains(enchant) ? "ULTIMATE_" : "") + enchant + "_" + level;
+            id = ProductNames.book(book.group("name"), level);
         } else if (essence.matches()) id = "ESSENCE_" + key(essence.group(1));
-        else if (shard.matches()) id = "SHARD_" + key(shard.group("name"));
+        else if (shard.matches()) id = ProductNames.shard(shard.group("name"));
         else if (ChestProfitReader.matches(ChestProfitPatterns.PET, name)) {
             double low = Math.min(market.price("SPIRIT;3"), market.price("SPIRIT;4"));
             return low < 0 ? unknown : new Line(drop.label(), low * drop.count(), Status.MINIMUM);

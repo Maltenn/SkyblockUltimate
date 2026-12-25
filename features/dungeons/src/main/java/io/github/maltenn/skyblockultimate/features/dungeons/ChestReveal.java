@@ -99,7 +99,7 @@ public final class ChestReveal implements Feature {
                 open = item.slot();
             } else if (matches(REROLL_BUTTON, name)) {
                 reroll = item.slot();
-            } else if (!item.itemId().endsWith("glass_pane") && !name.equals("Reroll Shard")
+            } else if (!item.itemId().endsWith("glass_pane") && !matches(REROLL_SHARD, name)
                     && (item.skyblockId().isPresent() || display(name))) {
                 drops.add(item);
             }
@@ -190,7 +190,8 @@ public final class ChestReveal implements Feature {
     private void prepare(List<SkyblockItem> stacks, boolean fallback) {
         var options = new ChestProfitLedger.Options(settings.get(ChestProfit.ESSENCE),
                 settings.get(ChestProfit.PRICE).equals("buy"), settings.get(ChestProfit.STEADY_PRICES), false, false, 0);
-        var market = ChestProfitLedger.market(context.service(Prices.class), options);
+        var market = ChestProfitLedger.market(context.service(Prices.class), options,
+                ChestProfitLedger.npc(context.service(Prices.class), settings.get(ChestProfit.PRICE)));
         var remaining = new ArrayList<>(stacks);
         var items = new ArrayList<RevealPlan.Loot>();
         for (var item : loot) {

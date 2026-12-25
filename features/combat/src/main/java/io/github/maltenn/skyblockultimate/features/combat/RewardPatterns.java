@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Slayer rewards and provisional phone messages. */
 public final class RewardPatterns {
-    /** Source: no reference; UNVERIFIED */
+    /** Source: recording 2026-12-17 (not committed); VERIFIED */
     static final TextPattern BUTTON = TextPattern.anchored("menu.combat.slayer_level_button", "Boss Leveling Rewards",
             ".*Boss Leveling Rewards.*", "Boss Leveling Rewards");
 

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -151,6 +152,14 @@ class CrystalNucleusTest {
         assertEquals(1, fired.stream().filter(Id.of("mining.nucleus_ready")::equals).count());
     }
 
+    @Test
+    void crystalInTheInventoryIsNotMissing() {
+        crystals("✖ Not Found");
+        assertEquals(4L, values.get(CrystalNucleus.FOUND).orElseThrow());
+        crystals("✖ Not Placed");
+        assertEquals(5L, values.get(CrystalNucleus.FOUND).orElseThrow());
+    }
+
     private void crystals(String jade) {
         harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
                 "Area: Crystal Hollows", " Server: mini12B", "Crystals:", " Jade: " + jade,
@@ -212,5 +221,70 @@ class CrystalNucleusTest {
         harness.ticks(5);
         assertEquals("Khazad-dûm", markers().getFirst().name());
         assertEquals(712, markers().getFirst().z());
+    }
+
+    private void withoutLocations() {
+        harness.kernel().settings().set(Setting.toggle("mining.hollows_locations.enabled", true), false);
+        harness.kernel().features().refresh();
+    }
+
+    @Test
+    void areaAndSharesStillWorkWithoutTheLocationsFeature() {
+        withoutLocations();
+        board("m1A", "Goblin Queen's Den");
+        harness.ticks(5);
+        assertEquals("Goblin Queen's Den ?", markers().getFirst().name());
+        assertEquals(450, markers().getFirst().x());
+        feet = feet.add(20, 0, 0);
+        harness.ticks(5);
+        assertEquals(470, markers().getFirst().x(), "deeper inside is a better guess");
+        feet = feet.add(-10, 0, 0);
+        harness.ticks(5);
+        assertEquals(470, markers().getFirst().x(), "walking back out is not");
+        chat("Party > [MVP+] name: Khazad-dum 734 64 712");
+        assertEquals(List.of("Goblin Queen's Den ?", "Khazad-dûm ?"),
+                markers().stream().map(Waypoint::name).sorted().toList());
+        harness.kernel().settings().set(CrystalNucleus.PARTY_COORDS, false);
+        chat("Party > name: x: 234, y: 64, z: 712 Jungle Temple");
+        assertEquals(2, markers().size());
+    }
+
+    @Test
+    void anNpcThatSpeaksMarksItsPlaceWithoutTheLocationsFeature() {
+        withoutLocations();
+        feet = new Vec3(700, 64, 320);
+        chat("[NPC] King Yolkar: ...");
+        assertTrue(markers().isEmpty(), "Yolkar's crystal is the Queen's");
+        chat("[NPC] Keeper of Gold: ...");
+        assertEquals("Mines of Divan", markers().getFirst().name());
+        assertEquals(700, markers().getFirst().x());
+    }
+
+    private String panel(boolean expanded) {
+        var details = values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED);
+        details.set(expanded);
+        String text = MiningTest.plain(MiningHud.content(values));
+        details.close();
+        return text;
+    }
+
+    @Test
+    void thePanelNamesTheNextStopAndEveryCrystal() {
+        board("m1A", "Goblin Queen's Den");
+        harness.ticks(5);
+        feet = feet.add(0, 0, 30);
+        harness.ticks(5);
+        feet = feet.add(0, 0, -12);
+        harness.ticks(5);
+        chat(HEADER, "Topaz Crystal", "✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!");
+        String normal = panel(false);
+        assertTrue(normal.contains("Nucleus crystals 2/5"), normal);
+        assertTrue(normal.contains("Next stop Goblin Queen's Den · 12 m"), normal);
+        assertFalse(normal.contains("Missing · known"), normal);
+        String all = panel(true);
+        for (String row : List.of("Topaz Found", "Sapphire Placed", "Amber Missing · known", "Jade Missing · unknown"))
+            assertTrue(all.contains(row), row + "\n" + all);
+        chat(HEADER, "Amber Crystal", HEADER, "Jade Crystal", HEADER, "Amethyst Crystal");
+        assertTrue(panel(false).contains("Next stop Nucleus"), panel(false));
     }
 }

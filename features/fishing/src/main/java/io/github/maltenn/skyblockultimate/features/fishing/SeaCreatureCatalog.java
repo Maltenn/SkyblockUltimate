@@ -22,8 +22,17 @@ final class SeaCreatureCatalog {
         Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
             this(key, name, category, rarity, rare, List.copyOf(messages), "species." + key, "since." + key);
         }
+
+        /** Takes no damage right after it appears. */
+        boolean immuneAtFirst() {
+            return IMMUNE.contains(key);
+        }
     }
 
+    /** Source: Feesh SeaCreatures.kt hasSpawnImmunity, which calls its own five seconds not fully exact. */
+    static final Set<String> IMMUNE = Set.of("blue_ringed_octopus", "wiki_tiki", "great_white_shark", "yeti",
+            "phantom_fisher", "grim_reaper", "fiery_scuttler", "thunder", "abyssal_miner", "nessie",
+            "loch_emperor", "frog_prince", "silkbreeze", "giant_isopod");
     private static final List<String> CATEGORIES = List.of("water", "crimson", "hollows", "bayou", "oasis",
             "galatea", "winter", "spooky", "festival", "hotspot", "atoll", "canyon", "other");
     static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
@@ -52,6 +61,11 @@ final class SeaCreatureCatalog {
 
     static Optional<Species> byKey(String key) {
         return Optional.ofNullable(INDEX.get(key));
+    }
+
+    /** A creature worth telling others about, ignoring case. */
+    static Optional<Species> rareByName(String name) {
+        return ALL.stream().filter(s -> s.rare() && s.name().equalsIgnoreCase(name)).findFirst();
     }
 
     static List<Species> all() {

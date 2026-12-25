@@ -1,9 +1,9 @@
 {
   "required": true,
-  "minVersion": "0.8",
-  "package": "io.github.maltenn.skyblockultimate.platform.gametest.mixin",
-  "plugin": "io.github.maltenn.skyblockultimate.platform.gametest.CostMixins",
+  "package": "io.github.maltenn.skyblockultimate.platform.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["TerrainHookCostMixin", "TerrainRegionCostMixin", "TerrainSodiumCostMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": ["SkinHostMixin", "SkinServicesMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

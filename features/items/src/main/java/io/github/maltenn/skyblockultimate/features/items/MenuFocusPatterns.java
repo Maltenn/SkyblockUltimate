@@ -4,10 +4,10 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class MenuFocusPatterns {
-    /** Source: SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt, SBO DianaState.kt (menu.sack); OBSERVED */
+    /** Source: SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt, SBO DianaState.kt (menu.sack); VERIFIED 2026-12-14_09-51-05.jsonl */
     static final TextPattern SACK_OF_SACKS = TextPattern.of("menu.items.sack_of_sacks",
             "Sack of Sacks", "Sack of Sacks");
-    /** Source: SkyHanni HideNotClickableItemsFeature.kt (titles that start with it); OBSERVED */
+    /** Source: SkyHanni HideNotClickableItemsFeature.kt (titles that start with it); VERIFIED 2026-12-14_09-51-05.jsonl */
     static final TextPattern POTION_BAG = TextPattern.of("menu.items.focus_potion_bag",
             "Potion Bag(?: .*)?", "Potion Bag");
     /** Source: SkyHanni HideNotClickableItemsFeature.kt (titles that start with it); OBSERVED */
@@ -41,10 +41,11 @@ final class MenuFocusPatterns {
     static final TextPattern CHEST = TextPattern.of("menu.items.focus_chest",
             "(?:Large )?Chest", "Chest", "Large Chest");
 
-    /** Bound to one player, unlike co-op soulbound. Source: SkyHanni ItemUtils.kt (isSoulbound); OBSERVED */
+    /** Bound to one player, unlike co-op soulbound. Source: SkyHanni ItemUtils.kt (isSoulbound); VERIFIED 2026-12-14_09-51-05.jsonl */
     static final TextPattern OWN_SOULBOUND = TextPattern.of("items.focus_soulbound",
             "\\* Soulbound \\*", "* Soulbound *");
-    /** Source: SkyHanni UtilsPatterns.kt (item.rift.transferable, item.rift.exportable); OBSERVED */
+    /** Source: SkyHanni UtilsPatterns.kt (item.rift.transferable, item.rift.exportable); VERIFIED
+     * Transferable in 2026-12-14_09-51-05.jsonl, OBSERVED the other two */
     static final TextPattern RIFT_ITEM = TextPattern.of("items.focus_rift_item",
             "(?:\\S )?Rift-(?:Transferable|Exportable|Exported)(?: \\S)?",
             "X Rift-Transferable X", "X Rift-Exportable X", "X Rift-Exported X");
@@ -54,7 +55,8 @@ final class MenuFocusPatterns {
     /** Source: SkyHanni HideNotClickableItemsFeature.kt; OBSERVED */
     static final TextPattern POTION = TextPattern.of("items.focus_potion_name",
             ".* Potion|Water Bottle", "Speed VIII Potion", "Water Bottle");
-    /** Source: SkyHanni HideNotClickableItemsFeature.kt; OBSERVED */
+    /** Source: SkyHanni HideNotClickableItemsFeature.kt; VERIFIED Green in
+     * 2026-12-14_09-51-05.jsonl, OBSERVED the other two */
     static final TextPattern CANDY = TextPattern.of("items.focus_candy_name",
             "(?:Green|Purple|Dark) Candy", "Green Candy", "Purple Candy", "Dark Candy");
 

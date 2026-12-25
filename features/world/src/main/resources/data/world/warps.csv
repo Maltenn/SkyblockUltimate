@@ -11,35 +11,39 @@ wizard_tower,wizard wiz tower,hub,Wizard Tower,false
 carnival,,hub,Carnival,false
 stonks,,hub,Trade Center,false
 dungeon_hub,dungeons dhub dh,dungeon_hub,Dungeon Hub,false
-barn,,farming_islands,Barn,false
+barn,farming,farming_islands,Barn,false
 desert,,farming_islands,Desert,false
 trapper,trap,farming_islands,Trapper,false
-glowing,,farming_islands,Glowing Mushroom Cave,false
-park,,the_park,The Park,false
+glowing,moby,farming_islands,Glowing Mushroom Cave,false
+park,trees foraging,the_park,The Park,false
 jungle,,the_park,Jungle,true
-howl,,the_park,Howling Cave,true
-moonglade,galatea,galatea,Galatea,false
+howl,howling_cave,the_park,Howling Cave,true
+moonglade,galatea,galatea,Moonglade Marsh,false
 murkwater,murk loch,galatea,Murkwater Loch,false
-golem,gold,gold_mine,Golemforge,false
-deep,,deep_caverns,Deep Caverns,false
+torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,false
+springs,spring,torrhus_canyon,Torrhus Springs,false
+golem,gold golemforge,gold_mine,Golemforge,false
+deep,deeper,deep_caverns,Deep Caverns,false
 dwarves,mines dmines,dwarven_mines,Dwarven Mines,false
 forge,,dwarven_mines,Forge,false
 basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,false
 crystals,hollows ch,crystal_hollows,Crystal Hollows,false
-nucleus,cn,crystal_hollows,Crystal Nucleus,false
-spider,,spiders_den,Spider's Den,false
-top,nest,spiders_den,Spider's Nest,true
+nucleus,cn nuc,crystal_hollows,Crystal Nucleus,false
+spider,spiders,spiders_den,Spider's Den,false
+top,nest mound,spiders_den,Spider's Nest,true
 arachne,,spiders_den,Arachne,true
 end,,the_end,The End,false
-drag,,the_end,Dragon's Nest,false
-void,,the_end,Void,false
-isle,crimson nether,crimson_isle,Crimson Isle,false
-smold,,crimson_isle,Smoldering Tomb,false
+drag,dragon dragons,the_end,Dragon's Nest,false
+void,sepulture,the_end,Void,false
+isle,crimson nether ci,crimson_isle,Crimson Isle,false
+smold,smoldering smoldering_tomb,crimson_isle,Smoldering Tomb,false
 kuudra,skull,crimson_isle,Kuudra,false
 wasteland,,crimson_isle,Wasteland,false
 scarleton,,crimson_isle,Scarleton,false
 dragontail,,crimson_isle,Dragontail,false
 garden,,garden,The Garden,false
 jerry,winter workshop,jerrys_workshop,Jerry's Workshop,false
-rift,,the_rift,The Rift,false
+rift,the_rift,the_rift,The Rift,false
 bayou,backwater,backwater_bayou,Backwater Bayou,false
+lotus,atoll,lotus_atoll,Lotus Atoll,false
+safari,,safari,Safari,false

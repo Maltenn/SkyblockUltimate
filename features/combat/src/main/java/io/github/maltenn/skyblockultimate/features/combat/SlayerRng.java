@@ -43,20 +43,23 @@ final class SlayerRng {
             "Revenant Horror", "zombie", "Tarantula Broodfather", "spider", "Sven Packmaster", "wolf",
             "Voidgloom Seraph", "enderman", "Inferno Demonlord", "blaze", "Riftstalker Bloodfiend", "vampire");
     private static final String NUMBER = SlayerTracker.NUMBER;
-    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt, live recording 2026-12-17; VERIFIED */
     static final TextPattern UPDATE = TextPattern.anchored("chat.combat.slayer_rng", "RNG Meter",
             "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP",
             "   RNG Meter - 728,269 Stored XP");
-    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni SlayerRngMeterDisplay.kt; VERIFIED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_rng",
             "(?<boss>[A-Za-z ]+) RNG Meter", "Revenant Horror RNG Meter");
-    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni SlayerRngMeterDisplay.kt; VERIFIED */
     static final TextPattern SELECTED = TextPattern.of("menu.combat.slayer_rng_selected",
             "(?!.*NOT SELECTED).*\\bSELECTED\\b.*", "SELECTED", "▶ SELECTED!");
-    /** Source: SkyHanni TestCopyRngMeterValues.kt; OBSERVED */
+    /** Drops that are not selected. Source: recording 2026-12-17 (not committed), SkyHanni TestCopyRngMeterValues.kt; VERIFIED */
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
             "Slayer XP: 1,000/7,977", "Slayer XP: 20,625/7,917", "Slayer XP: 1.5k/2M");
+    /** The selected drop: its amounts stand on the next line. Source: recording 2026-12-17 (not committed); VERIFIED */
+    static final TextPattern FILLED = TextPattern.anchored("menu.combat.slayer_rng_percent", "Progress: ",
+            "Progress: [\\d.,]+%", "Progress: 10.5%", "Progress: 100%");
     /**
      * SkyHanni reads this lore line by its start only (in the Catacombs RNG Meter), so the ending
      * is left open. Source: SkyHanni RngMeterInventory.kt; OBSERVED
@@ -181,8 +184,11 @@ final class SlayerRng {
             if (item.lore().stream().map(String::strip).noneMatch(SELECTED.compiled().asMatchPredicate())) {
                 continue;
             }
+            boolean filled = false;
             for (String line : item.lore()) {
-                var progress = PROGRESS.compiled().matcher(line.strip());
+                String text = line.strip();
+                var progress = (filled ? SlayerLevelMenus.BAR : PROGRESS).compiled().matcher(text);
+                filled = FILLED.compiled().matcher(text).matches();
                 if (progress.matches() && number(progress.group("goal")) > 0 && !item.name().isBlank()) {
                     update(type, meter(type).select(item.name(), item.skyblockId().orElse(""),
                             number(progress.group("xp")), number(progress.group("goal"))));

@@ -158,7 +158,8 @@ class WaterBoardSolverTest {
         game.ticks(20);
         assertEquals(List.of(Map.of("reason","lever")), changes);
         assertEquals("replanned", values.get(STATE).orElseThrow());
-        assertEquals(0.0, values.get(NEXT_IN).orElseThrow());
+        // Time to notice the new plan and to reach the lever.
+        assertEquals(0.9, values.get(NEXT_IN).orElseThrow());
         game.accept(tab("10", 2, 1, 0, "Water Board: [✔]"));
         game.ticks(10);
         assertEquals(1, done.size());
@@ -187,23 +188,23 @@ class WaterBoardSolverTest {
         assertEquals("Levers re-read", values.get(CARD).orElseThrow().hint());
     }
 
-    @Test void timedRecoveryCountsDownFromObservedEntrance() {
+    /** Water has just entered a board where the next lever waits until it reaches the fork in this row. */
+    private void observedEntrance(int fork) {
         open();
         scan(15, false);
-        var due = listen("flip");
         game.kernel().events().post(new BlockChanged(AIR, "minecraft:water", FRAME.at(15,78,26), 0));
         var ids = new ArrayList<>(Collections.nCopies(912, "minecraft:stone"));
         for (int i : new int[]{1,6,9,12,17}) ids.set(i, AIR);
-        for (int i = 0; i <= 18; i++) {
+        for (int i = 0; i <= fork; i++) {
             ids.set(i * 19 + 6, AIR);
             ids.set(i * 19 + 12, AIR);
         }
-        for (int i = 6; i <= 12; i++) ids.set(18 * 19 + i, AIR);
-        ids.set(19 * 19 + 9, AIR);
+        for (int i = 6; i <= 12; i++) ids.set(fork * 19 + i, AIR);
+        for (int i = fork + 1; i <= 19; i++) ids.set(i * 19 + 9, AIR);
         ids.set(WaterBoard.ENTRY, "minecraft:water");
         ids.set(20, "minecraft:water");
         ids.set(1, "minecraft:coal_block");
-        ids.set(18 * 19 + 10, "minecraft:coal_block");
+        ids.set(fork * 19 + 10, "minecraft:coal_block");
         var gateIds = new ArrayList<>(Collections.nCopies(10, AIR));
         gateIds.set(3, "minecraft:stone");
         gateIds.set(7, "minecraft:stone");
@@ -212,6 +213,11 @@ class WaterBoardSolverTest {
         game.accept(new Facts.Entities("Me",15,61,11,List.of(AreaFact.encode(grid), AreaFact.encode(gates))));
         game.ticks(20);
         assertEquals("running", values.get(STATE).orElseThrow());
+    }
+
+    @Test void timedRecoveryCountsDownFromObservedEntrance() {
+        var due = listen("flip");
+        observedEntrance(18);
         double wait = values.get(NEXT_IN).orElseThrow();
         assertTrue(wait > 0);
         assertTrue(due.isEmpty());
@@ -255,5 +261,25 @@ class WaterBoardSolverTest {
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         assertTrue(values.get(CARD).isEmpty());
         assertTrue(values.get(NEXT).isEmpty());
+    }
+
+    @Test void theReplannedHintEndsWhileWaterRuns() {
+        observedEntrance(6);
+        double before = values.get(NEXT_IN).orElseThrow();
+        assertTrue(before > 2.2, "wait " + before);
+        // The coal lever flipped by mistake and flipped back at once.
+        var coal = FRAME.at(16, 64, 26);
+        game.kernel().events().post(new BlockChanged("minecraft:coal_block", AIR, coal, now));
+        game.kernel().events().post(new BlockChanged(AIR, "minecraft:coal_block", coal, now));
+        game.ticks(5);
+        assertEquals("replanned", values.get(STATE).orElseThrow());
+        assertEquals("Re-planned", values.get(CARD).orElseThrow().hint());
+        for (int i = 0; i < 41; i++) {
+            now += 50;
+            game.ticks(1);
+        }
+        assertTrue(values.get(NEXT_IN).orElseThrow() < before, "the water still runs");
+        assertEquals("running", values.get(STATE).orElseThrow());
+        assertEquals("", values.get(CARD).orElseThrow().hint());
     }
 }
