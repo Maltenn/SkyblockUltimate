@@ -282,7 +282,7 @@ class AreaPlacesTest {
         run("bank");
         assertEquals("Bank", target());
         assertEquals(place("hub", "Bank").points().getFirst().x(), game.services().waypoints().on("hub").getFirst().x());
-        assertEquals("Bank (gold_mine) is on another island · /warp gold", run("bank (Gold Mine)"));
+        assertEquals("Bank (gold_mine) is on another island · /warp golem", run("bank (Gold Mine)"));
         arrive("combat_3", "The End", at("the_end", "Pearl Dealer", 0));
         assertEquals("Which one? Bank (hub), Bank (gold_mine), Bank (deep_caverns)", error("bank"));
         assertEquals("Bank (hub) is on another island · /warp hub", run("bank (hub)"));

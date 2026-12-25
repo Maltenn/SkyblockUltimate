@@ -36,6 +36,9 @@ public final class ItemCatalog {
     public static final ItemCatalog EMPTY = new ItemCatalog(
             Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
 
+    /** Nothing on SkyBlock sells for ten trillion; a number above it is damage, and would drown every total. */
+    private static final double MOST_COINS = 1e13;
+
     static final int AUCTION_YES = 1, AUCTION_NO = 2, TRADE_YES = 4, TRADE_NO = 8, SALVAGEABLE = 16, SOLO = 32, COOP = 64;
 
     private final Map<String, ItemAppearance> items;
@@ -141,14 +144,13 @@ public final class ItemCatalog {
                     }
                 });
                 upgrades.read(key, item);
-                JsonElement npc = item.get("npc_sell_price");
-                if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
-                    npcPrices.put(key, npc.getAsDouble());
+                double npc = price(item.get("npc_sell_price"));
+                if (npc > 0) {
+                    npcPrices.put(key, npc);
                 }
-                JsonElement motes = item.get("motes_sell_price");
-                if (motes != null && motes.isJsonPrimitive() && motes.getAsJsonPrimitive().isNumber()
-                        && motes.getAsDouble() > 0 && Double.isFinite(motes.getAsDouble())) {
-                    motesPrices.put(key, motes.getAsDouble());
+                double motes = price(item.get("motes_sell_price"));
+                if (motes > 0) {
+                    motesPrices.put(key, motes);
                 }
                 String name = string(item, "name");
                 if (name != null && !name.isBlank()) {
@@ -161,6 +163,13 @@ public final class ItemCatalog {
         long lastUpdated = root.get("lastUpdated") instanceof JsonPrimitive when && when.isNumber() ? when.getAsLong() : 0;
         return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), motesPrices, Map.copyOf(names), textures,
                 upgrades, lastUpdated, skipped);
+    }
+
+    /** A price that can be one, else 0. */
+    private static double price(JsonElement value) {
+        if (!(value instanceof JsonPrimitive number) || !number.isNumber()) return 0;
+        double coins = number.getAsDouble();
+        return coins > 0 && coins <= MOST_COINS ? coins : 0;
     }
 
     private static final class Upgrades {

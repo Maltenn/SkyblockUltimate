@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.online.PartyFinder;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -30,13 +31,29 @@ public final class OnlineFeatures {
      */
     static final Setting<String> AGREED = Setting.text("online.account.agreed", "");
 
+    /** A delete was asked for and never confirmed. Not on the settings screen; switching off or a delete ends it. */
+    static final Setting<Boolean> DELETING = Setting.toggle("online.account.deleting", false);
+
     private OnlineFeatures() {
     }
 
     /** After an account was deleted: off, and a new account needs a new agreement. */
     public static void forget(Settings settings) {
         settings.set(AGREED, "");
+        settings.set(DELETING, false);
         settings.set(SWITCH, false);
+    }
+
+    /**
+     * Switching off is the player's own way out of the hold after a delete. A pause leaves the switch as it is, and
+     * the kill switch only covers it.
+     */
+    static void endHoldWhenOff(SettingsStore settings) {
+        settings.onChange(SWITCH, on -> {
+            if (!settings.own(SWITCH)) {
+                settings.set(DELETING, false);
+            }
+        });
     }
 
     public static ModuleDescriptor module(Supplier<BackendClient> backend) {
@@ -45,6 +62,7 @@ public final class OnlineFeatures {
             var settings = context.service(Settings.class);
             var listings = context.own(context.service(Values.class).publish(PartyFinder.LISTINGS));
             context.own(client.start(listings::set));
+            client.deletes(settings.get(DELETING), () -> settings.set(DELETING, true));
             client.agreed(settings.get(AGREED));
             context.own(settings.onChange(AGREED, client::agreed));
             client.lookups(settings.get(COSMETICS));

@@ -33,5 +33,9 @@ class WarpListTest {
         Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",
                 "smold", "crimson_isle", "garden", "garden").forEach((id, island) ->
                 assertEquals(island, list.resolve(id).orElseThrow().island()));
+        // As the Fast Travel menu writes them (recording 2026-12-14-menus); saved landings may have the older words.
+        assertEquals(list.resolve("golem"), list.resolve("gold"));
+        assertEquals("golem", list.on("mining_1").getFirst().id());
+        assertEquals(list.resolve("moonglade"), list.resolve("galatea"));
     }
 }

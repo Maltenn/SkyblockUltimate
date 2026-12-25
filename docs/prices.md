@@ -69,7 +69,19 @@ It returns the Grubber’s base price for one item before personal bonuses, or e
 one small file instead of the whole auction list and we depend on no third party. Its workflow
 `prices.yml` reads every page of Hypixel's public auction list whenever GitHub starts it (asked for four times an hour), keeps the
 lowest BIN per item (per single item for stacks) and replaces the release asset. The file is
-display data only and is not signed; a broken file just means no lowest BIN lines.
+display data only and is not signed; a broken file leaves the last good prices in place, with their age.
+
+**When a source fails** (`PriceFeed`, `PriceFaultsTest`). A file that is broken, has no usable price, is older than
+ours or has lost more than half of its entries is not taken; after 24 hours of that an older or smaller one is, since
+ours is no better by then. Single prices that are zero, negative, no number or above 10 trillion coins are left out.
+Averages may be empty: after a long break of the job there is nothing to average. Retries come after 5 minutes,
+doubling up to 30, or when a `Retry-After` says (an hour at most). An unchanged file answers with 304 (ETag). A Bazaar that
+Hypixel has not rebuilt for 15 minutes (`lastUpdated`) shows that age instead of the download's.
+Ages are measured by the server's clock (its `Date` header), so they are right on a PC whose clock is hours off.
+The item list (`ItemCatalogService`) follows the same rules with its own numbers: one that lost more than half of its items is
+not taken until ours is three days old, and an NPC or Motes price above 10 trillion is left out.
+What the files must look like: `updated` in epoch milliseconds and never going back, `prices` (and `listings`) as objects,
+`day` and `three_days` as objects even when empty, below 8 MB each.
 
 Everything is cached on disk (`.minecraft/skyblockultimate/prices/`), so prices show right after
 joining. `/sbu status` shows when each source last updated and, from one hour on, how old the lowest BINs are.
