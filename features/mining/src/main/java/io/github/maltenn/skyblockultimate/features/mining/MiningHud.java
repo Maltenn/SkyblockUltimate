@@ -133,6 +133,9 @@ public final class MiningHud implements Feature {
                 .preview(Commissions.LIST, "Goblin Slayer: 64% ~2m 40s\nRoyal Mines Titanium: DONE")
                 .preview(Commissions.SESSION, 7L)
                 .preview(Commissions.PER_HOUR, 18L)
+                .preview(DailyCommissions.COUNT, 3L)
+                .preview(DailyCommissions.LEFT, 1L)
+                .preview(DailyCommissions.RESET, 18_720L)
                 .preview(Powder.Type.MITHRIL.amount(), 1_284_000L)
                 .preview(Powder.Type.MITHRIL.perHour(), 46_000L)
                 .preview(Powder.Type.GEMSTONE.amount(), 3_410_000L)
@@ -393,6 +396,16 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
         }
         goblinRows(values, rows);
+        // Beside the commissions only: it never opens the card, and it goes once the bonus is used up.
+        // On a day joined halfway, nothing is said before the first one: 0 would be a guess.
+        if (values.get(Commissions.LIST).filter(t -> !t.isBlank()).isPresent()
+                && (values.get(DailyCommissions.COUNT).orElse(0L) > 0 || !values.get(DailyCommissions.PARTIAL).orElse(false))) {
+            values.get(DailyCommissions.LEFT).filter(n -> n > 0).ifPresent(ignored -> rows.add(Ui.row("Daily bonus",
+                    values.get(DailyCommissions.COUNT).orElse(0L) + "/" + BonusDay.BONUS
+                            + (values.get(DailyCommissions.PARTIAL).orElse(false) ? "?" : "")
+                            + values.get(DailyCommissions.RESET).map(s -> " · resets in "
+                                    + (s >= 3_600 ? s / 3_600 + "h " : "") + s % 3_600 / 60 + "m").orElse(""))));
+        }
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> {
             long rate = values.get(Commissions.PER_HOUR).orElse(0L);
             rows.add(Ui.row("Commissions done", Span.of(Long.toString(n), ThemeTokens.TEXT),

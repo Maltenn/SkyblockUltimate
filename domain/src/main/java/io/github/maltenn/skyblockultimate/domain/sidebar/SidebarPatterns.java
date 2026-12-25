@@ -72,14 +72,8 @@ public final class SidebarPatterns {
             "sidebar.copper",
             "(?:Brass|Copper): (?<amount>[\\d,]+)(?: \\(.*)?",
             "Brass: 260", "Copper: 3,416", "Copper: 3,436 (+20)");
-    /**
-     * Source: live recordings 2026-12-14; SkyHanni CurrencyApi.kt; VERIFIED. SkyHanni notes that Hypixel shortens
-     * the number while Sowdust comes in: such a line stays unread, the exact one follows.
-     */
-    public static final TextPattern SOWDUST = TextPattern.of(
-            "sidebar.sowdust",
-            "Sowdust: (?<amount>[\\d,]+)(?: \\(.*)?",
-            "Sowdust: 116,235,794", "Sowdust: 287,461", "Sowdust: 30,210,307");
+    /** Shared with the Garden's Sowdust pace. The whole number is VERIFIED, the short one OBSERVED. */
+    public static final TextPattern SOWDUST = io.github.maltenn.skyblockultimate.api.skyblock.SowdustPatterns.BALANCE;
     /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern MOTES = TextPattern.of(
             "sidebar.motes",

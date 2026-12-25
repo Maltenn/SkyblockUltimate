@@ -19,7 +19,10 @@ which composter upgrade first > garden.composter_upgrade
 jacob contest reminder > garden.contest
 stop telling me about contests > garden.contest
 when is the next jacobs event > garden.contest
+upcoming jacob contests > garden.contest_calendar
+next wheat contest > garden.contest_calendar
 how many crops for gold medal > garden.contest_medals
+fortune needed for gold medal > garden.contest_medals
 contest medal pace > garden.contest_medals
 unclaimed jacob rewards > garden.contest_rewards
 claim contest medals > garden.contest_rewards
@@ -114,3 +117,15 @@ hoe xp > garden.tool_level
 overclocker 3000 needed > garden.tool_level
 tool exp capsule > garden.tool_level
 ironman farming profit > garden.farming
+warn before pests spawn > garden.pest_cooldown
+pest cooldown ready > garden.pest_cooldown
+warn before crop milestone > garden.milestone_alert
+milestone goal > garden.milestone_alert
+atmospheric filter > garden.season_perk
+season perk garden > garden.season_perk
+charmed visitors > garden.visitor_log
+forgot zorro cape > garden.contest_cape
+zorros cape claim > garden.contest_cape
+max extra farming fortune cost > garden.anita_plan
+how many medals for anita fortune > garden.anita_plan
+what to buy with kernels > garden.shops

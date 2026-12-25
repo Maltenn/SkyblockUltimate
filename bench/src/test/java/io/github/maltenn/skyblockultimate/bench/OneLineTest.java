@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -296,10 +297,29 @@ class OneLineTest {
         });
     }
 
+    /** The start of a flight to the Village's upper egg place. */
+    private Guide egg() {
+        return guide("world.hoppity_eggs", "HoppityEggs", Rank.SEARCH, 0x74B9FF, () -> {
+            Vec3 eye = feet.add(0, 1.62, 0), target = new Vec3(-13.5, 88.5, -51.5);
+            now += 1000;
+            game.kernel().events().post(new ItemUsed(item("EGGLOCATOR"), eye, new Vec3(1, 0, 0), now));
+            for (int i = 0; i < 15; i++) {
+                now += 40;
+                double t = i / 60.0, u = 1 - t, a = 3 * t * u * u, b = t * t * (3 * u + t);
+                game.kernel().events().post(new ParticleSent("minecraft:happy_villager",
+                        eye.add(a * 4 + b * (target.x() - eye.x()), a * 3 + b * (target.y() - eye.y()),
+                                b * (target.z() - eye.z())), new Vec3(0, 0, 0), 1, 0, false, now));
+            }
+            game.ticks(2);
+        });
+    }
+
     @Test
     void theHub() {
+        // During Hoppity's Hunt.
+        now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }

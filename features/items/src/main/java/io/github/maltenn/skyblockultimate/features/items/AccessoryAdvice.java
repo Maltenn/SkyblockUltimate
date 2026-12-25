@@ -38,12 +38,13 @@ final class AccessoryAdvice {
         this.tax = tax;
         npc = prices.valuation() == Valuation.NPC;
         for (var page : book.pages.values()) {
-            for (var item : page.owned()) owned.put(item.id(), item);
+            // An accessory counts once, also when a page read earlier still shows it in its old slot.
+            for (var item : page.owned()) owned.merge(item.id(), item, (a, b) -> b.mp() > a.mp() ? b : a);
         }
         var seen = new HashSet<String>();
         for (var page : book.pages.values()) {
             for (var item : page.owned()) {
-                if (!item.hint().isEmpty()) upgradable++;
+                if (!item.hint().isEmpty() && owned.get(item.id()) == item) upgradable++;
                 evaluate(new Position(page.page(), item.slot()), item, recombs);
             }
             for (var dye : page.missing()) {
@@ -80,9 +81,10 @@ final class AccessoryAdvice {
 
     private void evaluate(Position pos, Owned item, boolean recombs) {
         String id = item.id();
+        boolean counts = owned.get(id) == item;
         var higher = chains.higher(id);
         if (!Collections.disjoint(owned.keySet(), higher)) {
-            duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));
+            if (counts) duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));
             return;
         }
         var choices = new ArrayList<Candidate>();
@@ -114,7 +116,7 @@ final class AccessoryAdvice {
             if (gain > 0) choices.add(new Candidate(pos, Kind.RECOMB, id, "Recomb " + name(id),
                     gain, buy(RECOMBOBULATOR), item.hint()));
         }
-        rank(choices);
+        if (counts) rank(choices);
     }
 
     private String name(String id) {

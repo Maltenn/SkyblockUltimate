@@ -162,7 +162,10 @@ public final class SidebarParser {
         } else if (out.copper == null && (m = matches(SidebarPatterns.COPPER, line)) != null) {
             out.copper = CleanText.number(m.group("amount"));
         } else if (out.sowdust == null && (m = matches(SidebarPatterns.SOWDUST, line)) != null) {
-            out.sowdust = CleanText.number(m.group("amount"));
+            // Shortened ("30.1M") while it rises: a known line, but no exact balance.
+            if (m.group("unit").isEmpty() && m.group("decimals") == null) {
+                out.sowdust = CleanText.number(m.group("amount"));
+            }
         } else if (out.motes == null && (m = matches(SidebarPatterns.MOTES, line)) != null) {
             try {
                 double amount = Double.parseDouble(m.group("amount").replace(",", ""));

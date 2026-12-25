@@ -1173,4 +1173,153 @@ class DianaBurrowsTest {
         location("mini2B", "hub");
         assertTrue(values.get(CAST_FROM).isEmpty());
     }
+
+    private void burrowAt(double x) {
+        target = new Vec3(x, 70, .5);
+        treasure();
+    }
+
+    private int colour() { return assertInstanceOf(Shape.Outline.class, shapes().getFirst()).argb(); }
+
+    @Test
+    void theMarkerLimitKeepsTheNearestAndStillCountsAll() {
+        start(true);
+        settings.set(ROUTE, "nearest");
+        settings.set(OUTLINE, false);
+        settings.set(LINE, false);
+        settings.set(LABELS, false);
+        burrowAt(20.5);
+        burrowAt(12.5);
+        assertEquals(2, shapes().size());
+        settings.set(MAX_MARKERS, 1L);
+        assertEquals(List.of(new Shape.Beam(new Vec3(12.5, 70, .5), BurrowKind.TREASURE.colour)), shapes());
+        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        assertTrue(hud().contains("2 Treasure"));
+        // Close up a beam only hides the ground.
+        settings.set(BEAM_DISTANCE, 12L);
+        assertTrue(shapes().isEmpty());
+        settings.set(BEAM_DISTANCE, 11L);
+        assertEquals(1, shapes().size());
+    }
+
+    @Test
+    void labelsWithoutNumbersAndUnusableColours() {
+        start(true);
+        treasure();
+        assertTrue(shapes().toString().contains("1 · Treasure"));
+        settings.set(NUMBERS, false);
+        assertTrue(shapes().toString().contains("Treasure"));
+        assertFalse(shapes().toString().contains("1 · "));
+        for (String wrong : List.of("red", "12345", "zzzzzz", "#12345", "   ")) {
+            settings.set(COLOR_TREASURE, wrong);
+            assertEquals(BurrowKind.TREASURE.colour, colour(), wrong);
+        }
+        settings.set(COLOR_TREASURE, " 80123456 ");
+        assertEquals(0x80123456, colour());
+    }
+
+    @Test
+    void hidingTheCardKeepsTheMarkers() {
+        start(true);
+        treasure();
+        settings.set(HUD, false);
+        assertFalse(game.hud().widgets().contains(Id.of("world.diana_burrows")));
+        assertEquals(4, shapes().size());
+        settings.set(HUD, true);
+        assertTrue(hud().contains("1 Treasure"));
+    }
+
+    @Test
+    void aBurrowThatStopsSparklingGoesOnlyWhenYouWouldSeeIt() {
+        start(true);
+        settings.set(ALERT, true);
+        settings.set(SOUND, true);
+        burrowAt(12.5);
+        // Too far away for its particles: it stays, however long that takes.
+        feet = new Vec3(-60.5, 70, .5);
+        now += 60_000;
+        game.ticks(4);
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        // Nearby without the spade nothing sparkles either.
+        held.clear();
+        feet = new Vec3(.5, 70, .5);
+        now += 10_000;
+        game.ticks(4);
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        equip();
+        now += 2999;
+        game.ticks(4);
+        assertTrue(cleared.isEmpty());
+        now += 1;
+        game.ticks(4);
+        assertEquals("gone", cleared.getFirst().get("reason"));
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(NEXT).isEmpty());
+        assertEquals(1, game.alerts().size());
+    }
+
+    @Test
+    void smokeTakesOnlyTheBurrowItRisesFrom() {
+        start(true);
+        burrowAt(20.5);
+        burrowAt(12.5);
+        game.kernel().events().post(new ParticleSeen(BurrowParticles.SMOKE, new Vec3(12.5, 70.5, .5), now));
+        assertEquals(1, cleared.size());
+        assertEquals("smoke", cleared.getFirst().get("reason"));
+        assertEquals(12, cleared.getFirst().get("x"));
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertEquals(20L, values.get(DISTANCE).orElseThrow());
+    }
+
+    @Test
+    void aSecondFindWithinTwoSecondsIsMarkedWithoutAnotherSound() {
+        start(true);
+        settings.set(ALERT, true);
+        settings.set(SOUND, true);
+        burrowAt(12.5);
+        burrowAt(20.5);
+        assertEquals(2, found.size());
+        assertEquals(1, game.alerts().size());
+        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        now += 2000;
+        burrowAt(-12.5);
+        assertEquals(2, game.alerts().size());
+    }
+
+    @Test
+    void withoutAPositionNothingIsMarkedAndNothingBreaks() {
+        start(true);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return false; }
+            public Optional<Vec3> feet() { return Optional.empty(); }
+        });
+        game.ticks(4);
+        treasure();
+        dig();
+        cast();
+        chat("Oi! You dug out a Minos Inquisitor!");
+        game.ticks(20);
+        assertTrue(shapes().isEmpty());
+        assertTrue(found.isEmpty());
+        assertTrue(values.get(NEXT).isEmpty());
+    }
+
+    @Test
+    void aWarpForgetsMarkersAndTheSameSpotIsFoundAfresh() {
+        start(true);
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2B", "hub", "Apple", id);
+        equip();
+        treasure();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        game.warp("mini3C", "hub", "Apple", id);
+        equip();
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        assertTrue(cleared.isEmpty());
+        treasure();
+        assertEquals(2, found.size());
+        assertTrue(shapes().toString().contains("1 · Treasure"));
+    }
 }

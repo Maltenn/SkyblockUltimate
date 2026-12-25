@@ -683,6 +683,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-air | Warning before you run out of breath | Feesh | done | high | M | done | PR #1144, #1137. `fishing.air`, measured air loss, also used by `everyday.extra_stats`. Live check pending. |
 | fish-notices | Returned Chum Bucket, day and night change, quieter Banshee | SH/Feesh | done | med | M | done | PR #1169, #1157. `fishing.notices`, Banshee in `fishing.mute`. The bait default is silent with 0.28 baits, `always` works; kept quiet on purpose. Chumcap line UNVERIFIED. Live check pending. |
 | fish-flay-effects | Fewer Flay and Whip dust trails nearby | SH | done | med | M | done | PR #1192, #1183. `performance.whip_trails`, off by default; adds api `RenderLimits.hideWhipTrails`. Colours and swing density UNVERIFIED. Live check pending. |
+| fish-party-catches | Party members' rare catches | Feesh | missing | med | M | done | #1387. Needs a recording: party lines. |
+| fish-slug-timer | Slugfish timer | SH/Feesh | missing | med | S | done | #1387, `fishing.slugfish`. Needs a recording: when the clock starts. |
+| fish-dye-meter | Fishing dye odds | Feesh | missing | low | S | done | #1387. Odds from the community. |
+| fish-frog-lotus | Lotus value of trophy frogs | SH | missing | low | S | done | #1387. |
+| fish-spawn-immunity | Fresh boss still immune | Feesh | missing | low | S | done | #1387. Needs a recording: the five seconds. |
+| fish-hide-near-bobber | Hide players at your bobber | SH | missing | med | S | done | #1387, off by default. |
 | hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |
 
 ### Mining
@@ -837,7 +843,16 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-mantid | Mantid pest-kill stacks about to expire, quieter vacuum and hoe level-up | SH | done | med | M | done | PR #1178, #1165. `garden.mantid`, `garden.quiet` (both off). Live check pending. |
 | farm-replant-cost | Subtract Replenish planting costs from farming profit | SS | done | med | M | done | PR #1192, #1184. In `garden.farming`, its own row. Whether counters include the replanted item is UNVERIFIED. Live check pending. |
 | farm-tool-level | Held hoe XP, overclock requirement and overflow capsules | SH | done | med | M | done | PR #1285 (#1284). `garden.tool_level`, card starts hidden. XP table from SkyHanni-REPO (MIT). Needs a live check: how `levelable_exp` behaves when full and at level 50. Later: `levelable_overclocks` could name the next Overclocker before the level fills. |
-| farm-sowdust | Sowdust per hour and time to a goal | SH | missing | med | S | done | #31. `garden.sowdust`. SkyHanni knows the balance only. Chip levels and prices wait for a recording of Manage Chips. Live check pending. |
+| farm-contest-calendar | Contest calendar from the menu | SH | missing | high | M | done | #1391, `garden.contest_calendar`. Each month must be opened once. |
+| farm-contest-fortune | Farming Fortune needed per medal | SH | missing | med | M | done | #1391, in `garden.contest_medals`. |
+| farm-contest-cape | Zorro's Cape reminder before claiming | SH | missing | med | S | done | #1391, `garden.contest_cape`. Needs a recording: Bulk Claim. |
+| farm-anita-plan | What Anita's Extra Farming Fortune still costs | SH | missing | med | S | done | #1391, `garden.anita_plan`. |
+| farm-kernel-value | Kernel shop trades by value | SH | missing | low | S | done | #1391, in `garden.shops`. Needs a recording: the Grand Bakery. |
+| farm-pest-cooldown | Pest cooldown warning | SH | missing | med | S | done | #1390. Needs a recording: how the cooldown rounds. |
+| farm-milestone-soon | Crop milestone almost reached | SH | missing | med | S | done | #1390. |
+| farm-season-perk | Atmospheric Filter season perk | SH | missing | low | S | done | #1390, `garden.season_perk`. |
+| farm-sowdust-rate | Sowdust per hour and goal | SH | missing | low | S | done | #1390, `garden.sowdust`. |
+| farm-visitor-charmed | Charmed visitors and queue size | SH | missing | low | S | done | #1390. |
 
 ### Dungeons
 
@@ -1034,6 +1049,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | todo | Low value, so not queued (manager.md step 4). Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. SkyHanni-REPO `EventWaypoints` (MIT); check which year it is for, silent out of season. Last of this group. Brief to write. |
 | hoppity-call | Hoppity call window, Rabbit the Fish in a meal egg | SH | done | med | S | done | PR #1169, #1152. `world.hoppity_call`, `world.hoppity_fish`. Adds `MenuChanged.reset`. Record in Spring. Live check pending. |
 | hoppity-extras | Quieter egg jingle, missing Mythic Rabbit, stray wait timer | SH | done | med | M | done | PR #1185, #1175. In `world.hoppity_eggs` (jingle, Mythic Rabbit line off) and `items.hoppity_rabbits` (stray wait). Live check pending. |
+| hoppity-egglocator | Egg spot from the Egglocator's trail | SH | missing | med | M | done | #1397, `world.hoppity_eggs.locator`. Needs a Spring recording of a trail. |
 | qol-small-reminders | Piggy Bank repair, the last opened minion marked | SH/SO | done | med | M | done | PR #1185, #1177. `items.piggy_bank`; opened minions in `items.minion_helper`, off by default. Live check pending. |
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |
 | qol-drop-outline | Outline dropped items by rarity | SH | done | med | M | done | PR #1185, #1176. `performance.drop_outline`, off by default; adds api `DropOutlines`. Shader look unchecked. Live check pending. |
@@ -1041,6 +1057,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
 | event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | done | low | M | done | PR #1230 (#1224), `everyday.witch_stew`. Needs a recording: the last lore line of a stew with missing ingredients. |
+| event-beach-ball | Beach Ball bounce count, landing spot and treats | SH | missing | high | M | done | #1377, `everyday.beach_ball`. Needs a recording: landing spot and giant ball during the Year of the Seal. |
+| event-gift-players | Who still needs a gift from you | SH | missing | med | S | done | #1377, `everyday.gifts.players`. Needs a recording: the signs over players. |
+| event-carnival-shop | Carnival perk planner | SH | missing | med | M | done | #1378, `everyday.carnival_perks`. Needs a recording: shop cost lines and slots. |
+| event-jyrre-timer | Refined Jyrre timer | SH | missing | low | S | done | #1378, in Active effects. Needs a recording: the chat line. |
+| event-minister-calendar | Minister in the calendar | SH | missing | low | S | done | #1378, `everyday.mayor.calendar`. |
+| event-zoo-pet | Next Traveling Zoo pet and its price | SH | missing | med | S | done | #1378, `everyday.event_timers.zoo_pet`. |
 
 ### Waypoints & navigation
 
@@ -1055,6 +1077,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | done | high | L | done | PR #1282, #972. `world.fairy_souls`, 278 of 295 places, all but two from NotEnoughUpdates-REPO (MIT); silent until the player looks for souls. Leads around walls since PR #1303. No position checked live. |
 | nav-relics | Spider's Den relic checklist | SB | done | med | M | done | PR #1285 (#1283). `world.relics`, 28 places from SkyHanni-REPO (MIT), not checked live. Walking path: PR #1303. |
 | mine-monolith-spots | Bundled Dark Monolith spots | SB | done | med | S | done | PR #1282, #1280. 14 monolith spots and 42 Metal Detector chests (Skyblocker), 21 of 24 commission places and 116 vein spots (SkyHanni-REPO). Big areas have one spot each. No position checked live. |
+| mine-commission-call | Call the King or Queen with one key | SB | missing | med | S | done | #1384, `mining.commission_calls`. Needs a recording: the Abiphone lines. |
+| mine-commission-menu | Marks in the Commissions menu | SO | missing | med | S | done | #1384. |
+| mine-daily-commissions | Daily commission bonus count | SH | missing | med | S | done | #1384. Needs a recording: whether completion or hand-in counts. |
+| mine-forge-go | Forge ready: one key there, and a reminder | SH | missing | med | S | done | #1384. |
 | rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Path to the soul: PR #1303. |
 | world-data-fill | Bundled positions for the Hoppity eggs, Blood Effigies, Mirrorverse and Berberis helpers | SH/SB | missing | med | M | done | #1288, PR #1290: 228 egg places on 15 islands and six Blood Effigies from SkyHanni-REPO (MIT). Berberis (no order in the source) and Kloon terminals stay empty. No position checked live. |
 | combat-data-fill | Bundled positions for rescue routes, Kuudra spots and Trevor zones | SH/SB | done | med | M | done | PR #1282, #1281. Rescue routes except Mage S, six Trevor zones (SkyHanni-REPO), 3 safe and 8 throwing places (Skyblocker; Odin has the throwing places a block lower in x and z). Commission places went into mine-monolith-spots. No position checked live. |

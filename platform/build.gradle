@@ -194,6 +194,12 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuLanguage')) {
         vmArg "-Dsbu.gametest.language=${project.property('sbuLanguage')}"
     }
+    // Parts of the full run (GameTestParts, docs/testing.md): `-PsbuPart=2/4`, `-PsbuOnly=chat,menus`, `-PsbuShuffle=7`.
+    ['Part', 'Only', 'Shuffle'].each { name ->
+        if (project.hasProperty("sbu${name}")) {
+            vmArg "-Dsbu.gametest.${name.toLowerCase(Locale.ROOT)}=${project.property("sbu${name}")}"
+        }
+    }
     // `-PsbuJfr`: record what the client thread does to build/gametest.jfr (docs/own-cost.md).
     if (project.hasProperty('sbuJfr')) {
         vmArg "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/gametest.jfr,settings=profile"
@@ -283,6 +289,25 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     }
     if (project.hasProperty('sbuHeads')) {
         vmArg "-Dsbu.gametest.heads=${project.property('sbuHeads')}"
+    }
+}
+
+// Writes how `runClientGameTest` starts the game, so that tools/cloud/gametest.sh can start several at once, each in a
+// folder of its own (Gradle itself runs one at a time).
+tasks.register('writeGameTestLaunch') {
+    dependsOn 'gametestClasses', 'classes'
+    def run = tasks.named('runClientGameTest')
+    dependsOn { run.get().taskDependencies.getDependencies(run.get()).findAll { it.name != 'deleteGameTestRunDir' && it.name != 'acceptGameTestEula' } }
+    def out = layout.buildDirectory.file('gametest-launch.args')
+    outputs.file(out)
+    outputs.upToDateWhen { false }
+    doLast {
+        def task = run.get()
+        def quoted = { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }
+        def lines = task.allJvmArgs.findAll { !it.toString().startsWith('@') }.collect(quoted) // Loom's own class path file
+        lines += ['-cp', quoted(task.classpath.files.join(File.pathSeparator)), task.mainClass.get()]
+        lines += (task.args + task.argumentProviders.collectMany { it.asArguments().toList() }).collect(quoted)
+        out.get().asFile.setText(lines.join('\n') + '\n', 'UTF-8')
     }
 }
 

@@ -6,8 +6,9 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalLong;
 
+/** @param immune seconds until it takes damage, 0 when it does or when that is not known */
 record Fight(int mobId, Species species, boolean own, OptionalLong health, OptionalLong maximum,
-             Optional<Instant> firstHit, double distance, boolean visible) {
+             Optional<Instant> firstHit, double distance, boolean visible, long immune) {
     long seconds(Instant now) {
         return firstHit.map(start -> Math.max(0, Duration.between(start, now).getSeconds())).orElse(0L);
     }

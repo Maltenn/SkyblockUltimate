@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.dungeons.SimonSays.*;
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
@@ -185,5 +186,70 @@ class SimonSaysTest {
         show(a);
         assertTrue(watched.isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    private void poll(boolean buttons, Vec3... lit) {
+        var seen = new ArrayList<SeenEntity>();
+        for (var cell : lit) seen.add(new SeenEntity(0, SeenEntity.BLOCK, LIGHT, cell.x(), cell.y(), cell.z(), 0, 0));
+        for (int x = 0; buttons && x < 4; x++) for (int y = 0; y > -4; y--)
+            seen.add(new SeenEntity(0, SeenEntity.BLOCK, BUTTON, x, y, 1, 0, 0));
+        game.accept(new Facts.Entities("Me", 1, 0, 3, seen));
+        now += 250;
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void polledShowingIsGuidedAndMarkedAsGuess() {
+        game.accept(chat(GREETING));
+        var stages = listen("stage");
+        poll(true);
+        assertTrue(values.get(CARD).isEmpty(), "nothing lit yet");
+        poll(false, a);
+        poll(false);
+        poll(false, b);
+        assertTrue(game.services().worldShapes().shapes().isEmpty(), "never while it is still showing");
+        poll(true);
+        assertEquals("polled", stages.getFirst().get("timing"));
+        var card = values.get(CARD).orElseThrow();
+        assertEquals("~Stage 2/5", card.stage());
+        assertEquals("Press 1/2", card.label());
+        assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
+        mark(a);
+        press(a);
+        mark(b);
+        press(b);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void blockEventsThatStopFallBackToPolling() {
+        boolean[] works = {true};
+        game.services().setBlockChanges(new BlockChanges() {
+            public boolean available() { return works[0]; }
+            public Subscription watch(Set<String> ids) {
+                watched.addAll(ids);
+                return watched::clear;
+            }
+        });
+        game.accept(chat(GREETING));
+        assertEquals("event", values.get(TIMING).orElseThrow());
+        works[0] = false;
+        game.ticks(5);
+        assertEquals("polled", values.get(TIMING).orElseThrow());
+        assertTrue(watched.isEmpty());
+        assertEquals(Set.of(LIGHT, BUTTON), game.session().mobs().watchedBlocks());
+    }
+
+    @Test
+    void aWrongPressIsSilentWhenTheWarningIsOff() {
+        source();
+        var wrong = listen("wrong");
+        game.kernel().services().get(Settings.class).set(ALERT_WRONG, false);
+        game.accept(chat(GREETING));
+        show(a, b);
+        press(b);
+        assertEquals("A1", wrong.getFirst().get("expected"));
+        assertEquals("Off sequence", values.get(CARD).orElseThrow().label());
+        assertTrue(game.said().isEmpty(), game.said().toString());
     }
 }

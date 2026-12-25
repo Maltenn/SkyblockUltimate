@@ -44,53 +44,14 @@ class SowdustTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(line))));
     }
 
-    private static void farm(SowdustPace pace, int seconds) {
-        for (int i = 0; i < seconds; i++) pace.second(true);
-    }
-
-    @Test
-    void thePaceCountsOnlyFarmedTime() {
-        var pace = new SowdustPace();
-        farm(pace, 500);
-        pace.read(1_000_000);
-        farm(pace, 30);
-        pace.read(1_010_000);
-        assertEquals(0, pace.perHour(), "half a minute is too short");
-        farm(pace, 90);
-        pace.read(1_040_000);
-        assertEquals(1_200_000, pace.perHour());
-        for (int i = 0; i < 600; i++) pace.second(false);
-        pace.read(1_540_000);
-        assertEquals(1_200_000, pace.perHour(), "a Greenhouse harvest is no farming pace");
-        assertEquals(540_000, pace.gained());
-        farm(pace, 60);
-        pace.read(40_000);
-        assertEquals(1_200_000, pace.perHour(), "an upgrade was bought");
-        assertEquals(540_000, pace.gained());
-        farm(pace, 120);
-        pace.read(80_000);
-        assertEquals(1_200_000, pace.perHour());
-    }
-
-    /** The crop stays known for a while after the last break. */
-    @Test
-    void theTailAfterStoppingIsNotFarming() {
-        var pace = new SowdustPace();
-        pace.read(0);
-        farm(pace, 140);
-        pace.second(false);
-        pace.read(40_000);
-        assertEquals(1_200_000, pace.perHour());
-    }
-
     @Test
     void theGoalIsAnnouncedOnce() {
         List<Map<String, Object>> reached = new ArrayList<>();
         game.services().triggers().listen(Id.of("garden.sowdust_goal"), reached::add);
-        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, "2.5m");
+        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, 2_500_000L);
         board("Sowdust: 2,400,000");
         assertEquals(100_000L, values.get(Sowdust.GOAL_LEFT).orElseThrow());
-        assertTrue(values.get(Sowdust.GOAL_SECONDS).isEmpty(), "no pace yet");
+        assertTrue(values.get(Sowdust.GOAL_ETA).isEmpty(), "no pace yet");
         board("Sowdust: 2.4M (+120)");
         assertEquals(100_000L, values.get(Sowdust.GOAL_LEFT).orElseThrow(), "a shortened number is not a balance");
         board("Sowdust: 2,500,100");
@@ -120,7 +81,7 @@ class SowdustTest {
     void anotherProfilesBalanceBeforeItsIdIsNoGain() {
         List<Map<String, Object>> reached = new ArrayList<>();
         game.services().triggers().listen(Id.of("garden.sowdust_goal"), reached::add);
-        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, "2.5m");
+        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, 2_500_000L);
         board("Sowdust: 1,000");
         game.accept(new Facts.Connection(false));
         game.accept(new Facts.Connection(true));
@@ -141,8 +102,24 @@ class SowdustTest {
         List<Element> rows = new ArrayList<>();
         Sowdust.rows(values, rows);
         assertEquals(0, rows.size());
-        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, "5k");
+        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, 5_000L);
         Sowdust.rows(values, rows);
         assertEquals(2, rows.size());
+    }
+
+    @Test
+    void theNoticeCanBeOffAndARaisedGoalCounts() {
+        List<Map<String, Object>> reached = new ArrayList<>();
+        game.services().triggers().listen(Id.of("garden.sowdust_goal"), reached::add);
+        var settings = game.kernel().services().get(Settings.class);
+        board("Sowdust: 1,000");
+        settings.set(Sowdust.GOAL, 500L);
+        board("Sowdust: 1,100");
+        assertEquals(List.of(), reached, "it was there already");
+        settings.set(Sowdust.GOAL, 1_500L);
+        settings.set(Sowdust.GOAL_ALERT, false);
+        board("Sowdust: 2,000");
+        assertEquals(1, reached.size());
+        assertEquals(List.of(), game.said().stream().filter(line -> line.contains("Sowdust goal")).toList());
     }
 }
