@@ -934,6 +934,11 @@ take over; the state of a hive behind a wall is never used. A hive found full on
 alert, only one whose timer was still running. A full hive that empties without a loot line
 starts a new timer, which does not count for learning.
 
+Some hives keep a honey level of zero whatever they hold (#1454). So zero counts only for a hive whose block has shown honey
+before; for the others the timer decides. The text over a hive beats both: `Click to loot!` makes it ready and
+`Refill in: 23m 10s` sets its countdown to the second. Both are remembered through a warp and a restart. A text you only read in
+passing starts no round and no reminder as long as you have never looted a hive.
+
 The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
 hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
 With consistent bounds the timer uses the setting if it lies between them, else the upper one. A
@@ -1006,6 +1011,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
 - Visit the eight listed places, which we have not checked in the game. Note missing hives and any that are not listed. Check protected trees and whether `blockAbove` reports their birch fences.
+- Stand beside a hive and compare the text over it (`Click to loot!`, `Refill in: …`, known from Skysoft and Safari Patron) with our label. Note a hive whose text says ready while its block looks empty.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
 - Check whether any Honeyhives exist outside Torrhus Canyon.

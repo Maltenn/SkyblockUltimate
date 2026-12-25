@@ -6160,7 +6160,8 @@
           "judge": [
             "Fenced beehive not marked",
             "A full hive in sight reads Ready, a looted one does not",
-            "Looted hive shows a countdown",
+            "Looted hive shows a countdown, the same as the text over the hive",
+            "A hive whose text says Click to loot! reads Ready, even if its block looks empty",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
             "Queen Bee title if it procs",
