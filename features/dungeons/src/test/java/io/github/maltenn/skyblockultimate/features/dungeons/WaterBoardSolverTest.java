@@ -158,7 +158,8 @@ class WaterBoardSolverTest {
         game.ticks(20);
         assertEquals(List.of(Map.of("reason","lever")), changes);
         assertEquals("replanned", values.get(STATE).orElseThrow());
-        assertEquals(0.0, values.get(NEXT_IN).orElseThrow());
+        // Time to notice the new plan and to reach the lever.
+        assertEquals(0.9, values.get(NEXT_IN).orElseThrow());
         game.accept(tab("10", 2, 1, 0, "Water Board: [✔]"));
         game.ticks(10);
         assertEquals(1, done.size());

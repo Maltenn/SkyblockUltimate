@@ -56,6 +56,8 @@ public final class Boulder implements Feature {
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
+    private PuzzleRoom room;
+    private BoulderBoard known;
     private Subscription need;
     private Subscription watch;
     private Subscription pending;
@@ -78,6 +80,12 @@ public final class Boulder implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         marks = new BoulderMarks(context);
+        room = new PuzzleRoom(context, () -> {
+            if (room.frame() == null) return;
+            known = BoulderBoard.in(room.frame());
+            signature = null;
+        }, "Boulder");
+        if (room.frame() != null) known = BoulderBoard.in(room.frame());
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         left = context.own(values.publish(LEFT));
@@ -102,6 +110,8 @@ public final class Boulder implements Feature {
             if (clock.update(DungeonText.lines(e.sidebar())) && running) {
                 finished = false;
                 reset();
+                room.forget();
+                known = null;
             }
         });
         context.on(TabWidgetChanged.class, e -> refresh());
@@ -231,7 +241,7 @@ public final class Boulder implements Feature {
         }
         if (signature != null && signature == hash) return;
         signature = hash;
-        var read = BoulderScan.read(blocks, player, memory);
+        var read = BoulderScan.read(blocks, player, memory, known);
         memory = read.memory();
         if (read.board().isEmpty()) {
             clearGuidance();
@@ -250,9 +260,9 @@ public final class Boulder implements Feature {
             cancel();
             if (board == null) started = time.millis();
             boolean sameFrame = board != null && board.with(current.boxes()).equals(current);
-            if (sameFrame && !plan.presses().isEmpty()
-                    && plan.presses().getFirst().apply(board.boxes()) == current.boxes()) {
-                plan = plan.advance();
+            var followed = sameFrame ? plan.follow(board, current) : null;
+            if (followed != null) {
+                plan = followed;
                 done++;
             } else {
                 off = sameFrame;

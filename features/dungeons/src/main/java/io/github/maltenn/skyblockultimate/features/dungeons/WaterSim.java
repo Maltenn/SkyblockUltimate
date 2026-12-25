@@ -7,9 +7,10 @@ import java.util.*;
 /** Synchronous fronts. Each cell must be fed again to stay wet, so cutting a
  * supply drains one layer at a time, including branches with multiple feeders. */
 final class WaterSim {
-    static final int FALL_TICKS = 4; // assumed; calibrate from the playtest recording; live calibration wins
-    static final int SPREAD_TICKS = 4; // assumed; calibrate from the playtest recording; live calibration wins
-    static final int DRAIN_TICKS = 4; // assumed; calibrate from the playtest recording; live calibration wins
+    // Water moves every five ticks in Minecraft. Not yet compared with a recording of the room.
+    static final int FALL_TICKS = 5;
+    static final int SPREAD_TICKS = 5;
+    static final int DRAIN_TICKS = 5;
     record Gate(int gate, int tick) {}
 
     final WaterBoard board;
@@ -104,7 +105,7 @@ final class WaterSim {
 
     private boolean open(int i) {
         int cell = board.cells[i];
-        return cell != WALL && (cell < 0 || (extended & (1 << cell)) == 0);
+        return cell != WALL && (cell < 0 || ((extended >> cell & 1) != 0) == board.inverse.get(i));
     }
 
     private int drop(int i, int direction) {

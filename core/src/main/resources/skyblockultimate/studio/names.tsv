@@ -666,6 +666,7 @@ dungeon.puzzles_solved	Puzzles solved
 dungeon.puzzles_state	State of the puzzles
 dungeon.puzzles_total	All puzzles
 dungeon.quiz_answer	Right answer
+dungeon.quiz_next_in	Seconds until the next question
 dungeon.quiz_question	Question
 dungeon.quiz_round	Round of the quiz
 dungeon.quiz_state	State of the quiz

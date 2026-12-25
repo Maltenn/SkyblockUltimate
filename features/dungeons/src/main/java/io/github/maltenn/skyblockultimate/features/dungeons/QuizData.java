@@ -49,6 +49,16 @@ final class QuizData {
             "[STATUE] Oruo the Omniscient: Yikes",
             "Oruo the Omniscient: You failed my test!", "[NPC] Ouro the Omniscient: Incorrect answer!",
             "[STATUE] Oruo the Omniscient: Player1 chose the wrong answer! I shall never forget this moment of misrememberance.");
+    /** The first question comes 11 seconds after this. Source: Odin QuizSolver.kt; OBSERVED */
+    static final TextPattern START = TextPattern.anchored(PREFIX + "start", "Omniscient", NPC
+            + "I am Oruo the Omniscient\\. I have lived many lives\\. I have learned all there is to know\\.",
+            "[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know.",
+            "Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know.");
+    /** The next question comes 5 seconds after this. Source: Odin QuizSolver.kt; OBSERVED */
+    static final TextPattern MORE = TextPattern.anchored(PREFIX + "more", "Omniscient", NPC
+            + "(?:2 questions left\\.\\.\\. Then you will have proven your worth to me!|One more question!)",
+            "[STATUE] Oruo the Omniscient: 2 questions left... Then you will have proven your worth to me!",
+            "[STATUE] Oruo the Omniscient: One more question!");
     /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern STATUE = TextPattern.anchored(PREFIX + "statue", "Omniscient", NPC + ".*",
             "[STATUE] Oruo the Omniscient: One more question!",
@@ -111,7 +121,7 @@ final class QuizData {
     static final List<TextPattern> ALL = patterns();
 
     private static List<TextPattern> patterns() {
-        var all = new ArrayList<>(List.of(OPTION, VOTE, CORRECT, DONE, FAILED, STATUE));
+        var all = new ArrayList<>(List.of(OPTION, VOTE, CORRECT, DONE, FAILED, START, MORE, STATUE));
         for (Entry entry : ENTRIES) {
             all.add(entry.question());
             if (entry.answer() != null) all.add(entry.answer());

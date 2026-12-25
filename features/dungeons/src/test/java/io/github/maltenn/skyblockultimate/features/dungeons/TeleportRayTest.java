@@ -17,7 +17,7 @@ class TeleportRayTest {
         var north = new Pad(0, 0, -4);
         var diagonal = new Pad(-4, 0, 4);
         var layout = TeleportPads.read(Set.of(far, south, west, east, north, diagonal,
-                new Pad(1, 0, 5), new Pad(0, 0, 1)));
+                new Pad(2, 0, 5), new Pad(0, 0, 1)));
         var from = new Pad(0, 0, 0).top();
         assertEquals(List.of(south, far), TeleportRay.along(layout, from, new Look(0, 90), Set.of()));
         assertEquals(List.of(far), TeleportRay.along(layout, from, new Look(0, 0), Set.of(south)));

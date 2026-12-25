@@ -10,6 +10,7 @@ final class SilverfishScan {
     static final String SILVERFISH = "minecraft:silverfish";
     static final int HORIZONTAL = 24;
     static final int VERTICAL = 3;
+    private static final int SIZE = 17;
 
     record Read(Optional<SilverfishBoard> board, Cell fish, String status) {}
     record Snapshot(Vec3 base, Map<Vec3, Optional<String>> floor) {}
@@ -43,6 +44,35 @@ final class SilverfishScan {
         return new Snapshot(base, floor);
     }
 
+    /**
+     * Reads the seventeen by seventeen cells of the known room. The fish stops at their edge, and the three
+     * middle cells of the far row are the way out. Source: Skyblocker IcePath.java.
+     */
+    static Read read(Snapshot snapshot, RoomFrame frame) {
+        if (snapshot.base == null) return new Read(Optional.empty(), null, "reading");
+        int y = (int) snapshot.base.y();
+        Cell fish = SilverfishBoard.cellAt(snapshot.base);
+        Vec3 a = PuzzleRoom.world(frame, 7, 0, 8), b = PuzzleRoom.world(frame, 7 + SIZE - 1, 0, 8 + SIZE - 1);
+        int x = (int) Math.min(a.x(), b.x()), z = (int) Math.min(a.z(), b.z());
+        var free = new HashSet<Cell>();
+        boolean available = true;
+        for (int i = 0; i < SIZE * SIZE; i++) {
+            var cell = new Cell(x + i % SIZE, z + i / SIZE);
+            var above = snapshot.floor.get(new Vec3(cell.x(), y, cell.z()));
+            if (above == null) continue;
+            if (above.isEmpty()) available = false;
+            if (above.orElse("minecraft:air").equals("minecraft:air")) free.add(cell);
+        }
+        if (!free.contains(fish)) return new Read(Optional.empty(), fish, "unreadable");
+        var exits = new LinkedHashSet<Cell>();
+        for (int i = 14; i <= 16; i++) {
+            var cell = SilverfishBoard.cellAt(PuzzleRoom.world(frame, i, 0, 24));
+            if (free.contains(cell)) exits.add(cell);
+        }
+        return new Read(Optional.of(new SilverfishBoard(x, z, SIZE, SIZE, y, free, available, exits, true)), fish,
+                exits.isEmpty() ? "no_exit" : "ready");
+    }
+
     static Read read(Snapshot snapshot, Vec3 entry) {
         Vec3 base = snapshot.base;
         if (base == null) return new Read(Optional.empty(), null, "reading");
@@ -69,6 +99,11 @@ final class SilverfishScan {
         if (available) cells.removeAll(walls);
         if (!cells.contains(fish)) return new Read(Optional.empty(), fish, "unreadable");
 
+        if (right - x + 1 == SIZE && bottom - z + 1 == SIZE) {
+            // The real board has no rim: its edge is open all around, and only the far middle is the way out.
+            return new Read(Optional.of(new SilverfishBoard(x, z, SIZE, SIZE, y, cells, available,
+                    farMiddle(x, z, entry, cells), false)), fish, "ready");
+        }
         var border = new LinkedHashSet<Cell>();
         for (Cell c : cells) {
             if (c.x() == x || c.x() == right || c.z() == z || c.z() == bottom) border.add(c);
@@ -91,6 +126,18 @@ final class SilverfishScan {
         var board = new SilverfishBoard(x, z, right - x + 1, bottom - z + 1, y, cells,
                 available, exits, groups == 1);
         return new Read(Optional.of(board), fish, groups == 0 ? "no_exit" : "ready");
+    }
+
+    private static Set<Cell> farMiddle(int x, int z, Vec3 entry, Set<Cell> cells) {
+        double dx = x + SIZE / 2.0 - entry.x(), dz = z + SIZE / 2.0 - entry.z();
+        boolean along = Math.abs(dx) > Math.abs(dz);
+        int edge = (along ? dx : dz) > 0 ? SIZE - 1 : 0;
+        var exits = new LinkedHashSet<Cell>();
+        for (int i = SIZE / 2 - 1; i <= SIZE / 2 + 1; i++) {
+            var cell = along ? new Cell(x + edge, z + i) : new Cell(x + i, z + edge);
+            if (cells.contains(cell)) exits.add(cell);
+        }
+        return exits;
     }
 
     private static Set<Cell> component(Set<Cell> remaining, Cell seed) {
