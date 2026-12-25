@@ -314,7 +314,7 @@ class SlayerLevelTest {
         var shown = panel();
         assertTrue(shown.containsKey("Tier IV"), shown.toString());
         assertFalse(shown.containsKey("Tier V"));
-        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×198 · 9.9M"));
+        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×198 · 9.9M coins"));
         assertEquals(List.of(new TooltipLine("LVL 8 in 198 bosses", TooltipLine.GREEN)),
                 harness.services().tooltips().iconLines(List.of(REWARD), false));
         settings.set(SlayerLevel.PANEL, false);

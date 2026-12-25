@@ -143,7 +143,7 @@ class HotmKeptTest {
 
     @Test
     void rowsFollowPowderSettingsAndGoals() {
-        assertTrue(paint(SPEED, FORTUNE, MOLE).contains("Have 1,000"));
+        assertTrue(paint(SPEED, FORTUNE, MOLE).contains("Have 1k"));
         powder(500_000);
         String rich = paint(SPEED, FORTUNE, MOLE);
         assertTrue(rich.contains("Have 500k"), rich);
