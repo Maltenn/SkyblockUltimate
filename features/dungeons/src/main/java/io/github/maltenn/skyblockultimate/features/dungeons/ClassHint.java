@@ -25,7 +25,7 @@ final class ClassHint {
         boolean fits = switch (cls) {
             case HEALER -> ready.equals("Wish") && (low >= 2 || low == 1 && lowest <= WISH_PERCENT);
             case TANK -> ready.equals("Castle of Stone") && boss && low >= 1;
-            case ARCHER -> ready.equals("Rapid Fire") && burst;
+            case ARCHER -> (ready.equals("Rapid Fire") || ready.equals("Machine Gun Bow")) && burst;
             case BERSERK -> ready.equals("Ragnarok") && burst;
             case MAGE -> ready.equals("Thunderstorm") && burst;
         };
