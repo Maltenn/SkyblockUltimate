@@ -37,8 +37,8 @@ class CreeperMatchTest {
         assertEquals(2, result.beams().size());
         assertTrue(result.beams().stream().allMatch(e -> e.miss() > 0));
         var fixed = solve(points, points.getFirst(), points.get(1));
-        assertEquals(1, fixed.beams().size());
-        assertTrue(fixed.beams().getFirst().done());
+        assertEquals(1, fixed.beams().stream().filter(CreeperMatch.Beam::done).count());
+        assertEquals(2, fixed.beams().size());
     }
 
     @Test

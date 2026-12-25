@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +20,13 @@ final class RealRooms {
 
     static RoomInfo info(String name, RoomFrame frame) {
         return new RoomInfo(name, "puzzle", "1x1", Set.of(0), frame);
+    }
+
+    /** The whole module, with the room left for the test to name. */
+    static ModuleDescriptor[] withoutDetection() {
+        return new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
+                m.features().stream().filter(f -> !f.id().equals(Id.of("dungeons.rooms"))).toList()))
+                .toArray(ModuleDescriptor[]::new);
     }
 
     static Vec3 at(RoomFrame frame, double x, double y, double z) {

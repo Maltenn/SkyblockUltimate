@@ -45,6 +45,16 @@ final class CreeperScan {
         }
     }
 
+    static Read read(List<BodySeen> bodies, Vec3 player, Memory memory, RoomFrame frame) {
+        if (frame == null) return read(bodies, player, memory);
+        var endpoints = new TreeMap<Vec3, Boolean>(ORDER);
+        memory.blocks().forEach((p, dark) -> {
+            if (CreeperPlaces.inside(frame, p)) endpoints.put(p, dark);
+        });
+        return new Read(new CreeperRoom(CreeperPlaces.centre(frame), true,
+                PuzzleRoom.world(frame, 15, 74, 15), endpoints), "reading");
+    }
+
     static Read read(List<BodySeen> bodies, Vec3 player, Memory memory) {
         var endpoints = new TreeMap<Vec3, Boolean>(ORDER);
         endpoints.putAll(memory.blocks());
@@ -54,7 +64,6 @@ final class CreeperScan {
                 .min(Comparator.comparingDouble(b -> player.distanceTo(b.position()))).orElse(null);
         if (body != null) {
             Vec3 base = base(body);
-            endpoints.remove(base);
             return new Read(new CreeperRoom(body.box().center(), true, base, endpoints), "reading");
         }
         Vec3 centre = crossing(endpoints.keySet());
