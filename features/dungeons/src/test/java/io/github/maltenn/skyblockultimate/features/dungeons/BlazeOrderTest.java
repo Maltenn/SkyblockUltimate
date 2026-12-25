@@ -112,10 +112,13 @@ class BlazeOrderTest {
     @Test
     void guessAndOverride() {
         var found = listen("found");
+        settings.set(CHAT, true);
         open();
         scan(54, 0, 1, 2, 3);
         assertEquals("active", values.get(STATE).orElseThrow());
         assertEquals("height", values.get(SOURCE).orElseThrow());
+        assertEquals(List.of("chat [SBU] Blaze: shoot the lowest health first (best guess)"), game.alerts(),
+                "only the height says so, and the chat line admits it");
         assertEquals(1100L, values.get(NEXT_HEALTH).orElseThrow());
         assertEquals(3L, values.get(TOTAL).orElseThrow());
         assertEquals(4, shapes().size());

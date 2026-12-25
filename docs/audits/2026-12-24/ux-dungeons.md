@@ -12,7 +12,7 @@ Checked by the area's tests and `SettingsWordsTest`. Not looked at in the runnin
 | Boulder, Silverfish, Creeper Beams, Ice Fill, Teleport Maze | `plan`, `tentative (greedy)`, `no route`, `by facing ?` | Way found, Not sure, Stuck, Sure |
 | Quiz card | the question's internal name | the subject, such as "Fairy Souls" |
 | Livid finder | Tags only, Unsure (2), No signal | By name only, "Not sure, 2 possible", Color not seen |
-| F7 boss timers | the name of the clock used | "Counted in server ticks", "By your own clock, without lag" |
+| F7 boss timers | the name of the clock used | "Counted in server ticks", "By your own clock, lag not counted" |
 
 **Short forms and lone question marks.**
 
@@ -20,7 +20,7 @@ Checked by the area's tests and `SettingsWordsTest`. Not looked at in the runnin
 | --- | --- | --- |
 | Goldor tasks | `2T 0L 1D` | 2 terminals · 1 device |
 | Extra score | `Prince +1` | Prince killed · +1 score |
-| Score card | `Mimic ?` | Mimic likely ✓ |
+| Score card | `Mimic ?` | Mimic probably ✓ |
 | Blaze puzzle | `Multi-arrow bow: can fail Blaze` | Use a bow with one arrow |
 | Chest profit | `?`, `no market`, `1.2M min` | no price, not sold, at least 1.2M |
 | Teleport Maze and Silverfish marks | `go ?`, `?`, `hit ?` | Go?, Maybe, Hit from this side |
@@ -54,3 +54,19 @@ Copying a room with no marks now says so instead of putting an empty code on the
 - `sbu_shared`: `setting_word.range` "Distance in blocks" to "Distance, blocks", and `setting_word.radius`
   "Radius in blocks" to "Radius, blocks".
 - `SbuClientGameTest`, about line 5120: a check message still says "Live score". It looks up by id, so it still works.
+
+## Second reader (round two)
+
+143 setting words and every changed card, alert and answer read again against the code. Corrected:
+
+- Quiz card: "Which is not from end dragon" is now "Not an End dragon", and "Not in the Spider's Den".
+- F7 boss timers: "By your own clock, without lag" said the opposite of what is meant: "lag not counted".
+- The Dungeonbreaker card keeps "Charges 17/20": the tool's name made it wider and pushed four other cards at GUI scale 4
+  (`RoomLayoutTest`). It shows only while the tool is in your hand.
+- Ice Fill could put three reasons in one card line, up to 58 letters. It gives one, what to do first, in 45 at most.
+- Ice Fill and Creeper Beams still drew a lone `?` where Boulder and Ice Path now say "Not sure": all four say it.
+- The score card said "Mimic likely" and the message "Mimic probably killed": both say probably.
+- The Blaze chat line's "(best guess)" had no test: it has one. `docs/dungeons.md` still described the `?` marks.
+
+Read and left: Simon Says lost "Repaired" and the `~` before the stage while the mod polls; neither told a player what to do.
+No Hypixel text, published value or trigger changed. No test was weakened: every changed check still compares whole lines.

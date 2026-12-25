@@ -217,8 +217,8 @@ public final class KuudraDanger implements Feature {
         warnedLevel = current;
         if (rising || now - lastTitle >= 1000) {
             lastTitle = now;
-            String word = current >= 5 ? "Floor breaks · move!" : current >= 3 ? "Floor cracking" : "Floor cracks";
-            alerts.title(word + " " + current + "/6", 1);
+            String word = current >= 5 ? "Move! Floor " : current >= 3 ? "Floor breaks soon " : "Floor cracks ";
+            alerts.title(word + current + "/6", 1);
         }
         if (rising) {
             sound();

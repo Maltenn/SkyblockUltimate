@@ -104,7 +104,7 @@ public final class KuudraHealth implements Feature {
         reset();
         context.on(MobsUpdated.class, ignored -> update());
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_health").takesTurns("combat.kuudra_supplies", 10)
-                .name("Kuudra").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
+                .name("Kuudra health").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
                 .show(Show.ALWAYS).content(KuudraHealth::content)
                 .preview(VISIBLE, true).preview(SEEN, true).preview(DISTANCE, 65.4)
                 .preview(HEALTH, 63_000L).preview(MAX_HEALTH, 100_000L).preview(MAX_EXACT, false)

@@ -103,7 +103,7 @@ public final class KuudraBuild implements Feature {
         phaseChanged(values.get(KuudraSupplies.PHASE));
         context.on(MobsUpdated.class, ignored -> update());
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_build").takesTurns("combat.kuudra_supplies", 20)
-                .name("Kuudra build").placement(Placement.below(Id.of("combat.kuudra_danger"), 4))
+                .name("Ballista build").placement(Placement.below(Id.of("combat.kuudra_danger"), 4))
                 .show(Show.ALWAYS).content(KuudraBuild::content)
                 .preview(VISIBLE, true).preview(PERCENT, 45L).preview(ESTIMATE, false)
                 .preview(PILES_LEFT, 2L).preview(PILES_TOTAL, 6L).preview(HELPERS, 3L)

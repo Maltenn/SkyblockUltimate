@@ -194,7 +194,7 @@ on “Safe”, which means no threat detected by the active readers.
 Server block changes update the warning immediately using the last known feet position.
 All four corners of the player's footprint count, one to five blocks down. The **unverified**
 terracotta order is green (1), lime (2), yellow (3), orange (4), pink (5), red (6).
-The title repeats at most once a second unless the level rises. Levels 5 and 6 say “Move!”.
+The title repeats at most once a second unless the level rises. Levels 5 and 6 say “Move!”, 3 and 4 “Floor breaks soon”.
 Outlines mark the tops of up to 64 nearby tiles within six blocks vertically so you can see
 where to step. They never show through walls. Tiles expire after 60 seconds or beyond 48 blocks.
 

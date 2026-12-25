@@ -110,7 +110,7 @@ class KuudraHealthTest {
         assertFalse(label.showDistance());
         assertTrue(label.position().y() > outline.box().max().y());
         String card = content(values).toString();
-        for (String part : List.of("40k/~100k", "30k", "2s", "Tier")) assertTrue(card.contains(part), card);
+        for (String part : List.of("40k/~100k", "30k", "2s", Ui.row("Tier", "5").toString())) assertTrue(card.contains(part), card);
         seconds = 11;
         scan();
         assertTrue(shapes().isEmpty());
