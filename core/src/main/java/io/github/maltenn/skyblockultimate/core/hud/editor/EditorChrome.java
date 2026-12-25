@@ -867,6 +867,12 @@ public final class EditorChrome {
         boolean stripAbove = over.centerY() < drawerTop + head + 2 * ROW;
         float top = meetsStrip && stripAbove ? Math.max(drawerTop, over.bottom() + 4) : drawerTop;
         float bottom = meetsStrip && !stripAbove ? over.y() - 4 : height - EDGE;
+        if (card == null && meetsStrip && bottom - top < head + Math.min(total, ROOM_ROWS) * ROW + 4) {
+            // Between the strip and the edge only a row or two is left: the list takes the roomier side.
+            float above = over.y() - 4 - EDGE, below = height - EDGE - over.bottom() - 4;
+            top = above > below ? EDGE : over.bottom() + 4;
+            bottom = above > below ? over.y() - 4 : height - EDGE;
+        }
         float eased = slide;
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
         if (card != null) {

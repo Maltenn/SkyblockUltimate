@@ -33,7 +33,7 @@ class WarpAliasTest {
         assertTrue(registry.replace("tp", "").isEmpty());
         assertTrue(registry.replace("tp", " @p ~ ~ ~").isEmpty());
         registry.used(new Use("tp 5", "tptoplot 5"));
-        assertEquals("/tp 5 → /tptoplot 5", game.session().values().get(line).orElseThrow());
+        assertEquals("/tp 5 runs /tptoplot 5", game.session().values().get(line).orElseThrow());
         var settings = game.kernel().settings();
         settings.set(WarpAlias.OFF, "home");
         assertTrue(registry.replace("home", "").isEmpty());

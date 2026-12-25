@@ -255,21 +255,28 @@ public final class CardFlow {
                     Comparator.comparingDouble(Rect::height), Comparator.comparingDouble(Rect::width))) {
                 List<Id> big = new ArrayList<>(cards);
                 big.sort(Comparator.comparing(rects::get, size).reversed());
-                Map<Id, Rect> seats = new HashMap<>();
-                List<Rect> taken = new ArrayList<>(placed);
-                for (Id id : big) {
-                    Rect r = rects.get(id);
-                    Rect at = nearestFree(near ? r : r.withPosition(screen.x(), screen.y()), taken, screen);
-                    at = PlacementResolver.clamp(at, screen);
-                    if (firstHit(at, taken) != null) {
-                        break;
+                // A card without a seat goes first in the next try.
+                for (int i = 0; i <= MAX_ORDERS; i++) {
+                    Map<Id, Rect> seats = new HashMap<>();
+                    List<Rect> taken = new ArrayList<>(placed);
+                    Id standing = null;
+                    for (Id id : big) {
+                        Rect r = rects.get(id);
+                        Rect at = nearestFree(near ? r : r.withPosition(screen.x(), screen.y()), taken, screen);
+                        at = PlacementResolver.clamp(at, screen);
+                        if (firstHit(at, taken) != null) {
+                            standing = id;
+                            break;
+                        }
+                        seats.put(id, at);
+                        taken.add(at);
                     }
-                    seats.put(id, at);
-                    taken.add(at);
-                }
-                if (seats.size() == cards.size()) {
-                    rects.putAll(seats);
-                    return;
+                    if (standing == null) {
+                        rects.putAll(seats);
+                        return;
+                    }
+                    big.remove(standing);
+                    big.addFirst(standing);
                 }
             }
         }

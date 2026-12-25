@@ -281,6 +281,34 @@ class EditorChromeTest {
     }
 
     @Test
+    void theListKeepsAFewRowsWhereverTheStripGoes() {
+        chrome.setKeepClear(java.util.Set.of(VanillaElement.BOSS_BAR, VanillaElement.HOTBAR));
+        boolean middle = false;
+        // The list opens while the strip is near the hotbar, then the strip moves up.
+        editor.setScreen(320, 270, 2, Map.of(VanillaElement.BOSS_BAR, new Rect(0, 0, 320, 100)));
+        chrome.setWidgetListOpen(false);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+        chrome.openGroup("mining");
+        chrome.setWidgetListOpen(true);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+        for (int top = 0; top < 120; top += 5) {
+            // The strip stands between a tall boss bar and what is over the hotbar.
+            editor.setScreen(320, 270, 2, Map.of(VanillaElement.BOSS_BAR, new Rect(0, 0, 320, top),
+                    VanillaElement.HOTBAR, new Rect(0, top + 40, 320, 230 - top)));
+            chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+            Rect bar = chrome.bar();
+            middle |= bar.y() > 40 && bar.bottom() < 180;
+            var rows = new java.util.ArrayList<>(buttons(Action.GROUP));
+            rows.addAll(buttons(Action.SELECT_WIDGET));
+            assertTrue(rows.size() >= 3, "only " + rows.size() + " rows with the strip at " + bar);
+            for (var row : rows) {
+                assertFalse(row.rect().intersects(bar), "a row under the strip at " + bar);
+            }
+        }
+        assertTrue(middle, "a strip in the middle of the screen was among them");
+    }
+
+    @Test
     void theListIsAsTallAsItsRowsAndItsTabSaysWhatIsBehindIt() {
         chrome.openGroup(null);
         paint();
