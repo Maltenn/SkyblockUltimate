@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
-import java.io.ByteArrayInputStream;
+import io.github.maltenn.skyblockultimate.core.storage.SingleMemberGzip;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /** Bounded, versioned key exchange. Reading produces only a preview. */
@@ -143,7 +142,7 @@ public final class KeyShare {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("this code is damaged. Copy it again", e);
         }
-        try (var gzip = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
+        try (var gzip = new SingleMemberGzip(bytes)) {
             byte[] raw = gzip.readNBytes(MAX_BYTES + 1);
             checkSize(raw.length);
             return JsonParser.parseString(new String(raw, StandardCharsets.UTF_8)).getAsJsonObject();

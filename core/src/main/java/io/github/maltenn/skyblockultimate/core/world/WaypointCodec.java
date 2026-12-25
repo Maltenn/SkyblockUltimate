@@ -9,8 +9,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import io.github.maltenn.skyblockultimate.core.storage.SingleMemberGzip;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.StringReader;
@@ -20,7 +20,6 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /** Clipboard envelope and detection. No clipboard, clock or game access here. */
@@ -134,33 +133,12 @@ public final class WaypointCodec {
     private static JsonElement unpack(String text, String prefix) {
         if (!text.startsWith(prefix)) throw new IllegalArgumentException("expected " + prefix);
         byte[] data = base64(text.substring(prefix.length()));
-        try (var stream = new SingleMember(data)) {
+        try (var stream = new SingleMemberGzip(data)) {
             byte[] bytes = stream.readNBytes(MAX_JSON + 1);
             checkSize(bytes.length, MAX_JSON);
             return json(utf8(bytes));
         } catch (IOException ex) {
             throw new IllegalArgumentException("damaged data");
-        }
-    }
-
-    // JDK 25 recursively calls read for concatenated gzip members. A string of
-    // empty members can exhaust the stack without ever reaching the byte limit.
-    private static final class SingleMember extends GZIPInputStream {
-        private boolean reading;
-
-        SingleMember(byte[] bytes) throws IOException {
-            super(new ByteArrayInputStream(bytes));
-        }
-
-        @Override
-        public int read(byte[] buffer, int offset, int length) throws IOException {
-            if (reading) throw new IOException("multiple gzip members");
-            reading = true;
-            try {
-                return super.read(buffer, offset, length);
-            } finally {
-                reading = false;
-            }
         }
     }
 

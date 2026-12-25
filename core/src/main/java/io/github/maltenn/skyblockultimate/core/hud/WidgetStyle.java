@@ -14,6 +14,17 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
  */
 public record WidgetStyle(ColorRef background, Float padding, Float radius, TextShadow shadow) {
     public static final WidgetStyle NONE = new WidgetStyle(null, null, null, null);
+    /** Far more than any card needs. A pasted layout can say anything. */
+    static final float MOST = 64;
+
+    public WidgetStyle {
+        padding = possible(padding);
+        radius = possible(radius);
+    }
+
+    private static Float possible(Float value) {
+        return value == null || !Float.isFinite(value) ? null : (Float) Math.clamp(value, 0f, MOST);
+    }
 
     public boolean isEmpty() {
         return background == null && padding == null && radius == null && shadow == null;
