@@ -1785,6 +1785,10 @@ great_spook.fears_total	Primal Fears in total
 great_spook.math_answer	Answer to the maths question
 great_spook.math_answered	Maths questions answered
 great_spook.next_fear_seconds	Time until a Primal Fear can appear
+helmet_ledger.deleted	Drops deleted in the chosen time
+helmet_ledger.doubled	Drops doubled in the chosen time
+helmet_ledger.last	Last drop doubled or deleted
+helmet_ledger.net	Coins won or lost in the chosen time
 hypixel.lobby	Kind of lobby you are in
 hypixel.limbo	You are in Limbo
 inventory.full	Your inventory is full

@@ -143,6 +143,10 @@ public final class HelpRegistry implements HelpOffers {
             case Call call -> switch (call.contact()) {
                 case MADDOX -> "call slayer";
             };
+            // Source: SkyHanni StonksAuctionTimer.kt.
+            case Warp warp -> switch (warp.place()) {
+                case STONKS -> "warp stonks";
+            };
         };
     }
 
@@ -151,6 +155,7 @@ public final class HelpRegistry implements HelpOffers {
             case Fetch fetch -> fetch.count() <= 9_999_999 && ITEM.matcher(fetch.itemId()).matches();
             case Bazaar bazaar -> PRODUCT.matcher(bazaar.product()).matches();
             case Call ignored -> true;
+            case Warp ignored -> true;
         };
     }
 

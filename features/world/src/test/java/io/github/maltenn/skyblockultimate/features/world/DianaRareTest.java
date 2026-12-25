@@ -418,6 +418,108 @@ class DianaRareTest {
         assertTrue(limits.current().local().players().isEmpty());
     }
 
+    private SeenEntity player(int id) {
+        return new SeenEntity(id, SeenEntity.BODY, "minecraft:player", 4, 64, 0, .6, 1.8, "real", null);
+    }
+
+    private SeenEntity profile(int id, String uuid) {
+        return new SeenEntity(id, SeenEntity.PLAYER_PROFILE, "P" + id, 4, 64, 0, .6, 1.8, uuid, null);
+    }
+
+    @Test
+    void playersAroundTheMobCanFadeInstead() {
+        party();
+        var limits = game.services().renderLimits();
+        settings.set(HIDE_PLAYERS, true);
+        settings.set(PLAYERS_LOOK, "fade");
+        assertTrue(game.session().mobs().watchedBodies().isEmpty(), "Nothing is read without a mob");
+        var far = new SeenEntity(72, SeenEntity.BODY, "minecraft:player", 30, 64, 0, .6, 1.8, "real", null);
+        var npc = new SeenEntity(73, SeenEntity.BODY, "minecraft:player", 4, 64, 0, .6, 1.8, "npc", null);
+        SeenEntity[] all = {body(), tag("Manticore"), player(70), profile(70, id(7)), player(71), profile(71, id(1)),
+            far, profile(72, id(8)), npc, player(74)};
+        scan(all);
+        scan(all);
+        assertEquals(List.of(), limits.veils(), "The party is asked first");
+        roster();
+        scan(all);
+        assertEquals(java.util.Set.of(70), limits.veils().getFirst().bodies());
+        assertEquals(30, limits.veils().getFirst().opacity());
+        assertTrue(limits.current().local().players().isEmpty());
+        settings.set(PLAYERS_OPACITY, 50L);
+        assertEquals(50, limits.veils().getFirst().opacity());
+        settings.set(PLAYERS_LOOK, "hide");
+        assertEquals(List.of(), limits.veils());
+        assertFalse(limits.current().local().players().isEmpty());
+        assertTrue(game.session().mobs().watchedBodies().isEmpty());
+        settings.set(PLAYERS_LOOK, "fade");
+        scan(all);
+        assertFalse(limits.veils().isEmpty());
+        location("mini2B", "hub");
+        assertEquals(List.of(), limits.veils());
+        assertTrue(game.session().mobs().watchedBodies().isEmpty());
+    }
+
+    /** A mob with its name tag. */
+    private SeenEntity[] mobs(Object... idNameX) {
+        var rows = new ArrayList<SeenEntity>();
+        for (int i = 0; i < idNameX.length; i += 3) {
+            int id = (int) idNameX[i], at = (int) idNameX[i + 2];
+            rows.add(new SeenEntity(id, SeenEntity.MOB, "", at, 64, 0, .6, 2));
+            rows.add(new SeenEntity(id + 1, SeenEntity.NAME_TAG, "[Lv50] " + idNameX[i + 1] + " 100k/100k❤", at, 66, 0, .5, 1));
+        }
+        return rows.toArray(SeenEntity[]::new);
+    }
+
+    private List<Integer> outlined() {
+        return shapes().stream().map(s -> (int) Math.round(((Shape.Outline) s).box().center().x())).sorted().toList();
+    }
+
+    @Test
+    void theOtherMobsGetAnOutlineOnlyWhenAsked() {
+        var row = mobs(10, "Minotaur", 3, 20, "Harpy", 6, 30, "Zombie", 9, 40, "Harpy", 50);
+        scan(row);
+        assertEquals(List.of(), shapes());
+        settings.set(COMMON, "all");
+        scan(row);
+        assertEquals(List.of(3, 6), outlined());
+        settings.set(EXTRA_NAMES, "Harpy");
+        scan(row);
+        assertTrue(shapes().stream().anyMatch(Shape.Label.class::isInstance), "An extra name has the rare marks");
+        assertEquals(2, shapes().stream().filter(Shape.Outline.class::isInstance).count(), "and only those");
+        settings.set(EXTRA_NAMES, "");
+        settings.set(COMMON, "off");
+        assertEquals(List.of(), shapes());
+    }
+
+    @Test
+    void yourOwnMobsAreTheOnesYouDug() {
+        settings.set(COMMON, "yours");
+        scan(mobs(10, "Minotaur", 3));
+        dig("Minotaur");
+        now = 200;
+        scan(mobs(10, "Minotaur", 3, 20, "Minotaur", 5, 30, "Minotaur", 12));
+        assertEquals(List.of(5), outlined(), "The first stood there before, the last is too far");
+        now = 1000;
+        scan(mobs(40, "Siamese Lynx", 2, 50, "Siamese Lynx", 4, 60, "Siamese Lynx", 7));
+        now = 1500;
+        dig("Siamese Lynxes");
+        scan(mobs(40, "Siamese Lynx", 2, 50, "Siamese Lynx", 4, 60, "Siamese Lynx", 7));
+        assertEquals(List.of(2, 4), outlined(), "The mobs may come before the line");
+        now = 2000;
+        scan(mobs(20, "Minotaur", 5));
+        assertEquals(List.of(5), outlined(), "Still yours");
+        now = 2500;
+        scan();
+        game.accept(new Facts.Chat(GameText.of("CAUGHT! You cocooned a Minotaur!"), false, List.of()));
+        now = 9000;
+        scan(mobs(70, "Minotaur", 6));
+        assertEquals(List.of(6), outlined(), "It hatched");
+        location("mini2B", "hub");
+        assertEquals(List.of(), shapes());
+        scan(mobs(70, "Minotaur", 6));
+        assertEquals(List.of(), shapes());
+    }
+
     private final List<String> sent = new ArrayList<>();
     private boolean asked;
 

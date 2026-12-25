@@ -421,6 +421,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-pet-level-ping | Pet level gains from a chosen level | Feesh | done | low | S | done | PR #1214 (#1207), `items.pet_leveling.levels`, off by default. Also fixes a false maxed notice for unhatched dragons. |
 | hud-chicken | Chicken Head egg cooldown | SH | done | low | S | done | PR #1214 (#1210), a row in `everyday.cooldowns`; `hide_egg_chat` off by default. |
 | qol-dice-ledger | Archfiend Dice costs and payouts | Feesh | done | low | M | done | PR #1230 (#1218), `everyday.dice_ledger`, card hidden by default. Needs a recording of the 6 and 7 lines; the exact roll cost is inferred from rounded lore. |
+| qol-helmet-ledger | What the Archfiend Helmet doubled and deleted | SBO | partial | low | M | done | #1504, `everyday.helmet_ledger`, card hidden by default. |
 
 ### Chat
 
@@ -1110,11 +1111,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-faces | Identify unobstructed burrow surfaces | SBO | done | med | L | done | PR #1079 (#1076). In `world.diana_burrows`; adds `VisibleBlocks.clickFaces`. Needs a live check (how long dead mobs stay). |
 | diana-spade-sound | Suppress bugged spade sounds | SH/SBO | done | low | S | done | PR #1071 (#1069). `world.diana_spade_sound`. Needs a live check (which sound ids Hypixel sends). |
 | diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | done | PR #426. #417. Worker started 2026-12-17 13:10. |
+| diana-common-marks | Outline for every Diana mob | SBO | missing | low | S | done | #1504, `world.diana_rare.common`, off by default. |
+| diana-players-fade | Players around a rare mob fade instead of hiding | SBO | partial | low | S | done | #1504, `world.diana_rare.players_look`. |
 | diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | done | #542, PR #549 (batch, local gate + CI). No automatic chat; one-key share through the Share key (#995). |
 | diana-lootshare | Personal lootshare damage progress | SBO | done | high | L | done | PR #1008 (#1001). Melee estimate in `world.diana_rare`; the 1% threshold is unverified. Needs recording. |
 | diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | done | #440, PR #454. Needs recording. |
 | diana-kill-time | Rare mob fight timers | SBO | missing | med | M | done | PR #662 (#653). `world.diana_times`. Needs recording. |
 | diana-sphinx | Sphinx question answer suggestions | SBO | missing | med | M | done | Merged in PR #784 (2026-12-21). Batch PR #784 (2026-12-21 17:28, stacked on #781): local gate 6,112 tests green; waits for Marc after #781. #779, `world.diana_sphinx`, started 2026-12-21 16:54 on a brief studied by a subagent (SBO SphinxSolver, Skysoft highlighter; Q&A from both, wiki unreachable). Promoted 2026-12-21 16:40 to keep 10 queued (no input handling, no UI styling); brief still to write. Display answers for manual selection. |
+| diana-sphinx-tidy | Answered Sphinx question leaves the chat | SBO | missing | low | M | done | #1504, `world.diana_sphinx.tidy`, off by default. Needs the client game test. |
 | diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | done | #400, merged in batch PR #409 (2026-12-17). Needs recording. |
 | diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | done | #944, PR #947 (batch 2026-12-22 08:22). `world.diana_loot`; Dye and Myth the Fish lines UNVERIFIED with playtest steps. Needs recording. |
 | diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | done | PR #435 (#429). |
@@ -1150,7 +1154,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-small-reminders | Piggy Bank repair, the last opened minion marked | SH/SO | done | med | M | done | PR #1185, #1177. `items.piggy_bank`; opened minions in `items.minion_helper`, off by default. Live check pending. |
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |
 | qol-drop-outline | Outline dropped items by rarity | SH | done | med | M | done | PR #1185, #1176. `performance.drop_outline`, off by default; adds api `DropOutlines`. Shader look unchecked. Live check pending. |
-| event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
+| event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. The reminder offers the warp (#1504). No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | done | #1372, `everyday.bingo` and `items.bingo_minions`: the goals come from the Bingo Card menu itself. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
 | event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | done | low | M | done | PR #1230 (#1224), `everyday.witch_stew`. Needs a recording: the last lore line of a stew with missing ingredients. |
@@ -1309,6 +1313,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-magic-sources | Magic Find that is not gear | SBO | missing | med | M | done | #1379, in `world.diana_gear`. |
 | magic-find-missing | Missing permanent Magic Find on any day | own | missing | med | S | done | #1490, in `world.diana_gear` (`sources`). |
 | qol-level-bottles | Missing XP and bottles under a price in levels | own | missing | low | S | done | #1490, in `everyday.level_cost`. |
+| price-experiment-rng | Prices for the drops of the Experimentation Table's RNG meter | SB | missing | low | S | done | #1504, in `items.price_tooltips`. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | S/M | done | #1272, PR #1273. Tested with Sodium 0.9.4, Iris 1.12.4 and Complementary Reimagined r5.9: Smart skip leaves shadows alone; marks through walls were hidden with a pack (fixed), slot lock key K switched the shaders (now H). Other packs and Iris 1.12.5 not tested (docs/performance.md, Shader packs). |
 | perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | done | PR #744 (issue #741), merged 2026-12-21: `performance.clutter`, adds the experimental `RenderLimits.Clutter`; the sky flash mixin is compiled but not yet applied in a running game. Needs recording. #741, worker started 2026-12-21 14:18 (brief G:\sbu-manager\briefs\perf-world-clutter.md): `performance.clutter` through a new `RenderLimits.Clutter`, one optional mixin for the sky flash. Promoted 2026-12-21 14:06 to keep 10 queued (small, follows perf-dead in features/performance, so after it lands); brief still to write. Separate toggles; complements perf-particles and perf-dead. |
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | done | low | S | done | PR #1008 (#1004). `performance.sludge`, off by default. Name tag and crowd size need a recording; FPS not measured. |

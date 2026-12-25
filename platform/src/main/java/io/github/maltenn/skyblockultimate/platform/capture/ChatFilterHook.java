@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -131,6 +132,54 @@ public final class ChatFilterHook {
         return true;
     }
 
+    /** How far back a block is looked for. */
+    private static final int TAKE_BACK = 100;
+
+    private static boolean takeBack(List<String> lines) {
+        var gui = Minecraft.getInstance().gui;
+        if (gui == null || gui.hud == null || !(gui.hud.getChat() instanceof ChatStyle.View view)) return false;
+        try {
+            if (!takeBack(view.sbu$messages(), lines)) return false;
+            view.sbu$refresh();
+            return true;
+        } catch (RuntimeException | LinkageError error) {
+            LOG.warn("Could not take a block out of the chat", error);
+            return false;
+        }
+    }
+
+    /** All of the block's lines or none. {@code messages} has the newest first, {@code lines} the oldest. */
+    static boolean takeBack(List<GuiMessage> messages, List<String> lines) {
+        int limit = Math.min(messages.size(), TAKE_BACK), next = 0, after = 0;
+        var rows = new ArrayList<Integer>();
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            String line = lines.get(i);
+            if (line.isBlank()) {
+                if (rows.isEmpty()) after++;
+                else if (next < limit && is(messages.get(next), line)) rows.add(next++);
+                continue;
+            }
+            int at = next;
+            while (at < limit && !is(messages.get(at), line)) at++;
+            if (at == limit) return false;
+            // Blank lines below the last one go when they still stand right there.
+            if (rows.isEmpty()) {
+                for (int row = at - 1; row >= 0 && at - row <= after && messages.get(row).content().getString().isBlank(); row--) {
+                    rows.addFirst(row);
+                }
+            }
+            rows.add(at);
+            next = at + 1;
+        }
+        if (rows.isEmpty()) return false;
+        for (int row : rows.reversed()) messages.remove(row);
+        return true;
+    }
+
+    private static boolean is(GuiMessage message, String line) {
+        return message.signature() == null && line.equals(beforeLayout(message.content(), GameTexts.plain(message.content())));
+    }
+
     private final ChatFolds folds = new ChatFolds();
     private final ChatFilterRegistry filter;
     private final BooleanSupplier onSkyblock;
@@ -148,6 +197,7 @@ public final class ChatFilterHook {
     }
 
     public void register() {
+        filter.onTakeBack(ChatFilterHook::takeBack);
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             if (overlay) return true;
             lastMessage = null;

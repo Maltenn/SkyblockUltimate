@@ -6482,6 +6482,14 @@ body's total unless killed. A confirmed own spawn loses its estimate.
 
 **Players in the way.** `hide_players` (off) leaves other players within about 5 blocks of the nearest rare mob in
 range undrawn. Party members stay; it asks for the party first and waits up to two seconds for the answer.
+`players_look` set to `fade` draws them see-through instead, at `players_opacity` percent (30, from 15 to 70). It uses the
+same see-through drawing as the other fading features and costs nothing while it is off. A player whose
+profile is not known yet stays whole (#1504).
+
+**The other mobs.** `common` (off) outlines every other Diana mob in `color_common`: `yours` takes the ones you dug up
+or hatched, `all` every one while you take part in the ritual. Outline only, within `range` and in plain sight: no
+name, since they carry their own tag, no line and nothing through walls. A mob is yours when it appears within 8
+blocks of your dig line, from 1.5 seconds before to 3 seconds after it, or 16 seconds after your cocoon (#1504).
 
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
@@ -6971,6 +6979,9 @@ Under `world.diana_sphinx`, `mark`, `hud` and `unknown_line` start on. Turning o
 `mark` pauses tracking and clears the session, as does disabling the feature or
 leaving the Hub. `hud` controls the card and `unknown_line` controls both warnings.
 The five-second answer `line` and `sound` ping are independently opt-in.
+`tidy` (off) takes an answered question out of the chat: header, question, options and footer together, or nothing
+when one of them is no longer among the newest 100 messages. The line that says right or wrong stays, other lines in
+between stay, and `/sbu chat hidden` still lists the question (#1504).
 
 ### Values and triggers
 

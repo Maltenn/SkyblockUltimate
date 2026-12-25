@@ -94,6 +94,35 @@ class DianaSphinxTest {
     }
 
     @Test
+    void anAnsweredQuestionGoesWhenAsked() {
+        var gone = new ArrayList<List<String>>();
+        game.services().chatFilter().onTakeBack(lines -> gone.add(lines));
+        String[] block = {"", "Question", "", Q, "", "   A) Junk", "   B) Divine", "   C) Ruby", "", "Click your response to answer!", ""};
+        burst(block);
+        burst(RIGHT_LINE);
+        assertEquals(List.of(), gone, "off by default");
+        settings.set(TIDY, true);
+        burst(RIGHT_LINE);
+        burst(block);
+        burst("[MVP+] Alex: A) no idea", "Alex: hi");
+        now += 45_000;
+        burst("Wrong answer!");
+        assertEquals(1, gone.size(), "also after the round is no longer followed");
+        assertEquals(Arrays.asList(block).subList(0, 10), gone.getFirst(), "without what others wrote");
+        burst("Wrong answer!");
+        burst(block);
+        now += 91_000;
+        burst("Wrong answer!");
+        burst("Question", Q, "A) Junk");
+        burst("Wrong answer!");
+        burst(block);
+        location("dynamic");
+        location("hub");
+        burst(RIGHT_LINE);
+        assertEquals(1, gone.size());
+    }
+
+    @Test
     void missingData() {
         assertTrue(burst("Question", "New?", "A) Divine", "B) Junk", "C) Ruby").stream().allMatch(Decision::keeps));
         assertEquals("not known", values.get(CARD).orElseThrow().answer());
