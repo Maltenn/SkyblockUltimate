@@ -31,6 +31,8 @@ class SidebarParserTest {
         assertEquals(Optional.of(2_868_052.5), parse("Motes: 2,868,052.5").motes());
         assertTrue(parse("Motes: 2,8.5").motes().isEmpty());
         assertTrue(parse("Village ♲").profileMode().isEmpty());
+        assertEquals(Optional.of("Stranded"), parser.parse(new Facts.Scoreboard(GameText.of("SKYBLOCK ☀"),
+                List.of(GameText.of("Motes: 5")))).profileMode());
     }
 
     private ParsedSidebar parse(String... lines) {
