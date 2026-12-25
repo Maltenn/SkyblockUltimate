@@ -10,8 +10,7 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 class DnaPatternsTest {
     @Test void examples() {
         var catalog = new PatternCatalog();
-        for (var pattern : ALL) catalog.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                "SkyHanni DnaAnalyzerSolver.kt");
+        for (var pattern : ALL) catalog.observed("SkyHanni DnaAnalyzerSolver.kt", pattern);
         assertEquals(ALL.size(), catalog.entries().size());
         for (var pattern : ALL) {
             assertTrue(catalog.contains(pattern.key()));

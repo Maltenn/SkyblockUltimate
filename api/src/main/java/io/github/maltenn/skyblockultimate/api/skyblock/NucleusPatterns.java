@@ -68,7 +68,7 @@ public final class NucleusPatterns {
             "[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!");
     /** OBSERVED coordinate forms from Skyblocker CrystalsLocationManagerTest and SkyHanni PlayerChatManager party prefix. */
     public static final TextPattern SHARE = TextPattern.anchored("chat.mining.coords_share", "Party >",
-            "Party > (?:\\[[^]]+] )?(?<sender>\\w+): (?iu)(?=.*?\\b(?<place>Lost Precursor City|Goblin Queen'?s Den|"
+            "Party > (?:\\[[^]]+] )?(?<sender>\\w+)(?: [^\\w\\s:])?: (?iu)(?=.*?\\b(?<place>Lost Precursor City|Goblin Queen'?s Den|"
                     + "Mines of Divan|Precursor City|Dragon'?s Lair|Goblin Queen|Jungle Temple|Queen'?s Den|"
                     + "Fairy Grotto|Key Guardian|King Yolkar|Goblin King|Khazad-d[ûu]m|Precursor|Corleone|"
                     + "Temple|Khazad|Grotto|Yolkar|Divan|Odawa|City|Lair|Xalx)\\b).*?(?<![\\w.+-])"
@@ -77,6 +77,7 @@ public final class NucleusPatterns {
             "Party > [MVP+] Alice: Jungle Temple x512 y70 z512", "Party > Bob: grotto 512,70,512",
             "Party > Bob: Fairy Grotto 512, 70, 512",
             "Party > [VIP] Carol: [Skyblocker] Dragon's Lair: 300, 120, 700",
+            "Party > [MVP++] Erin ✦: Fairy Grotto 512 70 512",
             "Party > Dan: x: 512, y: 70, z: 512 | Odawa",
             "Party > [MVP+] name: Khazad-dum 734 64 712", "Party > name: x: 734, y: 64, z: 712 Jungle Temple");
     /** Source: Skyblocker WishingCompassSolver.java ("✖ Not Found" only); OBSERVED. Found/Placed forms unverified. */
