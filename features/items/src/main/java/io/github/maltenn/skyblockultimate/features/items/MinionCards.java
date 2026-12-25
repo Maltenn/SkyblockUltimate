@@ -20,7 +20,7 @@ final class MinionCards {
     private MinionCards() {}
 
     private static String coins(OptionalDouble price) {
-        return price.isPresent() ? Format.coins(price.getAsDouble()) : "no price";
+        return price.isPresent() ? Format.coins(price.getAsDouble()) : "No price";
     }
 
     private static void materials(List<Element> body, Requirement r, long sacks, OptionalDouble price, long purse) {
@@ -116,7 +116,7 @@ final class MinionCards {
         int unique = data.uniqueCrafts();
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Next slot", data.nextSlot()
-                .map(s -> "At " + s.at() + " crafts · " + s.remaining() + " to go").orElse("Max")));
+                .map(s -> s.remaining() + " to go · at " + s.at()).orElse("Max")));
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
                 .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()))));
