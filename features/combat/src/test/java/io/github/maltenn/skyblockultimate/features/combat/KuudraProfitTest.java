@@ -409,11 +409,11 @@ class KuudraProfitTest {
         open("Paid", "Click to open!");
         stock(false);
         String text = card(false);
-        for (String part : List.of("Kuudra · T5", "+991.98k", "Chest  4M", "Key  −3.01M", "Session  +991.98k · 1 run"))
+        for (String part : List.of("Kuudra T5", "+992k", "Chest value  4M", "Key cost  ~3M", "Session profit  +992k · 1 run"))
             assertTrue(text.contains(part), part + " in " + text);
-        assertFalse(text.contains("Lifetime"), text);
+        assertFalse(text.contains("All time"), text);
         text = card(true);
-        assertTrue(text.contains("Lifetime  +991.98k | Best  +991.98k"), text);
+        assertTrue(text.contains("All time  +992k | Best run  +992k"), text);
         settings.set(CARD, false);
         assertEquals("", card(true));
     }

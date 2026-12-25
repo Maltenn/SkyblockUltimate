@@ -127,7 +127,7 @@ class ContestMedalsTest {
             var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
             assertTrue(hover(menu).contains("~515 Fortune (+115)"), hover(menu));
             settings.set(FORTUNE, false);
-            assertTrue(panel().contains("needs 1.3x pace"), panel());
+            assertTrue(panel().contains("needs 1.3× pace"), panel());
             assertFalse(hover(menu).contains("Fortune"), hover(menu));
             settings.set(FORTUNE, true);
             game.accept(new Facts.MenuClosed(1));
@@ -241,10 +241,10 @@ class ContestMedalsTest {
         assertEquals("", card(true));
         history();
         farm("Collected 100");
-        assertEquals("Wheat · 18m 17s left | Gold in ~122.9k  need ~6.7k/min", card(false));
+        assertEquals("Wheat · 18m 17s left | Gold pace  ~6.7k/min | To Gold  ~122.9k crops", card(false));
         now = now.plusSeconds(60);
         farm("Collected 8,300");
-        assertEquals("Wheat · 18m 17s left | Gold in ~114.7k  need ~6.3k/min | Pace 8.2k/min  ends ~158.2k Gold", card(false));
+        assertEquals("Wheat · 18m 17s left | Gold pace  8.2k of ~6.3k/min | To Gold  ~114.7k crops | Ends at  ~158.2k · Gold", card(false));
         assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe ~123k"
                 + " | 3 contests · newest 2d ago", card(true).replaceAll("newest \\d+d", "newest 2d"));
         farm("Collected 124,000");
@@ -264,6 +264,6 @@ class ContestMedalsTest {
         farm("Collected 8,300");
         now = now.plusSeconds(20);
         board("Jacob's Contest", "○ Wheat 16m40s", "Collected 8,300");
-        assertTrue(card(false).contains("Paused · Pace 8.2k/min  ends ~8.3k"), card(false));
+        assertTrue(card(false).contains("Ends at  ~8.3k | Harvest  Paused"), card(false));
     }
 }
