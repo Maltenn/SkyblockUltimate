@@ -2250,7 +2250,7 @@ uses the bounds of the vanilla selection shape. Feet start at the next whole cel
 above the collision top (minimum one up). Both that cell and the next must be free.
 
 **Short teleports** (`short`, off) get a faint outline on the block you would stand on: Aspect of the End and
-Void (8 plus tuning), Wither Impact (10), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
+Void (8 plus tuning), Wither Impact (10, a blade with all three scrolls), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
 jump ends in the air or against a wall. The steps follow Skyblocker's prediction (LGPL-3.0-or-later), without its
 rules for diagonal walls, so a corner can differ. Not checked live.
 
@@ -3839,7 +3839,7 @@ The line keeps its own colours. Hold the mouse over the count for all four tiers
 `fishing.tracker.gold_alerts` (off) announces every Gold, not only a new tier or a Diamond.
 
 `odger` (on) marks Odger with a beam and the distance while you carry fish to fillet and have had no bobber out and no
-lava rod in hand for 30 seconds. His place is from NotEnoughUpdates-REPO, not checked live.
+lava rod in hand for 30 seconds. His place is from SkyHanni-REPO, not checked live.
 
 **Rule values** use the `trophy.` prefix.
 

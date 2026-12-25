@@ -577,7 +577,7 @@ class CombatTest {
         settings.set(BossHighlight.BOX, false);
         var ghoul = new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2),
-                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, "[Lv50] Golden Ghoul 45k❤", 3, 66, 3, 0, 0),
+                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, "[Lv65] \uE084 Golden Ghoul 20,000/20,000❤", 3, 66, 3, 0, 0),
                 new Facts.SeenEntity(3, Facts.SeenEntity.MOB, null, 6, 64, 6, 0.6, 2),
                 new Facts.SeenEntity(4, Facts.SeenEntity.NAME_TAG, "[Lv30] Crypt Ghoul 2k❤", 6, 66, 6, 0, 0)));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
