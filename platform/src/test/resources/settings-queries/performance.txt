@@ -12,6 +12,8 @@ item size > performance.drop_size
 dropped item outlines > performance.drop_outline
 fire on screen > performance.fire
 low fire > performance.fire
+frost on screen > performance.frost
+frozen overlay > performance.frost
 hide other peoples bobbers > performance.fishing
 fishing lag > performance.fishing
 small hand > performance.held_item

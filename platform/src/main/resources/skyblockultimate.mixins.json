@@ -53,6 +53,7 @@
     "EntityRendererNameMixin",
     "ExperienceBarMixin",
     "FireOverlayMixin",
+    "FrostOverlayMixin",
     "HumanoidArmorLayerMixin",
     "CustomHeadLayerMixin",
     "CapeLayerMixin",

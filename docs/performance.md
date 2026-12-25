@@ -747,6 +747,20 @@ their state.
 
 **Not verified live:** what Hypixel puts in your own tag (rank, level), and whether a pet or cosmetic counts as
 riding you and hides it. Optional playtest step `entity_looks`.
+## Frost overlay (`performance.frost`)
+
+Off by default. The game draws ice around the screen of a freezing player, on the Critter Safari in the Icy Biome, where it
+covers the edges you search for small critters. Turned on, the frost is gone.
+
+| Under `performance.frost.` | Default | Effect |
+| --- | --- | --- |
+| `opacity` | 0 | Keep 0 to 100% of the game's own strength. |
+| `where` | everywhere | `safari` keeps the frost as a warning on other islands. |
+
+Only the picture changes: you freeze as before, and our Cold readings stay. The strength is read once a tick; without the
+hook the game draws its frost (**Frost overlay** in `/sbu diagnostics`).
+
+Not verified yet: which other islands freeze the player this way. Glacite's cold may use it, so compare there.
 
 ## Player armor (performance.armor)
 

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -55,6 +56,38 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     public WhipDust whipDust() { return whipDust; }
+
+    private final List<Integer> frostRules = new ArrayList<>();
+    private int frost = 100;
+    private boolean frostAvailable;
+
+    @Override
+    public Subscription fadeFrost(int opacity) {
+        thread.check("RenderLimits.fadeFrost");
+        if (opacity < 0 || opacity > 100) throw new IllegalArgumentException("Frost must be 0 to 100: " + opacity);
+        Integer rule = opacity;
+        frostRules.add(rule);
+        frost = Collections.min(frostRules);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                frostRules.remove(rule);
+                frost = frostRules.isEmpty() ? 100 : Collections.min(frostRules);
+            }
+        };
+    }
+
+    /** Percent of the frost on the screen to keep. */
+    public int frost() { return frost; }
+
+    @Override
+    public boolean frostAvailable() { return frostAvailable; }
+
+    public void reportFrost(boolean available) { frostAvailable = available; }
 
     private final List<Unridden> unriddenRules = new ArrayList<>();
     private List<Unridden> unridden = List.of();

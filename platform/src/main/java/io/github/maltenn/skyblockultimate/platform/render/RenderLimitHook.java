@@ -279,6 +279,7 @@ public final class RenderLimitHook {
     }
 
     public interface FireApplied {}
+    public interface FrostApplied {}
     public interface NightVisionApplied {}
     public interface CloudsApplied {}
     public interface SkyFogApplied {}
@@ -301,6 +302,17 @@ public final class RenderLimitHook {
 
     public static boolean fireHookApplied() {
         return !failed && FireApplied.class.isAssignableFrom(ScreenEffectRenderer.class);
+    }
+
+    private static int frostKept = 100;
+
+    public static boolean frostHookApplied() {
+        return !failed && FrostApplied.class.isAssignableFrom(Hud.class);
+    }
+
+    /** How strongly the frost around the screen is drawn, from how frozen the player is (0 to 1). */
+    public static float frost(float frozen) {
+        return failed ? frozen : frozen * frostKept / 100;
     }
 
     public static boolean flashHookApplied() {
@@ -371,6 +383,8 @@ public final class RenderLimitHook {
             cacheLava(inGame ? registry.current().lava() : Lava.NONE);
             rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            frostKept = inGame ? registry.frost() : 100;
+            registry.reportFrost(frostHookApplied());
             boolean armorAvailable = armorHookApplied();
             int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
             registry.reportArmor(armorAvailable, players);

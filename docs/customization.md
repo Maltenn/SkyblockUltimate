@@ -317,7 +317,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
 | [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
-| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
+| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud, checklist |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
@@ -1434,6 +1434,9 @@ two Booleans. `performance.drop_size_active` means some size differs from 100%.
 reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
+
+[Frost overlay](performance.md#frost-overlay-performancefrost) starts off. `performance.frost.opacity` (0 to 100,
+default 0) is what stays of the ice on the screen, `performance.frost.where` is `everywhere` or `safari`.
 
 [Smart skip](performance.md#smart-skip-performancesmart_skip) publishes
 `performance.smart_skip_available` (Boolean, hook health) and `performance.smart_skip_entities`

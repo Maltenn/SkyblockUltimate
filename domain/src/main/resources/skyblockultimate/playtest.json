@@ -6323,12 +6323,13 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
-            "Type /sbu area icy and walk there",
+            "Type /sbu area icy and stay until your hearts freeze",
             "Type /sbu area safari bell, visit two bells"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
-            "The card names the right biome and what is left there",
+            "The card names each biome as you enter it",
+            "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
@@ -6340,7 +6341,7 @@
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],
           "features": ["hunt-safari", "nav-area"],
-          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line"],
+          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line", "performance.frost"],
           "optional": true
         },
         {

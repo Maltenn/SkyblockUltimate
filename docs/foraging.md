@@ -1397,9 +1397,10 @@ Enable the hidden Safari card in the HUD editor to see the active search, Sparkl
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
 The card also names the biome you are in and what is left there this run, rarest first
-(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome comes from the sidebar area when it names
-one, else from the nearest tagged critter within 32 blocks, and stays until something says
-otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it): `hypixel:cavern`,
+`forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry with no critter near. `hypixel:torrhus` is the
+centre, where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest
+tagged critter within 32 blocks, else the last biome known. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
@@ -1453,6 +1454,8 @@ happens when another player finds him. No patterns cover expiry, another player'
 find message, titles, action bar or sidebar area names. Confirm Captured Mobs, the
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
+
+The biome ids come from the code of Skysoft and Skyblocker, not from a visit of ours.
 
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
 none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that
