@@ -50,6 +50,7 @@ class DungeonPatternTest {
         patterns.addAll(GoldorPatterns.ALL);
         patterns.addAll(DevicePatterns.ALL);
         patterns.addAll(MilestonePatterns.ALL);
+        patterns.addAll(BossGuidePatterns.ALL);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String example : p.examples()) {
                 assertTrue(p.compiled().matcher(example).matches(), example);

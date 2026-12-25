@@ -46,6 +46,8 @@ The team death count alone cannot identify a ghost.
 | After Blood | `enter_boss` | Known floor other than Entrance, no higher action. Entrance also skips score preparation. |
 | Clearing | `find_key` | A locked door needs a key |
 | Boss | `your_terminal`, `f7_terminal`, `m7_dragon`, `relic`, `livid`, `boss_job` | Your own open terminal first, your class's job last. Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
+| Boss | `boss_step` | Everything else in the fight, by [phase](#boss-phases-dungeonsboss_guide) |
+| Any | `class_ability` | Your ultimate is ready and fits now. Goes before all of the above, for six seconds |
 | Done | `open_chest` | Best known chest and nonzero profit |
 
 ### Sources and controls
@@ -95,9 +97,9 @@ A second player of a class gets `near`. Alone you rush. Everybody with the mod s
 
 **How the route is found** (`RolePlanner`): only from the held map, which the game shows to everyone. The way to Blood is
 the main path. What hangs off it is a branch. Locked doors are not walked through. A branch with a teammate in it comes
-last. A chosen room stays chosen until it is done, a Quiz comes first, and a cleared room you leave for 8 seconds is
-taken as skipped. Secrets are asked for only while they still raise the score. At the target score everybody but the
-Blood player is sent to Blood. With `dungeons.copilot.score_check` off, the way is the boss once Blood is done. A room nobody opened is called "next room", never named.
+last. A chosen room stays chosen until it is done, a Quiz comes first, and a cleared room is taken as skipped when you
+leave it for 8 seconds although its secrets were asked for. Rooms you left because the way led on, in the rush or to the end of a branch, still get their turn. Secrets are asked for only while they still raise the score. At the target score everybody but the
+Blood player is sent to Blood, and so is whoever has nothing left to do while Blood is open. With `dungeons.copilot.score_check` off, the way is the boss once Blood is done. A room nobody opened is called "next room", never named.
 
 The line shows only while the map and the ground agree on your room, and the line of
 [door keys](#doors-and-keys-dungeonsdoor_keys-372) rests meanwhile. A line you asked for by name (`/sbu line`, `/sbu area`) goes before it. Without the dungeon map the Next card works as before.
@@ -110,6 +112,27 @@ it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names 
 Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
 
 **Not verified yet.** No live run. Open questions for Lucas: #1365. Playtest step "Speedrun role".
+
+## Boss phases (`dungeons.boss_guide`)
+
+One line on the **Next** card for each phase of F1 to F4, F6 and the end of F7, normal and Master Mode, with a second line
+that says how or why. SAFE, on by default in `dungeon`. It has no card of its own. The lines, times, sources and what is
+unsure: [dungeon-boss-phases.md](research/dungeon-boss-phases.md).
+
+- A phase begins and ends with the boss's own chat lines. Where the time is known, the card first counts down until the
+  boss can be hit ("Bonzo in 9s"). Between two phases nothing shows.
+- F3 follows the [Guardians](#guardians-dungeonsguardians-770) readings: lower all four, hit the one that is behind, kill all, or finish the
+  others before the first is back. F4 follows the [Spirit Bear](#spirit-bear): animals left, the bear, then shoot with the bow in your hand.
+- Livid, the F7 phases up to the core and the dragons keep their own steps, which go first.
+- **Your class's part** shows where a source names it: M4, M6, a Tank at Sadan's hole and the Mage at Necron.
+- **Your ultimate** is named once each time the game says it is ready: Wish when a teammate is at 25% or two are low, Castle
+  of Stone when a teammate is low in the boss, the other three once a boss can be hit. Nothing tells us that it was used, so
+  the hint does not repeat, and the first one of a run needs a ready line.
+
+A rejoin goes on in the same phase. Settings under `dungeons.boss_guide.`: `phases`, `countdown`, `class_jobs`, `ultimate`, all on.
+The switch `dungeons.copilot.boss` turns off the boss lines of the Next card altogether.
+
+**Not verified yet.** No live run. The times come from SkyHanni and the wiki, the Wish line is a guess. Playtest step "Boss phases".
 
 ## Clean dungeon view (`dungeons.cleanup`)
 

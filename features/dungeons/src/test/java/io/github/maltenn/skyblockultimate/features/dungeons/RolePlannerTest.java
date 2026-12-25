@@ -182,8 +182,51 @@ class RolePlannerTest {
         assertEquals("Secrets in this room", at(SpeedrunRole.NEAR, 9));
         assertEquals("Secrets in the marked room", at(SpeedrunRole.NEAR, 3));
         now += RolePlanner.GIVEN_UP;
-        assertEquals("", at(SpeedrunRole.NEAR, 3));
+        assertEquals("Go to Blood", at(SpeedrunRole.NEAR, 3));
         assertEquals("Secrets in this room", at(SpeedrunRole.NEAR, 9), "until the player comes back");
+    }
+
+    /** Clearing a branch takes minutes. Its first rooms are not skipped, they come later. */
+    @Test void aLongBranchStillGetsItsSecrets() {
+        open();
+        done(State.GREEN, 1, 3);
+        assertEquals("Clear this room", at(SpeedrunRole.BIG, 9));
+        done(State.WHITE, 9);
+        assertEquals("Get through the trap", at(SpeedrunRole.BIG, 15));
+        now += 60_000;
+        done(State.WHITE, 15);
+        assertEquals("Clear this room", at(SpeedrunRole.BIG, 16));
+        now += 60_000;
+        done(State.GREEN, 16);
+        assertEquals("Secrets in the marked room · 2 doors", at(SpeedrunRole.BIG, 16));
+        assertEquals(9, step(SpeedrunRole.BIG, 16).tile());
+    }
+
+    /** Alone, the rooms on the way to Blood are nobody else's. */
+    @Test void aRushSkipsNoSecrets() {
+        room(Kind.NORMAL, State.WHITE, 1);
+        room(Kind.NORMAL, State.WHITE, 3);
+        at(SpeedrunRole.RUSH, 1);
+        at(SpeedrunRole.RUSH, 3);
+        now += 60_000;
+        at(SpeedrunRole.RUSH, 3);
+        open();
+        for (int tile : List.of(3, 7, 8, 9, 13, 15, 16)) done(State.GREEN, tile);
+        assertEquals("Secrets in the marked room · 2 doors", at(SpeedrunRole.RUSH, 3));
+        assertEquals(1, step(SpeedrunRole.RUSH, 3).tile());
+    }
+
+    @Test void whoHasNothingLeftGoesToBlood() {
+        open();
+        for (int tile : List.of(1, 3, 7, 8, 9, 13, 15, 16)) done(State.GREEN, tile);
+        done(State.FAILED, 13);
+        assertEquals("Go to Blood", at(SpeedrunRole.RUSH, 1));
+        assertEquals("", at(SpeedrunRole.RUSH, 4), "already there");
+        cleared = true;
+        assertEquals("", at(SpeedrunRole.RUSH, 1));
+        cleared = false;
+        camping = -1;
+        assertEquals("", at(SpeedrunRole.BIG, 1), "Blood is still shut");
     }
 
     @Test void secretsEndWithTheScore() {
@@ -191,7 +234,7 @@ class RolePlannerTest {
         for (int tile : List.of(1, 3, 7, 8, 9, 13, 15, 16)) done(State.WHITE, tile);
         assertNotEquals("", at(SpeedrunRole.NEAR, 2));
         secrets = false;
-        assertEquals("", at(SpeedrunRole.NEAR, 2));
+        assertEquals("Go to Blood", at(SpeedrunRole.NEAR, 2), "nothing else is left");
         enough = true;
         assertEquals("Go to Blood", at(SpeedrunRole.NEAR, 2));
         cleared = true;
