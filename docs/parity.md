@@ -741,6 +741,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-quiet-common | See-through common sea creatures | SH | missing | med | M | done | #1388, `fishing.quiet_common`, off by default. |
 | fish-catch-name | Name and value over a caught item | SH | missing | low | S | done | #1388, `fishing.catch_name`, off by default. |
 | fish-gear-blockers | Gear that blocks trophy fish | Feesh | missing | med | S | done | #1418, in `fishing.ready_check`. |
+| fish-peace-treaty | Hunter Armor that stops sea creatures | own | missing | med | S | done | #1490, in `fishing.ready_check` (`hunter_armor`). No other mod says this. |
 | fish-speed-cap | Fishing Speed over the island's cap | own | missing | med | S | done | #1418, in `fishing.ready_check`. No other mod says this. |
 | fish-profit-coverage | Nearly all fishing loot in the profit | Feesh/SH | missing | high | L | done | #1386, `fishing.tracker`. Needs a recording: compactor and stash lines. |
 | fish-net-profit | Bait and other costs taken off | Feesh | missing | high | M | done | #1386 on top of #33: main value ids and switch, one cost counter. |

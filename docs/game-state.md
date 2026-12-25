@@ -3511,6 +3511,7 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | --- | --- | --- |
 | `chat.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks are now disabled!`, `Use Baits From Sacks are now enabled!` |
 | `menu.fishing.bait_sack_toggle_item` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks` |
+| `lore.fishing.peace_treaty` | verified | recordings of December 2026 · `Tiered Bonus: Peace Treaty (0/2)` |
 | `lore.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Click to disable!` (`Click to enable!` is our inferred variant) |
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |

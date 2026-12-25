@@ -59,6 +59,7 @@ not ready to fish > fishing.ready_check
 wearing wrong armor for fishing > fishing.ready_check
 bait sack off > fishing.ready_check
 treasure hook no trophies > fishing.ready_check
+hunter armor no sea creatures > fishing.ready_check
 too much fishing speed > fishing.ready_check
 double hook streak > fishing.records
 most sharks in a festival > fishing.records

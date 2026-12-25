@@ -8559,6 +8559,9 @@ matcher until the storage pattern changes and reads the current slots on every u
   comes back after another trophy (so the gear had been changed) or after 12 hours, also across
   warps. The necklace is known from `items.equipment`. A trophy caught while we think it is worn
   proves the reading old.
+- **Hunter Armor outside trophy fishing:** two pieces of one set give Peace Treaty, and no sea creature bites any more.
+  Everywhere but in the Crimson Isle's lava and on Lotus Atoll the check says so, once, then again after another trophy
+  or 12 hours. It reads the bonus from the pieces themselves (recorded), so a set without that line stays silent.
 - **Fishing Speed over the cap** is a tip, not an issue: `fishing.ready` stays true. When 70 or more
   goes to waste (extreme weather and a hotspot give 65 and pass), one line per island names your speed
   and the cap. It returns only when 70 more is wasted. A trophy hunter is sent to Trophy Chance. Caps: Hub 100, Backwater Bayou 200, Lotus Atoll 250, Crimson Isle 350, elsewhere 300.
@@ -8574,7 +8577,7 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 
 ### Settings and rules
 
-Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `wasted_speed`,
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `hunter_armor`, `wasted_speed`,
 `wrong_tool` default on, `bait`, `armor` and `chat` (the notice again as a chat message) off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
