@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.world.DungeonTags;
+import io.github.maltenn.skyblockultimate.api.world.SlayerTags;
 import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -34,7 +35,7 @@ import java.util.regex.Matcher;
  *
  * <p>Live tags carry Hypixel's private-use icons, no {@code ☠} (recordings of 2026-12-14 and 2026-12-17). A boss is
  * known by its own lines: the owner line, a slayer boss name with its tier, or {@code BOSS} under Arachne. The older
- * {@code ☠} and {@code ﴾ ﴿} forms still count. {@code SLAYER MINIBOSS} is no boss.
+ * {@code ☠} and {@code ﴾ ﴿} forms still count. {@code SLAYER MINIBOSS} is no boss, nor is an Alpha Chief.
  *
  * <p>See the catalogue for evidence per tag.
  */
@@ -107,9 +108,9 @@ public final class MobReader {
 
     /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
     private record Label(String spawnedBy, String name, OptionalInt level, OptionalLong health, OptionalLong max,
-            boolean boss, boolean bracket, boolean hasHealth) {
+            boolean boss, boolean bracket, boolean hasHealth, boolean chief) {
         static final Label NONE = new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                false, false, false);
+                false, false, false, false);
 
         /** A line with health or a level beats a bare name such as a timer-less label. */
         boolean detailed() {
@@ -121,11 +122,11 @@ public final class MobReader {
         Matcher by = patterns.match(SPAWNED_BY, line);
         if (by != null) {
             return new Label(by.group("player"), null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                    by.group("owner") != null, false, false);
+                    by.group("owner") != null, false, false, false);
         }
         if (patterns.compiled(BOSS_LINE).matcher(line).matches()) {
             return new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                    true, false, false);
+                    true, false, false, false);
         }
         Matcher m = patterns.match(NAME, line);
         if (m == null) {
@@ -133,11 +134,13 @@ public final class MobReader {
         }
         String level = m.group("level");
         String health = m.group("health");
-        return new Label(null, m.group("name").strip(),
+        String name = m.group("name").strip();
+        boolean chief = name.endsWith(" Wolf") && patterns.compiled(SlayerTags.CHIEF).matcher(name).matches();
+        return new Label(null, name,
                 level == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(level)),
                 number(health), number(m.group("max")),
-                m.group("skull") != null || m.group("tier") != null || m.group("bracket") != null,
-                m.group("bracket") != null, health != null);
+                !chief && (m.group("skull") != null || m.group("tier") != null || m.group("bracket") != null),
+                m.group("bracket") != null, health != null, chief);
     }
 
     public MobReader(PatternCatalog patterns) {
@@ -157,6 +160,7 @@ public final class MobReader {
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
+        catalog.observed("SkyHanni WolfSlayerFeatures.kt", SlayerTags.CHIEF);
         catalog.observed("live recording 2026-12-17", BOSS_LINE);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
@@ -210,7 +214,7 @@ public final class MobReader {
 
     private void begin(String self) {
         labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
-                patterns.compiled(JERRY_OWNER));
+                patterns.compiled(JERRY_OWNER), patterns.compiled(SlayerTags.CHIEF));
         owners.begin(patterns.compiled(JERRY_OWNER));
         List<Object> basis = List.of(self, patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
                 patterns.compiled(JERRY_OWNER), patterns.compiled(DojoPatterns.TAG));
@@ -433,7 +437,9 @@ public final class MobReader {
             boss |= label.boss();
             if (label.spawnedBy() != null) {
                 spawnedBy = Optional.of(label.spawnedBy());
-            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed())) {
+            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed()
+                    // A Packmaster Soul inside a chief floats its own tags over the wolf's.
+                    || name.chief() && !label.chief() && label.detailed())) {
                 name = label;
             }
         }
@@ -442,7 +448,7 @@ public final class MobReader {
             for (String line : lines) {
                 if (line.endsWith(" pts") && patterns.compiled(DojoPatterns.TAG).matcher(line).matches()) {
                     name = new Label(null, line, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                            false, false, false);
+                            false, false, false, false);
                     break;
                 }
             }
@@ -454,8 +460,14 @@ public final class MobReader {
             spawnedBy = owners.get(name.name());
         }
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
+<<<<<<< HEAD
         return new Mob(id, name.name(), name.level(), name.health(), name.max(),
                 boss, spawnedBy, own, lines, feet, box);
+=======
+        return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),
+                // An Alpha Chief has the owner line of its Packmaster, but it is not the boss.
+                boss && !name.chief(), spawnedBy, own, lines, feet, box));
+>>>>>>> origin/main
     }
 
     /** Reads {@code 2,000}, {@code 1.5k}, {@code 15M} or {@code 2B}. */

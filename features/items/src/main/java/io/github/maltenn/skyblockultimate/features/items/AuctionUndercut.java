@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -41,6 +43,8 @@ public final class AuctionUndercut implements Feature {
     public static final ValueKey<Long> NET = ValueKey.of(ID + "_net", Long.class);
     public static final ValueKey<String> FLAG = ValueKey.of(ID + "_flag", String.class);
 
+    private enum Listing { BIN, AUCTION }
+
     private Settings settings;
     private Prices prices;
     private ItemUpgrades upgrades;
@@ -50,6 +54,8 @@ public final class AuctionUndercut implements Feature {
     private ValuePublisher<Long> net;
     private ValuePublisher<String> flag;
     private Suggestion suggestion;
+    /** The kind of listing being made, also for an item without a price to undercut. */
+    private Listing listing;
     private Instant expires;
     private boolean logged;
 
@@ -67,13 +73,18 @@ public final class AuctionUndercut implements Feature {
         clear();
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SignSuggestions.class).add(context.featureId(), this::suggest));
+        context.own(context.service(TextInputs.class).add(context.featureId(), this::typed));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "fee", new ModCommands.Command() {
+            @Override public String run(String input) { return ListingFees.command(input); }
+            @Override public List<String> suggest(String typed) { return List.of("12.5m", "12.5m auction", "keep 10m"); }
+        }));
         context.on(GameContextChanged.class, ignored -> clear());
         context.on(MenuChanged.class, change -> {
             if (change.menu().isPresent()) {
                 clear();
             } else {
                 clearValues();
-                if (suggestion != null && expires == null) {
+                if (listing != null && expires == null) {
                     expires = clock.instant().plusSeconds(30);
                 }
             }
@@ -90,13 +101,34 @@ public final class AuctionUndercut implements Feature {
     private void clear() {
         clearValues();
         suggestion = null;
+        listing = null;
         expires = null;
     }
 
-    private Optional<Suggestion> suggest(List<String> lines) {
+    private void expire() {
         if (expires != null && !clock.instant().isBefore(expires)) {
-            suggestion = null;
+            clear();
         }
+    }
+
+    /** What is left of the price in the sign. Smaller numbers may be a duration, "5m" is the calculator's. */
+    private Optional<TextInputs.Hint> typed(TextInputs.Input input) {
+        if (input.kind() != TextInputs.Kind.SIGN || input.line() != 0) return Optional.empty();
+        expire();
+        String text = input.text().strip().replace(",", "");
+        if (listing == null || !settings.get(FEES) || !text.matches("[0-9]{4,11}")) return Optional.empty();
+        long price = Long.parseLong(text);
+        if (price < 1000 || price > ListingFees.MAX) return Optional.empty();
+        boolean bin = listing == Listing.BIN;
+        long best = bin ? ListingFees.best(price) : price;
+        String label = "You keep " + Format.coins(ListingFees.keep(price, bin)) + " · fee to list "
+                + Format.coins(ListingFees.listing(price, bin));
+        return Optional.of(best == price ? new TextInputs.Hint(label, Tone.SUCCESS, Optional.empty())
+                : new TextInputs.Hint("You keep more at " + ListingFees.exact(best), Tone.WARNING, Optional.empty()));
+    }
+
+    private Optional<Suggestion> suggest(List<String> lines) {
+        expire();
         if (suggestion == null || !settings.get(SIGN)) {
             return Optional.empty();
         }
@@ -127,8 +159,10 @@ public final class AuctionUndercut implements Feature {
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
                 settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT));
         String label = bin ? "List for" : "Start at";
+        listing = bin ? Listing.BIN : Listing.AUCTION;
         if (q.price() == 0) {
-            clear();
+            clearValues();
+            suggestion = null;
             var bazaar = prices.bazaarSell(key);
             boolean product = unit.isEmpty() && bazaar.isPresent();
             flag.set(product ? "bazaar_item" : "no_data");
@@ -143,7 +177,7 @@ public final class AuctionUndercut implements Feature {
         lowest.set(Math.round(q.lowest()));
         net.set(q.net());
         flag.set(q.flag());
-        String display = Format.coins(q.price());
+        String display = q.step() ? ListingFees.exact(q.price()) : Format.coins(q.price());
         suggestion = new Suggestion(Long.toString(q.price()), label + " " + display);
         expires = null;
         if (!settings.get(PANEL)) {
@@ -156,7 +190,11 @@ public final class AuctionUndercut implements Feature {
                 warning ? Tone.WARNING : Tone.NEUTRAL));
         if (settings.get(FEES)) {
             rows.add(Ui.row("You keep", Format.coins(q.net()), Tone.SUCCESS));
+            rows.add(Ui.row("Fee to list", Format.coins(q.fee())));
             rows.add(Ui.hint("Duration fee extra"));
+        }
+        if (q.step()) {
+            rows.add(Ui.hint("Lower fee here, you keep more"));
         }
         switch (q.flag()) {
             case "low_outlier" -> rows.add(Ui.hint("Lowest is far below usual"));

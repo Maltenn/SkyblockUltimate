@@ -35,7 +35,7 @@ record SupplyGuide(List<Shape> shapes, Target target) {
         List<Vec3> points = run.piles();
         if (drop) {
             if (!options.drops()) return EMPTY;
-            points = fuel ? run.ballista().stream().toList() : run.open();
+            points = fuel ? List.of(CrateSpot.BALLISTA) : run.open();
         }
         if (points.isEmpty()) return EMPTY;
         var sorted = new ArrayList<>(points);

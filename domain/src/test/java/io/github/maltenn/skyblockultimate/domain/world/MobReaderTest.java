@@ -79,7 +79,7 @@ class MobReaderTest {
         assertEquals(Set.of(id), state.watchedBlocks());
         state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 tag(1, "☠ Voidgloom Seraph 15M❤", 1, 66, 0),
-                new SeenEntity(3, SeenEntity.CARRIED_BLOCK, id, 3, 64, 0, 1, 2),
+                new SeenEntity(3, SeenEntity.CARRIED_BLOCK, id, 3, 64, 0, 1, 2, null, null, 135d, null),
                 new SeenEntity(2, SeenEntity.WORN_BLOCK, id, 2, 64, 0, 1, 2),
                 new SeenEntity(0, SeenEntity.BLOCK, id, 1, 64, 0, 1, 2),
                 new SeenEntity(9, "future", null, 1, 64, 0, 1, 2))));
@@ -87,6 +87,8 @@ class MobReaderTest {
                 new BlockSeen(id, new Vec3(1, 64, 0), BlockSeen.Holder.PLACED, OptionalInt.empty()),
                 new BlockSeen(id, new Vec3(2, 64, 0), BlockSeen.Holder.WORN, OptionalInt.of(2)),
                 new BlockSeen(id, new Vec3(3, 64, 0), BlockSeen.Holder.CARRIED, OptionalInt.of(3))), state.blocks());
+        assertEquals(135, state.holderYaw(3).orElseThrow());
+        assertTrue(state.holderYaw(2).isEmpty());
         assertEquals(1, state.nearby().getFirst().id());
         assertTrue(state.nearby().getFirst().box().isEmpty());
         second.close();
@@ -256,6 +258,33 @@ class MobReaderTest {
                 tag(5, "Black Hole 179s", 0, 66.69, 0)).getFirst();
         assertTrue(boss.ownedByPlayer());
         assertEquals(List.of("☠ Voidgloom Seraph 15M❤", "Spawned by: Me"), boss.lines());
+    }
+
+    @Test
+    void anAlphaChiefIsNotTheBossItFightsFor() {
+        var chief = read(body(1, 0, 64, 0, .6, .85), tag(2, "☠ Howling Wolf 3M/3M❤", 0, 65.2, 0),
+                tag(3, "Me's SLAYER BOSS", 0, 64.9, 0)).getFirst();
+        assertEquals("Howling Wolf", chief.name());
+        assertFalse(chief.boss());
+        assertTrue(chief.ownedByPlayer());
+        // The soul inside it: the boss's own line counts, whichever of the two hangs higher.
+        for (double y : new double[] {65.8, 65.0}) {
+            var soul = read(body(1, 0, 64, 0, .6, .85), tag(2, "☠ Howling Wolf 3M/3M❤", 0, 65.4, 0),
+                    tag(4, "☠ Packmaster Soul 41.2M/60M❤", 0, y, 0), tag(3, "Me's SLAYER BOSS", 0, 64.8, 0)).getFirst();
+            assertEquals("Packmaster Soul", soul.name());
+            assertTrue(soul.boss());
+            assertEquals(41_200_000L, soul.health().orElseThrow());
+        }
+        // The same with Hypixel's own icons instead of the skull, as live slayer tags have them.
+        assertFalse(read(body(1, 0, 64, 0, .6, .85), tag(2, "\uE083 Howling Wolf 3M/3M❤", 0, 65.2, 0),
+                tag(3, "Me's SLAYER BOSS", 0, 64.9, 0)).getFirst().boss());
+        for (double y : new double[] {65.8, 65.0}) {
+            var soul = read(body(1, 0, 64, 0, .6, .85), tag(2, "\uE083 Howling Wolf 3M/3M❤", 0, 65.4, 0),
+                    tag(4, "[Lv487] \uE083 Packmaster Soul 41.2M/60M❤", 0, y, 0), tag(3, "Me's SLAYER BOSS", 0, 64.8, 0))
+                    .getFirst();
+            assertEquals("Packmaster Soul", soul.name());
+            assertTrue(soul.boss());
+        }
     }
 
     @Test

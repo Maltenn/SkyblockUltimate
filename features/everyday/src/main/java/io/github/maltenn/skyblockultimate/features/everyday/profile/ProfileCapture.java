@@ -15,7 +15,7 @@ final class ProfileCapture {
             "skyblock.motes", "Motes");
     static final Map<String, String> WARDROBE_FIELDS = Map.of(
             "wardrobe.sets", "Sets", "wardrobe.value", "Equipped value", "wardrobe.worn_label", "Wearing",
-            "accessory.magical_power", "Magical power", "accessory.missing", "Missing", "accessory.free_slots", "Free slots");
+            "accessory.magical_power", "Accessory power", "accessory.missing", "Missing", "accessory.free_slots", "Free slots");
     static final List<String> ARMOR = List.of("helmet", "chestplate", "leggings", "boots");
     static final List<String> EQUIPMENT = List.of("necklace", "cloak", "belt", "gloves");
     final Map<String, Row> rows;

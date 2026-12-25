@@ -20,8 +20,8 @@ final class ArrowChain {
     int size() { return blocks.size(); }
     int index() { return index; }
 
-    void watch(Mobs mobs) {
-        while (columns.size() < Math.min(32, size())) {
+    void watch(Mobs mobs, int limit) {
+        while (columns.size() < Math.min(limit, size())) {
             Fit b = blocks.get(columns.size());
             columns.add(mobs.watchColumn(new Vec3(b.x(), b.y(), b.z())));
         }

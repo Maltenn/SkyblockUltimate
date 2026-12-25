@@ -24,6 +24,11 @@ class ReforgeAdviceTest {
     private final FixedPrices prices = new FixedPrices().name("CLAW", "Dragon Claw")
             .bazaar("CLAW", 1200000, 1).lowestBin("CLAW", 42);
 
+    @Test void slayerSwordsTakeWhatSwordsTake() {
+        var katana = item("ATOMSPLIT_KATANA", "gentle", "LEGENDARY SLAYER SWORD");
+        assertEquals("Withered", ReforgeAdvice.rank(katana, "damage", prices, false, false).getFirst().reforge().name());
+    }
+
     @Test void ranking() {
         var item = sword("gentle");
         var options = ReforgeAdvice.rank(item, "damage", prices, false, false);
@@ -66,9 +71,15 @@ class ReforgeAdviceTest {
         assertEquals(250300, tie.getFirst().cost().orElseThrow());
         assertTrue(tie.getLast().cost().isEmpty());
         var divine = ReforgeAdvice.rank(item("X", "", "DIVINE SWORD"), "auto", prices, false, false);
-        assertTrue(divine.getFirst().allowed());
-        assertTrue(ReforgeAdvice.rank(item("MIDAS_SWORD", "", "DIVINE SWORD"), "auto", prices, false, false).stream()
-                .anyMatch(o -> !o.allowed() && o.needs().contains("no stats at Divine")));
+        assertTrue(divine.getFirst().allowed(), "Divine has its own stats since 0.27.2");
+        var gilded = ReforgeAdvice.rank(item("MIDAS_SWORD", "", "DIVINE SWORD"), "auto", prices, false, false).getLast();
+        assertFalse(gilded.allowed());
+        assertTrue(gilded.needs().contains("no stats at Divine"));
+        var basic = ReforgeAdvice.rank(sword(""), "auto", prices, OptionalLong.of(4)).stream()
+                .filter(o -> o.reforge().stone().isEmpty()).findFirst().orElseThrow();
+        assertEquals(500, basic.cost().orElseThrow());
+        assertFalse(basic.allowed());
+        assertTrue(basic.needs().contains("Mining 5 required"), "even the Blacksmith since 0.28");
         for (var excluded : List.of(pet(), item("X", "", ""), item("A", "", "RARE ACCESSORY")))
             assertTrue(ReforgeAdvice.rank(excluded, "auto", prices, false, false).isEmpty());
     }

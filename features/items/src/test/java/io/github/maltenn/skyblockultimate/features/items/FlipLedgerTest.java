@@ -20,7 +20,7 @@ class FlipLedgerTest {
         for (var pattern : patterns) {
             var matcher = pattern.compiled().matcher(line);
             if (matcher.matches()) return ledger.apply(new TextMatch(pattern, line, matcher.toMatchResult()),
-                    ++now, ledger.rate(125), buys, sales);
+                    ++now, .0125, buys, sales);
         }
         throw new AssertionError(line);
     }
@@ -118,8 +118,6 @@ class FlipLedgerTest {
         var sale = (Sale) chat(sell);
         assertEquals(-21, sale.result().profit());
         assertEquals(1, sale.result().tax());
-        ledger.readRate = .01;
-        assertEquals(.01, ledger.rate(125));
         assertEquals(-21, ledger.session.get("Coal").profit());
     }
 

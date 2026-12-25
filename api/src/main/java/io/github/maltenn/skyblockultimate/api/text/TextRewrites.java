@@ -13,7 +13,7 @@ public interface TextRewrites {
     @Experimental
     enum Place { CHAT, SIDEBAR, TAB, TOOLTIP, NAME_TAG }
 
-    /** Replacement colours use &0 through &f and &r. No raw formatting or obfuscation. */
+    /** Replacement text takes the codes of {@link ColorCodes}. No raw formatting or obfuscation. */
     @Experimental
     record Rule(String find, String replace, boolean whole, boolean matchCase, Set<Place> places, boolean enabled) {
         public Rule {

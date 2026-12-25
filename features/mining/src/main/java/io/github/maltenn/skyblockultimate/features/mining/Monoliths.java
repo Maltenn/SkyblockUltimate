@@ -114,7 +114,7 @@ public final class Monoliths implements Feature {
         for (var option : List.of(SHOW, HUNT_MINUTES, RECHECK, MARKERS, MAX, HUD))
             c.own(settings.onChange(option, ignored -> refresh()));
         c.on(BlockUsed.class, e -> touch(e.block(), e.position(), e.atMillis()));
-        c.on(BlockBroken.class, e -> touch(e.block(), e.position(), e.atMillis()));
+        c.on(BlockMined.class, e -> touch(e.block(), e.position(), e.atMillis()));
         c.own(c.service(ChatPatterns.class).on(c.featureId(), MonolithPatterns.FOUND, this::reward));
         c.scheduler().every(10, this::sample);
         c.own(c.service(Hud.class).add(HudWidget.builder(ID).name("Dark Monoliths")

@@ -1,11 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
+import io.github.maltenn.skyblockultimate.api.text.ColorCodes.Span;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.core.text.TextRewriteStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -53,7 +53,7 @@ public final class TextRewriteHook {
             while (next < edits.size() && edits.get(next).start() < end) {
                 var edit = edits.get(next++);
                 append(output, plain, from, edit.start(), style);
-                replacement(output, edit.replacement(), style);
+                replacement(output, edit.spans(), style);
                 from = resume = edit.end();
             }
             append(output, plain, from, end, style);
@@ -66,19 +66,16 @@ public final class TextRewriteHook {
         if (start < end) out.append(Component.literal(text.substring(start, end)).setStyle(style));
     }
 
-    private static void replacement(MutableComponent out, String text, Style base) {
-        int from = 0;
-        Style style = base.withObfuscated(false);
-        for (int i = 0; i + 1 < text.length(); i++) {
-            if (text.charAt(i) != '&') continue;
-            char key = Character.toLowerCase(text.charAt(i + 1));
-            if ("0123456789abcdefr".indexOf(key) < 0) continue;
-            ChatFormatting code = ChatFormatting.getByCode(key);
-            append(out, text, from, i, style);
-            style = code == ChatFormatting.RESET ? base.withObfuscated(false) : style.withColor(code);
-            from = ++i + 1;
+    private static void replacement(MutableComponent out, List<Span> spans, Style base) {
+        for (Span span : spans) {
+            Style style = base.withObfuscated(false);
+            if (span.rgb() >= 0) style = style.withColor(span.rgb());
+            if (span.bold()) style = style.withBold(true);
+            if (span.italic()) style = style.withItalic(true);
+            if (span.underline()) style = style.withUnderlined(true);
+            if (span.strike()) style = style.withStrikethrough(true);
+            out.append(Component.literal(span.text()).setStyle(style));
         }
-        append(out, text, from, text.length(), style);
     }
 
     /** Run before mod additions. Only original rows survive the lore editor by identity. */

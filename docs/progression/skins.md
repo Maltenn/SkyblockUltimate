@@ -74,8 +74,8 @@ far away. What we store is only the texture hash, never the image.
 
 **Bosses.** Slayer bosses, dungeon bosses and most event bosses are vanilla mobs (zombie, spider,
 wolf, enderman, blaze, wither skeleton...) or player-shaped NPCs, with Hypixel's equipment, and may use
-models from Hypixel's server resource pack (which Hypixel uses for its font glyphs since late 2026). The plan: capture the entity
-type, its equipment items and any skin when the boss is seen, and draw that. Fallback when nothing
+models from Hypixel's server resource pack (which Hypixel uses for its font glyphs since late 2026). A recording
+notes the entity type, its equipment items and any skin when the boss is seen (next section), to draw that. Fallback when nothing
 was captured yet: the vanilla mob model for its type, or the boss's drop or summoning item as an
 item icon. Resource-pack models can only be drawn while Hypixel's pack is loaded, which is the case
 whenever the player is on the server; outside it they fall back.
@@ -101,15 +101,54 @@ inventory screen draws the player). Only the entity id is stored.
 - Our own art (the ghost guide mascot, quest icons) is separate and covered by decision 4.4
   (all-rights-reserved cosmetic art).
 
-## What is still to build (follow-up issues)
+## Capturing looks with a recording (built 2026-12-24, issue #95)
 
-1. **Capture boss looks, and NPCs that do not talk** (platform, Marc's area; talking NPCs are done, see the
-   NPC skin table above): during `/sbu record`, and optionally in
-   normal play, note each named NPC or boss entity seen: name tag, entity type, skin texture hash,
-   equipment item ids. Output goes into a `skins` data set in SkyblockUltimate-Data, keyed by the
-   same `ref` the quests use (`tia_the_fairy`). The converter could then warn when a quest names an
-   NPC with no captured skin yet.
-2. **Quest menu rendering** (with the progression UI, Lucas's design): draw the player model with a
-   captured texture, a vanilla mob model, or an item icon, in a slot or a side panel.
-3. Look up the exact names of NPCs in game while capturing; names in the quest sheet should match
-   the name tag (the converter makes `ref` from it).
+While `/sbu record` runs, the mod notes once a second what every named NPC, boss and mob within 48
+blocks looks like (`LookCapture` in `platform`, rules in `domain/world/LookNotes`). Each look is written
+once per recording, as an `entity_look` line:
+
+| Field | What |
+| --- | --- |
+| `name` | From the name tag, without level, health, icons and slayer tier (`☠ Revenant Horror IV 1.5M❤` is `Revenant Horror`) |
+| `type`, `boss` | Entity type; whether the tag has a skull or `﴾ ﴿` |
+| `skin`, `slim` | Texture id of a player-shaped body |
+| `head` | Texture id of the player head it wears |
+| `worn` | Per slot the SkyBlock id, or else the vanilla id, and the dye colour |
+
+A boss that changes its items in a fight gives a line per look, at most 8 per name. Invisible bodies are
+skipped: the vanilla client does not draw them.
+
+**Real players stay out.** Not noted: a body with an account's id (or a nicked player's), a mannequin that
+names an account, a skin or head that somebody in the player list or in sight wears, and a name with one
+of their names or an owner in it (`Player's Ender Dragon`).
+
+**From recordings to the data set:**
+
+```
+node tools/quests/skins.mjs --quests quests.json --out skins.json <recording.jsonl or folder> ...
+```
+
+- Without `--quests` it keeps everybody it found. With it, only who the quests name, and it lists who is missing.
+- An NPC who also lives in the Rift keeps the look from elsewhere. Start the recording before entering the
+  Rift, so the tool knows where it was.
+- An existing `--out` file is updated, so several people's recordings add up.
+- One unknown word on a player model may be somebody's account name. Those are left out and listed;
+  add `--allow "Name"` after a look in the game. Names the quests or the NPC table know pass.
+- The result is keyed by the quests' `ref`, for `datasets/skins/v1/skins.json` in SkyblockUltimate-Data:
+
+```json
+{ "schema": 1, "skins": { "revenant_horror": { "name": "Revenant Horror", "entity": "minecraft:zombie", "boss": true,
+  "head": "<texture id>", "equipment": { "chest": { "item": "minecraft:diamond_chestplate" } } } } }
+```
+
+**The converter warns** (`no skin yet for boss "Arachne" (arachne), used by ...`) about an NPC or boss that is
+in neither the data set nor, for NPCs, the skin table above. It reads `data/datasets/skins/v1/skins.json`
+once that exists, or the file given with `--skins`. Often the name in the sheet differs from the name tag.
+
+## What is still to do (follow-up)
+
+1. **Record the bosses the quests need.** Nothing has been captured on Hypixel yet; the items in the
+   example above are made up. Stand near the NPC or boss for a few seconds while recording.
+2. **Add the `skins` data set to SkyblockUltimate-Data** (JSON Schema and CI there), together with `quests`.
+3. **Quest menu rendering** (with the progression UI, Lucas's design): draw the player model with a
+   captured texture, a vanilla mob model with its items, or an item icon, in a slot or a side panel.

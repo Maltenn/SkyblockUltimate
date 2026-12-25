@@ -44,6 +44,8 @@ class CraftedMinionsTest {
         assertEquals(10, CraftedMinions.nextSlot(5).orElseThrow().remaining());
         assertEquals(150, CraftedMinions.nextSlot(149).orElseThrow().at());
         assertEquals(700, CraftedMinions.nextSlot(650).orElseThrow().at());
+        // Live on 2026-12-14: 668 crafted, "Craft 32 more unique minions to unlock".
+        assertEquals(new CraftedMinions.Milestone(700, 32), CraftedMinions.nextSlot(668).orElseThrow());
         assertTrue(CraftedMinions.nextSlot(700).isEmpty());
     }
 
@@ -65,5 +67,9 @@ class CraftedMinionsTest {
         var counted = CraftedMinions.EMPTY.merge(page(1, "Snow", "✔ Tier I"));
         assertFalse(counted.counted());
         assertEquals(new CraftedMinions.Milestone(5, 4), counted.nextSlot().orElseThrow());
+        // After a warp only the profile's total is left. The menu's own head wins over it.
+        assertTrue(counted.known(668).counted());
+        assertEquals(new CraftedMinions.Milestone(700, 32), counted.known(668).nextSlot().orElseThrow());
+        assertEquals(668, data.known(600).uniqueCrafts());
     }
 }

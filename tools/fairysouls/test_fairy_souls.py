@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from build_fairy_souls import build, write
+from build_fairy_souls import OURS, build, write
 
 
 class BundleTest(unittest.TestCase):
@@ -15,9 +15,9 @@ class BundleTest(unittest.TestCase):
         (self.root / "LICENSE").write_text(self.notice)
         (self.root / "constants").mkdir()
 
-    def bundle(self, **modes):
+    def bundle(self, ours=None, **modes):
         (self.root / "constants/fairy_souls.json").write_text(json.dumps({"Max Souls": 5, **modes}))
-        return build(self.root, "fixture")
+        return build(self.root, "fixture", ours or {})
 
     def test_sorted(self):
         data = self.bundle(winter=[], hub=["2,3,4", "-1,2,3"])
@@ -27,6 +27,20 @@ class BundleTest(unittest.TestCase):
             self.assertIn(part, credit)
         self.assertEqual(data, dict(notice=credit, revision="fixture", max=5,
                                     islands=dict(hub=[[-1, 2, 3], [2, 3, 4]], winter=[])))
+
+    def test_our_places(self):
+        ours = {"foraging_1": [((1, 2, 3), (9, 9, 9))], "rift": [(None, (4, 5, 6))]}
+        data = self.bundle(ours, foraging_1=["1,2,3", "50,60,70"])
+        self.assertEqual(data["islands"], dict(foraging_1=[[9, 9, 9], [50, 60, 70]], rift=[[4, 5, 6]]))
+        self.assertIn("our own guide", data["notice"])
+        # The source corrected its place, or added the missing one: a person looks at it again.
+        for modes in [dict(foraging_1=["10,9,8"]), dict(foraging_1=["1,2,3"], rift=["4,5,7"])]:
+            with self.assertRaises(ValueError):
+                self.bundle(ours, **modes)
+
+    def test_the_real_places(self):
+        self.assertEqual({mode: [new for _, new in rows] for mode, rows in OURS.items()},
+                         {"foraging_1": [(-475, 100, -65)], "rift": [(253, 123, 90)]})
 
     def test_written_file(self):
         data = self.bundle(winter=[], hub=["2,3,4", "-1,2,3"])

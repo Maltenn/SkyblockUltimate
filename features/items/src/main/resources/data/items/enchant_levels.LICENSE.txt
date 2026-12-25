@@ -1,4 +1,4 @@
-The top levels of enchantments in EnchantTable.java come from constants/Enchants.json in the SkyHanni data repository
+The top levels in EnchantTable.java (what the books in enchants.tsv lack or put lower) come from constants/Enchants.json in the SkyHanni data repository
 (https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
 
 MIT License

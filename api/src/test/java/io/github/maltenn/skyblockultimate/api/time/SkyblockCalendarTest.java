@@ -4,11 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Perk;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate.Season;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class SkyblockCalendarTest {
@@ -82,6 +86,55 @@ class SkyblockCalendarTest {
         assertEquals(Instant.parse("2027-01-04T21:55:00Z"), SkyblockEvent.YEAR_OF_THE_WITCH.current(now).start());
         assertEquals(Instant.parse("2027-01-20T09:55:00Z"), SkyblockEvent.YEAR_OF_THE_PIG.current(now).start());
         assertEquals(546, SkyblockCalendar.at(SkyblockEvent.YEAR_OF_THE_SEAL.following(now).start()).year());
+    }
+
+    /** Our recording of 2026-12-14 (about 14:51 to 15:10 UTC) shows "Event: Fishing Festival" with "Starts In: 4h". */
+    @Test
+    void theFishingFestivalOpensEveryMonth() {
+        Instant recorded = Instant.parse("2026-12-14T15:00:00Z");
+        SkyblockEvent.Window festival = SkyblockEvent.FISHING_FESTIVAL.current(recorded);
+        assertEquals(Instant.parse("2026-12-14T19:35:00Z"), festival.start());
+        assertEquals(Duration.ofHours(1), Duration.between(festival.start(), festival.end()));
+        assertEquals(Duration.ofMinutes(620), Duration.between(festival.start(),
+                SkyblockEvent.FISHING_FESTIVAL.following(recorded).start()));
+    }
+
+    @Test
+    void festivalsFollowWhoIsInOffice() {
+        Instant now = SkyblockCalendar.startOf(534, new SkyblockDate(Season.LATE_SUMMER, 10));
+        Instant extra = SkyblockCalendar.startOf(534, new SkyblockDate(Season.LATE_SUMMER, 22));
+        Instant monthly = SkyblockCalendar.startOf(534, new SkyblockDate(Season.EARLY_AUTUMN, 1));
+        Instant spooky = SkyblockCalendar.startOf(534, new SkyblockDate(Season.AUTUMN, 29));
+        Election nobody = Optional::empty;
+        assertEquals(Optional.empty(), nobody.window(SkyblockEvent.FISHING_FESTIVAL, now));
+        assertEquals(spooky, nobody.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow().start());
+
+        Perk festival = new Perk("Fishing Festival", "");
+        Perk more = new Perk("Extra Event", "Schedules an extra §bFishing Festival §7event during the year.");
+        Election marina = office(now, List.of(festival), Optional.empty());
+        assertEquals(monthly, marina.window(SkyblockEvent.FISHING_FESTIVAL, now).orElseThrow().start());
+        assertEquals(spooky, marina.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow().start());
+        Instant last = SkyblockCalendar.startOf(535, new SkyblockDate(Season.LATE_SPRING, 4));
+        assertEquals(Optional.empty(), marina.window(SkyblockEvent.FISHING_FESTIVAL, last), "her term ends first");
+
+        Election foxy = office(now, List.of(more), Optional.empty());
+        SkyblockEvent.Window bonus = foxy.window(SkyblockEvent.FISHING_FESTIVAL, now).orElseThrow();
+        assertEquals(extra, bonus.start());
+        assertTrue(bonus.isActive(extra.plusSeconds(3_599)));
+        assertEquals(Optional.empty(), foxy.window(SkyblockEvent.FISHING_FESTIVAL, bonus.end()));
+        assertEquals(spooky, foxy.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow().start());
+
+        Election both = office(now, List.of(festival), Optional.of(new Election.Minister("Foxy", more)));
+        assertEquals(extra, both.window(SkyblockEvent.FISHING_FESTIVAL, now).orElseThrow().start());
+        assertEquals(monthly, both.window(SkyblockEvent.FISHING_FESTIVAL, bonus.end()).orElseThrow().start());
+        Election old = office(now.minusSeconds(SkyblockCalendar.YEAR_SECONDS), List.of(festival), Optional.empty());
+        assertEquals(Optional.empty(), old.window(SkyblockEvent.FISHING_FESTIVAL, now), "last year's mayor");
+    }
+
+    private static Election office(Instant now, List<Perk> perks, Optional<Election.Minister> minister) {
+        var snapshot = Optional.of(new Election.Snapshot("Mayor", "key", perks, minister,
+                Election.Term.at(now).year(), now, List.of(), false));
+        return () -> snapshot;
     }
 
     @Test

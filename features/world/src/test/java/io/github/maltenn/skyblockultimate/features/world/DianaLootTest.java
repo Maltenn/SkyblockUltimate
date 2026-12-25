@@ -66,6 +66,23 @@ class DianaLootTest {
     private void kill() {
         game.kernel().events().post(new KillCredited(death(), KillCredited.Proof.HIT));
     }
+    /** Every creature's kill opens the window for its loot, not only the ones with a rare drop. */
+    @Test
+    void aHarpyKillCountsItsLoot() {
+        dig();
+        now += 120_000;
+        game.ticks(20);
+        pickup();
+        game.ticks(20);
+        long before = value("profit");
+        var harpy = new MobDied(1, "Exalted Harpy", OptionalLong.empty(), List.of(), true);
+        game.kernel().events().post(harpy);
+        game.kernel().events().post(new KillCredited(harpy, KillCredited.Proof.HIT));
+        pickup();
+        game.ticks(20);
+        assertEquals(before + 500, value("profit"));
+    }
+
     private void pickup() {
         game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 1));
     }
@@ -261,6 +278,44 @@ class DianaLootTest {
                 "+1 Enchanted Ancient Claw (Combat Sack)", "-160 Ancient Claw (Combat Sack)");
         assertEquals(2000, value("profit"));
         assertEquals(2, drops.size());
+    }
+
+    private void rare(String item) {
+        game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", item, "count", 1));
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesAndDeletes() {
+        dig();
+        rare("Griffin Feather");
+        chat("WOMP WOMP! You just DELETED a Griffin Feather!");
+        assertEquals(0, value("profit"));
+        assertTrue(values.get(CARD).orElseThrow().summary().rows().isEmpty());
+        rare("Griffin Feather");
+        chat("JACKPOT! You just DOUBLED a Griffin Feather!");
+        assertEquals(1000, value("profit"));
+        // The two feathers arrive, as one stack or one by one.
+        game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 2));
+        assertEquals(1000, value("profit"));
+        rare("Griffin Feather");
+        chat("JACKPOT! You just DOUBLED a Griffin Feather!");
+        pickup();
+        pickup();
+        assertEquals(2000, value("profit"));
+        // Sacks and the inventory show what is left, so a line without a drop line changes nothing.
+        chat("JACKPOT! You just DOUBLED a Griffin Feather!");
+        chat("JACKPOT! You just DOUBLED a Prismarine Crystals x32!");
+        now += 3000;
+        rare("Griffin Feather");
+        now += 3000;
+        chat("WOMP WOMP! You just DELETED a Griffin Feather!");
+        assertEquals(2500, value("profit"));
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        game.prices().lowestBin("DYE_MYTHOLOGICAL", 7000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!");
+        assertEquals(16500, value("profit"));
     }
 
     @Test

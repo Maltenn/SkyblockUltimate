@@ -54,14 +54,6 @@ final class GardenPatterns {
     static final TextPattern PEST_COOLDOWN = TextPattern.of("tab.garden.pest_cooldown",
             "(?<ready>READY)|(?<max>MAX PESTS)|(?<time>(?:\\d{1,2}m)?\\s*(?:\\d{1,2}s)?(?<=[ms]))",
             "READY", "1m 58s", "1m", "58s", "MAX PESTS");
-    /**
-     * The whole number, or a short one with the last gain while it rises.
-     * Source: SkyHanni ScoreboardPattern.kt (sowdust, sowdust-gained), SBU live recording 2026-12-14; OBSERVED
-     */
-    static final TextPattern SOWDUST = TextPattern.anchored("sidebar.garden.sowdust", "Sowdust: ",
-            "Sowdust: (?<amount>\\d[\\d,]*(?:\\.(?<decimals>\\d+))?)(?<unit>[kKmMbB]?)(?: \\(\\+[\\d,.]+[kKmMbB]?\\))?",
-            "Sowdust: 30,210,307", "Sowdust: 116,235,794", "Sowdust: 6.5k (+912)", "Sowdust: 30.1M (+798)",
-            "Sowdust: 2.7B (+12)", "Sowdust: 10.7k (+3.3k)", "Sowdust: 10.7k (+1.2M)");
     /** Source: SBU raw recording 2026-12-14_09-51-05 (Atmospheric Filter lore, filled star on the season now); OBSERVED */
     static final TextPattern FILTER_SEASON = TextPattern.of("item.garden.filter_season",
             "[✦✧]\\s*(?<season>Spring|Summer|Autumn|Winter)", "✧ Spring", "✧ Summer", "✧ Autumn", "✦ Winter");

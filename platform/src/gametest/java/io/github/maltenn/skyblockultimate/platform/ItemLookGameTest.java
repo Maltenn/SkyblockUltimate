@@ -1,15 +1,24 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.authlib.GameProfile;
+import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.item.ItemLookHook;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -20,6 +29,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -30,6 +40,36 @@ import net.minecraft.world.item.component.CustomData;
 
 record ItemLookGameTest(ClientGameTestContext context, TestSingleplayerContext world,
                         SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
+    /** Hypixel's pack is not here, so a model the game does have stands in for one of the pack's. */
+    private void packs() {
+        check.accept("A pack model shows only while its pack is loaded", context.computeOnClient(c -> {
+            var missing = pictureWith("hypixel_skyblock:item/slayer/enderman/weapons/terminator");
+            var loaded = pictureWith("minecraft:diamond");
+            return missing.get(DataComponents.ITEM_MODEL).equals(new ItemStack(Items.PAPER).get(DataComponents.ITEM_MODEL))
+                    && loaded.is(Items.PAPER)
+                    && loaded.get(DataComponents.ITEM_MODEL).equals(Identifier.withDefaultNamespace("diamond"));
+        }));
+        check.accept("A Catharsis pack is told which item a picture shows", context.computeOnClient(c -> {
+            var told = new ArrayList<Identifier>();
+            BiConsumer<ItemStack, Identifier> catharsis = (stack, id) -> told.add(id);
+            for (Consumer<Object> entry : entrypoints()) entry.accept(catharsis);
+            PackPictures.tag(new ItemStack(Items.PAPER), "TERMINATOR");
+            PackPictures.itemIds(null);
+            return told.equals(List.of(Identifier.fromNamespaceAndPath("skyblock", "terminator")));
+        }));
+    }
+
+    /** Asked for the way Catharsis does it. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static List<Consumer<Object>> entrypoints() {
+        return (List) FabricLoader.getInstance().getEntrypoints("catharsis:imc/item_id", Consumer.class);
+    }
+
+    private static ItemStack pictureWith(String model) {
+        return MinecraftPainter.build(new ItemAppearance("minecraft:paper", Optional.empty(), OptionalInt.empty(),
+                false, Optional.of(model)));
+    }
+
     void run() {
         var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
         var server = world.getServer();
@@ -77,6 +117,7 @@ record ItemLookGameTest(ClientGameTestContext context, TestSingleplayerContext w
                         && ItemStack.matches(real, stack) && !stack.hasFoil()
                         && stack.getHoverName().getString().equals("Real Rod");
             }));
+            packs();
             armor();
             context.setScreen(() -> {
                 var inv = Minecraft.getInstance().player.getInventory();

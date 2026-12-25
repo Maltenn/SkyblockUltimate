@@ -303,7 +303,7 @@ public final class TabWidgets implements Feature {
             Map.entry("Composter", "Composter cost"), Map.entry("Crop Milestones", "Best crop"),
             Map.entry("Jacob's Contest", "Contest medals"), Map.entry("Pests", "Pest finder"),
             Map.entry("Commissions", "Commissions"), Map.entry("Powders", "Powder"),
-            Map.entry("Mining Event", "Mining events"), Map.entry("Event", "Mining events"));
+            Map.entry("Mining Event", "Mining events"), Map.entry("Event", "Clock and events"));
     private static final Set<String> KNOWN = Set.of(
             "area", "dungeon", "server", "gems", "fairy_souls",
             "profile", "sb_level", "bank", "interest", "soulflow",

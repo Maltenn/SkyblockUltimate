@@ -28,7 +28,7 @@ class FossilLootTest {
         assertTrue(end().isEmpty());
         start();
         reward("Tusk Fossil");
-        reward("Fossil Dust x12");
+        reward("Fossil Essence x12");
         reward("Glacite Powder x400");
         assertEquals(new FossilLoot.Dig(List.of(new FossilLoot.Item("Tusk Fossil", 1)), 12, 400, false),
                 end().orElseThrow());
