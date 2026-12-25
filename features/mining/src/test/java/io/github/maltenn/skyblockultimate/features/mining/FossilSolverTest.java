@@ -160,7 +160,7 @@ class FossilSolverTest {
     void saysWhenItCannotBeFinished() {
         open("Fossil Excavator");
         show(0, 8);
-        assertTrue(card().contains("Finish 1%"), card());
+        assertTrue(card().contains("Finish chance 1%"), card());
         int miss = java.util.stream.IntStream.range(0, 54).filter(i -> (place >> i & 1) == 0).findFirst().orElseThrow();
         show(1L << miss, 7);
         assertEquals(List.of(), marked(FossilSolver.BEST));
