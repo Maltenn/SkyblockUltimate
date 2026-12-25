@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Validate edits locally. The platform handles settings, clipboard and manual marks. */
@@ -9,6 +10,8 @@ public final class TodoCommand {
     public record Result(String message, String saved, String share, String mark, boolean done) {}
 
     private static final String EXAMPLE = "/sbu todo add pets Feed the pets";
+
+    private static final Pattern HOUR = Pattern.compile("(?i)(\\d{1,2})(?::00)?\\s*(am|pm)?");
 
     private TodoCommand() {}
 
@@ -92,6 +95,16 @@ public final class TodoCommand {
         }
     }
 
+    /** An hour of the day as it is typed or shown: {@code 17}, {@code 17:00}, {@code 5 PM}. */
+    private static int hour(String text) {
+        var match = HOUR.matcher(text.strip());
+        if (!match.matches()) throw new IllegalArgumentException("End with a full hour, such as 17 or 5 PM");
+        int hour = Integer.parseInt(match.group(1));
+        if (match.group(2) == null) return hour;
+        if (hour < 1 || hour > 12) throw new IllegalArgumentException("End with a full hour, such as 17 or 5 PM");
+        return hour % 12 + (match.group(2).equalsIgnoreCase("pm") ? 12 : 0);
+    }
+
     static TodoTask edit(TodoTask task, String op, String text) {
         String reset = task.reset(), trigger = task.trigger(), field = task.field(), value = task.value(), chat = task.chat(), icon = task.icon();
         int hour = task.hour(), hours = task.hours(), minutes = task.minutes();
@@ -107,14 +120,14 @@ public final class TodoCommand {
         String[] parts = text.split("\\s+", 2);
         if (op.equals("reset")) {
             // Days can stand apart: mon, fri 5
-            if (text.matches("(?i)[a-z]{3,}(?:[,\\s]+[a-z]{3,})+(?:\\s+\\d+)?")) {
-                int hourAt = text.replaceFirst("\\d+$", "").length();
+            if (text.matches("(?i)[a-z]{3,}(?:[,\\s]+[a-z]{3,})+(?:\\s+\\d.*)?")) {
+                int hourAt = text.replaceFirst("\\d.*$", "").length();
                 parts = hourAt == text.length() ? new String[] {text} : new String[] {text.substring(0, hourAt).strip(), text.substring(hourAt)};
             }
             reset = parts[0];
             boolean clock = !List.of("hours", "minutes", "once").contains(reset);
             if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Write only once, without a number");
-            hour = clock && parts.length == 2 ? number(parts[1]) : 0;
+            hour = clock && parts.length == 2 ? hour(parts[1]) : 0;
             hours = reset.equals("hours") && parts.length == 2 ? number(parts[1]) : 0;
             minutes = reset.equals("minutes") && parts.length == 2 ? number(parts[1]) : 0;
         }

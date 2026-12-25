@@ -86,6 +86,9 @@ class PlayerListsTest {
         assertEquals("15, last at 17", value(list, id, "days"));
         settings.set(io.github.maltenn.skyblockultimate.api.time.ClockFormat.STYLE, "12h");
         assertEquals("Every month, day 15, last, at 5 PM", entry(list, id).detail());
+        assertEquals("15, last at 5 PM", value(list, id, "days"));
+        list.set(id, "days", "1, last at 6 PM");
+        assertEquals("Every month, day 1, last, at 6 PM", entry(list, id).detail());
         settings.reset(io.github.maltenn.skyblockultimate.api.time.ClockFormat.STYLE);
         list.set(id, "reset", "days");
         list.set(id, "days", "fri, mon at 5");
