@@ -35,7 +35,7 @@ final class FactoryCards {
 
     private static void timers(Ranking r, List<Element> lines, boolean panel) {
         if (r.ready() || panel && r.prestigeIn() != null)
-            lines.add(Ui.row("Prestige", prestige(r), Tone.INFO));
+            lines.add(Ui.row("Prestige", prestige(r), r.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
         if (r.soon()) lines.add(Ui.row("Full", "in " + duration(r.fullIn()), Tone.WARNING));
     }
 
@@ -48,7 +48,7 @@ final class FactoryCards {
             // Keep an affordable alternative visible even when it would fall below the cutoff.
             if (count > 1 && index == count - 1 && r.buyNow() != null
                     && r.plan().rows().indexOf(r.buyNow()) >= count) row = r.buyNow();
-            var tone = row == r.best() ? Tone.SUCCESS : row == r.buyNow() ? Tone.INFO : Tone.NEUTRAL;
+            var tone = row == r.best() ? Tone.SUCCESS : Tone.NEUTRAL;
             String chip = waitFor(r, row);
             String label = row.target().replace("Coach Jackrabbit ", "Coach ");
             String value = "+" + shortNumber(row.gain()) + "/s · " + duration(row.payback());
@@ -78,7 +78,7 @@ final class FactoryCards {
             var row = r.savingFor();
             String label = row.target().replace("Coach Jackrabbit ", "Coach ");
             lines.add(Ui.row(row.overCap() ? label : "Save for " + label, waitFor(r, row),
-                    row.overCap() ? Tone.WARNING : Tone.INFO));
+                    row.overCap() ? Tone.WARNING : Tone.NEUTRAL));
         }
         timers(r, lines, false);
         return Ui.card(Ui.header("Chocolate Factory", Ui.value(amount(r))), lines);
@@ -87,7 +87,7 @@ final class FactoryCards {
     static Element preview() {
         return Ui.card(Ui.header("Chocolate Factory", Ui.value("~55.5B")), List.of(
                 Ui.row("Buy Rabbit Dog 221", "pays back in 2d 3h", Tone.SUCCESS),
-                Ui.row("Save for Coach XXI", "in 1h 12m", Tone.INFO)));
+                Ui.row("Save for Coach XXI", "in 1h 12m", Tone.NEUTRAL)));
     }
 
     static Map<Integer, Optional<SlotDecoration>> marks(Ranking r) {

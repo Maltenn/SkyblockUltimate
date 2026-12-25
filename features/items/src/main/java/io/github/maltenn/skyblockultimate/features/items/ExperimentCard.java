@@ -41,7 +41,7 @@ final class ExperimentCard {
         for (var xp : quote.experience()) {
             rows.add(Ui.row((xp.source().isEmpty() ? "Enchanting" : xp.source()) + " XP", number(xp.amount())));
         }
-        rows.add(Ui.row("Total value", total(quote), Tone.ACCENT));
+        rows.add(Ui.row("Total value", total(quote)));
     }
 
     static Element hover(RewardPricer.Quote quote, DryStreak dry, SuperpairsTier tier, long unclaimed, Optional<String> pet) {
@@ -63,7 +63,7 @@ final class ExperimentCard {
         if (!v.get(VISIBLE).orElse(false)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         if (quote != null) {
-            rows.add(Ui.row("Rewards", "", Tone.ACCENT));
+            rows.add(Ui.row("Rewards", ""));
             rewards(rows, quote);
         }
         long profit = v.get(PROFIT_SESSION).orElse(0L);

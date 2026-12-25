@@ -21,7 +21,7 @@ final class ChocolateCards {
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
         lines.add(Ui.row("Best buy", best, Tone.SUCCESS));
         lines.add(Ui.row("It pays", shortNumber(rate) + " coins per M", Tone.NEUTRAL));
-        lines.add(Ui.row("Balance worth", coins(worth) + " coins", Tone.ACCENT));
+        lines.add(Ui.row("Balance worth", coins(worth) + " coins"));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
 
@@ -50,8 +50,8 @@ final class ChocolateCards {
                 lines.add(Ui.row(label, p.readable() ? "No resale" : "Not read", Tone.NEUTRAL));
             }
         }
-        if (hoppity) lines.add(Ui.row("To buy", Long.toString(available), Tone.INFO));
-        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins", Tone.ACCENT)));
+        if (hoppity) lines.add(Ui.row("To buy", Long.toString(available)));
+        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins")));
         if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Coins per M chocolate");
         if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("no gain");
         if (unsold > 0) hints.add(unsold + " no resale");

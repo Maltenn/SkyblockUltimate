@@ -18,10 +18,10 @@ record CraftPlanCard(List<Row> rows) {
 
     static CraftPlanCard preview() {
         return new CraftPlanCard(List.of(
-                new Row("Enchanted Cookie", "Short 2 items", Tone.DANGER),
+                new Row("Enchanted Cookie", "Short 2 items", Tone.NEUTRAL),
                 new Row("Enchanted Hay Bale", "Ready ×14", Tone.SUCCESS),
-                new Row("Frozen Scythe", "Locked · Ice X 70.8%", Tone.WARNING),
-                new Row("Missing", "Enchanted Cocoa Beans ×2.1k", Tone.DANGER),
+                new Row("Frozen Scythe", "Locked · Ice X 70.8%", Tone.NEUTRAL),
+                new Row("Missing", "Enchanted Cocoa Beans ×2.1k", Tone.NEUTRAL),
                 new Row("Cost", "1.4M", Tone.NEUTRAL)));
     }
 
@@ -41,14 +41,14 @@ record CraftPlanCard(List<Row> rows) {
         String name = cut(t.name());
         if (!t.resolved()) return new Row(name, t.hint(), Tone.NEUTRAL);
         if (t.done()) return new Row(name, "Done", Tone.SUCCESS);
-        if (!t.locks().isEmpty()) return new Row(name, "Locked · " + t.locks().getFirst(), Tone.WARNING);
+        if (!t.locks().isEmpty()) return new Row(name, "Locked · " + t.locks().getFirst(), Tone.NEUTRAL);
         var stock = t.weakest();
         if (t.ready()) {
             String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
             return new Row(name, "Ready " + stock.mark() + "×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
         }
         String status = t.missing().isEmpty() ? "Check stock" : "Short " + stock.mark() + Format.shortNumber(units(t.missing())) + " items";
-        return new Row(name, status + stock.suffix(), stock.uncertain() ? Tone.WARNING : Tone.DANGER);
+        return new Row(name, status + stock.suffix(), Tone.NEUTRAL);
     }
 
     private static void cost(List<Row> rows, Quote quote) {
@@ -66,7 +66,7 @@ record CraftPlanCard(List<Row> rows) {
         if (plan.errors() > 0) rows.add(errors(plan.errors()));
         plan.missing().stream().max(Comparator.comparingLong(Missing::units)).ifPresent(m ->
                 rows.add(new Row("Missing", cut(m.item().name()) + " " + m.stock().mark() + "×" + Format.shortNumber(m.units())
-                        + m.stock().suffix(), m.stock().uncertain() ? Tone.WARNING : Tone.DANGER)));
+                        + m.stock().suffix(), Tone.NEUTRAL)));
         cost(rows, plan.cost());
         return new CraftPlanCard(rows.stream().limit(limit).toList());
     }
@@ -77,7 +77,7 @@ record CraftPlanCard(List<Row> rows) {
         if (target != null) {
             heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
             if (!target.locks().isEmpty()) {
-                rows.add(new Row(unlock.isEmpty() ? "Locked" : "Unlock", target.locks().getFirst(), Tone.WARNING));
+                rows.add(new Row(unlock.isEmpty() ? "Locked" : "Unlock", target.locks().getFirst(), Tone.NEUTRAL));
             }
             if (target.ready() || target.done()) {
                 String label = target.done() ? "Done" : "Ready";
@@ -91,18 +91,18 @@ record CraftPlanCard(List<Row> rows) {
             }
             for (var m : target.missing().stream().limit(3).toList()) {
                 rows.add(new Row(cut(m.item().name()), "Short " + m.stock().mark() + Format.shortNumber(m.units())
-                        + m.stock().suffix(), m.stock().uncertain() ? Tone.WARNING : Tone.DANGER));
+                        + m.stock().suffix(), Tone.NEUTRAL));
             }
             cost(rows, target.cost());
         } else if (!unlock.isEmpty()) {
-            rows.add(new Row("Unlock", unlock, Tone.WARNING));
+            rows.add(new Row("Unlock", unlock, Tone.NEUTRAL));
         }
         // Leave a line for every preset, even on a long plan. The heading takes the seventh line.
         var body = new ArrayList<Element>();
         rows.stream().limit(6 - presets.rows().size()).map(Row::draw).forEach(body::add);
         for (var p : presets.rows()) {
             body.add(Ui.row("×" + p.crafts(), p.status(),
-                    p.ready() ? Tone.SUCCESS : p.status().contains("?") ? Tone.WARNING : Tone.DANGER));
+                    p.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         int invalid = errors + presets.errors();
         if (invalid > 0 && body.size() < 6) body.add(errors(invalid).draw());

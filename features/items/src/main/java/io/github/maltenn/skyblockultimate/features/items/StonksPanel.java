@@ -34,8 +34,8 @@ record StonksPanel(Element panel, Long best) {
             if (priced) {
                 long profit = Math.round(sell * rank.count() - rank.minimum());
                 value += " · " + (profit > 0 ? "+" : "") + Format.coins(profit);
-                if (profit < 0) tone = Tone.WARNING;
-                else if (profit == best) tone = Tone.ACCENT;
+                if (profit < 0) tone = Tone.DANGER;
+                else if (profit == best) tone = Tone.SUCCESS;
             }
             rows.add(Ui.row(label, value, tone));
         }

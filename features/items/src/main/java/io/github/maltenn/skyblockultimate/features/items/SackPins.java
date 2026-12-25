@@ -308,7 +308,7 @@ public final class SackPins implements Feature {
         var data = values.get(CARD).orElse(null);
         if (data == null) return Element.EMPTY;
         return Ui.card(Ui.header("Pinned", data.coins.isEmpty() ? Element.EMPTY :
-                Ui.value(data.coins + " coins", Tone.SUCCESS)), data.body);
+                Ui.value(data.coins + " coins")), data.body);
     }
 
     private void render(List<PinBoard.Row> rows, String coins) {
@@ -329,7 +329,7 @@ public final class SackPins implements Feature {
             List<Span> spans = new ArrayList<>();
             if (danger) spans.add(Span.of(SackCard.times(book, e) + " ", Tone.DANGER.text()));
             if (row.flashDelta() != 0) spans.add(Span.of(signed(row.flashDelta()) + " ",
-                    (row.flashDelta() > 0 ? Tone.SUCCESS : Tone.WARNING).text()));
+                    (row.flashDelta() > 0 ? Tone.SUCCESS : Tone.NEUTRAL).text()));
             spans.add(Span.of(detail(row, e), Tone.NEUTRAL.text()));
             body.add(Ui.itemRow(e.id().orElse("minecraft:chest"), danger ? e.name() : e.name() + " " + SackCard.times(book, e),
                     spans.toArray(Span[]::new)));

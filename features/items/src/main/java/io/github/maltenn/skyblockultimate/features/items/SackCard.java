@@ -42,7 +42,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         body.add(Ui.row("Stored", card.stored));
         body.addAll(card.rows);
         body.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + " coins", Tone.SUCCESS)), body);
+        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + " coins")), body);
     }
 
     static String coins(SackBook.Totals totals) {
@@ -118,7 +118,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         if (more > 0) body.add(Ui.hint("+" + more + " more"));
         String hint = "Read " + age(group.ageMillis()) + " ago" + (doubt ? " · ~ is a guess" : "");
         body.add(group.ageMillis() >= stale * 3600000 ? Ui.chip(hint, Tone.WARNING) : Ui.hint(hint));
-        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total) + source, Tone.SUCCESS)), body);
+        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total) + source)), body);
     }
 
     static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing, String source) {
@@ -131,6 +131,6 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         for (String name : unread) body.add(Ui.hint(name + " · not read"));
         if (missing > 0) body.add(Ui.hint(missing + " changes unknown · reopen sacks"));
         if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
-        return Ui.card(Ui.header("Sacks", Ui.value(coins(total) + source, Tone.SUCCESS)), body);
+        return Ui.card(Ui.header("Sacks", Ui.value(coins(total) + source)), body);
     }
 }

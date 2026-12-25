@@ -22,8 +22,8 @@ final class CompactorCard {
         for (Device device : contents.devices()) {
             Tone tone = switch (device.status()) {
                 case ON -> Tone.SUCCESS;
-                case OFF -> Tone.DANGER;
-                case UNKNOWN -> Tone.INFO;
+                case OFF -> Tone.WARNING;
+                case UNKNOWN -> Tone.NEUTRAL;
             };
             String id = "PERSONAL_" + device.kind() + "_" + device.tier();
             rows.add(Ui.header(id, device.title(), Ui.chip(words(device.status().name()), tone)));

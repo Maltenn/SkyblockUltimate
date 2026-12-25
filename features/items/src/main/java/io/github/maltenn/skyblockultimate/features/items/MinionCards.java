@@ -119,7 +119,7 @@ final class MinionCards {
                 .map(s -> "At " + s.at() + " crafts · " + s.remaining() + " to go").orElse("Max")));
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
-                .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()), Tone.ACCENT)));
+                .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()))));
         if (!cheapest.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
         for (var u : cheapest) {
             String label = u.minion() + " " + Format.roman(u.tier());
@@ -162,7 +162,7 @@ final class MinionCards {
 
     static Element island(MinionStatus status, List<MinionStatus.Entry> problems) {
         var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots() + " placed",
-                status.placed() >= status.slots() ? Tone.SUCCESS : Tone.WARNING));
+                Tone.NEUTRAL));
         List<Element> rows = new ArrayList<>();
         for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row((e.count() > 1 ? "×" + e.count() + " " : "") + e.label(), words(e.status()), Tone.DANGER));
         return Ui.card(header, rows);

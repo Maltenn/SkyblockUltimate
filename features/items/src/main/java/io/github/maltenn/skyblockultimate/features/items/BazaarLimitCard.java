@@ -33,6 +33,6 @@ record BazaarLimitCard(BazaarLimitDay.Snapshot day, long limit, long warning) {
         rows.add(Ui.row("Traded", Format.coins(day.bought()) + " bought · " + Format.coins(day.sold()) + " sold"));
         if (day.uncounted() > 0) rows.add(Ui.row("Not counted", Format.coins(day.uncounted())));
         String share = Format.shortNumber(Math.floor(percent())) + "% used";
-        return Ui.card(Ui.header("Bazaar limit", Ui.value(share, tone)), rows);
+        return Ui.card(Ui.header("Bazaar limit", Ui.value(share, tone == Tone.ACCENT ? Tone.NEUTRAL : tone)), rows);
     }
 }

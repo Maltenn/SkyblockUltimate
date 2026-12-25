@@ -33,7 +33,7 @@ final class WardrobePanel {
             if (rows.size() == limit) break;
             boolean favourite = favourites.favourite(kind, set.number());
             boolean equipped = set.state() == State.EQUIPPED;
-            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL;
+            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.ACCENT : Tone.NEUTRAL;
             String marks = (equipped ? " ✓" : "") + (favourite ? " ★" : "")
                     + (page == set.page() ? "" : " p" + set.page());
             var parts = new ArrayList<Element>();

@@ -67,7 +67,7 @@ final class MinionStorageCard {
                 .map(e -> shortNumber(e.getValue()) + " " + e.getKey() + " XP")
                 .collect(Collectors.joining(", "));
         boolean more = unread || !xp.unknown().isEmpty();
-        return xp.exact() && !more ? Ui.row("Stored", text, Tone.SUCCESS)
+        return xp.exact() && !more ? Ui.row("Stored", text)
                 : Ui.row("Stored", "~" + text + (more ? "+" : "") + base(xp.base()), Tone.NEUTRAL);
     }
 

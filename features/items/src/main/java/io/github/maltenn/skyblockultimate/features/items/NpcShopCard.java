@@ -23,9 +23,9 @@ final class NpcShopCard {
                         ? " · buy " + Format.shortNumber(now.getAsLong()) : ""), tone));
             } else if (quote.perUnit().isPresent()) {
                 var per = quote.perUnit().get();
-                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins()), Tone.INFO));
+                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins())));
             } else {
-                rows.add(Ui.row(quote.label(), "no price", Tone.NEUTRAL));
+                rows.add(Ui.row(quote.label(), "No price", Tone.NEUTRAL));
             }
         }
         var uses = new HashMap<String, Integer>();
@@ -36,7 +36,7 @@ final class NpcShopCard {
         ranked.stream().filter(q -> q.perUnit().filter(p -> uses.get(p.name()) > ranked.size() / 2).isPresent())
                 .max(Comparator.comparingDouble(q -> q.perUnit().orElseThrow().coins())).ifPresent(q -> {
                     var per = q.perUnit().orElseThrow();
-                    rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.ACCENT));
+                    rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.SUCCESS));
                 });
         rows.add(Ui.hint(npc ? "NPC prices" : mode.equals("offer") ? "Sell offer · after tax" : "Instant sell · after tax"));
         return Ui.card(Ui.header(null, title, Ui.value("Resale")), rows);
