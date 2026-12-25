@@ -344,6 +344,6 @@ public final class FossilProfit implements Feature {
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
-        return Ui.card(Ui.header("hud.mining.fossil_profit"), rows);
+        return Ui.card(Ui.header("Excavation"), rows);
     }
 }

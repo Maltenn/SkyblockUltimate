@@ -304,6 +304,7 @@ class AreaPlacesTest {
         assertEquals("Wizard Tower (Hub) is on another island · /warp wizard_tower", run("wizard tower (Hub)"));
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED");
         assertEquals("Wizard Tower (Hub) is on another island · /warp hub", run("wizard tower (Hub)"));
+        assertEquals("Wizard Tower (Hub) is on another island · /warp hub", run("wizard tower (hub)"));
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
         assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));

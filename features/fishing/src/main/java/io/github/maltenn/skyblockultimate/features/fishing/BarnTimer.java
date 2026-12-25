@@ -314,7 +314,7 @@ public final class BarnTimer implements Feature {
                 c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
         if (c.last >= 0) rows.add(Ui.row("Last cleared at", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
         if (c.average >= 0) rows.add(Ui.row("Avg time to clear", time(c.average), Tone.NEUTRAL));
-        if (c.lowerBound) rows.add(Ui.hint("Some were here before the timer began"));
+        if (c.lowerBound) rows.add(Ui.hint("Some are older than the timer"));
         if (c.learned) rows.add(Ui.hint("Limit read from chat"));
         return Ui.card(Ui.header("Barn timer", Ui.value(time(c.age), age)), rows);
     }

@@ -48,3 +48,9 @@ Small behavior fixes, with tests changed where they covered them:
 - `rows`, `hud_rows` and `max_rows` say "Rows on the card"; the word list says "line".
 - `combat.shuriken.names.desc` speaks of "Diana mob info". The feature is called "Diana mob health".
 - `SbuCommands.line` says "Guide line is off. /sbu settings guide line". The area guide now says "Turn on Guide line first: ...".
+
+## Second reader
+
+- `/sbu area` named the switch "Guide line"; it is called "My own guide line".
+- `/sbu paths` answers with `clear`, the word the help shows.
+- The test for `(hub)` in small letters is back beside `(Hub)`.

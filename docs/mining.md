@@ -1999,7 +1999,7 @@ loaded block read. An empty vein in clear view hides for that lobby. Missing rea
 the mark alone. The wall option shows remembered positions only. No scan adds a vein.
 
 Use `/sbu veins count`, `forget nearest` (within range, regardless of filters), or
-`clear` followed by `/sbu veins clear confirm`. `/sbu veins copy` copies all centres
+`clear` followed by `/sbu veins clear confirm`. `/sbu veins share` copies all centres
 and gem names, including single finds. Import the text with `/sbu waypoint import`
 in the Crystal Hollows. Nothing is sent automatically.
 

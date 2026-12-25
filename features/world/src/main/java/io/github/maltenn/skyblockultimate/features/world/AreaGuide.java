@@ -551,7 +551,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     }
 
     private void requireLine() {
-        if (!settings.get(LINE)) throw new IllegalArgumentException("Turn on Guide line first: /sbu settings guide line");
+        if (!settings.get(LINE)) throw new IllegalArgumentException("Turn on My own guide line first: /sbu settings my own guide line");
     }
 
     private IllegalArgumentException ambiguous(List<Goal> found) {

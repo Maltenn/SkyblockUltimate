@@ -47,3 +47,9 @@ Read: every feature, setting, card, notice, chat line and command of `features/m
 
 Nothing: no default broke the quiet rules. The new words were checked by tests, not in the game or on Hypixel.
 Longer lines ("needs 80 · you gave 6 · give 4 more") are worth a look at a small window size.
+
+## Second reader
+
+- The Excavator card showed the raw key `hud.mining.fossil_profit` as its title. It says "Excavation", and a test reads it.
+- The Wishing Compass row still said "Tracing…" before its first hint.
+- `/sbu veins` answers with `share` and `remove`, the words the help shows.

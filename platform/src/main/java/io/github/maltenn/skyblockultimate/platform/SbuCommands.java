@@ -285,11 +285,9 @@ final class SbuCommands {
                         .then(ClientCommands.argument("target", StringArgumentType.greedyString())
                                 .suggests(CommandTree.words("line"))
                                 .executes(ctx -> line(ctx, mod, StringArgumentType.getString(ctx, "target")))))
-                .then(ClientCommands.literal("compass").then(ClientCommands.literal("reset").executes(ctx -> {
-                    if (unavailable(ctx, mod, "compass")) return 0;
-                    mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
-                    return reply(ctx, "Compass readings forgotten. Use the Wishing Compass again");
-                })))
+                .then(ClientCommands.literal("compass")
+                        .then(ClientCommands.literal("reset").executes(ctx -> resetCompass(ctx, mod)))
+                        .then(ClientCommands.literal("clear").executes(ctx -> resetCompass(ctx, mod))))
                 .then(ClientCommands.literal("highlight").executes(ctx -> highlight(ctx, mod, ""))
                         .then(ClientCommands.argument("names", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
@@ -890,6 +888,12 @@ final class SbuCommands {
     private static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
         say(ctx, text);
         return 1;
+    }
+
+    private static int resetCompass(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        if (unavailable(ctx, mod, "compass")) return 0;
+        mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
+        return reply(ctx, "Compass readings forgotten. Use the Wishing Compass again");
     }
 
     private static int line(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {

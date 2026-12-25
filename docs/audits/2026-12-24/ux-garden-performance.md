@@ -50,3 +50,8 @@ About 280 setting texts, about 100 card and message texts, and 48 new searches (
 
 - Merge the two places for name tag and item limits into one?
 - Colors are typed as eight letters and digits. A color picker in the settings screen would replace eight explanations.
+
+## Second reader
+
+- Garden texts: no fault that needed a change. Distances say "blocks" here and "m" on the world, mining and fishing cards.
+- `/sbu terrain` answers with `clear`, the word the help shows.

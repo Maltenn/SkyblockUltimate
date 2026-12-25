@@ -64,7 +64,7 @@ The last column is what `/sbu <command> zzz` does. Empty lists say how to fill t
 | Track | `profit` | My profit, on SkyBlock | the feature says what to type | `list`, `new <name>`, `add <tracker> <item>`, `drop <tracker> <item>`, `price <tracker> <item> <coins>`, `here <tracker>`, `anywhere <tracker>`, `reset <tracker>`, `remove <tracker>`, `share <tracker>`, `import` (also `clear`, `import`, `remove`, `share`) | the feature says what to type |
 | Track | `tracker` | - | Show the trackers | `list`, `reset <tracker>` | *No /sbu tracker zzz. See /sbu help tracker* |
 | Track | `diana` | Past Diana events, on SkyBlock | Open or close them | `<year>`, `profit`, `rate`, `burrow`, `creatures`, `share`, `close` (also `share`) | taken as <year> |
-| Track | `crown` | Crown of Avarice (Diana), in the Hub | the feature says what to type | `reset session`, `reset term`, `reset profile` (also `clear`) | the feature says what to type |
+| Track | `crown` | Crown of Avarice (Diana), in the Hub | the feature says what to type | `reset session`, `reset event`, `reset profile` (also `clear`) | the feature says what to type |
 | Track | `perk` | HotM costs, on SkyBlock | the feature says what to type | `<perk>`, `clear <powder>` (also `remove`) | taken as <perk> |
 | Track | `compass` | Wishing Compass, in the Crystal Hollows | */sbu compass needs one more word: reset* | `reset` (also `clear`) | *No /sbu compass zzz. See /sbu help compass* |
 | Lists | `key` | - | List them | `list`, `edit`, `set <key number> <command>`, `combo <key number> <keys>`, `when <key number> <condition>`, `remove <key number> <variant number>`, `move <key number> <from> <to>`, `test <key number>`, `clear <key number>`, `share`, `share <key numbers>`, `import`, `import confirm`, `import cancel` | *No /sbu key zzz. See /sbu help key* |
@@ -112,3 +112,14 @@ The last column is what `/sbu <command> zzz` does. Empty lists say how to fill t
 - `GuiScale.command` still says "Turn on items.gui_scale first"; a player no longer reaches it.
 - The last page of the setup tour could name `/sbu` (for "every command") beside `/sbu settings`.
 - `SettingsWordsTest` should also load the "Mod" part (pause, updates).
+
+## Second reader
+
+Every command text and answer was read again against the code. Fixed, with tests:
+
+- A verb is only translated when it is one: `/sbu line clear water` and `/sbu area list of gods` are names, not "off" and "near".
+- `/sbu tag remove Bob the builder` wrote the tag "the builder off"; it now removes Bob's tag.
+- A mistyped verb (`/sbu highlight remov wolf`, `clear wolf`) replaced the whole list; it now asks and changes nothing.
+- `/sbu nav reset farm` and `/sbu radial reset farm` reset everything; they now say how to take one away.
+- Capital letters work in `alias`, `todo`, `nav` and `radial`. `/sbu help timer start` shows `timer`. `/sbu compass clear` works.
+- "a what to do" and "an on or off" read as sentences now. `crown`, `veins`, `paths` and `terrain` say the same words as the help.

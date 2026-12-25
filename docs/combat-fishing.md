@@ -7129,7 +7129,7 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
   veins, relics and Enigma Souls then draw no line, as their marks already show the direction.
 - An incomplete way is only used when it saves at least 16 blocks and ends closer than 60% of the straight
   distance. Otherwise it could lead you into a dead end.
-- `/sbu paths` says how many blocks of path you know here. `/sbu paths forget` deletes this island's,
+- `/sbu paths` says how many blocks of path you know here. `/sbu paths clear` deletes this island's,
   on disk too. Off, nothing is learned and every line is straight, but the files stay. Ready-made paths are
   not yours: they are never counted, saved or forgotten.
 - **Your own ground wins** where both lead there: a ready-made stretch counts as a quarter longer, and changing

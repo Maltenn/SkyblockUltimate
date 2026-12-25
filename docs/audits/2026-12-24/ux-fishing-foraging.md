@@ -51,3 +51,10 @@ No setting or feature id changed, no default changed. The area tests and `Settin
 - `sbu_shared`: `setting_word.title` says "Big message on screen", untrue wherever the code sends a small notice.
   `setting_word.range` and `radius` should read "Distance, blocks" and "Radius, blocks".
 - `playtest.json`: one step quotes "(#n · dup)"; the line now says "(#n · duplicate)".
+
+## Second reader
+
+- "Now · Best" on Fishing records is "Session · Best": the first number is this session, not the last cast.
+- Starlyn contests said "-120 to your best"; now "120 below your best seen", because only results you read are known.
+- Attributes: the hint says again that Advanced Mode has to be turned on.
+- Barn timer: "Some are older than the timer".
