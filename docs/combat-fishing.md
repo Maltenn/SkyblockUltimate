@@ -5310,7 +5310,8 @@ No reference reads the recipe text. There is no manual reset command.
 In the Mushroom Desert, the first recognized riddle opens **Barn clues**. Both
 NPCs' original lines stay in chat. Hold the details key for the full treasure
 hint and counts of unmatched hints or requests. Unknown lines alone never open
-the card. Changing island, server or profile clears both rows silently.
+the card. Both rows stay through a trip to another island and come back in the
+Mushroom Desert, until they expire. They belong to the profile that heard them.
 
 - `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
   gives **Gorge cave** and its distance. Each new known hint replaces the

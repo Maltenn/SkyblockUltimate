@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.Optional;
 
-/** Session-only state. Silence from either NPC says nothing about the other. */
+/** What the two asked, for one profile while the game runs. Silence from either NPC says nothing about the other. */
 final class BarnBook {
     record Request(HikerFood food, boolean reminder, Optional<Vec3> origin, Instant time) {}
 
