@@ -14,9 +14,9 @@ class DarkAuctionPatternsTest {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni DarkAuctionItemDisplay.kt next-item", LOT);
         catalog.observed("SkyHanni DarkAuctionItemDisplay.kt highest-bid and ShortenCoins.kt", SOLD, UNSOLD);
-        catalog.unverified(HEADER);
+        catalog.observed("SkyHanni 9.8.0 ScoreboardPattern.kt darkauction.currentitem", HEADER);
         for (var entry : catalog.entries()) {
-            assertEquals(entry.declared() == HEADER ? Confidence.UNVERIFIED : Confidence.OBSERVED, entry.confidence());
+            assertEquals(Confidence.OBSERVED, entry.confidence());
             var pattern = entry.declared();
             for (String example : pattern.examples()) {
                 assertTrue(catalog.compiled(pattern).matcher(example).matches());

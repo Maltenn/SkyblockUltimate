@@ -27,12 +27,12 @@ final class DailyPatterns {
     static final TextPattern DON_FULL = TextPattern.anchored("chat.mining.don_full", "[NPC] Don Expresso: ",
             "\\[NPC] Don Expresso: I DON'T FEEL SO GOOD\\.\\.\\.", "[NPC] Don Expresso: I DON'T FEEL SO GOOD...");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern REMAINING = TextPattern.of("sidebar.mining.gourmand_remaining",
             "Remaining: (?:(?<left>[\\d,]+) Tasty Mithril|(?<full>FULL))",
             "Remaining: 80 Tasty Mithril", "Remaining: FULL");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED. The example without a tail is ours. */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED. The example without a tail is ours. */
     static final TextPattern YOURS = TextPattern.of("sidebar.mining.gourmand_yours",
             "Your Tasty Mithril: (?<yours>[\\d,]+)(?: .*)?", "Your Tasty Mithril: 70 (+70)", "Your Tasty Mithril: 70");
 

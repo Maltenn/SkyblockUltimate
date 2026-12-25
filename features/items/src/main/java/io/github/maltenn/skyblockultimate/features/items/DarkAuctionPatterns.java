@@ -28,7 +28,7 @@ final class DarkAuctionPatterns {
             "[NPC] Sirius: No one made any bids!",
             "[NPC] Sirius: No one made any bids! Let's move on to the next item.");
 
-    /** Source: no reference in our copies (SkyHanni read it before it dropped its scoreboard); UNVERIFIED, the chat names every item too */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt darkauction.currentitem and ScoreboardEventDarkAuction.kt (item on the next line); OBSERVED */
     static final TextPattern HEADER = TextPattern.anchored("sidebar.items.dark_auction_item", "Current Item:",
             "^Current Item:$", "Current Item:");
 
