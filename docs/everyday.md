@@ -4031,6 +4031,10 @@ Switch one off, move it with **Up** and **Down**, or add one of your own.
   before the colon.
 - **Room.** The game shows 15 lines. Blank lines give way first, then your own, never the server's.
 
+- **An island of its own.** `/sbu scoreboard here` gives the island you are on its own list, which starts as the one
+  for everywhere and from then on is the only one that counts there; `everywhere` drops it. The editor's title names
+  the island it edits. `reset` clears every list.
+
 Other commands: `list`, `hide <line>`, `show <line>`, `remove <n>` and `reset`. It works in all three looks and on the
 game's own scoreboard. Only the picture changes: values, trackers and recordings still read the server's lines.
 Streamer mode and text replacements apply on top. A scoreboard that counts something (kills, points) and anything outside
