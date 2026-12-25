@@ -18,6 +18,8 @@ undercut lowest bin > items.ah_undercut
 auction fee > items.ah_undercut
 tell me when price drops > items.price_alerts
 price alert > items.price_alerts
+bazaar favorites > items.bazaar_pins
+pin bazaar product > items.bazaar_pins
 combine books anvil > items.anvil
 which books can i combine > items.anvil
 exotic armor > items.armor_color

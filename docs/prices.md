@@ -3943,6 +3943,14 @@ Rules can use the trigger `items.price_alert` (fields `item`, `item_id`, `price`
 No game text is read. Prices come from the service the mod already polls, so an alert fires only while you play, and
 a lowest BIN can be minutes old: it tells you to look, it does not promise the price is still there.
 
+## Pinned Bazaar products (`items.bazaar_pins`)
+
+Open a product in the Bazaar and click **Pin this product** on the panel beside it. From then on every Bazaar page
+has a panel **Pinned**: each product with what one costs now and how that moved since yesterday (from our own samples;
+no percent until there are enough). Hovering a line shows buy and sell price and a price alert set for it; a click
+opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Nothing is
+shown until something is pinned, and books and shards, whose names a command cannot carry, are shown without a click.
+
 ## Price history link (items.price_history)
 
 Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft
