@@ -4088,6 +4088,22 @@ Open Hitman slots suppress it. Missing slot data gives no assurance of cover. Th
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
 and `warn_sound` (off).
 
+**Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
+with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.
+We fit a cubic to them and work out where the curve ends, with the launch of Diana's spade (4 blocks ahead, 3 up).
+
+- A listed or learned place within five blocks of that end is the answer. While the fit is loose, places up to 15 blocks away count
+  and the mark says `Egg?`. Two places that fit about equally are both marked, the second as `Or here`; after five seconds at the
+  first the line goes to the second. No known place near a clear end gives `Egg near here` at the end itself.
+- `found before` is added for a place this profile already found an egg at.
+- The mark goes when an egg is collected there, when you looked there for a second and left, when an egg that may have been this one is
+  replaced, when no eggs are left, on a warp, and after ten minutes. Collecting another egg on the way keeps a sure mark.
+- A trail that says nothing gives one small line, `Egglocator trail unclear: use it again`. A use without a trail (cooldown) says nothing.
+- Repeated positions, jumps over three blocks and particles at a bobber are left out, and a click during the flight does not cut it.
+
+Particle, count 1, speed 0 and the five seconds are from SkyHanni's `HoppityEggLocator.kt`. Never recorded by us, so the launch
+geometry and the start of the trail within five blocks of the eyes need a live check (playtest `hoppity_locator`).
+
 **Built-in places.** `data/world/hoppity_eggs.csv` holds 228 places on 15 islands (15 each, 18 in the Hub)
 from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with `tools/world/build_places.py`). They are places where an egg may be: nothing on the
 mark, card or list says which one holds an egg now, and a place you have not found an egg at
@@ -4103,7 +4119,7 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
-Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
+Set `locator`, `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
 spawns, finds, replacement warnings and new locations.
@@ -7182,7 +7198,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ESCAPE` | [Matriarch](#matriarch-combatmatriarch), out of the Belly | The acid rises, and no other line knows the way out |
 | `GUARDED` | [Rescue](#rescue-missions-combatrescue), from the briefing to the first stop | A line that does not know the guard places would lead through them |
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
-| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [Egglocator](#hoppity-eggs-worldhoppity_eggs) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
