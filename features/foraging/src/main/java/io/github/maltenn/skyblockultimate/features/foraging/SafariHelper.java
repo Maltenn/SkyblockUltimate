@@ -342,7 +342,7 @@ public final class SafariHelper implements Feature {
             }
             int color = special ? GOLD : target ? HIDE : NEW;
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
-            marks.add(new Shape.Label(tag.position(), tag.name(), color, false, true));
+            marks.add(new Shape.Label(tag.position().add(0, 1, 0), "", color, false, true));
         }
         Vec3 before = next;
         next = null;

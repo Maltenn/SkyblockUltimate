@@ -291,12 +291,12 @@ public final class Critters implements Feature {
                 if (kind == null || !enabled.contains(kind) || attached(mob.id())) continue;
                 if (body != null && CritterKind.of(body, island).orElse(null) != kind) continue;
                 if (body == null && !kind.acceptsNameAlone()) continue;
-                current.add(new Sighting(mob.id(), kind, mob.position(), mob.box()));
+                current.add(new Sighting(mob.id(), kind, mob.position(), mob.box(), true));
             }
             for (var body : bodies.values()) {
                 var kind = CritterKind.of(body, island).orElse(null);
                 if (kind == null || !enabled.contains(kind) || attached(body.id()) || conflictingTag(body, kind)) continue;
-                current.add(new Sighting(body.id(), kind, body.position(), Optional.of(body.box())));
+                current.add(new Sighting(body.id(), kind, body.position(), Optional.of(body.box()), false));
             }
         }
         var fresh = sight.update(current, now);
@@ -498,8 +498,9 @@ public final class Critters implements Feature {
             marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x50000000, true, false));
         } else marks.add(new Shape.Outline(box, color, false, false));
         if (settings.get(LABELS)) {
-            Vec3 top = new Vec3(box.center().x(), box.max().y() + .5, box.center().z());
-            marks.add(new Shape.Label(top, s.kind().display(), color, false, true));
+            // The game already writes the name over one with a tag: only how far, and above that name.
+            Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
+            marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
         }
     }
 

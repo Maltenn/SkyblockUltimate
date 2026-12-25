@@ -705,15 +705,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
         @Override
         public String name(Id widget) {
-            String key = delegate.name(widget);
-            if (net.minecraft.locale.Language.getInstance().has(key)
-                    || !key.startsWith("hud.") && !key.equals(widget.value())) {
-                return Words.of(key);
-            }
-            // No name of its own: its feature's, else the id in plain words.
-            String feature = "skyblockultimate.feature." + widget;
-            return net.minecraft.locale.Language.getInstance().has(feature) ? Words.of(feature)
-                    : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
+            return Words.card(delegate.name(widget), widget);
         }
 
         @Override

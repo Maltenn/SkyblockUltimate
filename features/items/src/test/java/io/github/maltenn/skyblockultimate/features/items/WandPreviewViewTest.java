@@ -13,7 +13,7 @@ class WandPreviewViewTest {
             List.of(CELL, CELL.add(1, 0, 0)), false);
 
     private static Shape.Label label(String text) {
-        return new Shape.Label(CELL.add(.5, .5, .5), text, 0xFFFFFFFF, false, false);
+        return new Shape.Label(CELL.add(.5, .95, .5), text, 0xFFFFFFFF, false, false);
     }
 
     @Test

@@ -23,7 +23,7 @@ class LotumMatchTest {
     @Test void namedBodyReservesItsTag() {
         var mob = new Mob(1, "Lotum", OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
                 false, Optional.empty(), false, List.of("Lotum"), frog.position(), Optional.of(frog.box()));
-        assertEquals(List.of(new Sighting(1, CritterKind.LOTUM, frog.position(), mob.box())),
+        assertEquals(List.of(new Sighting(1, CritterKind.LOTUM, frog.position(), mob.box(), true)),
                 match.read(List.of(mob), List.of(tag(10, 0, 1)), List.of(frog, frog(2, .5))));
     }
 

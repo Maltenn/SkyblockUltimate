@@ -36,6 +36,22 @@ class ShapeSightTest {
     }
 
     @Test
+    void lettersOfWholePixelsHaveRoom() {
+        var sight = new ShapeSight();
+        // 480 pixels high at 110 degrees: one pixel per letter pixel is 2.4 times the usual size.
+        var wide = new Matrix4f().perspective((float) Math.toRadians(110), 16 / 9f, .05f, 1000, true);
+        double focal = 240 / Math.tan(Math.toRadians(55));
+        sight.from(wide, new Matrix4f(), 100, 70, 100);
+        sight.picture(focal, 480);
+        double edge = 40 * Math.tan(Math.toRadians(55)) * 16 / 9;
+        double pixel = 40 / focal; // the label "Fairy Soul . 126 m" is about 100 letter pixels wide
+        assertTrue(sees(sight, label(100 + edge + 45 * pixel, 70, 60)));
+        sight.from(PICTURE, new Matrix4f(), 100, 70, 100);
+        sight.picture(540 / Math.tan(Math.toRadians(35)), 1080);
+        assertFalse(sees(sight, label(180, 70, 90)), "far to the side");
+    }
+
+    @Test
     void turningBringsItBack() {
         var sight = new ShapeSight();
         sight.from(PICTURE, new Matrix4f().rotateY((float) Math.PI), 100, 70, 100);

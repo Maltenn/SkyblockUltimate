@@ -6,7 +6,8 @@ import java.util.*;
 
 final class CritterSight {
     static final long FORGET_MS = 30_000;
-    record Sighting(int id, CritterKind kind, Vec3 position, Optional<Box> box) {}
+    /** @param named the game shows its name over it */
+    record Sighting(int id, CritterKind kind, Vec3 position, Optional<Box> box, boolean named) {}
 
     private final Map<Integer, Long> last = new HashMap<>();
     private final Map<Integer, Sighting> visible = new LinkedHashMap<>();
