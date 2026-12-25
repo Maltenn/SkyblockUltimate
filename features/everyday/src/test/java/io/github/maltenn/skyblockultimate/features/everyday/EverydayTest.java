@@ -147,6 +147,45 @@ class EverydayTest {
         assertEquals(List.of(), harness.errors());
     }
 
+    @Test
+    void aSmallPurseIsNamedBeforeTheDarkAuctionOnlyWhenCoinsCanBeFetched() {
+        now = Instant.parse("2026-12-14T16:49:00Z");
+        start();
+        harness.accept(sidebar(120_000));
+        seconds(1);
+        assertTrue(card().contains("Dark Auction in 5m 59s"), "too early to act on: " + card());
+        seconds(90);
+        assertTrue(card().contains("Dark Auction · bring 400k in 4m 2"), card());
+        harness.accept(sidebar(400_000));
+        assertTrue(card().contains("Dark Auction in 4m 2"), card());
+        harness.accept(sidebar(399_999));
+        seconds(210);
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void theDarkAuctionNoteLeavesOutWhoCannotJoin() {
+        var known = new java.util.HashMap<Object, Object>();
+        var reader = new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
+            @Override public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {
+                return Optional.ofNullable(known.get(key)).map(key.type()::cast);
+            }
+        };
+        java.util.function.Supplier<String> name = () -> AuctionEntry.name(SkyblockEvent.DARK_AUCTION, 60, reader);
+        assertEquals("Dark Auction", name.get(), "purse not read");
+        known.put(SkyblockValues.PURSE, 100_000L);
+        assertEquals("Dark Auction · bring 400k", name.get(), "bank not read");
+        known.put(SkyblockValues.BANK, "299k");
+        assertEquals("Dark Auction", name.get(), "not enough anywhere");
+        known.put(SkyblockValues.BANK, "300,000");
+        assertEquals("Dark Auction · bring 400k", name.get());
+        known.put(SkyblockValues.PROFILE_MODE, "Bingo");
+        assertEquals("Dark Auction", name.get(), "Bingo cannot join");
+        known.remove(SkyblockValues.PROFILE_MODE);
+        assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
+    }
+
     private static boolean soon(Instant at, io.github.maltenn.skyblockultimate.api.setting.Settings settings) {
         var windows = new java.util.EnumMap<SkyblockEvent, SkyblockEvent.Window>(SkyblockEvent.class);
         for (SkyblockEvent event : SkyblockEvent.values()) {

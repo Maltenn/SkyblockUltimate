@@ -225,7 +225,7 @@ public final class EventTimers implements Feature {
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
-                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers);
+                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers, values);
             }
             primed = true;
         };
@@ -285,7 +285,7 @@ public final class EventTimers implements Feature {
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
-                        boolean primed, Settings settings, Alerts alerts, Triggers triggers) {
+                        boolean primed, Settings settings, Alerts alerts, Triggers triggers, ValueReader reader) {
         if (running) {
             Instant previous = startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {
@@ -303,7 +303,7 @@ public final class EventTimers implements Feature {
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
-            alerts.notice("minecraft:clock", event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            alerts.notice("minecraft:clock", AuctionEntry.name(event, left, reader) + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -385,6 +385,6 @@ public final class EventTimers implements Feature {
         boolean running = reader.get(ACTIVE.get(event)).orElse(false);
         long left = reader.get(SECONDS.get(event)).orElse(0L);
         return running ? Ui.row(event.displayName(), "Now", Tone.SUCCESS)
-                : Ui.row(event.displayName(), "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
+                : Ui.row(AuctionEntry.name(event, left, reader), "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
     }
 }

@@ -725,6 +725,11 @@ festival does not follow the calendar. The monthly date agrees with our recordin
 the wiki, and neither start has been watched live. SkyHanni reads such events in the open calendar only, Skyblocker
 and Skysoft get them from a server of their own.
 
+**Dark Auction and the purse** (`AuctionEntry`, #1437): the door asks for 400,000 coins in the purse. With less, the event's
+name says so from five minutes before the start, on the card and in the one reminder: `Dark Auction · bring 400k in 4m 10s`.
+No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest, or a
+Bingo profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
+
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
 
