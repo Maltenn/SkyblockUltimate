@@ -147,6 +147,12 @@ class AreaPlacesTest {
         assertFalse(settings.get(LEARNED).contains("Dragon"));
     }
 
+    /** One in the Tavern, and since 0.26.1 one at the Combat Settlement (tools/world/build_areas.py). */
+    @Test
+    void twoBartenders() {
+        assertEquals(2, place("hub", "Bartender").points().size());
+    }
+
     /** Every place of the two islands that came last, from where a player lands. */
     @Test
     void knownWaysLeadToThePlacesOfTheSafariAndLotusAtoll() {

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
@@ -250,7 +251,7 @@ public final class BarnTimer implements Feature {
     /** The lobby of Galatea holds 30 sea creatures, half of what the others do (wiki, Sea Creatures). */
     private long totalCap() {
         long cap = settings.get(TOTAL_CAP);
-        return values.get(SkyblockValues.ISLAND).orElse("").equals("galatea") ? Math.min(cap, GALATEA_CAP) : cap;
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("galatea") ? Math.min(cap, GALATEA_CAP) : cap;
     }
 
     private String area() {
