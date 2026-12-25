@@ -1,215 +1,278 @@
 # How to raise Accessory Power the cheapest way
 
-> **Topic:** Accessories and Magical Power, cheapest path (0.27.3 bag revamp) · **Area file:** [items-gear.md](../items-gear.md) (Fandom snapshot 2026-12-14; its accessory section is older than the 0.26.1 rename and the 0.27.3 revamp) · Related guides: [abiphone-contacts.md](abiphone-contacts.md) (Abicases), [skyblock-level.md](skyblock-level.md) (each AP is SkyBlock XP), [first-day.md](first-day.md), [slayers.md](slayers.md), [dungeons.md](dungeons.md)
-> **Checked:** 2026-12-19 · **Current as of:** patch 0.28 (2026-12-08), which moved several mining accessories between shops and collections and added new ones. The big change is **0.27.3 (2026-11-17)**: the Accessory Bag became a menu with one slot per accessory, 18 free slots, a cheaper Jacobus, Accessory Enrichments that give +1 Tuning Point, per-skill Personal Compactors and the Catacombs Gobbler. **Magical Power was renamed Accessory Power (AP) in 0.26.1 (2026-07-22).**
+> **Topic:** accessories, Accessory Power (AP, called Magical Power until July 2026), bag slots, Powers and tuning, in the cheapest order · **Area file:** [items-gear.md](../items-gear.md) (older than the 0.27.3 bag; this guide wins) · Related guides: [npc-quests.md](npc-quests.md) and [skill-tests.md](skill-tests.md) (accessories from quests and races), [abiphone-contacts.md](abiphone-contacts.md), [slayers.md](slayers.md), [item-upgrades.md](item-upgrades.md) (recombobulators), [cookies-bits-potions.md](cookies-bits-potions.md) (Bits), [gear-progression.md](gear-progression.md) (AP targets), [skyblock-level.md](skyblock-level.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The big change is **0.27.3 (2026-11-17)**: one slot per accessory, 18 free slots, a cheaper Jacobus.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (read 2026-12-19 with WebFetch; pages over 100k characters were read in two parts where the second part helped):
->   [Magical Power](https://hypixelskyblock.minecraft.wiki/w/Magical_Power) (oldid 889388, last edited 2026-12-01; maximums still quoted for 0.27.2),
->   [Accessory Bag](https://hypixelskyblock.minecraft.wiki/w/Accessory_Bag) (slot sources after 0.27.3; revision id not read),
->   [Accessory Enrichment](https://hypixelskyblock.minecraft.wiki/w/Accessory_Enrichment), [Enrichments](https://hypixelskyblock.minecraft.wiki/w/Enrichments) (oldid 878191, edited 2026-11-19),
->   [Accessory Powers](https://hypixelskyblock.minecraft.wiki/w/Accessory_Powers) (oldid 793241, edited 2026-07-25, so older than the revamp),
->   [Accessories](https://hypixelskyblock.minecraft.wiki/w/Accessories) (stored copy 2026-12-18), [Accessories/Starter](https://hypixelskyblock.minecraft.wiki/w/Accessories/Starter) (stored copy 2026-12-13), [Accessories/Amateur](https://hypixelskyblock.minecraft.wiki/w/Accessories/Amateur) (stored copy 2026-12-18, cut after Runeblade Talisman),
->   [Accessories/History](https://hypixelskyblock.minecraft.wiki/w/Accessories/History) (read to 2026-10-06).
-> - Patch notes (Minecraft Wiki mirrors): [0.27.3, 2026-11-17](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (the Accessory Bag section sits past the 120k cut and was **not** read);
->   alpha rounds [2026-10-29 "Accessory Bag Revamp + Economy Changes"](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_29), [2026-11-03 testing #2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_3), [2026-11-10 testing #3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_10/1) (these were read instead; where the rounds differ, the later round and the item pages win);
->   [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (accessory moves and new accessories); [Changelog index](https://hypixelskyblock.minecraft.wiki/w/Changelog).
-> - Fandom wiki: not reached (cloud fetch blocked, no browser on Marc's PC this run).
-> - Written guides: [SkyKings "Accessories"](https://skykings.net/guides/accessories) (updated 2026-12-15, but its advice still says "Magical Power" and does not mention the revamp; used only for the race and milestone hints).
-> - Video guides: none found after the 0.27.3 revamp (search returned none; YouTube is blocked for cloud fetches anyway). Advice marked *(ours)* is our own reading of the numbers.
+> - Minecraft Wiki (MCW), whole pages with revision ids: [Accessory Bag](https://hypixelskyblock.minecraft.wiki/w/Accessory_Bag) (898940), [Magical Power](https://hypixelskyblock.minecraft.wiki/w/Magical_Power) (889388), [Accessory Enrichment](https://hypixelskyblock.minecraft.wiki/w/Accessory_Enrichment) (898925), [Jacobus](https://hypixelskyblock.minecraft.wiki/w/Jacobus) (891958), [Maxwell](https://hypixelskyblock.minecraft.wiki/w/Maxwell) (882434), [Accessory Powers](https://hypixelskyblock.minecraft.wiki/w/Accessory_Powers) (793241), [Abicases](https://hypixelskyblock.minecraft.wiki/w/Abicases) (901323), [Redstone Miner](https://hypixelskyblock.minecraft.wiki/w/Redstone_Miner) (895873), [Combat Merchant](https://hypixelskyblock.minecraft.wiki/w/Combat_Merchant) (897621), [Fear Mongerer](https://hypixelskyblock.minecraft.wiki/w/Fear_Mongerer) (904165), Hideonring Shard (881789), Liquid Tuning (902790), Rift Prism (892180), Hegemony Artifact (899797), Healing Talisman (897762), Magnetic Talisman (899593), Haste Talisman (895174), Personal Combat Compactor 4000 (892101).
+> - MCW lists by game stage, `Accessories/<stage>`: Starter (904776), Amateur (898595), Intermediate (890134), Skilled (890135), Expert (899542), Professional (899543), Master (890139). Several rows are older than 0.28; the patch notes win. Parts of: Accessories (900917), Recombobulator 3000 (903128), Account & Profile Upgrades (896810), Community Shop (898893).
+> - Patch notes, every line about accessories: [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
+> - Fandom: Magical Power (617598), Accessory Bag (624786), Enrichments (605117), Rift Prism (603713), Jacobus (619863), Account & Profile Upgrades (614005). All older than 0.27.3; used for history and to settle Elizabeth's slots.
+> - **[rec]** our own recordings of 2026-12-14 on 0.28: all six pages of the bag, the Powers and the stone prices. Recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, state of 2026-12-24).
+> - No video was read. *(ours)* marks our own sums and advice.
 
 ## The short version
 
-1. **The bag is open from the start** (0.26.1 made it default; 0.27.3 raised the free slots from 9
-   to 18). Every accessory now has its own slot in the bag menu; open it and sort by
-   **Missing First** or **Game Stage** to see what you lack and how each one is obtained.
-2. **AP comes from rarity only:** Common 3, Uncommon 5, Rare 8, Epic 12, Legendary 16, Mythic 22
-   (Special 3, Very Special 5). Only the highest accessory of a family counts. So the cheapest AP
-   is **many different cheap accessories**, not one expensive one *(ours)*.
-3. **Collect the free and near-free ones first** (table below): Combat Merchant talismans, the
-   races (Woods Race, Dungeon Hub Race, End Race, Chicken Race), quests (Romero and Juliette,
-   talk to all 7 Kings, Trials of Fire, Safety Badge), and every collection talisman you have
-   already unlocked.
-4. **Then upgrade families that are cheap to climb** (Talisman to Ring to Artifact): each step
-   adds AP to the same slot, e.g. Bat Talisman (Rare, 8) to Bat Ring (Epic, 12) costs only
-   64 Green Candy.
-5. **Abicases** give 1 AP per 2 Abiphone contacts; the Sumsung G3 is now 5,000 Bits and upgrades
-   straight to the GG ([abiphone-contacts.md](abiphone-contacts.md)).
-6. **Slots:** Redstone collection (up to +48) and Redstone Miner (+4) come with play; buy Jacobus
-   slots only when you run out. Since 0.27.3 the early Jacobus tiers are much cheaper (100k for the
-   first two slots), each step is capped at 10M, and the full 198 slots cost about 875M instead of
-   about 1.8B.
-7. **Pick a Power at Maxwell** (Hub). Stats from it scale with AP (multiplier table below). Every
-   10 AP is 1 Tuning Point; an **Accessory Enrichment** (5,000 Bits) on a Legendary or Mythic
-   accessory adds +1 more Tuning Point. Enrich only after the cheap AP is done *(ours)*.
-8. **Recombobulating** an accessory moves it one rarity up (+2 to +6 AP). It is worth it on
-   Legendary accessories first (+6), and only once cheaper new accessories run out *(ours)*.
+1. **AP depends only on rarity**, and only the highest piece of a family counts. So many cheap
+   accessories beat one dear one. Your first 30 or so cost almost nothing but give more than 110 AP *(ours)*.
+2. **Buy four at the Combat Merchant today** (Hub, -49.5 69 -66.5): Zombie and Skeleton Talisman
+   (500 coins each), Village Affinity (2,500), Intimidation (10,000).
+3. **Craft what your collections already unlock.** Best value: the six Personal Compactors, the
+   Haste line and the **Personal Deletor line** (16 AP for iron and cobblestone only).
+4. **Do the easy quests and races:** Safety Badge, Campfire Badge, Compass, the first three Romero and
+   Juliette steps, Wolf Paw, and above all the Cheetah Talisman (12 AP).
+5. **Start Elizabeth's free slot upgrades on day one.** They are permanent, and only waiting is needed.
+   Then Redstone IV (1,500 Redstone Dust) and the Redstone Miner. That makes 40 slots, before a coin goes to Jacobus.
+6. **Choose a Power at Maxwell** (Hub, -66.5 70 -66.5). With no Power selected, AP gives you only Tuning Points.
+7. **Bits:** the Sumsung G3 Abicase first (5,000 Bits, 8 AP plus 1 per 2 contacts). Accessory Enrichments last.
+8. **Do not max Jacobus.** All 163 families fit after 36 of his 99 upgrades, 245M coins instead of 875M *(ours, sum below)*.
 
 ## Accessory Power
 
-### AP per rarity (Minecraft Wiki, 0.27.2 page, unchanged by 0.27.3)
+| Rarity | AP | One rarity up gives |
+| --- | --- | --- |
+| Common | 3 | +2 |
+| Uncommon | 5 | +3 |
+| Rare | 8 | +4 |
+| Epic | 12 | +4 |
+| Legendary | 16 | +6 |
+| Mythic | 22 | |
+| Special, Very Special | **0** since 0.27.3 | |
 
-| Rarity | AP | Rarity | AP |
+The recorded bag proves it: 129 accessories, valued by this table, make exactly the 1,290 AP the menu shows [rec].
+
+- **Hegemony Artifact** counts double: 32, or 44 when recombobulated. It is a Dark Auction item with a starting bid of 100M.
+- **Abicases** are Rare (8) and add 1 AP per 2 Abiphone contacts. MCW counts 85 contacts in 0.28, so up to +42. Only one case counts.
+- **Dungeon accessories** count double inside Dungeons.
+- **Rift Prism** is an ordinary Rare now (8, or 12 recombobulated). Until 0.27.3 you could give it to Erihann for +11.
+  Everyone who had done that got the Prism back.
+- **Only the bag counts.** An accessory in your inventory works, but gives no AP.
+- **Each AP is also 1 SkyBlock XP.** Taking pieces out lowers it again.
+
+### Five families that never take a recombobulator
+
+Book of Progression, Beastslayer's Codex, Runebook, Pandora's Box and the Voter's Badge line (MCW). They rise by playing:
+
+| Accessory | Rises with |
+| --- | --- |
+| Book of Progression | SkyBlock Level 25, 100, 200, 300, 400, 500 for Common to Mythic. Free from the Leveling Rewards |
+| Beastslayer's Codex | Every 50 Bestiary Milestones from 50 to 300, from Bramass Beastslayer |
+| Runebook | Each digit of Runic mobs killed, Legendary at 1,000 |
+| Voter's Badge | 1, 3, 5 and 8 different Mayor visitors served in the Garden |
+| Pandora's Box | Challenges; top 20 bidders at Shen's Auction |
+
+### The most you can reach
+
+The live menu has **163 families** on 2026-12-14 [rec]. With every line at its top and recombobulated, that is **about 2,256 AP, plus up to
+42 from contacts** *(ours: item data, and it assumes the small Compactors take recombobulators)*. MCW still shows 2,184 and 151 families, the state of 0.27.2.
+Just the lowest tier of every family gives about 880 *(ours)*.
+
+## Cheap accessories, in the order to take them
+
+### Step 1: the first evenings
+
+Recipes and requirements are those after 0.28. One enchanted item is 160 of the plain one here.
+
+| Accessory | AP | What it takes |
+| --- | --- | --- |
+| Zombie, Skeleton, Village Affinity, Intimidation Talisman | 3 each | Combat Merchant, 13,500 coins together |
+| Smelting Talisman | 3 | Coal I, 32 Coal. Smelter Sienna's quest wants it anyway |
+| Mine Affinity Talisman | 3 | Coal III, 4 Enchanted Coal and 1 Enchanted Cobblestone. **No longer sold** |
+| Haste Talisman | 5 | Cobblestone IV, 8 Enchanted Cobblestone |
+| Autostep Talisman | 3 | Copper Ingot IV, 4 Enchanted Copper Ingots |
+| Personal Deletor 4000 | 5 | Iron Ingot III, 7 Enchanted Cobblestone, 1 Enchanted Iron, 1 Lava Bucket |
+| Six Personal Compactors | 3 each | 6 enchanted items each: Redstone II, Carrot IV, Spider Eye IV, Clay Ball IV, Spruce Log IV, Leather IV |
+| Speed Talisman | 3 | Sugar Cane II, 108 Sugar Cane |
+| Feather Talisman | 3 | Feather IV, 108 Feathers |
+| Farmer Orb | 3 | Pumpkin II, 96 Pumpkins |
+| Talisman of Coins | 3 | Emerald II, 128 Emeralds |
+| Vaccine Talisman | 3 | Potato III, 9 Poisonous Potatoes |
+| Potion Affinity Talisman | 3 | Nether Wart III, 144 Nether Wart |
+| Gravity Talisman | 5 | Obsidian III, 144 Obsidian. Leave it switched off (right-click) unless you want to fall faster |
+| Wood Affinity Talisman | 5 | Oak Log VII, 1 Enchanted Oak Log and 8 Leaves |
+| Farming Talisman | 5 | Wheat VII, 80 Enchanted Wheat and 16 Enchanted Seeds |
+| Safety Badge | 3 | SkyBlock Level 10, the security lesson in the Community Center. One per account |
+| Archaeologist's Compass | 3 | Talk to the Archaeologist in the Spider's Den |
+| Campfire Initiate Badge | 3 | Ryan, Trials of Fire |
+| Shiny Yellow Rock to Mediocre Ring of Love | 5 | Romero and Juliette, steps 1 to 3 ([places](npc-quests.md#romero-and-juliette)) |
+| Wolf Paw | 5 | Gustave, Woods Race in 32 seconds |
+| Cat, Lynx, then **Cheetah Talisman** | 5, 8, **12** | Guildford in the Dungeon Hub: all four goals of one list in one, two, three places ([times](skill-tests.md)) |
+| King Talisman | 3 | Talk to all seven Kings in the Dwarven Mines, one new King per SkyBlock day |
+
+All of it is 31 accessories and 116 AP *(ours)*. You need more than the 18 free slots for it, so do the slot steps at the same time.
+
+### Step 2: slayers, seasons and shops
+
+| Accessory | AP | What it takes |
+| --- | --- | --- |
+| Spider Talisman, then Spider Ring | 5, 8 | The Broodmother always drops the first. The Ring needs Spider Slayer I and 64 Tarantula Web |
+| Zombie Ring | 5 | Zombie Slayer II, 64 Revenant Flesh and the Zombie Talisman |
+| Red Claw Talisman | 5 | Wolf Slayer I, 8 Wolf Teeth and 1 Enchanted Bone. The Ring (8) is at Wolf IV since 0.28 |
+| Healing Talisman | 3 | **Zombie Slayer III** since 0.28, 4 Revenant Viscera and 1 Undead Catalyst. Old lists say Lily Pads |
+| Bat Talisman, Ring, Artifact | 8, 12, 16 | 5% from bats on the Private Island, then 64 Green Candy, then 64 Purple Candy |
+| Candy Talisman, Ring, Artifact | 5, 8, 12 | 16 and 64 Green Candy, then 32 Purple. The Relic (16) costs 1,024 Purple |
+| Intimidation Ring, Artifact | 5, 8 | 100 Green Candy, then 100 Purple |
+| Frozen Chicken | 8 | Gulliver's Chicken Race in Jerry's Workshop, third checkpoint |
+| New Year Cake Bag | 5 | Baker, 250,000 coins, during the New Year event |
+| Pig's Foot | 8 | Guber, End Race in 48 seconds |
+| Anita's Talisman, Ring, Artifact | 3, 5, 8 | 2 Bronze, 2 Silver, 2 Gold medals, with 32, 64 and 100 Jacob's Tickets |
+| Junk Talisman | 3 | Junker Joel in the Bayou, 30 Rusty Coins |
+| Moonglade and Torrhus lines | 3, 5, 8 each | Agatha and Miria, 30 coupons a step; steps two and three need their Milestones III and V |
+
+The Fear Mongerer (-32.5 69 6.5) trades only during the Spooky Festival and one hour before and after it. As an Abiphone contact he
+sells every night. On your Private Island you can set the time to night. His upgrades keep the recombobulator on the old piece (MCW).
+
+Bat Talisman to Artifact costs 64 Green and 64 Purple Candy for +8 AP. That is the best use of your first candy *(ours)*.
+
+### Step 3: collection lines worth finishing
+
+These need only gathered material, so an Ironman can do all of them.
+
+| Line | AP at the top | Unlocks at | Material in all *(ours)* |
 | --- | --- | --- | --- |
-| Common | 3 | Mythic | 22 |
-| Uncommon | 5 | Divine | 28 (no Divine accessory exists without glitches) |
-| Rare | 8 | Special | 3 |
-| Epic | 12 | Very Special | 5 |
-| Legendary | 16 | Ultimate | 1 |
+| **Personal Deletor** 4000 to 7000 | **16** | Iron Ingot III, V, VIII, IX | 337 Enchanted Iron (53,920 iron), 7 Enchanted Cobblestone, 1 Lava Bucket |
+| Haste Talisman, Ring, Artifact | 12 | Cobblestone IV, VI, VIII | 392 Enchanted Cobblestone (62,720 plain) |
+| Experience Ring, Artifact | 8, 12 | Lapis V, VII | 72 Enchanted Lapis, then 8 Enchanted Lapis Blocks |
+| Bait Talisman, Ring, Artifact | 12 | Raw Cod VI, VII, IX | 200 Enchanted Raw Cod, 2 Enchanted Cooked Cod |
+| Spiked Talisman, Ring, Atrocity | 12 | Pufferfish IV, VI, IX | 40 Enchanted Pufferfish, 4 Enchanted Cooked Pufferfish |
+| Pocket Lightning Rod, four tiers | 12 | Copper Ingot VI, VII, VIII, IX | 48 Enchanted Copper Ingots, 84 Enchanted Copper Blocks |
+| Emerald Talisman, Ring | 5 | Emerald V, VII | 82 Enchanted Emeralds |
+| Speed Talisman, Ring, Artifact | 8 | Sugar Cane II, V, IX | 96 Enchanted Sugar, 48 Enchanted Sugar Cane |
+| Feather Talisman, Ring, Artifact | 8 | Feather IV, VII, IX | 135 Enchanted Feathers |
 
-- Recombobulating adds: Common to Uncommon +2, Uncommon to Rare +3, Rare to Epic +4, Epic to
-  Legendary +4, Legendary to Mythic +6.
-- **Above normal:** Hegemony Artifact counts double; Abicases give 1 AP per 2 contacts; Dungeon
-  accessories count double inside Dungeons. The wiki says no other accessory gives more than its
-  rarity (see Open questions on the Rift Prism).
-- Celestial Starstone (Rift only) gives no AP.
-- Each AP is 1 SkyBlock XP ([skyblock-level.md](skyblock-level.md)).
-- **Maximum (0.27.2):** 151 accessory families, 2,184 AP, plus 252 from Dungeon accessories
-  inside Dungeons (2,436). Not yet updated for 0.27.3 or 0.28, which added accessories.
+Later, these give the most: Titanium line in the Forge (16, [forge.md](forge.md)), Jacobus Register (16, a gift
+with his fifth upgrade), Pesthunter line (16, 200 pests brought to Phillip for the last step), and the deeper slayer pieces.
 
-### What AP buys: the Power multiplier
+### Traps
 
-Power stats = the Power's base stats x `29.97 x (ln(0.0019 x AP + 1))^1.2` (matches the wiki's
-9.64 at 250 AP).
-
-| AP | 50 | 100 | 250 | 500 | 750 | 1,000 | 1,250 | 1,500 | 1,750 | 2,000 | 2,184 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Multiplier | 1.68 | 3.67 | 9.64 | 18.46 | 25.91 | 32.31 | 37.91 | 42.89 | 47.37 | 51.44 | 54.22 |
-
-The curve flattens: the first 500 AP add about 18, the last 500 about 11 *(ours)*. Powers with a
-Power Stone also carry a unique bonus that does not scale. Tuning Points (1 per 10 AP, plus one
-per Accessory Enrichment) are spent on single stats in the Stats Tuning menu.
-
-### Powers
-
-Default (unlocked from the start): Fortuitous, Pretty, Protected, Simple, Warrior. Combat XV adds
-Commando, Disciplined, Inspired, Ominous, Prepared. The rest come from giving Power Stones to
-Maxwell, gated by Combat level; the full list is in [items-gear.md](../items-gear.md) (still true
-per the wiki's Accessory Powers page, last edited 2026-07-25; it also lists Labgrown from Diamond
-Flesh, Diamond VIII, and Buttery from Sunflower Butter, both Combat XX, which the area file lacks).
-SkyKings' common picks: Silky or Bloody for melee and archers, Sighted for mages.
+- **Old lists are wrong after 0.28.** Mine Affinity and Scavenger left the Combat Merchant (Scavenger: Gold Ingot V, 16 Enchanted Gold and a Golden Sword).
+  Magnetic Talisman moved from Emerald III to **Redstone VIII** and costs far more now. The MCW stage lists still show some old places.
+- **Do not buy old Personal Compactors** (4000 to 7000 without a skill name). The live bag has no slot for them [rec].
+- **Dante's Ring** costs 2M coins for 3 AP. The Dante's Talisman can no longer be had and counts as the same family.
+- **Wearing a hat accessory on your head** gives no AP, and it does not belong there. The game tells you so.
 
 ## Slots
 
-| Source | Slots | Notes |
+| Source | Slots | How |
 | --- | --- | --- |
-| Default | 18 | 9 from 0.26.1 (2026-07-22), 18 from 0.27.3 |
-| Redstone Dust collection | +6 per tier from II to IX, +48 total | II 250, III 750, IV 1,500, V 2,500, VI 5,000, VII 25,000, VIII 100,000, IX 250,000 dust. 0.26.1 cut this from 57 to 48 |
-| Redstone Miner (Deep Caverns NPC) | +4 | Asks for 128, 256, 512 and 1,024 Redstone Dust (1,920); opens at Redstone II |
-| Jacobus (coins) | +2 per upgrade, 99 upgrades, +198 | Upgrades 1-21: 100k rising to 9.5M (95.3M in all); 22-99: 10M each; all 99 about 875M. Players who bought before were refunded the difference (told by an Abiphone call). Slots no longer give SkyBlock XP |
-| Hideonring Shard (Accessory Size attribute) | +1 to +10 | The attribute maxes at 48 shards |
-| Elizabeth profile upgrade | +2 to +12, temporary | +2 for 4 days up to +12 for 18 days (60 days in all) |
+| From the start | 18 | 9 before 0.27.3 |
+| Elizabeth, account upgrade | +2 per step, +12 | **Free and permanent, for all profiles.** The steps take 4, 6, 8, 10, 14 and 18 days, one after the other: 60 days |
+| Redstone Dust collection | +6 per tier from II to IX, +48 | 250, 750, 1,500, 2,500, 5,000, 25,000, 100,000 and 250,000 |
+| Redstone Miner (-40.5 86 -513.5) | +4 | Needs Redstone II. He takes 128, 256, 512 and 1,024 Redstone Dust, 1,920 together |
+| Hideonring Shard, Accessory Size | +10 | Needs Hunting X, 48 shards for all ten levels. The first level is a single shard |
+| Jacobus (-49.5 70 -60.5) | +2 per upgrade, +198 | Coins, see below |
 
-Permanent maximum 278 (18 + 48 + 4 + 198 + 10), 290 with Elizabeth's temporary slots, which
-matches the wiki's "290".
+Together 290, the maximum MCW gives. Everything except Jacobus is 92.
 
-## The revamped bag (0.27.3)
+**Jacobus:** 100,000, 250,000, 500,000 and 1M coins, then 500,000 more each time up to 9.5M for the 21st, then 10M each.
 
-- **One slot per accessory**: the menu shows every accessory, the ones you miss, how to get each
-  one and its upgrade, and lets you toggle or open accessory menus and upgrade from it. Sorts:
-  Game Stage, Alphabetical, Upgrades First, Missing First (also rarity and "configurable"); search
-  by name.
-- **Families:** take an accessory out to upgrade it; the higher tier goes in its predecessor's
-  slot. Ring of Broken Love and Ring of Eternal Love stopped being one family, so each has a slot.
-- **Rift Accessory Bag**: a separate bag in the Rift with no slot limit, for Rift accessories.
-- **Widget** (tab list): total Accessory Power, selected Power, Tuning Points, bag slots.
-- **Personal Compactors** lost their slots: each core skill plus Husbandry has its own compactor
-  (unlocked early in that skill's collection), toggled per Sack item, working in Sacks. Cookie
-  Buff adds `/compactor <skill>` and `/deletor`. Only one Personal Deletor fits in the bag;
-  Deletor sizes rose (4000: 7, 5000: 14, 6000: 21, 7000: 28 items).
-- **Catacombs Gobbler** (14 Wither Catalysts + 1 Devourer): eats Dungeon mob drops up to a chosen
-  rarity during a run and returns 10% of their Essence in the Dungeon chest.
-- **Accessory Enrichment** replaced the old stat Enrichments: 5,000 Bits from Elizabeth, applied
-  at an Anvil to a Legendary or Mythic accessory, +1 Tuning Point. The Sea Creature Chance and
-  Magic Find enrichments are gone (Magic Find ones already on 2026-10-15).
-- **Book of Progression** now upgrades every 100 SkyBlock Levels and lost its right-click mode.
-- **Abicases:** Sumsung GG upgrades straight from the G3, and the G3 costs 5,000 Bits.
-- Accessories show their AP first in the tooltip (since 0.26.1 AP is on the tooltip at all).
-
-## Cheap and free accessories, by stage
-
-From the wiki's game-stage pages (Starter and Amateur). AP is from rarity. Prices are NPC prices.
-
-| Accessory | Rarity (AP) | How |
+| Upgrades | Slots | Coins in all |
 | --- | --- | --- |
-| Zombie Talisman, Skeleton Talisman | Common (3) | Combat Merchant, 500 coins each |
-| Village Affinity Talisman | Common (3) | Combat Merchant, 2,500 |
-| Intimidation Talisman | Common (3) | Combat Merchant, 10,000 |
-| Mine Affinity Talisman | Common (3) | 0.28: now a Coal III craft (was Combat Merchant, 2,500) |
-| Scavenger Talisman | Common (3) | 0.28: now Gold Ingot V (was Combat Merchant, 10,000) |
-| Safety Badge | Common (3) | Account Security quest, Community Center, SkyBlock Level 10 |
-| Shiny Yellow Rock, Yellow Rock of Love, then Mediocre Ring of Love | Common / Uncommon | Romero and Juliette quest |
-| King Talisman | Common (3) | Talk to all 7 Kings (Dwarven Mines) |
-| Campfire Initiate / Adept Badge | Common / Uncommon | Ryan, Trials of Fire |
-| Soul Campfire Initiate / Adept Badge | Common / Uncommon | Brian, Trial of Blue Flames |
-| Wolf Paw | Uncommon (5) | Gustave, Woods Race under 32 s |
-| Cat, Lynx, Cheetah Talisman | Uncommon to Epic (up to 12) | Guildford, Dungeon Hub Race |
-| Archaeologist's Compass | Common (3) | Archaeologist, start of the Relics quest |
-| Frozen Chicken | Rare (8) | Gulliver, Cluckpoint 3 |
-| Bat Talisman, then Bat Ring | Rare (8), Epic (12) | Private Island bat drop (5%), then Fear Mongerer for 64 Green Candy |
-| Candy Talisman, Intimidation Ring | Uncommon (5) | Fear Mongerer, 16 and 100 Green Candy (Spooky Festival) |
-| Spider Talisman | Uncommon (5) | Broodmother, always drops |
-| Red Claw Talisman, Spider Ring, Zombie Ring | Uncommon to Rare | Wolf I, Spider I, Zombie II slayer crafts ([slayers.md](slayers.md)) |
-| Anita's Talisman | Common (3) | Anita, 2 Bronze Medals and 32 Jacob's Tickets |
-| Junk Talisman | Common (3) | Junker Joel, 30 Rusty Coins |
-| Moonglade Talisman, Ring, Artifact | Common to Rare | Agatha, 30 coupons each step (Milestones III and V) |
-| Farming, Potion Affinity, Vaccine, Speed, Feather, Gravity, Talisman of Coins, Honeycomb, Hotspot, Pressure (and Ring, Artifact) talismans | mostly Common | Collection crafts (Wheat VII, Nether Wart III, Potato III, Sugar Cane II, Feather IV, Obsidian III, Emerald II, Honeycomb I, Clay V, Sea Lumies V/VII/IX) |
-| 0.28 additions: Autostep (Copper Ingot IV), Smelting (Coal), Emerald Talisman (Emerald V), Experience Ring (Lapis V), Haste Talisman (Cobblestone IV; Ring VI, Artifact VIII), Spiked Talisman/Ring (Pufferfish IV/VI), Pocket Lightning Rods (Copper Ingot VI-IX) | various | Collection unlocks; Magnetic Talisman moved to Redstone VIII, Emerald Ring to Emerald VII |
+| 3 | +6 | 850,000 |
+| 5 | +10 | 3,350,000, and the **Jacobus Register** (Legendary, 16 AP, +10 Health) |
+| 10 | +20 | 18,350,000 |
+| 21 | +42 | 95,350,000 |
+| 36 | +72 | 245,350,000 |
+| 99 | +198 | 875,350,000 |
 
-## Order *(ours, from the numbers above)*
+- **Go to five early.** 3.35M coins for ten slots and 16 AP is one of the best deals here *(ours)*.
+- **36 are enough** for all 163 families if you have the 92 other slots; 41 (295M) without the Hideonring Shard *(ours)*. More only waits for future accessories.
+- Slots give no SkyBlock XP since 0.27.3. Buy them only when you have something to put in.
+- A higher tier replaces the lower one in the same slot, so **upgrading never needs a slot**. When the bag is full, upgrade first.
 
-1. Day one to a few hours: Combat Merchant talismans, the Hub races, Romero and Juliette, every
-   collection talisman you unlock while gathering. This is roughly 15 to 25 accessories, 50 to
-   100 AP, nearly free.
-2. Early mid game: slayer crafts (Wolf I, Spider I, Zombie II), Dungeon Hub Race to Cheetah,
-   Spooky Festival candy upgrades, Abicases as your contacts grow, the Kings in the Mines.
-3. When the 18 default plus Redstone slots fill: the first Jacobus tiers (cheap), then keep
-   buying only as needed.
-4. From about 500 AP (SkyKings puts enrichments at 500 to 750+): Accessory Enrichments on
-   Legendary and Mythic pieces, recombobulate Legendaries.
-5. Late: price every missing accessory and upgrade by coins per AP and buy in that order (the
-   SkyHelper bot and SkyCrypt do this today).
+## Powers and tuning
+
+Your Power's base stats are multiplied by `29.97 x (ln(0.0019 x AP + 1))^1.2`. The recording at 1,290 AP fits (38.75).
+
+| AP | 50 | 100 | 250 | 500 | 750 | 1,000 | 1,250 | 1,500 | 1,750 | 2,000 | 2,250 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Multiplier | 1.68 | 3.67 | 9.64 | 18.46 | 25.91 | 32.31 | 37.91 | 42.89 | 47.37 | 51.44 | 55.18 |
+
+100 more AP are worth about 4.0 at 100, 3.1 at 500, 2.3 at 1,000 and 1.5 at 2,000 *(ours)*. The first hundreds count most.
+
+**Free Powers:** Fortuitous, Pretty, Protected, Simple and Warrior from the start; Commando, Disciplined, Inspired, Ominous and Prepared at Combat XV.
+**Stone Powers** need 9 identical Power Stones and a Combat level, once. They are clearly stronger. The full list is in [items-gear.md](../items-gear.md).
+
+| Power | Stone | Combat | At 250 AP | Fixed bonus | 9 stones, 7-day average 2026-12-14 [rec] |
+| --- | --- | --- | --- | --- | --- |
+| Silky | Luxurious Spool | XV | 220 Crit Damage, 6 Speed | 5 Attack Speed | 31,000 |
+| Sighted | Ender Monocle | XV | 347 Intelligence | 3 Ability Damage | 761,000 |
+| Itchy | Furball | XX | 93 Crit Damage, 23 Strength, 46 Defense, 21 Attack Speed | 15 Strength, 15 Crit Damage | 51,000 |
+| Bloody | Beating Heart | XX | 104 Strength, 104 Crit Damage, 35 Intelligence | 10 Attack Speed | 927,000 |
+| Hurtful | Magma Urchin | XXV | 185 Crit Damage, 46 Strength | 15 Attack Speed | 136M |
+| Strong | Mandraa | XXX | 116 Strength, 116 Crit Damage | 25 of both | 28M |
+
+*(ours)* Start with Warrior or Commando for melee and bows and Pretty or Inspired for magic. At Combat XV take Silky or Sighted, which cost little. Bloody
+is the next cheap step. Hurtful and Strong can wait until your weapon and armor are done.
+
+**Tuning Points:** 1 per 10 AP, 1 per enriched accessory, and up to 8 from Liquid Tuning.
+
+| One point gives | |
+| --- | --- |
+| Health +5 | Strength +1 |
+| Defense +1 | Crit Damage +1 |
+| Speed +1.5 | Crit Chance +0.2 |
+| Intelligence +2 | Attack Speed +0.3 |
+
+You can move points freely. The first template is free, each further one is 10,000 Bits.
+
+- **Accessory Enrichment** (5,000 Bits, Elizabeth, used in an Anvil): one per Legendary or Mythic accessory, +1 Tuning Point. There is no
+  other limit than how many such accessories you own, about 75 today *(ours)*. A recombobulated Epic counts as Legendary.
+- **Liquid Tuning** (Redstone IX): 128 Enchanted Redstone Blocks and 48 Enchanted Glass each, 3.3 million Redstone Dust. Only for the very end.
+
+## What to pay for, in order *(ours)*
+
+1. Everything in step 1, plus Elizabeth's timer, Redstone IV and the Redstone Miner.
+2. The Deletor and Haste lines, then five Jacobus upgrades for the Register.
+3. Sumsung G3 Abicase with your first 5,000 spare Bits, and more contacts. It upgrades to the GG for 25,000 Bits, which adds contact slots but no AP by itself.
+4. Slayer crafts as your levels come, candy upgrades each Spooky Festival, race pieces when you like racing.
+5. Compare the rest by **coins per AP**. Sort the bag by Missing First and Upgrades First; in our mod use the Accessory helper.
+   Count the slot price too when your bag is full: a 3 AP talisman behind a 5M Jacobus upgrade is not cheap.
+6. **Recombobulators:** Legendary first (+6 AP and a Mythic), then Epic (+4, and it opens the enrichment), then Rare (+4). Leave Uncommon (+3) and Common (+2) for last.
+   Do not put one on a piece that you will replace by a different item.
+7. **Accessory Enrichments** when nothing else needs Bits. Ten of them (50,000 Bits) only equal the tuning of 100 AP.
+
+Rough goals per dungeon floor are in [gear-progression.md](gear-progression.md#accessory-power-targets).
+
+## How the bag works since 0.27.3
+
+- Open it with `/accessorybag` or in the SkyBlock Menu. Each accessory has its own place on six pages. A missing one shows its game stage and how to get it.
+- Sorts: Rarity, Game Stage, Alphabetical, Upgrades First, Missing First and Configurable First. There is a search by name.
+- Left-click takes a piece out. Right-click opens its recipe, its menu or its switch, whichever it has.
+- **The Rift has its own bag** without a slot limit and without requirements.
+- The tab list has a widget with AP, Power, Tuning Points and slots.
+- **Personal Compactors** work in the Sacks. You choose items there; they keep 25% of the Sack uncompacted (a toggle turns that off) and give no Carpentry XP.
+- **Personal Deletor:** 7, 14, 21 or 28 items for 4000 to 7000. Only one fits in the bag. A Booster Cookie gives commands for both.
+- **Catacombs Gobbler** (Epic, 12 AP): 14 Wither Catalysts and 1 Devourer. It eats dungeon mob drops up to a rarity you choose and puts 10% of their Essence
+  in your chest. It can spare perfect items.
 
 ## What changed when
 
-| Date (patch) | Change |
-| --- | --- |
-| 2019-06-11 | Talisman Bag added; renamed Accessory Bag 2019-09-11 |
-| 2022-04-20 (0.13) | Magical Power and Accessory Powers (Maxwell) replace accessory reforges; Jacobus slots (198) |
-| 2026-07-22 (0.26.1) | Magical Power renamed Accessory Power; bag open by default with 9 slots; Redstone collection slots 57 to 48; AP on tooltips; "first found" and "equipped on head" messages |
-| 2026-10-06 (0.27.2) | Wiki maximums: 151 families, 2,184 AP (+252 in Dungeons), 68 enrichable |
-| 2026-10-15 | Magic Find Enrichments removed |
-| 2026-10-29 (alpha) | Revamp test #1: one slot per accessory, Rift bag, cheaper Jacobus, enrichments as +1 AP (changed to +1 Tuning Point in test #2) |
-| 2026-11-17 (0.27.3) | Revamp live: 18 free slots, Accessory Enrichment (+1 Tuning Point, Legendary/Mythic), per-skill Personal Compactors, bigger Deletors, Catacombs Gobbler, Book of Progression every 100 levels, G3 Abicase 5,000 Bits |
-| 2026-12-08 (0.28) | Mine Affinity, Scavenger, Magnetic and Emerald Ring moved to collections; new Emerald, Haste, Spiked, Autostep, Smelting talismans, Experience Ring, Pocket Lightning Rods, Fish Affinity line, Wolf Artifact; Hunter Talisman/Ring renamed Ethologist (new Ethologist Artifact); Clover Helmet disabled |
+| Date | Patch | Change |
+| --- | --- | --- |
+| 2019-06-11 | 0.1 | Talisman Bag; called Accessory Bag from 2019-09-11 |
+| 2022-04-20 | 0.13 | Magical Power, Maxwell's Powers and Jacobus replace accessory reforges |
+| 2026-02-24 | 0.24.2 | Maxwell, Jacobus and the Combat Merchant moved with the new Hub |
+| 2026-07-08 | 0.26 | First tuning template free |
+| 2026-07-22 | 0.26.1 | Magical Power is now Accessory Power; bag open from the start with 9 slots; Redstone slots 57 to 48; Healing Talisman 5 to 2 Vitality |
+| 2026-10-06 | 0.27.2 | Hotspot, Powder of the People and Beastslayer's Codex lines, InfiniPot; Shady Ring after 1 Dark Auction win instead of 5 |
+| 2026-11-17 | 0.27.3 | New bag, 18 slots, Rift bag; Special accessories give no AP; Rift Prism is a normal accessory again; Enrichments are +1 Tuning Point; Jacobus from about 1.8B to 875M, with the difference paid back, and no more XP; skill Compactors, bigger Deletors, Gobbler; Book of Progression every 100 levels; Sumsung G3 5,000 Bits; Safety Badge can be recombobulated; perfect gems lift the rarity only of a Relic of Power |
+| 2026-12-08 | 0.28 | Mine Affinity, Scavenger, Magnetic, Emerald, Haste, Experience and Deletor moved or cheaper; new Autostep, Smelting, Emerald and Haste Talismans, Experience Ring, Lightning Rods, Spiked Talisman and Ring, Fish Affinity Ring to Heirloom, Wolf Artifact, Ethologist Artifact (the Hunter line's new name), Four-leaf Clover; Liquid Tuning; Healing line moved to Zombie Slayer III and VI; Clover Helmet disabled, trade it with `/reclaim` |
+| 2026-12-15 | | The bag now shows the right source for the Scavenger Talisman |
 
 ## For the mod
 
-- **Missing-accessory planner:** read the bag menu (one slot per accessory, so missing ones are
-  now visible) and rank what is missing by coins per AP from our Bazaar and lowest BIN prices,
-  with the obtain hint. Better than SkyCrypt or bots because it is live and in the game.
-- **Quest line:** "Collect 10 free accessories" with the table above as steps (races, Combat
-  Merchant, Romero and Juliette, Kings); a progression hook since each AP is SkyBlock XP.
-- **Slot warning:** when the bag is full and a new accessory is picked up, show the next Jacobus
-  price and the next Redstone tier.
-- **Power advice:** show the stat gain of the next 50 AP from the multiplier curve.
-- **Enrichment check:** list Legendary and Mythic accessories without an Accessory Enrichment.
-- Patterns (rule 14): the bag widget lines, the 0.26.1 "first found" and head-equip messages, and
-  the old "didn't select an Accessory Bag power" chat need a reference mod or a recording before
-  any code uses them.
+- **Built:** the Accessory helper `items.accessories` ranks missing pieces, upgrades and recombobulators by coins per AP ([prices.md](../../prices.md)).
+- **To correct there:** Special and Very Special give 0 AP, not 3 and 5, and the Rift Prism is a Rare worth 8 that takes a recombobulator, not a fixed 11 (0.27.3 notes).
+- **Slot cost in the ranking:** with a full bag, add the next Jacobus price to a new accessory, not to an upgrade.
+- **Quest line:** the table of step 1 is a ready list for "first 100 Accessory Power".
+- **Reminder:** Elizabeth's next free slot upgrade is ready to start.
+- **Text [rec]:** `Accessory Power: +19`, `Current Accessory Bag Slots: 129/142`, and an enriched piece says that it grants an additional Tuning Point.
+  Maxwell's menu still said `You have: 1,290 Magical Power` on 2026-12-14, so read both names.
 
 ## Open questions
 
-1. The 0.27.3 Accessory Bag section of the patch notes was not read (past the 120k cut); numbers
-   come from the alpha rounds and the item pages. Re-read from Fandom or hypixel.net.
-2. **Enrichment value:** the 2026-10-29 alpha said +1 AP, the 2026-11-03 round and the
-   Accessory Enrichment page say +1 Tuning Point. We use +1 Tuning Point. Is there a per-profile
-   maximum?
-3. **Rift Prism:** the area file says +11 AP when given to Erihann; the wiki's Magical Power page
-   says only Hegemony and Abicases exceed their rarity. Does the Rift Prism still exist and count?
-4. **Area file:** items-gear.md is the older snapshot; since 2026-12-24 its banner points here.
-5. The Starter page (stored 2026-12-13) still lists Mine Affinity and Scavenger at the Combat
-   Merchant, against the 0.28 notes. Check in game.
-6. Book of Progression tiers after 0.27.3: "every 100 levels" from the alpha notes; the exact
-   levels per rarity were not found.
-7. New maximum AP and family count after 0.27.3 and 0.28 (the wiki still shows 0.27.2's 2,184).
-8. Jacobus per-tier prices between 100k and 9.5M were only read as a range and a total.
+No source settles these; none changes what to do.
+
+1. The exact maximum AP after 0.28. Our 2,256 comes from item data and was never seen in the game.
+2. The Sea Creature Talisman (3 AP, 18 Sponge) unlocks at Sponge IV in the item data and at Sponge III on MCW.
