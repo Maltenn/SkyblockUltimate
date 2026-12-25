@@ -27,6 +27,11 @@ const ALLOWED = [
   // prices, rates and places, which look like links, handles or phone numbers
   '1.5m/run', '4.5m/each', 'T4 carry 1.5m/boss', '7.5m/h', 'carry @200k each', 't5 @1.5m', 'sc > 40', 'sc: 60+', 'sc = 100%', 'dc = kick',
   'coords 512 106 551', '-523 104 -456', '512 106 -551', 'im 12 kills away', 'im 10k ehp', 'im 15m away', 'i am 9 levels short', 'sc chance40',
+  // dungeon and Kuudra talk
+  'f7 carry 3m, insta start', 'insta leap to me', 'insta requeue', 'insta boss', 'insta terms', 'insta pay', 'insta 1 shot', 'insta 1shot', 'insta dc',
+  'runs 5:30, 5:45, 6:10', 'pb 5:12 5:31 5:46', 'cata 45 48 42 44 46', 'class avg 45, 46, 47, 48, 50', 'need 104,672,425 xp', '123,456,789 coins',
+  'dc: no', 'discord: optional', 'dc: not needed', 'lb #1200 diana', 'rank #1532',
+  'F7 S+ 300 score', 'need healer and tank cata 40+', 'i4 done, ee2 ee3, ss core', 'p1 p2 p3 p5 m7', 'bonzo mask, spirit mask', 'lf mage/arch/bers',
   // harmless in one language, rude in another
   'je suis en retard', '5 min de retard', 'sıkıştım yardım', 'sıkıntı yok', 'pede inv no chat', 'det er slet ikke svært',
 ];
@@ -45,6 +50,8 @@ const BLOCKED = [
   '+44 7700 900123', '07700 900123', '0 7 7 0 0 9 0 0 1 2 3', '0-7-7-0-0-9-0-0-1-2-3', 'O77OO 9OO123', '06 12 34 56 78', '512 345 678', '0̲7̲7̲0̲0̲9̲0̲0̲1̲2̲3̲',
   '0️⃣7️⃣7️⃣0️⃣0️⃣9️⃣0️⃣0️⃣1️⃣2️⃣3️⃣', 'seven seven zero nine zero zero one two', 'null eins sieben sechs funf vier drei',
   '0161 496 0000', '07700 900000', 'O161 496 OOOO', 'O7 7OO 9OO I23', 'coords 512 345 678', '512 106 551',
+  '6 12 34 56 78', '45 48 42 44 46', 'cata 0 45 48 42 44 46', 'cata 45, 512 345 678', '07:12 34:56 12:34', '55:51 23:45 67', '512,345,678', '512 345 678 xp', '212,555,1234 coins',
+  'insta startbob', 'insta boss_99', 'insta go.bob', 'insta bob', 'dc: no_one', 'dc: yesbob', 'discord: nobody77', 'bob_rank#1234', 'topbob#1234', 'frank #1234',
   // private questions
   'im 12', 'i am 11!', 'im 13 f', 'ich bin 12', 'are you a boy or girl', 'r u a girl', 'what school do you go to', 'show me your face', 'dont tell mom', 'bist du ein mädchen', 'сколько лет тебе',
   'asl?', 'how old are you', 'im 12 yo', '13 y/o girl', '14 years old', 'girls only', 'need a gf', 'send pics', 'where do you live', 'dont tell your parents', "don't tell your mom",

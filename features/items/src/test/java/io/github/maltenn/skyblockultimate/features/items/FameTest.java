@@ -178,6 +178,19 @@ class FameTest {
         assertEquals(86830000, values.get(Fame.TOTAL).orElseThrow());
     }
 
+    /** The first purchase after a warp was lost: the profile id arrives after the purse and dropped its reading. */
+    @Test
+    void firstPurchaseAfterAWarpCounts() {
+        menu("Booster Cookie", LORE);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        sidebar("m1B", 16278);
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        menu("Community Shop", SHOP);
+        sidebar("m1B", 6278);
+        assertEquals(86830000, values.get(Fame.TOTAL).orElseThrow());
+    }
+
     private void sidebar(String server, long bits) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 List.of(GameText.of("12/14/26 " + server), GameText.of("Bits: " + bits))));

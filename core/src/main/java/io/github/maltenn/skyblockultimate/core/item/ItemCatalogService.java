@@ -124,7 +124,7 @@ public final class ItemCatalogService {
         Path file = cacheDir.resolve(CACHE);
         try {
             boolean[] backup = {!Files.exists(file)};
-            Optional<byte[]> cached = AtomicFiles.read(file, content -> {
+            Optional<byte[]> cached = AtomicFiles.readExpendable(file, content -> {
                 boolean good = parses(content);
                 backup[0] |= !good;
                 return good;

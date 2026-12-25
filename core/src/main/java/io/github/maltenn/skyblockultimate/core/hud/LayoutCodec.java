@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import io.github.maltenn.skyblockultimate.core.ui.ThemeCodec;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -143,15 +144,21 @@ public final class LayoutCodec {
 
     /** Loads the file, or its backup if the file is damaged; empty if neither exists or parses. */
     public static Optional<Loaded> load(Path file) throws IOException {
-        Optional<byte[]> bytes = AtomicFiles.read(file, content -> {
-            try {
-                read(new String(content, StandardCharsets.UTF_8));
-                return true;
-            } catch (RuntimeException e) {
-                return false;
-            }
-        });
-        return bytes.map(b -> read(new String(b, StandardCharsets.UTF_8)));
+        return AtomicFiles.read(file, LayoutCodec::isReadable).map(b -> read(new String(b, StandardCharsets.UTF_8)));
+    }
+
+    /** As {@link #load(Path)}, so that saving through {@code saves} never replaces a file that was not used. */
+    public static Optional<Loaded> load(Path file, SaveSlot saves) throws IOException {
+        return saves.read(file, LayoutCodec::isReadable).map(b -> read(new String(b, StandardCharsets.UTF_8)));
+    }
+
+    private static boolean isReadable(byte[] content) {
+        try {
+            read(new String(content, StandardCharsets.UTF_8));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private static JsonObject writeLayer(Map<Id, WidgetLayout> layer) {
@@ -174,6 +181,9 @@ public final class LayoutCodec {
         o.addProperty("x", p.offsetX());
         o.addProperty("y", p.offsetY());
         o.addProperty("scale", p.scale());
+        if (entry.atDefault()) {
+            o.addProperty("default", true);
+        }
         if (entry.hidden()) {
             o.addProperty("hidden", true);
         }
@@ -238,7 +248,8 @@ public final class LayoutCodec {
         }
         Show show = o.has("show") ? Show.valueOf(o.get("show").getAsString().toUpperCase(Locale.ROOT)) : null;
         return new WidgetLayout(p, o.has("hidden") && o.get("hidden").getAsBoolean(),
-                o.has("locked") && o.get("locked").getAsBoolean(), style, show);
+                o.has("locked") && o.get("locked").getAsBoolean(), style, show,
+                o.has("default") && o.get("default").getAsBoolean());
     }
 
     /** A layout can come from a stranger: a panel edge has no more than this. */

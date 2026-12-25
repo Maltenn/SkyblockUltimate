@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -59,6 +60,14 @@ public final class Spooky implements Feature {
     static final ValueKey<Boolean> SHOW = ValueKey.of("spooky.show", Boolean.class);
     static final ValueKey<Boolean> SHOW_CANDY = ValueKey.of("spooky.show_candy", Boolean.class);
 
+    /** The festival goes on after a warp; so do its times, its chests and the result on the card. */
+    private static final class Kept {
+        SpookyBook book;
+        String profile;
+    }
+
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
     private Settings settings;
     private Tracker tracker;
     private InstantSource clock;
@@ -133,12 +142,18 @@ public final class Spooky implements Feature {
         show = new Output<>(context, SHOW);
         showCandy = new Output<>(context, SHOW_CANDY);
         var values = context.service(Values.class);
+        kept = KEPT.of(values);
+        if (kept.book == null) kept.book = newBook();
+        kept.book.arrive(clock.millis());
         reset();
-        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(ProfileChanged.class, change -> {
-            if (change.previous().isPresent()) reset();
+            if (change.previous().isEmpty()) return;
+            kept.book = newBook();
+            kept.profile = null;
+            reset();
         });
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignore -> load())));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::load)));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
         sidebar(sky.sidebar().lines());
         var chat = context.service(ChatPatterns.class);
@@ -164,17 +179,28 @@ public final class Spooky implements Feature {
                 || values.get(CHESTS).orElse(0L) > 0 || values.get(CANDY_POINTS).orElse(0L) > 0;
     }
 
+    private SpookyBook newBook() {
+        return new SpookyBook(now -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow());
+    }
+
     private void reset() {
         identified = false;
         pending = pendingParty = 0;
-        book = new SpookyBook(now -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow());
+        book = kept.book;
         footer = null;
         chestsTotal.update(null);
         refresh();
     }
 
-    private void load() {
+    private void load(String id) {
         identified = true;
+        boolean other = kept.profile != null && !kept.profile.equals(id);
+        kept.profile = id;
+        if (other) {
+            book = kept.book = newBook();
+            footer = null;
+            readSidebar(sky.sidebar().lines());
+        }
         if (pending > 0) tracker.add("chests", pending);
         if (pendingParty > 0) tracker.add("party_chests", pendingParty);
         pending = pendingParty = 0;
@@ -185,6 +211,11 @@ public final class Spooky implements Feature {
     private Matcher festival;
 
     private void sidebar(List<String> lines) {
+        readSidebar(lines);
+        refresh();
+    }
+
+    private void readSidebar(List<String> lines) {
         var pattern = SpookyPatterns.FESTIVAL.compiled();
         if (festival == null || festival.pattern() != pattern) festival = pattern.matcher("");
         long left = 0;
@@ -196,7 +227,6 @@ public final class Spooky implements Feature {
         }
         festival.reset("");
         book.sidebar(left, clock.millis());
-        refresh();
     }
 
     private long count() {
@@ -267,7 +297,7 @@ public final class Spooky implements Feature {
         candyPoints.update(reading == null ? null : reading.points());
         finalCandy.update(result ? book.score() : null);
         finalPosition.update(result ? book.position() : null);
-        gap.update(count < 2 ? null : book.average(count));
+        gap.update(!on || book.chests() < 2 ? null : book.average(book.chests()));
         gain.update(reading == null ? null : book.gained());
         show.update(visible ? settings.get(HUD) : null);
         showCandy.update(on ? settings.get(CANDY) : null);

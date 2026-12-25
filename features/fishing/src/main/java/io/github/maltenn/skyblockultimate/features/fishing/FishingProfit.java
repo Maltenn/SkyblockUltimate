@@ -118,6 +118,7 @@ final class FishingProfit {
         context.on(ChatReceived.class, this::sacks);
         // The event also comes when it closes, so the time stands at the last moment it was open.
         context.on(MenuChanged.class, event -> sackMenu(event.menu().orElse(null)));
+        context.own(tracker.onReset(this::publish));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             stopWatching();
             until = Instant.MIN;

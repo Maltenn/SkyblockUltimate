@@ -1,9 +1,19 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 
 final class KuudraPatterns {
     private KuudraPatterns() {}
+
+    /** The tier of this run, or 0 while unknown. Kuudra health publishes it, but the player may have that off. */
+    static long tier(ValueReader values) {
+        var published = values.get(KuudraHealth.TIER);
+        if (published.isPresent()) return published.get();
+        var match = TIER.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
+        return match.matches() ? Long.parseLong(match.group("tier")) : 0;
+    }
 
     enum Drop { OPEN, FILLED, OTHER }
 

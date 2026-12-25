@@ -22,6 +22,15 @@ final class SpookyBook {
     private SpookyPatterns.Candy candy;
     private long score;
     private long position;
+    private long chests;
+    private boolean here;
+
+    /** A warp goes on with the same festival, but the last chest stands on the server just left. */
+    void arrive(long now) {
+        here = false;
+        // Time away from SkyBlock is no hunting time. A warp itself takes seconds.
+        if (now - sampledAt > 60_000) sampledAt = now;
+    }
 
     SpookyBook() { this(SkyblockEvent.SPOOKY_FESTIVAL::current); }
 
@@ -32,6 +41,8 @@ final class SpookyBook {
         Long last = appearances.get(next);
         if (last != null && now - last < DUPLICATE_MS) return false;
         kind = next;
+        here = true;
+        chests++;
         appearances.put(next, now);
         return true;
     }
@@ -43,7 +54,7 @@ final class SpookyBook {
     }
 
     boolean up(long now, long window) {
-        return kind != null && since(now) < window;
+        return here && since(now) < window;
     }
 
     void sidebar(long seconds, long now) {
@@ -65,6 +76,9 @@ final class SpookyBook {
     }
 
     boolean active(long now) { return now < activeUntil; }
+
+    /** Chests this book saw, over the same time as its average: the tracker's count can be older. */
+    long chests() { return chests; }
 
     long average(long chests) {
         return chests < 2 ? -1 : elapsed / 1000 / chests;

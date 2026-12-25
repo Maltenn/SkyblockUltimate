@@ -71,7 +71,7 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<String> LAST_RARE = ValueKey.of("fishing.last_rare", String.class);
     public static final ValueKey<Long> TROPHY_TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
     public static final ValueKey<String> TROPHY_LAST = ValueKey.of("fishing.trophy_last", String.class);
-    /** True while fishing: a catch within {@link #IDLE}. */
+    /** True while fishing: a cast or a catch within {@link #IDLE}. Kept by {@link FishingActivity}. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
     public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
     public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
@@ -159,7 +159,6 @@ public final class FishingTracker implements Feature {
     }
     private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
     private Session last;
-    private Instant lastCatch;
 
     private static List<TextPattern> commonPatterns() {
         List<TextPattern> patterns = new ArrayList<>();
@@ -174,6 +173,7 @@ public final class FishingTracker implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         Values values = context.service(Values.class);
         InstantSource clock = context.service(InstantSource.class);
         Settings settings = context.service(Settings.class);
@@ -188,8 +188,6 @@ public final class FishingTracker implements Feature {
         ValuePublisher<String> lastRare = context.own(values.publish(LAST_RARE));
         ValuePublisher<Long> trophyTotal = context.own(values.publish(TROPHY_TOTAL));
         ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
-        ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
-        lastCatch = null;
         last = SESSION.of(values);
         context.own(() -> {
             if (!settings.get(ENABLED)) SESSION.forget(values);
@@ -210,10 +208,8 @@ public final class FishingTracker implements Feature {
             showLast.run();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> counter.cancel()));
-        FishingProfit loot = new FishingProfit(context, () -> {
-            lastCatch = clock.instant();
-            active.set(true);
-        });
+        Runnable caught = () -> FishingActivity.READING.running(values).ifPresent(FishingActivity::touch);
+        FishingProfit loot = new FishingProfit(context, caught);
 
         Runnable publish = () -> {
             loot.publish();
@@ -221,14 +217,13 @@ public final class FishingTracker implements Feature {
             perHour.set(Math.round(creatures.perHour(CAUGHT)));
             since.set(Math.round(creatures.total(SINCE)));
             trophyTotal.set(Math.round(trophies.total("total")));
-            active.set(lastCatch != null && Duration.between(lastCatch, clock.instant()).compareTo(IDLE) < 0);
         };
         java.util.function.Consumer<TextMatch> common = m -> {
             int n = counter.count(clock.instant(), m.group("double") != null, true);
             loot.creature(SeaCreatureCatalog.catchName(m.text()), n);
             creatures.add(CAUGHT, n);
             creatures.add(SINCE, n);
-            lastCatch = clock.instant();
+            caught.run();
             publish.run();
         };
         for (TextPattern pattern : COMMON_CATCHES) {
@@ -242,7 +237,7 @@ public final class FishingTracker implements Feature {
                 creatures.add(SINCE, -creatures.total(SINCE));
                 last.rare = creature.name();
                 lastRare.set(last.rare);
-                lastCatch = clock.instant();
+                caught.run();
                 publish.run();
             }));
         }
@@ -258,7 +253,7 @@ public final class FishingTracker implements Feature {
             trophies.add("total", count);
             last.trophy = fish + " " + tier;
             trophyLast.set(last.trophy);
-            lastCatch = clock.instant();
+            caught.run();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
             if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {
                 alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish + " " + tier, 3);
@@ -268,11 +263,8 @@ public final class FishingTracker implements Feature {
         }));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
             loot.bobber(tenths.isPresent());
-            if (tenths.isPresent() && !values.get(ACTIVE).orElse(false)) {
-                lastCatch = clock.instant(); // casting counts as fishing, so the panel shows
-                publish.run();
-            }
         }));
+        context.own(creatures.onReset(publish));
         context.scheduler().every(100, publish);
         publish.run();
 

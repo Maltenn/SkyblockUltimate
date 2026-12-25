@@ -71,6 +71,7 @@ public final class SkillTracker implements Feature {
                 nextLevel.clear();
             }
         };
+        context.own(tracker.onReset(publish));
         context.on(SkillXpGained.class, e -> {
             if (!e.skill().equals(skill[0])) {
                 skill[0] = e.skill();

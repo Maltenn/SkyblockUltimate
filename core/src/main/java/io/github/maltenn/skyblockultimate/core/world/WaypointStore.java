@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
-import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -185,7 +184,7 @@ public final class WaypointStore implements Waypoints {
     public void load() {
         thread.check("Waypoints.load");
         try {
-            Optional<byte[]> bytes = AtomicFiles.read(file, WaypointStore::isReadable);
+            Optional<byte[]> bytes = saves.read(file, WaypointStore::isReadable);
             if (bytes.isEmpty()) {
                 if (Files.exists(file)) {
                     problems.accept("waypoints.json could not be read; no waypoints loaded");

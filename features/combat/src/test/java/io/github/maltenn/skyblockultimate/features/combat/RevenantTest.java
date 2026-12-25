@@ -142,16 +142,15 @@ class RevenantTest {
     @Test
     void demandAndDisable() {
         setup(true);
-        var quest = values.publish(SlayerTracker.BOSS);
-        quest.set("Revenant Horror IV");
+        quest("Revenant Horror IV");
         assertFalse(game.session().mobs().wanted());
         read(true);
         assertTrue(starts.isEmpty());
-        quest.set("Revenant Horror V");
+        quest("Revenant Horror V");
         assertTrue(game.session().mobs().wanted());
-        quest.clear();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
         assertFalse(game.session().mobs().wanted());
-        quest.set("Revenant Horror V");
+        quest("Revenant Horror V");
         read(true);
         assertEquals(32, ring().size());
         game.kernel().settings().set(Setting.toggle("combat.revenant.enabled", true), false);

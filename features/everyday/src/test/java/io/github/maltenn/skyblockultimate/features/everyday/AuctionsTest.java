@@ -304,4 +304,22 @@ class AuctionsTest {
         advance(50);
         assertEquals(0L, value("leading"));
     }
+
+    @Test
+    void anUnclaimedExpiredAuctionInTheOpenMenuIsNoNews() {
+        menu("Manage Auctions", "Status: Expired!");
+        for (int visit = 0; visit < 4; visit++) {
+            advance(900);
+            menu("Manage Auctions", "Status: Expired!");
+        }
+        assertEquals(List.of(), game.alerts(), "the player is looking at it");
+    }
+
+    @Test
+    void anotherPlayersExpiredAuctionIsNotAnnounced() {
+        menu("BIN Auction View", "Status: Expired!");
+        assertEquals(List.of(), game.alerts());
+        menu("Manage Auctions", "Status: Expired!");
+        assertEquals(List.of(), game.alerts(), "the player is looking at it");
+    }
 }

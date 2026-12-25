@@ -203,11 +203,13 @@ public final class ReforgeHelper implements Feature {
                 .ifPresent(slot -> marks.put(slot, SlotDecoration.highlight(0x604B9FFF)));
 
         Optional<String> warning = Optional.empty();
-        if (smith && settings.get(WARN) && existing.flatMap(Reforge::stone).isPresent()) {
-            marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
-            var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
-            warning = Optional.of("Stone reforge: rolling replaces " + modifier
-                    + (price.isPresent() ? " (~" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
+        if (smith && existing.flatMap(Reforge::stone).isPresent()) {
+            if (settings.get(WARN)) {
+                marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
+                var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
+                warning = Optional.of("Stone reforge: rolling replaces " + modifier
+                        + (price.isPresent() ? " (~" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
+            }
             if (!warned) {
                 warned = true;
                 triggers.fire(Id.of("reforge.stone_overwrite"), Map.of("item", item.name(), "reforge", modifier));

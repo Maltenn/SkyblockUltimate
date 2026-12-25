@@ -189,7 +189,9 @@ fn present(path: &Path, item: &Item) -> bool {
 }
 
 /// Fetches every missing or wrong file under `root` with `workers` threads. `progress` gets
-/// (done, total) and may be called from any worker.
+/// (done, total) and may be called from any worker. A file that is new here goes to its place at once, so a first
+/// install that breaks off goes on from there. One that takes another's place waits for all the others: an update
+/// that breaks off leaves the old files whole, not a Java made of two versions.
 pub fn download_all(
     root: &Path,
     items: &[Item],
@@ -202,7 +204,9 @@ pub fn download_all(
             return Err(MojangError::UnsafePath(item.path.clone()));
         }
     }
-    let todo: Vec<&Item> = items.iter().filter(|i| !present(&root.join(&i.path), i)).collect();
+    let mut seen = std::collections::HashSet::new();
+    let todo: Vec<&Item> =
+        items.iter().filter(|i| !present(&root.join(&i.path), i) && seen.insert(i.path.as_str())).collect();
     for item in &todo {
         // Left by a launcher that was closed or crashed in the middle of this file.
         let _ = std::fs::remove_file(files::beside(&root.join(&item.path), PART));
@@ -212,6 +216,7 @@ pub fn download_all(
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
     let error: Mutex<Option<MojangError>> = Mutex::new(None);
+    let waiting: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
     std::thread::scope(|s| {
         for _ in 0..workers.clamp(1, 16) {
             s.spawn(|| {
@@ -221,7 +226,7 @@ pub fn download_all(
                     }
                     let i = next.fetch_add(1, Ordering::SeqCst);
                     let Some(item) = todo.get(i) else { return };
-                    if let Err(e) = fetch_one(root, item, fetcher) {
+                    if let Err(e) = fetch_one(root, item, fetcher, &waiting) {
                         error.lock().unwrap().get_or_insert(e);
                         return;
                     }
@@ -230,10 +235,19 @@ pub fn download_all(
             });
         }
     });
-    match error.into_inner().unwrap() {
-        Some(e) => Err(e),
-        None => Ok(total),
+    let mut error = error.into_inner().unwrap();
+    for path in waiting.into_inner().unwrap() {
+        let tmp = files::beside(&path, PART);
+        if error.is_none()
+            && let Err(e) = files::replace(&tmp, &path)
+        {
+            error = Some(MojangError::Io(files::explain(&path, &e)));
+        }
+        if error.is_some() {
+            let _ = std::fs::remove_file(&tmp);
+        }
     }
+    error.map_or(Ok(total), Err)
 }
 
 /// Suffix of a file while it downloads: the whole name plus `.part`, as `java.exe` and `java.dll`
@@ -251,9 +265,15 @@ fn damage(item: &Item, bytes: &[u8]) -> Option<String> {
     None
 }
 
-/// Fetches one file, checks it, and moves it into place whole. A damaged download is asked for once
+/// Fetches one file, checks it, and moves it into place whole, or leaves it beside its place in `waiting` when
+/// another file is there now. A damaged download is asked for once
 /// more (a proxy or a busy mirror may cut one); the network layer already retries broken connections.
-fn fetch_one(root: &Path, item: &Item, fetcher: &dyn Fetcher) -> Result<(), MojangError> {
+fn fetch_one(
+    root: &Path,
+    item: &Item,
+    fetcher: &dyn Fetcher,
+    waiting: &Mutex<Vec<PathBuf>>,
+) -> Result<(), MojangError> {
     let mut second = false;
     let bytes = loop {
         let bytes =
@@ -268,7 +288,13 @@ fn fetch_one(root: &Path, item: &Item, fetcher: &dyn Fetcher) -> Result<(), Moja
     let io = |e: std::io::Error| MojangError::Io(files::explain(&path, &e));
     std::fs::create_dir_all(path.parent().unwrap()).map_err(io)?;
     let tmp = files::beside(&path, PART);
-    let placed = files::write_part(&tmp, &bytes, item.executable).and_then(|()| files::replace(&tmp, &path));
+    let placed = files::write_part(&tmp, &bytes, item.executable).and_then(|()| {
+        if path.exists() {
+            waiting.lock().unwrap().push(path.clone());
+            return Ok(());
+        }
+        files::replace(&tmp, &path)
+    });
     placed.map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         io(e)
@@ -555,6 +581,27 @@ mod tests {
             assert_eq!(mode & 0o111, 0o111, "the repaired java can still be started");
         }
         assert_eq!(download_all(shared.path(), &game, &fetcher, 4, &|_, _| {}).unwrap(), 0, "and then all is well");
+    }
+
+    #[test]
+    fn files_are_replaced_only_when_all_are_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let java = |body: &'static [u8]| [item_for("bin/java", body), item_for("lib/modules", body)];
+        let old = java(b"old");
+        let server = MemoryFetcher::new().with(&old[0].url, b"old").with(&old[1].url, b"old");
+        download_all(dir.path(), &old, &server, 1, &|_, _| {}).unwrap();
+
+        let halfway = MemoryFetcher::new().with(&old[0].url, b"new!");
+        assert!(download_all(dir.path(), &java(b"new!"), &halfway, 1, &|_, _| {}).is_err());
+        let read = |name: &str| std::fs::read(dir.path().join(name)).unwrap();
+        assert_eq!((read("bin/java"), read("lib/modules")), (b"old".to_vec(), b"old".to_vec()));
+        assert!(!dir.path().join("bin/java.part").exists());
+
+        let new = halfway.with(&old[1].url, b"new!");
+        // The same path listed twice is one file.
+        let twice = [java(b"new!"), java(b"new!")].concat();
+        assert_eq!(download_all(dir.path(), &twice, &new, 4, &|_, _| {}).unwrap(), 2);
+        assert_eq!((read("bin/java"), read("lib/modules")), (b"new!".to_vec(), b"new!".to_vec()));
     }
 
     #[test]

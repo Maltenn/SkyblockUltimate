@@ -185,7 +185,14 @@ public final class FishingBait implements Feature {
 
     private void switchProfile() {
         String key = Profiles.key(values).orElse("");
-        profile = profiles.computeIfAbsent(key, ignored -> new Profile());
+        // After a warp the id comes seconds after the name, and first there is neither: that is still the last
+        // profile, as in its saves. All three lead to the same readings and warnings.
+        String name = values.get(SkyblockValues.PROFILE).map(n -> Profiles.nameKey(values, n)).orElse(key);
+        profile = profiles.get(key);
+        if (profile == null) profile = profiles.getOrDefault(name, new Profile());
+        profiles.put(key, profile);
+        profiles.put(name, profile);
+        profiles.put("", profile);
         slots = Map.of();
         gains.clear();
         spend.rebase();

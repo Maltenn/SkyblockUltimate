@@ -23,7 +23,7 @@ import java.util.OptionalLong;
 import java.util.stream.Collectors;
 
 /** What a Greenhouse mutation grows from, on the mutation itself (sack, Bazaar, inventory, guide) and by command. */
-@RegisterFeature(id = "garden.mutations", islands = {"garden"})
+@RegisterFeature(id = "garden.mutations", islands = {"garden"}, ownOnly = true)
 public final class Mutations implements Feature, ModCommands.Command {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("garden.mutations.tooltip", true);
     private static final MutationTable TABLE = MutationTable.BUNDLED;

@@ -199,7 +199,8 @@ public final class HoppityRabbits implements Feature {
         profile = id;
         if (id != null) {
             if (wallet == null) wallet = tracker.label("all_time").flatMap(ChocolateWallet::decode).orElse(null);
-            if (hitman == null) hitman = tracker.label("hitman").flatMap(HitmanState::decode).orElse(null);
+            var saved = tracker.label("hitman").flatMap(HitmanState::decode).orElse(null);
+            hitman = hitman == null ? saved : hitman.withCosts(saved);
             if (book.empty()) book = MilestoneBook.decode(tracker.label("goals").orElse(""));
             tracker.label("announced").ifPresent(s -> announced.addAll(List.of(s.split(","))));
             save();

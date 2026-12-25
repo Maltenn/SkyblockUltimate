@@ -66,6 +66,12 @@ public final class DungeonMeter implements Feature {
             started = false;
             hubBaseline = false;
             show(null);
+            // Sidebar and menu came before the id: the meter is this profile's.
+            if (id.isPresent()) {
+                var state = context.service(SkyblockState.class);
+                sidebar(DungeonText.lines(state.sidebar()));
+                state.menu().ifPresent(this::menu);
+            }
         }));
         context.own(this::closeOverlay);
         context.on(MenuChanged.class, e -> menu(e.menu().orElse(null)));

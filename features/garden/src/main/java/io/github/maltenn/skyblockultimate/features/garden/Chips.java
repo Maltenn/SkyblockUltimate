@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Beside Manage Chips: what the next level of each Garden Chip costs, in Sowdust or in copies of the chip. */
-@RegisterFeature(id = "garden.chips", islands = {"garden"})
+@RegisterFeature(id = "garden.chips", islands = {"garden"}, ownOnly = true)
 public final class Chips implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("garden.chips.panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle("garden.chips.hover", true);

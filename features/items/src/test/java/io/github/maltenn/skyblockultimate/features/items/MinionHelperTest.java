@@ -331,6 +331,31 @@ class MinionHelperTest {
         return game.hud().live(ID);
     }
 
+    /** On the own island the tab list comes back before the profile id. */
+    private void comeHome(int n, String status) {
+        game.accept(new Facts.Connection(true));
+        location("dynamic");
+        tab(status);
+        profile(n);
+    }
+
+    @Test
+    void comingHomeDoesNotReportTheSameMinionsAgain() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_status"), events::add);
+        comeHome(1, "BLOCKED");
+        assertEquals(1, events.size());
+        comeHome(1, "BLOCKED");
+        assertEquals(1, events.size());
+        assertEquals(2, values.get(ATTENTION).orElseThrow());
+        tab("ACTIVE");
+        now += 31000;
+        comeHome(1, "BLOCKED");
+        assertEquals(2, events.size());
+        comeHome(2, "BLOCKED");
+        assertEquals(3, events.size());
+    }
+
     @Test
     void alertsRequireAQuietIntervalOnTheIsland() {
         location("dynamic");
@@ -373,5 +398,16 @@ class MinionHelperTest {
         assertTrue(values.get(SLOTS).isEmpty());
         assertTrue(values.get(ATTENTION).isEmpty());
         assertEquals(2, events.size());
+    }
+
+    @Test
+    void aVisitedIslandsMinionsAreNotYours() {
+        location("dynamic");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.kernel().settings().set(MARK_OPENED, true);
+        click(1);
+        visit();
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
     }
 }

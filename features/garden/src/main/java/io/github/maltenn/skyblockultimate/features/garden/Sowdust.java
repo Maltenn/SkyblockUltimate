@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Sowdust per hour while farming, from the sidebar, and the time to an amount the player saves for. */
-@RegisterFeature(id = "garden.sowdust", islands = {"garden"})
+@RegisterFeature(id = "garden.sowdust", islands = {"garden"}, ownOnly = true)
 public final class Sowdust implements Feature {
     /** The most a profile can hold is 250,000,000 (SkyHanni SowdustAchievement.kt). */
     public static final Setting<Long> GOAL = Setting.wholeNumber("garden.sowdust.goal", 0, 0, 250_000_000);
@@ -51,6 +51,7 @@ public final class Sowdust implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.FARMING.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         alerts = ctx.service(Alerts.class);

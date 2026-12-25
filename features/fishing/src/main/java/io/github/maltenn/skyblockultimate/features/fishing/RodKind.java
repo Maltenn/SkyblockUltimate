@@ -10,9 +10,9 @@ import java.util.regex.Pattern;
 final class RodKind {
     enum Kind { ROD, LAVA_ROD, WEAPON, DIRT, SKIP, TOOL, NONE }
 
-    // Names from the docs/game rod table. Inferred ids await a recording or cached item list.
+    // Ids from Hypixel's item list, whose lore names each a Lava Rod. TOPAZ_ROD alone is a guess from its name.
     private static final Set<String> LAVA_RODS = Set.of("STARTER_LAVA_ROD", "MAGMA_ROD", "INFERNO_ROD",
-            "HELLFIRE_ROD", "TOPAZ_ROD", "BINGO_LAVA_ROD");
+            "HELLFIRE_ROD", "POLISHED_TOPAZ_ROD", "TOPAZ_ROD", "BINGO_LAVA_ROD", "ELLES_LAVA_ROD");
 
     private RodKind() {}
 

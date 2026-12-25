@@ -138,11 +138,18 @@ final class OrderBook {
     }
 
     void claimed(boolean buy, String product, long amount, double coins, double price, long now) {
+        claimed(buy, product, amount, coins, 0, price, 0, now);
+    }
+
+    /** The steps say how far a shortened number ("202k", "4.8M") may be from the real one; 0 is exact. */
+    void claimed(boolean buy, String product, long amount, double coins, double coinStep,
+            double price, double priceStep, long now) {
         var match = orders.stream().filter(o -> o.buy == buy && o.product.equalsIgnoreCase(product))
                 .filter(o -> !Double.isFinite(price) || !Double.isFinite(o.price)
-                        || Math.round(price * 10) == Math.round(o.price * 10))
-                .min(Comparator.comparingInt(o -> o.claimable > 0 && o.amount == amount ? 0
-                        : o.claimable > 0 ? 1 : o.amount == amount ? 2 : 3));
+                        || Math.round(price * 10) == Math.round(o.price * 10) || Math.abs(price - o.price) < priceStep)
+                .min(Comparator.comparingInt((Tracked o) -> o.claimable > 0 && o.amount == amount ? 0
+                        : o.claimable > 0 ? 1 : o.amount == amount ? 2 : 3)
+                        .thenComparingDouble(o -> Math.abs(price - o.price)));
         if (match.isEmpty()) return;
         Tracked order = match.get();
         // Chat may reveal additional fills since the last menu reading. A sale's payout
@@ -150,7 +157,7 @@ final class OrderBook {
         boolean inItems = buy || !Double.isFinite(order.price);
         long available = inItems ? order.claimable : Math.round(order.claimable / order.price);
         // The payout the menu showed, claimed whole: the tax missing from it is not another fill.
-        if (!inItems && Math.abs(coins - order.claimable) <= 1) available = amount;
+        if (!inItems && Math.abs(coins - order.claimable) <= Math.max(1, coinStep)) available = amount;
         if (!order.full && amount > available) {
             order.filled += Math.min(order.remaining(), amount - available);
             order.progressAt = now;

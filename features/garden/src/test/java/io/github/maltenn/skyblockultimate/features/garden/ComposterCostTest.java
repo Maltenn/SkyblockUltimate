@@ -208,4 +208,20 @@ class ComposterCostTest {
         assertEquals(20.4, values.get(ComposterCost.COMPOSTS_PER_HOUR).orElseThrow(), 0.001);
         assertEquals(List.of(), harness.errors());
     }
+
+    @Test
+    void aSmallTankRearmsALongLead() {
+        var warnings = listen("running_low");
+        settings.set(ComposterCost.WARN, 60L);
+        // Without upgrades a full tank lasts 100 minutes, less than twice the lead.
+        tab(40000, 100000, "10m");
+        tab(20000, 80000, "10m");
+        assertEquals(1, warnings.size());
+        tab(24000, 80000, "10m");
+        tab(20000, 80000, "10m");
+        assertEquals(1, warnings.size(), "a handful more is no refill");
+        tab(40000, 100000, "10m");
+        tab(20000, 80000, "10m");
+        assertEquals(2, warnings.size());
+    }
 }

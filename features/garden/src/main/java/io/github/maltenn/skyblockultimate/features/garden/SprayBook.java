@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +33,9 @@ final class SprayBook {
     // Explicit clears before profile identification take precedence over saved timers.
     private final Set<String> cleared = new HashSet<>();
     private boolean washed;
+    // The tab list can still count the last second of an effect whose end was already told.
+    private final Map<String, Instant> ended = new HashMap<>();
+    private static final long STRAGGLER = 3;
     private String held = "";
     private Instant swapped = Instant.MIN;
 
@@ -59,12 +63,14 @@ final class SprayBook {
     }
 
     void sprayed(String plot, String material, Instant now, int minutes) {
+        ended.remove(plot);
         effects.put(plot, new Effect(material, now.plusSeconds(minutes * 60L), false));
     }
 
     void drank(String tier, Instant now, long seconds) {
         Effect old = get(REPELLENT);
         if (old != null && old.left(now) > 0 && old.material.equals("max") && tier.equals("regular")) return;
+        ended.remove(REPELLENT);
         effects.put(REPELLENT, new Effect(tier, now.plusSeconds(seconds), false));
     }
 
@@ -80,6 +86,8 @@ final class SprayBook {
             if (old != null) effects.put(plot, new Effect(material, old.expiresAt, same && old.warned));
             return;
         }
+        Instant told = ended.get(plot);
+        if (old == null && told != null && secondsLeft <= STRAGGLER && now.isBefore(told.plusSeconds(STRAGGLER))) return;
         boolean warned = same && old.warned && secondsLeft <= old.left(now) + 1;
         effects.put(plot, new Effect(material, now.plusSeconds(secondsLeft), warned));
     }
@@ -95,6 +103,7 @@ final class SprayBook {
             if (effect.left(now) == 0) ended.put(key, effect);
         });
         effects.keySet().removeAll(ended.keySet());
+        ended.keySet().forEach(key -> this.ended.put(key, now));
         return ended;
     }
 

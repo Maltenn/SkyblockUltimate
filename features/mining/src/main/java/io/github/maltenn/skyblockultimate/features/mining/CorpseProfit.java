@@ -88,6 +88,7 @@ public final class CorpseProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_corpse"));
+        context.own(tracker.onReset(this::publish));
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);

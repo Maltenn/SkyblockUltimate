@@ -193,7 +193,7 @@ and Kuudra.
 ## Disconnecting and rejoining a run
 
 A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
-class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+class milestone, room names, your secrets) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
 floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
 or a solved puzzle, is a baseline and fires nothing. Not kept: see
 [the audit](audits/2026-12-22/new-dungeons-world.md).
@@ -262,7 +262,7 @@ some parts marked as unconfirmed), compared with Skyblocker's `DungeonScore.java
 - speed = 100 within the limit: F1–F3 and F5 10 min, F4 and F6 12, F7 14, M1–M5 8, M6 10, M7 14. Then one
   point per 12 s down to 90, per 24 s to 80, per 30 s to 70, per 40 s below.
 - bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + one Bat per player (max 5) + 10 while
-  Paul's EZPZ perk is active (from the mayor panel)
+  Paul's EZPZ perk is active (as mayor, as minister, or borrowed by Jerry when the Mayor panel knows it)
 - The Entrance counts 70 % of every part. Its limit of 20 min is only in Skyblocker.
 
 S+ needs 300, S 270 (269.5 rounds up), A 230, B 160, C 100. **Secrets for S+** on the card counts deaths, puzzles,
@@ -281,7 +281,8 @@ warning. Alerts once per run at S (a small line) and S+ (one corner notice
 with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
-`dungeon.score_reached` (`score` 270 or 300).
+`dungeon.score_reached` (`score` 270 or 300). The floor and the run time stay when the score card is
+off, so the map, the Next card, roles, Discord status and `/sbu key` contexts keep them.
 
 ### One card for the whole run
 
@@ -442,6 +443,9 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 `dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
+Both triggers still come with the statistics off (`best` is then always false), as the Croesus count, the arrow check
+and to-dos wait for them.
+Floor and time come from the sidebar, so this also works with the score card switched off.
 
 ## Run splits (`dungeons.splits`, #228)
 
@@ -805,6 +809,13 @@ F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or
 - `dungeon.terminal_opened` fires once when contents arrive with `terminal`, `letter` and `left`.
   `dungeon.terminal_cleared` fires on the first visible zero with `terminal`, `letter` and `seconds`
   since opening. Closing alone does not confirm completion.
+- Hypixel answers each click by closing and reopening the screen. The five click terminals (Starts With,
+  Order, Lights On and both colours) count that as one visit when the same unsolved board is back within
+  half a second (`TerminalVisit`). `seconds`, "once per open" and resets are per visit.
+  The game can show a screen for one tick while its items still arrive from the top. Such a half filled
+  board gets its marks, but opens, solves and resets nothing.
+- An item that always glints, such as a nether star, looks the same after its click. It counts as done
+  when the screen reopens after your click and no other item began to glint.
 
 ### Your own clicks (all terminals but Melody)
 
@@ -842,7 +853,7 @@ partial or reopened board guides from the panes visible now, so the total can ch
   Both fire once per menu with `terminal = order` and `total`. Opened includes `left` on the
   first readable board. Cleared includes `seconds` since opening when zero remain.
 - `dungeon.terminal_reset` carries `terminal = order` and `done_before` when the completed count
-  drops from positive to zero in the same open menu. Closing alone never signals a reset or clear.
+  drops from positive to zero in the same visit. Closing alone never signals a reset or clear.
 
 ### Settings
 
@@ -895,7 +906,7 @@ Every trigger includes `terminal = lights`.
 
 - `dungeon.terminal_opened` gives `left`, `total` and `rule` on the first readable board per open.
 - `dungeon.terminal_cleared` gives `total` and `seconds` since open once all panes appear lit, once per open.
-- `dungeon.terminal_reset` gives `done_before` when the lit count drops from positive to zero in the same menu.
+- `dungeon.terminal_reset` gives `done_before` when the lit count drops from positive to zero in the same visit.
 - `dungeon.terminal_rule_learned` gives `rule = cross` once per session.
 
 Closing alone signals neither a clear nor a reset.
@@ -969,7 +980,7 @@ Each trigger carries `terminal = color` or `terminal = same_color`.
 - `dungeon.terminal_cleared` gives `total` and `seconds` since open the first time
   a readable board has zero left.
 - `dungeon.terminal_reset` gives `done_before` when progress drops from positive to zero
-  in the same menu. Color counts glints. Same Color checks for the loss of every pane
+  in the same visit. Color counts glints. Same Color checks for the loss of every pane
   of the previous target colour before choosing a new target.
 
 Closing alone signals neither a clear nor a reset.
@@ -1012,7 +1023,8 @@ an equal share or better in a party and stays neutral otherwise. The party heade
 over counting members. Dead players still count, empty slots do not. Solo is the fallback.
 
 Every five ticks during a run we check for a changed tab list. The first count sets a
-baseline, so joining late gives nobody credit for earlier finds. A decrease sets a new
+baseline, so joining late gives nobody credit for earlier finds. After a rejoin
+your count goes on, finds made while you were away count for the others, and a saved run is not saved twice. A decrease sets a new
 baseline without undoing credits. Each increase uses the oldest recent local clues first,
 one per secret, with at most 16 clues waiting for up to three seconds. Remaining finds
 count for everyone else together. The tab percentage measures floor progress separately.
@@ -1108,7 +1120,8 @@ A searched or locked reply cancels the latest waiting chest. A secret gain or ha
 the centre can confirm it immediately. Otherwise it chimes unconfirmed at timeout. Delayed loot within
 1.5 seconds of the click can still be absorbed. Adjacent chest halves share a chime. Heads and levers
 also chime once per position per run. Revive Stones only confirm chests. Other items require a gain in
-your inventory, including a matching name for Healing VIII splash potions.
+your inventory, including a matching name for Healing VIII splash potions. A refill from the sacks
+(`/gfs`) is no find: the named item is ignored for half a second after its chat line, here and in room marks.
 
 Bat deaths must be within eight blocks and have a bat within three blocks of the sound with 100 or
 200 max health. If body tracking is unavailable, volume must be at most 0.2. Duplicate sounds at the
@@ -1192,7 +1205,8 @@ up to 61 blocks away. Blocks in front still hide it. Whether a landing would wor
 `built_in` (on) marks 470 places in 122 rooms (chests, essence, items, bats and the levers that open something) as soon as
 the room and its rotation are known. The list (`data/dungeons/secrets.csv`) holds room, kind and position only. It is **not
 checked live**, and levers may be missing. The other 18 rooms have no secrets by the room table. Apart from Golden Oasis (two more here) every room
-has as many places as that table counts; a test keeps it so. One find of yours replaces one place from the list, and the list
+has as many places as that table counts; a test keeps it so. One find of yours replaces one place from the list, two chests
+side by side are two secrets, and the list
 is never saved, copied or counted as yours. Rooms nobody has entered are not named or marked.
 
 Golden Oasis, Redstone Crypt and Redstone Key also mark the **Redstone Key** and the block it goes on. Placing it is the secret, so
@@ -1243,7 +1257,8 @@ Everything was tested with made-up rooms, nothing was played live: 120 random ro
 search over the blocks and a body pushed along each line (`RoomWalkFuzzTest`), 40 visits where walls, secrets, rooms and loaded
 ground change in the middle of a search (`RoomWaysFuzzTest`), and 1,000 random visits for the ways you walk (`RoomRouteTest`).
 
-The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
+The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, while
+[door keys](#doors-and-keys-dungeonsdoor_keys-372) lead to a door you can open, and while a line you asked for
 leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found, the room turns green, or you click the emptied chest.
 
 | After `/sbu room route` | Result |
@@ -1284,7 +1299,7 @@ superboom and stonk spots, places where a Prince may stand (nothing tells whethe
 
 Use the game's Secret Tracker item: its particles give the direction and its chat line the distance, together the place. The
 mark shows through walls, because the item itself just told you. When a secret we know lies within four blocks, the mark sits
-exactly on it and carries its kind. It goes away within three blocks, after two minutes, in the boss fight and on
+exactly on it and carries its kind. It goes away once that secret is taken, within three blocks, after two minutes, in the boss fight and on
 "There are no missing secrets near you!". `dungeon.tracked_secret` is the distance.
 
 Chat lines and particles as SkyHanni reads them live. **Needs a recording:** the length of the trail and how far off the mark is.
@@ -1298,8 +1313,9 @@ in their original slots. A missing tab match gets `?` and stays in the list.
 
 Lore takes priority over the tab. Offline (`OFF`) wins over dead (`DEAD`), and both
 dim the head. The last known class and level survive a death. A death message starts
-the timer and a living tab line clears it. Wither key pickups and door uses count per
-player. The Blood key stays with its last observed holder until the blood door opens.
+the timer and a living tab line clears it. Wither key pickups count per player. A door takes
+a key of whoever opened it. If they hold none, it takes one whose finder no line named, else
+the one held longest, because any teammate can use any key. The Blood key stays with its last observed holder until the blood door opens.
 These are estimates from observed messages. A confirmed leap marks the last target.
 Changing floors or starting another run clears the history.
 
@@ -2650,9 +2666,9 @@ rise on this profile, in blocks. Until then it shows `~` and the height Odin lis
 leaves the height blank. The card stays for one second after charging ends.
 The feature is on by default, rated SAFE and display only.
 
-The API has no sneak read. While the boots are equipped, each relative pling or pling
-within two blocks of your body centre (one block above your feet) counts once. That
-filters distant teammates, though another sound close enough can still count. The same
+The API has no sneak read. While the boots are equipped, each pling within two blocks
+of your body centre (one block above your feet) counts once. Relative sounds are the
+interface's own, such as another alert's ping, and never count. That filters distant teammates, though another sound close enough can still count. The same
 rule applies to the firework launch and eating sounds. Eating, silence or taking the
 boots off cancels the charge. A launch starts sampling your feet every tick until you
 fall one block from the peak or three seconds pass. Missing feet or a rise below one
@@ -3297,7 +3313,7 @@ it closes, and only if listed or worth at least the threshold. Island and server
 changes clear the window, recent matches and floor. The first matching line wins
 for two seconds per item. A party announcement for the same item within three
 seconds of your claim is treated as an echo. This can suppress a teammate's
-simultaneous find.
+simultaneous find. An announcement that names you is yours, whichever line comes first.
 
 Under `dungeons.rare_rewards.`, `own` defaults to a three-second icon `notice`
 with a rare sound (`sound`), with `line` and `off` alternatives. `party` defaults
@@ -3320,8 +3336,8 @@ banner. This feature never fires `drop.rare` or credits the log.
 ### Not verified yet
 
 Record claim indentation, which items get a prefix, headers, separators and
-glyphs. Compare Croesus claims in the Dungeon Hub. Check for your own party
-echo, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
+glyphs. Compare Croesus claims in the Dungeon Hub. Check whether your own
+announcement reaches you, before or after the personal line, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
 
 ### Not in this run
 

@@ -127,6 +127,18 @@ class MineshaftsTest {
     }
 
     @Test
+    void aSpawnTheModDidNotSeeArmsTheStepsAgain() {
+        var steps = listen("mineshaft_pity");
+        tab(1900);
+        assertEquals(1, steps.size());
+        // Found a mineshaft while the mod was off: progress is low again without the portal line.
+        tab(100);
+        tab(1850);
+        assertEquals(2, steps.size());
+        assertEquals(List.of("title Pity 90%", "sound PING", "title Pity 90%", "sound PING"), harness.alerts());
+    }
+
+    @Test
     void profileStorageAndLore() {
         tab(600);
         later(10);
@@ -239,5 +251,24 @@ class MineshaftsTest {
         ServerMining.gone(harness, "minecraft:clay", new Vec3(0, 1, 2), now.toEpochMilli());
         ServerMining.own(harness, "minecraft:clay", new Vec3(1, 1, 2), now.toEpochMilli());
         assertEquals(1L, values.get(Mineshafts.BREAKS).orElseThrow());
+    }
+
+    void aTabListBeforeTheProfileIdStaysLive() {
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mining_3");
+        tab(1_200);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        profile(1);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        assertEquals(1_200L, values.get(Mineshafts.PITY).orElseThrow());
+        // A profile that was never here before.
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mining_3");
+        tab(1_300);
+        profile(2);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        assertEquals(1_300L, values.get(Mineshafts.PITY).orElseThrow());
     }
 }

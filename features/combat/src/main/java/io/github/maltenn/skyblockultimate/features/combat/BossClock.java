@@ -24,6 +24,8 @@ final class BossClock {
             "imminent", new Window(0, 30));
     private static final int CALLING = 20;
     private static final int CRYSTAL = 40;
+    /** Her ten minutes and a margin, as on her own card. Nothing says for certain that she left. */
+    private static final int ARACHNE_STAY = 660;
 
     private String brood;
     private Instant broodAt;
@@ -143,7 +145,8 @@ final class BossClock {
     }
 
     Change summon(boolean crystal, Instant now) {
-        if ("summoning".equals(arachne) || "alive".equals(arachne)) return null;
+        // Nobody can summon her while she is here, so a finished summon also ends a fight whose end went unseen.
+        if ("summoning".equals(arachne)) return null;
         int seconds = crystal ? CRYSTAL : CALLING;
         arachne = "summoning";
         arachneAt = now.plusSeconds(seconds);
@@ -173,11 +176,21 @@ final class BossClock {
         return new Change(ARACHNE, Edge.KILLED, age);
     }
 
+    /** She left without a defeat. */
+    Change arachneGone() {
+        arachne = null;
+        arachneAt = null;
+        arachneConfirmed = false;
+        return null;
+    }
+
     Change tick(Instant now, long remind) {
         if ("summoning".equals(arachne) && !now.isBefore(arachneAt)) {
             arachne = "alive"; // Estimate only. Wait for boss chat before announcing a spawn.
         } else if ("down".equals(arachne) && elapsed(arachneAt, now) >= 60) {
             arachne = null;
+        } else if ("alive".equals(arachne) && elapsed(arachneAt, now) >= ARACHNE_STAY) {
+            arachneGone();
         }
         Window remaining = window(now);
         if (remaining != null) {

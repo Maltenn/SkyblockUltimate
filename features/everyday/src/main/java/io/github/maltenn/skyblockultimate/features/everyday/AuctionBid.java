@@ -59,6 +59,8 @@ final class AuctionBid {
     }
 
     boolean stale(long now) {
+        // An expired auction stays in the menu until it is claimed. Forgetting it would announce it again.
+        if (state == State.EXPIRED) return now - seen >= 86400;
         // Chat alone has no deadline. Bound how long an unseen bid can affect a later auction.
         return end == 0 ? now - seen >= 14 * 86400 : now - end - slack >= 600;
     }

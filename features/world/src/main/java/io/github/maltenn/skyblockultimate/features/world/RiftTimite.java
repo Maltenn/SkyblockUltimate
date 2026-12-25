@@ -79,6 +79,11 @@ public final class RiftTimite implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(() -> {
+            if (watch == null) return;
+            display.totals(tracker);
+            update();
+        }));
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
