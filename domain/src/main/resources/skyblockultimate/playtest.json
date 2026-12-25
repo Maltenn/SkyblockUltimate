@@ -3044,11 +3044,13 @@
           "todo": [
             "Sneak with a merged Aspect. Aim at slab, carpet and fence",
             "Try a low ceiling, far block and a Conduit standing up",
-            "Hover the Aspect, spend your mana, then aim again"
+            "Hover the Aspect, spend your mana, then aim again",
+            "Turn on short teleports and jump without sneaking"
           ],
           "judge": [
             "Outline matches each landing and disappears beyond range",
-            "No room under ceiling, Mana when short, Conduit works"
+            "No room under ceiling, Mana when short, Conduit works",
+            "The faint block is the one you stand on after a short jump"
           ],
           "features": ["nav-etherwarp"],
           "enable": ["combat.etherwarp"],
@@ -3227,7 +3229,8 @@
             "Keep going until the boss spawns",
             "Kill the boss, pick up the loot",
             "Afterwards, let Maddox call you on the Abiphone",
-            "Tier V Wolf: look at Time left and every miniboss"
+            "Tier V Wolf: look at Phase, Bloodfrenzy and the pink wolf",
+            "Leave valuable loot on the ground for a moment"
           ],
           "judge": [
             "A small line came just before spawn",
@@ -3237,7 +3240,8 @@
             "Boss death and damage numbers still show",
             "Your boss is highlighted, HP shown",
             "Kill time and profit are logged",
-            "XP per kill ignores nearby player names"
+            "XP per kill ignores nearby player names",
+            "Drops worth 50k or more have a name and price"
           ],
           "features": [
             "slayer-spawn-soon",

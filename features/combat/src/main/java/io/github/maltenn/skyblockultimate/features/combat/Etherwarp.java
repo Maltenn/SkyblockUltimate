@@ -13,12 +13,15 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.EtherwarpHit;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @RegisterFeature(id = "combat.etherwarp")
@@ -26,6 +29,8 @@ public final class Etherwarp implements Feature {
     public static final Setting<Boolean> LABEL = Setting.toggle("combat.etherwarp.label", true);
     public static final Setting<Boolean> FAILS = Setting.toggle("combat.etherwarp.show_fails", true);
     public static final Setting<Boolean> DISTANCE = Setting.toggle("combat.etherwarp.distance", false);
+    /** Instant Transmission, Wither Impact and the other jumps of a few blocks. */
+    public static final Setting<Boolean> SHORT = Setting.toggle("combat.etherwarp.short", false);
     public static final ValueKey<String> STATE = ValueKey.of("combat.etherwarp_state", String.class);
     public static final ValueKey<Double> METRES = ValueKey.of("combat.etherwarp_distance", Double.class);
 
@@ -40,6 +45,10 @@ public final class Etherwarp implements Feature {
     private boolean conduit;
     private long cost;
     private int range;
+    /** Blocks of the held item's short teleport, 0 without one. */
+    private int hop;
+    private boolean ether;
+    private Vec3 floor;
     private EtherwarpHit last;
     private String status;
 
@@ -53,6 +62,7 @@ public final class Etherwarp implements Feature {
         mark.category(MarkerLook.HELPERS);
         state = context.own(values.publish(STATE));
         metres = context.own(values.publish(METRES));
+        context.own(settings.onChange(SHORT, ignored -> equip(values.get(SkyblockValues.HELD_ITEM))));
         for (var option : List.of(LABEL, FAILS, DISTANCE)) {
             context.own(settings.onChange(option, ignored -> last = null));
         }
@@ -62,7 +72,9 @@ public final class Etherwarp implements Feature {
 
     private void equip(Optional<SkyblockItem> held) {
         var item = held.orElse(null);
-        if (item == null || !capable(item)) {
+        ether = item != null && capable(item);
+        hop = item == null || !settings.get(SHORT) ? 0 : hop(item);
+        if (!ether && hop == 0) {
             if (task != null) task.close();
             task = null;
             clear();
@@ -84,7 +96,33 @@ public final class Etherwarp implements Feature {
         };
     }
 
+    static int hop(SkyblockItem item) {
+        int tuned = Math.clamp(item.number("tuned_transmission").orElse(0).intValue(), 0, 4);
+        return switch (item.id()) {
+            case "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" -> 8 + tuned;
+            case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> 10;
+            case "SINSEEKER_SCYTHE" -> 4 + tuned;
+            case "ASPECT_OF_THE_LEECH_1" -> 3;
+            case "ASPECT_OF_THE_LEECH_2" -> 4;
+            case "ASPECT_OF_THE_LEECH_3" -> 5;
+            default -> 0;
+        };
+    }
+
+    /** The block a short teleport ends on, faint, as it follows the crosshair all the time. */
+    private void hop() {
+        var next = blocks.landing(hop).orElse(null);
+        if (status != null) clear();
+        if (Objects.equals(next, floor)) return;
+        floor = next;
+        mark.set(next == null ? List.of()
+                : List.of(new Shape.Outline(Box.block((int) next.x(), (int) next.y(), (int) next.z()), 0x9974b9ff,
+                        false, false)));
+    }
+
     private void clear() {
+        if (floor != null) mark.set(List.of());
+        floor = null;
         if (status != null) {
             state.clear();
             metres.clear();
@@ -95,11 +133,13 @@ public final class Etherwarp implements Feature {
     }
 
     private void tick() {
-        var hit = blocks.etherwarp(range).orElse(null);
+        var hit = ether ? blocks.etherwarp(range).orElse(null) : null;
         if (hit == null || !conduit && !hit.sneaking()) {
-            clear();
+            if (hop > 0) hop();
+            else clear();
             return;
         }
+        floor = null;
         String next = switch (hit.outcome()) {
             case TOO_FAR -> "Too far";
             case NO_ROOM -> "No room";

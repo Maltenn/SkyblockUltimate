@@ -154,4 +154,14 @@ class CocoonsTest {
         label("Crypt Ghoul 7.0s");
         assertTrue(values.get(TEXTURE).isEmpty());
     }
+
+    @Test
+    void onlyWhatTheQuestNeeds() {
+        assertTrue(Cocoons.wanted("Crypt Ghoul", null));
+        assertTrue(Cocoons.wanted("Mob", "Revenant Horror IV"));
+        assertFalse(Cocoons.wanted("Crypt Ghoul", "Revenant Horror IV"));
+        assertTrue(Cocoons.wanted("Revenant Champion", "Revenant Horror IV"));
+        assertFalse(Cocoons.wanted("Tarantula Beast", "Revenant Horror IV"));
+        assertTrue(Cocoons.wanted("Revenant Horror", "Revenant Horror IV"));
+    }
 }

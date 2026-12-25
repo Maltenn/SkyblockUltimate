@@ -20,12 +20,15 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Advice;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Dagger;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Tier;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -35,6 +38,8 @@ import java.util.regex.Matcher;
 public final class BlazeDaggers implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.blaze_daggers.sound", true);
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.blaze_daggers.title", false);
+    /** Your own boss gets its colour from {@link BossHighlight}. */
+    public static final Setting<Boolean> DEMONS = Setting.toggle("combat.blaze_daggers.demons", true);
     public static final Setting<Boolean> HIDE_CHAT = Setting.toggle("combat.blaze_daggers.hide_chat", false);
 
     public static final ValueKey<String> ATTUNEMENT = ValueKey.of("slayer.blaze_attunement", String.class);
@@ -68,6 +73,8 @@ public final class BlazeDaggers implements Feature {
         }
     }
 
+    private WorldShapes.Handle boxes;
+    private boolean drawn;
     private InstantSource clock;
     private InventoryQuery inventory;
     private Settings settings;
@@ -104,9 +111,13 @@ public final class BlazeDaggers implements Feature {
             held = DaggerAdvice.held(item.orElse(null));
             update();
         }));
-        context.own(context.service(Mobs.class).need());
+        Mobs mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        boxes = context.own(context.service(WorldShapes.class).add(List.of()));
+        drawn = false;
         context.on(MobsUpdated.class, event -> {
             visible = select(event.mobs());
+            demons(event.mobs(), values.get(SlayerTracker.PROGRESS).orElse(""));
             update();
         });
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -134,6 +145,23 @@ public final class BlazeDaggers implements Feature {
                 settings.get(HIDE_CHAT) && (STRIKE.compiled().matcher(line).matches()
                         || REDUCED.compiled().matcher(line).matches())
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+    }
+
+    /** Quazii and Typhoeus, in the colour of the shield each of them has now, while your boss is up. */
+    private void demons(List<Mob> mobs, String progress) {
+        List<Shape> shapes = new ArrayList<>();
+        if (visible != null && settings.get(DEMONS) && SlayerTracker.fighting(progress)) {
+            for (Mob mob : mobs) {
+                if (shapes.size() == 4) break;
+                if (mob.box().isEmpty() || mob.spawnedBy().isPresent()) continue;
+                Shield shield = read(mob.lines());
+                if (shield != null && shield.need() != null) {
+                    shapes.add(new Shape.Outline(mob.box().get().grow(0.1), shield.need().color(), false, false));
+                }
+            }
+        }
+        if (drawn || !shapes.isEmpty()) boxes.set(shapes);
+        drawn = !shapes.isEmpty();
     }
 
     /** What one line of a tag says; no need means immune. */

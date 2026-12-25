@@ -222,4 +222,31 @@ class SlayerProfitTest {
         harness.ticks(21);
         assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
     }
+
+    @Test
+    void namesTheDropsWorthPickingUp() {
+        var ground = new java.util.ArrayList<io.github.maltenn.skyblockultimate.api.world.GroundDrop>();
+        for (String id : List.of("SCYTHE_BLADE", "ROT")) {
+            ground.add(new io.github.maltenn.skyblockultimate.api.world.GroundDrop(ground.size(),
+                    io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id", id), id,
+                            List.of(), 1).orElseThrow(), new io.github.maltenn.skyblockultimate.api.world.Vec3(1, 64, 1)));
+        }
+        harness.services().setGroundDrops(new io.github.maltenn.skyblockultimate.api.world.GroundDrops() {
+            @Override public List<io.github.maltenn.skyblockultimate.api.world.GroundDrop> near(double range) {
+                return ground;
+            }
+        });
+        harness.ticks(4);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+        start(REV);
+        harness.ticks(4);
+        var shapes = harness.services().worldShapes().shapes();
+        assertEquals(1, shapes.size());
+        var label = (io.github.maltenn.skyblockultimate.api.world.Shape.Label) shapes.getFirst();
+        assertEquals("SCYTHE_BLADE 18.2M", label.text());
+        assertFalse(label.throughWalls());
+        settings.set(SlayerProfit.GROUND_LABELS, false);
+        harness.ticks(4);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+    }
 }

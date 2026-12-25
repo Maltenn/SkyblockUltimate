@@ -74,6 +74,8 @@ public final class SlayerTracker implements Feature {
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
             Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3);
+    /** Only the line of a meter with a chosen drop: the card shows its progress. */
+    public static final Setting<Boolean> RNG_QUIET = Setting.toggle("combat.slayer.rng_quiet", true).more();
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
     public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
@@ -414,6 +416,8 @@ public final class SlayerTracker implements Feature {
                     DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
         } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
+            values.get(BossHighlight.FRENZY_STACKS).filter(n -> n > 0).ifPresent(n -> rows.add(
+                    Ui.row("Bloodfrenzy", Long.toString(n), n >= 5 ? Tone.DANGER : Tone.WARNING)));
         }
         if (health.isPresent()) {
             rows.add(Ui.row("Boss health", shortNumber(health.get()), Tone.DANGER));

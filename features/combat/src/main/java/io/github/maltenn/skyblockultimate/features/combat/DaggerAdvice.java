@@ -34,6 +34,16 @@ final class DaggerAdvice {
             return name().charAt(0) + key().substring(1);
         }
 
+        /** Close to the colour of the word above the boss, but Ashen light enough to see in the dark. */
+        int color() {
+            return switch (this) {
+                case ASHEN -> 0xFF8C8C8C;
+                case AURIC -> 0xFFFFD84A;
+                case SPIRIT -> 0xFFFFFFFF;
+                case CRYSTAL -> 0xFF55FFFF;
+            };
+        }
+
         Attunement other() {
             return switch (this) {
                 case ASHEN -> AURIC;

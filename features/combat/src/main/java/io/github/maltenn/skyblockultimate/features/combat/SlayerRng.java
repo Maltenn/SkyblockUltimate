@@ -6,11 +6,13 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -113,6 +115,11 @@ final class SlayerRng {
                 update(quest, previous.afterBoss(number(match.group("xp")), observed.contains(quest)));
             }
         }));
+        Settings settings = context.service(Settings.class);
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+                line.contains("RNG Meter - ") && settings.get(SlayerTracker.RNG_QUIET) && quest != null
+                        && meter(quest).goal() > 0 && UPDATE.compiled().matcher(line).matches()
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.on(PricesUpdated.class, ignored -> {
             if (displayed != null) publish(meter(displayed));
         });

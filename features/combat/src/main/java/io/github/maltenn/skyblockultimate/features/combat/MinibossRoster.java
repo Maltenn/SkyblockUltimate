@@ -61,6 +61,14 @@ final class MinibossRoster {
         return tier < 3 || tier > 5 ? Set.of() : kind.roster.get(tier - 3);
     }
 
+    /** Whatever the running quest: a name on any roster. */
+    static boolean known(String mobName) {
+        for (SlayerKind kind : SlayerKind.values()) {
+            if (names(kind, 5).contains(mobName)) return true;
+        }
+        return false;
+    }
+
     static boolean isMiniboss(String mobName, Quest quest) {
         String stripped = mobName.strip();
         for (String name : names(quest.kind(), quest.tier())) {

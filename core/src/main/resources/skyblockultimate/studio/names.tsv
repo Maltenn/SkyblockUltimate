@@ -2599,6 +2599,7 @@ slayer.blaze_dagger	Dagger you hold
 slayer.blaze_dagger_mode	Mode of your dagger
 slayer.blaze_hits_left	Hits left on this attunement
 slayer.blaze_wrong_hits	Hits with the wrong dagger
+slayer.bloodfrenzy	Bloodfrenzy stacks of your boss
 slayer.boss_dps	Damage per second on the boss
 slayer.boss_health	Boss health
 slayer.boss_max_health	Boss max health
