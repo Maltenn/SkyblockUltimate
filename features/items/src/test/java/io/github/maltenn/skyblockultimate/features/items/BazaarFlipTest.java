@@ -119,7 +119,7 @@ class BazaarFlipTest {
         assertEquals(1, lines.size());
         assertTrue(get(CARD).profit() < 0);
         chat("[Bazaar] Cancelled! Refunded 123 coins from cancelling Buy Order!");
-        assertTrue(get(CARD).draw().toString().contains("Check Manage Orders"));
+        assertTrue(get(CARD).draw().toString().contains("Open Manage Orders to update"));
         chat("[Bazaar] Sell Offer Setup! 5x Coal for 100 coins.");
         chat("[Bazaar] Cancelled! Refunded 5x Coal from cancelling Sell Offer!");
         assertEquals("Coal", get(BazaarReorder.ITEM));

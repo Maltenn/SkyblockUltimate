@@ -168,7 +168,7 @@ class WitchStewTest {
     @Test void unknownSacksAreNotZero() {
         open(needs(10, "Moss x64"));
         assertTrue(panel().contains("Moss×64"), panel());
-        assertTrue(panel().contains("Sacksnotread"), panel());
+        assertTrue(panel().contains("Openyoursacks"), panel());
         assertNull(value(WitchStew.MISSING));
         carry("MOSS", "Moss", 12);
         assertTrue(panel().contains("Moss12+/64"), panel());
@@ -213,7 +213,7 @@ class WitchStewTest {
         String text = panel();
         assertTrue(text.contains("MysteryHerb×7"), text);
         assertTrue(text.contains("Awholepumpkin"), text);
-        assertFalse(text.contains("Sacksnotread"), text);
+        assertFalse(text.contains("Openyoursacks"), text);
         assertNull(value(WitchStew.MISSING));
     }
 

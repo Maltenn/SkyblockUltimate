@@ -24,15 +24,15 @@ final class SackDisplay {
         var rows = new ArrayList<Element>();
         double net = values.get(SackChanges.WINDOW_NET).orElse(0.0);
         boolean unknown = panel.get().incomplete() && panel.get().items().stream().noneMatch(SackLedger.Item::priced);
-        rows.add(Ui.row("Value, last " + panel.get().minutes() + "m", unknown ? "?" : signed(net) + (panel.get().npc() ? " NPC" : ""),
+        rows.add(Ui.row("Value, last " + panel.get().minutes() + "m", unknown ? "No price" : signed(net) + (panel.get().npc() ? " NPC" : ""),
                 net > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         double rate = values.get(SackChanges.RATE).orElse(0.0);
         if (!unknown && rate != 0) rows.add(Ui.row("Value/h", signed(rate))); // 0 while it is still measuring
         for (var item : panel.get().items()) {
             rows.add(Ui.row(item.name() + " " + count(item.delta()),
-                    item.priced() ? value(item) + " coins" : "no price"));
+                    item.priced() ? value(item) + " coins" : "No price"));
         }
-        if (panel.get().incomplete()) rows.add(Ui.hint("Some items have no price"));
+        if (panel.get().incomplete() && !unknown) rows.add(Ui.hint("Some items have no price"));
         return Ui.card(Ui.header("Sack changes"), rows);
     }
 

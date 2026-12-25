@@ -222,8 +222,8 @@ public final class ConnectionMonitor implements Feature {
         Tone pingTone = latency == null ? Tone.NEUTRAL : latency > 2 * warn ? Tone.DANGER
                 : latency > warn ? Tone.WARNING : Tone.NEUTRAL;
         long length = v.get(STALL_MS).orElse(0L);
-        String pingText = latency == null ? "?" : latency + " ms ping"
-                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " from tab list" : "");
+        String pingText = latency == null ? "No ping yet" : latency
+                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " ms from tab list" : " ms ping");
         Element cause = switch (v.get(LAST_CAUSE).orElse("")) {
             case "network" -> Ui.chip("Network", Tone.WARNING);
             case "server" -> Ui.chip("Server", Tone.WARNING);
@@ -235,7 +235,7 @@ public final class ConnectionMonitor implements Feature {
         // readings stay visible, each with one label.
         Element server = "waiting".equals(v.get(STATE).orElse(""))
                 ? Ui.row("Server", "No answer · " + seconds(length), Tone.WARNING)
-                : Ui.row("Server", speed == null ? "?" : decimal(speed) + " TPS", serverTone);
+                : Ui.row("Server", speed == null ? "Not known yet" : decimal(speed) + " TPS", serverTone);
         long network = v.get(NETWORK_STALLS).orElse(0L), lag = v.get(SERVER_STALLS).orElse(0L);
         long game = v.get(CLIENT_STALLS).orElse(0L);
         var freezes = new StringJoiner(" · ");

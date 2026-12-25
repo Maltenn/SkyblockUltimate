@@ -78,7 +78,7 @@ public final class MirrorRoutes implements Feature {
             if (best > 0) rows.add(Ui.row("Best time", TimeText.clock(best)));
             rows.add(Ui.row("Falls", Long.toString(falls)));
             if (!status.isEmpty()) rows.add(Ui.hint(status));
-            if (stop == 0 && status.equals("Recording")) rows.add(Ui.hint("Fall once or record to learn"));
+            if (stop == 0 && status.equals("Recording")) rows.add(Ui.hint("Start the run and your way is saved"));
             return Ui.card(Ui.header(room, Ui.value("Stop " + stop + (total == 0 ? "" : "/" + total), Tone.NEUTRAL)), rows);
         }
     }

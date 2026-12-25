@@ -388,7 +388,7 @@ public final class DianaGear implements Feature {
         String note = "";
         if (cloak != null && cloak.mythos() && book.mythos() != null && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1);
+            note = "Golden Fleece not compared: Mythos set drops from " + book.mythos() + " to " + (book.mythos() - 1);
         if (note.isEmpty() && cloak != null && !cloak.id().equals("EMPTY") && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
             note = "Golden Fleece not compared: cloak bonus not read";

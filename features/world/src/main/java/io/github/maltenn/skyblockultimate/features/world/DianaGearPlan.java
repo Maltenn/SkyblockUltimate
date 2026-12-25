@@ -22,13 +22,13 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
                                Function<String, Optional<CraftQuote>> quotes) {
         var builder = new Builder(book, math, options, quotes, new ArrayList<>());
         long unknown = DianaGearRead.SLOTS.stream().filter(s -> book.get(s) == null || book.get(s).id().equals("UNKNOWN")).count();
-        String hint = unknown > 0 ? "Open Stats & Equipment" : "";
+        String hint = unknown > 0 ? "Open Stats & Equipment to read the rest" : "";
         builder.replace("helmet", "CROWN_OF_GREED", "Crown of Greed");
         builder.replace("cloak", "GOLDEN_FLEECE", "Golden Fleece");
         var pet = book.get("griffin");
         if (pet == null || book.get("petsComplete") == null) {
             unknown++;
-            if (hint.isEmpty()) hint = "Open Pets";
+            if (hint.isEmpty()) hint = "Open Pets to read the rest";
         } else {
             if (pet.id().equals("GRIFFIN;4") && math.tier() != Rarity.MYTHIC)
                 builder.add("griffin", "GRIFFIN;5", "Mythic Griffin", null, 1, "Manticore and King Minos");
@@ -50,7 +50,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         }
         if (attrs == null || !attrs.complete()) {
             unknown++;
-            if (hint.isEmpty()) hint = "Open Attribute Menu";
+            if (hint.isEmpty()) hint = "Open the Attribute Menu to read the rest";
         }
         if (attrs != null) attrs.byShard().forEach((id, level) -> {
             var facts = DianaGearTable.DATA.get(id);

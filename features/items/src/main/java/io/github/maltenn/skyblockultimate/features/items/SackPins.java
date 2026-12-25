@@ -271,7 +271,7 @@ public final class SackPins implements Feature {
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : (partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
+        render(rows, off ? "" : partial && total == 0 ? "No price" : Format.coins(total) + (partial ? "+" : "") + sourceLabel());
         if (deltas.isEmpty()) return;
         List<News> news = new ArrayList<>();
         for (var row : rows) {
@@ -337,8 +337,8 @@ public final class SackPins implements Feature {
     static Element content(ValueReader values) {
         var data = values.get(CARD).orElse(null);
         if (data == null) return Element.EMPTY;
-        return Ui.card(Ui.header("Pinned", data.coins.isEmpty() ? Element.EMPTY :
-                Ui.value(data.coins + (data.coins.startsWith("no") ? "" : " coins"))), data.body);
+        return Ui.card(Ui.header("Pinned items", data.coins.isEmpty() ? Element.EMPTY :
+                Ui.value(data.coins + (data.coins.equals("No price") ? "" : " coins"))), data.body);
     }
 
     private void render(List<PinBoard.Row> rows, String coins) {
@@ -369,7 +369,7 @@ public final class SackPins implements Feature {
                     (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s / 3600 + "h"))));
         }
         if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings pinned sack items"));
-        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not read: write Coal:20k<10"));
+        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not understood: write Coal:20k<10"));
         var next = new Card(coins, List.copyOf(body), happening);
         if (!next.equals(shown)) {
             shown = next;
@@ -379,8 +379,9 @@ public final class SackPins implements Feature {
 
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
-            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "?";
-            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
+            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins"
+                    : settings.get(PRICE).equals("off") ? "" : "No price";
+            case "fill" -> e.fill() < 0 ? "Size unknown" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
             default -> row.perHour().isEmpty() ? "" : (row.perHour().getAsDouble() > 0 ? "+" : "")
                     + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
         };
