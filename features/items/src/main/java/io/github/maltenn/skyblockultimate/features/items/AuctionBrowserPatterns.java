@@ -29,14 +29,14 @@ final class AuctionBrowserPatterns {
     /** Source: SBU raw recording 2026-12-17 (not committed), Skyblocker AuctionBrowserScreen.java; VERIFIED */
     static final TextPattern SELLER = TextPattern.of("menu.ah_browser.seller",
             "Seller: (?:(?:\\[[^\\]]+\\] )?(?<name>\\w{1,16})|Refreshing\\.\\.\\.)",
-            "Seller: [MVP++] Rvoy", "Seller: [VIP] SaltedCaramels", "Seller: Spleecakes",
-            "Seller: Refreshing...", "Seller: [MVP+] FakeReal");
+            "Seller: [MVP++] Player1", "Seller: [VIP] Player2", "Seller: Player3",
+            "Seller: Refreshing...", "Seller: [MVP+] Player4");
     /** Source: SBU raw recording 2026-12-17 (not committed), Skyblocker AuctionBrowserScreen.java; VERIFIED */
     static final TextPattern ENDS = TextPattern.of("menu.ah_browser.ends",
             "Ends in: (?=\\d)(?:(?<d>\\d{1,3})d *)?(?:(?<h>\\d{1,3})h *)?"
                     + "(?:(?<m>\\d{1,3})m *)?(?:(?<s>\\d{1,3})s)?",
             "Ends in: 7d", "Ends in: 01h 05m 11s", "Ends in: 06h 26m 28s", "Ends in: 10d");
-    /** Source: Skyblocker AuctionViewScreen.java; OBSERVED */
+    /** Source: Skyblocker AuctionViewScreen.java; OBSERVED in the view of one auction, UNVERIFIED on a browser page (no reference) */
     static final TextPattern BUY_IN = TextPattern.of("menu.ah_browser.buy_in",
             "Can buy in: (?<time>.+)", "Can buy in: 5s", "Can buy in: 1m");
     /** Source: no reference; UNVERIFIED */

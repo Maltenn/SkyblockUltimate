@@ -77,6 +77,8 @@ corrupted relic cauldron > dungeons.relics
 secret waypoints > dungeons.room_marks
 where are the secrets in this room > dungeons.room_marks
 share a pack of room waypoints > dungeons.room_marks
+secret routes > dungeons.room_marks
+secret tracker item > dungeons.secret_tracker
 room name > dungeons.rooms
 what room am i in > dungeons.rooms
 totem animation mask pop > dungeons.save_animation

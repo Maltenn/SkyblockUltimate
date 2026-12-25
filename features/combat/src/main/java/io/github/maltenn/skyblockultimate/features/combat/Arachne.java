@@ -165,7 +165,7 @@ public final class Arachne implements Feature {
         listen(context, AreaBosses.BOSS, m -> {
             // Dispatch order is unspecified. Leave the more specific lines to their own readers.
             if (!ArachnePatterns.START.compiled().matcher(m.text()).matches()
-                    && !ArachnePatterns.AWAKENING.compiled().matcher(m.text()).matches()
+                    && !ArachnePatterns.outsideFight(m.text())
                     && !ArachnePatterns.BORED.compiled().matcher(m.text()).matches()) arrive(Kind.UNKNOWN);
         });
         listen(context, AreaBosses.DEAD, m -> down());
@@ -262,6 +262,8 @@ public final class Arachne implements Feature {
             }
             return;
         }
+        // Speech that is not known as her arrival does not end a running countdown.
+        if (kind == Kind.UNKNOWN && fight.state == SUMMONING && range != null) return;
         if (fight.state != SUMMONING) {
             if (kind == Kind.UNKNOWN && fight.state != IDLE) return;
             recap();

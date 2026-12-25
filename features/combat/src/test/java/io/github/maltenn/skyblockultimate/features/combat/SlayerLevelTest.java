@@ -273,8 +273,9 @@ class SlayerLevelTest {
         assertEquals(List.of("Zombie Slayer LVL 9!"), lines);
     }
 
-    private static SlotItem item(int slot, String name, String lore) {
-        return new SlotItem(slot, "minecraft:stone", null, 1, GameText.of(name), List.of(GameText.of(lore)));
+    private static SlotItem item(int slot, String name, String... lore) {
+        return new SlotItem(slot, "minecraft:stone", null, 1, GameText.of(name),
+                Stream.of(lore).map(GameText::of).toList());
     }
 
     private void open(String title, SlotItem... items) {
@@ -322,6 +323,26 @@ class SlayerLevelTest {
         assertTrue(panel().isEmpty());
         assertTrue(harness.services().tooltips().iconLines(List.of(REWARD), false).isEmpty());
         harness.accept(new Facts.MenuClosed(1));
+    }
+
+    @Test
+    void liveMenuKeepsItsAmountsOnTheNextLine() {
+        // Shape of the menu in a live recording (2026-12-17).
+        String[] tier = {"\ue02f Bloodfrenzy", "Reward: 1,500 Wolf Slayer XP", "  + Boss drops"};
+        open("Sven Packmaster", item(28, "Boss Leveling Rewards", "Wolf Slayer LVL", "", "Current LVL: 7", "",
+                "Wolf Slayer XP to LVL 8:", "                     150,000/400k", "", "Click to view levels!"),
+                item(15, "Sven Packmaster V", tier));
+        assertEquals(7L, values.get(SlayerLevel.CURRENT).orElseThrow());
+        assertEquals(150_000L, values.get(SlayerLevel.XP).orElseThrow());
+        assertEquals(250_000L, values.get(SlayerLevel.LEFT).orElseThrow());
+        assertTrue(panel().containsKey("Tier V"));
+        // The hovered lore still has its icon, the menu's has not.
+        assertEquals("LVL 8 in 167 bosses",
+                harness.services().tooltips().iconLines(List.of(tier), false).getFirst().text());
+        harness.accept(new Facts.MenuClosed(1));
+        open("Voidgloom Seraph", item(28, "Boss Leveling Rewards", "Current LVL: 9"));
+        assertEquals(9L, values.get(Id.of("slayer.level.enderman")).orElseThrow());
+        assertTrue(values.get(SlayerLevel.MAXED).orElseThrow());
     }
 
     @Test

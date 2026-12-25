@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { call, env, joins, player, signIn } from './helpers.js';
+import { describe, expect, it, vi } from 'vitest';
+import { call, joins, player, signIn } from './helpers.js';
 import { serverIdOf } from '../src/auth.js';
 
 describe('Mojang sign-in', () => {
@@ -69,10 +69,12 @@ describe('Mojang sign-in', () => {
   it('refuses an expired nonce', async () => {
     const p = player();
     const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
-    await env.DB.prepare('UPDATE auth_nonces SET expires = 0 WHERE nonce = ?1').bind(start.body.nonce).run();
     joins.set(await serverIdOf(start.body.nonce), p);
+    const later = vi.spyOn(Date, 'now').mockReturnValue(start.body.expires + 1);
     const r = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
+    later.mockRestore();
     expect(r.status).toBe(401);
+    expect(r.body.error).toBe('bad_nonce');
   });
 
   it('limits sign-in attempts per name', async () => {

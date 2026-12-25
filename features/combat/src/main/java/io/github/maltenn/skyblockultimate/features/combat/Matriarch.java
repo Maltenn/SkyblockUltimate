@@ -156,6 +156,7 @@ public final class Matriarch implements Feature {
 
     private void configureTextures() {
         textures.clear();
+        textures.addAll(HeadSkins.HEAVY_PEARL);
         var tokens = new StringTokenizer(settings.get(TEXTURES), ",");
         while (tokens.hasMoreTokens()) {
             String hash = tokens.nextToken().strip();

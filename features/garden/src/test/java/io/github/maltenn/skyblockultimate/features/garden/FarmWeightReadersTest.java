@@ -41,6 +41,7 @@ class FarmWeightReadersTest {
                 "Permanently gain +4 Farming Fortune per tier.", "You have: +12 Farming Fortune")).get("anita_tier").value());
         assertTrue(read(menu("unknown", "Anita", "", "Extra Farming Fortune")).isEmpty());
         assertEquals(86, read(menu("bestiary", "Garden", "", "Beetle VII", "Kills: 86")).get("pest.Beetle").value());
+        assertFalse(read(menu("bestiary", "The Garden", "", "Beetle VII", "Kills: 86")).isEmpty());
         assertTrue(read(menu("bestiary", "Hub", "", "Beetle VII", "Kills: 86")).isEmpty());
     }
 

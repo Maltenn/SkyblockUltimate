@@ -319,4 +319,14 @@ class MatriarchTest {
         assertTrue(shapes().isEmpty());
         assertTrue(values.published().stream().noneMatch(id -> id.value().startsWith(PREFIX)));
     }
+
+    @Test
+    void pearlsAreKnownBySkinWithoutAnItem() {
+        area(BELLY);
+        String skin = HeadSkins.HEAVY_PEARL.iterator().next();
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.HEAD, "texture:" + skin, 0, 64, 0, 1, 2, null, 1L),
+                new SeenEntity(2, SeenEntity.HEAD, "texture:" + skin, 0, 65, 0, 1, 2, null, 1L))));
+        assertEquals(1L, value("piles"));
+    }
 }

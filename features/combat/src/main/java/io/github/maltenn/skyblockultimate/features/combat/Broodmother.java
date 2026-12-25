@@ -61,6 +61,7 @@ public final class Broodmother implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private InstantSource time;
+    private final AreaTab areaTab = new AreaTab();
     private Tracker tracker;
     private BroodBook book;
     private BroodTimes times;
@@ -139,7 +140,7 @@ public final class Broodmother implements Feature {
         }));
         context.own(settings.onChange(AreaBosses.REMIND, ignored -> refresh(time.instant())));
         // Publish before AreaBosses handles the same widget, even on a first Imminent.
-        context.on(TabWidgetChanged.class, EventPriority.EARLY, event -> event.widget().ifPresent(this::tab));
+        context.on(TabWidgetChanged.class, EventPriority.EARLY, event -> event.widget().ifPresent(this::areaTab));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         // A boss may appear and die between two one-second HP polls.
         context.on(MobsUpdated.class, event -> {
@@ -155,7 +156,7 @@ public final class Broodmother implements Feature {
         context.on(MobDied.class, this::died);
         context.scheduler().every(20, this::poll);
         var state = context.service(SkyblockState.class);
-        state.tabList().widgets().forEach(this::tab);
+        state.tabList().widgets().forEach(this::areaTab);
         sidebar(state.sidebar());
     }
 
@@ -176,7 +177,7 @@ public final class Broodmother implements Feature {
     /** The tab list often comes before the profile line and does not repeat itself. */
     private void identified() {
         load(!profiled && !server.isBlank());
-        if (!profiled) context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        if (!profiled) context.service(SkyblockState.class).tabList().widgets().forEach(this::areaTab);
         profiled = true;
     }
 
@@ -194,6 +195,7 @@ public final class Broodmother implements Feature {
     }
 
     private void travel(boolean sameVisit) {
+        areaTab.forget();
         Instant now = time.instant();
         server = here() ? values.get(SkyblockValues.SERVER).orElse("") : "";
         cycle.server(server, now);
@@ -215,6 +217,10 @@ public final class Broodmother implements Feature {
             demand = null;
             lastBody = boss = null;
         }
+    }
+
+    private void areaTab(TabWidget widget) {
+        if (here()) areaTab.read(widget, this::tab);
     }
 
     private void tab(TabWidget widget) {

@@ -23,34 +23,47 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Maddox lore needs a recording. Only explicit lock text excludes a tier. */
+/** Only explicit lock text excludes a tier. */
 final class SlayerLevelMenus implements Tooltips.ShiftProvider {
-    /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni SlayerType.kt, Skyblocker SlayerType.java; VERIFIED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_boss",
             "Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord"
                     + "|(?:Riftstalker )?Bloodfiend|Atoned Horror|Conjoined Brood",
             "Revenant Horror", "Atoned Horror", "Conjoined Brood", "Bloodfiend");
-    /** Source: no reference; UNVERIFIED */
+    /** The amounts stand on the next line. Source: recording 2026-12-17 (not committed); VERIFIED */
     static final TextPattern PROGRESS = TextPattern.anchored("menu.combat.slayer_level_progress", " Slayer XP to LVL ",
-            SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d): (?<xp>" + SlayerLevel.NUMBER
-                    + ")\\s*/\\s*(?<goal>" + SlayerLevel.NUMBER + ")", "Zombie Slayer XP to LVL 8: 276,544/400,000");
+            SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d):(?: (?<xp>" + SlayerTracker.NUMBER
+                    + ")\\s*/\\s*(?<goal>" + SlayerTracker.NUMBER + "))?",
+            "Enderman Slayer XP to LVL 8:", "Zombie Slayer XP to LVL 8: 276,544/400,000");
+    /** The line under a progress heading, here and in the RNG meter. Source: recording 2026-12-17 (not committed); VERIFIED */
+    static final TextPattern BAR = TextPattern.anchored("menu.combat.slayer_progress_bar", "/",
+            "(?<xp>" + SlayerTracker.NUMBER + ")\\s*/\\s*(?<goal>" + SlayerTracker.NUMBER + ")",
+            "211,598/400k", "2,631,638/25M");
+    /** Source: recording 2026-12-17 (not committed); VERIFIED */
+    static final TextPattern CURRENT = TextPattern.anchored("menu.combat.slayer_level_current", "Current LVL: ",
+            "Current LVL: (?<level>\\d)", "Current LVL: 7");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern MAX = TextPattern.of("menu.combat.slayer_level_maxed",
             ".*LVL MAXED OUT.*|.*Max level reached.*", "LVL MAXED OUT!", "Max level reached");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: recording 2026-12-17 (not committed); VERIFIED */
     static final TextPattern REWARD = TextPattern.anchored("menu.combat.slayer_tier_reward", "Reward: ",
             "Reward: (?<xp>" + SlayerLevel.NUMBER + ") " + SlayerLevel.WORD + " Slayer XP.*",
-            "Reward: 500 Zombie Slayer XP + Boss drops");
-    /** Source: no reference; UNVERIFIED */
+            "Reward: 5 Wolf Slayer XP", "Reward: 500 Zombie Slayer XP + Boss drops");
+    /** Source: recording 2026-12-17 (not committed); VERIFIED */
     static final TextPattern LEVEL = TextPattern.anchored("menu.combat.slayer_line_level", " Slayer: LVL ",
-            SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 7");
+            SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 9");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
             "(?i)(?:Requires .*|Locked!?|Slay .+!)", "Requires Combat Level XXV!", "LOCKED");
 
+    private static final Pattern ICONS = Pattern.compile("[\\p{Co}\\x{10000}-\\x{10FFFF}]");
+
     private final TitleMatch title = new TitleMatch(TITLE);
     private final LineMatcher progress = new LineMatcher(PROGRESS);
+    private final LineMatcher bar = new LineMatcher(BAR);
+    private final LineMatcher current = new LineMatcher(CURRENT);
     private final LineMatcher max = new LineMatcher(MAX);
     private final LineMatcher reward = new LineMatcher(REWARD);
     private final LineMatcher level = new LineMatcher(LEVEL);
@@ -106,14 +119,22 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
             if (tier != null && tier.line() == line) {
                 readTier(tier, item);
             } else if (LineMatcher.once(RewardPatterns.BUTTON, item.name()) != null) {
+                int next = 0;
                 for (String lore : item.lore()) {
                     String text = lore.strip();
                     if (max.matches(text)) {
                         read = new SlayerLevelState(line.maxLevel(), -1, -1, true, "menu");
                     }
+                    var now = current.match(text);
+                    if (now != null) feature.levelOnly(line, Integer.parseInt(now.group("level")), false);
                     var match = progress.match(text);
-                    if (match == null || !line.word.equals(match.group("word"))) continue;
-                    int next = Integer.parseInt(match.group("next"));
+                    if (match != null) {
+                        next = line.word.equals(match.group("word")) ? Integer.parseInt(match.group("next")) : 0;
+                        if (match.group("goal") == null) continue;
+                    } else {
+                        match = next == 0 ? null : bar.match(text);
+                    }
+                    if (match == null) continue;
                     long xp = number(match, "xp");
                     long goal = number(match, "goal");
                     if (next > 0 && next <= line.maxLevel() && goal > 0 && xp <= goal) {
@@ -127,7 +148,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
     }
 
     private static long number(Matcher match, String group) {
-        return Long.parseLong(match.group(group).replace(",", ""));
+        return SlayerTracker.amount(match.group(group));
     }
 
     private void readTier(Tier tier, MenuItem item) {
@@ -217,12 +238,22 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         if (menu == null || boss(menu) == null) return List.of();
         String name = null;
         for (MenuItem item : menu.items()) {
-            if (item.lore().equals(lore)) {
+            if (sameLore(item.lore(), lore)) {
                 if (name != null) return List.of();
                 name = item.name();
             }
         }
         return name == null ? List.of() : tooltip(name);
+    }
+
+    /** The hovered lore still holds the icon glyphs that the menu's own lines have lost. */
+    private static boolean sameLore(List<String> menu, List<String> hovered) {
+        if (menu.size() != hovered.size()) return false;
+        for (int i = 0; i < menu.size(); i++) {
+            if (!menu.get(i).equals(hovered.get(i))
+                    && !menu.get(i).strip().equals(ICONS.matcher(hovered.get(i)).replaceAll("").strip())) return false;
+        }
+        return true;
     }
 
     private List<TooltipLine> tooltip(String name) {

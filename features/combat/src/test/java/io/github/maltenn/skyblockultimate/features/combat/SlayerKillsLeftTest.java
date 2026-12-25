@@ -263,6 +263,16 @@ class SlayerKillsLeftTest {
         assertEquals("Atoned Champion", values.get(SlayerTracker.KILL_TARGET).orElseThrow());
     }
 
+    /** Live bosses have no skull, only the owner line: their death is no kill to farm. */
+    @Test
+    void theBossYouKilledIsNoTarget() {
+        xp(0);
+        Deaths.post(harness, new MobDied(++id, "Conjoined Brood", OptionalLong.empty(),
+                List.of("[Lv396] \uE074 Conjoined Brood 0/20M❤", "Player1's SLAYER BOSS"), true));
+        xp(200);
+        hidden();
+    }
+
     @Test
     void rememberedTargetFeedsSpawnWarningAndExpiresWithoutQuestKill() {
         List<Map<String, Object>> warnings = new ArrayList<>();
