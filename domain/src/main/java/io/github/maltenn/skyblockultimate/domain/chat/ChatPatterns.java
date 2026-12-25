@@ -18,11 +18,14 @@ public final class ChatPatterns {
     private static final String RANK = "(?:\\[[A-Za-zዞ][A-Za-z0-9ዞ+ -]*\\] )?";
     private static final String PLAYER = RANK + NAME;
     private static final String EMBLEM = "(?:[\\p{S}\\p{Co}ᛝ] )?";
+    /** Behind a level or a channel. A quarter of the level emblems are letters or punctuation (Skyblocker
+     * Constants.LEVEL_EMBLEMS), and of a private-use or emoji one the cleaned line keeps only the space. */
+    private static final String ANY_EMBLEM = "(?:[^\\s\\[\\]A-Za-z0-9_]? )?";
     private static final String SENDER = RANK + "(?<sender>" + NAME + ")";
     private static final String BODY = ": (?<message>.+)";
     /** Private-island ranks and the guest mark ({@code [Buddy ツ]}, {@code [✌]}) before the Hypixel rank. */
     private static final String ISLAND_RANKS = "(?:\\[[^\\]\\d][^\\]]{0,23}\\] ){0,2}";
-    private static final String GROUP = EMBLEM + SENDER + "(?: \\[[^\\]]+\\])?" + BODY;
+    private static final String GROUP = ANY_EMBLEM + SENDER + "(?: \\[[^\\]]+\\])?" + BODY;
 
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
     public static final TextPattern PARTY = TextPattern.of(
@@ -53,11 +56,11 @@ public final class ChatPatterns {
     public static final TextPattern PUBLIC = TextPattern.of(
             "chat.channel.public",
             "(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes): [\\d,.]+(?: \\(\\+[\\d,.]+\\))?$)"
-                    + "(?:\\[\\d+\\] )?" + EMBLEM + ISLAND_RANKS + SENDER + "(?: [♲Ⓑ☀])?" + BODY,
+                    + "(?:\\[\\d+\\] " + ANY_EMBLEM + "|" + EMBLEM + ")" + ISLAND_RANKS + SENDER + "(?: [♲Ⓑ☀])?" + BODY,
             "[264] [MVP+] Name: text", "[12] Name: hello", "[301] ♫ [MVP++] Name: hey",
             "[MVP+] Name: text", "Name: text", "♫ [VIP] Name: hello", "[233] ✿ [VIP] Name: thats not mine too",
             "[164] ᛝ Name: hi", "♫ [Buddy ツ] [MVP+] Name: hi", "♫ [✌] [Gamer] [MVP+] Name: hi",
-            "[256] ⚡ [MVP+] Name: advertisement");
+            "[256] ⚡ [MVP+] Name: advertisement", "[300] α [MVP+] Name: a", "[290] ⸕ Name: hi");
 
     /** NPC dialogue; names may hold spaces ({@code [NPC] Bazaar Agent: ...}). Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
     public static final TextPattern NPC = TextPattern.of(
