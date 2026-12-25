@@ -41,7 +41,7 @@ public final class SackWatch implements Feature {
     private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
     public static final Setting<String> ALERT = Setting.choice(ID + ".alert", "toast", "toast", "line", "title", "chat", "off");
-    public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare");
+    public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare").onlyIfNot(ALERT, "off");
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown_seconds", 60, 0, 900);
     public static final Setting<Long> MIN_GAIN = Setting.wholeNumber(ID + ".min_gain", 1, 1, 1_000_000);
     public static final Setting<Long> WINDOW = Setting.wholeNumber(ID + ".window_minutes", 10, 1, 60);

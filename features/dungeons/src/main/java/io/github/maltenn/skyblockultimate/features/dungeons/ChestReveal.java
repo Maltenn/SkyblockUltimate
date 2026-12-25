@@ -28,7 +28,7 @@ public final class ChestReveal implements Feature {
     public static final Setting<Boolean> BEDROCK = Setting.toggle(PREFIX + "bedrock", true);
     public static final Setting<Boolean> CROESUS = Setting.toggle(PREFIX + "croesus", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Long> SOUND_VALUE = Setting.wholeNumber(PREFIX + "sound_value", 5_000_000, 0, 10_000_000_000L);
+    public static final Setting<Long> SOUND_VALUE = Setting.wholeNumber(PREFIX + "sound_value", 5_000_000, 0, 10_000_000_000L).onlyIf(SOUND);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("dungeon.chest_reveal_active", Boolean.class);
 
     private record Reward(String id, String name, int count) {}

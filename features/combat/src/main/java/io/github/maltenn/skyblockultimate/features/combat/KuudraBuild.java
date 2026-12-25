@@ -23,8 +23,8 @@ public final class KuudraBuild implements Feature {
     private static final String PREFIX = "combat.kuudra_build.";
     private static final Id EVENT = Id.of("combat.kuudra_build");
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 32, 4, 48);
-    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
+    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 32, 4, 48).onlyIf(MARKERS);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false).onlyIf(MARKERS);
     public static final Setting<String> TAGS = Setting.choice(PREFIX + "tags", "keep", "keep", "compact", "hide");
     public static final Setting<Long> STUN_PERCENT = Setting.wholeNumber(PREFIX + "stun_percent", 0, 0, 100);
     public static final Setting<Long> DROP_ALERT = Setting.wholeNumber(PREFIX + "drop_alert", 5, 0, 50);

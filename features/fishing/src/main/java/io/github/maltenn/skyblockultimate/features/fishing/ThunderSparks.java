@@ -40,7 +40,7 @@ public final class ThunderSparks implements Feature {
     private static final String PREFIX = "fishing.thunder_sparks.";
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFE36E");
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48);
+    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48).onlyIf(LABELS);
     public static final Setting<Long> PICKUP_RANGE = Setting.wholeNumber(PREFIX + "pickup_range", 3, 1, 6);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);

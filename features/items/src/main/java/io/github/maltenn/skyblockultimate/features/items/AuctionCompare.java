@@ -20,7 +20,7 @@ import static io.github.maltenn.skyblockultimate.features.items.FairPrice.Level.
 public final class AuctionCompare implements Feature {
     private static final String PREFIX = "items.ah_compare.";
     public static final Setting<Boolean> SLOTS = Setting.toggle(PREFIX + "slots", true);
-    public static final Setting<Boolean> PERCENT_TEXT = Setting.toggle(PREFIX + "percent_text", true).more();
+    public static final Setting<Boolean> PERCENT_TEXT = Setting.toggle(PREFIX + "percent_text", true).more().onlyIf(SLOTS);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Long> CHEAP_PERCENT = Setting.wholeNumber(PREFIX + "cheap_percent", 15, 5, 90).main();
@@ -30,7 +30,7 @@ public final class AuctionCompare implements Feature {
     public static final Setting<Boolean> UPGRADES = Setting.toggle(PREFIX + "upgrades", true).more();
     public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own", true).more();
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ALERT);
     public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 12, 1, 48);
 
     private enum Screen { BROWSER, VIEW, CONFIRM, OWN, NONE }

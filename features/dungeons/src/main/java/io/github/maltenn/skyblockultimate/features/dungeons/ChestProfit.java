@@ -39,14 +39,14 @@ public final class ChestProfit implements Feature {
     private static final TitleMatch TITLE_MATCH = new TitleMatch(ChestProfitPatterns.CHEST_TITLE);
     private static final String PREFIX = "dungeons.chest_profit.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true).more();
+    public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(PREFIX + "essence", true);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "sell", "sell", "buy");
     public static final Setting<Boolean> STEADY_PRICES = Setting.toggle(PREFIX + "steady_prices", true).more();
     public static final Setting<Boolean> KEY_ADVICE = Setting.toggle(PREFIX + "key_advice", true);
-    public static final Setting<Long> KEY_MARGIN = Setting.wholeNumber(PREFIX + "key_margin", 0, 0, 100_000_000);
+    public static final Setting<Long> KEY_MARGIN = Setting.wholeNumber(PREFIX + "key_margin", 0, 0, 100_000_000).onlyIf(KEY_ADVICE);
     public static final Setting<Boolean> KISMET_COST = Setting.toggle(PREFIX + "kismet_cost", true);
     public static final Setting<Long> REROLL_BELOW = Setting.wholeNumber(PREFIX + "reroll_below", 0, 0, 1_000_000_000);
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);

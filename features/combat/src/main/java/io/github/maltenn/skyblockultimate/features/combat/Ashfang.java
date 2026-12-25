@@ -48,11 +48,11 @@ public final class Ashfang implements Feature {
     public static final Setting<Boolean> ORB_SOUND = Setting.toggle(ID + ".orb_sound", false);
     public static final Setting<Long> ORB_WARN = Setting.wholeNumber(ID + ".orb_warn", 4, 2, 8);
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", true).more();
-    public static final Setting<String> SOUL_COLOR = Setting.color(ID + ".soul_color", "FF55FF55");
-    public static final Setting<String> ORB_COLOR = Setting.color(ID + ".orb_color", "FFFF5555");
-    public static final Setting<String> FOLLOWER_COLOR = Setting.color(ID + ".follower_color", "FF8A8A8A");
-    public static final Setting<String> UNDERLING_COLOR = Setting.color(ID + ".underling_color", "FFFF5555");
-    public static final Setting<String> ACOLYTE_COLOR = Setting.color(ID + ".acolyte_color", "FF5599FF");
+    public static final Setting<String> SOUL_COLOR = Setting.color(ID + ".soul_color", "FF55FF55").onlyIf(SOULS);
+    public static final Setting<String> ORB_COLOR = Setting.color(ID + ".orb_color", "FFFF5555").onlyIf(ORBS);
+    public static final Setting<String> FOLLOWER_COLOR = Setting.color(ID + ".follower_color", "FF8A8A8A").onlyIf(BLAZES);
+    public static final Setting<String> UNDERLING_COLOR = Setting.color(ID + ".underling_color", "FFFF5555").onlyIf(BLAZES);
+    public static final Setting<String> ACOLYTE_COLOR = Setting.color(ID + ".acolyte_color", "FF5599FF").onlyIf(BLAZES);
     public static final Setting<String> SOUL_TEXTURES = Setting.text(ID + ".soul_textures", "");
     public static final Setting<String> ORB_TEXTURES = Setting.text(ID + ".orb_textures", "");
 

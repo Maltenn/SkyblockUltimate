@@ -56,7 +56,7 @@ public final class StarredMobs implements Feature {
     public static final Setting<Boolean> LAST_HINT = Setting.toggle("dungeons.starred.last_hint", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.starred.hud", true);
     public static final Setting<Boolean> ALERT_MINIBOSS = Setting.toggle("dungeons.starred.alert_miniboss", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.starred.sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.starred.sound", false).onlyIf(ALERT_MINIBOSS);
     public static final Setting<String> COLOR_STARRED = Setting.color("dungeons.starred.color_starred", "FFE0AF68");
     public static final Setting<String> COLOR_MINIBOSS = Setting.color("dungeons.starred.color_miniboss", "FFF7768E");
     public static final Setting<String> COLOR_FEL = Setting.color("dungeons.starred.color_fel", "FFBB9AF7");

@@ -39,9 +39,9 @@ public final class FairySouls implements Feature {
     public static final Setting<Boolean> HUNTING_ONLY = Setting.toggle(PREFIX + "hunting_only", true);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
-    public static final Setting<Long> ROUTE_LENGTH = Setting.wholeNumber(PREFIX + "route_length", 1, 1, 10);
-    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40);
-    public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200);
+    public static final Setting<Long> ROUTE_LENGTH = Setting.wholeNumber(PREFIX + "route_length", 1, 1, 10).onlyIf(ROUTE);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40).onlyIf(MARKERS);
+    public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200).onlyIf(MARKERS);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");

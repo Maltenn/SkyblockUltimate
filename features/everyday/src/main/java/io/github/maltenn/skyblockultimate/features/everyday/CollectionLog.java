@@ -44,7 +44,7 @@ import java.util.Optional;
 public final class CollectionLog implements Feature {
     /** When the banner shows: a new slot only (default), every logged drop, or never. */
     public static final Setting<String> BANNER = Setting.choice("everyday.collection_log.banner", "new", "new", "all", "off");
-    public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20);
+    public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20).onlyIfNot(BANNER, "off");
     /** The sound for a new slot (SoundChoice grammar), {@code none} for silence. */
     public static final Setting<String> SOUND = Setting.text("everyday.collection_log.sound", "level_up");
     /** A local chat line for each new slot, with the details on hover; off by default, the banner says it all. */

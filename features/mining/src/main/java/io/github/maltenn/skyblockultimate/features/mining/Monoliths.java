@@ -23,12 +23,12 @@ import java.util.*;
 public final class Monoliths implements Feature {
     static final String ID = "mining.monolith";
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "hunting", "hunting", "always");
-    public static final Setting<Long> HUNT_MINUTES = Setting.wholeNumber(ID + ".hunt_minutes", 10, 1, 60);
+    public static final Setting<Long> HUNT_MINUTES = Setting.wholeNumber(ID + ".hunt_minutes", 10, 1, 60).onlyIf(SHOW, "hunting");
     public static final Setting<Long> RECHECK = Setting.wholeNumber(ID + ".recheck", 5, 1, 30);
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
-    public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 14);
+    public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 14).onlyIf(MARKERS);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(ALERT);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
 

@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class Gifts implements Feature {
     private static final String ID = "everyday.gifts";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> HELD_ONLY = Setting.toggle(ID + ".held_only", false);
+    public static final Setting<Boolean> HELD_ONLY = Setting.toggle(ID + ".held_only", false).onlyIf(HUD);
     public static final Setting<Long> GOAL = Setting.wholeNumber(ID + ".unique_goal", 600, 1, 5000);
     public static final Setting<Boolean> RARE_LINE = Setting.toggle(ID + ".rare_line", true);
     public static final Setting<Boolean> GOAL_LINE = Setting.toggle(ID + ".goal_line", true);

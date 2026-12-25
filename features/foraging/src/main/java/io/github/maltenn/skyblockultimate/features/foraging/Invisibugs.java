@@ -30,7 +30,7 @@ public final class Invisibugs implements Feature {
     /** Announce confirmed trails locally. */
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with trail alerts. */
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ALERT);
     /** Sparkle marker colour in RRGGBB. */
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFBB9AF7");
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.invisibugs_nearby", Long.class);

@@ -44,7 +44,7 @@ public final class RiftEffigies implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ALERT);
     public static final Setting<Long> SOON_SECONDS = Setting.wholeNumber(PREFIX + "soon_seconds", 0, 0, 600).main();
     public static final Setting<Long> RESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "respawn_minutes", 20, 1, 60);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);

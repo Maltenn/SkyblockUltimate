@@ -16,9 +16,9 @@ import java.util.*;
 public final class Coupons implements Feature {
     private static final String PREFIX = "foraging.coupons.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 14);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 14).onlyIf(PANEL);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "instant", "instant", "offer");
-    public static final Setting<Boolean> BASELINE = Setting.toggle(PREFIX + "baseline", true);
+    public static final Setting<Boolean> BASELINE = Setting.toggle(PREFIX + "baseline", true).onlyIf(PANEL);
     private static final Setting<Long> TAX = Setting.wholeNumber("items.sell_method.tax_percent", 125, 0, 300);
 
     public static final ValueKey<String> SHOP = ValueKey.of("foraging.coupon_shop", String.class);

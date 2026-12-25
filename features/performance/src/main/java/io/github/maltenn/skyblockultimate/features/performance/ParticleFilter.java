@@ -60,11 +60,11 @@ public final class ParticleFilter implements Feature {
     public static final Setting<String> NEVER_HIDE = Setting.text(PREFIX + "never_hide", "");
     public static final Setting<Boolean> PROTECT_WATCHED = Setting.toggle(PREFIX + "protect_watched", true).more();
     public static final Setting<Boolean> STORM = Setting.toggle(PREFIX + "storm", true);
-    public static final Setting<Long> STORM_RATE = Setting.wholeNumber(PREFIX + "storm_rate", 1500, 200, 20000);
-    public static final Setting<Long> STORM_LINGER = Setting.wholeNumber(PREFIX + "storm_linger", 10, 0, 60);
+    public static final Setting<Long> STORM_RATE = Setting.wholeNumber(PREFIX + "storm_rate", 1500, 200, 20000).onlyIf(STORM);
+    public static final Setting<Long> STORM_LINGER = Setting.wholeNumber(PREFIX + "storm_linger", 10, 0, 60).onlyIf(STORM);
 
     private static Setting<Long> share(ParticleCategory category) {
-        return Setting.wholeNumber(PREFIX + category.suffix, 100, 0, 100);
+        return Setting.wholeNumber(PREFIX + category.suffix, 100, 0, 100).onlyIf(PRESET, "custom");
     }
 
     private static final Map<ParticleCategory, Setting<Long>> SHARES = Map.of(

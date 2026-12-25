@@ -93,7 +93,7 @@ public final class SlayerProfit implements Feature {
     public static final Setting<Boolean> MOB_COINS =
             Setting.toggle("combat.slayer_profit.mob_coins", true);
     public static final Setting<Long> MOB_COINS_CAP =
-            Setting.wholeNumber("combat.slayer_profit.mob_coins_cap", 5_000, 100, 100_000);
+            Setting.wholeNumber("combat.slayer_profit.mob_coins_cap", 5_000, 100, 100_000).onlyIf(MOB_COINS);
     public static final Setting<Boolean> LEARN_FEE =
             Setting.toggle("combat.slayer_profit.learn_fee", true);
     public static final Setting<Long> GOAL =

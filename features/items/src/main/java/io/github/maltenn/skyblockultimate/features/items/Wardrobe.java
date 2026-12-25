@@ -25,10 +25,10 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private static final String ID = "items.wardrobe";
     static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27);
-    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true);
-    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more();
-    public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).onlyIf(PANEL);
+    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).onlyIf(PANEL);
+    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more().onlyIf(PANEL);
+    public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false).onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
     public static final Setting<Boolean> MODEL = Setting.toggle(ID + ".model", true);
     public static final Setting<Boolean> STATS = Setting.toggle(ID + ".stats", true).more();

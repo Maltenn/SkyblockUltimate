@@ -1,7 +1,8 @@
 # Names, words and quiet defaults
 
 How a new player finds a setting, understands it, and is left in peace. Issue [#1118](https://github.com/Maltenn/SkyblockUltimate/issues/1118).
-Checked by `SettingsWordsTest` (platform), `SettingsSearchTest` and `SettingsPageTest` (core).
+Checked by `SettingsWordsTest` (platform; also the mod's own `sbu.*` part), `SettingsSearchTest`, `SettingsPageTest` and
+`SettingNeedsTest` (core).
 
 ## 1. Every feature and setting has plain words
 
@@ -65,6 +66,16 @@ first three results. Add a line with every new feature.
 
 A feature with more than 6 settings shows its switches and choices; numbers, colours and free text wait behind one
 row ("12 more"). `Setting....main()` keeps one in sight, `.more()` tucks one away. At most 10 are in sight.
+
+### Colors, and settings that need another one
+
+- A color is `Setting.color(id, "AARRGGBB")`, never a text: the player picks a name or types one. Read the value with
+  `ColorCode.of(value, SETTING)`, which gives the default for what is no color. An empty default means "it depends".
+- A setting that counts for nothing while another one is off says so: `SOUND_VOLUME = ....onlyIf(SOUND)`,
+  `.onlyIf(PRESET, "custom")`, `.onlyIfNot(MODE, "off")`. The other one is declared above it, or named by its id. The row is
+  dimmed and says "Needs Play a sound". The feature is not changed by it, so mark only what the code really skips:
+  a number that a rule, a value or a second switch still reads is not marked.
+- `SettingsWordsTest` finds a color that is a text, a needed setting that is not there, a choice it does not have, and circles.
 
 ### "Show card"
 

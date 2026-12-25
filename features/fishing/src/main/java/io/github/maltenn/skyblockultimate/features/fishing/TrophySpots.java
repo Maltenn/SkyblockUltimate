@@ -23,7 +23,7 @@ import java.util.*;
 public final class TrophySpots implements Feature {
     private static final String PREFIX = "fishing.trophy_spots.";
     public static final Setting<Boolean> SULPHUR = Setting.toggle(PREFIX + "sulphur", true);
-    public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "sulphur_box", true);
+    public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "sulphur_box", true).onlyIf(SULPHUR);
     public static final Setting<Boolean> GEYSER = Setting.toggle(PREFIX + "geyser", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
 

@@ -54,8 +54,8 @@ public final class CommissionRoute implements Feature {
     static final ValueKey<Boolean> LEADS = ValueKey.of(ID + "_leads", Boolean.class);
 
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
-    public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 6);
+    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true).onlyIf(MARKERS);
+    public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 6).onlyIf(MARKERS);
     public static final Setting<Boolean> HAND_IN = Setting.toggle(ID + ".hand_in", true);
     public static final Setting<Boolean> PIGEON = Setting.toggle(ID + ".pigeon", false);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();

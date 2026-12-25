@@ -61,7 +61,7 @@ public final class SlayerRewards implements Feature {
     public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "delay_seconds", 4, 0, 30).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
-    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "6060D394").more();
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "6060D394").more().onlyIf(MENU_MARKS);
 
     static final ValueKey<Long> PENDING = ValueKey.of("slayer.rewards_pending", Long.class);
     static final ValueKey<String> LINES = ValueKey.of("slayer.rewards_lines", String.class);

@@ -55,7 +55,7 @@ public final class VoidGlyphs implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle("combat.void_glyph.line", true).more();
     public static final Setting<String> GLYPH_COLOR = Setting.color("combat.void_glyph.glyph_color", "FFFF3355");
     public static final Setting<Boolean> SHOW_SKULLS = Setting.toggle("combat.void_glyph.skulls", true);
-    public static final Setting<String> SKULL_COLOR = Setting.color("combat.void_glyph.skull_color", "FFFFAA00");
+    public static final Setting<String> SKULL_COLOR = Setting.color("combat.void_glyph.skull_color", "FFFFAA00").onlyIf(SHOW_SKULLS);
     public static final Setting<String> EXTRA_TEXTURES = Setting.text("combat.void_glyph.skull_textures", "");
     public static final Setting<Boolean> SKULL_GUESS = Setting.toggle("combat.void_glyph.skull_guess", true).more();
     public static final Setting<Boolean> SKULL_ALERT = Setting.toggle("combat.void_glyph.skull_alert", false).more();

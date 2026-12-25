@@ -38,8 +38,9 @@ import java.util.stream.Collectors;
 public final class SlayerMinibosses implements Feature {
     private static final String PREFIX = "combat.slayer_minibosses.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF");
-    public static final Setting<String> OWN_COLOR = Setting.color(PREFIX + "own_color", "FF5599FF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF")
+            .onlyIf("combat.slayer_minibosses.others").onlyIf(BOX);
+    public static final Setting<String> OWN_COLOR = Setting.color(PREFIX + "own_color", "FF5599FF").onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);

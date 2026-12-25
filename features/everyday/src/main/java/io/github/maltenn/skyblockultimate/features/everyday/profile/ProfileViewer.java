@@ -30,13 +30,13 @@ public final class ProfileViewer implements Feature {
     private static final String NW = "everyday.profile.networth";
     public static final Setting<Boolean> NETWORTH = Setting.toggle(NW, true);
     public static final Setting<String> PRICE = Setting.choice(NW + "_price", "auto",
-            "auto", "instant_sell", "sell_order", "lowest_bin");
-    public static final Setting<Boolean> MUSEUM = Setting.toggle(NW + "_museum", false);
-    public static final Setting<Boolean> SOULBOUND = Setting.toggle(NW + "_soulbound", true);
-    public static final Setting<Long> TOP = Setting.wholeNumber(NW + "_top", 5, 1, 10);
-    public static final Setting<Boolean> CARD = Setting.toggle(NW + "_card", false);
-    public static final Setting<Long> STALE = Setting.wholeNumber(NW + "_stale_hours", 72, 1, 720);
-    public static final Setting<Long> STEP = Setting.wholeNumber(NW + "_step", 0, 0, 1000000000000000L);
+            "auto", "instant_sell", "sell_order", "lowest_bin").onlyIf(NETWORTH);
+    public static final Setting<Boolean> MUSEUM = Setting.toggle(NW + "_museum", false).onlyIf(NETWORTH);
+    public static final Setting<Boolean> SOULBOUND = Setting.toggle(NW + "_soulbound", true).onlyIf(NETWORTH);
+    public static final Setting<Long> TOP = Setting.wholeNumber(NW + "_top", 5, 1, 10).onlyIf(NETWORTH);
+    public static final Setting<Boolean> CARD = Setting.toggle(NW + "_card", false).onlyIf(NETWORTH);
+    public static final Setting<Long> STALE = Setting.wholeNumber(NW + "_stale_hours", 72, 1, 720).onlyIf(NETWORTH);
+    public static final Setting<Long> STEP = Setting.wholeNumber(NW + "_step", 0, 0, 1000000000000000L).onlyIf(NETWORTH);
     private NetWorthTracker net;
     private ValuePublisher<Boolean> open;
     private ValuePublisher<Long> sections, profiles, worth;

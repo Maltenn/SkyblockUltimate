@@ -35,7 +35,7 @@ public final class RiftBerberis implements Feature {
     private static final String PREFIX = "world.rift_berberis.";
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
     public static final Setting<Boolean> ORDER = Setting.toggle(PREFIX + "order", true);
-    public static final Setting<Boolean> ORDER_ALERT = Setting.toggle(PREFIX + "order_alert", true);
+    public static final Setting<Boolean> ORDER_ALERT = Setting.toggle(PREFIX + "order_alert", true).onlyIf(ORDER);
     public static final Setting<Boolean> MUTE = Setting.toggle(PREFIX + "mute_sounds", true);
     public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);

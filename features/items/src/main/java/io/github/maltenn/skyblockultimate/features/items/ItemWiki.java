@@ -18,8 +18,8 @@ import java.util.Map;
 public final class ItemWiki implements Feature {
     public static final Setting<String> DESTINATION = Setting.choice("items.wiki.destination", "fandom",
             "fandom", "official", "custom");
-    public static final Setting<String> CUSTOM_PAGE = Setting.text("items.wiki.custom_page", "");
-    public static final Setting<String> CUSTOM_SEARCH = Setting.text("items.wiki.custom_search", "");
+    public static final Setting<String> CUSTOM_PAGE = Setting.text("items.wiki.custom_page", "").onlyIf(DESTINATION, "custom");
+    public static final Setting<String> CUSTOM_SEARCH = Setting.text("items.wiki.custom_search", "").onlyIf(DESTINATION, "custom");
     /**
      * How a page opens. "auto" (default) asks to open it at once when the key is pressed in a menu,
      * where chat is hidden (the 2026-12-17 playtest: F4 looked like it did nothing), and offers the

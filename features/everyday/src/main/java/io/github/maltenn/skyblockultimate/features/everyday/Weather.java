@@ -61,7 +61,7 @@ public final class Weather implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> WARP_HINT = Setting.toggle(PREFIX + "warp_hint", true).more();
-    public static final Setting<Long> WARP_MINUTES = Setting.wholeNumber(PREFIX + "warp_minutes", 5, 0, 30);
+    public static final Setting<Long> WARP_MINUTES = Setting.wholeNumber(PREFIX + "warp_minutes", 5, 0, 30).onlyIf(WARP_HINT);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
     private record Card(String island, String current, boolean accent, List<String> upcoming, String away,

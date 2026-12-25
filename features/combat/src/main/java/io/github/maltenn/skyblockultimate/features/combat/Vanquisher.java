@@ -66,10 +66,10 @@ public final class Vanquisher implements Feature {
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFF7768E").more();
     public static final Setting<Boolean> SHARE = Setting.toggle(ID + ".share", true);
     public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq").more();
-    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true).more();
-    public static final Setting<Boolean> SHARE_SERVER = Setting.toggle(ID + ".share_server", false).more();
+    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true).more().onlyIf(SHARE);
+    public static final Setting<Boolean> SHARE_SERVER = Setting.toggle(ID + ".share_server", false).more().onlyIf(SHARE);
     public static final Setting<String> SHARE_CHANNEL = Setting.choice(ID + ".share_channel", "party",
-            "party", "guild", "co-op", "all").more();
+            "party", "guild", "co-op", "all").more().onlyIf(SHARE);
     public static final Setting<Boolean> KILLS_SINCE = Setting.toggle(ID + ".kills_since", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
 

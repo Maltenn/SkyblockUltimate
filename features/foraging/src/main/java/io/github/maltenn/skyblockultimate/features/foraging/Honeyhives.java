@@ -47,7 +47,7 @@ public final class Honeyhives implements Feature {
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 64, 16, 128);
     public static final Setting<Boolean> REMIND = Setting.toggle(PREFIX + "remind", true);
-    public static final Setting<Boolean> REMIND_ELSEWHERE = Setting.toggle(PREFIX + "remind_elsewhere", false);
+    public static final Setting<Boolean> REMIND_ELSEWHERE = Setting.toggle(PREFIX + "remind_elsewhere", false).onlyIf(REMIND);
     public static final Setting<Boolean> QUEEN_ALERT = Setting.toggle(PREFIX + "queen_alert", true);
     public static final Setting<Long> REFILL_MINUTES = Setting.wholeNumber(PREFIX + "refill_minutes", 60, 5, 240);
     public static final Setting<String> READY_COLOR = Setting.color(PREFIX + "ready_color", "FF55FF55");

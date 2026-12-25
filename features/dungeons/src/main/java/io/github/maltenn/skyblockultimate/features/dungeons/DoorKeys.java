@@ -39,7 +39,7 @@ public final class DoorKeys implements Feature {
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.door_keys.keys", true);
     public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.door_keys.labels", true);
     public static final Setting<Boolean> GUIDE_LINE = Setting.toggle("dungeons.door_keys.guide_line", true);
-    public static final Setting<Long> GUIDE_RANGE = Setting.wholeNumber("dungeons.door_keys.guide_range", 48, 8, 128);
+    public static final Setting<Long> GUIDE_RANGE = Setting.wholeNumber("dungeons.door_keys.guide_range", 48, 8, 128).onlyIf(GUIDE_LINE);
     public static final Setting<String> COLOR_READY = Setting.color("dungeons.door_keys.color_ready", "5B8CFF");
     public static final Setting<String> COLOR_LOCKED = Setting.color("dungeons.door_keys.color_locked", "FFB347");
     public static final Setting<String> COLOR_KEY = Setting.color("dungeons.door_keys.color_key", "C38CFF");

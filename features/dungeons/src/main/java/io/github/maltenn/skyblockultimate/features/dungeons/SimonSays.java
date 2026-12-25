@@ -20,13 +20,13 @@ public final class SimonSays implements Feature {
     private static final String ID = "dungeons.simon_says";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 1, 5);
-    public static final Setting<Boolean> NUMBERS = Setting.toggle(ID + ".numbers", true);
-    public static final Setting<Boolean> FILL = Setting.toggle(ID + ".fill", true);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 1, 5).onlyIf(MARKS);
+    public static final Setting<Boolean> NUMBERS = Setting.toggle(ID + ".numbers", true).onlyIf(MARKS);
+    public static final Setting<Boolean> FILL = Setting.toggle(ID + ".fill", true).onlyIf(MARKS);
     public static final Setting<Boolean> ALERT_WRONG = Setting.toggle(ID + ".alert_wrong", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<String> COLOR_NEXT = Setting.color(ID + ".color_next", "FF9ECE6A");
-    public static final Setting<String> COLOR_LATER = Setting.color(ID + ".color_later", "FFE0AF68");
+    public static final Setting<String> COLOR_NEXT = Setting.color(ID + ".color_next", "FF9ECE6A").onlyIf(MARKS);
+    public static final Setting<String> COLOR_LATER = Setting.color(ID + ".color_later", "FFE0AF68").onlyIf(MARKS);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.simon_state", String.class);
     public static final ValueKey<Long> STAGE = ValueKey.of("dungeon.simon_stage", Long.class);

@@ -36,15 +36,15 @@ import java.util.WeakHashMap;
 public final class KuudraSupplies implements Feature {
     private static final String PREFIX = "combat.kuudra_supplies.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "all", "all", "nearest");
+    public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "all", "all", "nearest").onlyIf(MARKERS);
     public static final Setting<Boolean> DROP_SPOTS = Setting.toggle(PREFIX + "drop_spots", true);
     public static final Setting<Boolean> FUEL = Setting.toggle(PREFIX + "fuel", true);
-    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).onlyIf(MARKERS);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT_DONE = Setting.toggle(PREFIX + "alert_done", true);
-    public static final Setting<String> COLOR_PILE = Setting.color(PREFIX + "color_pile", "FFFFAA00");
-    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF55FFFF");
-    public static final Setting<String> COLOR_DROP = Setting.color(PREFIX + "color_drop", "FF55FF55");
+    public static final Setting<String> COLOR_PILE = Setting.color(PREFIX + "color_pile", "FFFFAA00").onlyIf(MARKERS);
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF55FFFF").onlyIf(MARKERS);
+    public static final Setting<String> COLOR_DROP = Setting.color(PREFIX + "color_drop", "FF55FF55").onlyIf(DROP_SPOTS);
 
     public static final ValueKey<String> PHASE = ValueKey.of("combat.kuudra_phase", String.class);
     public static final ValueKey<Long> DONE = ValueKey.of("combat.kuudra_supplies_done", Long.class);

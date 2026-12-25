@@ -61,18 +61,18 @@ public final class PestFinder implements Feature {
 
     private static final String PREFIX = "garden.pest_finder.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<String> SHOW_WHEN = Setting.choice(PREFIX + "show_when", "always", "always", "vacuum");
-    public static final Setting<Long> VACUUM_SECONDS = Setting.wholeNumber(PREFIX + "vacuum_seconds", 10, 0, 60);
+    public static final Setting<String> SHOW_WHEN = Setting.choice(PREFIX + "show_when", "always", "always", "vacuum").onlyIf(MARKERS);
+    public static final Setting<Long> VACUUM_SECONDS = Setting.wholeNumber(PREFIX + "vacuum_seconds", 10, 0, 60).onlyIf(SHOW_WHEN, "vacuum");
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
-    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
-    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true).more();
-    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24);
-    public static final Setting<String> PLOT_COLOR = Setting.color(PREFIX + "plot_color", "FFFF5555");
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true).onlyIf(MARKERS);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true).onlyIf(MARKERS);
+    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true).more().onlyIf(MARKERS);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24).onlyIf(MARKERS);
+    public static final Setting<String> PLOT_COLOR = Setting.color(PREFIX + "plot_color", "FFFF5555").onlyIf(MARKERS);
     public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
-    public static final Setting<String> PEST_COLOR = Setting.color(PREFIX + "pest_color", "FFFFAA00");
+    public static final Setting<String> PEST_COLOR = Setting.color(PREFIX + "pest_color", "FFFFAA00").onlyIf(PEST_OUTLINES);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
-    public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60);
+    public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60).onlyIf(GUESS);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).more();
     public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false).more();
 

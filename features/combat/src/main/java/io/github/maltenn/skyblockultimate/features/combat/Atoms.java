@@ -31,11 +31,11 @@ public final class Atoms implements Feature {
     public static final Setting<Boolean> WAI = Setting.toggle(PREFIX + "wai", true);
     public static final Setting<Boolean> ZEE = Setting.toggle(PREFIX + "zee", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more();
+    public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more().onlyIf(LABELS);
     public static final Setting<Boolean> PAIR = Setting.toggle(PREFIX + "pair", true).more();
-    public static final Setting<String> COLOR_EXE = Setting.color(PREFIX + "color_exe", AtomKind.EXE.color);
-    public static final Setting<String> COLOR_WAI = Setting.color(PREFIX + "color_wai", AtomKind.WAI.color);
-    public static final Setting<String> COLOR_ZEE = Setting.color(PREFIX + "color_zee", AtomKind.ZEE.color);
+    public static final Setting<String> COLOR_EXE = Setting.color(PREFIX + "color_exe", AtomKind.EXE.color).onlyIf(EXE);
+    public static final Setting<String> COLOR_WAI = Setting.color(PREFIX + "color_wai", AtomKind.WAI.color).onlyIf(WAI);
+    public static final Setting<String> COLOR_ZEE = Setting.color(PREFIX + "color_zee", AtomKind.ZEE.color).onlyIf(ZEE);
     static final ValueKey<String> NEAREST = ValueKey.of("combat.atom_nearest", String.class);
     static final ValueKey<Double> DISTANCE = ValueKey.of("combat.atom_distance", Double.class);
 

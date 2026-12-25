@@ -43,9 +43,9 @@ public final class Arachne implements Feature {
     public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true).more();
     public static final Setting<Boolean> HIDE_BROOD_TAGS = Setting.toggle("combat.arachne.hide_brood_tags", false);
     public static final Setting<Boolean> OUTLINE_KEEPERS = Setting.toggle("combat.arachne.outline_keepers", true).more();
-    public static final Setting<String> ARACHNE_COLOR = Setting.color("combat.arachne.arachne_color", "FFFF5555");
-    public static final Setting<String> BROOD_COLOR = Setting.color("combat.arachne.brood_color", "FFFFAA00");
-    public static final Setting<String> KEEPER_COLOR = Setting.color("combat.arachne.keeper_color", "FF5555FF");
+    public static final Setting<String> ARACHNE_COLOR = Setting.color("combat.arachne.arachne_color", "FFFF5555").onlyIf(OUTLINE_ARACHNE);
+    public static final Setting<String> BROOD_COLOR = Setting.color("combat.arachne.brood_color", "FFFFAA00").onlyIf(OUTLINE_BROOD);
+    public static final Setting<String> KEEPER_COLOR = Setting.color("combat.arachne.keeper_color", "FF5555FF").onlyIf(OUTLINE_KEEPERS);
     public static final Setting<Long> RANGE = Setting.wholeNumber("combat.arachne.range", 48, 8, 96);
     public static final Setting<Boolean> TRACER = Setting.toggle("combat.arachne.tracer", false);
     /** Also show mobs and the altar timer behind walls. */

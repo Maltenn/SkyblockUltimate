@@ -21,10 +21,10 @@ public final class Devices implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> SHOW_TARGETS = Setting.toggle(ID + ".targets", true);
     public static final Setting<Boolean> LIGHTS = Setting.toggle(ID + ".lights", true);
-    public static final Setting<Boolean> MARKS_HIT = Setting.toggle(ID + ".marks_hit", true);
-    public static final Setting<String> COLOR_TARGET = Setting.color(ID + ".color_target", "FF9ECE6A");
-    public static final Setting<String> COLOR_HIT = Setting.color(ID + ".color_hit", "80F7768E");
-    public static final Setting<String> COLOR_LEVER = Setting.color(ID + ".color_lever", "FFE0AF68");
+    public static final Setting<Boolean> MARKS_HIT = Setting.toggle(ID + ".marks_hit", true).onlyIf(SHOW_TARGETS);
+    public static final Setting<String> COLOR_TARGET = Setting.color(ID + ".color_target", "FF9ECE6A").onlyIf(SHOW_TARGETS);
+    public static final Setting<String> COLOR_HIT = Setting.color(ID + ".color_hit", "80F7768E").onlyIf(MARKS_HIT);
+    public static final Setting<String> COLOR_LEVER = Setting.color(ID + ".color_lever", "FFE0AF68").onlyIf(LIGHTS);
 
     public static final ValueKey<String> AT = ValueKey.of("dungeon.device_at", String.class);
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.device_state", String.class);

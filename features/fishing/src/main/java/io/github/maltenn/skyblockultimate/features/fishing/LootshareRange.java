@@ -52,8 +52,8 @@ public final class LootshareRange implements Feature {
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary");
     public static final Setting<Boolean> HELPER = Setting.toggle(PREFIX + "helper", false);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
-    public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3);
-    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true).more();
+    public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3).onlyIf(RING);
+    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true).more().onlyIf(RING);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> LEFT_ALERT = Setting.toggle(PREFIX + "left_alert", true);
     public static final Setting<Boolean> MISSED_ALERT = Setting.toggle(PREFIX + "missed_alert", false).more();

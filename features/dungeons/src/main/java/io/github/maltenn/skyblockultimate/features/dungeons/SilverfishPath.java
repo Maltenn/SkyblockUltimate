@@ -19,10 +19,10 @@ import java.util.regex.Pattern;
 public final class SilverfishPath implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.silverfish.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.silverfish.marks", true);
-    public static final Setting<Boolean> FULL_PATH = Setting.toggle("dungeons.silverfish.full_path", true);
-    public static final Setting<Boolean> HIT_MARKS = Setting.toggle("dungeons.silverfish.hit_marks", true);
-    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.silverfish.color_next", "FF9ECE6A");
-    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.silverfish.color_later", "FF7AA2F7");
+    public static final Setting<Boolean> FULL_PATH = Setting.toggle("dungeons.silverfish.full_path", true).onlyIf(MARKS);
+    public static final Setting<Boolean> HIT_MARKS = Setting.toggle("dungeons.silverfish.hit_marks", true).onlyIf(MARKS);
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.silverfish.color_next", "FF9ECE6A").onlyIf(MARKS);
+    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.silverfish.color_later", "FF7AA2F7").onlyIf(MARKS);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.silverfish_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.silverfish_pushes_left", Long.class);

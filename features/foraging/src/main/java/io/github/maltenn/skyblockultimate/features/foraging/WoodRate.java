@@ -41,7 +41,8 @@ public final class WoodRate implements Feature {
     public static final Setting<String> GOAL_TYPE = Setting.choice(PREFIX + "goal_type", "all",
             Stream.concat(Stream.of("all"), Woods.ALL.stream().map(Woods.Wood::type)).toArray(String[]::new));
     public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true);
-    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120);
+    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120)
+            .onlyIf("foraging.wood_rate.axe_guard");
     public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true).more();
     public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
     public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 20, 5, 180);

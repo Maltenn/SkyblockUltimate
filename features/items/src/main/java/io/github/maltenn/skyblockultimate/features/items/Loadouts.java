@@ -54,7 +54,7 @@ public final class Loadouts implements Feature, CompletionSource {
     public static final Setting<Boolean> NUMBERS = Setting.toggle(ID + ".numbers", true);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight_equipped", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).onlyIf(PANEL);
     public static final Setting<Boolean> COMPLETE = Setting.toggle(ID + ".complete", true);
     public static final Setting<String> FAV_ARMOR = Setting.text(ID + ".favourites.armor", "");
     public static final Setting<String> FAV_EQUIPMENT = Setting.text(ID + ".favourites.equipment", "");

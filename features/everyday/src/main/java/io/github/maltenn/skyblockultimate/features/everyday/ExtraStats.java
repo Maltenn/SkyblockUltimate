@@ -38,15 +38,15 @@ public final class ExtraStats implements Feature {
     private static final String PREFIX = "everyday.extra_stats.";
     public static final Setting<Boolean> SHOW_SPEED = Setting.toggle(PREFIX + "speed", true);
     /** Off by default so the card stays away while nothing is happening. */
-    public static final Setting<Boolean> SPEED_ALWAYS = Setting.toggle(PREFIX + "speed_always", false);
+    public static final Setting<Boolean> SPEED_ALWAYS = Setting.toggle(PREFIX + "speed_always", false).onlyIf(SHOW_SPEED);
     public static final Setting<Boolean> OXYGEN = Setting.toggle(PREFIX + "oxygen", true);
-    public static final Setting<Boolean> MEASURED = Setting.toggle(PREFIX + "measured_air", true);
+    public static final Setting<Boolean> MEASURED = Setting.toggle(PREFIX + "measured_air", true).onlyIf(OXYGEN);
     public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", true);
     public static final Setting<Boolean> SHOW_ABSORPTION = Setting.toggle(PREFIX + "absorption", true);
     public static final Setting<Long> CAP = Setting.wholeNumber(PREFIX + "speed_cap", 0, 0, 1000);
     public static final Setting<Boolean> AIR_ALERT = Setting.toggle(PREFIX + "air_alert", true);
-    public static final Setting<Long> AIR_SECONDS = Setting.wholeNumber(PREFIX + "air_alert_seconds", 3, 1, 15);
-    public static final Setting<Boolean> AIR_SOUND = Setting.toggle(PREFIX + "air_sound", true);
+    public static final Setting<Long> AIR_SECONDS = Setting.wholeNumber(PREFIX + "air_alert_seconds", 3, 1, 15).onlyIf(AIR_ALERT);
+    public static final Setting<Boolean> AIR_SOUND = Setting.toggle(PREFIX + "air_sound", true).onlyIf(AIR_ALERT);
     public static final Setting<Long> VITALITY_ALERT = Setting.wholeNumber(PREFIX + "vitality_alert_percent", 0, 0, 99);
 
     public static final ValueKey<Long> SPEED = ValueKey.of("extra_stats.speed", Long.class);

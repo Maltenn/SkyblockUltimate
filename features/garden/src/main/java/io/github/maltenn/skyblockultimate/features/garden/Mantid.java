@@ -25,7 +25,7 @@ public final class Mantid implements Feature {
     public static final Setting<Long> GROUP = Setting.wholeNumber("garden.mantid.group_seconds", 10, 1, 60);
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.mantid.alert", true);
     public static final Setting<Long> LIMIT = Setting.wholeNumber("garden.mantid.alert_stacks", 5, 1, 20);
-    public static final Setting<Boolean> SOUND = Setting.toggle("garden.mantid.sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle("garden.mantid.sound", false).onlyIf(ALERT);
     public static final ValueKey<Long> STACKS = ValueKey.of("garden.mantid_stacks", Long.class);
     public static final ValueKey<Long> NEXT = ValueKey.of("garden.mantid_next_seconds", Long.class);
     public static final ValueKey<Long> COUNT = ValueKey.of("garden.mantid_next_count", Long.class);

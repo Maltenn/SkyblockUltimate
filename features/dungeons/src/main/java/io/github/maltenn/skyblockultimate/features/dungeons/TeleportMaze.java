@@ -21,12 +21,12 @@ import java.util.regex.Pattern;
 public final class TeleportMaze implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.teleport_maze.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.teleport_maze.marks", true);
-    public static final Setting<Boolean> SHOW_USED = Setting.toggle("dungeons.teleport_maze.show_used", true);
+    public static final Setting<Boolean> SHOW_USED = Setting.toggle("dungeons.teleport_maze.show_used", true).onlyIf(MARKS);
     public static final Setting<Boolean> LOOK_HINT = Setting.toggle("dungeons.teleport_maze.look_hint", true).more();
-    public static final Setting<String> COLOR_GOOD = Setting.color("dungeons.teleport_maze.color_good", "FF9ECE6A").more();
-    public static final Setting<String> COLOR_USED = Setting.color("dungeons.teleport_maze.color_used", "FFF7768E").more();
+    public static final Setting<String> COLOR_GOOD = Setting.color("dungeons.teleport_maze.color_good", "FF9ECE6A").more().onlyIf(MARKS);
+    public static final Setting<String> COLOR_USED = Setting.color("dungeons.teleport_maze.color_used", "FFF7768E").more().onlyIf(MARKS);
 
-    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more();
+    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more().onlyIf(MARKS);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.teleport_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.teleport_pads_left", Long.class);

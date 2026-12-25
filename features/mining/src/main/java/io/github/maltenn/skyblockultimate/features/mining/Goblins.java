@@ -45,10 +45,11 @@ public final class Goblins implements Feature {
     public static final Setting<Long> GOAL_KILLS = Setting.wholeNumber(ID + ".goal_kills", 25, 0, 500);
     public static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending_seconds", 30, 0, 120);
     public static final Setting<Boolean> SUPERPROTECTRON = Setting.toggle(ID + ".superprotectron", true);
-    public static final Setting<String> SUPERPROTECTRON_COLOR = Setting.color(ID + ".superprotectron_color", "FFFFD54F");
+    public static final Setting<String> SUPERPROTECTRON_COLOR = Setting.color(ID + ".superprotectron_color", "FFFFD54F")
+            .onlyIf(SUPERPROTECTRON);
     public static final Setting<Boolean> OWN_GOBLIN = Setting.toggle(ID + ".own_goblin", true);
-    public static final Setting<String> GOBLIN_COLOR = Setting.color(ID + ".goblin_color", "FF4CAF50");
-    public static final Setting<String> DIAMOND_COLOR = Setting.color(ID + ".diamond_color", "FF4DD0E1");
+    public static final Setting<String> GOBLIN_COLOR = Setting.color(ID + ".goblin_color", "FF4CAF50").onlyIf(OWN_GOBLIN);
+    public static final Setting<String> DIAMOND_COLOR = Setting.color(ID + ".diamond_color", "FF4DD0E1").onlyIf(OWN_GOBLIN);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
     public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(ID + ".despawn_seconds", 30, 10, 120);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);

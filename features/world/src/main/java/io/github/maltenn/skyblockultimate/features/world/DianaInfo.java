@@ -31,20 +31,21 @@ public final class DianaInfo implements Feature {
     public static final Setting<Boolean> PHASES = Setting.toggle(PREFIX + "phases", true);
     public static final Setting<Boolean> ALERT_PHASE = Setting.toggle(PREFIX + "alert_phase", true).more();
     public static final Setting<Boolean> SHURIKEN = Setting.toggle(PREFIX + "shuriken", false);
-    public static final Setting<String> SHURIKEN_KINDS = Setting.text(PREFIX + "shuriken_kinds", "minos_inquisitor,sphinx,manticore,king_minos");
-    public static final Setting<Long> SHURIKEN_RANGE = Setting.wholeNumber(PREFIX + "shuriken_range", 16, 4, 64);
-    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true).more();
+    public static final Setting<String> SHURIKEN_KINDS = Setting.text(PREFIX + "shuriken_kinds", "minos_inquisitor,sphinx,manticore,king_minos")
+            .onlyIf(SHURIKEN);
+    public static final Setting<Long> SHURIKEN_RANGE = Setting.wholeNumber(PREFIX + "shuriken_range", 16, 4, 64).onlyIf(SHURIKEN);
+    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true).more().onlyIf(SHURIKEN);
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99).main();
     public static final Setting<Long> LOW_HEALTH = Setting.wholeNumber(PREFIX + "low_health", 0, 0, 1_000_000_000);
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(PREFIX + "low_alert", false);
-    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false).more();
+    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false).more().onlyIf(LOW_ALERT);
     public static final Setting<Boolean> FREEZE = Setting.toggle(PREFIX + "freeze", true);
-    public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore");
-    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more();
+    public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore").onlyIf(FREEZE);
+    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more().onlyIf(FREEZE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF");
-    public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF");
-    public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64");
+    public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF").onlyIf(LABELS);
+    public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF").onlyIf(LABELS);
+    public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64").onlyIf(LABELS);
 
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> NAME = ValueKey.of("diana.info_name", String.class);

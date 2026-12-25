@@ -32,7 +32,7 @@ public final class Carnival implements Feature {
     public static final Setting<Boolean> SHOW_FISH = Setting.toggle(ID + ".fish", true);
     public static final Setting<Boolean> SHOW_SHOOTOUT = Setting.toggle(ID + ".shootout", true);
     public static final Setting<Long> RESULT = Setting.wholeNumber(ID + ".result_seconds", 8, 0, 30);
-    public static final Setting<Long> BOARDS = Setting.wholeNumber(ID + ".solver_boards", 4000, 500, 20000);
+    public static final Setting<Long> BOARDS = Setting.wholeNumber(ID + ".solver_boards", 4000, 500, 20000).onlyIf(SHOW_FRUIT_SOLVER);
 
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("carnival.active", Boolean.class);
     public static final ValueKey<String> GAME = ValueKey.of("carnival.game", String.class);

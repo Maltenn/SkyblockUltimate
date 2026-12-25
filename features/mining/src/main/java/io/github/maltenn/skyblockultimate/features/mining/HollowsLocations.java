@@ -44,7 +44,7 @@ import java.util.StringJoiner;
 public final class HollowsLocations implements Feature {
     private static final String BASE = "mining.hollows_locations";
     public static final Setting<Boolean> WAYPOINTS = Setting.toggle(BASE + ".waypoints", true);
-    public static final Setting<Boolean> CRYSTAL_PLACES = Setting.toggle(BASE + ".crystal_places", true);
+    public static final Setting<Boolean> CRYSTAL_PLACES = Setting.toggle(BASE + ".crystal_places", true).onlyIf(WAYPOINTS);
     public static final Setting<Boolean> READ_PARTY = Setting.toggle(BASE + ".read_party", true);
     public static final Setting<Boolean> INCOMING_LINE = Setting.toggle(BASE + ".incoming_line", true);
     public static final Setting<Boolean> FOUND_LINE = Setting.toggle(BASE + ".found_line", false);

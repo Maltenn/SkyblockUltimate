@@ -47,9 +47,9 @@ public final class Rescue implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle(ID + ".route", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
-    public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more();
+    public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more().onlyIf(BUNDLED);
     public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false).more();
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10).onlyIf(ROUTE);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 3, 1, 6);
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFFF8A94");
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off",

@@ -23,7 +23,7 @@ public final class TradeValue implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 0, 8);
     public static final Setting<Boolean> MARK = Setting.toggle(PREFIX + "mark_slots", true);
     public static final Setting<Boolean> AVG = Setting.toggle(PREFIX + "avg_check", true);
-    public static final Setting<Long> AVG_PERCENT = Setting.wholeNumber(PREFIX + "avg_percent", 30, 5, 90);
+    public static final Setting<Long> AVG_PERCENT = Setting.wholeNumber(PREFIX + "avg_percent", 30, 5, 90).onlyIf(AVG);
     public static final Setting<Long> WARN = Setting.wholeNumber(PREFIX + "warn_percent", 10, 0, 100);
     public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "warn_min_loss", 1_000_000, 0, Long.MAX_VALUE).main();
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "change_seconds", 10, 2, 60);

@@ -35,7 +35,7 @@ import java.util.Objects;
 public final class BazaarLimit implements Feature {
     private static final String ID = "items.bazaar_limit";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> PANEL_FROM = Setting.wholeNumber(ID + ".panel_from", 50, 0, 100);
+    public static final Setting<Long> PANEL_FROM = Setting.wholeNumber(ID + ".panel_from", 50, 0, 100).onlyIf(PANEL);
     public static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit_billions", 15, 1, 1000);
     public static final Setting<Long> WARN = Setting.wholeNumber(ID + ".warn_percent", 80, 0, 100);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);

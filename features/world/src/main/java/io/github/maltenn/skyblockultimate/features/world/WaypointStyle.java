@@ -20,17 +20,19 @@ public final class WaypointStyle implements Feature {
     public static final Setting<Long> FADE_FAR = Setting.wholeNumber(PREFIX + "fade_far", 0, 0, 1024);
     public static final Setting<Long> MAX_DISTANCE = Setting.wholeNumber(PREFIX + "max_distance", 0, 0, 1024);
     public static final Setting<String> BEAM = Setting.choice(PREFIX + "beam", "keep", "keep", "off");
-    public static final Setting<Long> BEAM_HEIGHT = Setting.wholeNumber(PREFIX + "beam_height", 0, 0, 320);
-    public static final Setting<Long> BEAM_HIDE_NEAR = Setting.wholeNumber(PREFIX + "beam_hide_near", 0, 0, 32);
+    public static final Setting<Long> BEAM_HEIGHT = Setting.wholeNumber(PREFIX + "beam_height", 0, 0, 320).onlyIf(BEAM, "keep");
+    public static final Setting<Long> BEAM_HIDE_NEAR = Setting.wholeNumber(PREFIX + "beam_hide_near", 0, 0, 32).onlyIf(BEAM, "keep");
     public static final Setting<String> BOX = Setting.choice(PREFIX + "box", "keep", "keep", "outline", "filled", "off");
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "keep", "keep", "off");
-    public static final Setting<String> DISTANCE_TEXT = Setting.choice(PREFIX + "distance_text", "keep", "keep", "on", "off");
-    public static final Setting<Double> LABEL_SIZE = Setting.number(PREFIX + "label_size", 1, 0.5, 2).main();
-    public static final Setting<Long> LABEL_FAR = Setting.wholeNumber(PREFIX + "label_far", 64, 8, 256);
-    public static final Setting<Long> LABEL_HIDE_NEAR = Setting.wholeNumber(PREFIX + "label_hide_near", 0, 0, 16);
+    public static final Setting<String> DISTANCE_TEXT = Setting.choice(PREFIX + "distance_text", "keep", "keep", "on", "off")
+            .onlyIf(LABELS, "keep");
+    public static final Setting<Double> LABEL_SIZE = Setting.number(PREFIX + "label_size", 1, 0.5, 2).main().onlyIf(LABELS, "keep");
+    public static final Setting<Long> LABEL_FAR = Setting.wholeNumber(PREFIX + "label_far", 64, 8, 256).onlyIf(LABELS, "keep");
+    public static final Setting<Long> LABEL_HIDE_NEAR = Setting.wholeNumber(PREFIX + "label_hide_near", 0, 0, 16).onlyIf(LABELS, "keep");
     public static final Setting<String> THROUGH_WALLS = Setting.choice(PREFIX + "through_walls", "keep", "keep", "always", "never");
-    public static final Setting<Long> LABEL_OPACITY = Setting.wholeNumber(PREFIX + "label_opacity", 100, 0, 100);
-    public static final Setting<String> LABEL_SHADOW = Setting.choice(PREFIX + "label_shadow", "off", "off", "on").more();
+    public static final Setting<Long> LABEL_OPACITY = Setting.wholeNumber(PREFIX + "label_opacity", 100, 0, 100).onlyIf(LABELS, "keep");
+    public static final Setting<String> LABEL_SHADOW = Setting.choice(PREFIX + "label_shadow", "off", "off", "on").more()
+            .onlyIf(LABELS, "keep");
     public static final Setting<Double> LINE_WIDTH = Setting.number(PREFIX + "line_width", MarkerLook.LINE_WIDTH, 0.5, 8);
 
     public static final Setting<String> PERSONAL = Setting.text(PREFIX + "personal", "");

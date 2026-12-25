@@ -54,10 +54,10 @@ import java.util.Set;
 public final class DianaRare implements Feature {
     private static final String PREFIX = "world.diana_rare.";
     public static final Setting<Boolean> ALERT_OWN = Setting.toggle(PREFIX + "alert_own", true);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(ALERT_OWN);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(ALERT_OWN);
     public static final Setting<Boolean> ALERT_OTHER = Setting.toggle(PREFIX + "alert_other", true);
-    public static final Setting<Boolean> SOUND_OTHER = Setting.toggle(PREFIX + "sound_other", false).more();
+    public static final Setting<Boolean> SOUND_OTHER = Setting.toggle(PREFIX + "sound_other", false).more().onlyIf(ALERT_OTHER);
     public static final Setting<Boolean> ALERT_END = Setting.toggle(PREFIX + "alert_end", false).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
@@ -82,8 +82,8 @@ public final class DianaRare implements Feature {
     static final Id ENDED = Id.of("diana.rare_ended");
 
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
-    public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
-    public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
+    public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more().onlyIf(LOOTSHARE);
+    public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10).onlyIf(LOOTSHARE);
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);

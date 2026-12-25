@@ -36,7 +36,7 @@ public final class RiftShy implements Feature {
     private static final String PREFIX = "world.rift_shy.";
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 3, 16);
     public static final Setting<Boolean> FACING_ONLY = Setting.toggle(PREFIX + "facing_only", true);
-    public static final Setting<Long> FACING_DEGREES = Setting.wholeNumber(PREFIX + "facing_degrees", 40, 10, 90);
+    public static final Setting<Long> FACING_DEGREES = Setting.wholeNumber(PREFIX + "facing_degrees", 40, 10, 90).onlyIf(FACING_ONLY);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);

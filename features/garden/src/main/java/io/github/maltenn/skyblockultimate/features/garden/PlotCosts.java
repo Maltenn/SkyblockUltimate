@@ -50,9 +50,9 @@ public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<String> SLOT_TEXT = Setting.choice(PREFIX + "slot_text", "coins", "coins", "compost", "off");
     public static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);
-    public static final Setting<String> COLOR_LEVEL = Setting.color(PREFIX + "color_level", "80FFAC42");
-    public static final Setting<String> COLOR_COMPOST = Setting.color(PREFIX + "color_compost", "805397FF");
-    public static final Setting<String> COLOR_READY = Setting.color(PREFIX + "color_ready", "8056DF94");
+    public static final Setting<String> COLOR_LEVEL = Setting.color(PREFIX + "color_level", "80FFAC42").onlyIf(TINT);
+    public static final Setting<String> COLOR_COMPOST = Setting.color(PREFIX + "color_compost", "805397FF").onlyIf(TINT);
+    public static final Setting<String> COLOR_READY = Setting.color(PREFIX + "color_ready", "8056DF94").onlyIf(TINT);
 
     static final ValueKey<Long> LOCKED = ValueKey.of("garden.plots_locked", Long.class);
     static final ValueKey<Long> NEXT_COMPOST = ValueKey.of("garden.plot_next_compost", Long.class);

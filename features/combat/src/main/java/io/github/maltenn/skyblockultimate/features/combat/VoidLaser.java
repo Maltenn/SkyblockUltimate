@@ -44,7 +44,7 @@ public final class VoidLaser implements Feature {
     /** Float the countdown above your boss. */
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     /** Countdown text colour in ARGB. */
-    public static final Setting<String> LABEL_COLOR = Setting.color(PREFIX + "label_color", "FF7DCFFF");
+    public static final Setting<String> LABEL_COLOR = Setting.color(PREFIX + "label_color", "FF7DCFFF").onlyIf(LABEL);
     /** Initial length in tenths of a second. */
     public static final Setting<Long> LASER_TENTHS = Setting.wholeNumber(PREFIX + "laser_tenths", 80, 40, 150);
     /** Use the median of measured lasers. */

@@ -29,7 +29,7 @@ public final class VisitorStock implements Feature {
             "garden", "garden_hub", "everywhere");
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
     public static final Setting<Boolean> CRAFT = Setting.toggle(ID + ".craft", true);
-    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".craft_depth", 6, 1, 10);
+    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".craft_depth", 6, 1, 10).onlyIf(CRAFT);
     public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true).more();
     public static final Setting<Long> HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);

@@ -30,7 +30,7 @@ public final class SkyblockXp implements Feature {
     public static final Setting<String> CHAT = Setting.choice(ID + ".chat", "off", "grouped", "each", "level_up", "off");
     public static final Setting<Long> GROUP_SECONDS = Setting.wholeNumber(ID + ".group_seconds", 3, 1, 30);
     public static final Setting<Long> MIN_XP = Setting.wholeNumber(ID + ".min_xp", 0, 0, 1000);
-    public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true).more();
+    public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true).more().onlyIfNot(CHAT, "off");
     public static final Setting<Boolean> LEVEL_TITLE = Setting.toggle(ID + ".level_title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);

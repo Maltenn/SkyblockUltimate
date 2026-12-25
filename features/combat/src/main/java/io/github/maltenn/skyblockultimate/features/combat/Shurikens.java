@@ -37,8 +37,8 @@ public final class Shurikens implements Feature {
     public static final Setting<Boolean> MISSING = Setting.toggle(PREFIX + "missing", true);
     public static final Setting<Boolean> TAGGED = Setting.toggle(PREFIX + "tagged", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 4, 48);
-    public static final Setting<String> COLOR_MISSING = Setting.color(PREFIX + "color_missing", "FFFF5555");
-    public static final Setting<String> COLOR_TAGGED = Setting.color(PREFIX + "color_tagged", "FF55FF55");
+    public static final Setting<String> COLOR_MISSING = Setting.color(PREFIX + "color_missing", "FFFF5555").onlyIf(MISSING);
+    public static final Setting<String> COLOR_TAGGED = Setting.color(PREFIX + "color_tagged", "FF55FF55").onlyIf(TAGGED);
     public static final ValueKey<Long> COUNT = ValueKey.of("combat.shurikens", Long.class);
     public static final ValueKey<Boolean> NEAREST = ValueKey.of("combat.shuriken_tagged", Boolean.class);
 

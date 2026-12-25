@@ -49,9 +49,9 @@ public final class DianaShare implements Feature {
             "party", "guild", "co-op", "all");
     public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false).more();
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(RECEIVE);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(RECEIVE);
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).onlyIf(RECEIVE);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 60, 15, 180);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
 

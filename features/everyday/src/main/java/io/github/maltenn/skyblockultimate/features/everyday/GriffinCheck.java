@@ -56,7 +56,7 @@ public final class GriffinCheck implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> HUD_ALWAYS = Setting.toggle(PREFIX + "hud_always", false);
+    public static final Setting<Boolean> HUD_ALWAYS = Setting.toggle(PREFIX + "hud_always", false).onlyIf(HUD);
     public static final Setting<String> EXTRA_SPADES = Setting.text(PREFIX + "extra_spades", "");
 
     private static final ValueKey<Boolean> PERK = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);

@@ -53,12 +53,12 @@ public final class SackContents implements Feature {
     public static final Setting<Long> NEAR_FULL_PERCENT = Setting.wholeNumber(ID + ".near_full_percent", 90, 50, 100);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
-    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(ID + ".require_shift", false).more();
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(ID + ".require_shift", false).more().onlyIf(HOVER);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> GFS = Setting.toggle(ID + ".gfs", true);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(ID + ".full_alert", true);
-    public static final Setting<Boolean> FULL_SOUND = Setting.toggle(ID + ".full_sound", false);
+    public static final Setting<Boolean> FULL_SOUND = Setting.toggle(ID + ".full_sound", false).onlyIf(FULL_ALERT);
 
     static final ValueKey<Double> VALUE = ValueKey.of("items.sacks_value", Double.class);
     static final ValueKey<Long> ITEMS = ValueKey.of("items.sacks_items", Long.class);

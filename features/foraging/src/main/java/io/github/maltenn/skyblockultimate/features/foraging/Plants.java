@@ -21,7 +21,7 @@ public final class Plants implements Feature {
     private static final String PREFIX = "foraging.plants.";
     public static final Setting<Boolean> LUSHLILAC = Setting.toggle(PREFIX + "lushlilac", true);
     public static final Setting<Boolean> SEA_LUMIES = Setting.toggle(PREFIX + "sea_lumies", true);
-    public static final Setting<Long> SEA_LUMIES_MIN = Setting.wholeNumber(PREFIX + "sea_lumies_min", 3, 1, 4);
+    public static final Setting<Long> SEA_LUMIES_MIN = Setting.wholeNumber(PREFIX + "sea_lumies_min", 3, 1, 4).onlyIf(SEA_LUMIES);
     public static final Setting<Boolean> VEILSHROOM = Setting.toggle(PREFIX + "veilshroom", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 12, 32);
     /** How far to look for plants in plain sight, 0 for only the near scan. */
@@ -30,9 +30,9 @@ public final class Plants implements Feature {
     public static final Setting<Long> LABELS = Setting.wholeNumber(PREFIX + "labels", 3, 0, 10);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
-    public static final Setting<String> LUSHLILAC_COLOR = Setting.color(PREFIX + "lushlilac_color", "FF55FF");
-    public static final Setting<String> SEA_LUMIES_COLOR = Setting.color(PREFIX + "sea_lumies_color", "55FFFF");
-    public static final Setting<String> VEILSHROOM_COLOR = Setting.color(PREFIX + "veilshroom_color", "AA00AA");
+    public static final Setting<String> LUSHLILAC_COLOR = Setting.color(PREFIX + "lushlilac_color", "FF55FF").onlyIf(LUSHLILAC);
+    public static final Setting<String> SEA_LUMIES_COLOR = Setting.color(PREFIX + "sea_lumies_color", "55FFFF").onlyIf(SEA_LUMIES);
+    public static final Setting<String> VEILSHROOM_COLOR = Setting.color(PREFIX + "veilshroom_color", "AA00AA").onlyIf(VEILSHROOM);
 
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.plants_nearby", Long.class);
     public static final ValueKey<Long> LUSH = ValueKey.of("foraging.lushlilacs_nearby", Long.class);

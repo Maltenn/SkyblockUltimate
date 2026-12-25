@@ -20,7 +20,7 @@ public final class Accessories implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("items.accessories.panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.accessories.tooltip", true);
     public static final Setting<Long> MARKS = Setting.wholeNumber("items.accessories.marks", 5, 0, 10);
-    public static final Setting<Long> ROWS = Setting.wholeNumber("items.accessories.rows", 6, 3, 12);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("items.accessories.rows", 6, 3, 12).onlyIf(PANEL);
     public static final Setting<Long> BUDGET = Setting.wholeNumber("items.accessories.budget", 0, 0, 100_000_000_000L).main();
     public static final Setting<Boolean> RECOMB = Setting.toggle("items.accessories.include_recomb", true);
     public static final Setting<Long> ALERT = Setting.wholeNumber("items.accessories.alert_per_mp", 0, 0, Long.MAX_VALUE);

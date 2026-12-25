@@ -31,15 +31,15 @@ public final class KuudraDanger implements Feature {
     public static final Setting<Long> TILE_RANGE = Setting.wholeNumber(PREFIX + "tile_range", 4, 1, 8);
     public static final Setting<Boolean> FLOOR_SCAN = Setting.toggle(PREFIX + "floor_scan", false).more();
     public static final Setting<Boolean> DROPSHIP = Setting.toggle(PREFIX + "dropship", true);
-    public static final Setting<Long> DROPSHIP_RANGE = Setting.wholeNumber(PREFIX + "dropship_range", 10, 2, 40);
-    public static final Setting<Boolean> TITLE_DROPSHIP = Setting.toggle(PREFIX + "title_dropship", false).more();
+    public static final Setting<Long> DROPSHIP_RANGE = Setting.wholeNumber(PREFIX + "dropship_range", 10, 2, 40).onlyIf(DROPSHIP);
+    public static final Setting<Boolean> TITLE_DROPSHIP = Setting.toggle(PREFIX + "title_dropship", false).more().onlyIf(DROPSHIP);
     public static final Setting<Boolean> KUUDRA_CLOSE = Setting.toggle(PREFIX + "kuudra_close", true);
-    public static final Setting<Long> KUUDRA_RANGE = Setting.wholeNumber(PREFIX + "kuudra_range", 6, 0, 32);
+    public static final Setting<Long> KUUDRA_RANGE = Setting.wholeNumber(PREFIX + "kuudra_range", 6, 0, 32).onlyIf(KUUDRA_CLOSE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFFCD65");
     public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FFFF687A");
-    public static final Setting<String> COLOR_DROPSHIP = Setting.color(PREFIX + "color_dropship", "FFFF9E64");
+    public static final Setting<String> COLOR_DROPSHIP = Setting.color(PREFIX + "color_dropship", "FFFF9E64").onlyIf(DROPSHIP);
 
     public static final ValueKey<Long> LEVEL = ValueKey.of(ID + "_level", Long.class);
     public static final ValueKey<Long> TILE_COUNT = ValueKey.of(ID + "_tiles", Long.class);

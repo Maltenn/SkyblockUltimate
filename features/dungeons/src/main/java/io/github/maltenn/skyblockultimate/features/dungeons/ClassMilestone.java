@@ -21,7 +21,7 @@ public final class ClassMilestone implements Feature {
     private static final String ID = "dungeons.class_milestone";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> BOSS_WARN = Setting.toggle(ID + ".boss_warn", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(BOSS_WARN);
     public static final Setting<Boolean> SUMMARY_LINE = Setting.toggle(ID + ".summary_line", false);
     public static final Setting<String> SHOW_AFTER = Setting.choice(ID + ".show_after", "three", "three", "nine", "never");
     static final ValueKey<Long> STEP = ValueKey.of("dungeon.milestone", Long.class);

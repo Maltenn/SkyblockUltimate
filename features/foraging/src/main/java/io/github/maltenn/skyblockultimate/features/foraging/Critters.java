@@ -37,7 +37,7 @@ public final class Critters implements Feature {
     public static final Setting<Boolean> LOTUM = Setting.toggle(PREFIX + "lotum", true);
     /** Follow the last frog hit or the nearest visible Lotum. */
     public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
-            "clicked", "nearest", "off").more();
+            "clicked", "nearest", "off").more().onlyIf(LOTUM);
     /** Maximum distance to a live critter in blocks. */
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
     /** Show live names and distances. */
@@ -45,17 +45,17 @@ public final class Critters implements Feature {
     /** Announce new sightings locally. */
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with sighting alerts. */
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more().onlyIf(ALERT);
     /** Remember sightings and suggest places to check. */
     public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
     /** Maximum number of places to mark. */
-    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10);
+    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10).onlyIf(SPOTS);
     /** Search distance for learned places in blocks. */
-    public static final Setting<Long> SPOT_RANGE = Setting.wholeNumber(PREFIX + "spot_range", 200, 32, 500);
+    public static final Setting<Long> SPOT_RANGE = Setting.wholeNumber(PREFIX + "spot_range", 200, 32, 500).onlyIf(SPOTS);
     /** Draw beams over suggested places. */
-    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", false).more();
+    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", false).more().onlyIf(SPOTS);
     /** Seconds to skip a checked place. */
-    public static final Setting<Long> RECHECK_SECONDS = Setting.wholeNumber(PREFIX + "recheck_seconds", 120, 10, 1800);
+    public static final Setting<Long> RECHECK_SECONDS = Setting.wholeNumber(PREFIX + "recheck_seconds", 120, 10, 1800).onlyIf(SPOTS);
     /** Comma-separated kind=RRGGBB colours. */
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");

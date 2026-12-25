@@ -56,7 +56,7 @@ public final class BloodCamp implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.blood.sound", false);
     public static final Setting<Long> LEAD_MS = Setting.wholeNumber("dungeons.blood.lead_ms", 250, 0, 2000);
     public static final Setting<Long> RADIUS = Setting.wholeNumber("dungeons.blood.radius", 20, 8, 40);
-    public static final Setting<String> COLOR_STOP = Setting.color("dungeons.blood.color_stop", "FF7AA2F7");
+    public static final Setting<String> COLOR_STOP = Setting.color("dungeons.blood.color_stop", "FF7AA2F7").onlyIf(MARKS);
     public static final Setting<Boolean> LEARN = Setting.toggle("dungeons.blood.learn", true).more();
     public static final Setting<String> RESET_FLOOR = Setting.text("dungeons.blood.reset_floor", "");
 

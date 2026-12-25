@@ -25,12 +25,12 @@ import java.util.regex.Pattern;
 @RegisterFeature(id = "dungeons.ice_fill", islands = {"dungeon"})
 public final class IceFill implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle("dungeons.ice_fill.route", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.ice_fill.ahead", 3, 1, 49);
-    public static final Setting<Boolean> FULL_ROUTE = Setting.toggle("dungeons.ice_fill.full_route", true);
-    public static final Setting<Boolean> TURN_MARKS = Setting.toggle("dungeons.ice_fill.turn_marks", true);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.ice_fill.ahead", 3, 1, 49).onlyIf(ROUTE);
+    public static final Setting<Boolean> FULL_ROUTE = Setting.toggle("dungeons.ice_fill.full_route", true).onlyIf(ROUTE);
+    public static final Setting<Boolean> TURN_MARKS = Setting.toggle("dungeons.ice_fill.turn_marks", true).onlyIf(ROUTE);
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.ice_fill.hud", true);
-    public static final Setting<String> COLOR_ROUTE = Setting.color("dungeons.ice_fill.color_route", "FF7AA2F7");
-    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.ice_fill.color_next", "FF9ECE6A");
+    public static final Setting<String> COLOR_ROUTE = Setting.color("dungeons.ice_fill.color_route", "FF7AA2F7").onlyIf(ROUTE);
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.ice_fill.color_next", "FF9ECE6A").onlyIf(ROUTE);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.ice_fill_state", String.class);
     public static final ValueKey<Long> BOARD = ValueKey.of("dungeon.ice_fill_board", Long.class);

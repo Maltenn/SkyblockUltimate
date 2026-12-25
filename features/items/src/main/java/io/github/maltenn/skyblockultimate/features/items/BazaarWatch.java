@@ -48,12 +48,12 @@ import java.util.Set;
 public final class BazaarWatch implements Feature {
     private static final String ID = "items.bazaar_watch";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 4, 1, 8);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 4, 1, 8).onlyIf(HUD);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> ALERT_FILLED = Setting.toggle(ID + ".alert_filled", false);
     public static final Setting<Boolean> ALERT_OUTBID = Setting.toggle(ID + ".alert_outbid", true);
-    public static final Setting<Long> OUTBID_COOLDOWN = Setting.wholeNumber(ID + ".outbid_cooldown", 10, 0, 240);
+    public static final Setting<Long> OUTBID_COOLDOWN = Setting.wholeNumber(ID + ".outbid_cooldown", 10, 0, 240).onlyIf(ALERT_OUTBID);
     public static final Setting<Boolean> ALERT_STALE = Setting.toggle(ID + ".alert_stale", false);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 168);
     public static final Setting<Long> EXPIRE_WARN_HOURS = Setting.wholeNumber(ID + ".expire_warn_hours", 12, 0, 72);

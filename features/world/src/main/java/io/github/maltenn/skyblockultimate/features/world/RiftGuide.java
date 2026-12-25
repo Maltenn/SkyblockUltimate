@@ -47,7 +47,7 @@ public final class RiftGuide implements Feature {
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true);
-    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 1, 8);
+    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 1, 8).onlyIf(HUD);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "50BB9AF7");

@@ -23,7 +23,7 @@ public final class RiftGecko implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> CUE = Setting.toggle(PREFIX + "combo_cue", true);
     public static final Setting<Long> WARN = Setting.wholeNumber(PREFIX + "warn_at", 3, 1, 6);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(CUE);
     public static final Setting<Boolean> DEADLINE = Setting.toggle(PREFIX + "deadline", true);
     public static final Setting<Boolean> FAKES = Setting.toggle(PREFIX + "mark_fakes", true);
     public static final Setting<Boolean> REAL = Setting.toggle(PREFIX + "mark_real", false);

@@ -43,7 +43,7 @@ public final class KuudraSpots implements Feature {
     public static final Setting<Boolean> ALIGNED_SOUND = Setting.toggle(PREFIX + "aligned_sound", false).more();
     public static final Setting<Boolean> LANDING_LINE = Setting.toggle(PREFIX + "landing_line", true);
     public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF60DBFF");
-    public static final Setting<String> COLOR_AIM = Setting.color(PREFIX + "color_aim", "E0FFCB62");
+    public static final Setting<String> COLOR_AIM = Setting.color(PREFIX + "color_aim", "E0FFCB62").onlyIf(AIM);
     public static final Setting<String> COLOR_SAFE = Setting.color(PREFIX + "color_safe", "FF71EFAC");
 
     public static final ValueKey<Double> DISTANCE = ValueKey.of("combat.kuudra_pearl_distance", Double.class);

@@ -32,7 +32,7 @@ public final class DianaTimes implements Feature {
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "profile", "term", "profile");
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
     public static final Setting<String> SHARE_CHANNEL = Setting.choice(PREFIX + "share_channel", "party",
-            "party", "guild", "co-op", "all");
+            "party", "guild", "co-op", "all").onlyIf(SHARE);
     private static final Setting<Boolean> RARE = Setting.toggle("world.diana_rare.enabled", true);
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     private static final ValueKey<Card> CARD = ValueKey.of("diana.time_card", Card.class);

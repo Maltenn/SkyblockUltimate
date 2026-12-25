@@ -40,16 +40,16 @@ public final class CoordShare implements Feature {
     public static final Setting<String> WAYPOINT_TOKEN = Setting.text(PREFIX + "waypoint_token", "!wp");
     public static final Setting<Boolean> AREA_NOTE = Setting.toggle(PREFIX + "area_note", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 5);
-    public static final Setting<Boolean> KEEP = Setting.toggle(PREFIX + "keep", true).more();
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 5).onlyIf(CARD);
+    public static final Setting<Boolean> KEEP = Setting.toggle(PREFIX + "keep", true).more().onlyIf(CARD);
     public static final Setting<Boolean> REFUSED_LINE = Setting.toggle(PREFIX + "refused_line", true).more();
 
     /** The Share key offers your spot while no other line waits on it. */
     public static final Setting<Boolean> KEY = Setting.toggle(PREFIX + "key", true);
     public static final Setting<String> KEY_CHANNEL = Setting.choice(PREFIX + "key_channel", "party",
-            "party", "guild", "co-op", "all");
+            "party", "guild", "co-op", "all").onlyIf(KEY);
     /** One press sends without showing the line first. */
-    public static final Setting<Boolean> KEY_AT_ONCE = Setting.toggle(PREFIX + "key_at_once", false);
+    public static final Setting<Boolean> KEY_AT_ONCE = Setting.toggle(PREFIX + "key_at_once", false).onlyIf(KEY);
     /** As long as the key takes its second press. */
     private static final long OFFER_MILLIS = 10_000;
 

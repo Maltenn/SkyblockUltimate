@@ -27,9 +27,9 @@ public final class KuudraHealth implements Feature {
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "percent", "percent", "numbers");
+    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "percent", "percent", "numbers").onlyIf(LABEL);
     public static final Setting<Long> ALERT_PERCENT = Setting.wholeNumber(PREFIX + "alert_percent", 0, 0, 99);
-    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFF55FF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFF55FF").onlyIf(BOX);
 
     public static final ValueKey<Long> HEALTH = ValueKey.of("combat.kuudra_boss_health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("combat.kuudra_boss_max_health", Long.class);

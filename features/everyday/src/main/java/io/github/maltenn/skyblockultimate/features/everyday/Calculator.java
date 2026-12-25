@@ -23,13 +23,13 @@ import java.util.OptionalDouble;
 @RegisterFeature(id = "everyday.calculator")
 public final class Calculator implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle("everyday.calculator.chat", true);
-    public static final Setting<String> CHAT_PREFIX = Setting.text("everyday.calculator.chat_prefix", "=");
-    public static final Setting<Boolean> CHAT_AUTO = Setting.toggle("everyday.calculator.chat_auto", false);
+    public static final Setting<String> CHAT_PREFIX = Setting.text("everyday.calculator.chat_prefix", "=").onlyIf(CHAT);
+    public static final Setting<Boolean> CHAT_AUTO = Setting.toggle("everyday.calculator.chat_auto", false).onlyIf(CHAT);
     public static final Setting<String> CHAT_REPLACE = Setting.choice("everyday.calculator.chat_replace",
-            "result", "result", "equation", "off");
+            "result", "result", "equation", "off").onlyIf(CHAT);
     public static final Setting<Boolean> SIGNS = Setting.toggle("everyday.calculator.signs", true);
     public static final Setting<String> SIGN_ROUND = Setting.choice("everyday.calculator.sign_round",
-            "down", "down", "nearest", "up");
+            "down", "down", "nearest", "up").onlyIf(SIGNS);
     public static final Setting<Boolean> SHORT_FORM = Setting.toggle("everyday.calculator.short_form", true);
     public static final ValueKey<Double> LAST = ValueKey.of("calculator.last", Double.class);
     public static final ValueKey<String> LAST_TEXT = ValueKey.of("calculator.last_text", String.class);

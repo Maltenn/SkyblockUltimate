@@ -40,7 +40,7 @@ public final class BossHighlight implements Feature {
     /** Seconds until the boss dies at that rate. */
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
-    public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555");
+    public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555").onlyIf(BOX);
 
     @Override
     public void activate(FeatureContext context) {
