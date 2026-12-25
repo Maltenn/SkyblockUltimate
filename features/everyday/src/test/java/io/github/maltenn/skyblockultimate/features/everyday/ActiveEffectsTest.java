@@ -67,6 +67,19 @@ class ActiveEffectsTest {
                 List.of(GameText.of("Remaining: " + time)));
     }
 
+    /** Live recording 2026-12-14: the footer says the God Potion in words, and the effects after a hint line. */
+    @Test
+    void godPotionAndEffectsFromTheRealFooter() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("\nActive Effects\nYou have a God Potion active! 4 days\n"
+                + "You have 1 non-god effects.\nUse \"/effects\" to see them!\nCelestial Mason Jar I 8h\n\nCookie Buff\n"
+                + "12 days, 10 hours\n\nUpgrades\nEnder Chest Pages IV 5 Days\n\nRanks, Boosters & MORE! STORE.HYPIXEL.NET"),
+                List.of(GameText.of("Info"))));
+        advance(1);
+        assertEquals(345600L, values.get(ActiveEffects.GOD_SECONDS).orElseThrow(), 2);
+        assertEquals("Celestial Mason Jar", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+        assertNotEquals("god_off", values.get(ActiveEffects.STATE).orElseThrow());
+    }
+
     @Test
     void tabThenExactMenuAndJump() {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("You have 1 non-god effect."),

@@ -46,6 +46,15 @@ class EffectPatternsTest {
                 "Spelunker V 01:23", "Cookie Buff:", "3d"));
         assertEquals(10, footer.count());
         assertEquals(Map.of("Spelunker", 83L), footer.times());
+        // Live recording 2026-12-14, the whole footer without its blank lines.
+        var live = EffectPatterns.readFooter(List.of("Active Effects", "You have a God Potion active! 4 days",
+                "You have 1 non-god effects.", "Use \"/effects\" to see them!", "Celestial Mason Jar I 8h",
+                "Cookie Buff", "12 days, 10 hours", "Upgrades", "Ender Chest Pages IV 5 Days",
+                "Ranks, Boosters & MORE! STORE.HYPIXEL.NET"));
+        assertEquals(1, live.count());
+        assertEquals(Map.of("God Potion", 345600L, "Celestial Mason Jar", 28800L), live.times());
+        assertEquals(Map.of("God Potion", 97200L), EffectPatterns.readFooter(List.of("Active Effects",
+                "You have a God Potion active! 1 Day, 3 Hours")).times());
     }
 
     @Test
