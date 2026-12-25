@@ -574,5 +574,8 @@ class EverydayTest {
         assertEquals(-1, leads.reached(SkyblockEvent.DARK_AUCTION, 1801));
         assertEquals(3600, leads.reached(SkyblockEvent.TRAVELING_ZOO, 20));
         assertEquals(-1, leads.reached(SkyblockEvent.JACOBS_CONTEST, 20), "a name without a time is none");
+        var twice = new EventLeads("dark auction 5m; dark auction 30m");
+        assertEquals(1800, twice.reached(SkyblockEvent.DARK_AUCTION, 1700), "the first entry must not be lost, nor the second");
+        assertEquals(300, twice.reached(SkyblockEvent.DARK_AUCTION, 299));
     }
 }

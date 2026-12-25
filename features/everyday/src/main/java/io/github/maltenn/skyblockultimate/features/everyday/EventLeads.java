@@ -28,7 +28,6 @@ final class EventLeads {
                 if (length.isPresent()) times.add(length.get().toSeconds());
                 else name.append(' ').append(word.replace("'", ""));
             }
-            times.sort(Comparator.reverseOrder());
             String wanted = name.toString().strip();
             if (wanted.isEmpty()) {
                 all.addAll(times);
@@ -36,9 +35,12 @@ final class EventLeads {
             }
             for (SkyblockEvent event : SkyblockEvent.values()) {
                 if (event.id().replace('_', ' ').contains(wanted)
-                        || event.displayName().toLowerCase(Locale.ROOT).replace("'", "").contains(wanted)) own.put(event, times);
+                        || event.displayName().toLowerCase(Locale.ROOT).replace("'", "").contains(wanted)) {
+                    own.computeIfAbsent(event, ignored -> new ArrayList<>()).addAll(times);
+                }
             }
         }
+        own.values().forEach(times -> times.sort(Comparator.reverseOrder()));
         all.sort(Comparator.reverseOrder());
     }
 
