@@ -112,6 +112,7 @@ final class BarsGameTest {
             context.waitTicks(8);
 
             sent.clear();
+            sequenceTime(3000L); // the presses take long on a slow machine
             chord(shift, InputConstants.KEY_R);
             check.accept("half a sequence sends nothing " + sent, sent.isEmpty());
             press(InputConstants.KEY_T);
@@ -120,6 +121,7 @@ final class BarsGameTest {
             context.setScreen(() -> null);
             context.waitTicks(8);
             sent.clear();
+            sequenceTime(200L);
             chord(shift, InputConstants.KEY_R);
             context.waitTicks(30);
             press(InputConstants.KEY_T);
@@ -170,6 +172,7 @@ final class BarsGameTest {
             context.takeScreenshot("sbu-keys-entry");
         } finally {
             context.runOnClient(c -> {
+                mod.kernel().settings().clearOverride(KeyBook.SEQUENCE_MS);
                 for (int n = 1; n <= 3; n++) key(n, "", "");
             });
             context.setScreen(() -> null);
@@ -396,6 +399,10 @@ final class BarsGameTest {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar history changed shape", e);
         }
+    }
+
+    private void sequenceTime(long millis) {
+        context.runOnClient(c -> mod.kernel().settings().override(KeyBook.SEQUENCE_MS, millis));
     }
 
     private void chord(int modifier, int key) {

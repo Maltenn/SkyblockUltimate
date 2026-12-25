@@ -26,9 +26,11 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.runOnClient(c -> {
                 mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
                 mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F6));
-                c.getConnection().sendCommand("sbu recipe hyper");
             });
-            context.waitTicks(5);
+            context.waitTicks(5); // features settle on the new island first
+            context.runOnClient(c -> c.getConnection().sendCommand("sbu recipe hyper"));
+            for (int i = 0; i < 40 && context.computeOnClient(c -> c.gui.screen() == null); i++) context.waitTick();
+            context.waitTicks(2);
             int result = context.computeOnClient(c -> {
                 var menu = ((ClientMenuScreen) c.gui.screen()).getMenu();
                 return IntStream.range(0, 45).filter(i -> menu.getSlot(i).getItem().getHoverName()

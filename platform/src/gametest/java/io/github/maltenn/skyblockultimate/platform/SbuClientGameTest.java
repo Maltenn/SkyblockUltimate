@@ -340,6 +340,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         sidebar(world, SIDEBAR);
         context.runOnClient(client -> {
+            // Taking the creative inventory away by setScreen leaves its container open, unlike a player's Escape.
+            if (client.player.containerMenu != client.player.inventoryMenu) {
+                client.player.closeContainer();
+            }
             mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
             // The test pauses the game between steps, which the connection card reads as a server
             // stall: its card is happening here, never in play. It is not one of the default cards.
@@ -4317,7 +4321,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
 
-        // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it.
+        // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it. On a fresh line,
+        // which cannot have run out of time by itself on a slow machine.
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(1);
         int waiting = context.computeOnClient(client -> host.model().number());
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
         context.waitTicks(3);
@@ -4333,6 +4340,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("dialogue key hook: " + (hooked ? "applied" : "missing"));
         check("Escape closes the whole dialogue without pausing", context.computeOnClient(client ->
                 !host.model().open() && client.gui.screen() == null));
+        context.setScreen(() -> null); // a pause menu opened by mistake must not take the next keys and quit
         context.waitTicks(5);
         check("the hotbar comes back when the box closes",
                 !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));

@@ -221,4 +221,61 @@ class WishingCompassTest {
         harness.services().triggers().fire(Id.of("mining.compass_reset"), Map.of());
         assertEquals(0L, values.get(WishingCompass.RAYS).orElseThrow());
     }
+
+    private String row() {
+        return MiningTest.plain(MiningHud.content(values)).lines().filter(line -> line.startsWith("Compass "))
+                .findFirst().orElse("");
+    }
+
+    @Test
+    void thePanelFollowsEachUseUntilTheLobbyChanges() {
+        start(true);
+        assertEquals("", row());
+        use(ITEM, A, SOUTH);
+        assertEquals("Compass Tracing…", row());
+        trail(A, EAST, 12);
+        waitMillis(2000);
+        assertEquals("Compass Use again 8+ blocks away", row());
+        use(ITEM, B, SOUTH);
+        trail(B, SOUTH, 12);
+        waitMillis(2000);
+        assertEquals("Compass Mines of Divan · 100 m ±0", row());
+        // A third use that shows no trail keeps the answer.
+        use(ITEM, B, SOUTH);
+        assertEquals("Compass Tracing…", row());
+        waitMillis(2000);
+        assertEquals("Compass Mines of Divan · 100 m ±0", row());
+        server("m2B");
+        assertEquals("", row());
+    }
+
+    @Test
+    void thePanelIsEmptyAgainAfterAWarp() {
+        start(true);
+        use(ITEM, A, SOUTH);
+        trail(A, EAST, 12);
+        waitMillis(2000);
+        String profile = "691d6a3b-23ea-4541-80b5-771facc73b16";
+        harness.warp("mini13A", ISLAND, "Apple", profile);
+        assertEquals("", row());
+        assertEquals(0, watches);
+        // The use before the warp was in another lobby, where the target lies elsewhere.
+        use(ITEM, B, SOUTH);
+        trail(B, SOUTH, 12);
+        waitMillis(2000);
+        assertEquals("Compass Use again 8+ blocks away", row());
+        harness.warp("mini14A", "hub", "Apple", profile);
+        assertEquals("", row());
+    }
+
+    @Test
+    void thePanelSaysWhyNothingCanBeTraced() {
+        start(false);
+        use(ITEM, A, EAST);
+        assertEquals("Compass Aim along the trail", row());
+        harness.kernel().settings().set(WishingCompass.AIM, false);
+        server("m2B");
+        use(ITEM, A, EAST);
+        assertEquals("Compass Particles unavailable", row());
+    }
 }
