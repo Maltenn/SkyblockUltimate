@@ -20,7 +20,8 @@ and never alerts. A first Ready reading is silent.
 
 When tracked charges return, one small line names them together. Charges due in the
 same minute wait for the last one. After a warp or time offline the reminder waits
-for the profile ID. Sound starts off. There are no repeat reminders.
+for the profile ID. Sound starts off. **Remind me every**
+(`repeat_minutes`, 0 to 60, 0 by default) names a charge that still waits again after that many minutes, until you use it.
 
 **Follow-up** — After a Forge use, `mining.forge` can still run an hour late until
 its next tab reading. This feature only tracks the clock charges.
@@ -1114,7 +1115,8 @@ trigger reports `count` and the newest line's `age_minutes` once per restored bl
 
 On SkyBlock, type a command and a space, then use vanilla chat suggestions and Tab to fill the
 argument. Try `/bz ench dia` for Enchanted Diamond. Only you send the line. Autocomplete sends no
-packets, registers no server commands and never rewrites your message. Server suggestions follow
+packets and registers no server commands. The one line it corrects is `/viewrecipe`: any case, spaces and the
+item's name work, with or without a page number (`/viewrecipe enchanted diamond 2`). Server suggestions follow
 local matches, with duplicates removed. Other commands, including `/sbu`, keep their usual behaviour.
 
 | Command | Suggestions |
@@ -1124,7 +1126,7 @@ local matches, with duplicates removed. Other commands, including `/sbu`, keep t
 | `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
 | `/viewstash` | `item` and `material`. The one with something in it comes first, with the amount from the last chat reminder. |
 | `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
-| `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
+| `/call` | Your contacts from the Abiphone menu and previous calls first, then every known contact, each filled in as the name that works (`ahone` for Captain Ahone). |
 | `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
 | `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Party and guild subcommands, player names for invites, party management and friend adds. |
 
@@ -1605,7 +1607,7 @@ Not verified yet: the chip on a live Stranded profile (playtest step `in_water`)
 
 ## Stash reminders and Hub Selector
 
-Under Compact chat, turn on **Fold complete stash reminders** to see a line like
+Under Compact chat, **Fold complete stash reminders** shows a line like
 `Stash · 109 items (+9) · 2 types · Pick up`. The first reading has no change.
 Items and materials have separate totals. An unchanged total with a new type
 count still matters. A warp clears both readings and any unfinished reminder.
@@ -1616,7 +1618,7 @@ The original lines stay visible until both blank lines, the count, matching type
 count and pickup link are present in order. Folding requires the same messages
 at the top of chat and a single original action across the link. A missing action,
 interruption or unfamiliar line leaves the originals alone. The summary inherits
-the pickup action and hover. Nothing runs automatically. Both folds start off.
+the pickup action and hover. Nothing runs automatically. Both folds start on.
 Visible summaries count toward `chat_compact.compacted` with kind `stash`.
 
 **Hub occupancy** shows the player count on each readable SkyBlock Hub Selector
@@ -2795,7 +2797,7 @@ the slots. If they do not fit, they move to the right, then the left. Side panel
 rail and vanilla draws item tooltips last.
 
 `/sbu nav edit`, or **Edit** at **My own buttons** in the settings, opens the buttons in the [editor](ui-toolkit.md#editor-for-the-players-own-lists):
-name, command, icon with its picture, second click, islands and order. Buttons past `max_buttons` stand dimmed there.
+name, command, icon with its picture (type a word such as `compass` in the icon field and click a result), second click, islands and order. Buttons past `max_buttons` stand dimmed there.
 Commands with arguments work in the editor.
 
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,

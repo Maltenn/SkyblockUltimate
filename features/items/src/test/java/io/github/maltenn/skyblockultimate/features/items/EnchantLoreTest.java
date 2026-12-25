@@ -88,6 +88,25 @@ class EnchantLoreTest {
     }
 
     @Test
+    void itemsShownInChatAreReadFromTheirWords() {
+        var registry = harness.services().tooltips();
+        var shown = ItemReader.shown("Heroic Hyperion", List.of("Damage: +260", "", "Ultimate Wise V, Sharpness VII, Looting V",
+                "Drain IV, Smite V", "", "Ability: Wither Impact  RIGHT CLICK", "", "LEGENDARY DUNGEON SWORD"));
+        var edit = registry.loreEdits(shown, false).getFirst();
+        assertEquals(2, edit.from());
+        assertEquals(4, edit.to());
+        assertTrue(edit.lines().stream().flatMap(line -> line.spans().stream())
+                .anyMatch(span -> span.equals(new LoreSpan("Sharpness VII", 0xFFAA00, true, LoreSpan.Role.ENCHANT_MAX))));
+        for (String pet : List.of("Speed V", "Held Item: Lucky Clover")) {
+            var none = ItemReader.shown("[Lvl 100] Bee", List.of("Farming Pet", "", pet + "x", "", "LEGENDARY"));
+            assertTrue(registry.loreEdits(none, false).isEmpty());
+        }
+        var book = ItemReader.shown("Enchanted Book", List.of("Sharpness V", "Increases melee damage dealt by", "30%.", "", "RARE"));
+        assertTrue(registry.loreEdits(book, false).getFirst().lines().stream().anyMatch(line -> line.original() == 1),
+                "a book keeps what it says");
+    }
+
+    @Test
     void unknownPriceDoesNotBecomeZero() {
         assertTrue(harness.services().tooltips().lines(sword, true)
                 .contains(new TooltipLine("To max: 2 enchants · no price", TooltipLine.GRAY)));

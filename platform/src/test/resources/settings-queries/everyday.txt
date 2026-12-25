@@ -234,3 +234,5 @@ profit today > everyday.custom_profit
 hide my hand when zooming > everyday.zoom
 real time clock > everyday.local_time
 locked warp > everyday.warp_alias
+enchanted clock repeat > everyday.enchanted_clock
+fold stash reminders > everyday.chat_compact

@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.domain.command.CompletionEngine;
 import io.github.maltenn.skyblockultimate.domain.command.CompletionLearner;
 import io.github.maltenn.skyblockultimate.domain.command.CompletionMemory;
 import io.github.maltenn.skyblockultimate.domain.command.CompletionResult;
+import io.github.maltenn.skyblockultimate.domain.command.RecipeCommand;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions.Options;
 import io.github.maltenn.skyblockultimate.domain.command.StashWaiting;
@@ -100,6 +101,16 @@ public final class CommandCompletion {
         engine = new CompletionEngine(sources, memory);
         kernel.services().register(CommandCompletions.class, engine);
         instance = this;
+        ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
+            if (!active || !settings.get(ITEMS) || !session.context().onSkyblock()) return command;
+            try {
+                var catalog = items.catalog();
+                return RecipeCommand.repair(command, catalog.names()::containsKey, name -> catalog.idForName(name).orElse(null));
+            } catch (RuntimeException | LinkageError e) {
+                problem(e);
+                return command;
+            }
+        });
         ClientSendMessageEvents.COMMAND.register(command -> {
             if (!active) return;
             try {

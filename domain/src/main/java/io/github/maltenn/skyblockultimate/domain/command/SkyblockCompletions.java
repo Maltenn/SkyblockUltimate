@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 /** Static indexes survive keystrokes. Session sources are small and read on demand. */
 public final class SkyblockCompletions {
@@ -175,8 +174,7 @@ public final class SkyblockCompletions {
                 case "bz": return index.bazaar;
                 case "viewrecipe": return index.recipes;
                 case "gfs": return learner.sacks.stream().map(s -> new Candidate(s, "Seen in sacks", 1, false)).toList();
-                case "call": return Stream.concat(learner.contacts.stream(), memory.names(profile, cmd).stream())
-                        .map(s -> new Candidate(s, "Abiphone", 0, false)).toList();
+                case "call": return Contacts.candidates(learner.contacts, memory.names(profile, cmd));
                 case "viewstash": return stash.candidates();
                 case "p", "g": return SUBCOMMANDS.stream().map(s -> new Candidate(s, null, 0, false)).toList();
                 case "f": return List.of(new Candidate("add", null, 0, false));
