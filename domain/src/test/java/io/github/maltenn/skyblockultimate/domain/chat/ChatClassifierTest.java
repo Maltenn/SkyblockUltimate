@@ -167,6 +167,17 @@ class ChatClassifierTest {
         check("--------\nWarping...\n--------", ChatChannel.SYSTEM, ChatFold.LOBBY, false);
     }
 
+    /** A Mage's badge is a letter, a Barbarian's a symbol; Ironman co-ops carry theirs in front. */
+    @Test
+    void badgesKeepAChannelLineInItsChannel() {
+        for (String badge : List.of("ቾ", "⚒")) {
+            check("Party > [MVP+] Name " + badge + ": RARE DROP! lol", ChatChannel.PARTY, null, false);
+            check("Co-op > Name " + badge + ": hi", ChatChannel.PARTY, null, false);
+            check("[264] [MVP+] Name " + badge + ": hi", ChatChannel.PUBLIC, null, false);
+        }
+        check("Co-op > ♲ [MVP+] Name: !since chim", ChatChannel.PARTY, null, false);
+    }
+
     @Test
     void playerChatWinsOverServerWarnings() {
         check("[12] Name: warning, my inventory is full", ChatChannel.PUBLIC, null, false);
