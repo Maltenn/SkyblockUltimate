@@ -11,7 +11,8 @@ import java.util.StringJoiner;
 
 /** Plans edits without writing settings or chat. */
 public final class WaypointStyleCommand {
-    private static final String USAGE = "Use /sbu waypoint style [all|personal|route|race|diana|shared|helpers] [key value|reset]";
+    private static final String USAGE = "Say which markers, what and how, like /sbu waypoint style diana opacity 60. Markers: all, personal, route, race,"
+            + " diana, shared, helpers";
 
     private WaypointStyleCommand() {}
 
@@ -42,7 +43,7 @@ public final class WaypointStyleCommand {
             } else {
                 changes.add(new Change<>(override, null));
             }
-            return new Result(scope + ": reset", List.copyOf(changes));
+            return new Result(scope + ": back to the normal look", List.copyOf(changes));
         }
         if (parts.length != 3) return reply(USAGE);
         String key = parts[1];
@@ -50,20 +51,20 @@ public final class WaypointStyleCommand {
         if (setting == null) {
             StringJoiner keys = new StringJoiner(", ");
             for (var item : GLOBAL) keys.add(LookText.key(item));
-            return reply("Unknown key '" + key + "'. Keys: " + keys);
+            return reply("No look setting called '" + key + "'. There are: " + keys);
         }
         Object value;
         try {
             value = LookText.parse(setting, parts[2]);
         } catch (IllegalArgumentException bad) {
-            return reply(key + "=" + parts[2] + ": " + bad.getMessage());
+            return reply("\"" + parts[2] + "\" does not fit " + key + ": " + bad.getMessage());
         }
         Change<?> change;
         if (all) {
             change = typed(setting, value);
         } else {
             String next = LookText.set(settings.get(override), key, value.toString());
-            if (next.length() > LookText.LIMIT) return reply(scope + ": override exceeds 200 characters");
+            if (next.length() > LookText.LIMIT) return reply("Too many settings for " + scope + ". Start over with /sbu waypoint style " + scope + " reset");
             change = new Change<>(override, next);
         }
         return new Result(scope + ": " + key + "=" + value, List.of(change));
@@ -81,10 +82,10 @@ public final class WaypointStyleCommand {
             String text = settings.get(OVERRIDES.get(category));
             if (text.isBlank()) continue;
             String overrides = LookText.canonical(text);
-            lines.add(category + ": " + (overrides.isEmpty() ? "no overrides" : overrides) + ignored(text));
+            lines.add(category + ": " + (overrides.isEmpty() ? "normal look" : overrides) + ignored(text));
         }
-        if (lines.isEmpty()) lines.add("Waypoints use the normal look.");
-        if (!settings.get(ENABLED)) lines.add("Waypoint style is off (world.waypoint_style).");
+        if (lines.isEmpty()) lines.add("All markers use the normal look. Change one with /sbu waypoint style diana opacity 60");
+        if (!settings.get(ENABLED)) lines.add("Waypoint look is off, so nothing changes. Turn it on: /sbu settings waypoint look");
         return reply(String.join("\n", lines));
     }
 

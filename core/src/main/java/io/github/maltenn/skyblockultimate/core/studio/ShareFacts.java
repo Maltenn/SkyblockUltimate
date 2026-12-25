@@ -59,10 +59,10 @@ final class ShareFacts {
         if (rule.hide()) facts.add(new Fact("Hides", most(rule) ? "Almost all of your chat" : "This chat line. You will not see it", true));
         rule.replace().ifPresent(t -> facts.add(new Fact("Changes", (most(rule) ? "Almost all of your chat to: " : "This chat line to: ")
                 + text(t, fields, names), true)));
-        rule.title().ifPresent(t -> facts.add(new Fact("Big text", text(t, fields, names), false)));
+        rule.title().ifPresent(t -> facts.add(new Fact("Big message", text(t, fields, names), false)));
         rule.line().ifPresent(t -> facts.add(new Fact("Small line", text(t, fields, names), false)));
-        rule.toast().ifPresent(t -> facts.add(new Fact("Card", text(t, fields, names), false)));
-        rule.chat().ifPresent(t -> facts.add(new Fact("Chat note", text(t, fields, names), false)));
+        rule.toast().ifPresent(t -> facts.add(new Fact("Small notice", text(t, fields, names), false)));
+        rule.chat().ifPresent(t -> facts.add(new Fact("Chat message", text(t, fields, names), false)));
         rule.soundChoice().ifPresent(s -> facts.add(new Fact("Sound", s.kind() == SoundChoice.Kind.FILE
                 ? s.name() + ", a sound file of your own with that name" : StudioPage.words(s), false)));
         if (rule.cooldownSeconds() > 0) facts.add(new Fact("Wait", rule.cooldownSeconds() + " seconds between two runs", false));

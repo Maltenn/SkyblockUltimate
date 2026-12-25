@@ -74,24 +74,24 @@ class PetLevelProfitTest {
 
     @Test
     void progressAndMatchingRate() {
-        assertEquals(List.of("Level 1 → 100: +42.7M · 1.68 coins/XP", "25.4M XP to 100"), lines(whale, false));
-        assertTrue(lines(pet("BLUE_WHALE", 12676615), false).contains("12.7M XP to 100"));
+        assertEquals(List.of("Level 1 → 100: +42.7M · 1.68 coins/XP", "25.4M XP to level 100"), lines(whale, false));
+        assertTrue(lines(pet("BLUE_WHALE", 12676615), false).contains("12.7M XP to level 100"));
         var values = game.session().values();
         var name = values.publish(ValueKey.of("pet.name", String.class));
         name.set("Blue Whale");
         values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
         values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
         values.publish(ValueKey.of("pet.xp_per_hour", Long.class)).set(3600000L);
-        assertTrue(lines(whale, false).contains("25.4M XP to 100 · 7h 02m"));
+        assertTrue(lines(whale, false).contains("25.4M XP to level 100 · 7h 02m"));
         name.set("Bee");
-        assertTrue(lines(whale, false).contains("25.4M XP to 100"));
+        assertTrue(lines(whale, false).contains("25.4M XP to level 100"));
     }
 
     @Test
     void maxAndBreakdown() {
         var max = pet("BLUE_WHALE", 25353230);
-        assertTrue(lines(max, false).contains("Sells for ~43.7M net at 100"));
-        assertTrue(lines(max, true).contains("Buy 1.0M · Sell 45.0M (lowest 46.0M, 1d 45.0M) · fees 1.4M"));
+        assertTrue(lines(max, false).contains("Sells for ~43.7M after fees at level 100"));
+        assertTrue(lines(max, true).contains("Buy 1.0M · Sell 45.0M (lowest 46.0M, 1-day average 45.0M) · fees 1.4M"));
         settings.set(PetLevelProfit.TOOLTIP, false);
         assertTrue(lines(max, true).isEmpty());
     }
@@ -108,7 +108,7 @@ class PetLevelProfitTest {
         var dragon = pet("GOLDEN_DRAGON", new PetLeveling("GOLDEN_DRAGON", Rarity.LEGENDARY).totalFor(150));
         var normal = lines(dragon, false);
         assertTrue(normal.getFirst().startsWith("Level 1 → 100: ~+"));
-        assertTrue(normal.getLast().endsWith("XP to 200"));
+        assertTrue(normal.getLast().endsWith("XP to level 200"));
         assertTrue(lines(dragon, true).stream().anyMatch(s -> s.startsWith("Level 100 → 200:")));
     }
 
@@ -126,7 +126,7 @@ class PetLevelProfitTest {
     @Test
     void ranksPageAndPicksSeparately() {
         settings.set(PetLevelProfit.PANEL, true);
-        assertTrue(panel("pets", pet("BEE", 0)).contains("Picks"));
+        assertTrue(panel("pets", pet("BEE", 0)).contains("Pets worth buying"));
         game.prices().lowestBin("REINDEER;4", 1e6).lowestBin("REINDEER;4+100", 30e6)
                 .lowestBin("BEE;4", 1e6).lowestBin("BEE;4+100", 2e6);
         settings.set(PetLevelProfit.ROWS, 2L);
@@ -134,14 +134,14 @@ class PetLevelProfitTest {
         assertTrue(text.contains("Pet leveling"), text);
         assertFalse(text.contains("Bee L"));
         assertFalse(text.contains("Flying Fish"));
-        var sections = text.split("Picks");
+        var sections = text.split("Pets worth buying");
         assertEquals(2, sections.length, text);
         assertTrue(sections[0].contains("Blue Whale L") && sections[0].indexOf("Blue Whale") < sections[0].indexOf("Reindeer"));
         // Patch 0.28 took Reindeer's doubled pet XP away: the same pet has the same rate in both lists.
         assertTrue(sections[1].contains("Blue Whale L") && sections[1].indexOf("Blue Whale") < sections[1].indexOf("Reindeer"));
         assertFalse(panel("unknown", whale).contains("Pet leveling"));
         settings.set(PetLevelProfit.PICKS, false);
-        assertFalse(panel("pets", whale).contains("Picks"));
+        assertFalse(panel("pets", whale).contains("Pets worth buying"));
         settings.set(PetLevelProfit.PANEL, false);
         assertFalse(panel("pets", whale).contains("Pet leveling"));
     }
@@ -174,7 +174,7 @@ class PetLevelProfitTest {
         var turbo = FannOfferTest.training("Turbo!", whale);
         String text = draw(turbo);
         assertTrue(text.contains("Fann") && text.contains("550k") && text.contains("Resale"), text);
-        assertTrue(text.contains("Per Bit") && text.contains("0.04 coins/XP"), text);
+        assertTrue(text.contains("Coins per Bit") && text.contains("0.04 coins/XP"), text);
         assertFalse(text.contains("Compared"));
         var values = game.session().values();
         assertEquals(550000L, values.get(PetLevelProfit.FANN_XP).orElseThrow());
@@ -260,7 +260,7 @@ class PetLevelProfitTest {
         chat("Your Blue Whale leveled up to level 100!");
         assertEquals(List.of(Map.of("pet", "Blue Whale", "tier", "LEGENDARY", "type", "BLUE_WHALE",
                 "level", 100, "net", 43650000L, "gain", 42650000L)), triggers);
-        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M net, +42.7M over level 1"), game.alerts());
+        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M after fees, +42.7M over level 1"), game.alerts());
         settings.set(PetLevelProfit.MAXED_TITLE, true);
         chat("Your Golden Dragon leveled up to level 200!");
         assertTrue(game.alerts().contains("title Golden Dragon maxed"));
@@ -286,7 +286,7 @@ class PetLevelProfitTest {
 
     private static String left(String type, int level) {
         var curve = new PetLeveling(type, Rarity.LEGENDARY);
-        return Format.shortNumber(curve.totalFor(curve.cap()) - curve.totalFor(level)) + " XP to " + curve.cap();
+        return Format.shortNumber(curve.totalFor(curve.cap()) - curve.totalFor(level)) + " XP to level " + curve.cap();
     }
 
     @Test
@@ -318,7 +318,7 @@ class PetLevelProfitTest {
         settings.set(PetLevelProfit.MAXED_TITLE, true);
         chat("Your Blue Whale leveled up to level 100!");
         chat("Your Blue Whale leveled up to level 100!");
-        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M net, +42.7M over level 1",
+        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M after fees, +42.7M over level 1",
                 "title Blue Whale maxed"), game.alerts());
         chat("Your Mystery leveled up to level 100!");
         assertEquals(2, game.alerts().size());

@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.Locale;
@@ -19,7 +20,8 @@ import java.util.function.DoubleConsumer;
 
 /**
  * A number between a minimum and maximum, snapped to a step. Drag or click to set; arrow keys move
- * one step (Shift: ten), Home and End jump to the ends.
+ * one step (Shift: ten), Home and End jump to the ends. A number can be typed too: after a click on
+ * the shown value, or whenever the slider has the focus.
  */
 public final class Slider extends Component {
     static final float WIDTH = 100;
@@ -35,6 +37,9 @@ public final class Slider extends Component {
     private float valueWidth;
     private boolean held;
     private boolean dragged;
+    /** What the player has typed so far, or null while nobody types. */
+    private String typed;
+    private static final int LONGEST = 9;
     /** The handle's place along the track: it follows a drag at once and glides to a click or key. */
     private Mover place;
     private Mover grip;
@@ -104,7 +109,7 @@ public final class Slider extends Component {
 
     @Override
     public String valueText() {
-        return format(value);
+        return typed != null && !typed.isEmpty() ? typed : format(value);
     }
 
     @Override
@@ -126,6 +131,13 @@ public final class Slider extends Component {
         if (!enabled() || event.button() != PointerEvent.LEFT) {
             return false;
         }
+        if (showValue && valueWidth > 0 && event.x() > track().right() + 4) {
+            // On the number itself: type a new one. It used to jump to the largest value.
+            typed = "";
+            repaint();
+            return true;
+        }
+        typed = null;
         held = true;
         dragged = false;
         setFromX(event.x());
@@ -135,6 +147,9 @@ public final class Slider extends Component {
 
     @Override
     public void onPointerDrag(PointerEvent event) {
+        if (!held) {
+            return;
+        }
         dragged = true;
         setFromX(event.x());
     }
@@ -166,6 +181,20 @@ public final class Slider extends Component {
         if (!enabled()) {
             return false;
         }
+        if (typed != null) {
+            switch (event.key()) {
+                case BACKSPACE -> {
+                    type(typed.isEmpty() ? "" : typed.substring(0, typed.length() - 1));
+                    return true;
+                }
+                case ENTER, ESCAPE -> {
+                    typed = null;
+                    repaint();
+                    return true;
+                }
+                default -> typed = null;
+            }
+        }
         double amount = event.shift() ? step * 10 : step;
         switch (event.key()) {
             case LEFT -> setValue(value - amount);
@@ -177,6 +206,50 @@ public final class Slider extends Component {
             }
         }
         return true;
+    }
+
+    @Override
+    public boolean onChar(int codePoint) {
+        if (!enabled()) {
+            return false;
+        }
+        String now = typed == null ? "" : typed;
+        boolean digit = codePoint >= '0' && codePoint <= '9';
+        boolean minus = codePoint == '-' && min < 0 && now.isEmpty();
+        boolean point = (codePoint == '.' || codePoint == ',') && step != Math.rint(step) && now.indexOf('.') < 0;
+        if (!digit && !minus && !point) {
+            return false;
+        }
+        if (now.length() < LONGEST) {
+            type(now + (point ? '.' : (char) codePoint));
+        }
+        return true;
+    }
+
+    /** A number past an end becomes that end; one that is still too small waits for its next digit. */
+    private void type(String text) {
+        typed = text;
+        repaint();
+        double number;
+        try {
+            number = Double.parseDouble(text);
+        } catch (NumberFormatException e) {
+            return; // nothing yet, or only a minus or a point
+        }
+        if (number > max || number < min && min < 0) {
+            setValue(number);
+            typed = format(value);
+        } else if (number >= min) {
+            setValue(number);
+        }
+    }
+
+    @Override
+    protected void onBlur() {
+        if (typed != null) {
+            typed = null;
+            repaint();
+        }
     }
 
     /**
@@ -251,12 +324,16 @@ public final class Slider extends Component {
         }
         if (showValue) {
             Rect all = bounds();
-            String shown = format(value);
+            String shown = typed == null ? format(value) : typed;
             var m = ctx.measurer();
             float vw = m.width(shown, TextStyle.MEDIUM);
             float ty = Math.round(all.y() + (all.height() - m.lineHeight(TextStyle.MEDIUM)) / 2);
             out.text(shown, Math.round(all.right() - vw), ty, TextStyle.MEDIUM,
                     theme.color(on ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
+            if (typed != null) {
+                out.fillRect(Math.round(all.right()), ty - 1, 1, m.lineHeight(TextStyle.MEDIUM) + 1, 0,
+                        theme.color(ThemeTokens.ACCENT));
+            }
         }
     }
 }

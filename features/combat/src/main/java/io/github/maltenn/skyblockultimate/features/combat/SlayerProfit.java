@@ -493,7 +493,7 @@ public final class SlayerProfit implements Feature {
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
         values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Profit/h in fights", prefix + signed(n),
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
-        return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit NPC" : "Slayer profit", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit · NPC prices" : "Slayer profit", rows.toArray(Element[]::new));
     }
 
     /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */

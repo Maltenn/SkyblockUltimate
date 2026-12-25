@@ -195,7 +195,7 @@ class DistanceEnchantsTest {
     }
 
     private long alerts() {
-        return values.get(ValueKey.of("sbu.alert.line", String.class)).filter("Legion at cap"::equals)
+        return values.get(ValueKey.of("sbu.alert.line", String.class)).filter("Legion is full"::equals)
                 .map(line -> count("sbu.alert.line_count")).orElse(0L);
     }
 

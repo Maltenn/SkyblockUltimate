@@ -236,17 +236,17 @@ public final class DiceLedger implements Feature {
         var rows = new ArrayList<Element>();
         long net = values.get(NET).orElse(0L);
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
-        rows.add(Ui.row("Net", Span.of(values.get(NET_TEXT).orElse(""), tone.text())));
+        rows.add(Ui.row("Profit", Span.of(values.get(NET_TEXT).orElse(""), tone.text())));
         values.get(NORMAL).ifPresent(sheet -> rows.add(Ui.row(DiceTier.NORMAL.title, line(sheet))));
         values.get(HIGH).ifPresent(sheet -> rows.add(Ui.row(DiceTier.HIGH.title, line(sheet))));
-        values.get(BREAK_EVEN).ifPresent(n -> rows.add(Ui.row("A 6 covers", Format.shortNumber(n) + " rolls")));
+        values.get(BREAK_EVEN).ifPresent(n -> rows.add(Ui.row("One 6 pays for", Format.shortNumber(n) + " rolls")));
         values.get(TOTAL_TEXT).ifPresent(text -> rows.add(Ui.row("All time", text)));
         return Ui.card(Ui.header("Archfiend Dice"), rows);
     }
 
     private static String line(Sheet sheet) {
         return sheet.rolls() + (sheet.rolls() == 1 ? " roll" : " rolls")
-                + (sheet.sixes() > 0 ? " · " + sheet.sixes() + "x 6" : "")
-                + (sheet.sevens() > 0 ? " · " + sheet.sevens() + "x 7" : "");
+                + (sheet.sixes() > 0 ? " · " + sheet.sixes() + (sheet.sixes() == 1 ? " six" : " sixes") : "")
+                + (sheet.sevens() > 0 ? " · " + sheet.sevens() + (sheet.sevens() == 1 ? " seven" : " sevens") : "");
     }
 }

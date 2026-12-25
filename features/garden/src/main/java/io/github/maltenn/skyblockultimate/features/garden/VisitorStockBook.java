@@ -174,10 +174,10 @@ final class VisitorStockBook {
             var entry = sacks.forItem(key).or(() -> sacks.forName(name)).orElse(null);
             long amount = entry == null ? 0 : Math.max(0, entry.amount());
             have = amount > Long.MAX_VALUE - inventory ? Long.MAX_VALUE : inventory + amount;
-            if (entry == null || entry.readMillis() < 0) flag = "Sacks not read";
+            if (entry == null || entry.readMillis() < 0) flag = VisitorStockCard.NO_SACKS;
             else if (now - entry.readMillis() > hours * 3600000L)
                 flag = "Sacks " + (now - entry.readMillis()) / 3600000L + "h old";
-            else flag = entry.exact() ? "" : "Sacks estimated";
+            else flag = entry.exact() ? "" : "Sack count is an estimate";
             price = key.startsWith("name:") ? -1
                     : (order ? prices.bazaarSell(key) : prices.bazaarBuy(key)).orElse(-1);
         }

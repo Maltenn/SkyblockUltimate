@@ -336,7 +336,7 @@ public final class PersonalSecrets implements Feature {
         if (settings.get(SUMMARY_CHAT)) {
             alerts.chat("Secrets: you " + (settled ? "" : "~") + run.ledger.mine()
                     + (run.ledger.known() ? " of " + run.ledger.team() : "")
-                    + (run.ledger.known() && run.ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
+                    + (run.ledger.known() && run.ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " average "
                     + String.format(Locale.ROOT, "%.1f", history.average(floor).orElse(0))
                     + (improved ? " · new best" : ""));
         }

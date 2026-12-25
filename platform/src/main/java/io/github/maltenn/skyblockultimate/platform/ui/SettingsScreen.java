@@ -105,6 +105,10 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         this.page = new SettingsPage(catalog, settings, () -> kernel.features().refresh(), query, memory);
         page.setPreviews(host.runtime());
         page.onClose(this::onClose);
+        page.setHudEditor(() -> {
+            memory = page.memory();
+            Minecraft.getInstance().gui.setScreen(new HudEditorScreen(host));
+        });
         page.setTour(() -> Minecraft.getInstance().gui.setScreen(new WelcomeScreen(host, this)));
         if (sounds != null) page.setSounds(() -> {
             memory = page.memory();
@@ -312,8 +316,14 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         output.add(NarratedElementType.TITLE, getTitle());
         var focused = root.focused();
         if (focused != null) {
-            output.add(NarratedElementType.HINT, Component.literal(focused.label() + " " + focused.valueText()));
+            // "Pest alert, toggle, on", then the line under it, and last how to move.
+            Narration.describe(focused, output);
+            String line = page.focusedLine();
+            if (!line.isEmpty()) {
+                output.add(NarratedElementType.HINT, Component.literal(line));
+            }
         }
+        output.add(NarratedElementType.USAGE, Component.translatable("skyblockultimate.settings.usage"));
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {

@@ -48,7 +48,7 @@ record VeinCard(List<Row> rows, int known) {
     Element render() {
         List<Element> lines = new ArrayList<>();
         for (Row row : rows) lines.add(Ui.row(row.name(), row.detail(), row.tone()));
-        lines.add(Ui.hint(known == VeinBook.LIMIT ? "List full" : known + (known == 1 ? " vein seen" : " veins seen")));
+        lines.add(Ui.hint(known == VeinBook.LIMIT ? "List full: " + known + " veins" : known + (known == 1 ? " vein seen" : " veins seen")));
         return Ui.card(Element.EMPTY, lines);
     }
 }

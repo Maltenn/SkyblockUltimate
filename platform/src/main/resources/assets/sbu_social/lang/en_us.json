@@ -1,5 +1,5 @@
 {
-  "skyblockultimate.feature.social.discord.words": "rich presence rpc activity playing show friends drpc game",
+  "skyblockultimate.feature.social.discord.words": "rich presence rpc activity playing show friends drpc game what i am doing",
   "skyblockultimate.setting.social.discord.details": "First line",
   "skyblockultimate.choice.social.discord.details.custom": "My own text",
   "skyblockultimate.choice.social.discord.details.level": "SkyBlock level",
@@ -9,7 +9,9 @@
   "skyblockultimate.choice.social.discord.state.level": "SkyBlock level",
   "skyblockultimate.choice.social.discord.state.none": "Nothing",
   "skyblockultimate.setting.social.discord.custom_details": "My text for the first line",
+  "skyblockultimate.setting.social.discord.custom_details.desc": "Values work too, such as {skyblock.purse:short}. See /sbu values.",
   "skyblockultimate.setting.social.discord.custom_state": "My text for the second line",
+  "skyblockultimate.setting.social.discord.custom_state.desc": "Values work too, such as {skyblock.purse:short}. See /sbu values.",
   "skyblockultimate.setting.social.discord.privacy": "What to keep private",
   "skyblockultimate.choice.social.discord.privacy.normal": "Server and names",
   "skyblockultimate.choice.social.discord.privacy.no_coins": "Also my coins",
@@ -19,6 +21,7 @@
   "skyblockultimate.choice.social.discord.timer.session": "Since I joined",
   "skyblockultimate.choice.social.discord.timer.island": "On this island",
   "skyblockultimate.choice.social.discord.timer.off": "None",
-  "skyblockultimate.setting.social.discord.app_id": "Own Discord app id",
+  "skyblockultimate.setting.social.discord.app_id": "My own Discord app id",
+  "skyblockultimate.setting.social.discord.app_id.desc": "Only digits. Empty uses the one of the mod.",
   "skyblockultimate.feature.social.real_players.words": "p key npc npcs bots names list social interactions menu fake mute"
 }

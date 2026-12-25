@@ -238,11 +238,11 @@ public final class VisitorWorld implements Feature {
         List<Element> rows = new ArrayList<>();
         for (Rare reward : entry.rares) {
             rows.add(Ui.row(reward.item(), reward.value().isPresent()
-                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "list", Tone.WARNING));
+                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "on your list", Tone.WARNING));
         }
-        if (!rows.isEmpty()) rows.add(Ui.row("Refusing loses it", "", Tone.DANGER));
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.row("First offer", "", Tone.ACCENT));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Rare reward"), rows);
+        if (!rows.isEmpty()) rows.add(Ui.row("Refuse and you lose it", "", Tone.DANGER));
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.row("Never accepted before", "", Tone.ACCENT));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(entry.rares.isEmpty() ? "New visitor" : "Rare reward"), rows);
     }
 
     private boolean near() {
@@ -293,7 +293,7 @@ public final class VisitorWorld implements Feature {
                 y += .25;
             }
             if (entry.firstOffer && first) {
-                output.add(new Shape.Label(mark.top().add(0, y, 0), "First offer", 0xff55ffff, false, false));
+                output.add(new Shape.Label(mark.top().add(0, y, 0), "New to you", 0xff55ffff, false, false));
             }
         }
         shapes.set(List.copyOf(output));

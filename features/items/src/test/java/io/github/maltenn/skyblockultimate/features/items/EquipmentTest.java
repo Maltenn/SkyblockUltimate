@@ -129,9 +129,9 @@ class EquipmentTest {
         open(partial);
         assertEquals(List.of(Map.of("slot", "cloak", "source", "menu", "from", "Strengthened David's Cloak",
                 "to", "Cape", "item_id", "CAPE", "context", "main")), swaps);
-        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h", Tone.NEUTRAL).toString()));
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h ago", Tone.NEUTRAL).toString()));
         game.kernel().settings().set(Equipment.STALE_HOURS, 2L);
-        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h", Tone.WARNING).toString()));
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h ago", Tone.WARNING).toString()));
         game.kernel().settings().set(Equipment.PANEL, false);
         assertEquals(Element.EMPTY, feature.panel(INVENTORY));
         game.kernel().settings().set(Equipment.PANEL, true);
@@ -169,7 +169,7 @@ class EquipmentTest {
         profile("Apple", 1);
         open(with(List.of(item(17, "OLD", "Old Belt", "RARE BELT"))));
         assertEquals(1L, value("known"));
-        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Cloak", "?", Tone.NEUTRAL).toString()));
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Cloak", "Not read", Tone.NEUTRAL).toString()));
         open(sets("Ready"));
         assertEquals("Old Belt", value("belt"));
         open(sets("Equipped"));

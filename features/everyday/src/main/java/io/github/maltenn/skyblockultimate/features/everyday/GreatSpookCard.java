@@ -21,13 +21,13 @@ record GreatSpookCard(boolean visible, long left, OptionalLong fear, long fears,
             String time = left == 0 ? "Ready" : String.format(Locale.ROOT, "in %d:%02d", left / 60, left % 60);
             Tone tone = left == 0 ? Tone.SUCCESS : Tone.NEUTRAL;
             if (fear.isEmpty()) {
-                rows.add(Ui.row("Next fear", Span.of(time, tone.text()), Span.of("  Fear ?", ThemeTokens.HUD_LABEL)));
+                rows.add(Ui.row("Next fear", Span.of(time, tone.text()), Span.of("  or sooner", ThemeTokens.HUD_LABEL)));
             } else rows.add(Ui.row("Next fear", time, tone));
         }
         if (fear.orElse(0) > 0) rows.add(Ui.row("Fear stat", Long.toString(fear.getAsLong())));
         if (fears > 0) rows.add(Ui.row("Fears met", Long.toString(fears)));
         if (math > 0) rows.add(Ui.row("Math solved", Long.toString(math)));
-        if (left >= 0 && fear.isEmpty()) rows.add(Ui.hint("Add Fear to the tab Stats widget for exact timing"));
+        if (left >= 0 && fear.isEmpty()) rows.add(Ui.hint("Turn on Fear under Stats in /tab for the exact time"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Great Spook"), rows);
     }
 }

@@ -1,3 +1,4 @@
 {
-  "skyblockultimate.feature.menus.keep_cursor.words": "mouse jump jumps middle center centre reset resets position gui reopen"
+  "skyblockultimate.feature.menus.keep_cursor.words": "mouse jump jumps middle center centre reset resets position gui reopen",
+  "skyblockultimate.setting.menus.keep_cursor.window_ms.desc": "Only when the next menu opens this soon after the last one."
 }

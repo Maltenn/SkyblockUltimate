@@ -66,7 +66,7 @@ public final class DungeonCopilot implements Feature {
             if (shown != null) BASELINES.put(values, shown.id());
         });
         var sample = new CopilotStep("open_wither_door", "Open the Wither door · 14 m", "", Tone.NEUTRAL);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dungeon copilot")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Next step in dungeons")
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 8)).show(Show.WHEN_ACTIVE)
                 .activity(STEP, TEXT, CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).orElse(Element.EMPTY))

@@ -91,7 +91,7 @@ class RareCropsTest {
         assertEquals(5L, values.get(BONUS_SESSION).orElseThrow());
         String card = RareCropCard.render(values.get(PANEL).orElseThrow()).toString();
         for (String word : List.of("Cropie", "2 · 2 total", "Bonus drops", "Crazy rare", "Pray to RNGesus",
-                "Avg gap")) assertTrue(card.contains(word), word);
+                "Average gap")) assertTrue(card.contains(word), word);
         assertFalse(card.contains("breaks ago"), "it just dropped");
         game.kernel().settings().set(TIERS, false);
         assertTrue(values.get(PANEL).orElseThrow().tiers().isEmpty());

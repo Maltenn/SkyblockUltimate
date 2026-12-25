@@ -41,8 +41,8 @@ record BarnCard(String place, String hint, boolean positioned, Long distance, Hi
         }
         if (details && (unknownHints > 0 || unknownRequests > 0)) {
             var counts = new ArrayList<Element>();
-            if (unknownHints > 0) counts.add(Ui.row("Unknown hint", Integer.toString(unknownHints)));
-            if (unknownRequests > 0) counts.add(Ui.row("Unknown request", Integer.toString(unknownRequests)));
+            if (unknownHints > 0) counts.add(Ui.row("Riddles not known", Integer.toString(unknownHints)));
+            if (unknownRequests > 0) counts.add(Ui.row("Requests not known", Integer.toString(unknownRequests)));
             rows.add(Element.column(2, counts.toArray(Element[]::new)));
         }
         return Ui.card(Ui.header("Barn clues"), rows);

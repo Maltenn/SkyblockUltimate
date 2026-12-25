@@ -252,7 +252,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         if (!levels.isEmpty()) {
             int n = Math.max(0, item.stars());
             var value = EssenceCosts.invested(item, upgrades, prices);
-            lines.add(new TooltipLine("Stars " + n + "/" + levels.size() + " \u00b7 " + value.display() + (value.unknown() && value.coins() > 0 ? " ?" : ""),
+            lines.add(new TooltipLine("Stars " + n + "/" + levels.size() + " \u00b7 " + value.display(),
                     TooltipLine.GOLD));
             if (n >= levels.size()) {
                 lines.add(new TooltipLine("Max stars", TooltipLine.GRAY));
@@ -261,10 +261,10 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
                 }
             } else {
                 if (settings.get(NEXT)) {
-                    add(lines, "Next \u2605", List.of(levels.get(n)), !settings.get(MAX));
+                    add(lines, "Next star", List.of(levels.get(n)), !settings.get(MAX));
                 }
                 if (settings.get(MAX)) {
-                    add(lines, "To max", levels.subList(n, levels.size()), true);
+                    add(lines, "To max stars", levels.subList(n, levels.size()), true);
                 }
             }
         }
@@ -308,8 +308,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
                 .map(e -> number(e.getValue()) + " " + name(e.getKey().replaceFirst("^ESSENCE_", "")))
                 .collect(Collectors.joining(" + "));
         var quote = EssenceCosts.quote(rows, prices, true);
-        lines.add(new TooltipLine(label + ": " + ingredients + " \u00b7 " + quote.display()
-                + (quote.unknown() && quote.coins() > 0 ? " ?" : ""), TooltipLine.GOLD));
+        lines.add(new TooltipLine(label + ": " + ingredients + " \u00b7 " + quote.display(), TooltipLine.GOLD));
         if (showOwned && settings.get(OWNED)) {
             totals.forEach((key, count) -> {
                 if (key.startsWith("ESSENCE_")) {

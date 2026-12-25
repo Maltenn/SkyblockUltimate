@@ -47,8 +47,8 @@ public final class WalkedGround implements Feature, ModCommands.Command {
 
     @Override
     public String run(String input) {
-        if (!input.isEmpty() && !input.equals("forget")) throw new IllegalArgumentException("Use /sbu paths or /sbu paths forget");
-        if (!paths.here()) return "Paths are not kept here";
+        if (!input.isEmpty() && !input.equals("forget")) throw new IllegalArgumentException("/sbu paths counts what is known here, /sbu paths forget starts over");
+        if (!paths.here()) return "Paths are not remembered on this island";
         if (input.isEmpty()) {
             long known = paths.known();
             return known == 0 ? "No paths known here yet, just walk"

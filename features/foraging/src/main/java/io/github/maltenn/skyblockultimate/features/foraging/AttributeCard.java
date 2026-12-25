@@ -25,7 +25,7 @@ final class AttributeCard {
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
                 lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
             }
-            if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
@@ -41,17 +41,17 @@ final class AttributeCard {
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
-        if (c.stale()) return "open the Attribute Menu";
-        if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
-        if (c.filtered()) return "filter on";
+        if (c.stale()) return "Open the Attribute Menu to update";
+        if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
+        if (c.filtered()) return "Clear the menu's filter to see all";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
-            return "Advanced Mode off: unfound not listed";
+            return "Advanced Mode lists the missing ones";
         if (p.maxed() == p.all()) return "";
-        if (p.usingBox() && !p.boxRead()) return "box not read";
-        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "box " + p.boxMinutes() / 60 + "h ago";
+        if (p.usingBox() && !p.boxRead()) return "Open your Hunting Box to count shards";
+        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Hunting Box read " + p.boxMinutes() / 60 + "h ago";
         int missing = p.unpriced().size();
-        if (missing > 0) return "no price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
-        return p.market() ? "" : "no market";
+        if (missing > 0) return "No price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
+        return p.market() ? "" : "No Bazaar on this profile";
     }
 
     private static String purchase(long buy, long cost) {
@@ -65,8 +65,8 @@ final class AttributeCard {
         e.category().ifPresent(detail::add);
         e.rarity().ifPresent(r -> detail.add(r.name()));
         if (detail.length() > 0) lines.add(Ui.hint(detail.toString()));
-        if (!e.syphonable()) lines.add(Ui.hint("cannot syphon"));
-        else if (e.maxed()) lines.add(Ui.hint("maxed"));
+        if (!e.syphonable()) lines.add(Ui.hint("Cannot be leveled with shards"));
+        else if (e.maxed()) lines.add(Ui.hint("Highest level"));
         else {
             if (e.need() > 0) {
                 String stock = row.owned() >= 0 ? row.owned() + " of " + e.need() + " in box" : "" + e.need();
@@ -76,8 +76,8 @@ final class AttributeCard {
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
-        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
-        if (!e.enabled().orElse(true)) lines.add(Ui.hint("off"));
+        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
+        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

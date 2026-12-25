@@ -177,14 +177,14 @@ class ParkQuestsTest {
         chat(BIRCH);
         assertEquals(Map.of("quest", "Into the Woods", "index", 2L, "source", "chat"), gates.getFirst());
         assertTrue(card().contains("Charlie · Birch Park"));
-        assertTrue(card().contains("?/64"));
+        assertTrue(card().contains("64 needed"));
         assertTrue(card().contains("Foraging Tutorial"));
         assertTrue(values.get(HAVE).isEmpty());
         inventory(41);
         assertTrue(card().contains("41/64"));
         var stock = values.publish(SackStock.STOCK);
         stock.set(sack(20, false));
-        assertTrue(card().contains("~61/64"));
+        assertTrue(card().contains("about 61/64"));
         settings.set(COUNT_SACKS, false);
         assertEquals(41L, values.get(HAVE).orElseThrow());
         settings.set(COUNT_SACKS, true);

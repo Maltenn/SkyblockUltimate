@@ -125,7 +125,7 @@ public final class Etherwarp implements Feature {
         int color = ready ? 0xff74b9ff : 0xffffb454;
         var box = new Shape.Outline(hit.outline(), color, false, false);
         mark.set(settings.get(LABEL)
-                ? List.of(box, new Shape.Label(hit.labelAnchor(), next, color, false, settings.get(DISTANCE)))
+                ? List.of(box, new Shape.Label(hit.labelAnchor(), next.equals("Mana") ? "Not enough mana" : next, color, false, settings.get(DISTANCE)))
                 : List.of(box));
     }
 }

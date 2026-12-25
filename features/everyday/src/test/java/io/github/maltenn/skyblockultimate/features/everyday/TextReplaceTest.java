@@ -72,15 +72,15 @@ class TextReplaceTest {
 
     @Test void listNamesEveryRuleAndItsLimits() {
         var commands = start().services().modCommands();
-        assertTrue(commands.run("replace list").text().startsWith("No rules. "));
+        assertTrue(commands.run("replace list").text().startsWith("No replacements yet. "));
         for (int i = 1; i <= 6; i++) assertTrue(commands.run("replace add word" + i + " => w" + i).done());
         assertTrue(commands.run("replace add --case --anywhere AB => long").done());
         assertTrue(commands.run("replace where 7 sidebar,tab").done());
         assertTrue(commands.run("replace off 6").done());
         String first = commands.run("replace list").text();
-        assertTrue(first.startsWith("Rules 1/2\n1 · word1 => w1 · all · whole\n"), first);
+        assertTrue(first.startsWith("Your replacements, page 1 of 2\n1 · word1 => w1 · all · whole words\n"), first);
         assertFalse(first.contains("word6"));
-        assertEquals("Rules 2/2\n6 · off · word6 => w6 · all · whole\n7 · AB => long · sidebar, tab · anywhere · case",
+        assertEquals("Your replacements, page 2 of 2\n6 · off · word6 => w6 · all · whole words\n7 · AB => long · sidebar, tab · inside words too · same capitals",
                 commands.run("replace list 2").text());
         assertFalse(commands.run("replace list 3").done());
         assertEquals("chat, tooltip, name_tag · xABx\nsidebar, tab · xlongx", order(commands.run("replace test xABx").text()));

@@ -416,15 +416,16 @@ public final class GoldenFish implements Feature {
         Element value;
         if (c.phase == State.SPAWNED || c.phase == State.WEAK) {
             value = Ui.value(c.phase == State.WEAK ? "Reel in" : "Up!", Tone.SUCCESS);
-            if (c.phase == State.SPAWNED) rows.add(Ui.row("Hooks", Long.toString(c.hooks)));
+            if (c.phase == State.SPAWNED) rows.add(Ui.row("Hooks", c.hooks + "/" + HOOKS_NEEDED));
             rows.add(Ui.row("Leaves in", format(c.leaves), c.leaves <= c.danger ? Tone.DANGER : Tone.NEUTRAL));
         } else {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
-            value = Ui.value("waited " + format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
+            value = Ui.value(c.elapsed < 0 ? "Not started" : "waited " + format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
                     : c.left <= Math.max(c.warn, CARD_WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
-            rows.add(Ui.row("Cast within", format(c.left), urgency));
-            if (c.issue.equals("water")) rows.add(Ui.hint("Last cast in water, it does not count"));
+            if (c.left >= 0) rows.add(Ui.row("Cast within", format(c.left), urgency));
+            else if (!c.issue.equals("water")) rows.add(Ui.hint("Cast into lava to start"));
+            if (c.issue.equals("water")) rows.add(Ui.hint("Your last cast was in water. Cast into lava."));
             if (c.phase == State.WAITING) {
                 rows.add(Ui.row("Earliest", "in " + format(c.first)));
                 rows.add(Ui.row("Latest", "in " + format(c.last)));
@@ -433,12 +434,12 @@ public final class GoldenFish implements Feature {
                 rows.add(Ui.row("Spawn window", c.share + "% passed"));
                 boolean late = c.phase == State.OVERDUE;
                 rows.add(Ui.meter(c.share / 100f, late ? Tone.WARNING : Tone.ACCENT));
-                if (late) rows.add(Ui.hint("past the usual window"));
+                if (late) rows.add(Ui.hint("Later than usual, keep casting"));
             }
         }
         if (c.previous >= 0) {
             rows.add(Ui.row("Last wait", format(c.previous)));
-            rows.add(Ui.row("Avg wait (" + c.samples + ")", format(c.average)));
+            rows.add(Ui.row("Avg of " + c.samples + (c.samples == 1 ? " wait" : " waits"), format(c.average)));
         }
         rows.add(Ui.row("Caught", Long.toString(c.caught)));
         if (c.saving > 0) rows.add(Ui.row("Gold Bait saves", format(c.saving)));

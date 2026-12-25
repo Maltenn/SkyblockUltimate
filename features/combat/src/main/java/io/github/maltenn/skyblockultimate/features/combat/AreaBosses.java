@@ -292,12 +292,14 @@ public final class AreaBosses implements Feature {
         boolean soon = change.edge() == BossClock.Edge.SPAWNING;
         // The measured window owns the warning. Keep the rule edge above.
         if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
-        String text = boss + (soon ? " soon" : "!");
+        // "Protector" alone is also the name of a dragon.
+        String name = boss.equals(BossClock.PROTECTOR) ? "End Stone Protector" : boss;
+        String text = name + (soon ? " soon" : " spawned");
         if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
         else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) alerts.line(text, 4);
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
-            alerts.chat(boss + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawning soon"));
+            alerts.chat(name + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawns soon"));
         }
     }
 

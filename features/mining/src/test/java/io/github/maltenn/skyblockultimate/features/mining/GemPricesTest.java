@@ -21,7 +21,7 @@ class GemPricesTest {
         assertEquals(Tier.ROUGH, prices.best(RUBY, "insta_sell").orElseThrow().tier());
         market.bazaar("FINE_RUBY_GEM", 10000, 25600);
         assertEquals(Tier.FINE, prices.best(RUBY, "insta_sell").orElseThrow().tier());
-        assertEquals("Ruby → Fine · 4/rough", prices.advice(RUBY));
+        assertEquals("Ruby → Fine · pays 4 per rough gem", prices.advice(RUBY));
         assertEquals(Tier.FINE, prices.choose(RUBY, "insta_sell", "flawless").orElseThrow().tier());
         assertEquals(8, prices.best(RUBY, "sell_order").orElseThrow().perRough());
     }
@@ -58,6 +58,6 @@ class GemPricesTest {
         }
         // Every size pays an NPC the same per Rough: crafting gains nothing, so advise none.
         market.npc("FLAWED_RUBY_GEM", 240).npc("FINE_RUBY_GEM", 19_200);
-        assertEquals("Ruby → Rough · 3/rough", prices.advice(RUBY, prices.best(RUBY, "npc").orElseThrow()));
+        assertEquals("Ruby → Rough · pays 3 per rough gem", prices.advice(RUBY, prices.best(RUBY, "npc").orElseThrow()));
     }
 }

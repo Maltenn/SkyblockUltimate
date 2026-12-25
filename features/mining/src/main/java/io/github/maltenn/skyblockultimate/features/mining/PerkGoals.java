@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.features.mining.Powder.Type;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Only the chosen name survives. The tree owns rank and price, the current visit owns the crossing. */
@@ -120,23 +121,29 @@ final class PerkGoals implements ModCommands.Command {
 
     @Override
     public String run(String input) {
-        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return "Waiting for your SkyBlock profile";
+        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return "Your SkyBlock profile is not known yet. Try again in a moment";
         for (Type type : Type.values()) {
             if (input.equalsIgnoreCase("clear " + type.label())) {
+                if (tracker.label(type.counter()).isEmpty()) return "No perk is pinned for " + type.label() + " Powder";
                 tracker.removeLabel(type.counter());
                 refresh();
-                return type.label() + " goal cleared";
+                return "Unpinned the " + type.label() + " perk";
             }
         }
         for (Plan plan : plans.values()) {
+            if (!plan.name().equalsIgnoreCase(input)) continue;
             Type type = currency(plan);
-            if (type == null || !plan.name().equalsIgnoreCase(input)) continue;
+            if (type == null) return plan.known() && plan.next() == null ? plan.name() + " is already maxed"
+                    : plan.name() + " cannot be pinned: it is still locked or costs no Powder";
             tracker.setLabel(type.counter(), plan.name());
             refresh();
             Goal goal = values.get(type.goal()).orElseThrow();
             return "Pinned " + goal.title() + " · " + status(values, type, goal);
         }
-        return "Open Heart of the Mountain first, then /sbu perk <perk> or /sbu perk clear <powder>";
+        if (input.toLowerCase(Locale.ROOT).startsWith("clear")) return "Which one? /sbu perk clear mithril, gemstone or glacite";
+        if (plans.isEmpty()) return "Open /hotm once, then pin a perk: /sbu perk mole";
+        return input.isBlank() ? "Pin a perk to save Powder for: /sbu perk mole. Unpin it: /sbu perk clear gemstone"
+                : "No perk called \"" + input + "\" on the pages of /hotm you opened";
     }
 
     @Override

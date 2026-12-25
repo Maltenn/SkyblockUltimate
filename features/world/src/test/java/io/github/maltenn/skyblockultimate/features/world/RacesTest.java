@@ -862,8 +862,8 @@ class RacesTest {
     void theCardComparesWithTheBestRun() {
         assertEquals("", text(true));
         bar(0);
-        assertEquals("Windy Ledge  0:00.0 | Recording route", text(false));
-        assertEquals("Windy Ledge  0:00.0 | Runs 1 | Recording route", text(true));
+        assertEquals("Windy Ledge  0:00.0 | Recording your way", text(false));
+        assertEquals("Windy Ledge  0:00.0 | 1 run | Recording your way", text(true));
         walk(3);
         game.ticks(101);
         assertEquals("", text(false));
@@ -872,9 +872,9 @@ class RacesTest {
         game.ticks(2);
         move(8, 2);
         bar(2);
-        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Stop  3/6 | Best 0:15.000", text(false));
-        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Stop  3/6 | Best 0:15.000 · Runs 2"
-                + " | 6 points · learned · Best splits 6", text(true));
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000", text(false));
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000 · 2 runs"
+                + " | 6 checkpoints, learned · 6 best splits", text(true));
         move(16, 4);
         bar(6);
         assertTrue(text(false).contains("Even  +0.0s"), text(false));

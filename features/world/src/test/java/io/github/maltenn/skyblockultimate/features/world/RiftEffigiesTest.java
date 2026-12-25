@@ -42,7 +42,10 @@ class RiftEffigiesTest {
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.services().setOutput(new ClientOutput() {
-            @Override public void chat(String text) { fail(text); }
+            @Override public void chat(String text) {
+                // The settings check after each test pastes nonsense into the imports, and they answer.
+                if (!text.contains("in that text")) fail(text);
+            }
             @Override public void sound(Alerts.Sound sound) { sounds.add(sound); }
         });
         values.observe(ValueKey.of("sbu.alert.line", String.class), text -> text.ifPresent(lines::add));
@@ -82,7 +85,7 @@ class RiftEffigiesTest {
         var shapes = game.services().worldShapes().shapes();
         assertEquals(12, shapes.size());
         for (var shape : shapes) {
-            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" ?") && !label.throughWalls());
+            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" not seen") && !label.throughWalls());
             else assertFalse(((Shape.Outline) shape).throughWalls());
         }
         assertTrue(lines.isEmpty());
@@ -208,19 +211,19 @@ class RiftEffigiesTest {
     @Test
     void theCardNamesEachEffigyOnlyAsFarAsSeen() {
         String rest = " | #2  Not seen | #3  Not seen | #4  Not seen | #5  Not seen | #6  Not seen";
-        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest, card());
+        assertEquals("Effigies  none seen yet | #1  Not seen" + rest, card());
         tag("Break it!");
         assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
         tag("Respawn 1m 5s (or click!)");
         assertEquals("Effigies  0/6 standing | #1  back in 01:05" + rest, card());
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(66);
-        assertEquals("Effigies  0/6 standing | #1  Back?" + rest, card());
+        assertEquals("Effigies  0/6 standing | #1  May be back" + rest, card());
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Dreadfarm"))));
         assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
         location("mini2B", RiftTime.ISLAND);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Château"))));
-        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest + " | States reset on a new server", card());
+        assertEquals("Effigies  none seen yet | #1  Not seen" + rest + " | New server: look at them again", card());
         settings.set(HUD, false);
         assertFalse(offered());
         settings.set(HUD, true);

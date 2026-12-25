@@ -304,7 +304,7 @@ public final class MagicalPower implements Feature {
         int mp = factor * PowerMath.mpFor(rarity, item.recombobulated());
         if (mp == 0) return List.of();
         int gain = item.recombobulated() ? 0 : factor * PowerMath.gain(rarity);
-        return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : ""), TooltipLine.GRAY));
+        return List.of(new TooltipLine("+" + mp + " Accessory Power" + (gain > 0 ? " · +" + gain + " if recombobulated" : ""), TooltipLine.GRAY));
     }
 
     private static final Map<String, String> SHORT = Map.of(

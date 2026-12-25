@@ -195,8 +195,9 @@ public final class FireSale implements Feature {
             if (!countdown.isEmpty()) return Ui.card(Ui.row("Fire Sale", countdown));
             List<Element> rows = new ArrayList<>();
             for (Stock stock : stocks) {
-                String remaining = stock.left().isPresent() ? number(stock.left().getAsLong()) : "?";
-                rows.add(Ui.row(stock.item(), remaining + "/" + number(stock.total())));
+                String remaining = stock.left().isPresent() ? number(stock.left().getAsLong()) + " left of " + number(stock.total())
+                        : number(stock.total()) + " in total";
+                rows.add(Ui.row(stock.item(), remaining));
                 stock.left().ifPresent(n -> rows.add(Ui.meter((float) n / stock.total())));
             }
             if (extra > 0) rows.add(Ui.line("+" + extra + " more"));

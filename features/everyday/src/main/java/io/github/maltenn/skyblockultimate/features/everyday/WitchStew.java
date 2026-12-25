@@ -166,8 +166,8 @@ public final class WitchStew implements Feature {
         }
         for (String line : stews.unread()) if (left-- > 0) wrap(rows, line);
         if (left < 0) rows.add(Ui.hint("+" + -left + " more"));
-        if (unknown) rows.add(Ui.hint("Stock unknown"));
-        return Ui.card(Ui.header("Eaten", Ui.value(stews.eaten() + "/" + (stews.eaten() + stews.open()))), rows);
+        if (unknown) rows.add(Ui.hint("?: open your sacks"));
+        return Ui.card(Ui.header("Stews eaten", Ui.value(stews.eaten() + "/" + (stews.eaten() + stews.open()))), rows);
     }
 
     private static void add(List<Element> rows, StewStock item) {

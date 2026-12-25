@@ -17,7 +17,7 @@ final class XpLevel {
         UNLOCKS.put(10L, "Level ranking");
         UNLOCKS.put(12L, "Wizard Portal");
         UNLOCKS.put(25L, "Book of Progression");
-        for (long n = 40; n <= 480; n += 40) UNLOCKS.put(n, "Level " + n + " prefix colour");
+        for (long n = 40; n <= 480; n += 40) UNLOCKS.put(n, "Level " + n + " prefix color");
     }
 
     private long level = -1;

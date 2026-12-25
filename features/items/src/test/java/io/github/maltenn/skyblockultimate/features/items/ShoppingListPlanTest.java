@@ -57,7 +57,7 @@ class ShoppingListPlanTest {
         var result = plan("Bale");
         assertEquals(458, result.targets().getFirst().saving());
         assertEquals(1000, result.cost());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy finished: 458"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buying it saves 458"));
     }
 
     @Test void unknownForgeAndGather() {
@@ -76,7 +76,7 @@ class ShoppingListPlanTest {
         assertEquals(9, result.find("HAY").units());
         assertEquals(450.9, result.cost(), 0.001);
         assertEquals(1800, result.instant());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Order saves"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy orders save"));
     }
 
     @Test void npcDepthCyclesAndOverflow() {
@@ -85,7 +85,7 @@ class ShoppingListPlanTest {
         assertEquals(729, plan("Bale").units());
         assertEquals(9, inputs(1).plan(ShoppingListBook.resolve("Bale", "", prices, recipes)).find("HAY").units());
         assertEquals(1, plan("A").units());
-        assertEquals(List.of("Huge too large"), plan("Huge:1b").errors());
+        assertEquals(List.of("Huge: amount too large"), plan("Huge:1b").errors());
         assertEquals(729_000_000_000L, plan("Bale:1b").units());
     }
 }

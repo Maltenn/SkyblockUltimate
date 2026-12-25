@@ -168,7 +168,7 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         String word = input.toLowerCase(Locale.ROOT);
         if (word.equals("close") || word.isEmpty() && timer != null) {
             close();
-            return "Diana history closed";
+            return "Closed";
         }
         int year = 0;
         if (!word.isEmpty() && !WORDS.contains(word)) {
@@ -176,22 +176,28 @@ public final class DianaHistory implements Feature, ModCommands.Command {
                 year = Integer.parseUnsignedInt(word);
                 if (year <= 0) throw new NumberFormatException();
             } catch (NumberFormatException invalid) {
-                throw new IllegalArgumentException("Choose a Diana year, metric, copy or close");
+                throw new IllegalArgumentException("No Diana event called \"" + input + "\". Try /sbu diana, /sbu diana profit or a year");
             }
         }
         rebuild();
-        if (archive.events().isEmpty()) return "No Diana events saved yet";
+        if (archive.events().isEmpty()) return "No Diana events saved yet. The first dig starts one";
         if (word.equals("copy")) {
             return context.service(ClipboardText.class).write(view().summary())
-                    ? "Copied Diana " + chosen().year() : "Clipboard unavailable";
+                    ? "Copied Diana " + chosen().year() : "Could not copy, try again";
         }
         if (year != 0) {
             int requested = year;
             if (archive.events().stream().noneMatch(e -> e.year() == requested))
-                return "No Diana event saved for year " + year;
+                return "No Diana event saved for year " + year + ". Saved: " + String.join(", ", archive.events().stream()
+                        .limit(5).map(e -> Integer.toString(e.year())).toList());
         } else if (!word.isEmpty()) settings.set(METRIC, word);
         open(year == 0 ? chosen().year() : year);
-        return "Diana " + selected + " · " + settings.get(METRIC);
+        return "Diana " + selected + " · " + switch (settings.get(METRIC)) {
+            case "rate" -> "profit per hour";
+            case "burrow" -> "profit per burrow";
+            case "creatures" -> "mobs dug up";
+            default -> "profit";
+        };
     }
 
     @Override

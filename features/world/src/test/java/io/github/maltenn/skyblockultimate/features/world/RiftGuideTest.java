@@ -137,7 +137,10 @@ class RiftGuideTest {
     void groupsNoticesAndCyclesOverflowLocally() {
         List<Alerts.Sound> sounds = new ArrayList<>();
         game.services().setOutput(new ClientOutput() {
-            @Override public void chat(String text) { fail(text); }
+            @Override public void chat(String text) {
+                // The settings check after each test pastes nonsense into the imports, and they answer.
+                if (!text.contains("in that text")) fail(text);
+            }
             @Override public void sound(Alerts.Sound sound) { sounds.add(sound); }
         });
         settings.set(ALERT, true);
@@ -175,7 +178,7 @@ class RiftGuideTest {
         now += 90_000_000;
         boot();
         assertEquals("Explore", values.get(NEXT).orElseThrow());
-        assertTrue(hud().contains("Synced 25h ago"));
+        assertTrue(hud().contains("Read 25h ago"));
         assertTrue(changes.isEmpty());
         assertTrue(completed.isEmpty());
     }

@@ -103,7 +103,7 @@ public final class DianaTimes implements Feature {
         for (var setting : List.of(SHARE, SHARE_CHANNEL))
             context.own(settings.onChange(setting, ignored -> offers.clear()));
         context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_times").hiddenByDefault()
-                .name("Rare mob timer").placement(Placement.below(Id.of("world.diana_rare"), 4))
+                .name("Diana kill times").placement(Placement.below(Id.of("world.diana_rare"), 4))
                 .rows(2).happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(RareKind.INQUISITOR, 12300, true, false, false, 38000, 44100, 12, 0))
@@ -317,7 +317,7 @@ public final class DianaTimes implements Feature {
             case SLOWER -> " · best " + TimeText.duration(outcome.previous());
             case COUNTED -> "";
         };
-        if (e.owner() == Owner.MAYBE) text += " · yours?";
+        if (e.owner() == Owner.MAYBE) text += " · maybe yours";
         if (e.outcome() == TimerBook.Finish.COCOONED) text += " · cocooned";
         if (e.hatchMillis() >= 0) text += " · hatched in " + TimeText.duration(e.hatchMillis());
         if (e.aliveMillis() - e.fightMillis() >= 3000) text += " · alive " + TimeText.duration(e.aliveMillis());
@@ -330,12 +330,12 @@ public final class DianaTimes implements Feature {
             Tone tone = record ? Tone.SUCCESS : best >= 0 && ms > best ? Tone.WARNING : Tone.ACCENT;
             String chip = ms < 0 ? "Ready" : TimeText.time(ms, full, oneHit);
             var rows = new ArrayList<Element>();
-            if (ms >= 0) rows.add(Ui.row("Fight time", chip, tone));
+            if (ms >= 0) rows.add(Ui.row("Fight time", chip + (record ? " · new best" : ""), tone));
             if (best >= 0) rows.add(Ui.meter(Math.clamp((float) ms / Math.max(1, best), 0f, 1f), tone));
             rows.add(Ui.row("Best time", best < 0 ? "none yet" : TimeText.duration(best), tone));
             String avg = average < 0 ? "none yet" : TimeText.duration(average);
             rows.add(more > 0 ? Ui.hint("+" + more + " more")
-                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
+                    : Ui.row("Average", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
             return Ui.card(ms < 0 ? Ui.header(TimeText.name(kind), Ui.chip(chip, tone)) : Ui.header(TimeText.name(kind)), rows);
         }
     }

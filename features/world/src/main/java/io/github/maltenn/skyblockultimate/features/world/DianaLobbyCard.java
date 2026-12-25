@@ -21,8 +21,8 @@ record DianaLobbyCard(int players, int party, int count, long window, long thres
         Tone tone = count >= threshold ? Tone.WARNING : Tone.ACCENT;
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Players", Integer.toString(players), Tone.ACCENT));
-        rows.add(known ? Ui.row("Party", Integer.toString(party), Tone.ACCENT) : Ui.hint("party unknown"));
-        rows.add(Ui.row("New", count + " in " + window + "s", tone));
-        return Ui.card(Ui.header("Lobby", Ui.chip(Integer.toString(count), tone)), rows);
+        rows.add(known ? Ui.row("Party", Integer.toString(party), Tone.ACCENT) : Ui.hint("Party not known"));
+        rows.add(Ui.row("Just joined", count + " in " + window + "s", tone));
+        return Ui.card(Ui.header("Diana lobby", Ui.chip(Integer.toString(count), tone)), rows);
     }
 }

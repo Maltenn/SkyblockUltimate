@@ -19,7 +19,7 @@ final class GiftCard {
         var rows = new ArrayList<Element>();
         if (unique > 0) {
             long goal = values.get(Gifts.UNIQUE_GOAL).orElse(600L);
-            rows.add(Ui.row("Unique", unique + "/" + goal));
+            rows.add(Ui.row("Players", unique + "/" + goal));
             rows.add(Ui.meter(Math.min(1f, (float) unique / goal), Tone.INFO));
         }
         long cost = values.get(Gifts.COST).orElse(0L);
@@ -34,11 +34,11 @@ final class GiftCard {
         }
         long gross = values.get(Gifts.COINS).orElse(0L) + values.get(Gifts.ITEM_VALUE).orElse(0L);
         if (rewards > 0) rows.add(Ui.row("Rewards", rewards + (gross == 0 ? "" : " · +" + compact(gross))));
-        values.get(Gifts.UNPRICED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint(n + " unpriced")));
+        values.get(Gifts.UNPRICED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint(n + " without a price")));
         values.get(Gifts.XP).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint("+" + compact(n) + " XP")));
         if (gross > 0 || cost > 0) {
             long net = values.get(Gifts.NET).orElse(0L);
-            rows.add(Ui.row("Net", (net < 0 ? "−" : "+") + compact(Math.abs(net)), net < 0 ? Tone.DANGER : Tone.SUCCESS));
+            rows.add(Ui.row("Profit", (net < 0 ? "−" : "+") + compact(Math.abs(net)), net < 0 ? Tone.DANGER : Tone.SUCCESS));
         }
         values.get(Gifts.NORTH_STARS).filter(n -> n > 0).ifPresent(n ->
                 rows.add(Ui.hint("+" + n + (n == 1 ? " North Star" : " North Stars"))));

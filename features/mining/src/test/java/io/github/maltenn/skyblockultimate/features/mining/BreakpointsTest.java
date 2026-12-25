@@ -114,11 +114,11 @@ class BreakpointsTest {
         mine();
         held.set(SpeedReadingTest.drill(5, 0));
         assertEquals(2L, get(Breakpoints.POWER_MISSING));
-        assertTrue(card().contains("Needs BP 7"));
+        assertTrue(card().contains("Needs Breaking Power 7"));
         assertTrue(values.get(Breakpoints.TICKS).isEmpty());
         id = "minecraft:dirt";
         game.ticks(2);
-        assertTrue(card().contains("Unknown block"));
+        assertTrue(card().contains("No data for this block") && card().contains("Dirt"));
         assertEquals(id, get(Breakpoints.BLOCK));
         assertTrue(values.get(Breakpoints.TICKS).isEmpty());
         assertTrue(values.get(Breakpoints.POWER_MISSING).isEmpty());
@@ -184,7 +184,7 @@ class BreakpointsTest {
     void fallbackAndDisplay() {
         held.set(SpeedReadingTest.drill(9, 0));
         game.ticks(2);
-        assertTrue(card().contains("Add Mining Speed to /tab Stats"));
+        assertTrue(card().contains("Add Mining Speed to Stats in /tab"));
         assertTrue(values.get(Breakpoints.SPEED).isEmpty());
         assertTrue(values.get(Breakpoints.POWER_MISSING).isEmpty());
         game.kernel().settings().set(Breakpoints.SPEED_OVERRIDE, 21000L);

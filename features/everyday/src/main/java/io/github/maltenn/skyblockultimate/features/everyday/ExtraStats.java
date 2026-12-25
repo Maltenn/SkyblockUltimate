@@ -223,7 +223,7 @@ public final class ExtraStats implements Feature {
         boolean low = player.underwater() && !player.airProtected() && player.health() > 0 && air > 0
                 && settings.get(AIR_ALERT) && air <= settings.get(AIR_SECONDS) * 20;
         if (dive.update(low, full && !low) && !baseline && values.get(LOW_AIR).isEmpty()) {
-            alerts.title("Air " + ExtraStatsCard.seconds(time), 1.5);
+            alerts.title("Air: " + ExtraStatsCard.seconds(time) + " left", 1.5);
             if (settings.get(AIR_SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("extra_stats.low_air"), Map.of("tenths", time));
         }

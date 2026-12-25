@@ -30,7 +30,7 @@ class ShoppingListPanelTest {
         assertTrue(first.contains("On your list: 3 left"));
         assertTrue(panel.draw(recipe, true, 2, true).toString().contains("×1,458"));
         String product = panel.draw(product("Wheat"), true, 1, true).toString();
-        assertTrue(product.contains("Need 2,187") && product.contains("Instant") && product.contains("Order"));
+        assertTrue(product.contains("Need 2,187") && product.contains("Instant buy") && product.contains("Buy order"));
         assertSame(Element.EMPTY, panel.draw(product("Carrot"), true, 1, true));
         assertSame(Element.EMPTY, panel.draw(other("Storage"), true, 1, true));
         f.held.put("BALE", 1L);

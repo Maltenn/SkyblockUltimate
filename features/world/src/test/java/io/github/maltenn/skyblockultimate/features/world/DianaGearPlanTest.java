@@ -28,7 +28,7 @@ class DianaGearPlanTest {
         assertTrue(plan(Valuation.MARKET, 1).rows().isEmpty());
         assertEquals(1, plan(Valuation.MARKET, 0, "GOLDEN_FLEECE").rows().size());
         var npc = plan(Valuation.NPC, 1);
-        assertEquals("by gain", npc.order());
+        assertEquals("gain", npc.order());
         assertNull(npc.rows().getFirst().cost());
         book.read("storage/GOLDEN_FLEECE", Piece.named("GOLDEN_FLEECE", "Fleece"), 10);
         assertEquals("CROWN_OF_GREED", plan(Valuation.MARKET, 0).rows().getFirst().id());

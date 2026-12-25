@@ -157,7 +157,7 @@ class CoralFishTest {
         fill(gone(12, "Herring the Fish"));
         nothing();
         fill(overview(3, 5), gone(12, "Herring the Fish"));
-        inOrder(draw(), "3/5", "Herring", "1 not listed", "At least");
+        inOrder(draw(), "3/5", "Herring", "1 not named here", "At least");
         assertEquals(Optional.of(2L), value(CoralFish.MISSING));
         family();
         // The overview still says 1/5 when the slot has already changed.
@@ -244,7 +244,7 @@ class CoralFishTest {
             if (i < 12) game.prices().lowestBin(name.toUpperCase(Locale.ROOT) + "_THE_FISH", 1000 + i);
         }
         open("(0/31) Fish Family", slots.toArray(SlotItem[]::new));
-        inOrder(draw(), "0/31", "Fa0", "Fh7", "+4 more", "19 without price", "At least");
+        inOrder(draw(), "0/31", "Fa0", "Fh7", "+4 more", "19 without a price", "At least");
         game.kernel().settings().set(CoralFish.ROWS, 14L);
         inOrder(draw(), "Fl11", "No price", "+17 more");
         game.kernel().settings().set(CoralFish.ROWS, 31L);

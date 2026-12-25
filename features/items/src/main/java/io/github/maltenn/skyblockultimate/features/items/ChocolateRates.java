@@ -31,11 +31,11 @@ record ChocolateRates(Prices prices, ShopPricer market) {
         }
 
         String affordability(Estimate wallet) {
-            if (buys(wallet) > 0) return "×" + Format.shortNumber(buys(wallet));
+            if (buys(wallet) > 0) return "buys " + Format.shortNumber(buys(wallet));
             long shortfall = product.cost() - wallet.balance();
             double rate = wallet.rate().orElse(0);
-            return rate > 0 ? SkyblockCalendar.countdown(Duration.ofSeconds((long) Math.ceil(shortfall / rate)))
-                    : "short " + Format.shortNumber(shortfall);
+            return rate > 0 ? "in " + SkyblockCalendar.countdown(Duration.ofSeconds((long) Math.ceil(shortfall / rate)))
+                    : Format.shortNumber(shortfall) + " short";
         }
     }
 

@@ -93,7 +93,7 @@ the game downloaded it: GitHub starts the job only a few times a day (#1277). Fr
 figures are the median of those. Runs come hours apart, so each value counts for the hours until the next run,
 6 at most; an average needs 3 values over 12 hours, or 6 over 36 (#1277, live since 2026-12-24). A mean, as other mods show,
 moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
-on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
+on the lowest BIN line: `Lowest BIN: 950M · average 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
 
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
@@ -117,7 +117,7 @@ The preference covers pickups, rare drops, Ghosts, Slayer drops and RNG, sack me
 and pins, storage previews, item and menu values, experiment rewards, Croesus lore estimates and
 visitor rewards including Brass exchange proceeds. Farming income, Crop Fever, pest profit and
 minion coins per hour follow it while their own price setting is `auto` (the default). So do Gemstone
-profit, Wood rates with Tree gifts, the Hunting Box and the Shard tracker. Fishing and treasure catches
+profit, the Wood tracker with Tree gifts, the Hunting Box and the Shard tracker. Fishing and treasure catches
 and corpse, Nucleus and excavation loot have no price setting and always follow it. Neither has the trophy fish
 advice: with NPC prices it never says to sell a fish on the Auction House. NPC values use the sell price times quantity
 without upgrade parts. Missing prices show as unknown or are omitted from totals. Recorded drops
@@ -667,7 +667,7 @@ summary while visible and leaves View and Confirm alone. A known comparison is r
 Prices and percentages use the same stack totals, NPC floor, upgrade checks and stale cutoff
 as Auction comparison. A question mark flags uncertainty. A bid can still rise.
 
-Only pages you opened count. A row marked `p3` was last seen on page 3 and might have sold.
+Only pages you opened count. A row marked `page 3` was last seen on page 3 and might have sold.
 The latest observation wins by item UUID, falling back to name, price and seller. Identical
 copies without UUIDs may collapse. Known deadlines expire locally. Changing category, sort,
 tier, BIN filter or search starts over, as does changing worlds or leaving the browser for
@@ -877,7 +877,7 @@ and offers with the lowest sell (`bazaarBuy`). A tie is quiet. Prices can lag by
 after the cooldown. The watch checks inactivity and expiry once a minute. Without an
 expiry countdown it estimates seven days from placement or first sight, marked `~`.
 
-**Orders** appears when something is claimable or beaten, or for a minute after an alert.
+**Bazaar orders** appears when something is claimable or beaten, or for a minute after an alert.
 It prioritizes claims, beaten prices and stale orders, then older orders. The panel beside
 Manage Orders includes oldest age, beaten count, locked coins and remaining offer value.
 The tooltip adds placement and progress age. All alerts stay local. The feature never sends
@@ -927,7 +927,7 @@ icons have SkyBlock ids, and the actual price feed delay.
 
 Fill builds on the [Bazaar order watch](#bazaar-order-watch-403-itemsbazaar_watch) and reads its saved orders per profile.
 
-The **Fill** card under Orders shows a range such as `~40–65% · Filling · ~2h–5h`, the age
+The **Bazaar fill estimate** card under Bazaar orders shows a range such as `~40–65% · Filling · ~2h–5h`, the age
 of the prices and the oldest real reading. Orders under 100 use units like `~24–40/64`.
 A warning marks prices older than 15 minutes. After an hour the card suggests opening
 Manage Orders. Its exact reading replaces the estimate, even if the estimate was higher.
@@ -949,8 +949,8 @@ reading, since the feed can lag. What Hypixel's weekly fields count exactly stil
 
 ### How the range is made
 
-- **Read** shows the exact amount while the reading is fresh and at least as new as the
-  prices. **Unknown** means the product, price or timing cannot support a range.
+- **Exact** shows the amount you read while the reading is fresh and at least as new as the
+  prices. **No estimate yet** means the product, price or timing cannot support a range.
 - A buy fills on instant sells, a sell offer on instant buys. The existing five-minute
   Hypixel feed gives the highest buy via `bazaarSell` and the lowest offer via `bazaarBuy`.
   A newer top buy below yours or lowest offer above yours means your order has left
@@ -958,7 +958,7 @@ reading, since the feed can lag. What Hypixel's weekly fields count exactly stil
   can look the same.
 - **Filling** means tied for best. At the same price, older orders go first. From the
   last product page, subtract your remaining units from the level total. Anywhere
-  from zero to that excess could be ahead. **Queued** means better prices go first.
+  from zero to that excess could be ahead. **In the queue** means better prices go first.
   Add their listed amounts to both bounds. Beyond the visible levels the upper bound
   is unknown. Only snapshots after placement and within the age limit count.
 - Two distinct Manage Orders readings at least five minutes apart give a rate when
@@ -1113,8 +1113,8 @@ without the Exp Share item. Seeing Kuudra in Pets adds a reminder about its auto
 on the Crimson Isle. It needs no slot.
 
 Each Taming level up to 60 adds 0.2 percentage points. The held Exp Share adds 15,
-Sharing is Caring adds 10 and each enabled Why Not More level adds 1. A trailing + means
-a lower bound. Open Your Skills for Taming and check Attributes for Why Not More.
+Sharing is Caring adds 10 and each enabled Why Not More level adds 1. “At least” means
+something is not read yet. Open Your Skills to add Taming and Attributes to add Why Not More.
 An unknown election leaves the extra slots pending, and so does Jerry until Calendar and Events
 shows whose perks he borrows. A quiet chat line names affected pets
 when the perk changes, with a fresh baseline after a warp, profile change or gap in election data.
@@ -1208,12 +1208,12 @@ With only 500k XP left, the same offer costs 6.00 coins/XP and gives 1,000 XP pe
 
 **Resale** estimates what training adds to an Auction House sale after fees, less Fann's
 coins. It uses the level 1 to cap rate above, including negative rates. A `~` means the
-sale has no one-day median. **Per Bit** divides that balance by the Bits spent. Compare
+sale has no one-day median. **Coins per Bit** divides that balance by the Bits spent. Compare
 this with other ways to spend Bits. The card assigns no coin price to them. Missing
 level prices (#585) hide both money rows. Without exactly one readable pet the card
 uses the full promised XP for ratios and skips the level, comparison and resale estimate.
 
-**Compared** lists the types you selected for this pet in game order and highlights
+**Compared** lists the types you selected for this pet in game order and marks as **cheapest**
 the lowest coin cost per useful XP. Changing pets or closing the menu (including to
 enter days on a sign) clears comparisons. The training offer uses the displayed total
 or daily XP times selected days. Until Specific Level uses daily XP times the duration
@@ -1237,13 +1237,13 @@ slot. Rounded bonuses carry a `~` and never replace a fresh, precise bonus.
 
 The selected template is highlighted green. Hover Load to compare the template with your
 current points, for example `Strength 34 → 0`. Unchanged entries share one row. When the lore
-has names alone the card lists them with “Amounts unknown”. The hover uses the menu panel
+has names alone the card lists them with “Points not shown here”. The hover uses the menu panel
 beside the tooltip. An optional HUD card below Accessory Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
 [Accessory Power](everyday.md#accessory-power) supplies totals, the next AP threshold, the only
 unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
-means an estimate and `?` means unknown. Without Magical Power the overview still sums the
+means an estimate and “Open it once” means unknown. Without Magical Power the overview still sums the
 stat slots and uses the menu's unassigned count, but cannot detect auto-assignment.
 `items.slot_text` still owns both the stat and summary numbers inside Stats Tuning.
 
@@ -1361,7 +1361,7 @@ At Maxwell, hover a power to see gains in green and losses in red against your s
 Hold Shift for totals. A star marks stats with a unique bonus. The comparison sits beside the
 menu and leaves the tooltip alone. Without a known baseline the card shows totals.
 
-The Powers card shows your top three stats, the best learned power for your focus and its lead,
+The Power Stones card shows your top three stats, the best learned power for your focus and its lead,
 plus favourites and their focus values. Auto uses your largest scaled stat before unique bonuses.
 Visit each page to fill in the book for this profile. The mod reads selection from
 `everyday.magical_power` and uses the guide and selectable powers to identify learned powers.
@@ -1532,7 +1532,7 @@ steps aside for chocolate entries, including in mixed shops.
 
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.
-Balance worth assumes you can repeatedly buy the best entry and sell at today's price.
+**Your chocolate** assumes you can repeatedly buy the best entry and sell at today's price.
 The amount menu narrows the card to the matching item when possible. Hoppity uses the same
 ranking for chocolate entries. **To buy** counts click prompts across currencies. A missing
 prompt could mean an earlier purchase or insufficient funds.
@@ -1581,13 +1581,13 @@ cap still need verification.
 
 ### Not done yet
 
-Hover breakdown with slot highlight, item scale and yearly reminder. See [factory upgrades](#factory-upgrades) for production advice.
+Hover breakdown with slot highlight, item scale and yearly reminder. See [factory upgrades](#chocolate-factory-upgrades-itemschocolate_factory) for production advice.
 
 <a id="stray-rabbits-and-hitman-itemshoppity_rabbits"></a>
 ## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
 
 A meal egg, Hitman egg or accepted Hoppity visitor starts a 30-second wait when
-the factory is open. **Stray wait** shows the remaining time beside the menu even
+the factory is open. **Next stray within** shows the remaining time beside the menu even
 with statistics hidden. Closing early restarts the wait on reopening. A stray,
 expiry, island change or profile switch clears it. The countdown never sounds or
 blocks clicks or closing. The existing appearance sound has its own setting.
@@ -1660,7 +1660,7 @@ including Cookie Buff and other costs (Barn, Shrine and Hand-Baked). These three
 passive production. The panel and HUD disappear when no production upgrades remain.
 
 Base Chocolate (B) times Total Multiplier should agree with production within 0.5%.
-Otherwise the panel says `rates unchecked`. Permanent multiplier M keeps Cookie Buff and
+Otherwise the panel says `Rates may be off`. Permanent multiplier M keeps Cookie Buff and
 removes the active tower part, using Everyday's timer and the tower boost as a fallback.
 Bro, Cousin, Sis, Daddy, Granny, Uncle and Dog add 1 through 7 raw units respectively,
 verified against all seven recorded levels. Multiply by M. For another employee divide
@@ -1669,7 +1669,7 @@ Tower adds B times its step (normally 0.1) times active hours divided by hours p
 
 Wait times count the current tower boost only until the known timer ends. Without a timer,
 a visible tower part is excluded from future production. Max Chocolate caps the balance.
-An upgrade above it says `over cap`. Full appears under one hour. Prestige uses production
+An upgrade above it says what you can hold. Full appears under one hour. Prestige uses production
 this prestige independently of spending. It never competes with purchases for rank.
 Reopen after spending elsewhere to refresh the separate factory wallet.
 
@@ -1726,7 +1726,7 @@ The shop panel totals one next tier per visible perk, skips unlocked and maxed p
 the cheapest first. It compares instant buy with the current top buy order for the shortfall.
 It leaves every slot intact.
 
-**All tiers** adds every tier still to buy, per perk on hover (`To max (3 tiers)`) and for the shop.
+**All levels** adds every level still to buy, per perk on hover (`To max (3 levels)`) and for the shop.
 Tier costs come from `data/items/essence_perks.tsv`, built with
 `python3 -I tools/recipes/build_essence_perks.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
 beside it). The table counts only while the shop asks the price it lists. A perk with another price, one
@@ -1751,7 +1751,7 @@ are covered, with `type`, `owned` and `needed`.
 The tooltip, storage, trade and auction estimates use the same upgrade prices. Start with the
 lowest BIN and add installed parts at Bazaar sell, lowest BIN or NPC value, in that order.
 Each part counts at its resale weight (`data/items/value_weights.tsv`, reasons in
-[estimated-value.md](design/overhaul/estimated-value.md)); **Raw cost** on Shift is the unweighted sum.
+[estimated-value.md](design/overhaul/estimated-value.md)); **Cost to build** on Shift is the unweighted sum.
 The base is the lowest BIN of a copy without upgrades when `clean_bin.json` has one (read beside
 `lowest_bin.json`; not published yet). Otherwise it is the lowest of any copy, named so, and the
 estimate is marked `rough` because that copy may already carry upgrades. No server action, extra library or community data service is involved.
@@ -1765,7 +1765,7 @@ and slots that are open from the start cost nothing. A slot the list does not kn
 A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built with
 `python3 -I tools/recipes/build_reforge_fees.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
 beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
-`aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Raw cost**.
+`aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Cost to build**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
 Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
@@ -1860,9 +1860,9 @@ on `ItemGained`.
 ## Dungeon salvage (#546, `items.dungeon_salvage`)
 
 Green marks a safe drop and red means keep. Hover anywhere to see the reason, such as
-`Salvage: safe (~12k)` or `Keep: quality 48/50`. Starred keepers retain their gold star count.
+`Safe to salvage, worth ~12k` or `Keep: quality 48/50`. Keepers also get a gold K, and starred ones their star count.
 Gear gets marks in Salvage, Ophelia and Booster Cookie. Sellable junk gets marks only in
-the two shops and a `Sell: safe` tooltip when safe.
+the two shops and a `Safe to sell` tooltip when safe.
 
 The shared `item.rarity_line` reader (OBSERVED, SkyHanni UtilsPatterns.kt) identifies dungeon
 gear by type, excluding `DUNGEON ITEM`. Sellable junk includes `DEFUSE_KIT`, `TRAINING_WEIGHTS`,
@@ -2026,7 +2026,7 @@ counts too, also after a restart, and it holds the pages Storage lists that were
 The tracker flushes on shutdown, but a crash before its ten-second delayed write
 can lose recent changes. A pane in Storage clears the corresponding removed backpack or locked page.
 
-Base value uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
+The value (**Without upgrades**) uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
 multiplied by its stack count. A `+` means at least one SkyBlock item lacked a price.
 Items without a SkyBlock ID still occupy slots and contribute no coins.
 
@@ -2469,8 +2469,8 @@ Pins and history last for the profile session. The active guide lasts through a 
 five minutes away from the table.
 
 Place each item yourself. Empty cells show the ingredient and amount. A gold plus shows how
-many to add, a red x means remove or replace the stack, and a tick means enough. **Bag** and
-**Grid** fund the displayed whole crafts. Withdraw **Sack** stock first (a tilde marks an
+many to add, a red x means remove or replace the stack, and a tick means enough. **Carried** and
+**Grid** fund the displayed whole crafts. Withdraw **Sacks** stock first (a tilde marks an
 estimate). For a shortage, check the suggested acquisition route. The cost adds CraftCosts
 quotes for the chosen recipe's inputs and compares the batch with its output value. NPC
 valuation uses NPC values on both sides. Incomplete comparisons stay hidden.
@@ -2848,7 +2848,7 @@ the upgrade icon name, tier marks, whether icons carry IDs, widget lines and sta
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
 Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
-the materials of the [shopping list](#shopping-list).
+the materials of the [Buy list](#buy-list-itemsshopping_list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
@@ -2977,7 +2977,7 @@ keeping both endpoints for variable amounts. One fifth produces Crude Gabagool a
 combined value. Missing inputs or Turbo Minions hide the estimate. Hypergolic's separate Rare
 row shows Vertex/day. The independent wiki revisions in Skysoft obtain_sources.json give
 Chili and Vertex per harvest, Reaper and Apex per item (double Apex at X and XI), and one
-Ceramics at expiry. These rates are unverified live. None contributes to Expected. No eyedrop
+Ceramics at expiry. These rates are unverified live. None contributes to **Profit per day**. No eyedrop
 boost is assumed without evidence of active charges. Gabagool the Fish has no known rate here.
 
 The first snapshot with pickup present sets a baseline. Only a new stack high for each fuel ID
@@ -3093,7 +3093,7 @@ one-day and three-day typical BIN, then lowest BIN, with NPC as a floor. Bottles
 the received count when available. A tilde marks the minimum estimate (five Grand,
 one otherwise). Guardian uses the received pet price key or the cheapest known rarity's
 lowest BIN with a rarity warning. Inventory-dependent summaries can take five seconds
-or wait for menu close. Unpriced items stay in the count at zero with “no market”.
+or wait for menu close. Unpriced items stay in the count at zero with “no price”.
 
 Bonus charges cost 150, 300 and 500 Bits. A purse decrease in Bottles of Enchanting
 counts as the actual purchase cost. Bottle and Metaphysical Serum losses during the
@@ -3166,7 +3166,7 @@ of crafts, rounding up. Without a selected amount we assume one craft.
 The button's owned counts take priority and appear to include sacks. When a line is
 missing, we use available inventory and saved sack counts for this profile. A tilde
 (`~`) marks estimates. The Sacks row gives the oldest contributing sack age when known.
-With no count for an ingredient, the tooltip names it and the card shows `Max ?`.
+With no count for an ingredient, the tooltip names it and the card shows `Max unknown`.
 
 ### Settings
 
@@ -3201,17 +3201,17 @@ This feature only displays information. Craft plans now check presets. Sign fill
 is still pending. A Craft Item list would need a recipe source. There are no buy
 or sack commands, click blocking or profit verdicts.
 
-## Shopping list (items.shopping_list)
+## Buy list (items.shopping_list)
 
-Search settings for **shopping** and set **Items** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
+Search settings for **Buy list** and set **What you want to craft** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
 Names or IDs work, separated by commas or semicolons. Amounts include finished items you
 already own. The Buy list saves these goals per profile. With `follow_plans` on it adds
 Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
-? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
+the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -3253,7 +3253,7 @@ locked recipe may have another requirement.
 
 ### Targets and presets
 
-In `/sbu settings craft`, set **Targets** to
+In `/sbu settings craft`, set **What you want to craft** to
 `Enchanted Cookie:64; Enchanted Hay Bale:1k`. Use names or IDs, commas or
 semicolons and optional k, m or b suffixes. Up to 12 targets share stock in list
 order. Goals include items already held. Omit the amount for one craft's output.
@@ -3266,11 +3266,11 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. `?` means the sacks are unknown:
+sack or a recent recipe count with its age. "maybe" means the sacks are unknown:
 only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
-Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
+Set **Craft amounts to check** to `64, 160, 1k` for up to four preset numbers of **crafts**.
 The second card checks each directly against stock before you open the sign.
 It shows the first shortage and the number of others. It never types into the sign.
 
@@ -3326,7 +3326,7 @@ wasted levels, conflicts, Ultimate swaps and stacking enchants. It shows at most
 six rows and never clicks, moves items or blocks Combine.
 
 **Cost** uses the first XP line on slot 22. **Book cost** falls back to the right
-book's Apply Cost. For two books with the same single enchant, **Value** subtracts
+book's Apply Cost. For two books with the same single enchant, **Combining** subtracts
 both input prices from the result's Bazaar price. Missing quotes hide the row.
 
 ### Settings and rules
@@ -3505,9 +3505,9 @@ title and chain lore with and without Metaphysical Serum.
 See [Ultrasequencer](#ultrasequencer-itemsultrasequencer). Note playback is outside this feature. Click blocking, click changes and
 slot replacements are deliberately excluded. Rewards stay in `items.experiment_profit`.
 
-## Cancelled Bazaar orders (items.bazaar_reorder)
+## Canceled Bazaar orders (items.bazaar_reorder)
 
-The Cancelled panel keeps the latest three cancellations this session. It shows the newest
+The Canceled order panel keeps the latest three cancellations this session. It shows the newest
 one and switches to a matching product when you open its page. Compare the old unit price
 with the top buy order or lowest sell offer. A warning means the old price has been beaten.
 Click Reorder to search. Tab offers the old amount before the usual quantities and the old
@@ -3774,18 +3774,18 @@ For a rounded total we use a matching order price, then the claim price. A round
 price marks the session profit with ≈ once that stock sells.
 
 Each sale uses the oldest matching purchases first. Profit is the proceeds for matched units
-less their cost. Unmatched units contribute only to No cost, counted by sale and coins.
+less their cost. Unmatched units contribute only to **Unknown cost**, counted by sale and coins.
 We treat offer claims as received and estimate tax from the difference between the listed
 price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
-An unknown tax displays as ?. Instant sales deduct the current rate. The last Bazaar menu
+An unknown tax says unknown, and a rate from the setting says assumed. Instant sales deduct the current rate. The last Bazaar menu
 reading for this profile comes first, see [one Bazaar tax](#one-bazaar-tax-for-every-feature-1437).
 A rate change affects future sales only.
 
-Expected shows profit on the stock covering open offers, after estimated tax. For direct flips
-we prorate the game's estimate. Neither enters booked profit. Stock now uses instant-sell prices
+**Expected profit** shows profit on the stock covering open offers, after estimated tax. For direct flips
+we prorate the game's estimate. Neither enters booked profit. **Stock worth now** uses instant-sell prices
 after tax and compares only priced lots with their cost. Missing prices are counted separately.
-Kept shows cost retired from investment after the age limit, with no effect on profit.
-Equal item and price lots share the oldest date. Check orders flags uncertain cancellations,
+**Kept, not sold** shows cost retired from investment after the age limit, with no effect on profit.
+Equal item and price lots share the oldest date. **Open Manage Orders to update** flags uncertain cancellations,
 unknown flip costs or overflow beyond 40 orders or 200 lots. The ledger retains 40 item totals,
 combining smaller absolute results in Other.
 
@@ -3831,8 +3831,8 @@ a clickable session switch and trade warnings are outside this feature.
 Open a Bazaar product on any island. Buy and Sell show instant prices. Spread shows the difference
 in coins and as a percentage of Buy. The graph compares the first and last available prices.
 It appears after three points on the selected side. Each column represents the median of its time
-bucket, and High and Low use those medians. Blank columns show gaps. Points counts available
-samples when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move
+bucket, and High and Low use those medians. Blank columns show gaps. **Some prices missing** appears
+when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move
 and range.
 
 Traded/day is a seventh of the units bought and sold instantly over the last seven days, with its
@@ -3843,13 +3843,13 @@ Buy orders start with the highest bid and sell offers with the lowest ask. The o
 lore takes priority. A fresh feed can supply deeper levels. With no live readings the panel uses
 the cached book. Each bar includes all units down to
 that price, scaled to the larger visible side. The numbers give units and order count. You marks an
-open order on that side within 0.1 coin. Depth totals the entire downloaded summary on each side.
+open order on that side within 0.1 coin. **In orders** totals the entire downloaded summary on each side.
 Bought/week and Sold/week report the feed's moving volumes. Unknown rows stay hidden.
 
 The header shows the age of our last successful price download, even beside live orders.
-After a restart it uses the cache file time. The chip shows minutes, hours or `1d+` and warns
-above 15 minutes. Refresh counts down to our next download. It says Now when due or downloading
-and shows Retry with the remaining wait after a failure. Neither time predicts when the menu
+After a restart it uses the cache file time. The chip shows minutes, hours or `>1d old` and warns
+above 15 minutes. **Prices update** counts down to our next download. It says now when due or downloading
+and shows retry with the remaining wait after a failure. Neither time predicts when the menu
 or Hypixel's snapshot will change. Unknown times stay hidden. A live-only ladder shows neither.
 The panel reuses the chart and ladder as seconds change. Warps preserve the download schedule.
 
@@ -4364,11 +4364,13 @@ keeps vanilla entries and hides its categories when you leave SkyBlock.
   (NPC valuation on Ironman, Stranded and Bingo). A missing price gives `?`.
 
 Rebuild with `python3 -I tools/recipes/build_recipes.py <NEU checkout>` from the project root.
-The [NEU repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/f03698a9757d2979880b0b93c5279be19dda1b64)
+The [NEU repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/d4765041f8a1c2bc9b0e817265a3ba722a6cd00b)
 supplies the recipes. The generated JSON retains its full MIT notice (Copyright (c) 2020 Moulberry).
 Update the size assertion in RecipeDataTest after regeneration. The file loads on the I/O worker,
 with no runtime clone. Hypixel's item list supplies appearances. Missing appearances use named
 placeholders. A fractional shop price is shown as the smallest whole-coin bundle.
+What NEU still has from before a patch is corrected in the script (`SHOP_FIXES`, `FORGE_FIXES`): the Beginner Fishing
+Sack's price, and the Speckled piece in each Mithril equipment recipe.
 
 No EMI, viewer item-list additions, info pages, mob drops, trades, transfer handler or automatic
 confirmation from viewed menus. The optional Hub playtest covers both viewers separately.

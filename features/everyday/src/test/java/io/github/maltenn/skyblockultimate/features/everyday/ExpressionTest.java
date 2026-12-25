@@ -63,26 +63,26 @@ class ExpressionTest {
         value("100 + 10% + 10%", 121);
         value("100 - 10% * 2", 99.8);
         assertEquals(new Expression.Value(42), Expression.evaluate("AnS*2", OptionalDouble.of(21)));
-        failure("ans*2", "no answer yet", 0);
+        failure("ans*2", "ans needs an earlier answer", 0);
     }
 
     @Test
     void diagnosticsReferToOriginalOffsets() {
-        failure("1,25", "bad grouping", 1);
-        failure("1234,000", "bad grouping", 4);
-        failure("1,250,00", "bad grouping", 5);
+        failure("1,25", "a comma is in the wrong place", 1);
+        failure("1234,000", "a comma is in the wrong place", 4);
+        failure("1,250,00", "a comma is in the wrong place", 5);
         failure("1__2", "unexpected '_'", 1);
         failure("1kk", "unexpected 'k'", 2);
-        failure("2 +", "expected number", 3);
-        failure("(1+2", "missing ')'", 4);
+        failure("2 +", "a number is missing", 3);
+        failure("(1+2", "a ) is missing", 4);
         failure("1+2)", "unexpected ')'", 3);
-        failure("1/0", "division by zero", 1);
-        failure("1e999", "too large", 0);
-        failure("(-1)^.5", "too large", 4);
+        failure("1/0", "nothing can be divided by 0", 1);
+        failure("1e999", "the number is too large", 0);
+        failure("(-1)^.5", "the number is too large", 4);
         failure("abc", "unexpected 'a'", 0);
         failure(" x2", "unexpected 'x'", 1);
-        failure("(".repeat(33) + "1" + ")".repeat(33), "too deep", 32);
-        failure("1".repeat(257), "too long", 256);
+        failure("(".repeat(33) + "1" + ")".repeat(33), "too many brackets", 32);
+        failure("1".repeat(257), "the sum is too long", 256);
         failure("2 + ,", "unexpected ','", 4);
     }
 }

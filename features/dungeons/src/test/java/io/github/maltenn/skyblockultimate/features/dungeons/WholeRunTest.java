@@ -86,7 +86,7 @@ class WholeRunTest {
     private static void over(RunScreen screen, int savers) {
         var said = new java.util.ArrayList<>(screen.said());
         // One per section of the terminals.
-        said.removeIf(line -> line.startsWith("dungeons.terminal_hud line: Last:"));
+        said.removeIf(line -> line.startsWith("dungeons.terminal_hud line: Last task:"));
         assertEquals(said.stream().distinct().toList(), said, "nothing twice");
         assertTrue(said.size() <= 10, said.toString());
         assertTrue(screen.mostCards <= 4, screen.crowd);

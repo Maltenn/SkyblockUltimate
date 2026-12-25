@@ -44,7 +44,7 @@ public final class ItemWiki implements Feature {
             var result = WikiTitles.resolve(event, prices::nameForId);
             if (result.isEmpty()) {
                 if (event.menuTitle().isEmpty() && event.item().isEmpty() && WikiTitles.clean(event).isEmpty()) {
-                    alerts.chat("Type an item name");
+                    alerts.chat("Hold an item or type a name: /sbu wiki hyperion");
                 }
                 return;
             }
@@ -57,7 +57,7 @@ public final class ItemWiki implements Feature {
                     settings.get(CUSTOM_SEARCH), target);
             if (urls.fallback() && !warned) {
                 warned = true;
-                alerts.chat("Custom wiki URL is not valid, using Fandom");
+                alerts.chat("Your own wiki address does not work, so Fandom opens. It must start with https:// and hold {title} or {query}");
             }
             String open = settings.get(OPEN);
             if (open.equals("confirm") || open.equals("auto") && event.menuTitle().isPresent()) {
