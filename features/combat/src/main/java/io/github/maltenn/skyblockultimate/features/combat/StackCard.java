@@ -32,7 +32,7 @@ final class StackCard {
         var set = v.set();
         if (set != null) {
             Tone tone = v.count() >= set.max() ? Tone.SUCCESS : v.decaying() ? Tone.WARNING : Tone.NEUTRAL;
-            String title = "Stacks · " + (set.fromLore() ? "" : "~") + set.name() + " " + set.symbol();
+            String title = "Stacks · " + set.name() + " " + set.symbol();
             String loss = "-1 in " + v.tenths() / 10 + "." + v.tenths() % 10 + "s";
             header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " · " + loss, tone));
             rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
@@ -43,7 +43,7 @@ final class StackCard {
         }
         if (v.hint()) rows.add(Ui.hint("Add Ferocity to the Stats widget in /widget"));
         // The normal HUD keeps two lines. Leave fight history for details when Ferocity is shown.
-        if (set != null) rows.add(Ui.hint("Peak " + v.peak() + " stacks · " + v.held() + "s at max"));
+        if (set != null) rows.add(Ui.hint("Most " + v.peak() + " stacks · full for " + v.held() + "s"));
         return Ui.card(header, rows);
     }
 }

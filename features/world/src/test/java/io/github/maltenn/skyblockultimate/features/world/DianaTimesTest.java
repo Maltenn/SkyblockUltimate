@@ -199,7 +199,7 @@ class DianaTimesTest {
         chat("Uh oh! You dug out a Gaia Construct!");
         tag("Gaia Construct", 40);
         kill(400);
-        assertEquals("Rare creature under 0.4s · yours?", values.get(MESSAGE).orElseThrow());
+        assertEquals("Rare creature under 0.4s · maybe yours", values.get(MESSAGE).orElseThrow());
         assertEquals("other_rare", values.get(LAST).orElseThrow());
         assertTrue(values.get(LAST_TIME).isEmpty());
         assertEquals(-1L, ends.getFirst().get("tenths"));

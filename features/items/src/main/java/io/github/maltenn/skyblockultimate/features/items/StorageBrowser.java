@@ -98,7 +98,7 @@ public final class StorageBrowser implements Feature {
     }
 
     private String show(String words) {
-        if (!store.ready()) throw new IllegalArgumentException("Your profile is not known yet");
+        if (!store.ready()) throw new IllegalArgumentException("Your SkyBlock profile is not known yet. Try again in a moment.");
         // Let the chat finish closing before the screen opens.
         context.scheduler().after(1, () -> {
             if (screen != null || !store.ready()) return;

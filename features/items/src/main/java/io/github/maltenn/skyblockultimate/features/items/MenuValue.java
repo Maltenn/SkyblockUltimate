@@ -87,7 +87,7 @@ public final class MenuValue implements Feature {
                     + (hidden.stream().anyMatch(Line::unknown) ? "+" : ""), ThemeTokens.TEXT_MUTED)));
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
-        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "NPC value" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
     /** Name and count together stay short: a wider card has no room beside a menu at the largest GUI scale. */

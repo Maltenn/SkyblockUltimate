@@ -284,7 +284,7 @@ public final class RiftGuide implements Feature {
                 name.length() > 30 ? name.substring(0, 29) + "…" : name, tone)));
         reader.get(LEFT_HERE).ifPresent(n -> rows.add(Ui.row("In this area", n + " left", tone)));
         long age = clock.millis() - book.lastSync();
-        if (book.lastSync() >= 0 && age > 86_400_000) rows.add(Ui.hint("Synced " + age / 3_600_000 + "h ago"));
+        if (book.lastSync() >= 0 && age > 86_400_000) rows.add(Ui.hint("Read " + age / 3_600_000 + "h ago"));
         book.categoriesByLeft().stream().limit(settings.get(HUD_ROWS))
                 .forEach(c -> rows.add(Ui.row(c, book.progress(c).remaining() + " left", tone)));
 

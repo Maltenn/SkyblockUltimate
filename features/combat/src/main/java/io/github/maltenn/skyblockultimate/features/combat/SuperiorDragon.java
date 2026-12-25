@@ -222,7 +222,7 @@ public final class SuperiorDragon implements Feature {
         // One title slot, last write wins. Replace AreaBosses' generic Dragon! on the next tick.
         if (settings.get(TITLE)) context.scheduler().after(1, () -> {
             if (altar.current() == fight && settings.get(TITLE)) {
-                alerts.title(fight.late() ? "Superior Dragon up" : "SUPERIOR DRAGON",
+                alerts.title(fight.late() ? "Superior Dragon here" : "SUPERIOR DRAGON",
                         fight.late() ? 2 : settings.get(TITLE_SECONDS));
             }
         });
@@ -234,7 +234,7 @@ public final class SuperiorDragon implements Feature {
         }
         if (!settings.get(CHAT)) return;
         String others = names(fight.others(), fight.unknown());
-        String line = fight.late() ? "Superior Dragon already up (joined late)"
+        String line = fight.late() ? "Superior Dragon is here already (you joined late)"
                 : "Superior Dragon! Your eyes: " + fight.mine() + "/8" + (others.isEmpty() ? "" : " · " + others);
         alerts.chat(line, String.format(Locale.ROOT,
                 "Dragons since your last Superior: %d · Superiors: %d of %d (%.1f%%)",

@@ -8,11 +8,11 @@ final class PlayerTagBook {
         Entry {
             checkName(name);
             if (!uuid.isEmpty() && !UUID.fromString(uuid).toString().equals(uuid)) {
-                throw new IllegalArgumentException("Invalid UUID");
+                throw new IllegalArgumentException("the player id is damaged");
             }
             note = note.strip();
             if (note.length() > 24 || note.contains("§") || note.contains("\n") || note.contains("\r")) {
-                throw new IllegalArgumentException("Use up to 24 characters without formatting codes or line breaks");
+                throw new IllegalArgumentException("A note has at most 24 characters, on one line and without color codes");
             }
             colour = PlayerTagColours.check(colour);
         }
@@ -22,7 +22,7 @@ final class PlayerTagBook {
         }
 
         String label() {
-            return name + ": " + note + " (" + colour + ")";
+            return name + ": " + (note.isEmpty() ? "no note" : note) + " (" + colour.replace('_', ' ') + ")";
         }
     }
 
@@ -38,7 +38,7 @@ final class PlayerTagBook {
             char c = name.charAt(i);
             valid = c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_';
         }
-        if (!valid) throw new IllegalArgumentException("Use a player name with 1–16 letters, digits or underscores");
+        if (!valid) throw new IllegalArgumentException("That is not a player name. Example: /sbu tag Steve carry");
     }
 
     // Put free text last so literal delimiters in a note need no escaping.
@@ -50,15 +50,15 @@ final class PlayerTagBook {
             if (row.isBlank()) continue;
             try {
                 String[] parts = row.split("\\|", 4);
-                if (parts.length != 4) throw new IllegalArgumentException("Expected name|uuid|colour|note");
+                if (parts.length != 4) throw new IllegalArgumentException("a part is missing");
                 var entry = new Entry(parts[0], parts[1], parts[3], parts[2]);
                 if (book.ids.containsKey(entry.uuid()) || entry.uuid().isEmpty() && book.byName(entry.name()) != null) {
-                    book.problems.add("Line " + line + ": Duplicate tag");
+                    book.problems.add("Line " + line + " of the saved tags is left out: this player is in the list twice");
                     continue;
                 }
                 book.replace(null, entry);
             } catch (IllegalArgumentException e) {
-                book.problems.add("Line " + line + ": " + e.getMessage());
+                book.problems.add("Line " + line + " of the saved tags is left out: " + e.getMessage());
                 book.unread.add(row);
             }
         }
@@ -107,7 +107,7 @@ final class PlayerTagBook {
 
     void replace(Entry old, Entry next) {
         if (old == null) {
-            if (size() >= 100) throw new IllegalArgumentException("Maximum 100 tagged players");
+            if (size() >= 100) throw new IllegalArgumentException("100 players have a tag, and that is the most. Remove one in /sbu tag edit");
             entries.add(next);
         } else {
             if (next == null) entries.remove(old);

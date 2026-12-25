@@ -180,7 +180,7 @@ class AreaWallsTest {
     @Test void theNucleusBeforeTheFirstVisit() {
         walk(466, 100, 500, 1);
         assertEquals("Crystal Nucleus", next());
-        assertEquals("~7 m ←", card().rows().getFirst().detail());
+        assertEquals("about 7 m ←", card().rows().getFirst().detail());
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Crystal Nucleus, about here")));
         game.warp("mini12B", "crystal_hollows", "Apple", "00000000-0000-0000-0000-000000000001");
         area("Jungle");

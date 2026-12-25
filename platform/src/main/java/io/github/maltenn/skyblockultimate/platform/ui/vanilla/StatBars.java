@@ -345,7 +345,10 @@ public final class StatBars {
             float change = (value - bar.last) / (float) max;
             if (change < 0 && (bar.health || change < -0.08f)) {
                 bar.holdUntil = now + HOLD_NANOS;
-                bar.flashUntil = bar.health ? now + FLASH_NANOS : bar.flashUntil;
+                // The game's own "Hide Lightning Flashes" speaks for ours too.
+                if (bar.health && !Minecraft.getInstance().options.hideLightningFlash().get()) {
+                    bar.flashUntil = now + FLASH_NANOS;
+                }
                 bar.hits++;
             } else if (change > 0 && (bar.health || change > 0.05f)) {
                 bar.shimmerUntil = now + SHIMMER_NANOS;

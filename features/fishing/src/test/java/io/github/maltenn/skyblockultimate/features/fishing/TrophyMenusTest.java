@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -14,6 +15,12 @@ import org.junit.jupiter.api.Test;
 class TrophyMenusTest {
     private static MenuItem item(int slot, String name, List<String> lines) {
         return new MenuItem(slot, "minecraft:player_head", Optional.empty(), 1, name, lines);
+    }
+
+    @Test
+    void caughtTiersHaveACheckNotOnlyAColor() {
+        String row = TrophyMenus.row("Moldfin", 0b0101, TrophyCollection.Rank.NONE).toString();
+        assertTrue(row.contains("text=B✓") && row.contains("text= S,") && row.contains("text= G✓") && row.contains("text= D,"), row);
     }
 
     @Test

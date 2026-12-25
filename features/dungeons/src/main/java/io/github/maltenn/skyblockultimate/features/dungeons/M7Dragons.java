@@ -78,7 +78,7 @@ public final class M7Dragons implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         book = new DragonBook(context.service(Trackers.class).tracker(context.featureId()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dragons")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("M7 dragons")
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(DragonCard::render).orElse(Element.EMPTY))
@@ -336,8 +336,8 @@ public final class M7Dragons implements Feature {
                 lastSeconds.set(seconds);
                 best.set(result.best());
                 if (settings.get(KILL_LINE)) {
-                    alerts.line(k.label + " " + DragonCard.timer(Math.round(seconds * 10), false)
-                            + " (best " + DragonCard.timer(Math.round(result.best() * 10), false) + ")", 3);
+                    alerts.line(k.label + " killed in " + DragonCard.timer(Math.round(seconds * 10), false)
+                            + " · best " + DragonCard.timer(Math.round(result.best() * 10), false), 3);
                 }
             }
             triggers.fire(Id.of("dungeon.dragon_killed"), Map.of("dragon", k.id, "real", change.real(),

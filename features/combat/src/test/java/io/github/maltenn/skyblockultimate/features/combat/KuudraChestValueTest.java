@@ -152,7 +152,7 @@ class KuudraChestValueTest {
         assertTrue(chest.blocked());
         prices.lowestBin("RUNIC_STAFF", 500).npc("RUNIC_STAFF", 30);
         var result = price(chest, prices, book, full);
-        assertEquals("~ default", result.source());
+        assertEquals("usual price", result.source());
         assertEquals(-199120L, result.net());
         assertEquals(1000L, price(chest, prices, book, new Options(true, 0, "off")).net());
         assertEquals(-199000L, price(chest, prices, book, new Options(true, 0, "coins")).net());

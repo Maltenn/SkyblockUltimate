@@ -219,7 +219,7 @@ public final class KuudraBuild implements Feature {
         long threshold = settings.get(DROP_ALERT);
         if (threshold > 0 && loss >= threshold) {
             if (now >= nextWarning) {
-                alerts.line("Build -" + loss + "%", 2);
+                alerts.line("Build dropped " + loss + "%", 2);
                 nextWarning = now + 3000;
             }
             fire("drop", n, loss);
@@ -362,20 +362,22 @@ public final class KuudraBuild implements Feature {
             header = Ui.header("Ballista", Ui.value(prefix + n + "% built", tone));
             rows.add(Ui.meter(n / 100f, tone));
         } else {
-            rows.add(Ui.hint("Build reading needs the ballista in range"));
+            rows.add(Ui.hint("Go closer to read the progress"));
         }
-        rows.add(Ui.row("Piles left", reader.get(PILES_TOTAL)
-                .map(total -> reader.get(PILES_LEFT).orElse(0L) + "/" + total).orElse("-")));
-        rows.add(Ui.row("Players building", reader.get(HELPERS).map(Object::toString).orElse("-")));
+        reader.get(PILES_TOTAL).ifPresent(total ->
+                rows.add(Ui.row("Piles left", reader.get(PILES_LEFT).orElse(0L) + "/" + total)));
+        reader.get(HELPERS).ifPresent(count -> rows.add(Ui.row("Players building", count.toString())));
         var speed = reader.get(RATE);
         boolean building = reader.get(KuudraSupplies.PHASE).orElse("").equals("build");
         boolean own = building && reader.get(KuudraFresh.SECONDS).isPresent();
-        rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s").orElse("-") + (own ? " ×2" : "")));
+        if (speed.isPresent() || own) {
+            rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s" + (own ? " · ×2 now" : "")).orElse("×2 now")));
+        }
         if (building && reader.get(KuudraFresh.VISIBLE).orElse(false)) {
             reader.get(KuudraFresh.LIST).ifPresent(text -> rows.add(freshRow(text, own)));
         }
-        rows.add(Ui.row("Done in", reader.get(ETA).map(v -> v + "s").orElse("-")));
-        rows.add(Ui.row("Nearest pile", reader.get(PILE_DISTANCE).map(v -> v + " m").orElse("-")));
+        reader.get(ETA).ifPresent(v -> rows.add(Ui.row("Done in", v + "s")));
+        reader.get(PILE_DISTANCE).ifPresent(v -> rows.add(Ui.row("Nearest pile", v + " m")));
         long target = reader.get(STUN_TARGET).orElse(0L);
         if (target > 0) {
             String wait = speed.filter(v -> v > 0.05 && n < target)
@@ -386,10 +388,10 @@ public final class KuudraBuild implements Feature {
     }
 
     private static Element freshRow(String text, boolean own) {
-        if (!own) return Ui.row("Fresh", text);
+        if (!own) return Ui.row("Fresh Tools", text);
         int split = text.indexOf(" · ");
-        if (split < 0) return Ui.row("Fresh", text, Tone.ACCENT);
-        return Ui.row("Fresh",
+        if (split < 0) return Ui.row("Fresh Tools", text, Tone.ACCENT);
+        return Ui.row("Fresh Tools",
                 io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(0, split), Tone.ACCENT.text()),
                 io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(split), Tone.NEUTRAL.text()));
     }

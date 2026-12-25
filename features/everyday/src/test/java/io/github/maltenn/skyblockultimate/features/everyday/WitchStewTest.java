@@ -122,7 +122,7 @@ class WitchStewTest {
         carry("WARMED_FLAKES", "Warmed Flakes", 20);
         open(needs(10, "§fWarmed Flakes §8x64"), needs(11, "Warmed Flakes x64"), stew(12, "Requires:", "Moss x5", "", EATEN));
         String text = panel();
-        assertTrue(text.contains("Eaten1/3"), text);
+        assertTrue(text.contains("Stewseaten1/3"), text);
         assertTrue(text.contains("30/128"), text);
         assertFalse(text.contains("Moss"), text);
         assertEquals(1L, value(WitchStew.EATEN));
@@ -168,7 +168,7 @@ class WitchStewTest {
     @Test void unknownSacksAreNotZero() {
         open(needs(10, "Moss x64"));
         assertTrue(panel().contains("Moss?/64"), panel());
-        assertTrue(panel().contains("Stockunknown"), panel());
+        assertTrue(panel().contains("openyoursacks"), panel());
         assertNull(value(WitchStew.MISSING));
         carry("MOSS", "Moss", 12);
         assertTrue(panel().contains("Moss12+/64"), panel());
@@ -213,7 +213,7 @@ class WitchStewTest {
         String text = panel();
         assertTrue(text.contains("MysteryHerb×7"), text);
         assertTrue(text.contains("Awholepumpkin"), text);
-        assertFalse(text.contains("Stockunknown"), text);
+        assertFalse(text.contains("openyoursacks"), text);
         assertNull(value(WitchStew.MISSING));
     }
 

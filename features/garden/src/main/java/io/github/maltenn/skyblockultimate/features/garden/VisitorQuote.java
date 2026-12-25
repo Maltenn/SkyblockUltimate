@@ -114,7 +114,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
 
     Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row(order ? "Cost · order" : "Cost · instant", coins(cost), Tone.ACCENT));
+        rows.add(Ui.row(order ? "Cost · buy order" : "Cost · instant buy", coins(cost), Tone.ACCENT));
         for (Line line : requests) {
             rows.add(row(line, false));
         }
@@ -123,14 +123,14 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
             rows.add(row(line, line.rare(minimum)));
         }
         if (offer.brass() > 0) {
-            exchange.ifPresent(best -> rows.add(Ui.row(best.item(),
-                    String.format(Locale.US, "%,.2f / Brass", best.rate()))));
+            exchange.ifPresent(best -> rows.add(Ui.row("Brass for " + best.item(),
+                    String.format(Locale.US, "%,.2f coins each", best.rate()))));
         }
         if (profit.isEmpty()) {
-            rows.add(Ui.row("Profit", "? · incomplete", Tone.WARNING));
+            rows.add(Ui.row("Profit", "Price missing", Tone.WARNING));
         } else {
             double net = profit.getAsDouble();
-            rows.add(Ui.row(npc ? "Profit NPC" : "Profit", String.format(Locale.US, "%+,.0f", net),
+            rows.add(Ui.row(npc ? "Profit · NPC prices" : "Profit", String.format(Locale.US, "%+,.0f", net),
                     net < 0 ? Tone.DANGER : Tone.SUCCESS));
         }
         return Ui.card(Ui.header(offer.name()), rows);
@@ -144,6 +144,6 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
     }
 
     private static String coins(OptionalDouble value) {
-        return value.isEmpty() ? "?" : String.format(Locale.US, "%,.0f", value.getAsDouble());
+        return value.isEmpty() ? "No price" : String.format(Locale.US, "%,.0f", value.getAsDouble());
     }
 }

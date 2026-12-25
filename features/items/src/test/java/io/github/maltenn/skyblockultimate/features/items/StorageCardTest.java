@@ -42,7 +42,7 @@ class StorageCardTest {
         var card = StorageCard.build(id, icon, Optional.of(page), 10_800_100, 2, true,
                 key -> key.equals("DIAMOND") ? OptionalDouble.of(5) : OptionalDouble.empty());
         assertEquals(Ui.card(Ui.header(icon, "Ender Chest 3", Ui.chip("3h", Tone.WARNING)),
-                List.of(StorageCard.grid(page), Ui.row("Free", "43/45"), Ui.row("Base value", "160+"))), card);
+                List.of(StorageCard.grid(page), Ui.row("Free", "43/45"), Ui.row("Without upgrades", "160+"))), card);
         assertEquals(Ui.card(Ui.header(icon, id.label(), Ui.chip("now", Tone.NEUTRAL)),
                 List.of(StorageCard.grid(page), Ui.row("Free", "43/45"))),
                 StorageCard.build(id, icon, Optional.of(page), 100, 24, false, key -> fail()));

@@ -85,7 +85,7 @@ class BlazeFireTest {
     void countdownAndOutcomes() {
         quest(true);
         read(45, 15, "7s 8 hits");
-        assertEquals("Fire", game.hud().name(Id.of("combat.blaze_fire")));
+        assertEquals("Fire pillars and pits", game.hud().name(Id.of("combat.blaze_fire")));
         assertTrue(values.get(BlazeFire.PILLAR_OWN).orElseThrow());
         assertEquals(8L, values.get(BlazeFire.PILLAR_HITS).orElseThrow());
         assertEquals(1, alerts("title Fire pillar · 8 hits"));
@@ -130,7 +130,7 @@ class BlazeFireTest {
         assertEquals(0, alerts("title Fire pillar · 8 hits"));
         settings.set(BlazeFire.OTHERS, true);
         read(45, 35, "7s 8 hits");
-        card(Tone.SUCCESS, "Other player's");
+        card(Tone.SUCCESS, "Another player's pillar");
         assertFalse(values.get(BlazeFire.PILLAR_OWN).orElseThrow());
         assertEquals(List.of("pillar"), events);
         quest(false);

@@ -44,10 +44,10 @@ final class DragonFight {
     List<String> reasons() {
         var reasons = new ArrayList<String>();
         if (interrupted) reasons.add("interrupted");
-        if (down == null) reasons.add("missing kill");
-        if (place == 0) reasons.add("missing own summary");
-        else if (weight().minimum()) reasons.add("missing first damage");
-        if (zealot) reasons.add("Zealot killed, pearls stopped");
+        if (down == null) reasons.add("kill not seen");
+        if (place == 0) reasons.add("your damage not seen");
+        else if (weight().minimum()) reasons.add("first place not seen");
+        if (zealot) reasons.add("Zealot killed, so pearls no longer count");
         return reasons;
     }
 

@@ -154,20 +154,20 @@ class ParkQuestWaysTest {
                 new Object[] {"A Helping Hand", "Kelly", KELLY}, new Object[] {"The Campfire Cult", "Ryan", RYAN},
                 new Object[] {"The Rebuild", "Worker Xavier", XAVIER}, new Object[] {"Mole Problems", "Molbert", MOLBERT})) {
             gate((String) stop[0]);
-            assertWay(stop[1] + "?");
+            assertWay(stop[1] + " (should be here)");
             assertTrue(walk().distanceTo((Vec3) stop[2]) <= 4, stop[1] + " " + feet);
         }
         warp("hub", HUB, PEAR);
         assertEquals(List.of(), shapes());
         gate("Foraging Tutorial");
-        assertWay("Lumber Jack?");
+        assertWay("Lumber Jack (should be here)");
         assertTrue(walk().distanceTo(LUMBER_JACK) <= 4, "" + feet);
     }
 
     @Test
     void gateTalkGatherDoneAndTheNextGate() {
         gate("Into the Woods");
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         feet = CHARLIE.add(12, 0, 0);
         see("Charlie", CHARLIE.add(2, 2, 1));
         assertEquals(List.of("Charlie · Into the Woods"), labels(), "the tag wins over the bundled place");
@@ -183,7 +183,7 @@ class ParkQuestWaysTest {
         game.ticks(20);
         assertEquals(List.of(), shapes(), "nothing for a finished quest");
         gate("The Campfire Cult");
-        assertWay("Ryan?");
+        assertWay("Ryan (should be here)");
     }
 
     @Test
@@ -205,24 +205,24 @@ class ParkQuestWaysTest {
         warp("foraging_1", KELLY, PEAR);
         assertEquals(List.of(), shapes(), "another profile has its own quest");
         gate("Into the Woods");
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
     }
 
     @Test
     void anEmptyPlaceIsNotInsistedOn() {
         gate("Into the Woods");
         look(30);
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         feet = CHARLIE;
         game.ticks(100);
         feet = KELLY;
         game.ticks(10);
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         feet = CHARLIE;
         look(9);
         feet = KELLY;
         look(1);
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         feet = CHARLIE;
         look(10);
         feet = KELLY;
@@ -238,15 +238,15 @@ class ParkQuestWaysTest {
     @Test
     void firstXavierThenMelody() {
         gate("The Rebuild");
-        assertWay("Worker Xavier?");
+        assertWay("Worker Xavier (should be here)");
         see("Melody", MELODY.add(1, 2, 0));
-        assertEquals(List.of("Worker Xavier?", "Melody · The Rebuild"), labels(), "in view, but not her turn");
+        assertEquals(List.of("Worker Xavier (should be here)", "Melody · The Rebuild"), labels(), "in view, but not her turn");
         look(1);
-        assertWay("Worker Xavier?");
+        assertWay("Worker Xavier (should be here)");
         objective("Talk to Melody");
         assertWay("Melody (seen here)");
         objective("Collect Oak");
-        assertWay("Worker Xavier?");
+        assertWay("Worker Xavier (should be here)");
         feet = XAVIER;
         see("Worker Xavier", XAVIER.add(2, 2, 0));
         assertWay("Melody (seen here)");
@@ -256,10 +256,10 @@ class ParkQuestWaysTest {
         assertWay("Worker Xavier (seen here)");
         warp("foraging_1", KELLY, PEAR);
         gate("The Rebuild");
-        assertWay("Worker Xavier?");
+        assertWay("Worker Xavier (should be here)");
         feet = XAVIER;
         look(10);
-        assertWay("Melody?");
+        assertWay("Melody (should be here)");
     }
 
     @Test
@@ -270,7 +270,7 @@ class ParkQuestWaysTest {
         assertEquals(List.of(), shapes(), "an unseen giver stays unknown");
         mapped = paths.mapped(Id.of("test.paths"));
         game.ticks(10);
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         var way = way();
         game.ticks(40);
         assertEquals(way, way());
@@ -294,7 +294,7 @@ class ParkQuestWaysTest {
     @Test
     void anotherGiverIsSettledAgainWhileALineAskedForLeads() {
         gate("Into the Woods");
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         var guide = new AskedLine(game);
         guide.set(true);
         mapped.close();
@@ -313,20 +313,20 @@ class ParkQuestWaysTest {
         warp("foraging_1", KELLY, APPLE);
         var values = game.session().values();
         gate("Into the Woods");
-        assertWay("Charlie?");
+        assertWay("Charlie (should be here)");
         var way = way();
         var guide = new AskedLine(game);
         guide.set(false);
         assertEquals(way, way());
         guide.set(true);
         assertEquals(List.of(), way(), "at once");
-        assertEquals(List.of("Charlie?"), labels());
+        assertEquals(List.of("Charlie (should be here)"), labels());
         assertTrue(values.get(ParkQuests.CARD).isPresent());
         int before = asked.count;
         game.ticks(40);
         look(20);
         assertEquals(before, asked.count, "no way that is not drawn");
-        assertEquals(List.of("Charlie?"), labels());
+        assertEquals(List.of("Charlie (should be here)"), labels());
         assertEquals(List.of(), way());
         guide.set(false);
         assertEquals(way, way(), "at once");
@@ -343,16 +343,16 @@ class ParkQuestWaysTest {
         assertWay("Charlie (seen here)");
         guide.set(true);
         gate("The Campfire Cult");
-        assertEquals(List.of("Ryan?"), labels());
+        assertEquals(List.of("Ryan (should be here)"), labels());
         assertEquals(List.of(), way());
         warp("foraging_1", KELLY, APPLE);
-        assertEquals(List.of("Ryan?"), labels(), "a line set before the guide starts leaves its mark");
+        assertEquals(List.of("Ryan (should be here)"), labels(), "a line set before the guide starts leaves its mark");
         assertEquals(List.of(), way());
         before = asked.count;
         game.ticks(40);
         assertEquals(before, asked.count, "known, so not asked again");
         guide.close();
-        assertWay("Ryan?");
+        assertWay("Ryan (should be here)");
     }
 
     @Test
@@ -365,7 +365,7 @@ class ParkQuestWaysTest {
         assertEquals(List.of(), shapes());
         mapped = paths.mapped(Id.of("test.paths"));
         game.ticks(10);
-        assertEquals(List.of("Charlie?"), labels());
+        assertEquals(List.of("Charlie (should be here)"), labels());
         assertEquals(List.of(), way());
     }
 }

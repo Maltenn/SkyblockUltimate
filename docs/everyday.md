@@ -309,7 +309,7 @@ while after a roll. Reset with `/sbu tracker reset everyday.dice_ledger`.
 - Roll cost and payout come from the lore of the dice in your inventory. Before it was seen, the amounts
   in `DiceTier` count: 666,666 and 6,666,666 a roll, 15M and 100M for a 6. The lore shows 666.7k and 6.7M.
 - A missing dye price makes the result "at least", a missing dice price "at most", both "about".
-- "A 6 covers" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
+- "One 6 pays for" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
 
 Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_text`, `total_rolls`,
 `total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
@@ -387,7 +387,7 @@ Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat un
 
 The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
 Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
-base and shows **Fear ?**. Add Fear to the tab Stats widget for exact timing. Changing
+base and says "or sooner". Add Fear to the tab Stats widget for exact timing. Changing
 islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
 
 Under `everyday.great_spook`, `hud`, `math`, `speaking_hint` and `ready_notice` start on.
@@ -972,7 +972,7 @@ in the fishing card, Rain Slime and thunder spark helpers, and Thunder Bottle ch
 
 **Bids** shows up to four bids with their top price and time left. It appears within ten
 minutes of an end or for one minute after an outbid. Pin it to see longer bids. Green means
-leading, red means outbid and a dash means unknown. Open Your Bids to refresh deadlines.
+leading, red with the word **Outbid** means outbid and a dash means unknown. Open Your Bids to refresh deadlines.
 Placing a bid, a leading status, a bidder marked You or a matching top and personal bid
 establishes the lead. A named bidder alone leaves it uncertain.
 
@@ -1061,7 +1061,7 @@ with a backup. Hypixel aliases share a file. Singleplayer worlds share one and R
 another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
 unreadable after an update display as plain text.
 
-`/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
+`/sbu chat history` shows how many messages are saved, their size and how many the chat shows. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
 100 messages. If the chat view is unavailable, persistence stops. Check diagnostics for Chat history.
 Widgets can read `chat.history_limit` and `chat.history_restored`. The `chat.history_restored`
@@ -1121,7 +1121,7 @@ Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands o
 
 ## Calculator (#383)
 
-Type `=2.5m/4` in SkyBlock chat to see `= 625,000 (625k) · Enter` above the input.
+Type `=2.5m/4` in SkyBlock chat to see `= 625,000 (625k) · Enter fills it in` above the input.
 Press Enter once to put `625000` in the box. You can edit it or cancel. A second Enter
 uses normal chat behavior. The calculator never sends a message or command.
 
@@ -1520,7 +1520,7 @@ and every ingredient the others still need, added up over all of them.
   what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
   fold into "+3 more".
 - `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
-  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "Stock unknown" says so once.
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "?: open your sacks" says so once.
 - An ingredient no item is known for shows its name and the need alone. A line without a readable amount
   shows as it stands in the lore.
 - In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).
@@ -1838,7 +1838,7 @@ rearms after ten seconds below it.
 Packet arrivals are stamped on the network thread. TPS uses the change in the world's tick
 counter over at least three seconds and three readings, capped at 20. Recent TPS uses two
 readings at least 1.5 seconds apart. Without world time, heartbeat counts over elapsed windows
-give an estimate. A pause first shows **No ticks**. After recovery we wait for a time reading
+give an estimate. A pause first shows **No answer**. After recovery we wait for a time reading
 at least a second later, up to five seconds. At least 80% of normal progress suggests
 `network`, at most 60% suggests `server`. Between them the result is `unclear` unless a pong
 took at least triple the median and at least 300 ms extra. Heartbeat catch-up supplies evidence
@@ -1847,7 +1847,7 @@ These estimates can miss simultaneous problems or multiple gaps within one sampl
 
 Ping is the median of up to 60 passive round trips over 15 seconds. Jitter is the median
 absolute change between successive readings. Exact round trips require F3 network charts
-or another mod requesting pings. Otherwise the card labels the tab estimate **listed** or shows **?**. A listed 1 ms is Hypixel's
+or another mod requesting pings. Otherwise the card says **from tab list** or **Not known yet**. A listed 1 ms is Hypixel's
 placeholder and counts as unknown.
 
 **Outside this change** — no outgoing ping timer (architecture §10, requires Marc's decision),
@@ -1874,7 +1874,7 @@ totals visible rows. The footer shows net session coins and coins per active hou
 Under `everyday.pickup_log`, `lifetime` defaults to 8 seconds after the last change (2–60)
 and `rows` to 8 (1–20). `sacks`, `removed` (loss rows and triggers) and `session` (footer)
 start on. Choose `market` (default) or `npc` for `price`. Set `min_value` to filter by absolute
-row value (default 0). Hidden rows still count. `ignore` takes comma-separated IDs and
+row value (default 0). Hidden rows still count. `ignore` takes comma-separated names or IDs and
 starts with the menu star, `SKYBLOCK_MENU`.
 
 The watch nets moves, splits, armor and offhand swaps across slots 0–40 each tick.
@@ -1924,11 +1924,11 @@ The first item saves the draft. Names may include spaces and run to 32 character
 10 lists with 1–60 price keys each. Type two letters of an item name for up to 20 suggestions.
 Add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a matching
 list and goes quiet after three minutes. Click to cycle lists with results. Hold the details
-key for counts, values, active time and unpriced items.
+key for counts, values, active time and items without a price.
 
 | After `/sbu profit` | Effect |
 | --- | --- |
-| `list` | Show names, widget ids, price choices, items and any skipped settings |
+| `list` | Show names, widget ids, price choices, items and how many saved lists cannot be read. The same as no word |
 | `add Gems <name or id>`, `drop Gems <item>` | Edit the list. Use delete for its last item |
 | `here Gems`, `anywhere Gems` | Add this island and current area, or remove all place limits |
 | `price Gems offer`, `price Gems Coal 12.5` | Revalue all counts, for the list or one item |
@@ -1939,7 +1939,7 @@ key for counts, values, active time and unpriced items.
 All values are **before tax**. `sell` uses instant Bazaar sell, `offer` the lowest sell offer,
 `bin` lowest BIN, `npc` NPC sell, and a positive number fixes coins per item. `default` follows
 profile valuation (NPC on Ironman). A missing source falls back to that valuation with a
-`~` on the item. A `?` and the unpriced count identify omissions from the sum.
+`~` on the item. "No price" and the count without a price say what the sum leaves out.
 
 `everyday.custom_profit.trackers` is a strict JSON list. For example, this tracks two items
 on all of the Dwarven Mines and in one Hub area. Live mode `mining_3` maps to `dwarven_mines`.
@@ -2200,7 +2200,7 @@ and one press answers. An Abiphone call uses the Yes key for the first 20 second
   starts over when the question, its commands or your key binds change. A held key counts once.
 - **Yes twice when it can cost you.** If the question, its hover text or the last NPC lines mention coins, a
   trade, a price, a loss and the like, or no question was found, the card turns to the warning colour and says
-  `Check first · Y twice`. The first press shows `Press Y again` for 5 s. No always takes one press.
+  `Check first · press Y twice`. The first press shows `Press Y again` for 5 s. No always takes one press.
 - Any answer closes the card, also a click in chat. The command keys' `keybinds.min_gap_ms` gap applies.
 
 Rules, timers and features cannot answer. A feature only names the line and which labels mean
@@ -2608,7 +2608,7 @@ radius in three dimensions. Legion excludes you, invisible players and NPCs. It 
 a version 4 UUID and a player-list entry. Bobbin' Time counts live hooks including yours
 by default. A body enters at 30 blocks or closer and stays counted through 31 blocks to
 avoid flicker. Island and profile changes clear this memory. If capture fails, the card
-says Unavailable and clears the readings.
+says "Cannot count here" and clears the readings.
 This applies to requested enchant rows only. Chumcap uses visible name tags independently.
 Bobbers with a known player owner whose UUID version is neither 4 nor 1 are skipped as NPC
 rods. Unknown owners still count.
@@ -3506,7 +3506,7 @@ The estimate expires one displayed unit later. Only stock replacing a countdown
 confirms a start. The recorded countdown has no item names, so no reader can identify
 upcoming items from it.
 
-Each item shows remaining stock and total. A missing amount reads **?** without a
+Each item shows remaining stock and total. A missing amount shows the total alone, without a
 meter. **+1 more** means the tab counted another item but omitted its line. Stock
 shows its age after ten minutes and expires after six hours without confirmation.
 

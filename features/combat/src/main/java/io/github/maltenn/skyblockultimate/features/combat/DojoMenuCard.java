@@ -19,7 +19,7 @@ final class DojoMenuCard {
         var rows = new ArrayList<Element>();
         for (var test : DojoTest.values()) {
             Long score = scores.get(test);
-            String rank = score == null ? "—" : ranks.getOrDefault(test, DojoRanks.rank(score).name()) + " " + score;
+            String rank = score == null ? "not done" : ranks.getOrDefault(test, DojoRanks.rank(score).name()) + " " + score;
             rows.add(Ui.line(test + " " + rank));
         }
         return Element.column(Ui.ROW_GAP, rows);

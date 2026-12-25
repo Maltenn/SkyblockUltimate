@@ -101,7 +101,7 @@ class GoldorTasksTest {
         settings.set(SHOW_NEAREST, false);
         assertFalse(card().contains("Nearest"));
         settings.set(COMPACT, true);
-        assertTrue(card().contains("T 0/4"));
+        assertTrue(card().contains("Term 0/4"));
         settings.set(HUD, false);
         assertSame(Element.EMPTY, content(values));
         chat("mE activated a terminal! (1/7)");
@@ -120,7 +120,7 @@ class GoldorTasksTest {
         assertEquals("lever", events.get("last_task").getFirst().get("kind"));
         assertEquals(true, events.get("task_done").getLast().get("early"));
         var line = ValueKey.of("sbu.alert.line", String.class);
-        assertEquals("Last: lever", values.get(line).orElseThrow());
+        assertEquals("Last task: lever", values.get(line).orElseThrow());
         assertEquals(1L, values.get(ValueKey.of("sbu.alert.line_count", Long.class)).orElseThrow());
         assertEquals(1L, values.get(LEFT).orElseThrow());
         assertEquals(0L, values.get(TERMINALS_LEFT).orElseThrow());
@@ -145,7 +145,7 @@ class GoldorTasksTest {
         assertEquals(Map.of("tasks", 9L, "mine", 1L), events.get("phase_done").getFirst());
         assertTrue(card().contains("Terminals done"));
         game.ticks(159);
-        assertTrue(card().contains("1D early"));
+        assertTrue(card().contains("1 device early"));
         game.ticks(1);
         assertSame(Element.EMPTY, content(values));
     }
@@ -179,7 +179,7 @@ class GoldorTasksTest {
         see(third, later);
         chat("Bob completed a device! (6/7)");
         assertEquals("Terminal 3", events.get("last_task").getFirst().get("task"));
-        assertEquals("Last: terminal 3", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Last task: terminal 3", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         see(later);
         chat("Bob activated a terminal! (7/7)");
         chat("The gate has been destroyed!");
@@ -204,7 +204,7 @@ class GoldorTasksTest {
         see(second);
         chat("Me activated a terminal! (6/7)");
         assertEquals("", events.get("last_task").getFirst().get("task"));
-        assertEquals("Last: terminal", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Last task: terminal", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
 
         // Section 2: seen long ago from afar, done since, and the last task is a terminal we never saw.
         see();

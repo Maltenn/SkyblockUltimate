@@ -145,7 +145,7 @@ public final class MiningWeight implements Feature {
             error = "";
         } catch (IllegalArgumentException e) {
             costs = WeightCosts.DEFAULT;
-            error = e.getMessage() + " · using defaults";
+            error = e.getMessage() + ". Using ours";
         }
     }
 

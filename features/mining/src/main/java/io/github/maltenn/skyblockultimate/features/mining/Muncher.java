@@ -185,7 +185,7 @@ public final class Muncher implements Feature {
         update(day.ask(MuncherBook.lookup(clue).orElse(null)));
         if (target == null) {
             fire("unknown", Map.of("riddle", clue));
-            if (settings.get(CHAT)) alerts.chat("Fossil Muncher: " + clue + " · needs a data update");
+            if (settings.get(CHAT)) alerts.chat("The Fossil Muncher asks something this mod does not know yet: " + clue);
             return;
         }
         if (predicted != null && !predicted.equals(target)) {
@@ -329,10 +329,10 @@ public final class Muncher implements Feature {
     }
 
     private void line() {
-        String text = "Fossil Muncher: " + target.name() + (day.asked() ? "" : "?");
+        String text = (day.asked() ? "" : "Probably today: ") + "Fossil Muncher: " + target.name();
         if (inventory != null) {
             if (carried > 0 || !Double.isFinite(estimate)) text += " · you have " + carried;
-            else text += String.format(Locale.US, " · ~%,.0f coins", estimate);
+            else text += String.format(Locale.US, " · costs about %,.0f coins", estimate);
         }
         alerts.chat(text);
     }

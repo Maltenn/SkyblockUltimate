@@ -52,7 +52,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
     }
 
     private static String compact(long coins) {
-        return coins < 0 ? "?" : WoodCard.number(coins);
+        return coins < 0 ? "no price" : WoodCard.number(coins) + " coins";
     }
 
     private static String rate(double value) {
@@ -66,7 +66,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         String count = WoodCard.number(reader.get(SESSION).orElse(0L));
         var coins = reader.get(COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = coins.isPresent() ? Ui.value(compact(coins.get()) + partial + " coins", Tone.SUCCESS) : Ui.value(count + " shards");
+        Element trailing = coins.isPresent() ? Ui.value((coins.get() < 0 ? "no price" : WoodCard.number(coins.get()) + partial + " coins"), Tone.SUCCESS) : Ui.value(count + " shards");
         lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;
@@ -75,7 +75,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
         for (Row row : card.rows) {
             String text = "×" + WoodCard.number(row.count);
-            if (coins.isPresent()) text += " · " + compact(row.coins) + " coins";
+            if (coins.isPresent()) text += " · " + compact(row.coins);
             if (details && row.hourly != null) text += " · " + rate(row.hourly);
             lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.ACCENT : Tone.NEUTRAL));
         }

@@ -122,7 +122,7 @@ class CityProjectTest {
 
     @Test void stockAndPriceAreNeverFabricated() {
         open("Town", MARKER, OPEN);
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Open your sacks"));
         assertTrue(missing().isEmpty());
         stock();
         game.kernel().settings().set(CityProject.PRICE, "bin");
@@ -130,14 +130,14 @@ class CityProjectTest {
         assertTrue(draw().contains("Price unknown"));
         assertEquals(Optional.of(3L), missing());
         pass(86401);
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Open your sacks"));
         assertTrue(missing().isEmpty());
     }
 
     @Test void readyIsQuietAndClosedOrUnrelatedMenusClearEverything() {
         stock();
         open("Town", MARKER, slot(10, "Contribute this component!", "Costs", "Coal x7", "Click to contribute!"));
-        assertTrue(draw().contains("1 ready"));
+        assertTrue(draw().contains("1 material ready"));
         assertEquals(Optional.of(0L), missing());
         for (String status : List.of("released", "being built")) {
             open("Town", slot(4, "Mayor", "City Project", "Project is " + status + "!"), OPEN);
@@ -228,7 +228,7 @@ class CityProjectTest {
                 slot(12, "Contribute this component!", "Costs:", "1.5k Coal"));
         assertEquals(Map.of("Coal", 4000L), CityProjectReading.read(menu()).costs());
         assertTrue(missing().isEmpty());
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Open your sacks"));
     }
 
     @Test void duplicateCountdownDoesNotDriftAndMutedDeadlineIsConsumed() {
@@ -324,7 +324,7 @@ class CityProjectTest {
         assertEquals(Optional.of(7L), missing());
         open("Town", MARKER, cooling(11, "23h 59m"), second);
         assertTrue(missing().isEmpty(), "" + missing());
-        assertTrue(draw().contains("Up to 7"), draw());
+        assertTrue(draw().contains("Need up to 7"), draw());
         game.accept(new Facts.MenuClosed(1));
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         open("Town", MARKER, cooling(11, "23h 58m"), second);

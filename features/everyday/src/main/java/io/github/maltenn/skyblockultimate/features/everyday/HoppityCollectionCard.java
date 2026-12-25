@@ -67,7 +67,7 @@ record HoppityCollectionCard(Element compact, Element details) {
         if (year.crushedChocolate > 0) rows.add(Ui.row("Crushed", amount(year.crushedChocolate)));
         if (year.multiplier > 0) rows.add(Ui.row("Multiplier", String.format(Locale.ROOT, "+%.3fx", year.multiplier)));
         long capped = book.capped(cap);
-        if (book.counted() > 0) rows.add(Ui.hint(capped + " at cap · " + (book.counted() - capped) + " still gain"));
+        if (book.counted() > 0) rows.add(Ui.hint(capped + " found " + cap + " times · " + (book.counted() - capped) + " to go"));
         var seen = new java.util.EnumMap<Rarity, Integer>(Rarity.class);
         long unknown = 0;
         for (var rabbit : book.rabbits.values()) {
@@ -77,11 +77,11 @@ record HoppityCollectionCard(Element compact, Element details) {
         }
         if (book.summary != null) unknown += Math.max(0, book.found() - unknown
                 - seen.values().stream().mapToInt(Integer::intValue).sum());
-        seen.forEach((rarity, count) -> rows.add(Ui.row(RabbitFind.title(rarity) + " of seen", count.toString())));
+        seen.forEach((rarity, count) -> rows.add(Ui.row(RabbitFind.title(rarity) + " found", count.toString())));
         if (unknown > 0) rows.add(Ui.hint("Rarity of " + unknown + " rabbits unknown: open Hoppity's Collection"));
         stats.years.descendingMap().forEach((number, past) -> {
             if (!past.sources.isEmpty()) rows.add(Ui.row("Hunt #" + (number - 345), totals(past)));
-            past.outside.forEach((source, count) -> rows.add(Ui.row("Y" + number + " outside · "
+            past.outside.forEach((source, count) -> rows.add(Ui.row("Year " + number + ", no hunt · "
                     + RabbitFind.title(source), count.toString())));
         });
         return new HoppityCollectionCard(compact, Ui.card(header, rows));

@@ -36,15 +36,15 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
         }
         if (magicFind > 0) details.add(Ui.row("Magic Find", "+" + decimal(magicFind)));
         if (expanded) {
-            if (term > 0) details.add(Ui.row("This term", earned(term)));
-            if (lastTerm > 0) details.add(Ui.row("Last term", earned(lastTerm)));
-            if (total > 0) details.add(Ui.row("Profile", earned(total)));
+            if (term > 0) details.add(Ui.row("This event", earned(term)));
+            if (lastTerm > 0) details.add(Ui.row("Last event", earned(lastTerm)));
+            if (total > 0) details.add(Ui.row("All time", earned(total)));
             if (maxed > 0) details.add(Ui.row("Crowns maxed", compact(maxed)));
         }
         // Keep the detail rows together when the HUD folds a card to four top-level lines.
         if (expanded && !details.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, details));
         else rows.addAll(details);
-        return Ui.card(Ui.header("Crown of Avarice", Ui.chip("session", Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Crown of Avarice", Ui.chip("this session", Tone.ACCENT)), rows);
     }
 
     private String earned(long amount) {

@@ -21,7 +21,7 @@ record DarkAuctionCard(String item, Long start, Long usual, Long value, List<Res
         if (item != null) rows.add(Ui.line(item));
         if (start != null) rows.add(Ui.row("Starting bid", coins(start)));
         if (usual != null) rows.add(Ui.row("Usual bid", coins(usual)));
-        if (value != null) rows.add(Ui.row("Value", coins(value)));
+        if (value != null) rows.add(Ui.row("Market value", coins(value)));
         if (!details && item == null) rows.add(Ui.row("Results", results.size() == 1 ? "1 lot" : results.size() + " lots"));
         if (details) {
             long spent = 0;

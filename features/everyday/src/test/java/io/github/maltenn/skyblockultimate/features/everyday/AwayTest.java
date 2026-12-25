@@ -149,7 +149,7 @@ class AwayTest {
         assertEquals(1, starts.size());
         assertEquals(1, ends.size());
         assertEquals(1, lines.size());
-        assertTrue(lines.getFirst().contains("Kicked for 1m 10s"));
+        assertTrue(lines.getFirst().contains("Kicked out for 1m 10s"));
     }
 
     @Test void lateKickCapsWithoutALineAndBooksOnce() {

@@ -129,7 +129,7 @@ class RagnarockTest {
         timers.set(new AbilityCooldowns(List.of()));
         assertTrue(values.get(Ragnarock.READY_SECONDS).isEmpty());
         assertTrue(active.isEmpty() && ended.isEmpty());
-        assertEquals(List.of("title Ragnarok cancelled · ready in 7s", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title Ragnarok canceled · ready in 7s", "sound WARNING"), game.alerts());
     }
 
     @Test

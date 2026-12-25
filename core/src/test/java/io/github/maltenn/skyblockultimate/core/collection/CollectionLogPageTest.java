@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage.Tab;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -164,6 +165,11 @@ class CollectionLogPageTest {
         root.pointerDown(new PointerEvent(Float.parseFloat(at[0]) + 2, Float.parseFloat(at[1]) + 2, PointerEvent.LEFT, 0));
         assertEquals("", page.query());
         assertTrue(render().calls.stream().anyMatch(c -> c.startsWith("item DROP_0_0 ")), "the first drop is in sight");
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
     }
 
     @Test

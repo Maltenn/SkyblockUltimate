@@ -180,8 +180,8 @@ lets the player mix freely, and makes a style something to share.
 ## 9. What is built: styles, codes and the launcher page (2026-12-21)
 
 A **style** is the value of every display setting in the code table, with the look it started from.
-It never holds a feature switch, a key, a sound or the reduce-motion choice: those belong to the
-person, not to the style.
+It never holds a feature switch, a key, a sound, the reduce-motion choice or the
+color-blind safe colors: those belong to the person, not to the style ([accessibility.md](accessibility.md)).
 
 ### In the game
 

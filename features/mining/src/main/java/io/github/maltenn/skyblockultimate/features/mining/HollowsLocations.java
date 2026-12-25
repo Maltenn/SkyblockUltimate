@@ -295,10 +295,10 @@ public final class HollowsLocations implements Feature {
             Vec3 p = spot.pos();
             String source = switch (spot.evidence()) {
                 case CHAT_SHARE -> spot.sender().isEmpty() ? "shared in chat" : "shared by " + spot.sender();
-                case AREA_ENTRY -> "area";
-                case COMPASS -> "compass";
-                case NPC -> "seen";
-                case MANUAL -> "manual";
+                case AREA_ENTRY -> "where you walked in";
+                case COMPASS -> "Wishing Compass";
+                case NPC -> "found";
+                case MANUAL -> "added by you";
             };
             lines.add(place.name + " · " + (int) p.x() + " " + (int) p.y() + " " + (int) p.z() + " · " + source);
         });
@@ -336,7 +336,7 @@ public final class HollowsLocations implements Feature {
                     .anyMatch(w -> !markers.containsKey(w) && HollowsPlace.byName(w.name()).orElse(null) == place)) return;
             boolean unsure = spot.evidence() == Evidence.AREA_ENTRY || spot.evidence() == Evidence.CHAT_SHARE;
             Vec3 p = spot.pos();
-            wanted.add(new Waypoint(place.name + (unsure ? " ?" : ""), (int) p.x(), (int) p.y(), (int) p.z(), place.argb));
+            wanted.add(new Waypoint(place.name + (unsure ? ", about here" : ""), (int) p.x(), (int) p.y(), (int) p.z(), place.argb));
         });
         markers.entrySet().removeIf(entry -> {
             if (wanted.contains(entry.getKey())) return false;

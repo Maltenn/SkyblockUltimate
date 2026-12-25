@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,6 +25,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     private List<Shape> snapshot = List.of();
     private boolean dirty;
     private List<Tagged> tagged = List.of();
+    private boolean safeColors;
 
     public record Tagged(String category, List<Shape> shapes, Tone target, boolean living) {}
 
@@ -34,6 +36,14 @@ public final class WorldShapeRegistry implements WorldShapes {
 
     public WorldShapeRegistry(ClientThread thread) {
         this.thread = Objects.requireNonNull(thread);
+    }
+
+    /** Colour-blind safe colours ({@link SafeColors}) for the marks that show good, soon or bad. */
+    public void setSafeColors(boolean on) {
+        if (safeColors != on) {
+            safeColors = on;
+            dirty = true;
+        }
     }
 
     @Override
@@ -56,6 +66,7 @@ public final class WorldShapeRegistry implements WorldShapes {
                 if (group.shapes.isEmpty()) continue;
                 List<Shape> batch = group.shapes.size() <= remaining ? group.shapes
                         : List.copyOf(group.shapes.subList(0, remaining));
+                if (safeColors) batch = batch.stream().map(SafeColors::map).toList();
                 all.addAll(batch);
                 next.add(new Tagged(group.category, batch, group.target, group.living));
             }

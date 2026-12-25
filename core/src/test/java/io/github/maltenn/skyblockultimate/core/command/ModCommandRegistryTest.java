@@ -66,7 +66,8 @@ class ModCommandRegistryTest {
         registry.add(OWNER, "broken", input -> { throw new IllegalStateException("secret"); });
         assertEquals(new ModCommandRegistry.Reply(false, "Use a number"), registry.run("bad"));
         assertTrue(errors.isEmpty());
-        assertEquals(new ModCommandRegistry.Reply(false, "/sbu broken failed"), registry.run("broken"));
+        assertEquals(new ModCommandRegistry.Reply(false,
+                "/sbu broken stopped with an error. See /sbu diagnostics", "/sbu diagnostics"), registry.run("broken"));
         assertEquals(List.of(OWNER), errors);
     }
 
@@ -76,8 +77,8 @@ class ModCommandRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> registry.add(Id.of("test.other"), "echo", input -> "two"));
         assertThrows(IllegalArgumentException.class, () -> registry.add(OWNER, "Two words", input -> ""));
         first.close();
-        assertEquals("/sbu echo is not on here. See /sbu settings test.owner", registry.run("echo x").text());
-        assertEquals("No command /sbu nope", registry.run("nope").text());
+        assertEquals("test.owner is off. Turn it on in /sbu settings test.owner", registry.run("echo x").text());
+        assertEquals("No command /sbu xyzzy. See /sbu help", registry.run("xyzzy").text());
         registry.add(OWNER, "echo", input -> "two");
         first.close();
         assertEquals("two", registry.run("echo").text());
@@ -94,5 +95,33 @@ class ModCommandRegistryTest {
         assertEquals(List.of("route next", "route use Gem run"), registry.suggest("route "));
         assertEquals(List.of("route use Gem run"), registry.suggest("route USE g"));
         assertEquals(List.of(), registry.suggest("other "));
+    }
+
+    @Test
+    void ourOwnFeatureWordsAreKnownBeforeTheyEverRan() {
+        assertEquals("world.ordered_route is off. Turn it on in /sbu settings world.ordered_route", registry.run("route next").text());
+        assertEquals("/sbu timer 4m", registry.run("tiemr 4m").fill());
+    }
+
+    @Test
+    void theUsualVerbsReachTheFeatureAndAreCompleted() {
+        registry.add(OWNER, "profit", new Command() {
+            @Override public String run(String input) { return input; }
+            @Override public List<String> suggest(String typed) {
+                return typed.contains(" ") ? List.of("delete My Farm", "copy My Farm") : List.of("delete", "copy");
+            }
+        });
+        assertEquals("delete My Farm", registry.run("profit remove My Farm").text());
+        assertEquals("delete My Farm", registry.run("profit delete My Farm").text());
+        assertEquals(List.of("profit remove "), registry.suggest("profit rem"));
+        assertEquals(List.of("profit remove My Farm"), registry.suggest("profit remove "));
+        assertEquals(List.of("profit remove My Farm"), registry.suggest("profit remove my"));
+    }
+
+    @Test
+    void aCommandWithoutSuggestionsOffersItsFixedWords() {
+        registry.add(OWNER, "find", input -> input);
+        assertEquals(List.of("find clear", "find forget all"), registry.suggest("find "));
+        assertEquals(List.of("find forget all"), registry.suggest("find for"));
     }
 }

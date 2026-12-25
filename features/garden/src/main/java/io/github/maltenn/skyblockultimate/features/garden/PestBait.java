@@ -211,7 +211,9 @@ public final class PestBait implements Feature {
     }
 
     private Element withChip(Bait b, Element row) {
-        if (!loaded.contains(b)) return row;
+        if (!loaded.contains(b)) {
+            return b.id().equals(targetId) ? Element.row(Ui.ROW_GAP, row, Ui.chip("Your target", Tone.ACCENT)) : row;
+        }
         Tone tone = targetId.isEmpty() || b.id().equals(targetId) ? Tone.SUCCESS : Tone.WARNING;
         return Element.row(Ui.ROW_GAP, row, Ui.chip("In trap", tone));
     }

@@ -171,7 +171,7 @@ class BlocksPerSecondTest {
         assertEquals(1, lows.size());
         assertTrue(card().contains(Ui.meter(.5f, Tone.WARNING).toString()));
         assertTrue(card().contains("Missed"));
-        assertTrue(replay.alerts().contains("title Blocks/s 10.0"));
+        assertTrue(replay.alerts().contains("title Slow: 10.0 blocks per second"));
         lane(1, 100);
         assertEquals(2, lows.size());
         idle(35);
@@ -185,13 +185,13 @@ class BlocksPerSecondTest {
         lane(100, 50);
         held.set(ToolCheckTest.tool("MELON_DICER", 1312));
         assertEquals(3.12, values.get(DROPS).orElseThrow());
-        assertTrue(card().contains("Drops/block"));
+        assertTrue(card().contains("Drops per block"));
         idle(9);
         assertTrue(missing.isEmpty());
         idle(1);
         assertEquals("no_signal", values.get(STATE).orElseThrow());
         assertTrue(values.get(BPS).isEmpty());
-        assertTrue(card().contains("Breaks not seen"));
+        assertTrue(card().contains("Your block breaks are not seen"));
         hit("melon");
         assertEquals("ok", values.get(STATE).orElseThrow());
         idle(10);
@@ -213,7 +213,7 @@ class BlocksPerSecondTest {
         replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/16/26 m1A"))));
         lane(22, 40);
         assertEquals("suspect", values.get(STATE).orElseThrow());
-        assertTrue(card().contains("Double counting?"));
+        assertTrue(card().contains("Blocks may count twice"));
         replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/16/26 m2A"))));
         assertTrue(values.get(BLOCKS_RUN).isEmpty());
         lane(42, 60);

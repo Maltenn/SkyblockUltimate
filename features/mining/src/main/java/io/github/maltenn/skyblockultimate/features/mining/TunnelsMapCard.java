@@ -21,12 +21,12 @@ final class TunnelsMapCard {
             var details = new ArrayList<Element>();
             for (var gem : m.gems()) details.add(Ui.row(gem.name(), gem.text()));
             if (m.landmark() != null) details.add(Ui.row(m.landmark().name(), m.landmark().text()));
-            if (m.full()) details.add(Ui.row("Map", "full"));
-            else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " cells"));
-            if (m.ground() > 0) details.add(Ui.row("Faint", "not walked"));
+            if (m.full()) details.add(Ui.row("Map", "Full, no new ground"));
+            else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " squares"));
+            if (m.ground() > 0) details.add(Ui.row("Faint squares", "Not walked yet"));
             if (!details.isEmpty()) rows.add(Element.row(0, Element.column(0, details)));
         } else if (m.full()) {
-            rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "full")))));
+            rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "Full, no new ground")))));
         }
         return Ui.card(Element.EMPTY, rows);
     }

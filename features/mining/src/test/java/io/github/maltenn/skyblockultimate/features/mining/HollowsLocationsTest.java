@@ -69,7 +69,7 @@ class HollowsLocationsTest {
     @Test
     void visitAndWitness() {
         board("m1A", "Fairy Grotto");
-        assertEquals("Fairy Grotto ?", markers().getFirst().name());
+        assertEquals("Fairy Grotto, about here", markers().getFirst().name());
         feet = feet.add(20, 0, 0);
         now = 60_000;
         harness.ticks(5);
@@ -90,7 +90,7 @@ class HollowsLocationsTest {
         board("m1A", "Jungle Temple");
         chat(HEADER, "Jade Crystal", "Amethyst Crystal");
         harness.ticks(5);
-        assertEquals("Jungle Temple ?", markers().getFirst().name());
+        assertEquals("Jungle Temple, about here", markers().getFirst().name());
         chat(HEADER, "Amethyst Crystal");
         harness.ticks(5);
         assertEquals("Jungle Temple", markers().getFirst().name());
@@ -177,7 +177,8 @@ class HollowsLocationsTest {
     }
 
     private void edit(String args) {
-        harness.services().triggers().fire(HollowsLocations.EDIT, HollowsCommand.run("", Optional.of(feet), args).edit());
+        harness.services().triggers().fire(HollowsLocations.EDIT, HollowsCommand.run(
+                values.get(HollowsLocations.DETAILS).orElse(""), Optional.of(feet), args).edit());
     }
 
     private Optional<TextInputs.Hint> hint(String text) {
@@ -196,7 +197,7 @@ class HollowsLocationsTest {
         chat("[NPC] King Yolkar: ...");
         assertTrue(markers().isEmpty());
         chat("Party > Bob: Divan 700 120 300");
-        assertEquals("Mines of Divan ?", markers().getFirst().name());
+        assertEquals("Mines of Divan, about here", markers().getFirst().name());
         harness.kernel().settings().set(enabled, true);
         harness.kernel().features().refresh();
         harness.ticks(5);

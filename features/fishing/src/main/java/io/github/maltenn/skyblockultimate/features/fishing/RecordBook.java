@@ -26,7 +26,7 @@ final class RecordBook {
 
     enum Record {
         DOUBLE_HOOK("double_hook", "Double Hook"), TREASURE("treasure", "Treasure"),
-        GREAT("great", "Great+"), OUTSTANDING("outstanding", "Outstanding"),
+        GREAT("great", "Great or better"), OUTSTANDING("outstanding", "Outstanding"),
         FESTIVAL_SHARKS("festival_sharks", "Sharks"), FESTIVAL_GREAT_WHITES("festival_great_whites", "Great White");
 
         private final String id;
