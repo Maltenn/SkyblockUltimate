@@ -136,6 +136,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
+import io.github.maltenn.skyblockultimate.platform.world.LookCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
@@ -223,6 +224,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private RadialHost radial;
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
+    private LookCapture looks;
     private ClientVisibleBlocks visibleBlocks;
     private boolean openHudEditor;
     private String hollowsDraft;
@@ -402,6 +404,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash),
+                stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
+        looks = new LookCapture(queue, session.patterns(),
                 stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
@@ -787,6 +791,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            looks.tick(client, recorder != null && recorder.isRecording(), session.context().onSkyblock());
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);

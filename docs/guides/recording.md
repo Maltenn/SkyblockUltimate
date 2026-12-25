@@ -44,6 +44,7 @@ stays (it is saved in `config/skyblockultimate/recording_guide.json`).
    | The Park | Go to Melody’s Plateau, talk to Melody and start a harp song |
    | Equipment | Open Armor Sets and Loadouts from the wardrobe, then Equipment Sets. Use your Abiphone item if you have one |
    | Other islands | visit each island you can reach: Park, Mines, Crimson Isle, Garden, Jerry's Workshop when it is open (North Stars) |
+   | NPCs and bosses | stand near the ones a quest shows for a few seconds; the recording notes their look for the quest menus ([skins.md](../progression/skins.md)) |
    | Chat | do the everyday things: sell to an NPC, pick up a drop, level a skill, start or finish a slayer quest; the checklist names the chat lines it still wants |
 
    Earn skill XP (for example, by mining) while recording to capture a skill gain on the action bar.

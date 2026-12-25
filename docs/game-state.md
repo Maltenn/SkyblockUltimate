@@ -1270,6 +1270,7 @@ slayer line `mob.spawned_by` has the same words, so position tells them apart (`
 `MobReader` and in the feature. The recordings of 2026-12-17 show no name line near any of seven orbs. An orb's tag is
 0.05 to 0.11 blocks over its head, a Black Hole's 2.5 to 2.8. Replacing a Black Hole shows both for one read.
 
+An `entity_look` line holds what one named NPC or boss looks like, once per recording ([skins.md](progression/skins.md)).
 The `entities` recording includes `head` for a stand with a player head and no visible name.
 Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
 hash for resolved heads. Both head and name-tag facts can include `age` in client ticks.
