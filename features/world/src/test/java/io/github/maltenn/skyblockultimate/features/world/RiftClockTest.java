@@ -38,8 +38,8 @@ class RiftClockTest {
 
     @Test
     void format() {
-        assertEquals("0:05", RiftClock.format(5));
-        assertEquals("7:32", RiftClock.format(452));
-        assertEquals("1:21:59", RiftClock.format(4919));
+        assertEquals("5s", RiftClock.format(5));
+        assertEquals("7m 32s", RiftClock.format(452));
+        assertEquals("1h 21m", RiftClock.format(4919));
     }
 }

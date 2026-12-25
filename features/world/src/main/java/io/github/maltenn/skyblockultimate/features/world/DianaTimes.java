@@ -327,15 +327,15 @@ public final class DianaTimes implements Feature {
     private record Card(RareKind kind, long ms, boolean full, boolean oneHit, boolean record,
                         long best, long average, long kills, long more) {
         Element render() {
-            Tone tone = record ? Tone.SUCCESS : best >= 0 && ms > best ? Tone.WARNING : Tone.ACCENT;
+            Tone tone = record ? Tone.SUCCESS : Tone.ACCENT;
             String chip = ms < 0 ? "Ready" : TimeText.time(ms, full, oneHit);
             var rows = new ArrayList<Element>();
-            if (ms >= 0) rows.add(Ui.row("Fight time", chip, tone));
+            if (ms >= 0) rows.add(Ui.row("Fight time", chip, TimeText.plain(tone)));
             if (best >= 0) rows.add(Ui.meter(Math.clamp((float) ms / Math.max(1, best), 0f, 1f), tone));
-            rows.add(Ui.row("Best time", best < 0 ? "none yet" : TimeText.duration(best), tone));
-            String avg = average < 0 ? "none yet" : TimeText.duration(average);
+            rows.add(Ui.row("Best time", best < 0 ? "None yet" : TimeText.duration(best)));
+            String avg = average < 0 ? "None yet" : TimeText.duration(average);
             rows.add(more > 0 ? Ui.hint("+" + more + " more")
-                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
+                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills")));
             return Ui.card(ms < 0 ? Ui.header(TimeText.name(kind), Ui.chip(chip, tone)) : Ui.header(TimeText.name(kind)), rows);
         }
     }

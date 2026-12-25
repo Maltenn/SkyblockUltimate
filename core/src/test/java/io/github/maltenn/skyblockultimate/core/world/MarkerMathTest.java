@@ -49,6 +49,13 @@ class MarkerMathTest {
     }
 
     @Test
+    void labelsSayHowFarInWords() {
+        assertEquals("Forge · 10 m", labelText("Forge", true, 9.6));
+        assertEquals("Forge", labelText("Forge", false, 9.6));
+        assertEquals("10 m", labelText("", true, 9.6));
+    }
+
+    @Test
     void sizeAndVisibility() {
         assertEquals(6f, labelScale(CUSTOM, 100));
         assertFalse(labelShown(CUSTOM, 2));

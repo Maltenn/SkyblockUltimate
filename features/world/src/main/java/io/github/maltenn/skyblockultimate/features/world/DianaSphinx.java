@@ -196,6 +196,6 @@ public final class DianaSphinx implements Feature {
         if (!settings.get(HUD)) card.set(null);
         else if (known == null) card.set(new SphinxCard("unknown", "not known", Tone.WARNING));
         else if (round.mismatch()) card.set(new SphinxCard(known.label(), "no match", Tone.WARNING));
-        else card.set(new SphinxCard(known.label(), text, found == null ? Tone.ACCENT : Tone.SUCCESS));
+        else card.set(new SphinxCard(known.label(), text, found == null ? Tone.NEUTRAL : Tone.SUCCESS));
     }
 }

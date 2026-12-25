@@ -9,7 +9,10 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Glide;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -87,6 +90,14 @@ public final class CollectionLogPage extends Component {
     private double switchedAt = Double.NaN;
     private UiContext context;
     private float sheetFade = 1;
+    /** What moves: the open tab's line, the open source's bar, and both lists after a turn of the wheel. */
+    private Mover tabX;
+    private Mover tabWidth;
+    private Mover sourceY;
+    private final Glide listGlide = new Glide();
+    private final Glide gridGlide = new Glide();
+    /** The side the slots come in from: that of the tab or source they are behind. */
+    private int side = -1;
 
     public CollectionLogPage(Supplier<Model> model, Memory memory) {
         this.model = model;
@@ -162,15 +173,18 @@ public final class CollectionLogPage extends Component {
 
     public void selectTab(int index) {
         if (index < 0 || index >= shown.tabs().size() || index == tab) return;
+        side = index < tab ? -1 : 1;
         tab = index;
         source = 0;
         listScroll = 0;
+        sourceY = null; // another list: its bar is where it is
         switched();
     }
 
     public void selectSource(int index) {
         if (index < 0 || index >= sources().size() || index == source) return;
         source = index;
+        side = -1;
         // The keys go past what is in view: the list follows.
         float top = index * ROW_H;
         if (listRect().height() > 0) listScroll = Math.clamp(listScroll, Math.max(0, top + ROW_H - listRect().height()), top);
@@ -184,6 +198,8 @@ public final class CollectionLogPage extends Component {
 
     private void switched() {
         gridScroll = 0;
+        gridGlide.stop();
+        listGlide.stop();
         switchedAt = context == null ? Double.NaN : context.clock().now();
         repaint();
     }
@@ -327,12 +343,16 @@ public final class CollectionLogPage extends Component {
     @Override
     public boolean onScroll(float x, float y, float amount) {
         if (query.isBlank() && listRect().contains(x, y)) {
+            float before = listScroll;
             listScroll = Math.clamp(listScroll - amount * ROW_H, 0, mostList());
+            listGlide.moved(before - listScroll, listRect().height());
             repaint();
             return true;
         }
         if (gridRect().contains(x, y)) {
+            float before = gridScroll;
             gridScroll = Math.clamp(gridScroll - amount * (CELL + GAP), 0, mostGrid());
+            gridGlide.moved(before - gridScroll, gridRect().height());
             repaint();
             return true;
         }
@@ -377,17 +397,18 @@ public final class CollectionLogPage extends Component {
         if (sheet.width() <= 0 || sheet.height() <= 0) return;
         double now = ctx.clock().now();
         if (Double.isNaN(openedAt)) openedAt = now;
-        float arrived = ctx.clock().reducedMotion() ? 1 : (float) Math.min(1, (now - openedAt) / Motion.OPEN_MS);
+        float arrived = ctx.clock().reducedMotion() ? 1
+                : Easing.EASE_OUT.apply((float) Math.min(1, (now - openedAt) / Motion.OPEN_MS));
         if (arrived < 1) repaint();
         sheetFade = arrived;
         out.fade(arrived);
-        out.pushTransform(0, Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 1);
+        out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
         float radius = Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5));
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(), radius,
                 theme.color(ThemeTokens.SURFACE), true);
         bar(out, ctx, theme);
-        tabs(out, theme);
-        if (query.isBlank()) list(out, theme);
+        tabs(out, ctx, theme);
+        if (query.isBlank()) list(out, ctx, theme);
         grid(out, ctx, theme, now);
         out.popTransform();
         out.fade(1);
@@ -410,7 +431,7 @@ public final class CollectionLogPage extends Component {
                 theme.color(empty ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT), TextShadow.NONE);
     }
 
-    private void tabs(DrawList out, Theme theme) {
+    private void tabs(DrawList out, UiContext ctx, Theme theme) {
         var rects = tabRects();
         for (int i = 0; i < rects.size(); i++) {
             Rect r = rects.get(i);
@@ -420,7 +441,7 @@ public final class CollectionLogPage extends Component {
                 Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, r.x(), r.y(), r.width(),
                         r.height(), Surfaces.round(theme, 2), theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
             }
-            if (selected) out.fillRect(r.x(), r.bottom() - 2, r.width(), 2, 0, theme.color(ThemeTokens.ACCENT));
+            if (selected) line(out, ctx, theme, r);
             Tab t = shown.tabs().get(i);
             float pad = (r.width() - textWidth(t.name(), TextStyle.MEDIUM)) / 2;
             boolean full = t.size() > 0 && t.filled() == t.size();
@@ -429,14 +450,31 @@ public final class CollectionLogPage extends Component {
         }
     }
 
-    private void list(DrawList out, Theme theme) {
+    /** The line under the open tab, sliding over from the one before. */
+    private void line(DrawList out, UiContext ctx, Theme theme, Rect r) {
+        if (tabX == null || ctx.clock().now() - openedAt < 1) {
+            tabX = new Mover(ctx.clock(), r.x());
+            tabWidth = new Mover(ctx.clock(), r.width());
+        }
+        tabX.to(r.x(), Motion.SWITCH_MS, Motion.SOFT);
+        tabWidth.to(r.width(), Motion.SWITCH_MS, 0);
+        if (tabX.moving() || tabWidth.moving()) repaint();
+        boolean pixel = Surfaces.pixel(theme);
+        out.fillRect(Motion.px(tabX.value(), pixel), r.bottom() - 2, Motion.px(tabWidth.value(), pixel), 2, 0,
+                theme.color(ThemeTokens.ACCENT));
+    }
+
+    private void list(DrawList out, UiContext ctx, Theme theme) {
         Rect l = listRect();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, l.x(), l.y(), l.width(), l.height(), Surfaces.round(theme, 2),
                 theme.color(ThemeTokens.SURFACE_SUNKEN));
         out.pushClip(l.x(), l.y(), l.width(), l.height());
         var list = sources();
+        float left = listGlide.left(ctx.clock());
+        if (left != 0) repaint();
+        float scrolled = listScroll + Motion.px(left, Surfaces.pixel(theme));
         for (int i = 0; i < list.size(); i++) {
-            float y = l.y() + i * ROW_H - listScroll;
+            float y = l.y() + i * ROW_H - scrolled;
             if (y + ROW_H < l.y() || y > l.bottom()) continue;
             Source s = list.get(i);
             boolean selected = i == source;
@@ -445,7 +483,6 @@ public final class CollectionLogPage extends Component {
                 Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, l.x() + 1, y + 1,
                         l.width() - 2, ROW_H - 2, 0, theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
             }
-            if (selected) out.fillRect(l.x() + 1, y + 1, 2, ROW_H - 2, 0, theme.color(ThemeTokens.ACCENT));
             int filled = s.filled();
             int size = s.slots().size();
             boolean full = size > 0 && filled == size;
@@ -461,6 +498,14 @@ public final class CollectionLogPage extends Component {
                 out.fillRect(l.x() + 6, y + ROW_H - 4, track * filled / size, 1, 0,
                         theme.color(full ? ThemeTokens.SUCCESS : ThemeTokens.ACCENT));
             }
+        }
+        if (source < list.size()) {
+            float at = source * ROW_H;
+            if (sourceY == null) sourceY = new Mover(ctx.clock(), at);
+            sourceY.to(at, Motion.SWITCH_MS, Motion.SOFT);
+            if (sourceY.moving()) repaint();
+            out.fillRect(l.x() + 1, l.y() + 1 + Motion.px(sourceY.value(), Surfaces.pixel(theme)) - scrolled, 2, ROW_H - 2, 0,
+                    theme.color(ThemeTokens.ACCENT));
         }
         out.popClip();
     }
@@ -496,12 +541,17 @@ public final class CollectionLogPage extends Component {
         out.pushClip(g.x() - 1, g.y() - 1, g.width() + 2, g.height() + 2);
         double since = Double.isNaN(switchedAt) ? Double.POSITIVE_INFINITY : now - switchedAt;
         int hovered = hoveredSlot();
+        float left = gridGlide.left(ctx.clock());
+        if (left != 0) repaint();
+        boolean pixel = Surfaces.pixel(theme);
         for (int i = 0; i < slots.size(); i++) {
-            Rect c = cellRect(i);
-            if (c.bottom() < g.y() || c.y() > g.bottom()) continue;
-            Slot slot = slots.get(i);
             // Cells assemble one after another after a switch, as the settings rows do.
             float in = ctx.clock().reducedMotion() ? 1 : Motion.assemble(since, Math.min(i, 9));
+            Rect rest = cellRect(i);
+            Rect c = in >= 1 && left == 0 ? rest : new Rect(rest.x() - side * Motion.slide(in, Motion.SLIDE_MENU, pixel),
+                    rest.y() - Motion.px(left, pixel), rest.width(), rest.height());
+            if (c.bottom() < g.y() || c.y() > g.bottom()) continue;
+            Slot slot = slots.get(i);
             if (in < 1) repaint();
             float base = out.fade(sheetFade * in);
             int well = theme.color(ThemeTokens.SURFACE_SUNKEN);
@@ -512,12 +562,12 @@ public final class CollectionLogPage extends Component {
                 // An icon cannot fade, so an empty slot is the icon under a dark veil, as in a collection log.
                 out.fillRect(c.x() + 1, c.y() + 1, c.width() - 2, c.height() - 2, 0, (well & 0x00FFFFFF) | 0xB4000000);
             }
-            out.fade(base);
             if (slot.count() > 1) {
                 String n = slot.count() > 999 ? "999+" : Long.toString(slot.count());
                 out.text(n, c.right() - 1 - textWidth(n, TextStyle.CAPTION), c.bottom() - 8, TextStyle.CAPTION,
                         theme.color(ThemeTokens.TEXT), TextShadow.OUTLINE);
             }
+            out.fade(base);
         }
         out.popClip();
     }

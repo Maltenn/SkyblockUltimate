@@ -6,7 +6,8 @@ pixels), looked through picture by picture and fixed. No pick of Marc's was chan
 **Take the pictures again:** `./gradlew :platform:runClientGameTest -PsbuCritique=<GUI scale>`
 (2, 3 or 4; add `-PsbuSmallWindow` with 2 for the smallest size). About 160 pictures a run, named
 `crit-<scale>-<look>-<number>-<screen>`; scale 2 in the big window adds every card with its example
-values. A new screen of the game gets a line in `CritiqueSheets`, a page of ours that a command opens one in `CritiquePages`.
+values. A new screen of the game gets a line in `CritiqueSheets`, a page of ours that a command opens one in `CritiquePages`; a panel
+or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`panel-*`, [testing.md](../../testing.md)).
 
 ## What was wrong and how it is now
 

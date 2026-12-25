@@ -281,12 +281,12 @@ public final class RiftGuide implements Feature {
         Tone tone = reader.get(CATEGORIES_LEFT).orElse(0L) == 0 ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         reader.get(NEXT).ifPresent(name -> rows.add(Ui.row("Next",
-                name.length() > 30 ? name.substring(0, 29) + "…" : name, tone)));
-        reader.get(LEFT_HERE).ifPresent(n -> rows.add(Ui.row("In this area", n + " left", tone)));
+                name.length() > 30 ? name.substring(0, 29) + "…" : name, TimeText.plain(tone))));
+        reader.get(LEFT_HERE).ifPresent(n -> rows.add(Ui.row("In this area", n + " left")));
         long age = clock.millis() - book.lastSync();
         if (book.lastSync() >= 0 && age > 86_400_000) rows.add(Ui.hint("Synced " + age / 3_600_000 + "h ago"));
         book.categoriesByLeft().stream().limit(settings.get(HUD_ROWS))
-                .forEach(c -> rows.add(Ui.row(c, book.progress(c).remaining() + " left", tone)));
+                .forEach(c -> rows.add(Ui.row(c, book.progress(c).remaining() + " left")));
 
         // The expanded HUD fits the header and three lines. Cycle overflow locally in chat.
         int capacity = Ui.MAX_ROWS - 1;
@@ -297,6 +297,6 @@ public final class RiftGuide implements Feature {
         var visible = new ArrayList<>(rows.subList(start, Math.min(start + capacity, rows.size())));
         if (max > 0) visible.add(Ui.meter((float) count / max, tone));
         String title = details && pages > 1 ? "Rift Guide " + (page + 1) + "/" + pages : "Rift Guide";
-        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + "/" + max + " done" : "", tone)), visible);
+        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + "/" + max + " done" : "", TimeText.plain(tone))), visible);
     }
 }

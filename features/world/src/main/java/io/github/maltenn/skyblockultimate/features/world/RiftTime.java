@@ -229,27 +229,27 @@ public final class RiftTime implements Feature {
         Tone tone = left <= thresholds[thresholds.length > 2 ? 1 : 0] ? Tone.DANGER
                 : left <= thresholds[thresholds.length - 1] ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Rift Time left", RiftClock.format(left) + "/" + RiftClock.format(max), tone));
         rows.add(Ui.meter(reader.get(PERCENT).orElse(0.0).floatValue() / 100f, tone));
         switch (reader.get(STATE).orElse("")) {
             case "paused" -> rows.add(Ui.hint("Paused"));
             case "stale" -> rows.add(Ui.hint("No reading"));
             case "slow" -> {
                 if (settings.get(REAL_TIME)) reader.get(REAL_SECONDS).filter(real -> real - left >= 10)
-                        .ifPresent(real -> rows.add(Ui.row("Lasts in real time", RiftClock.format(real), Tone.INFO)));
+                        .ifPresent(real -> rows.add(Ui.row("Real time", RiftClock.format(real))));
             }
             default -> { }
         }
         if (settings.get(CHANGES)) reader.get(LAST_CHANGE).ifPresent(delta -> {
             long amount = Math.abs(delta);
-            rows.add(Ui.hint((delta > 0 ? "+" : "−") + (amount < 60 ? amount + "s" : RiftClock.format(amount)) + " Rift Time"));
+            rows.add(Ui.row("Last change", (delta > 0 ? "+" : "−") + RiftClock.format(amount)));
         });
         if (settings.get(RiftUbik.ROW)) reader.get(RiftUbik.LEFT).ifPresent(secondsLeft -> {
             boolean ready = reader.get(RiftUbik.READY).orElse(false);
             String prefix = reader.get(RiftUbik.EXACT).orElse(false) ? "" : "~";
             rows.add(Ui.row("Ubik's Cube", ready ? "Ready" : prefix + RiftUbik.remaining(secondsLeft),
-                    ready ? Tone.SUCCESS : Tone.INFO));
+                    ready ? Tone.SUCCESS : Tone.NEUTRAL));
         });
-        return Ui.card("Rift", rows.toArray(Element[]::new));
+        if (max > left && reader.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.row("Full time", RiftClock.format(max)));
+        return Ui.card(Ui.header("Rift Time", Ui.value(RiftClock.format(left), TimeText.plain(tone))), rows);
     }
 }

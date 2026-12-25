@@ -24,7 +24,7 @@ record DianaLootCard(DianaLootBook.Summary summary, long burrows, long coins, lo
         if (burrows > 0) rows.add(Ui.row("Burrows", burrows
                 + (summary.each() > 0 ? " · " + compact(summary.each()) + " each" : "")));
         if (coins > 0) rows.add(Ui.row("Coins dug", compact(coins)));
-        if (crown > 0) rows.add(Ui.chip("into crown " + compact(crown), Tone.ACCENT));
+        if (crown > 0) rows.add(Ui.row("Into crown", compact(crown)));
         var drops = new ArrayList<Element>();
         for (var row : summary.rows()) {
             if (!expanded && drops.size() >= limit) break;
