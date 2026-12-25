@@ -42,6 +42,8 @@ public final class Gifts implements Feature {
     public static final Setting<Boolean> HELD_ONLY = Setting.toggle(ID + ".held_only", false);
     public static final Setting<Long> GOAL = Setting.wholeNumber(ID + ".unique_goal", 600, 1, 5000);
     public static final Setting<Boolean> RARE_LINE = Setting.toggle(ID + ".rare_line", true);
+    /** On the name plates while a gift is held: a tick for players you gifted, a star for the others, or nothing. */
+    public static final Setting<String> PLAYERS = Setting.choice(ID + ".players", "done", "done", "new", "off");
     public static final Setting<Boolean> GOAL_LINE = Setting.toggle(ID + ".goal_line", true);
 
     public static final ValueKey<Long> USED = ValueKey.of("gifts.used", Long.class);
@@ -97,6 +99,7 @@ public final class Gifts implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private GiftBook book;
+    private GiftMarks marks;
     private record Session(String profile, GiftBook book, long savedUses, long savedNet, long events) {}
 
     // Players hop lobbies to find new people, and every hop restarts the feature.
@@ -132,6 +135,7 @@ public final class Gifts implements Feature {
             book.held(item.map(SkyblockItem::id).orElse(""), clock.millis());
             visibility();
         }));
+        marks = new GiftMarks(context, PLAYERS, tracker);
         context.on(ItemLost.class, this::lost);
         context.on(MenuChanged.class, event -> {
             if (event.contentsArrived()) event.menu().ifPresent(this::menu);
@@ -266,6 +270,7 @@ public final class Gifts implements Feature {
     private void unique(String player) {
         checkReset();
         book.unique(player, clock.millis());
+        marks.gave(player);
         changed();
         long goal = settings.get(GOAL);
         triggers.fire(Id.of("gifts.unique"), Map.of("player", player, "count", book.unique,

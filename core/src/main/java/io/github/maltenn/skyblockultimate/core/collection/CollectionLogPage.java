@@ -171,6 +171,9 @@ public final class CollectionLogPage extends Component {
     public void selectSource(int index) {
         if (index < 0 || index >= sources().size() || index == source) return;
         source = index;
+        // The keys go past what is in view: the list follows.
+        float top = index * ROW_H;
+        if (listRect().height() > 0) listScroll = Math.clamp(listScroll, Math.max(0, top + ROW_H - listRect().height()), top);
         switched();
     }
 
@@ -224,6 +227,18 @@ public final class CollectionLogPage extends Component {
         float h = Math.min(MAX_H, b.height() - 24);
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2),
                 Math.round(w), Math.round(h));
+        // A larger window shows more, so there is less to scroll.
+        listScroll = Math.min(listScroll, mostList());
+        gridScroll = Math.min(gridScroll, mostGrid());
+    }
+
+    private float mostList() {
+        return Math.max(0, sources().size() * ROW_H - listRect().height());
+    }
+
+    private float mostGrid() {
+        int rows = (slots().size() + columns() - 1) / columns();
+        return Math.max(0, rows * (CELL + GAP) - gridRect().height());
     }
 
     // Areas of the sheet.
@@ -323,8 +338,7 @@ public final class CollectionLogPage extends Component {
     @Override
     public boolean onScroll(float x, float y, float amount) {
         if (query.isBlank() && listRect().contains(x, y)) {
-            float max = Math.max(0, sources().size() * ROW_H - listRect().height());
-            listScroll = Math.clamp(listScroll - amount * ROW_H, 0, max);
+            listScroll = Math.clamp(listScroll - amount * ROW_H, 0, mostList());
             repaint();
             return true;
         }
@@ -336,9 +350,7 @@ public final class CollectionLogPage extends Component {
     }
 
     private void scrollGrid(float by) {
-        int rows = (slots().size() + columns() - 1) / columns();
-        float max = Math.max(0, rows * (CELL + GAP) - gridRect().height());
-        gridScroll = Math.clamp(gridScroll + by, 0, max);
+        gridScroll = Math.clamp(gridScroll + by, 0, mostGrid());
         repaint();
     }
 
@@ -347,7 +359,7 @@ public final class CollectionLogPage extends Component {
         switch (event.key()) {
             case BACKSPACE -> {
                 if (query.isEmpty()) return false;
-                setQuery(query.substring(0, query.length() - 1));
+                setQuery(query.substring(0, query.offsetByCodePoints(query.length(), -1)));
             }
             case ESCAPE -> {
                 if (query.isEmpty()) return false;

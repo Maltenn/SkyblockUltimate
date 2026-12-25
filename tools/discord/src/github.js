@@ -48,6 +48,16 @@ export function github(token, repo, fetchImpl = fetch) {
     }
     return res.status === 204 ? null : res.json();
   }
+  // Every page of a list (pull requests share the pages of the issues API). Stops at 2,000 entries.
+  async function all(path) {
+    const out = [];
+    for (let page = 1; page <= 20; page++) {
+      const part = await call('GET', `${path}&per_page=100&page=${page}`);
+      out.push(...part);
+      if (part.length < 100) break;
+    }
+    return out;
+  }
   const r = `/repos/${repo}`;
   return {
     call,
@@ -71,9 +81,9 @@ export function github(token, repo, fetchImpl = fetch) {
     },
     // Pull requests also come back from the issues API; drop them.
     openIssues: async () =>
-      (await call('GET', `${r}/issues?state=open&per_page=100`)).filter((i) => !i.pull_request),
+      (await all(`${r}/issues?state=open`)).filter((i) => !i.pull_request),
     closedSince: async (sinceIso) =>
-      (await call('GET', `${r}/issues?state=closed&per_page=50&sort=updated&since=${sinceIso}`))
+      (await all(`${r}/issues?state=closed&sort=updated&since=${sinceIso}`))
         .filter((i) => !i.pull_request && i.state_reason !== 'not_planned' && i.closed_at >= sinceIso),
     recentCommits: (n = 5) => call('GET', `${r}/commits?per_page=${n}`),
   };

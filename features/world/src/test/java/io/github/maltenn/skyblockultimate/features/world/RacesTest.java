@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.world.Races.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -818,5 +820,37 @@ class RacesTest {
         assertEquals(0, card().splits());
         begin("CRYSTAL CORE");
         assertEquals(71000, card().best());
+    }
+
+    private String text(boolean details) {
+        try (var expanded = values.publish(HudWidget.EXPANDED)) {
+            expanded.set(details);
+            return ElementText.of(game.hud().widget(Id.of("world.races")).content().apply(values));
+        }
+    }
+
+    @Test
+    void theCardComparesWithTheBestRun() {
+        assertEquals("", text(true));
+        bar(0);
+        assertEquals("Windy Ledge  0:00.0 | Recording your way", text(false));
+        assertEquals("Windy Ledge  0:00.0 | 1 run | Recording your way", text(true));
+        walk(3);
+        game.ticks(101);
+        assertEquals("", text(false));
+        move(0, 1);
+        bar(0);
+        game.ticks(2);
+        move(8, 2);
+        bar(2);
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000", text(false));
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000 · 2 runs"
+                + " | 6 checkpoints, learned · 6 best splits", text(true));
+        move(16, 4);
+        bar(6);
+        assertTrue(text(false).contains("Even  +0.0s"), text(false));
+        move(24, 5);
+        bar(11);
+        assertTrue(text(false).contains("Behind  +2.0s"), text(false));
     }
 }

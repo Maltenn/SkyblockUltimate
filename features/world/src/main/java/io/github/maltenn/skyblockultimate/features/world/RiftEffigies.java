@@ -127,8 +127,9 @@ public final class RiftEffigies implements Feature {
 
     private void serverChanged() {
         if (demand == null) return;
+        // The first server of a visit takes nothing away, so there is nothing to tell.
+        reset |= book.slots.stream().anyMatch(slot -> slot.state != State.UNKNOWN);
         book.resetStates();
-        reset = true;
         line.set(false);
         refresh();
     }

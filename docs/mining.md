@@ -58,6 +58,9 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
+| `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
+| `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
+| `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
@@ -280,6 +283,36 @@ and Weakling, Golden Goblin, Goblin Raid, Ice Walker versus Glacite Walker, the 
 Hoarder spelling, Star and Crystal Sentry, Automaton, Yog, Thyst, Sludge, Team Treasurite
 and Corleone. Check that each tag gives `MobReader` a mob with a body box.
 
+## Calls, daily bonus and the Commissions menu
+
+**One key for every call.** `/sbu key set 1 call {mining.call}` and bind Command key 1. `mining.call` names one contact, or nothing:
+
+1. `fred` for a minute after he answered on a bad signal, until a menu opens (`redial`).
+2. `mismyla` while a commission on the tab list is DONE.
+3. `fred` while something in the Forge is ready.
+
+Each press sends one command; without a contact to call it sends nothing. `mining.call_why` gives the reason. It is empty in
+mineshafts, dungeons and Kuudra. Only contacts you have count: open your Abiphone once on the page that lists Queen Mismyla or
+Fred (`Left-click to call!`), and it is remembered per profile. Removing a contact later is not noticed: turn off `hint`.
+
+With `hint` on, the notice for a finished commission adds `/call mismyla`, unless you carry a Royal Pigeon or someone who takes
+commissions stands within `near` blocks (40). While that call is the quicker way, the commission route leaves out its **Hand in** stop. The
+distance comes from the commission route; with that feature off the hint always shows.
+
+**The Forge.** Items that get ready together share one notice (`2x Refined Diamond, Titanium Drill ready`). `go` chooses the
+command in it: Fred if he is a contact, `/warp forge` (needs its travel scroll) or none. `/sbu key set 2 warp {mining.forge_warp}`
+works only while something is ready and you are not at the Forge, in a dungeon or in Kuudra. There the notice and `mining.forge_ready` event
+wait until you leave. `remind_minutes` (0, off) adds one later notice for what still waits.
+
+**Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
+`Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
+shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. A `?` means counting began during
+that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
+
+Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
+reference), whether an Abiphone must be in the inventory, and the words of a bad signal from Queen Mismyla. Her call stays on the key
+anyway until the commission is handed in.
+
 ## Commission route (#362)
 
 Enable the Commissions widget in `/tab`. In the Dwarven Mines, Glacite Tunnels and Crystal
@@ -341,7 +374,7 @@ marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Trigger
   Hollows zones. Check exact sidebar names at commission spots, tab area prefixes, Glacite
   names, learned centres against actual mining zones and derived centres against Hollows zones.
 - Moving waypoint sets to the data repo needs a core loader change.
-- No paths between the Mines and Base Camp, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
+- No paths between the Mines and Base Camp, Royal Pigeon inventory check for the marker, milestone unlock detection, Fallen Star,
   Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
   card line could use the next-stop values.
 

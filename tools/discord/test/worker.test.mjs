@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHandler, runCommand } from '../src/worker.js';
 import { renderBoard } from '../src/board.js';
+import { github } from '../src/github.js';
 import { COMMANDS } from '../src/commands.js';
 import { link } from '../src/actions.js';
 import { discordNext } from '../src/next.js';
@@ -25,9 +26,9 @@ async function signed(kp, obj, age = 0) {
 }
 
 // Fake GitHub + Discord. Records every call.
-function fakeFetch() {
+function fakeFetch(change = {}) {
   const calls = [];
-  const issues = { 7: { number: 7, title: 'Pet tracker', html_url: 'https://github.com/x/y/issues/7', labels: [{ name: 'idea' }], assignees: [] } };
+  const issues = { 7: { number: 7, title: 'Pet tracker', html_url: 'https://github.com/x/y/issues/7', labels: [{ name: 'idea' }], assignees: [], ...change } };
   const fn = async (url, init = {}) => {
     const body = init.body ? JSON.parse(init.body) : undefined;
     calls.push({ url, method: init.method ?? 'GET', body });
@@ -88,6 +89,24 @@ test('start labels doing and assigns the mapped GitHub user', async () => {
   const patch = f.calls.find((c) => c.method === 'PATCH');
   assert.deepEqual(patch.body.labels, ['doing']);
   assert.deepEqual(patch.body.assignees, ['Maltenn']);
+});
+
+test('start leaves an issue that someone else has claimed', async () => {
+  const f = fakeFetch({ assignees: [{ login: 'v1dd7' }] });
+  await assert.rejects(runCommand(cmd('start', { number: 7 }), env(''), f.fn), /already claimed by v1dd7/);
+  assert.ok(f.calls.every((c) => c.method === 'GET'));
+});
+
+test('lists reach past the first page, which pull requests can fill', async () => {
+  const closed_at = '2026-12-20T00:00:00Z';
+  const first = Array.from({ length: 100 }, (_, i) => ({ number: i + 1, pull_request: {}, closed_at }));
+  const fn = async (url) => {
+    const page = Number(new URL(url).searchParams.get('page') ?? 1);
+    return new Response(JSON.stringify(page === 1 ? first : [{ number: 500, closed_at }]), { status: 200 });
+  };
+  const gh = github('t', 'x/y', fn);
+  assert.deepEqual((await gh.openIssues()).map((i) => i.number), [500]);
+  assert.deepEqual((await gh.closedSince('2026-12-18T00:00:00Z')).map((i) => i.number), [500]);
 });
 
 test('done comments and closes', async () => {

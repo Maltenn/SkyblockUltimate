@@ -22,7 +22,11 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         String label = entry.name() + (entry.count() > 1 ? " ×" + entry.count() : "");
         if (row.rate().isEmpty()) return Ui.row(label, "no price for " + row.missing(), Tone.WARNING);
         double rate = row.rate().orElseThrow();
-        String unit = row.unit() == Unit.PESTS ? "pest" : row.unit().title;
+        String unit = switch (row.unit()) {
+            case PESTS -> "pest";
+            case KERNELS -> "Kernel";
+            default -> row.unit().title;
+        };
         String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
                 : DOT + row.shortage(wallet).orElseThrow() + " more needed").orElse("");
         Tone tone = rate <= 0 ? Tone.DANGER : rates.best().get(row.unit()) == row ? Tone.SUCCESS : Tone.NEUTRAL;
@@ -36,11 +40,17 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
             case ANITA -> "open Anita";
             case SKYMART -> "open SkyMart";
             case PESTHUNTER -> "open Phillip's shop";
+            case BAKERY -> "open the Grand Bakery";
         };
         if (rates.rows().stream().anyMatch(r -> r.unit() == u)) {
             prompt = rates.rows().stream().anyMatch(r -> r.unit() == u && r.rate().isPresent()) ? "nothing earns coins" : "no price";
         }
         return Ui.row(u.title, prompt, Tone.NEUTRAL);
+    }
+
+    /** Kernels and the Garden's currencies are never on one card, so its wallet does not mix them either. */
+    private static boolean counted(Unit unit, Kind shop) {
+        return (unit == Unit.KERNELS) == (shop == Kind.BAKERY);
     }
 
     Element panel(Kind shop, int limit, boolean others) {
@@ -49,8 +59,8 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var tail = new ArrayList<Element>();
         for (Unit u : Unit.values()) {
             if (u.shop == shop) wallet.get(u).ifPresent(n -> balance.add(String.format(Locale.ROOT, "%,d ", n) + u.title));
-            else if (others) tail.add(other(u));
-            if (rates.worth(u, wallet).isEmpty()) omitted.add(u.title);
+            else if (others && u != Unit.KERNELS && shop != Kind.BAKERY) tail.add(other(u));
+            if (counted(u, shop) && rates.worth(u, wallet).isEmpty()) omitted.add(u.title);
         }
         var hints = new StringJoiner(DOT);
         var rows = new ArrayList<Element>();
@@ -68,7 +78,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         if (rates.rows().stream().anyMatch(r -> r.unit().shop == shop && r.rate().isPresent())
                 && rates.best().keySet().stream().noneMatch(u -> u.shop == shop)) hints.add("nothing earns coins");
         if (rates.npc()) hints.add("NPC prices");
-        var total = rates.total(wallet, Unit.values());
+        var total = rates.total(wallet, Arrays.stream(Unit.values()).filter(u -> counted(u, shop)).toArray(Unit[]::new));
         // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
@@ -76,7 +86,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
                 + (omitted.length() == 0 ? "" : DOT + "without " + omitted)
                 + (share ? DOT + hints : ""), Tone.ACCENT)));
         rows.addAll(tail);
-        return Ui.card(Ui.header("Garden shops", Ui.value(balance.toString())), rows);
+        return Ui.card(Ui.header(shop == Kind.BAKERY ? "Grand Bakery" : "Garden shops", Ui.value(balance.toString())), rows);
     }
 
     static Element hud(ValueReader values) {

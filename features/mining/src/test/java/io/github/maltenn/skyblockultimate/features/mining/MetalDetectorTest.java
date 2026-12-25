@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -238,5 +239,24 @@ class MetalDetectorTest {
         stand(TARGET, 1);
         assertEquals("unavailable", values.get(MetalDetector.STATE).orElseThrow());
         assertEquals("Cannot read your position", values.get(MetalDetector.HINT).orElseThrow());
+    }
+
+    private String panel() {
+        return MiningTest.plain(MiningHud.content(values));
+    }
+
+    @Test
+    void thePanelCountsSpotsThenShowsTheDistance() {
+        start(true);
+        assertFalse(panel().contains("Treasure"), panel());
+        stand(TARGET.add(42.3, 0, 0), 42.3);
+        long spots = values.get(MetalDetector.SPOTS).orElseThrow();
+        assertEquals("narrowing", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(panel().contains("Treasure " + spots + " possible spots · 1 reading\n"), panel());
+        stand(TARGET.add(0, 0, 30), 30);
+        stand(TARGET.add(0, 5, 0), 5);
+        assertEquals("solved", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(panel().matches("(?s).*Treasure \\d+ m.*"), panel());
+        assertFalse(panel().contains("possible spots"), panel());
     }
 }

@@ -23,12 +23,17 @@ public final class VisitorLog implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> MARK = Setting.toggle(PREFIX + "mark_never", true);
+    public static final Setting<Boolean> MARK_UNCHARMED = Setting.toggle(PREFIX + "mark_uncharmed", false);
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "session", "session", "total");
     static final ValueKey<VisitorLogCard> CARD = ValueKey.of(PREFIX + "card", VisitorLogCard.class);
     static final ValueKey<String> LAST = ValueKey.of("garden.visitor_last", String.class);
     private static final List<String> COUNTERS = List.of("accepted", "refused", "left", "profit", "unpriced", "brass");
     private static final List<String> TOTALS = List.of("accepted", "refused", "left", "profit");
     private static final Optional<SlotDecoration> TINT = Optional.of(SlotDecoration.highlight(0x4055ffff));
+    private static final Optional<SlotDecoration> UNCHARMED = Optional.of(SlotDecoration.highlight(0x40ff55ff));
+
+    /** Source: SkyHanni GardenCharmedVisitors.kt. */
+    private static final int CHARM_SLOT = 48;
 
     private final Map<String, ValuePublisher<Long>> counters = new HashMap<>();
     private final Map<String, ValuePublisher<Long>> logbook = new HashMap<>();
@@ -47,6 +52,7 @@ public final class VisitorLog implements Feature {
     private final Map<Integer, Hover> histories = new HashMap<>();
     private final Map<Integer, Element> hovers = new HashMap<>();
     private final Set<Integer> never = new HashSet<>();
+    private final Set<Integer> uncharmed = new HashSet<>();
     private LogbookBook.Totals totals;
     private Element panel;
     private Subscription marks = () -> {};
@@ -94,6 +100,7 @@ public final class VisitorLog implements Feature {
         context.own(settings.onChange(HOVER, ignored -> renewPanels(context)));
         renewPanels(context);
         context.own(settings.onChange(MARK, ignored -> renewMarks(context)));
+        context.own(settings.onChange(MARK_UNCHARMED, ignored -> renewMarks(context)));
         renewMarks(context);
         context.on(MenuChanged.class, event -> menu(event.menu()));
         menu(context.service(SkyblockState.class).menu());
@@ -112,6 +119,7 @@ public final class VisitorLog implements Feature {
         totals = null;
         panel = null;
         never.clear();
+        uncharmed.clear();
         histories.clear();
         hovers.clear();
         logbook.values().forEach(ValuePublisher::clear);
@@ -141,20 +149,27 @@ public final class VisitorLog implements Feature {
     private Element hover(int slot) {
         var data = histories.get(slot);
         if (data == null) return Element.EMPTY;
-        return hovers.computeIfAbsent(slot, ignored -> VisitorLogCard.hover(data.name(), data.history(), data.at()));
+        return hovers.computeIfAbsent(slot, ignored -> VisitorLogCard.hover(data.name(), data.history(),
+                tally.charmed().contains(data.name()), data.at()));
     }
 
     private void renewMarks(FeatureContext context) {
         marks.close();
-        if (settings.get(MARK)) {
-            marks = context.service(SlotOverlays.class).addMenuSlots(context.featureId(),
-                    (item, menu) -> menu.equals(current) && never.contains(item.slot()) ? TINT : Optional.empty());
+        boolean accepted = settings.get(MARK);
+        boolean charm = settings.get(MARK_UNCHARMED);
+        if (accepted || charm) {
+            marks = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, menu) -> {
+                if (!menu.equals(current)) return Optional.empty();
+                if (accepted && never.contains(item.slot())) return TINT;
+                return charm && uncharmed.contains(item.slot()) ? UNCHARMED : Optional.empty();
+            });
         }
     }
 
     private void menu(Optional<Menu> open) {
         current = null;
         never.clear();
+        uncharmed.clear();
         histories.clear();
         hovers.clear();
         var page = open.flatMap(LogbookRead::read);
@@ -162,12 +177,14 @@ public final class VisitorLog implements Feature {
                 .flatMap(m -> VisitorOffer.read(m, String.join(", ", queue.waiting())))
                 .filter(o -> !o.name().isEmpty());
         queue.menu(offer, open.orElse(null), clock.millis());
+        offer.ifPresent(o -> charm(o.name(), open.orElseThrow()));
         // MenuOpened arrives before the slot snapshot. A title alone is not a page read.
         if (page.isEmpty() || open.orElseThrow().items().isEmpty()) return;
         current = open.orElseThrow();
         book.add(page.get());
         for (var entry : page.get().entries()) {
             if (entry.accepted() == 0) never.add(entry.slot());
+            if (!tally.charmed().contains(entry.name())) uncharmed.add(entry.slot());
             tally.history(entry.name()).ifPresent(history -> histories.put(entry.slot(),
                     new Hover(entry.name(), history, clock.instant().getEpochSecond())));
         }
@@ -181,9 +198,16 @@ public final class VisitorLog implements Feature {
         return false;
     }
 
+    private void charm(String name, Menu menu) {
+        boolean charmed = menu.items().stream().anyMatch(item ->
+                VisitorLogPatterns.CHARMED.compiled().matcher(item.name().strip()).matches());
+        // Its place is in the last row: an offer that is not filled up to there proves nothing.
+        if (charmed || menu.items().stream().anyMatch(item -> item.slot() >= CHARM_SLOT)) tally.charmed(name, charmed);
+    }
+
     private void refreshBook() {
         if (current == null) return;
-        totals = book.totals(queue.waiting());
+        totals = book.totals(queue.waiting(), tally.charmed());
         panel = null;
         if (!book.complete()) {
             logbook.values().forEach(ValuePublisher::clear);

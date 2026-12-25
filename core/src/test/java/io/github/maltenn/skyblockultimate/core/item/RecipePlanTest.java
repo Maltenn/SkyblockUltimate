@@ -68,4 +68,38 @@ class RecipePlanTest {
         assertTrue(plan.crafts().isEmpty());
         assertFalse(plan.craftableNow());
     }
+
+    private static Recipe one(String id, RecipeKind kind, long coins, String key, String part) {
+        return new Recipe(id, kind, List.of(new RecipeStack(part, 1, 0)), List.of(new RecipeStack(key, 1, 0)), coins,
+                Optional.empty(), Optional.empty(), Optional.empty());
+    }
+
+    @Test void theCheapestCraftingRouteCountsItsCoins() {
+        recipes.load(() -> List.of(one("dear", RecipeKind.CRAFTING, 50, "A", "B"), one("cheap", RecipeKind.CRAFTING, 5, "A", "C"),
+                one("shop", RecipeKind.NPC_SHOP, 0, "A", "D")));
+        var plan = RecipePlan.compare(recipes, "A", 2, Map.of("C", 2L), k -> k.equals("A") ? 100 : 1, 6);
+        assertEquals(Map.of("cheap", 2L), plan.plan().crafts());
+        assertEquals(10, plan.plan().craftCost());
+        assertEquals(10, plan.productionCost());
+        assertFalse(plan.plan().craftableNow(), "the parts are there, the coins are not free");
+    }
+
+    @Test void leftOversOfABatchServeTheNextPart() {
+        recipes.load(() -> List.of(recipe("SHARED", 4, "RAW"), one("left", RecipeKind.CRAFTING, 0, "LEFT", "SHARED"),
+                new Recipe("both", RecipeKind.CRAFTING, List.of(new RecipeStack("LEFT", 1, 0), new RecipeStack("SHARED", 3, 1)),
+                        List.of(new RecipeStack("BOTH", 1, 0)), 0, Optional.empty(), Optional.empty(), Optional.empty())));
+        var plan = RecipePlan.plan(recipes, "BOTH", 1, Map.of(), k -> k.equals("RAW") ? 1 : -1, 6);
+        assertEquals(Map.of("SHARED", 1L, "left", 1L, "both", 1L), plan.crafts());
+        assertEquals(Map.of("RAW", 3L), plan.rawMissing());
+        assertEquals(3, plan.craftCost());
+    }
+
+    @Test void whatIsOwnedNeedsNoCraftAndABadCountIsRefused() {
+        recipes.load(() -> List.of(recipe("A", 1, "B")));
+        var plan = RecipePlan.plan(recipes, "A", 3, Map.of("A", 5L, "B", -4L), k -> 1, 6);
+        assertTrue(plan.craftableNow() && plan.complete());
+        assertEquals(Map.of("A", 3L), plan.reserved());
+        assertEquals(Map.of("B", 3L), RecipePlan.plan(recipes, "A", 1, Map.of("B", -4L), k -> -1, 6).rawMissing());
+        assertThrows(IllegalArgumentException.class, () -> RecipePlan.plan(recipes, "A", -1, Map.of(), k -> 1, 6));
+    }
 }

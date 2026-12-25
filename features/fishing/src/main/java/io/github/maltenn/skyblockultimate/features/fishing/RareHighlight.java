@@ -164,7 +164,7 @@ public final class RareHighlight implements Feature {
                 .ifPresentOrElse(seconds::set, seconds::clear);
         if (alive.isEmpty()) rows.clear();
         else rows.set(new Rows(alive.stream().limit(4)
-                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds())).toList()));
+                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune())).toList()));
         draw(alive);
         demand();
         tracker.drain().forEach(this::fire);
@@ -175,7 +175,9 @@ public final class RareHighlight implements Feature {
             case RareCreatures.Seen(Species s, boolean mine) -> {
                 triggers.fire(Id.of("fishing.rare_seen"), Map.of("species", s.key(), "name", s.name(),
                         "rarity", s.rarity(), "own", mine));
-                if (!mine && settings.get(OTHERS_TITLE)) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
+                // A party line can have told about this one a moment ago.
+                if (!mine && settings.get(OTHERS_TITLE)
+                        && SameCatch.of(values).news(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
                 if (!mine && settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.MOB);
             }
             case RareCreatures.Soon(Species s, long left) -> {
@@ -201,7 +203,7 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + (c.health().isPresent() ? "  " + health(c.health()) : "") + "  " + time(c.seconds())
+                    String text = c.species().name() + "  " + immune(c.immune()) + (c.health().isPresent() ? health(c.health()) + "  " : "") + time(c.seconds())
                             + (c.own() ? "" : " · other player");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
@@ -232,13 +234,18 @@ public final class RareHighlight implements Feature {
         return left / 60 + (left % 60 < 10 ? ":0" : ":") + left % 60;
     }
 
+    /** Big hits are wasted until this runs out. */
+    private static String immune(long seconds) {
+        return seconds > 0 ? "immune " + seconds + "s  " : "";
+    }
+
     private static String health(OptionalLong hp) {
         return FishingProfit.compact(hp.orElseThrow()) + " HP";
     }
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
     private record Rows(List<Row> entries) {}
-    private record Row(Species species, boolean mine, OptionalLong hp, long left) {
+    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
         Element element() {
             Tone tone = !mine ? Tone.INFO : switch (species.rarity()) {
                 case "mythic" -> Tone.DANGER;
@@ -246,6 +253,7 @@ public final class RareHighlight implements Feature {
                 default -> Tone.NEUTRAL;
             };
             String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
+            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s", Tone.INFO);
             if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
             return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
@@ -258,8 +266,8 @@ public final class RareHighlight implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(RareHighlight::content).activity(NEARBY).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(
-                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261),
-                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182))))
+                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0),
+                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0))))
                 .build();
     }
 

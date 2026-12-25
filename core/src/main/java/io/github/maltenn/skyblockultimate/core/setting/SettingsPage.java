@@ -1265,7 +1265,7 @@ public final class SettingsPage {
         private final Setting<Long> setting;
 
         NumberField(String name, Setting<Long> setting) {
-            super("", new TextEditState(20, c -> c == '-' && setting.min() < 0 || c >= '0' && c <= '9'), text -> number(setting, text)
+            super("", new TextEditState(20, c -> c == '-' || c >= '0' && c <= '9'), text -> number(setting, text)
                     .ifPresent(v -> change(setting, v)));
             this.name = name;
             this.setting = setting;
