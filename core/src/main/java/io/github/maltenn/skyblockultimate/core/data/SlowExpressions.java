@@ -15,8 +15,11 @@ final class SlowExpressions {
     private static final int MOST_READ = 5_000_000;
     /** After this many in all tries of one expression it has been tried enough. */
     private static final int ENOUGH_READ = 50_000_000;
-    /** The length of a long chat line. */
-    private static final int STRETCH = 200;
+    /**
+     * Repeats of one character. Far more than the game sends, and enough to tell an expression that never ends from one
+     * that is only clumsy: with 200, six of the mod's own patterns were refused, so no fix for them could be sent.
+     */
+    private static final int STRETCH = 60;
     /** Where an example is stretched: its first characters, which is where the groups are. */
     private static final int PLACES = 60;
 
