@@ -108,7 +108,7 @@ final class KuudraRecap {
             for (Line line : lines.all()) {
                 rows.add(Ui.row(line.name(), line.text(), line.name().equals(YOU) ? Tone.SUCCESS : Tone.NEUTRAL));
             }
-            return (Element) Ui.card(Ui.header("Who did what"), rows);
+            return Ui.card(Ui.header("Who did what"), rows);
         }).orElse(Element.EMPTY);
     }
 }
