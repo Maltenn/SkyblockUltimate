@@ -713,7 +713,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 
 Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
-`clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
+`clock.time`, `event.traveling_zoo.pet`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
 
 [Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
@@ -2141,7 +2141,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 Settings under `everyday.carnival` are `card`, `goals`, `goal_line`, `tickets`, `sound`,
 `fruit_solver`, `fruit_labels`, `fish`, `shootout`, `result_seconds` and `solver_boards`.
-See [Carnival](everyday.md#carnival-everydaycarnival) for limits.
+See [Carnival](everyday.md#carnival-everydaycarnival) for limits. `everyday.carnival_perks` has only its switch.
 
 | Value | Type | When present |
 | --- | --- | --- |
@@ -2151,6 +2151,8 @@ See [Carnival](everyday.md#carnival-everydaycarnival) for limits.
 | `carnival.tokens_earned` | Long | Whole tokens earned |
 | `carnival.time_left` | Long | Sidebar seconds during game |
 | `carnival.tokens` | Long | Sidebar token balance |
+| `carnival.tokens_per_game` | Long | Perk active in Hub, after a finished game; average of about ten |
+| `carnival.perk_tokens_left` | Long | Tokens for all remaining perks, once all six shops were opened |
 | `carnival.tickets_claimed_today` | Boolean | Known profile in Carnival, true after claim |
 | `carnival.goals_left` | Long | Unfinished yearly goals after menu reading |
 | `carnival.best` | Long | Best in current or completed game |

@@ -191,6 +191,10 @@ Jerry's timer runs without a Calendar visit. His borrowed perks change every six
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
 mayor for that step, also after a warp. The order is random, so the name clears at each rotation.
 
+**Minister in the calendar** (`everyday.mayor.calendar`, on): Calendar and Events lists only the mayor's
+perks, so the minister and their one perk follow under them in the same tooltip. The lines stay away while the
+election data is unknown, from an older term or about another mayor, and if the game ever names the minister itself.
+
 The core service checks the keyless v2 election endpoint every 20 minutes on SkyBlock
 and at booth transitions. It keeps a disk copy and backs off on failure. At handover,
 the outgoing mayor expires even offline. A stale response is checked again after one
@@ -569,8 +573,8 @@ the tab and spawn, Skyblocker for the catch, and SkyHanni for defense and season
 ranked and unranked spawns, catch versus WOAH order, all six defense lines and locks
 on other islands.
 
-**Not done yet** — Island open status, Yeti and Reindrake catch counters, Refined Jyrre timer
-and Frozen Treasure highlighting. Warp stays key-only. For the Baker reminder see
+**Not done yet** — Island open status, Yeti and Reindrake catch counters and Frozen
+Treasure highlighting. Warp stays key-only. Refined Jyrre is timed in [Active effects](#active-effects-283). For the Baker reminder see
 [New Year Cakes](#new-year-cakes-everydaycakes).
 
 ## Active pet
@@ -760,6 +764,13 @@ Seal, Witch and Pig** (years 534, 536 and 539, then every twelfth, all year). Th
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
+
+**Traveling Zoo pet** (`everyday.event_timers.zoo_pet`, on): Oringo's Legendary pets follow a fixed order of six.
+The card and the reminder name the pet ("Zoo · Lion"), and the zoo's icon in Calendar and Events adds what he asks,
+the total with the items at Bazaar prices, and the cheapest Legendary in the Auction House, green when that is
+cheaper. On Ironman and similar profiles only his price shows. The month pages name the pet on the zoo's days.
+Value: `event.traveling_zoo.pet`. The order comes from the wiki and agrees with SkyHanni; it was not checked at
+Oringo's shop yet.
 
 Checked against [the events guide](game/guides/events-calendar.md), the wiki's Event page and
 skyblockprogress.com/events; the other timers agreed. Not seen live yet: the calendar menu in Year 534.
@@ -1150,6 +1161,8 @@ Absolute deadlines and warning history are saved in the profile tracker.
 Consuming Moby-Duck: Collector's Edition starts a 60-minute timer. The game's “expires in”
 lines correct it and “has expired” ends it. Because it can run long, the card shows `soon`
 for up to five minutes past the estimate and `effects.next_seconds_left` reads 1 while waiting.
+A Refined Bottle of Jyrre starts a 60-minute timer named `Refined Jyrre`, and another bottle starts it again. It is
+not known whether `/effects` lists it, so a menu without it does not end the timer.
 The `Salts` tab widget supplies the full list of active salts. Salt expiry chat ends the exact
 name or a longer name starting with those words (Lushlilac matches Lushlilac Bonbon).
 If no warning fired, expiry gives a fallback title. Both use the same `other` timer switches.
@@ -3442,7 +3455,7 @@ game counts reset at the SkyBlock year boundary.
 
 All marks respect depth. No through-wall cues, target ranking, crosshair lines, input,
 NPC answers, auto-digs or claims. The API has no dropped anchor items. Only explicit
-no-fruit Anchor chat contributes. Fruit textures and a token shop planner are absent.
+no-fruit Anchor chat contributes. Fruit textures are absent.
 
 Under `everyday.carnival`, `card`, `goals`, `goal_line`, `tickets`, `fruit_solver`,
 `fruit_labels`, `fish` and `shootout` default on. `sound` defaults off. `result_seconds`
@@ -3456,6 +3469,25 @@ Use the optional Hub Carnival recording step. Check the Fisherman greeting, fish
 title, Fruits fraction, yearly reset, armor slots, lamp transitions, head height, estimated
 counts, score conversion and Carnival result box. The two wiki-only messages and speculative
 variants are listed in [game state](game-state.md#carnival).
+
+## Carnival perk planner (`everyday.carnival_perks`)
+
+On by default, and only visible beside the Carnival's own perk menus. There are six shops with 24 permanent perks,
+19,800 tokens in all.
+
+- **In a shop:** each unfinished perk with its level, the next tier and what is left ("150 of 600"), green when your
+  tokens cover the next tier, and the tokens still missing for the whole shop.
+- **In Carnival Perks:** all shops, the one whose event comes next first (a running mayor event counts as now), up to
+  three tiers your tokens buy right now in that order, and what is missing for everything. A shop you have not opened
+  says "open once", and sums then end in `+`.
+- **Games left:** missing tokens divided by your own average over about the last ten finished games. Without a
+  finished game it is left out.
+
+Levels and tokens are kept per profile. The price in the game's lore wins over the bundled list
+(`data/everyday/carnival_perks.csv`, NotEnoughUpdates-REPO, MIT), and a perk or tier the list does not know still
+counts. A menu with a shop's title but none of its perks is ignored.
+
+Not verified live: the cost lines, the slot layout and the token item. Use the optional Carnival perk planner step.
 
 ## Rabbit collection (`everyday.hoppity_collection`)
 

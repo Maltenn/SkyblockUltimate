@@ -520,6 +520,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
+| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
@@ -1437,6 +1438,7 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `effects.god_potion` | observed · `GULP! God Potion grants you powers for 28h 48m!` · SkyHanni EffectApi.kt |
 | `effects.gained` | observed · `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint · SkyHanni CompactSplashPotionMessage.kt |
 | `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |
+| `effects.jyrre_consumed` | observed · `You consumed a Refined Bottle of Jyrre and gained +300 Intelligence for 60m!`, with a stat icon after the number · SkyHanni JyrreTimer.kt |
 | `effects.moby_duck_consumed` | observed · `You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!` · Feesh ConsumablesPublishers.kt |
 | `effects.moby_duck_expiring` | observed · `Moby-Duck expires in 60s` · Feesh ConsumablesTimer.kt |
 | `effects.moby_duck_expired` | observed · `Moby-Duck has expired!` · Feesh ConsumablesTimer.kt |
@@ -4032,6 +4034,11 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | `menu.everyday.carnival_goal_done` | OBSERVED | SkyHanni CarnivalGoal.kt complete | `COMPLETE` |
 | `chat.everyday.carnival_goal` | OBSERVED | SkyHanni CarnivalGoal.kt chat | `Play 3 games of Fruit Digging.` |
 | `chat.everyday.carnival_goals_complete` | UNVERIFIED | no reference | `CARNIVAL GOALS COMPLETE` |
+| `menu.everyday.carnival_perks` | OBSERVED | SkyHanni CarnivalShopHelper.kt carnival.overviewinventories | `Souvenir Shop`, `Carnival Perks` |
+| `menu.everyday.carnival_perk` | OBSERVED | SkyHanni EssenceShopHelper.kt essence.upgrade | `Forbidden Speed III` |
+| `menu.everyday.carnival_tokens_item` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.item | `Carnival Tokens` |
+| `menu.everyday.carnival_tokens_owned` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.amount | `Your Tokens: 2,136` |
+| `menu.everyday.carnival_perk_cost` | OBSERVED | SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
 
 | Game data, all UNVERIFIED until playtest | Source |
 | --- | --- |

@@ -118,11 +118,13 @@ carnival.active	The Carnival is on
 carnival.best	Best score of this game
 carnival.game	Game you play
 carnival.goals_left	Goals left
+carnival.perk_tokens_left	Tokens left for all perks
 carnival.score	Score now
 carnival.tickets_claimed_today	You got today's tickets
 carnival.time_left	Game time left in seconds
 carnival.tokens	Carnival Tokens
 carnival.tokens_earned	Carnival Tokens this session
+carnival.tokens_per_game	Tokens you get per game
 chat.bridge_count	Messages from Discord this session
 chat.bridge_last_message	Last message from Discord
 chat.bridge_last_name	Who wrote last from Discord
@@ -837,6 +839,7 @@ ender_nodes.per_hour	Ender Nodes per hour
 ender_nodes.profit	Profit this session
 equipment_set.label	Name of your equipment set
 equipment_set.slot	Number of your equipment set
+event.traveling_zoo.pet	Legendary pet of the next Traveling Zoo
 everyday.beacon_ends_at	When the power ends
 everyday.beacon_include_stat	The card shows the stat
 everyday.beacon_known	Your Island Beacon was read

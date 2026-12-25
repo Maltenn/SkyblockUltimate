@@ -558,6 +558,64 @@
           ]
         },
         {
+          "id": "carnival_perks",
+          "title": "Carnival perk planner",
+          "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Carnival Perks, then each of its six shops",
+            "Hover a perk with tiers left and a finished one",
+            "Buy one tier, then go back to Carnival Perks",
+            "Play a game and open it once more"
+          ],
+          "judge": [
+            "Levels and costs match the lore, note the cost lines",
+            "Token count matches, also right after buying",
+            "Shops are sorted by the event that comes next",
+            "Games left fits your usual tokens per game",
+            "Panel never covers the tooltip"
+          ],
+          "features": [
+            "event-carnival"
+          ],
+          "enable": [
+            "everyday.carnival",
+            "everyday.carnival_perks"
+          ],
+          "optional": true
+        },
+        {
+          "id": "calendar_notes",
+          "title": "Calendar notes and Refined Jyrre",
+          "where": "Hub; Oringo during the Traveling Zoo",
+          "todo": [
+            "Record with /sbu record",
+            "In Calendar and Events, hover the mayor and the zoo",
+            "Open Early Summer or Early Winter, hover day 1",
+            "During a zoo, open Oringo's shop",
+            "Drink a Refined Bottle of Jyrre, open /effects and tab"
+          ],
+          "judge": [
+            "Minister and perk stand under the mayor once",
+            "Legendary pet and price match Oringo's shop",
+            "The local start time is still under the countdown",
+            "Refined Jyrre shows once with an hour left",
+            "Note the name of the effect in /effects and tab"
+          ],
+          "features": [
+            "hud-mayor",
+            "hud-event-timers",
+            "hud-effects"
+          ],
+          "enable": [
+            "everyday.mayor",
+            "everyday.event_timers",
+            "everyday.effects",
+            "items.calendar_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [

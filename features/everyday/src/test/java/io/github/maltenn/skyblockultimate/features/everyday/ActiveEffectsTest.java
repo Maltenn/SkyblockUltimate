@@ -262,4 +262,28 @@ class ActiveEffectsTest {
         assertTrue(events.isEmpty());
         assertTrue(game.alerts().isEmpty());
     }
+
+    @Test
+    void refinedJyrreRunsAnHourAcrossWarpsAndMenus() {
+        chat("You consumed a Refined Bottle of Jyrre and gained +300\uE003 Intelligence for 60m!");
+        assertEquals("Refined Jyrre", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+        assertEquals(3600L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        advance(600);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(3000L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        // Whether /effects lists it is not known: a list without it must not end it, another name must not double it.
+        game.accept(new Facts.MenuOpened(1, GameText.of("Active Effects"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(item(1, "Speed Potion", "2h"))));
+        assertEquals(1L, values.get(ActiveEffects.COUNT).orElseThrow());
+        game.accept(new Facts.MenuOpened(2, GameText.of("Active Effects"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(item(1, "Refined Bottle of Jyrre", "49m 10s"))));
+        assertEquals(1L, values.get(ActiveEffects.COUNT).orElseThrow());
+        assertEquals(2950L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        // Another bottle starts the hour again.
+        chat("You consumed a Refined Bottle of Jyrre and gained +300 Intelligence for 60m!");
+        assertEquals(3600L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        advance(3545);
+        assertEquals(List.of("effects.expiring"), events);
+    }
 }
