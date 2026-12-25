@@ -139,6 +139,22 @@ final class ClientPosition implements PlayerPosition {
     }
 
     private boolean waterFailed;
+    private boolean bobberFailed;
+
+    @Override
+    public Optional<Vec3> bobber() {
+        if (bobberFailed) return Optional.empty();
+        try {
+            var player = Minecraft.getInstance().player;
+            var hook = player == null ? null : player.fishing;
+            return hook == null || hook.isRemoved() ? Optional.empty()
+                    : Optional.of(new Vec3(hook.getX(), hook.getY(), hook.getZ()));
+        } catch (RuntimeException | LinkageError e) {
+            bobberFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Bobber position read disabled", e);
+            return Optional.empty();
+        }
+    }
 
     @Override
     public boolean inWater() {

@@ -183,6 +183,11 @@ final class NameWords {
             w.removeLast();
             left = true;
         }
+        // "time left" says it twice: "boss_time_left_seconds" is "boss time left".
+        if (w.size() > 1 && w.getLast().equals("left")) {
+            w.removeLast();
+            left = true;
+        }
         if (w.size() > 1 && Set.of("time", "countdown").contains(w.getLast())) w.removeLast();
         if (w.size() == 1 && Set.of("time", "countdown", "remaining").contains(w.getFirst())) return "Time left";
         if (!w.isEmpty() && w.getLast().equals("left")) {
@@ -193,7 +198,7 @@ final class NameWords {
         String last = w.getLast();
         if (last.equals("ago") || last.equals("since")) {
             w.removeLast();
-            return "Time since " + String.join(" ", said(w));
+            return "Time since " + (w.isEmpty() ? "the last one" : String.join(" ", said(w)));
         }
         if (left) return String.join(" ", said(w)) + " time left";
         if (last.equals("next") || w.getFirst().equals("next")) {

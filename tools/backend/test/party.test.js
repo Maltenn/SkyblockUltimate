@@ -115,6 +115,28 @@ describe('party finder', () => {
     bystander.ws.close();
   });
 
+  it('takes down a banned player\'s listing and requests, and closes their screen', async () => {
+    const leader = player();
+    const tl = await signIn(leader);
+    const tw = await signIn(player());
+    const open = await openSocket('rift', tl);
+    await open.next('snapshot');
+    const closed = new Promise((res) => open.ws.addEventListener('close', (e) => res(e.code)));
+    const { listing } = (await call('POST', '/v1/party/rift/listings', { token: tl, body: listingBody() })).body;
+    await admin('POST', '/v1/admin/flags', { uuid: leader.uuid, banned: true });
+    const left = (await call('GET', '/v1/party/rift/listings', { token: tw })).body.listings;
+    expect(left.some((x) => x.id === listing.id)).toBe(false);
+    expect(await Promise.race([closed, new Promise((res) => setTimeout(() => res('still open'), 500))])).toBe(4001);
+  });
+
+  it('refuses contact details in the tier and in requirement names', async () => {
+    const token = await signIn(player());
+    const post = async (extra) => (await call('POST', '/v1/party/slayer/listings', { token, body: listingBody(extra) })).body.error;
+    expect(await post({ tier: 'add snap bobby123' })).toBe('bad_tier');
+    expect(await post({ tier: 'discord.gg abc' })).toBe('bad_tier');
+    expect(await post({ requirements: { 'snap.bobby_123': 1 } })).toBe('bad_requirements');
+  });
+
   it('expires listings with the alarm', async () => {
     const token = await signIn(player());
     const { listing } = (await call('POST', '/v1/party/garden/listings', { token, body: listingBody() })).body;
@@ -182,6 +204,8 @@ describe('note filter', () => {
     ['555-123-4567', false],
     ['add me @someone', false],
     ['my insta is x', false],
+    ['discord: bobby123', false],
+    ['my in\u200bsta is x', false],
     ['T4 voidgloom, 1000000 coins each', true],
     ['need 2 more for 3/5, chill', true],
     ['', true],

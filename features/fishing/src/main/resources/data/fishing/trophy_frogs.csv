@@ -1,13 +1,13 @@
-key,name,id_base
-common_frog,Common Frog,COMMON_FROG
-exploding_frog,Exploding Frog,EXPLODING_FROG
-leap_frog,Leap Frog,LEAP_FROG
-wetlands_frog,Wetlands Frog,WETLANDS_FROG
-reality_hopper,Reality Hopper,REALITY_HOPPER
-blessed_frog,Blessed Frog,BLESSED_FROG
-bullfrog,Bullfrog,BULLFROG
-sea_frog,Sea Frog,SEA_FROG
-cave_frog,Cave Frog,CAVE_FROG
-highlands_frog,Highlands Frog,HIGHLANDS_FROG
-tree_frog,Tree Frog,TREE_FROG
-puddle_jumper,Puddle Jumper,PUDDLE_JUMPER
+key,name,id_base,lotus_bronze,lotus_silver,lotus_gold,lotus_diamond
+common_frog,Common Frog,COMMON_FROG,8,16,32,64
+exploding_frog,Exploding Frog,EXPLODING_FROG,12,24,48,96
+leap_frog,Leap Frog,LEAP_FROG,24,48,96,192
+wetlands_frog,Wetlands Frog,WETLANDS_FROG,20,40,80,160
+reality_hopper,Reality Hopper,REALITY_HOPPER,20,40,80,160
+blessed_frog,Blessed Frog,BLESSED_FROG,32,64,128,256
+bullfrog,Bullfrog,BULLFROG,40,80,160,320
+sea_frog,Sea Frog,SEA_FROG,40,80,160,320
+cave_frog,Cave Frog,CAVE_FROG,80,160,320,640
+highlands_frog,Highlands Frog,HIGHLANDS_FROG,80,160,320,640
+tree_frog,Tree Frog,TREE_FROG,80,160,320,640
+puddle_jumper,Puddle Jumper,PUDDLE_JUMPER,128,192,256,512
