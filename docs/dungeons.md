@@ -878,7 +878,7 @@ cycle is red, orange, yellow, green, blue, then red again. A right click goes ba
 step. The helper compares all five totals, breaking ties by most panes already on target
 and then earliest colour in the cycle. Three red, two green and two blue panes take
 five clicks to reach blue, compared with six to reach red. The goal then stays: while you follow the counts it cannot
-flip to another colour that costs the same. Only when another one saves at least two clicks, after wrong clicks, does it move.
+flip to another colour that costs the same. Only when another one saves more than two clicks, after wrong clicks, does it move.
 
 ### Values and triggers
 
