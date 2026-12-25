@@ -408,4 +408,18 @@ class ProfileViewerTest {
         model.click(tab, 0);
         return model.items().stream().filter(i -> i.slot() >= 9 && i.slot() < 45).map(MenuItem::name).toList();
     }
+
+    @Test void savedPagesWaitForTheProfileId() {
+        // Counted before the ID came, so it belongs to no profile yet.
+        var visitors = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(Id.of("garden_visitors"));
+        visitors.add("accepted", 3);
+        show("");
+        if (model != null) model.click(49, 0);
+        identify(ID);
+        values.publish(ValueKey.of("slayer.level.zombie", Long.class)).set(7L);
+        join("Pear");
+        identify(OTHER);
+        show("Apple");
+        assertFalse(model.items().stream().anyMatch(i -> i.slot() == 51), "another profile's visitors");
+    }
 }
