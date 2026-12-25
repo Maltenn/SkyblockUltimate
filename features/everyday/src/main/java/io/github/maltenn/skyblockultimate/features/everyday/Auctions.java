@@ -187,7 +187,7 @@ public final class Auctions implements Feature {
         Long previous = titles.get(item);
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
-        alerts.notice("minecraft:gold_ingot", "Outbid on " + item, 3);
+        alerts.notice(Ui.COIN, "Outbid on " + item, 3);
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
             String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
@@ -211,7 +211,7 @@ public final class Auctions implements Feature {
         tracker.add("sold_coins", amount);
         sold.set((long) tracker.session("sold_coins"));
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
-        if (settings.get(SOLD)) alerts.notice("minecraft:gold_ingot", "Sold " + item + " · " + coins(amount), 3);
+        if (settings.get(SOLD)) alerts.notice(Ui.COIN, "Sold " + item + " · " + coins(amount), 3);
     }
 
     private void menu(Menu menu) {
@@ -273,7 +273,7 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.notice("minecraft:gold_ingot", "Leading on " + row.item + " · " + row.seconds + "s", 3);
+                alerts.notice(Ui.COIN, "Leading on " + row.item + " · " + row.seconds + "s", 3);
             }
         }
     }

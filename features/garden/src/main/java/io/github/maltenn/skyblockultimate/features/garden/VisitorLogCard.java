@@ -8,7 +8,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.GardenHud.compa
 record VisitorLogCard(long accepted, long total, long profit, boolean incomplete,
                       long brass, long refused, String last) {
     private static String signed(long amount) {
-        return (amount < 0 ? "-" : "+") + compact(Math.abs(amount));
+        return (amount < 0 ? "−" : "+") + compact(Math.abs(amount));
     }
 
     static String lastText(VisitorTally.Recent recent) {

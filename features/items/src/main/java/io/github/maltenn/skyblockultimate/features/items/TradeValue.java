@@ -207,9 +207,9 @@ public final class TradeValue implements Feature {
                 rows.add(Ui.chip("Changed " + Format.shortNumber(change.age(now)) + "s ago",
                         grid == THEM ? Tone.DANGER : Tone.INFO));
                 var details = new ArrayList<String>();
-                for (var item : change.removed()) details.add("-" + item.label() + " " + price(item));
+                for (var item : change.removed()) details.add("−" + item.label() + " " + price(item));
                 for (var item : change.added()) details.add("+" + item.label() + " " + price(item));
-                if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "-")
+                if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "−")
                         + "Coins " + Format.coins(Math.abs(change.coinsDelta())));
                 for (int i = 0; i < details.size(); i += 2) {
                     rows.add(Ui.hint(String.join(" · ", details.subList(i, Math.min(i + 2, details.size())))));

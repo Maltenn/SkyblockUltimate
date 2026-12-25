@@ -83,7 +83,7 @@ public final class CoinTracker implements Feature {
     }
 
     /** The coin symbol (the game's coin icons are gold up to 10M). */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
 
     static Element content(ValueReader reader) {
         if (reader.get(SESSION).isEmpty() && reader.get(PER_HOUR).isEmpty()) {

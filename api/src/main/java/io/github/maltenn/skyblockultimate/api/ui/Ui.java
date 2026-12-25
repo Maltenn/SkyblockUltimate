@@ -40,6 +40,9 @@ public final class Ui {
     private static final Insets CHIP_PADDING = new Insets(3, 1, 3, 1);
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
+
+    /** The item id of a coin: draws our own coin wherever an item icon goes. Use it for anything counted in coins. */
+    public static final String COIN = "sbu:coin";
     /** A worn set's well ({@link #worn}): narrow enough for a name and a price beside it in a 146 pixel card. */
     public static final float WORN_WIDTH = 40;
     public static final float WORN_HEIGHT = 72;
@@ -237,8 +240,9 @@ public final class Ui {
         return meter(progress, Tone.ACCENT);
     }
 
+    /** {@link #meter(float)} in the colour of its state. A neutral one is the normal gradient: a bar is never white. */
     public static Element meter(float progress, Tone tone) {
-        return new Element.Bar(progress, 0, METER_HEIGHT, tone.color(), ThemeTokens.BAR_TRACK);
+        return new Element.Bar(progress, 0, METER_HEIGHT, (tone == Tone.NEUTRAL ? Tone.ACCENT : tone).color(), ThemeTokens.BAR_TRACK);
     }
 
     /**

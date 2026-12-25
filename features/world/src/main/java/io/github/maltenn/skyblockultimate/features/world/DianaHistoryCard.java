@@ -94,7 +94,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             boolean mixed = chosen.then().filter(w -> w.valuation() != today).isPresent()
                     || archive.eligible("profit").anyMatch(e -> valuation(e) != valuation());
             rows.add(Ui.row("Average", averageMoney(average, "profit")
-                    + (mixed ? "" : " · " + (change > 0 ? "+" : "") + change + "%")));
+                    + (mixed ? "" : " · " + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change) + "%")));
         }
         long rate = chosen.perHour(archive.historical()).orElse(0);
         if (rate > 0) {

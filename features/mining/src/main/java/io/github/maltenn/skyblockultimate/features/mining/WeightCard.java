@@ -26,7 +26,7 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
 
     static String format(long hundredths) {
         long whole = Math.abs(hundredths), rest = whole % 100;
-        return (hundredths < 0 ? "-" : "") + whole / 100 + (rest < 10 ? ".0" : ".") + rest;
+        return (hundredths < 0 ? "−" : "") + whole / 100 + (rest < 10 ? ".0" : ".") + rest;
     }
 
     Element render(boolean expanded) {

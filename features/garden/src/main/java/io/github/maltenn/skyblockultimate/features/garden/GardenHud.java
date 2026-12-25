@@ -34,7 +34,7 @@ public final class GardenHud implements Feature {
     /** The pests' symbol (round 5: symbols over words); SkyBlock's pests are small vermin. */
     static final String PEST_ICON = "silverfish_spawn_egg";
     /** The coin symbol before a profit. */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
     /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
     static final List<String> SOURCE_NAMES = List.of("Insta", "Order", "NPC");
 

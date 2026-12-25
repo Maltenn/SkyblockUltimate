@@ -37,6 +37,9 @@ final class PartyFinderPanel {
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
         if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.INFO));
-        return Ui.card(Ui.header(party.leader(), Ui.value(party.floor())), rows);
+        // The leader is one of the rows, so the title is the floor; a listing without its members keeps the name.
+        boolean listed = party.members().stream().anyMatch(member -> member.player().equalsIgnoreCase(party.leader()));
+        return Ui.card(listed ? Ui.header(party.floor(), Ui.value(party.members().size() + "/5"))
+                : Ui.header(party.leader(), Ui.value(party.floor())), rows);
     }
 }

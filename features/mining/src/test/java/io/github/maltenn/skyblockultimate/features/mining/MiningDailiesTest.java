@@ -192,7 +192,7 @@ class MiningDailiesTest {
         var attended = listen("cult_attended");
         now = MEETING.minusSeconds(60);
         game.ticks(40);
-        assertEquals("Star Cult meeting in 1m 00s", get(LINE));
+        assertEquals("Star Cult meeting in 1m 0s", get(LINE));
         assertEquals(List.of("sound PING"), game.alerts());
         assertEquals(List.of(Map.of("seconds", 60L)), soon);
         now = MEETING;
@@ -222,11 +222,11 @@ class MiningDailiesTest {
         at(MEETING.minusSeconds(601));
         assertEquals("", cultRow());
         at(MEETING.minusSeconds(600));
-        assertEquals("Star Cult in 10m 00s", cultRow());
+        assertEquals("Star Cult in 10m 0s", cultRow());
         at(MEETING.minusSeconds(1));
         assertEquals("Star Cult in 1s", cultRow());
         at(MEETING);
-        assertEquals("Star Cult now · 5m 00s left", cultRow());
+        assertEquals("Star Cult now · 5m 0s left", cultRow());
         at(MEETING.plusSeconds(299));
         assertEquals("Star Cult now · 1s left", cultRow());
         at(MEETING.plusSeconds(300));
@@ -238,9 +238,9 @@ class MiningDailiesTest {
         String id = FIRST.substring("Profile ID: ".length());
         now = MEETING.plusSeconds(60);
         game.warp("mini1A", MINES, "Apple", id);
-        assertEquals("Star Cult now · 4m 00s left", cultRow());
+        assertEquals("Star Cult now · 4m 0s left", cultRow());
         game.warp("mini2B", MINES, "Apple", id);
-        assertEquals("Star Cult now · 4m 00s left", cultRow());
+        assertEquals("Star Cult now · 4m 0s left", cultRow());
         game.warp("mini3C", "hub", "Apple", id);
         assertEquals("", cultRow());
         game.warp("mini4D", MINES, "Apple", id);
@@ -255,7 +255,7 @@ class MiningDailiesTest {
         at(MEETING.minusSeconds(1));
         assertEquals("", cultRow());
         at(MEETING);
-        assertEquals("Star Cult now · 5m 00s left", cultRow());
+        assertEquals("Star Cult now · 5m 0s left", cultRow());
     }
 
     @Test

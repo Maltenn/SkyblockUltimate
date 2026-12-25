@@ -76,9 +76,9 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
     }
 
     private static String coins(double amount) {
-        if (Math.abs(amount) >= 100) return String.format(java.util.Locale.US, "%,.0f", amount);
+        if (Math.abs(amount) >= 100) return String.format(java.util.Locale.US, "%,.0f", amount).replace('-', '−');
         return java.math.BigDecimal.valueOf(amount).setScale(2, java.math.RoundingMode.HALF_UP)
-                .stripTrailingZeros().toPlainString();
+                .stripTrailingZeros().toPlainString().replace('-', '−');
     }
 
     private static String key(SkyblockItem item, Prices prices) {

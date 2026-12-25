@@ -33,7 +33,7 @@ final class FusionCard {
     }
 
     private static Element coins(String title, long n) {
-        return Ui.row(title, n < 0 ? "-" + number(-n) : number(n),
+        return Ui.row(title, n < 0 ? "−" + number(-n) : number(n),
                 n < 0 ? Tone.DANGER : n > 0 ? Tone.SUCCESS : Tone.NEUTRAL);
     }
 

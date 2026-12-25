@@ -137,7 +137,7 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
         seconds(31); // past the one-minute mark
-        assertEquals(List.of("title Dark Auction in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 1m 0s", "sound PING"), harness.alerts());
 
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));

@@ -70,7 +70,7 @@ public final class SlayerTracker implements Feature {
     public static final ValueKey<Long> AVERAGE = ValueKey.of("slayer.average_seconds", Long.class);
     public static final Id TRACKER = Id.of("slayer");
     /** The coin symbol before a profit (round 5). */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
             Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3);
@@ -432,7 +432,7 @@ public final class SlayerTracker implements Feature {
                     tone.text(), true)));
         });
         average.ifPresent(a -> rows.add(Ui.row("Avg boss time", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of((a % 60 < 10 ? "0" : "") + a % 60, ThemeTokens.TEXT),
+                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(Long.toString(a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),

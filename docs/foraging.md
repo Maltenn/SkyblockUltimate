@@ -129,12 +129,13 @@ between zero and the cap, green at max and red when disabled. Locked slots stay
 untinted. Missing status stays unknown. Under `foraging.hotf`, `disabled_highlight`,
 `panel` and `hud` default on. Set `levels` to 1–200 (default 10).
 
-The panel shows this page's next price, next N through the cap, whispers to max,
-percent invested and levels affordable per perk. T means tokens and ~ marks
-a single observation or the tentative Daily Wishes rate. Affordability
-checks funds only. Cheapest next ranks up to five whisper upgrades across pages,
-breaking ties by name. Reset previews refundable whispers and spent tokens.
-Center of the Forest stays. A question mark means evidence is missing.
+The panel lists the perks of this page you can still raise, cheapest first (eight at
+most): what the next level costs, green when you have the whispers or the token, then
+what the next N levels cost together. The title shows your whispers. A cheaper whisper
+upgrade on another page gets its own first row. A ~ marks a single observation or the
+tentative Daily Wishes rate; affordability checks funds only. A question mark means
+evidence is missing. What a reset gives back is on the menu's own reset item and in the
+value `foraging.hotf_refund`.
 
 Lore supplies the cap and replaces the next cost exactly once. Level one normally
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects

@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.BarMesh;
@@ -202,7 +203,7 @@ public final class WorldShapeRenderer {
                             afterSky(withAlpha(argb, alpha))));
             if (bar.text().isEmpty()) return;
             Vec3 start = facing.at(at, (BarMesh.WIDTH / 2 + 0.05) * scale, text / 16 * 3.5);
-            shadowed(out, start, bar.text(), new TextGizmo.Style(withAlpha(bar.argb() | 0xFF000000, alpha), text,
+            shadowed(out, start, bar.text(), new TextGizmo.Style(withAlpha(Colors.readable(bar.argb() | 0xFF000000), alpha), text,
                     OptionalDouble.of(0)), facing);
         });
     }
@@ -246,7 +247,7 @@ public final class WorldShapeRenderer {
                 double distance = at.distanceTo(camera);
                 String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
                 float scale = labelScale(distance);
-                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
+                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(Colors.readable(t.argb()));
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
@@ -382,7 +383,7 @@ public final class WorldShapeRenderer {
                 Vec3 at = vec(t.position());
                 double d = at.distanceTo(camera);
                 if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)) return;
-                int argb = target == null ? t.argb() : theme.get().color(target.text());
+                int argb = target == null ? Colors.readable(t.argb()) : theme.get().color(target.text());
                 int color = withAlpha(argb, MarkerMath.labelAlpha(look, d));
                 if ((color >>> 24) == 0) return;
                 String text = MarkerMath.distanceText(look, t.showDistance())

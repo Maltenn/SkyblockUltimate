@@ -130,7 +130,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
             rows.add(Ui.row("Profit", "? · incomplete", Tone.WARNING));
         } else {
             double net = profit.getAsDouble();
-            rows.add(Ui.row(npc ? "Profit NPC" : "Profit", String.format(Locale.US, "%+,.0f", net),
+            rows.add(Ui.row(npc ? "Profit NPC" : "Profit", String.format(Locale.US, "%+,.0f", net).replace('-', '−'),
                     net < 0 ? Tone.DANGER : Tone.SUCCESS));
         }
         return Ui.card(Ui.header(offer.name()), rows);

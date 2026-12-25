@@ -55,6 +55,6 @@ final class ExtraStatsCard {
 
     private static void row(List<Element> rows, String label, String value, long current, long max, Tone tone) {
         rows.add(Ui.row(label, value, tone));
-        rows.add(Ui.meter(Math.min(1f, (float) current / max), tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
+        rows.add(Ui.meter(Math.min(1f, (float) current / max), tone));
     }
 }

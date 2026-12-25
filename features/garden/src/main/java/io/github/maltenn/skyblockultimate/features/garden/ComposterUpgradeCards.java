@@ -20,7 +20,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     }
 
     private static String coins(double amount) {
-        return (amount < 0 ? "-" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
+        return (amount < 0 ? "−" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
     }
 
     private static String step(Result r) {

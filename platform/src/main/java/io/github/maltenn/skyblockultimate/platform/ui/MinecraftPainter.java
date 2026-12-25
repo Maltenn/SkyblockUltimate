@@ -5,12 +5,14 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -362,6 +364,10 @@ public final class MinecraftPainter implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (Ui.COIN.equals(itemId)) {
+            coin(x, y, size);
+            return;
+        }
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
             items.keySet().removeIf(id -> id.startsWith(PET));
@@ -383,6 +389,21 @@ public final class MinecraftPainter implements Painter {
         pose.translate(x, y);
         pose.scale(size / 16f);
         graphics.item(stack, 0, 0);
+        pose.popMatrix();
+    }
+
+    /**
+     * Our coin in the middle of an item's square: each of its pixels is a whole number of device
+     * pixels, so it keeps its edges at every size.
+     */
+    private void coin(float x, float y, float size) {
+        float pixel = PixelArt.coinPixel(size, deviceScale());
+        float inset = (size - PixelArt.COIN * pixel) / 2;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + inset, y + inset);
+        pose.scale(pixel);
+        PixelArt.coin(this, 0, 0);
         pose.popMatrix();
     }
 

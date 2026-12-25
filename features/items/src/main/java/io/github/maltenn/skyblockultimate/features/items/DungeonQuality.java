@@ -53,9 +53,9 @@ public final class DungeonQuality implements Feature {
         }
         TooltipLine summary = new TooltipLine(text, color(quality, TooltipLine.GRAY));
         if (shift && quality.stars() > 0) {
-            String sign = quality.percent() < 0 ? "" : "+";
+            String sign = quality.percent() < 0 ? "−" : "+";
             return List.of(summary, new TooltipLine("Stars are upgrades; quality is the drop roll ("
-                    + sign + quality.percent() + "% base stats)", TooltipLine.GRAY));
+                    + sign + Math.abs(quality.percent()) + "% base stats)", TooltipLine.GRAY));
         }
         return List.of(summary);
     }

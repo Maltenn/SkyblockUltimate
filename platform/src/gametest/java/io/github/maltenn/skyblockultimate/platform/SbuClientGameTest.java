@@ -1511,6 +1511,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(4);
         List<String> missing = io.github.maltenn.skyblockultimate.core.hud.CardIcons.all().values().stream()
                 .map(icon -> icon.item()).distinct()
+                .filter(item -> !item.equals(io.github.maltenn.skyblockultimate.api.ui.Ui.COIN))
                 .filter(item -> !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
                         net.minecraft.resources.Identifier.parse(item))).toList();
         check("every card icon exists " + missing, missing.isEmpty());

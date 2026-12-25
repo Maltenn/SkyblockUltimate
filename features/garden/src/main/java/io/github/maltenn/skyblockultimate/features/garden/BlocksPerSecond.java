@@ -372,7 +372,7 @@ public final class BlocksPerSecond implements Feature {
         if (status.equals("suspect")) rows.add(Ui.chip("Double counting?", Tone.WARNING));
         String name = v.get(CROP).orElse("Blocks/s");
         if (winner.equals(name)) rows.add(Ui.chip("New best", Tone.SUCCESS));
-        if (v.get(CAP_PERCENT).isPresent()) rows.add(Ui.meter(percent / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
+        if (v.get(CAP_PERCENT).isPresent()) rows.add(Ui.meter(percent / 100f, tone));
         v.get(RUN).ifPresent(rate -> rows.add(Ui.row("This run", rate + "/s" + v.get(PEAK)
                 .map(p -> " · peak " + p + "/s").orElse(""))));
         v.get(MISSED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Missed",

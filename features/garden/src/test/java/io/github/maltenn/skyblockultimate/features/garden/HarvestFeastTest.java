@@ -92,7 +92,7 @@ class HarvestFeastTest {
         now = now.plusSeconds(1200);
         start();
         assertEquals("Carrot, Potato, Melon, Cactus", values.get(CROPS).orElseThrow());
-        assertEquals("Wheat in 3h 00m", values.get(NEXT).orElseThrow());
+        assertEquals("Wheat in 3h 0m", values.get(NEXT).orElseThrow());
     }
 
     @Test void offIslandAndAnywhere() {

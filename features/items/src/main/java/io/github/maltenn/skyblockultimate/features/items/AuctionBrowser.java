@@ -299,7 +299,7 @@ public final class AuctionBrowser implements Feature {
             var entry = rated.entry();
             var item = entry.listing().item();
             long delta = rated.verdict().percent();
-            String text = Format.coins(rated.price()) + " · " + (delta > 0 ? "+" : "") + delta + "%";
+            String text = Format.coins(rated.price()) + " · " + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%";
             if (rated.verdict().uncertain()) text += "?";
             if (entry.end() != Long.MAX_VALUE) text += " · " + remaining(entry.end() - now);
             if (entry.page() != state.page()) text += " · p" + entry.page();
@@ -332,7 +332,7 @@ public final class AuctionBrowser implements Feature {
         if (day > 0) {
             long trend = three > 0 ? Math.round((day / three - 1) * 100) : 0;
             rows.add(Ui.row("Median 1d", Format.coins(day)
-                    + (three > 0 ? " · " + (trend > 0 ? "+" : "") + trend + "%" : "")));
+                    + (three > 0 ? " · " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend) + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->

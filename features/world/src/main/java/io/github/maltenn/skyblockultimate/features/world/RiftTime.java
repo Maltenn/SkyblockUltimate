@@ -242,7 +242,7 @@ public final class RiftTime implements Feature {
         }
         if (settings.get(CHANGES)) reader.get(LAST_CHANGE).ifPresent(delta -> {
             long amount = Math.abs(delta);
-            rows.add(Ui.hint((delta > 0 ? "+" : "-") + (amount < 60 ? amount + "s" : RiftClock.format(amount)) + " Rift Time"));
+            rows.add(Ui.hint((delta > 0 ? "+" : "−") + (amount < 60 ? amount + "s" : RiftClock.format(amount)) + " Rift Time"));
         });
         if (settings.get(RiftUbik.ROW)) reader.get(RiftUbik.LEFT).ifPresent(secondsLeft -> {
             boolean ready = reader.get(RiftUbik.READY).orElse(false);

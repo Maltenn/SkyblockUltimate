@@ -3114,7 +3114,7 @@ selected class from slot 45. Then use `/pf` anywhere. Only Catacombs listings ge
 so Kuudra heads in the same menu stay untouched. The helper only draws. It never clicks,
 refreshes, joins, kicks, sends chat or looks up stats.
 
-The corner shows E, F1–F7 or M1–M7. A dot indicates room in the party. Hypixel's lock
+The corner shows E, F1–F7 or M1–M7; the panel says how many of five are in. Hypixel's lock
 message takes priority and dims the slot. Green means your selected class is missing,
 there is space and all listed minimums are satisfied. Amber means your class is taken.
 Other parties stay neutral. Hover to see the roster, missing classes, how many of your

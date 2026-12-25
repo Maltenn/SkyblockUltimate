@@ -93,7 +93,7 @@ final class MinionCards {
             double newTime = after.time().getAsDouble();
             gain = 100 * (oldTime / newTime - 1);
             if (gain != 0) rows.add(Ui.row("Speed",
-                    String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain)));
+                    String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain).replace('-', '−')));
         }
         if (storage && before.storage().isPresent() && after.storage().isPresent()
                 && before.storage().getAsLong() != after.storage().getAsLong()) {

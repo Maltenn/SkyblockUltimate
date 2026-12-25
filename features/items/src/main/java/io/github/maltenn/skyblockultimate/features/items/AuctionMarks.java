@@ -25,8 +25,8 @@ final class AuctionMarks {
     }
 
     private static String label(long percent) {
-        if (percent <= -100) return "-100";
-        if (percent < 100) return (percent > 0 ? "+" : "") + percent + "%";
+        if (percent <= -100) return "−100";
+        if (percent < 100) return (percent > 0 ? "+" : percent < 0 ? "−" : "") + Math.abs(percent) + "%";
         double ratio = 1 + percent / 100.0;
         if (ratio < 9.95) return String.format(Locale.ROOT, "%.1fx", ratio);
         return ratio >= 999.5 ? "999+" : Math.round(ratio) + "x";

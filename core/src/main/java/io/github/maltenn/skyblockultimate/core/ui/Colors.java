@@ -34,6 +34,18 @@ public final class Colors {
         return withAlpha(argb, Math.round((argb >>> 24) * factor));
     }
 
+    private static final int READABLE = 96;
+
+    /**
+     * The colour light enough for text straight over the world: dark blue, dark red or black move toward
+     * white until they read, every other colour stays as it is.
+     */
+    public static int readable(int argb) {
+        int light = ((argb >> 16 & 0xFF) * 54 + (argb >> 8 & 0xFF) * 183 + (argb & 0xFF) * 19) >> 8;
+        return light >= READABLE ? argb
+                : mix(argb, argb | 0x00FFFFFF, (READABLE - light) / (float) (255 - light));
+    }
+
     /** The RGB of {@code rgb} with the alpha of {@code alphaFrom}. */
     public static int rgbWithAlphaOf(int rgb, int alphaFrom) {
         return alphaFrom & 0xFF000000 | rgb & 0x00FFFFFF;

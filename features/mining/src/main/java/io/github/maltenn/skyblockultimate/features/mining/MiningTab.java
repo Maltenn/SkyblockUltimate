@@ -139,7 +139,7 @@ final class MiningTab {
     }
 
     private static String tenths(long n, long tenths, String unit) {
-        return (n < 0 ? "-" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
+        return (n < 0 ? "−" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
     }
 
     /** The best loot, published as {@code Frozen Scute 1.1M · Glacite Jewel 95k}: one row for each item. */
@@ -151,9 +151,9 @@ final class MiningTab {
         }
     }
 
-    /** {@code 1,234,567}. */
+    /** {@code 1,234,567}, a loss with the real minus sign. */
     static String grouped(long n) {
-        String digits = Long.toString(n);
+        String digits = Long.toString(n).replace('-', '−');
         int sign = n < 0 ? 1 : 0;
         if (digits.length() - sign <= 3) return digits;
         var out = new StringBuilder(digits.length() + 6);

@@ -59,7 +59,7 @@ final class RabbitCards {
     }
 
     private static Element waitRow(long seconds) {
-        return Ui.row("Stray wait", seconds < 10 ? "0:0" + seconds : "0:" + seconds, Tone.INFO);
+        return Ui.row("Stray wait", seconds + "s", Tone.INFO);
     }
 
     static Element waitOnly(ValueReader r) {
