@@ -29,7 +29,7 @@ final class ShopPatterns {
             "250 Copper", "250 Brass", "1,500 Brass");
     /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED */
     static final TextPattern PESTS = TextPattern.of(KEY + "pests", UNIT + "Pests?", "40 Pests", "1 Pest", "1,500 Pests");
-    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED form, the Kernel examples are built from it */
+    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount, the Kernel examples are built from it; UNVERIFIED */
     static final TextPattern KERNELS = TextPattern.of(KEY + "kernels", UNIT + "Kernels?", "25 Kernels", "1 Kernel", "1,000 Kernels");
     /** Source: SkyHanni CurrencyApi.kt kernel.amount; OBSERVED */
     static final TextPattern OWN_KERNELS = TextPattern.anchored(KEY + "own_kernels", "Your Kernels: ",
