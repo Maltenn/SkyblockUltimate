@@ -9,7 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
