@@ -13,13 +13,10 @@ import java.util.Set;
 
 /** Stable profile keys, independent of display names and chat wording. */
 final class SeaCreatureCatalog {
-    record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
-        Species {
-            messages = List.copyOf(messages);
-        }
-
-        String counter() {
-            return "species." + key;
+    record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages,
+                   String counter) {
+        Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
+            this(key, name, category, rarity, rare, List.copyOf(messages), "species." + key);
         }
     }
 

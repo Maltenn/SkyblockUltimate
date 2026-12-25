@@ -191,7 +191,12 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
     /** Callbacks registered while no feature runs belong to the game side and stay as they are. */
     @Override
     public <T> Consumer<? super T> guard(String during, Consumer<? super T> callback) {
-        return running == null ? callback : running.<T>guarded(during, callback);
+        return running == null ? callback : running.<T>guarded(during, null, callback);
+    }
+
+    @Override
+    public <T> Consumer<? super T> guard(String during, Id what, Consumer<? super T> callback) {
+        return running == null ? callback : running.<T>guarded(during, what, callback);
     }
 
     /** Counts an error against its feature and switches the feature off when it keeps failing. */
@@ -240,6 +245,7 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
         entry.introduced = true;
         ActiveContext outer = running;
         running = active;
+        Id metered = CostMeter.enter(entry.descriptor.id());
         try {
             Feature feature = Objects.requireNonNull(entry.descriptor.factory().get(), "factory returned null");
             feature.activate(active);
@@ -248,6 +254,7 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
             errorLog.report(entry.descriptor.id(), "activation", e);
             recordError(entry, "activation", e, true);
         } finally {
+            CostMeter.leave(metered);
             running = outer;
         }
     }
@@ -256,7 +263,12 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
         ActiveContext active = entry.active;
         entry.active = null;
         if (active != null) {
-            active.closeAll(errorLog);
+            Id metered = CostMeter.enter(entry.descriptor.id());
+            try {
+                active.closeAll(errorLog);
+            } finally {
+                CostMeter.leave(metered);
+            }
         }
     }
 
@@ -289,23 +301,11 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
 
         private final Id id;
         private final Deque<AutoCloseable> owned = new ArrayDeque<>();
-        private final Scheduler scopedScheduler;
+        private Scheduler scopedScheduler;
         private boolean closed;
 
         ActiveContext(Id id) {
             this.id = id;
-            Scheduler raw = scheduler.scopedTo(id);
-            this.scopedScheduler = new Scheduler() {
-                @Override
-                public Subscription after(int delayTicks, Runnable task) {
-                    return own(raw.after(delayTicks, task));
-                }
-
-                @Override
-                public Subscription every(int periodTicks, Runnable task) {
-                    return own(raw.every(periodTicks, task));
-                }
-            };
         }
 
         @Override
@@ -320,6 +320,20 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
 
         @Override
         public Scheduler scheduler() {
+            if (scopedScheduler == null) {
+                Scheduler raw = scheduler.scopedTo(id);
+                scopedScheduler = new Scheduler() {
+                    @Override
+                    public Subscription after(int delayTicks, Runnable task) {
+                        return own(raw.after(delayTicks, task));
+                    }
+
+                    @Override
+                    public Subscription every(int periodTicks, Runnable task) {
+                        return own(raw.every(periodTicks, task));
+                    }
+                };
+            }
             return scopedScheduler;
         }
 
@@ -334,7 +348,7 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
          * A feature's own callback: its error counts against this feature and stops nothing else.
          * Unguarded it would skip the other observers and break off whatever changed the value.
          */
-        private <T> Consumer<T> guarded(String during, Consumer<? super T> callback) {
+        private <T> Consumer<T> guarded(String during, Id what, Consumer<? super T> callback) {
             Objects.requireNonNull(callback);
             return value -> {
                 if (closed) {
@@ -342,11 +356,13 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
                 }
                 ActiveContext outer = running;
                 running = this;
+                Id metered = CostMeter.enter(id);
                 try {
                     callback.accept(value);
                 } catch (RuntimeException | LinkageError | AssertionError e) {
-                    report(id, during, e);
+                    report(id, what == null ? during : during + what, e);
                 } finally {
+                    CostMeter.leave(metered);
                     running = outer;
                 }
             };

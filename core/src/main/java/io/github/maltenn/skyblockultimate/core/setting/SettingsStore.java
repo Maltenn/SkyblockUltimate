@@ -42,7 +42,8 @@ public final class SettingsStore implements Settings {
     private final Set<Id> sessionOnly = new HashSet<>();
     private final Map<Id, JsonElement> userValues = new TreeMap<>();
     private final Map<Id, Object> overrides = new HashMap<>();
-    private final Map<Id, List<Listener<?>>> listeners = new HashMap<>();
+    /** By setting, the first of a chain: an island change adds 1,500, nearly every one alone. */
+    private final Map<Id, Listener<?>> listeners = new HashMap<>();
     /** Decoded answers, read many times a frame; emptied by any change. Only the client thread uses it. */
     private final Map<Setting<?>, Object> decoded = new IdentityHashMap<>();
     private Runnable onUserChange = () -> { };
@@ -119,14 +120,33 @@ public final class SettingsStore implements Settings {
     public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
         clientThread.check("Settings.onChange");
         Listener<T> entry = new Listener<>(setting,
-                guard.guard("setting " + setting.id(), Objects.requireNonNull(listener)));
-        listeners.computeIfAbsent(setting.id(), id -> new ArrayList<>()).add(entry);
-        return () -> {
-            List<Listener<?>> list = listeners.get(setting.id());
-            if (list != null && list.remove(entry) && list.isEmpty()) {
-                listeners.remove(setting.id());
+                guard.guard("setting ", setting.id(), Objects.requireNonNull(listener)));
+        Listener<?> last = listeners.putIfAbsent(setting.id(), entry);
+        if (last != null) {
+            while (last.next != null) {
+                last = last.next;
             }
-        };
+            last.next = entry;
+        }
+        return entry;
+    }
+
+    private void remove(Listener<?> gone) {
+        Listener<?> before = listeners.get(gone.setting.id());
+        if (before == gone) {
+            if (gone.next == null) {
+                listeners.remove(gone.setting.id());
+            } else {
+                listeners.put(gone.setting.id(), gone.next);
+            }
+            return;
+        }
+        while (before != null && before.next != gone) {
+            before = before.next;
+        }
+        if (before != null) {
+            before.next = gone.next;
+        }
     }
 
     /** Forces a value regardless of the user's choice, until {@link #clearOverride}. Not saved. */
@@ -244,17 +264,35 @@ public final class SettingsStore implements Settings {
         mutation.run();
         decoded.clear();
         T after = get(setting);
-        List<Listener<?>> list = listeners.get(setting.id());
-        if (list != null && !before.equals(after)) {
-            for (Listener<?> listener : List.copyOf(list)) {
-                listener.notifyChanged(this);
-            }
+        if (before.equals(after)) {
+            return;
         }
+        // Those of this moment, whatever a listener adds or closes.
+        List<Listener<?>> all = new ArrayList<>();
+        for (Listener<?> one = listeners.get(setting.id()); one != null; one = one.next) {
+            all.add(one);
+        }
+        all.forEach(Listener::notifyChanged);
     }
 
-    private record Listener<T>(Setting<T> setting, Consumer<? super T> consumer) {
-        void notifyChanged(SettingsStore store) {
-            consumer.accept(store.get(setting));
+    /** Its own subscription, and a link in its setting's chain. */
+    private final class Listener<T> implements Subscription {
+        final Setting<T> setting;
+        final Consumer<? super T> consumer;
+        Listener<?> next;
+
+        Listener(Setting<T> setting, Consumer<? super T> consumer) {
+            this.setting = setting;
+            this.consumer = consumer;
+        }
+
+        void notifyChanged() {
+            consumer.accept(get(setting));
+        }
+
+        @Override
+        public void close() {
+            remove(this);
         }
     }
 }
