@@ -257,6 +257,7 @@ public final class FishingTracker implements Feature {
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
             loot.bobber(tenths.isPresent());
         }));
+        context.own(creatures.onReset(publish));
         context.scheduler().every(100, publish);
         publish.run();
 

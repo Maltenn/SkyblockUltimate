@@ -131,6 +131,7 @@ public final class Powder implements Feature {
                 perHour.get(type).set(Math.round(tracker.perHour(type.counter())));
             }
         };
+        context.own(tracker.onReset(publishRates));
         MiningTab.watch(context, "Powders", widget -> {
             if (widget.isEmpty()) {
                 return;

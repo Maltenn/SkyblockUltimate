@@ -61,6 +61,7 @@ public final class VisitorLog implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("garden_visitors"));
+        context.own(tracker.onReset(this::publish));
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);

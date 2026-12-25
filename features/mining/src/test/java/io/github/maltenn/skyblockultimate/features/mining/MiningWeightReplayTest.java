@@ -137,6 +137,11 @@ class MiningWeightReplayTest {
         assertEquals(1696, tracker.session("live"));
         assertEquals(List.of("mining.weight_complete", "mining.weight_milestone"), events);
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        // Midnight passes while the player rests.
+        now = now.plus(java.time.Duration.ofDays(1));
+        game.ticks(1200);
+        assertTrue(values.get(Id.of("mining.weight_today")).isEmpty());
+        assertTrue(values.get(Id.of("mining.weight_session")).isPresent());
         profile(2);
         assertTrue(values.get(Id.of("mining.weight")).isEmpty());
         profile(1);

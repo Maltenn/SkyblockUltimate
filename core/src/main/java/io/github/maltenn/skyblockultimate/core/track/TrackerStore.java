@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -19,8 +20,11 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -112,14 +116,25 @@ public final class TrackerStore implements Trackers {
         sessions.clear();
     }
 
-    /** For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. */
-    public void damageLabels() {
+    /**
+     * For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. Run the result
+     * to have the labels of before back.
+     */
+    public Runnable damageLabels() {
+        JsonObject sound = labels.deepCopy();
         for (var tracker : labels.entrySet()) {
             JsonObject group = tracker.getValue().getAsJsonObject();
             for (String key : Set.copyOf(group.keySet())) {
                 group.addProperty(key, "damaged");
             }
         }
+        return () -> labels = sound;
+    }
+
+    /** For tests: the trackers with something counted this session. */
+    public List<Id> counting() {
+        return sessions.entrySet().stream().filter(e -> !e.getValue().amounts.isEmpty()).map(Map.Entry::getKey)
+                .sorted(Comparator.comparing(Id::value)).toList();
     }
 
     /** For tests: what the save of this profile holds now, one entry per counter ({@code #}) and label ({@code @}). */
@@ -235,6 +250,7 @@ public final class TrackerStore implements Trackers {
 
     private final class Handle implements Tracker {
         private final Id id;
+        private final List<Runnable> resets = new ArrayList<>();
 
         Handle(Id id) {
             this.id = id;
@@ -361,6 +377,21 @@ public final class TrackerStore implements Trackers {
         public void resetSession() {
             thread.check("Tracker.resetSession");
             sessions.remove(id);
+            for (Runnable listener : List.copyOf(resets)) {
+                try {
+                    listener.run();
+                } catch (RuntimeException e) {
+                    problems.accept("Tracker " + id + " could not show its reset: " + e);
+                }
+            }
+        }
+
+        @Override
+        public Subscription onReset(Runnable listener) {
+            thread.check("Tracker.onReset");
+            Runnable own = Objects.requireNonNull(listener)::run; // so that closing never removes an equal one
+            resets.add(own);
+            return () -> resets.remove(own);
         }
     }
 }

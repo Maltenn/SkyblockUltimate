@@ -117,6 +117,10 @@ public final class LootshareRange implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("fishing_lootshare"));
+        context.own(tracker.onReset(() -> {
+            book.clearBest();
+            publish();
+        }));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         target = context.own(values.publish(TARGET));
         distance = context.own(values.publish(DISTANCE));

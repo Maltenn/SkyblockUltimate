@@ -135,6 +135,11 @@ public final class LassoHunt implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_lasso"));
+        context.own(tracker.onReset(() -> {
+            earlyCounted = false; // the early reel it stands for is no longer counted
+            publishSession();
+            refreshCard();
+        }));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         target = context.own(values.publish(TARGET));

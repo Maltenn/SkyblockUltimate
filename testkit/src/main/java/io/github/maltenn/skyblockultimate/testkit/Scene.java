@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -82,6 +83,17 @@ final class Scene {
 
     boolean onSkyblock() {
         return location != null && "SKYBLOCK".equals(location.serverType());
+    }
+
+    boolean profileKnown() {
+        return profileId != null
+                && ProfileState.PROFILE_ID.compiled().matcher(profileId.text().plain()).matches();
+    }
+
+    static boolean namesProfile(Fact fact) {
+        return fact instanceof Facts.Chat chat && (chat.text().plain().startsWith("Profile ID:")
+                || chat.text().plain().startsWith("You are playing on profile:")
+                || chat.text().plain().startsWith("Your profile was changed to:"));
     }
 
     /**

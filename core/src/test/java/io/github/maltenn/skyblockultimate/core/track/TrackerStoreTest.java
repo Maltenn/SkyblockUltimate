@@ -78,6 +78,27 @@ class TrackerStoreTest {
     }
 
     @Test
+    void aResetIsToldToWhoeverShowsTheSession() {
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins"));
+        List<Double> shown = new ArrayList<>();
+        var broken = coins.onReset(() -> {
+            throw new IllegalStateException("card");
+        });
+        var first = coins.onReset(() -> shown.add(coins.session("net")));
+        coins.add("net", 5);
+        store.tracker(Id.of("coins")).resetSession();
+        assertEquals(List.of(0.0), shown);
+        assertEquals(1, problems.size());
+        assertEquals(5, coins.total("net"));
+        broken.close();
+        first.close();
+        coins.resetSession();
+        assertEquals(1, shown.size());
+        assertEquals(1, problems.size());
+    }
+
+    @Test
     void ratesUseActiveTimeOnly() {
         Tracker coins = store().tracker(Id.of("coins"));
         coins.add("net", 1_000);

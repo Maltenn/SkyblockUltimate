@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.Reading;
 import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.State;
 import java.time.InstantSource;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +59,7 @@ public final class MiningWeight implements Feature {
     private Party party;
     private WeightInputs inputs;
     private WeightHistory history;
+    private LocalDate shownDay;
     private WeightCosts costs;
     private String error;
     private final Set<String> islands = new HashSet<>();
@@ -73,6 +75,7 @@ public final class MiningWeight implements Feature {
         triggers = context.service(Triggers.class);
         party = context.service(Party.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_weight"));
+        context.own(tracker.onReset(() -> refresh(Change.NONE)));
         for (String key : List.of("", "experience", "collection", "powder", "misc", "session", "today", "per_hour")) {
             String name = key.isEmpty() ? ID : ID + "_" + key;
             outputs.put(key, context.own(values.publish(ValueKey.of(name, Double.class))));
@@ -128,6 +131,10 @@ public final class MiningWeight implements Feature {
         context.own(() -> {
             if (attached()) history.save(clock.millis());
         });
+        // Whoever stops mining before midnight has gained nothing today.
+        context.scheduler().every(1200, () -> {
+            if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
+        });
     }
 
     private void configure() {
@@ -140,6 +147,10 @@ public final class MiningWeight implements Feature {
             costs = WeightCosts.DEFAULT;
             error = e.getMessage() + " · using defaults";
         }
+    }
+
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
     }
 
     private boolean attached() {
@@ -262,7 +273,7 @@ public final class MiningWeight implements Feature {
             boolean active = before != null && before.ready();
             long delta = active ? score.total() - before.total() : 0;
             if (change == Change.QUIET || change == Change.CORRECTION) history.correct(delta);
-            gains = history.update(clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(), clock.millis(),
+            gains = history.update(shownDay = today(), clock.millis(),
                     score.total(), settings.get(DAYS).intValue(),
                     change == Change.LIVE ? delta : 0);
             milestones(score, active ? change : Change.NONE, weight);

@@ -127,6 +127,7 @@ public final class CapsuleHelper implements Feature {
             values = context.service(Values.class);
             triggers = context.service(Triggers.class);
             book = new CapsuleBook(context.service(Trackers.class).tracker(Id.of("foraging_capsule")));
+            context.own(book.tracker().onReset(this::refresh));
             shapes = context.own(context.service(WorldShapes.class).add(List.of()));
             card = new Output<>(context, CapsuleCard.KEY);
             target = new Output<>(context, TARGET);

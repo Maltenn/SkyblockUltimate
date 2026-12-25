@@ -184,6 +184,7 @@ public final class SlayerTracker implements Feature {
                 average.clear();
             }
         };
+        context.own(tracker.onReset(publishRates));
         context.on(SidebarChanged.class, e -> {
             Optional<Quest> quest = quest(e.sidebar());
             rng.sidebar(quest);
