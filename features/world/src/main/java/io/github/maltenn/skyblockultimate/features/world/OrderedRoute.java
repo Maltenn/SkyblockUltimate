@@ -89,8 +89,8 @@ public final class OrderedRoute implements Feature {
                 rows.add(Ui.row("Lap " + lap, seconds + "s"));
                 rows.add(Ui.row("Best lap", best + "s"));
             }
-            String speed = pace > 0 ? String.format(Locale.ROOT, "%.1f stops/min · ", pace) : "";
-            rows.add(Ui.row("Pace", speed + skipped + " skipped"));
+            if (pace > 0) rows.add(Ui.row("Pace", String.format(Locale.ROOT, "%.1f stops/min", pace)));
+            if (skipped > 0) rows.add(Ui.row("Skipped", skipped + (skipped == 1 ? " stop" : " stops")));
             return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, tone)), rows);
         }
     }
@@ -219,9 +219,9 @@ public final class OrderedRoute implements Feature {
             case "next", "skip" -> { return step(steps(value)); }
             case "back" -> { return step(-steps(value)); }
             case "jump" -> {
-                int number = number(value, "Use /sbu route jump <stop>");
+                int number = number(value, "Say which stop, like /sbu route jump 5");
                 walking();
-                if (!walker.jump(number)) throw new IllegalArgumentException("No stop " + number + " or later");
+                if (!walker.jump(number)) throw new IllegalArgumentException("This route has no stop " + number + " or later");
                 return moved();
             }
             case "restart" -> {
@@ -249,7 +249,7 @@ public final class OrderedRoute implements Feature {
             case "optimize" -> { return copy(value, null); }
             case "structure" -> {
                 int split = value.lastIndexOf(' ');
-                String usage = "Use /sbu route structure <name> <stops>";
+                String usage = "Say the route and how many stops, like /sbu route structure gem 20";
                 if (split < 1) throw new IllegalArgumentException(usage);
                 return copy(value.substring(0, split).strip(), number(value.substring(split + 1), usage));
             }
@@ -258,7 +258,7 @@ public final class OrderedRoute implements Feature {
     }
 
     private String use(String name) {
-        if (name.isEmpty()) throw new IllegalArgumentException("Use /sbu route use <name>");
+        if (name.isEmpty()) throw new IllegalArgumentException("Say which route, like /sbu route use " + example());
         Route route = lookup(name);
         settings.set(ROUTE, route.key().isEmpty() ? "route" : route.name());
         return status();
@@ -270,11 +270,12 @@ public final class OrderedRoute implements Feature {
         // Hidden groups such as races can be named too, so look at everything saved here.
         var here = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         return RouteBook.find(here, name).orElseThrow(() -> new IllegalArgumentException(
-                "No route \"" + name + "\" here" + (book.isEmpty() ? "" : ". Here: " + names())));
+                "No route \"" + name + "\" here" + (book.isEmpty() ? ". Save its stops with /sbu waypoint add " + name + " 1"
+                        : ". Here: " + names())));
     }
 
     private String copy(String name, Integer count) {
-        if (name.isEmpty()) throw new IllegalArgumentException("Use /sbu route optimize <name>");
+        if (name.isEmpty()) throw new IllegalArgumentException("Say which route, like /sbu route optimize " + example());
         Route route = lookup(name);
         List<Waypoint> source = route.stops().stream().map(RouteBook.Stop::waypoint).toList();
         List<Waypoint> result;
@@ -283,21 +284,21 @@ public final class OrderedRoute implements Feature {
             double weight = settings.get(HEIGHT_WEIGHT);
             var loop = RouteTools.optimize(source, weight);
             if (!loop.shorter()) return loop.limited()
-                    ? "Search limit reached without finding a shorter loop. Nothing saved."
+                    ? "Found no shorter loop in time. Nothing saved."
                     : "No shorter loop found. Nothing saved.";
             result = loop.points();
             double saved = loop.before() - loop.after();
-            report = String.format(Locale.ROOT, "%.2f to %.2f, %s %sblocks saved", loop.before(), loop.after(),
-                    saved < 0.01 ? "<0.01" : String.format(Locale.ROOT, "%.2f", saved),
-                    weight == 1 ? "" : "weighted ");
+            report = String.format(Locale.ROOT, "%.2f to %.2f blocks%s, %s shorter", loop.before(), loop.after(),
+                    weight == 1 ? "" : " with climbing counted",
+                    saved < 0.01 ? "under 0.01" : String.format(Locale.ROOT, "%.2f", saved));
         } else {
             result = RouteTools.structure(source, count);
             report = source.size() + " to " + count + " stops";
         }
         var saved = waypoints.savedOn(island);
         if (saved.size() + result.size() > COPY_LIMIT)
-            throw new IllegalArgumentException("Not enough waypoint space here for " + result.size()
-                    + " stops (copy limit " + COPY_LIMIT + "). Nothing saved.");
+            throw new IllegalArgumentException("This island has " + saved.size() + " waypoints, and " + result.size()
+                    + " more would pass the limit of " + COPY_LIMIT + ". Nothing saved");
         String target = RouteTools.freeName(saved, route.name(), count == null ? "short" : "check");
         var additions = new ArrayList<Waypoint>(result.size());
         for (Waypoint point : result) {
@@ -305,7 +306,12 @@ public final class OrderedRoute implements Feature {
                     point.x(), point.y(), point.z(), point.argb(), point.mark()));
         }
         if (!waypoints.append(island, additions)) throw new IllegalArgumentException("Could not save " + target);
-        return target + ": " + report;
+        return "Saved " + target + ": " + report;
+    }
+
+    /** A name for an example: a route of this island where there is one. */
+    private String example() {
+        return book.isEmpty() ? "gem" : book.getFirst().name();
     }
 
     private String names() {
@@ -316,7 +322,7 @@ public final class OrderedRoute implements Feature {
         if (walker == null) {
             if (!shaft.isEmpty()) return (book.isEmpty() ? "No route here" : "Routes here: " + names())
                     + ". Name one " + shaft + " and it starts in every shaft of this kind";
-            return book.isEmpty() ? "No route here. Save places with /sbu waypoint add <name> 1, <name> 2"
+            return book.isEmpty() ? "No route here. Save places as gem 1, gem 2 and so on with /sbu waypoint add gem 1"
                     : "Routes here: " + names();
         }
         return active.name() + (walker.finished() ? ": done"
@@ -324,11 +330,11 @@ public final class OrderedRoute implements Feature {
     }
 
     private void walking() {
-        if (walker == null) throw new IllegalArgumentException("No route is active. /sbu route use <name>");
+        if (walker == null) throw new IllegalArgumentException("No route is running. Start one with /sbu route use " + example());
     }
 
     private static int steps(String text) {
-        return text.isEmpty() ? 1 : number(text, "Use /sbu route next [stops]");
+        return text.isEmpty() ? 1 : number(text, "Say how many stops, like /sbu route next 2");
     }
 
     private static int number(String text, String use) {
@@ -338,7 +344,7 @@ public final class OrderedRoute implements Feature {
 
     private String step(int steps) {
         walking();
-        if (!walker.move(steps)) throw new IllegalArgumentException("The route ends there");
+        if (!walker.move(steps)) throw new IllegalArgumentException("The route has no more stops that way");
         return moved();
     }
 

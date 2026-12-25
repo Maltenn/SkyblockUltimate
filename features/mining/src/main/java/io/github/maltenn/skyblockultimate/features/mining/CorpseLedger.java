@@ -111,26 +111,28 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         tracker.add("coins", profit());
     }
 
+    static final String UNKNOWN = "price unknown";
+
     static String signed(long coins) {
         return (coins > 0 ? "+" : "") + compact(coins);
     }
 
-    /** {@code ~} marks a total that misses loot without an NPC price. With nothing else in it, it is unknown. */
+    /** {@code or more} marks a total that misses loot without an NPC price. With nothing else in it, it is unknown. */
     static String amount(long coins, boolean partial) {
         if (!partial) return signed(coins);
-        return coins == 0 ? "?" : "~" + signed(coins);
+        return coins == 0 ? UNKNOWN : signed(coins) + " or more";
     }
 
-    String net() { return missingKey ? "?" : amount(profit(), partial); }
+    String net() { return missingKey ? UNKNOWN : amount(profit(), partial); }
 
     String hover() {
         List<String> lines = new ArrayList<>();
         for (Reward reward : rewards) {
             lines.add(reward.name() + (reward.count() > 1 ? " ×" + reward.count() : "")
-                    + "  " + (reward.priced() ? compact(reward.value()) : "?"));
+                    + "  " + (reward.priced() ? compact(reward.value()) : "no price"));
         }
         block.type().key().ifPresent(key -> lines.add(MiningTab.titleCase(key.replace('_', ' '))
-                + " " + (block.keySaved() ? "saved" : missingKey ? "?" : cost == 0 ? "used" : signed(-cost))));
+                + " " + (block.keySaved() ? "saved" : missingKey ? "no price" : cost == 0 ? "used" : signed(-cost))));
         if (block.powder() > 0) lines.add("Glacite Powder +" + compact(block.powder())
                 + (powderCoins > 0 ? " (" + compact(powderCoins) + " coins)" : ""));
         if (block.hotmXp() > 0) lines.add("HotM XP +" + compact(block.hotmXp()));

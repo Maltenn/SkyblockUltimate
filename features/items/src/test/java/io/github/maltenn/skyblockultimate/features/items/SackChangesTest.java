@@ -111,7 +111,7 @@ class SackChangesTest {
         assertEquals("+1,200 Enchanted Diamond · −3 Wolf's Tooth", value(SackChanges.LAST_CHANGE));
         assertEquals(List.of("chat [SBU] Sacks +1,200 −3 · +2.28M"), harness.alerts());
         assertEquals("+1,200 Enchanted Diamond  2.28M\n−3 Wolf's Tooth  30\n"
-                + "Added 2.28M · Removed 30 · Net +2.28M\nMarket", harness.hovers().getFirst());
+                + "Added 2.28M · Removed 30 · Net +2.28M\nMarket prices", harness.hovers().getFirst());
         assertFalse(ChatPatterns.SACKS.compiled().matcher(harness.alerts().getFirst()).matches());
         assertEquals(2280000, tracker.total("added_value"));
         assertEquals(30, tracker.total("removed_value"));
@@ -149,7 +149,7 @@ class SackChangesTest {
         assertEquals(1L, changes.getFirst().get("unpriced"));
         assertEquals("", rows.getLast().get("item_id"));
         assertEquals(0.0, rows.getLast().get("value"));
-        assertTrue(harness.hovers().getFirst().contains("Mystery  unpriced"));
+        assertTrue(harness.hovers().getFirst().contains("Mystery  no price"));
         assertTrue(harness.hovers().getFirst().contains("1 other item not listed by Hypixel"));
         var matcher = SackPatterns.SUMMARY.compiled().matcher(BOTH);
         assertTrue(matcher.matches());
@@ -164,7 +164,7 @@ class SackChangesTest {
     void unknownOnlyKeepsNamesWithoutInventingAQuote() {
         chat(COAL, "+4 Unlisted (Mining Sack)");
         assertEquals("chat [SBU] Sacks +4", harness.alerts().getFirst());
-        assertEquals("Unlisted ?", value(SackChanges.TOP));
+        assertEquals("Unlisted no price", value(SackChanges.TOP));
         assertTrue(value(SackChanges.PANEL).incomplete());
         settings.set(SackChanges.CHAT, "value");
         chat(COAL, "+4 Unlisted (Mining Sack)");
@@ -197,7 +197,7 @@ class SackChangesTest {
         settings.set(SackChanges.MIN_VALUE, 8L);
         chat("[Sacks] -4 items. (Last 30s.)", "-4 Coal (Mining Sack)");
         assertEquals("chat [SBU] Sacks −4 · −8", harness.alerts().getFirst());
-        assertTrue(harness.hovers().getFirst().endsWith("NPC"));
+        assertTrue(harness.hovers().getFirst().endsWith("NPC prices"));
         assertEquals(0, tracker.total("net_value"));
     }
 
@@ -266,7 +266,7 @@ class SackChangesTest {
         harness.prices().valuation(Valuation.NPC);
         chat(COAL, DETAIL);
         assertEquals(8, tracker.total("net_value"));
-        assertTrue(harness.hovers().getFirst().endsWith("NPC"));
+        assertTrue(harness.hovers().getFirst().endsWith("NPC prices"));
         assertTrue(SackDisplay.content(harness.session().values()).toString().contains("NPC"));
         chat(BOTH, IN, OUT);
         assertEquals(1L, changes.getLast().get("unpriced"));

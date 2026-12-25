@@ -190,9 +190,9 @@ class KuudraSpotsTest {
         feet = new Vec3(-139.5, 78, -89.5);
         held.set(PEARL);
         scan();
-        assertEquals(List.of("Safe?"), labels().stream().filter(s -> s.endsWith("?")).distinct().toList());
+        assertEquals(List.of("Safe (maybe)"), labels().stream().filter(s -> s.endsWith("(maybe)")).distinct().toList());
         settings.set(SAFE_SPOTS, false);
-        assertTrue(labels().contains("Throw · Square?"), "Without that mark the place gets its own");
+        assertTrue(labels().contains("Throw · Square (maybe)"), "Without that mark the place gets its own");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().equals(Box.block(-140, 78, -90))));
     }
 
@@ -200,9 +200,9 @@ class KuudraSpotsTest {
     void bundledSpotsAreQuietAndSurviveAWarp() {
         feet = new Vec3(-100, 78, -110);
         scan();
-        assertEquals(List.of("Safe?", "Safe?"), labels());
+        assertEquals(List.of("Safe (maybe)", "Safe (maybe)"), labels());
         held.set(PEARL);
-        assertEquals(List.of("Equals", "Safe?", "Safe?", "Throw · Shop?"), labels(),
+        assertEquals(List.of("Equals", "Safe (maybe)", "Safe (maybe)", "Throw · Shop (maybe)"), labels(),
                 "The pile aimed at, and only the nearest place to throw from");
         assertTrue(values.get(PITCH).isPresent(), "The first run needs no learned place");
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!"), false));
@@ -210,10 +210,10 @@ class KuudraSpotsTest {
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!"), false));
         assertTrue(values.get(PITCH).isPresent());
         settings.set(STAND_SPOTS, false);
-        assertEquals(List.of("Equals", "Safe?", "Safe?"), labels());
+        assertEquals(List.of("Equals", "Safe (maybe)", "Safe (maybe)"), labels());
         settings.set(STAND_SPOTS, true);
         settings.set(OWN_SPOTS, "-90 78 -128 Mine");
-        assertEquals(List.of("Equals", "Mine", "Safe?", "Throw · Shop?"), labels());
+        assertEquals(List.of("Equals", "Mine", "Safe (maybe)", "Throw · Shop (maybe)"), labels());
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: OMG! Great work collecting my supplies!"), false));
         assertTrue(shapes().isEmpty(), "Nothing after supplies");
         location("mini2", "hub");
@@ -222,7 +222,7 @@ class KuudraSpotsTest {
         location("mini3", "kuudra");
         held.clear();
         scan();
-        assertTrue(labels().containsAll(List.of("Mine", "Safe?")), labels().toString());
+        assertTrue(labels().containsAll(List.of("Mine", "Safe (maybe)")), labels().toString());
         settings.set(SAFE_SPOTS, false);
         settings.set(STAND_SPOTS, false);
         assertTrue(shapes().isEmpty());

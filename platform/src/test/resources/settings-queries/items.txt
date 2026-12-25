@@ -254,6 +254,49 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+forgot my guardian pet > items.guardian_check
+is my pet worth selling > items.george
+when will my bazaar order fill > items.bazaar_fill
+how much money did i make flipping > items.bazaar_flip
+place my order again > items.bazaar_reorder
+bz limit left today > items.bazaar_limit
+which books fit my sword > items.anvil
+double enchant lines > items.enchant_duplicates
+what does my compactor make > items.compactor
+is my deletor on > items.compactor
+which dungeon drops are safe to sell > items.dungeon_salvage
+perfect drop > items.dungeon_quality
+bits until next fame rank > items.fame
+gauntlet beside inventory > items.equipment
+did i lose money on experiments > items.experiment_profit
+best thing to buy with chocolate > items.chocolate_shop
+truffle ready to evolve > items.evolving
+page number on auction deals > items.ah_browser
+cheapest galatea fish > items.coral_fish
+crafting table steps > items.crafting_helper
+rename my sword > items.custom_look
+bid on dark auction > items.dark_auction
+buy list > items.shopping_list
+which chest has my item > items.island_chests
+where did i put my item > items.island_chests
+preview sack > items.sack_contents
+sack running low alert > items.sack_pins
+pin sack items > items.sack_pins
+sack chat message > items.sack_changes
+overpriced trade > items.trade_value
+daily npc sales > items.npc_limit
+500m npc limit > items.npc_limit
+wardrobe set numbers > items.loadouts
+dont drop my items > items.protection
+do i have enough to craft > items.supercraft_max
+cheapest museum donation > items.museum
+sword value with upgrades > items.value
+peek backpack without opening > items.storage_preview
+rarity color background > items.rarity_background
+pet maxed notification > items.pet_leveling
+minion problem alert > items.minion_helper
+stonks bid reminder > items.stonks
+coins from selling to npc > items.npc_limit
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
 open bazaar for missing craft materials > items.supercraft_presets

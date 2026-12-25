@@ -36,7 +36,7 @@ class WardrobePanelTest extends WardrobeSession {
         var card = feature.hover(first, selector, false);
         assertEquals(card, feature.hover(first, first.item(27).orElseThrow(), false));
         // Nothing here has a price: say so per piece, and no total.
-        assertTrue(card.toString().contains("text=?"));
+        assertTrue(card.toString().contains("text=no price"));
         assertFalse(card.toString().contains("Total"));
         assertFalse(card.toString().contains("Sea Creature Chance"));
         assertTrue(feature.hover(first, selector, true).toString().contains("Sea Creature Chance"));

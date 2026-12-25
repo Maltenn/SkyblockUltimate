@@ -4,3 +4,4 @@ afk status > social.discord
 show skyblock in my status > social.discord
 fake players in social menu > social.real_players
 npc in player list > social.real_players
+show what i am doing on discord > social.discord

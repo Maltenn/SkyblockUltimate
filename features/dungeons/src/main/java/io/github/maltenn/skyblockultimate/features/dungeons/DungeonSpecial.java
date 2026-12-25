@@ -234,19 +234,19 @@ public final class DungeonSpecial implements Feature {
         triggers.fire(trigger, Map.of("source", source.name().toLowerCase(Locale.ROOT), "player", player));
         switch (event) {
             case MIMIC -> {
-                // A guess from 100% secrets is no news: the card says "Mimic ?".
+                // A guess from 100% secrets is no news: the card says "Mimic likely".
                 if (settings.get(MIMIC_ALERT) && source != Source.INFERRED) {
                     alerts.line(source == Source.PARTY ? "Mimic killed" : "Mimic killed: tell your party", 4);
                 }
             }
             case PRINCE -> {
                 if (settings.get(PRINCE_ALERT)) {
-                    alerts.line("Prince +1", 3);
+                    alerts.line("Prince killed · +1 score", 3);
                 }
             }
             case BAT -> {
                 if (settings.get(BAT_ALERT)) {
-                    alerts.line("Bat +1", 3);
+                    alerts.line("Bat killed · +1 score", 3);
                 }
             }
         }

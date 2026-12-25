@@ -45,9 +45,9 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
             case PAYS -> time(r.seconds());
             case MAXED -> "Max";
             case NO_COST -> "Cost not shown";
-            case UNPRICED -> "Unpriced";
+            case UNPRICED -> "No price";
             case LOSS -> "At a loss";
-            case NO_QUOTE -> plan.complete() ? "Missing price" : "Some tiers unread";
+            case NO_QUOTE -> plan.complete() ? "No price" : "Some levels not read yet";
             case NO_GAIN -> r.tankAfter() > r.tankBefore()
                     ? "+" + time(r.tankAfter() - r.tankBefore()) + " tank" : "No gain";
         };
@@ -93,8 +93,8 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
             rows.add(Ui.row(step(r), value, covered(r) ? Tone.SUCCESS : tone(r)));
         }
         if (plan.complete()) rest("All to 25", plan.ranked()).ifPresent(rows::add);
-        rows.add(Ui.hint(!plan.complete() ? "Some tiers unread" : plan.hours() == 0
-                ? "Always refilled" : "Refill every " + plan.hours() + "h"));
+        rows.add(Ui.hint(!plan.complete() ? "Some levels not read yet" : plan.hours() == 0
+                ? "Tanks always full" : "Refilled every " + plan.hours() + "h"));
         var header = plan.best().map(r -> Ui.header("Upgrades", Ui.chip(time(r.seconds()), Tone.SUCCESS)))
                 .orElseGet(() -> Ui.header("Upgrades"));
         return Ui.card(header, rows);
@@ -117,7 +117,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
             String count = has.isPresent() ? " " + GardenHud.compact(Math.min(has.getAsLong(), p.amount())) + "/"
                     + GardenHud.compact(p.amount()) : " ×" + p.amount();
             rows.add(Ui.row(p.name() + count, price.isPresent()
-                    ? coins(price.getAsDouble()) : "Unpriced", enough ? Tone.SUCCESS
+                    ? coins(price.getAsDouble()) : "No price", enough ? Tone.SUCCESS
                     : price.isPresent() ? Tone.NEUTRAL : Tone.WARNING));
             owned |= has.orElse(0) > 0;
             if (!enough) missing += price.orElse(Double.NaN) * (p.amount() - has.orElse(0)) / p.amount();
@@ -141,7 +141,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
             rest("To level 25", List.of(r)).ifPresent(rows::add);
             var quote = plan.quote();
             if (plan.complete() && !quote.matter().isEmpty() && !quote.fuel().isEmpty()) {
-                rows.add(Ui.hint(quote.matter().getFirst().name() + " · " + quote.fuel().getFirst().name()));
+                rows.add(Ui.hint("With " + quote.matter().getFirst().name() + " and " + quote.fuel().getFirst().name()));
             }
         }
         return Ui.card(Ui.header(step(r)), rows);
@@ -159,7 +159,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
     static String shortTime(long seconds) {
         if (seconds < 3600) return "<1h";
         if (seconds < 48 * 3600) return seconds / 3600 + "h";
-        return seconds > 99 * 86400 ? "99+" : seconds / 86400 + "d";
+        return seconds > 99 * 86400 ? "99d+" : seconds / 86400 + "d";
     }
 
     Optional<SlotDecoration> mark(Result r, boolean text, boolean tint) {

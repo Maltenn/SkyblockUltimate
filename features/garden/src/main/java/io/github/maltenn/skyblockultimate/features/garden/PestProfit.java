@@ -606,6 +606,7 @@ public final class PestProfit implements Feature {
             rows.add(Ui.hint("Drops"));
             for (var drop : drops) rows.add(Ui.row(drop.label(), drop.value() == 0 ? "no price" : compact(drop.value())));
         }
+        if (!mark.isEmpty() && values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint("~ some drops have no price"));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }
 

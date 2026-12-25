@@ -133,7 +133,7 @@ class ReforgeHelperTest {
     @Test void warningAndHex() {
         open("Reforge Item");
         var card = show(sword("fabled"), false);
-        assertTrue(card.contains("rolling replaces Fabled"), card);
+        assertTrue(card.contains("Rolling replaces the stone reforge Fabled"), card);
         assertTrue(marked(22));
         show(sword("fabled"), false);
         assertEquals(1, Collections.frequency(events, "reforge.stone_overwrite"));
@@ -174,9 +174,9 @@ class ReforgeHelperTest {
 
     private String target(SkyblockItem item) {
         String card = show(item, false);
-        int at = card.indexOf("Target");
+        int at = card.indexOf("You want");
         assertTrue(at >= 0, card);
-        return card.substring(at + 6).replaceFirst("^\\.+", "");
+        return card.substring(at + 8).replaceFirst("^\\.+", "");
     }
 
     /** Turning the built-in alert off is what a player with an own rule for it does. */

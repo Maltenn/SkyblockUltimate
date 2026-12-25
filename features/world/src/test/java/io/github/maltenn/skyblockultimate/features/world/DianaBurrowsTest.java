@@ -992,7 +992,7 @@ class DianaBurrowsTest {
     void hints() {
         start(false);
         assertEquals(0, opens);
-        assertTrue(hud().contains("Particles unavailable"));
+        assertTrue(hud().contains("Spade particles cannot be read"));
     }
 
     @Test
@@ -1074,7 +1074,7 @@ class DianaBurrowsTest {
         assertEquals(2L, values.get(SpadeGuesser.RADIUS).orElseThrow());
         assertEquals(new Shape.Outline(Box.around(feet.add(60, 0, 0), 4, 0), 0xFFB18CFF, false, false),
                 shapes().getFirst());
-        assertTrue(shapes().get(2).toString().contains("Guess ~2"));
+        assertTrue(shapes().get(2).toString().contains("Guess · within 2 m"));
         sight();
         feet = feet.add(57, 0, 0);
         game.ticks(5);

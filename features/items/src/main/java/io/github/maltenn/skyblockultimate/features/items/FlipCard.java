@@ -31,7 +31,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         String digits = Format.shortNumber(thousandths % 1000);
         String fraction = ("000" + digits).substring(digits.length()).replaceFirst("0+$", "");
         return Format.shortNumber(thousandths / 1000) + (fraction.isEmpty() ? "" : "." + fraction)
-                + "% · " + (read ? "read" : "setting");
+                + (read ? "%" : "% assumed");
     }
 
     Element draw() {
@@ -39,23 +39,23 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         String session = (approximate ? "~" : "") + Format.coins(profit);
         rows.add(Ui.row("Invested", Format.coins(locked + stock)));
         if (locked > 0 && stock > 0) {
-            rows.add(Ui.hint(Format.coins(locked) + " orders · " + Format.coins(stock) + " stock"));
+            rows.add(Ui.hint(Format.coins(locked) + " in orders · " + Format.coins(stock) + " in stock"));
         }
         // Nothing sold yet: the rows about results would all say 0.
         if (percent != null) rows.add(Ui.row("Profit", session + " · " + Format.shortNumber(percent) + "%",
                 tone(profit)));
-        if (total != 0) rows.add(Ui.row("Total", Format.coins(total), tone(total)));
-        if (expected != 0) rows.add(Ui.row("Expected", Format.coins(expected), tone(expected)));
-        rows.add(Ui.row("Tax", (unknownTax ? "?" : Format.coins(tax)) + " · " + taxRate()));
-        if (hourly != 0) rows.add(Ui.row("Profit/h", Format.coins(hourly)));
+        if (total != 0) rows.add(Ui.row("All time", Format.coins(total), tone(total)));
+        if (expected != 0) rows.add(Ui.row("Expected profit", Format.coins(expected), tone(expected)));
+        rows.add(Ui.row("Tax", (unknownTax ? "unknown" : Format.coins(tax)) + " · " + taxRate()));
+        if (hourly != 0) rows.add(Ui.row("Profit per hour", Format.coins(hourly)));
         double gain = quote.now() - quote.basis();
-        if (stock > 0) rows.add(Ui.row("Stock now", quote.missing() > 0 && quote.basis() == 0 ? "?"
+        if (stock > 0) rows.add(Ui.row("Stock worth now", quote.missing() > 0 && quote.basis() == 0 ? "Unknown"
                 : Format.coins(quote.now()) + " · " + signed(gain), tone(gain)));
-        if (quote.missing() > 0) rows.add(Ui.hint(Format.shortNumber(quote.missing()) + " unpriced"));
+        if (quote.missing() > 0) rows.add(Ui.hint(Format.shortNumber(quote.missing()) + " without a price"));
         for (var item : items) rows.add(Ui.row(item.item(), signed(item.profit()), tone(item.profit())));
-        if (kept > 0) rows.add(Ui.row("Kept", Format.coins(kept)));
-        if (noCost > 0) rows.add(Ui.row("No cost", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
-        if (unsure) rows.add(Ui.hint("Check orders"));
-        return Ui.card(Ui.header("Flips"), rows);
+        if (kept > 0) rows.add(Ui.row("Kept, not sold", Format.coins(kept)));
+        if (noCost > 0) rows.add(Ui.row("Unknown cost", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
+        if (unsure) rows.add(Ui.hint("Open Manage Orders to update"));
+        return Ui.card(Ui.header("Bazaar flips"), rows);
     }
 }

@@ -15,7 +15,6 @@ import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -169,8 +168,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
 
     @Override
     protected void updateNarrationState(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, getTitle());
-        output.add(NarratedElementType.HINT, Component.literal(page.label()));
+        Narration.screen(this, page.label(), root.focused(), output);
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {

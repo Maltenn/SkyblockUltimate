@@ -246,7 +246,7 @@ public final class Monoliths implements Feature {
             distance.set(Math.round(feet.distanceTo(target.cell())));
         }
         if (settings.get(HUD) && (egg != null || active && (target != null || finds > 0))) {
-            String name = egg != null ? "Egg" : target == null ? "" : label(target);
+            String name = egg != null ? "Dark Monolith" : target == null ? "" : label(target);
             Vec3 point = egg != null ? egg : target == null ? null : target.cell();
             card.set(new Card(name, point == null ? 0 : Math.round(feet.distanceTo(point)), done, active ? known : 0,
                     finds, money, dust));
@@ -286,7 +286,7 @@ public final class Monoliths implements Feature {
             if (!name.isEmpty()) rows.add(Ui.row(name, meters + " m direct", Tone.ACCENT));
             if (known > 0) rows.add(Ui.row("Checked", checked + "/" + known, Tone.NEUTRAL));
             if (details) {
-                if (finds > 0) rows.add(Ui.row("Finds", Long.toString(finds), Tone.NEUTRAL));
+                if (finds > 0) rows.add(Ui.row("Found", Long.toString(finds), Tone.NEUTRAL));
                 if (coins > 0) rows.add(Ui.row("Coins", Long.toString(coins), Tone.NEUTRAL));
                 if (powder > 0) rows.add(Ui.row("Powder", Long.toString(powder), Tone.NEUTRAL));
             }

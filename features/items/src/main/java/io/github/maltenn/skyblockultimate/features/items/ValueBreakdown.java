@@ -82,7 +82,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
             } else {
                 card = Optional.empty();
             }
-            summary = List.of(new TooltipLine("NPC value: " + card.map(c -> Format.coins(c.coins())).orElse("?"),
+            summary = List.of(new TooltipLine("NPC value: " + card.map(c -> Format.coins(c.coins())).orElse("no price"),
                     TooltipLine.GOLD));
             return;
         }
@@ -107,7 +107,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
         List<TooltipLine> result = new ArrayList<>(summary);
         result.addAll(rows.subList(0, rows.size() - hidden));
         if (hidden > 0) result.add(gray("+" + hidden + " more"));
-        if (value.upgraded()) result.add(gray("Raw cost: " + Format.coins(value.raw())));
+        if (value.upgraded()) result.add(gray("Cost to build: " + Format.coins(value.raw())));
         if (!value.slotParts().isEmpty()) result.add(gray("Gem slots took: " + value.slotMaterials()));
         if (!value.missing().isEmpty()) {
             result.add(new TooltipLine("No price: " + value.missing().size()

@@ -137,7 +137,7 @@ class FireFreezeTest {
         advance(1600);
         spend();
         assertFalse(values.get(CONFIRMED).orElseThrow());
-        assertTrue(card().contains("~Charging"));
+        assertTrue(card().contains("Maybe charging"));
         assertTrue(casts.isEmpty());
         advance(3400);
         assertEquals(List.of(Map.of("caught", 0L, "island", "dungeon")), landed);

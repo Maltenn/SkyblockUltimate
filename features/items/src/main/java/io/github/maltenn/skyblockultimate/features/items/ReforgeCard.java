@@ -20,20 +20,20 @@ final class ReforgeCard {
 
     private static String stat(String key, double delta) {
         String shortName = switch (key) {
-            case "strength" -> "Str";
-            case "crit_damage" -> "CD";
-            case "crit_chance" -> "CC";
-            case "health" -> "HP";
-            case "defense" -> "Def";
-            case "sea_creature_chance" -> "SCC";
-            case "fishing_speed" -> "Fish Spd";
-            case "mining_speed" -> "Mine Spd";
-            case "mining_fortune" -> "Mine Fort";
-            case "farming_fortune" -> "Farm Fort";
-            case "foraging_fortune" -> "Forage Fort";
-            case "intelligence" -> "Int";
-            case "attack_speed" -> "AS";
-            case "magic_find" -> "MF";
+            case "strength" -> "Strength";
+            case "crit_damage" -> "Crit Dmg";
+            case "crit_chance" -> "Crit Chance";
+            case "health" -> "Health";
+            case "defense" -> "Defense";
+            case "sea_creature_chance" -> "Sea Creature";
+            case "fishing_speed" -> "Fish Speed";
+            case "mining_speed" -> "Mine Speed";
+            case "mining_fortune" -> "Fortune";
+            case "farming_fortune" -> "Fortune";
+            case "foraging_fortune" -> "Fortune";
+            case "intelligence" -> "Intelligence";
+            case "attack_speed" -> "Attack Speed";
+            case "magic_find" -> "Magic Find";
             default -> title(key);
         };
         return (delta > 0 ? "+" : "") + Format.shortNumber(delta) + " " + shortName;
@@ -44,7 +44,7 @@ final class ReforgeCard {
     }
 
     private static String details(Option option) {
-        return coins(option.cost()) + (option.reforge().stone().isEmpty() ? " roll" : "")
+        return coins(option.cost()) + (option.reforge().stone().isEmpty() ? " per roll" : "")
                 + " · " + String.join(" · ", option.needs());
     }
 
@@ -82,19 +82,19 @@ final class ReforgeCard {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
         rows.add(Ui.row(item.name(), current));
-        target.ifPresent(row -> rows.add(Ui.row("Target", row.name(), Tone.ACCENT)));
+        target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
         if (!picked) rows.add(Ui.hint("Click one to aim for it"));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
             rows.add(Ui.hint("~" + (long) count + " rolls · ~" + Format.shortNumber(count * rollCost)
-                    + " coins · equal odds assumed"));
+                    + " coins on average"));
         }
-        if (blacksmith || rolls > 0) rows.add(Ui.row(rolls + " rolls", Format.shortNumber(spent) + " spent"));
+        if (blacksmith || rolls > 0) rows.add(Ui.row(rolls + " rolls", Format.shortNumber(spent) + " coins spent"));
         for (var o : options) {
             if (!blacksmith || o.reforge().stone().isEmpty()) rows.add(pick(row(o, false, prices), o, parts));
         }
         if (blacksmith && stones && options.stream().anyMatch(o -> o.reforge().stone().isPresent())) {
-            rows.add(Ui.header("Stones", Ui.chip("price / total", Tone.NEUTRAL)));
+            rows.add(Ui.header("Stones", Ui.chip("stone / with fee", Tone.NEUTRAL)));
             for (var o : options) if (o.reforge().stone().isPresent()) rows.add(pick(row(o, true, prices), o, parts));
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
@@ -114,7 +114,7 @@ final class ReforgeCard {
         if (spans.isEmpty()) spans.add(Span.of("+0 "));
         String price = breakdown ? coins(ReforgeAdvice.price(option.reforge(), prices)) + "/" : "";
         String info = coins(option.cost());
-        if (option.reforge().stone().isEmpty()) info += " roll";
+        if (option.reforge().stone().isEmpty()) info += " per roll";
         else {
             int end = option.needs().size() - (breakdown ? 1 : 0);
             for (String need : option.needs().subList(0, end)) info += " · " + need;

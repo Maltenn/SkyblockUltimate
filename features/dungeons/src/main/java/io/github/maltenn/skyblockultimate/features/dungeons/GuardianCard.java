@@ -10,7 +10,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
 
     static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M · 53%",
             new Call("Hold Laser", Tone.WARNING),
-            new Rows("HP %", "H 68 · R 71 · L 12 · C 70", Tone.WARNING, "Spread 59% · Revives 0",
+            new Rows("HP %", "H 68 · R 71 · L 12 · C 70", Tone.WARNING, "59% apart · 0 revived",
                     "H 820k · R 850k · L 140k · C 700k", null), null);
 
     static GuardianCard fight(GuardianBoard board, String numbers) {
@@ -18,9 +18,9 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         boolean both = numbers.equals("both");
         String total = board.rows.isEmpty() ? "—" : amount(board.total, numbers);
         Tone tone = board.late || !board.ahead.isEmpty() ? Tone.WARNING : board.ready ? Tone.SUCCESS : Tone.NEUTRAL;
-        String detail = "Spread " + Math.round(board.spread()) + "% · Revives " + board.revives;
+        String detail = Math.round(board.spread()) + "% apart · " + board.revives + " revived";
         long sidebar = board.rows.values().stream().filter(GuardianBoard.Reading::sidebar).count();
-        String hint = board.tags.size() == 4 ? null : sidebar + " from sidebar";
+        String hint = board.tags.size() == 4 ? null : sidebar + " read from the sidebar";
         var rows = new Rows(hp ? "HP" : "HP %", row(board, hp), tone, detail,
                 both && hint == null ? row(board, true) : null, hint);
         return new GuardianCard("Guardians", total, call(board), rows, null);
@@ -30,7 +30,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         if (board.revived != null) return new Call(board.revived.display + " revived", Tone.DANGER);
         if (board.tenths != null)
             return new Call("Revive in " + board.tenths / 10 + "." + board.tenths % 10 + "s", Tone.DANGER);
-        if (board.late) return new Call("Late", Tone.DANGER);
+        if (board.late) return new Call("Too late", Tone.DANGER);
         if (!board.ahead.isEmpty()) return new Call("Hold " + board.low.display, Tone.WARNING);
         return board.ready ? new Call("Kill now", Tone.SUCCESS) : null;
     }

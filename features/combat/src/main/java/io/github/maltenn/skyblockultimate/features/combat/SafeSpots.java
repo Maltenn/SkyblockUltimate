@@ -14,7 +14,7 @@ record SafeSpots(List<Spot> spots, int skipped) {
         }
 
         String text() {
-            return (crate() == null ? label : "Throw · " + label) + (uncertain ? "?" : "");
+            return (crate() == null ? label : "Throw · " + label) + (uncertain ? " (maybe)" : "");
         }
 
         Spot(Vec3 block, String label, String tier, boolean uncertain) {
@@ -44,6 +44,9 @@ record SafeSpots(List<Spot> spots, int skipped) {
         }
         return List.copyOf(result);
     }
+
+    /** Read once: every island change makes the feature again. */
+    static final SafeSpots BUNDLED = bundled();
 
     static SafeSpots bundled() {
         try (var in = SafeSpots.class.getResourceAsStream("/data/combat/kuudra_spots.csv")) {

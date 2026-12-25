@@ -86,7 +86,7 @@ public final class DungeonRooms implements Feature {
         info = context.own(values.publish(INFO));
         table = context.own(values.publish(TABLE));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dungeon room")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dungeon room name")
                 // Fit just above the map. The sideways offset keeps stack sizing from widening the map.
                 .placement(new Placement(new Placement.Target.Widget(Id.of("dungeons.map")),
                         Anchor.TOP_LEFT, Anchor.BOTTOM_LEFT, -4, 0, 1f)).show(Show.ALWAYS)

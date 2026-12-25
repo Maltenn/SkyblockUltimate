@@ -109,8 +109,8 @@ class ExpShareTest {
         menu("Exp Sharing", FIRST, EMPTY, EMPTY);
         assertEquals(1L, values.get(ExpShare.EARNING).orElseThrow());
         assertTrue(view().card(true, true).toString().contains("Kuudra shares on its own, Crimson Isle only"));
-        assertEquals("15%+", view().rate(view().rows().getFirst().tenths()));
-        assertTrue(view().missing().contains("Open Your Skills for Taming"));
+        assertEquals("at least 15%", view().rate(view().rows().getFirst().tenths()));
+        assertTrue(view().missing().contains("Open Your Skills to add Taming"));
         assertTrue(values.get(RATE).isEmpty());
         menu("Exp Sharing", EMPTY, EMPTY);
         menu("Exp Sharing", EMPTY, "Locked", EMPTY);
@@ -214,7 +214,7 @@ class ExpShareTest {
         assertEquals(40.0, values.get(RATE).orElseThrow());
         attrs.clear();
         assertTrue(values.get(RATE).isEmpty());
-        assertEquals("37%+", view().rate(view().rows().getFirst().tenths()));
+        assertEquals("at least 37%", view().rate(view().rows().getFirst().tenths()));
     }
 
     private static SkyblockItem pet(String type, double exp) {

@@ -130,6 +130,8 @@ class ScoreboardLinesTest {
         assertThrows(IllegalArgumentException.class, () -> list.add(Map.of("text", "Bank {skyblock.bank")));
         assertThrows(IllegalArgumentException.class, () -> list.add(Map.of("text", " ")));
         run("reset");
+        assertFalse(game.services().sidebarLines().isEmpty(), "asks first");
+        run("reset confirm");
         assertTrue(game.services().sidebarLines().isEmpty());
     }
 

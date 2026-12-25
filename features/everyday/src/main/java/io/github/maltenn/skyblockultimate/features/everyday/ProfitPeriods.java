@@ -55,9 +55,13 @@ final class ProfitPeriods {
         read = null;
     }
 
+    boolean knows(LocalDate today) {
+        return today.equals(read);
+    }
+
     /** Call before anything is counted. True when a period began. */
     boolean roll(LocalDate today, Collection<String> keys) {
-        if (today.equals(read)) return false;
+        if (knows(today)) return false;
         read = today;
         for (Period period : DATED) {
             String stamp = period.start(today).toString();

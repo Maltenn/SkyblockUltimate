@@ -43,9 +43,9 @@ public final class CustomProfit implements Feature {
     record Panel(String name, Period period, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
-            String amount = coins != 0 ? Format.shortNumber(coins) + " coins" : "?";
+            String amount = coins != 0 ? Format.shortNumber(coins) + " coins" : "No price";
             lines.add(Ui.hint((period == Period.SESSION ? "Before tax" : period.title) + Ui.perHour(rate, Format.shortNumber(rate))
-                    + (missing > 0 ? " · " + missing + " unpriced" : "")));
+                    + (missing > 0 ? " · " + missing + " without a price" : "")));
             if (details) {
                 int top = 0;
                 for (Row row : rows) {
@@ -421,8 +421,9 @@ public final class CustomProfit implements Feature {
     private void refresh() {
         Account shown = current();
         Period period = Period.of(settings.get(PERIOD));
+        LocalDate today = today();
         for (var a : accounts.values()) {
-            if (a.roll()) a.price();
+            if (a.roll(today)) a.price();
             if (a.rows.isEmpty()) continue;
             a.rate.set(hourly(a.session, a.tracker.activeTime().toSeconds()));
             if (a != shown) continue;
@@ -434,6 +435,10 @@ public final class CustomProfit implements Feature {
         }
         if (shown == null) card.clear();
         recent.set(shown != null && shown.basket.lastGain >= clock.millis() - RECENT_MS);
+    }
+
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
     }
 
     private static double hourly(double coins, long seconds) {
@@ -497,10 +502,16 @@ public final class CustomProfit implements Feature {
         }
 
         boolean roll() {
+            return roll(today());
+        }
+
+        /** Nearly always the same day, so the items are only gathered when another one began. */
+        boolean roll(LocalDate today) {
+            if (periods.knows(today)) return false;
             var keys = new LinkedHashSet<>(spec.items().keySet());
             keys.addAll(removed());
             keys.addAll(List.of(COINS, COSTS, ProfitPeriods.ACTIVE));
-            return periods.roll(LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault()), keys);
+            return periods.roll(today, keys);
         }
 
         void count(String key, double difference) {

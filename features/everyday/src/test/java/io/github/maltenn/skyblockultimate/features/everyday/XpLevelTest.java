@@ -48,7 +48,7 @@ class XpLevelTest {
         level.seed(6, 20, 100);
         assertEquals("Bazaar in 80 XP", level.nextUnlock().orElseThrow());
         level.seed(39, 70, 100);
-        assertEquals("Level 40 prefix colour in 30 XP", level.nextUnlock().orElseThrow());
+        assertEquals("Level 40 prefix color in 30 XP", level.nextUnlock().orElseThrow());
         level.seed(480, 0, 100);
         assertTrue(level.nextUnlock().isEmpty());
     }

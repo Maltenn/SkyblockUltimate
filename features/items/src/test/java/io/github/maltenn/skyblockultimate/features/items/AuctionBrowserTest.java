@@ -65,11 +65,11 @@ class AuctionBrowserTest {
     }
 
     @Test void hiddenWithoutPricesAndStale() {
-        assertFalse(show(1, "A", 100).contains("Browser"));
+        assertFalse(show(1, "A", 100).contains("Auction deals"));
         game.prices().lowestBin("A", 900);
-        assertTrue(show(2, "B", 200).contains("Browser"));
+        assertTrue(show(2, "B", 200).contains("Auction deals"));
         now = now.plusSeconds(12 * 3600 + 1);
-        assertFalse(show(3, "C", 300).contains("Browser"));
+        assertFalse(show(3, "C", 300).contains("Auction deals"));
         assertTrue(game.session().values().get(ValueKey.of("items.ah_browser_best", String.class)).isEmpty());
     }
 
@@ -77,14 +77,14 @@ class AuctionBrowserTest {
         game.prices().averageBin("A", 900, 1000).lowestBin("A", 950).cleanBin("A", 980, 2);
         show(1, "First", 500);
         var text = show(2, "Second", 800);
-        assertTrue(text.contains("First") && text.contains("p1"), text);
+        assertTrue(text.contains("First") && text.contains("page 1"), text);
         var panels = game.services().menuPanels();
         var slot = menu.item(17).orElseThrow();
         assertEquals(0, panels.hover(menu, slot, false, Themes.MODERN, layout).width());
         panels.hover(menu, slot, true, Themes.MODERN, layout);
         var canvas = new TextCanvas(200, 100);
         panels.hoverDrawList().replay(canvas);
-        assertTrue(canvas.toString().contains("-10%") && canvas.toString().contains("Clean (2)"), canvas.toString());
+        assertTrue(canvas.toString().contains("-10%") && canvas.toString().contains("2 listings"), canvas.toString());
         game.kernel().settings().set(MAX_PRICE, 600L);
         assertEquals("17", game.session().values().get(DIM).orElseThrow());
         assertEquals("First", game.session().values().get(ValueKey.of("items.ah_browser_best", String.class)).orElseThrow());
@@ -122,6 +122,6 @@ class AuctionBrowserTest {
         var canvas = new TextCanvas(200, 100);
         panels.hoverDrawList().replay(canvas);
         assertTrue(canvas.toString().contains("NPC"));
-        assertFalse(canvas.toString().contains("Estimate"));
+        assertFalse(canvas.toString().contains("Est. value"));
     }
 }

@@ -349,7 +349,7 @@ public final class Critters implements Feature {
         if (!baseline && settings.get(ALERT) && now - alerted.getOrDefault(kind, -10_000L) >= 10_000) {
             alerted.put(kind, now);
             if (!news.again(island + " " + kind.id())) {
-                alerts.line(kind.display() + " · " + Math.round(d) + "m", 3);
+                alerts.line(kind.display() + " · " + Math.round(d) + " m", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }

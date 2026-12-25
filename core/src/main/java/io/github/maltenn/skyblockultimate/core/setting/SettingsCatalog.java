@@ -105,7 +105,7 @@ public final class SettingsCatalog {
     private Item option(String module, FeatureDescriptor feature, Setting<?> setting, String fallback, String words) {
         String id = setting.id().value();
         String label = labels.label("setting." + id, fallback);
-        String line = labels.label("setting." + id + ".desc", "");
+        String line = labels.label("setting." + id + ".desc", SettingText.typed(setting) ? SettingText.range(setting) : "");
         StringBuilder choices = new StringBuilder();
         setting.choices().forEach(value -> choices.append(choiceName(setting, value)).append(' '));
         return new Item(new Row(Kind.OPTION, module, feature, setting, label, line), SettingsSearch.Text.of(label,
@@ -146,15 +146,37 @@ public final class SettingsCatalog {
         return List.of();
     }
 
+    /** The settings that {@code changed} says are not at their default, under their features and areas. */
+    List<Row> changed(java.util.function.Predicate<Row> changed) {
+        List<Row> out = new ArrayList<>();
+        for (Group group : groups) {
+            boolean named = false;
+            for (FeatureGroup fg : group.features()) {
+                List<Row> options = fg.options().stream().map(Item::row).filter(changed).toList();
+                if (options.isEmpty() && !changed.test(fg.feature().row())) {
+                    continue;
+                }
+                if (!named) {
+                    out.add(group.section().row());
+                    named = true;
+                }
+                out.add(fg.feature().row());
+                out.addAll(options);
+            }
+        }
+        return out;
+    }
+
     private List<Row> find(List<String> query, List<SettingsSearch.Term> terms, SettingsSearch.Mode mode) {
         if (terms.isEmpty()) {
             return List.of();
         }
         boolean typos = mode == SettingsSearch.Mode.TYPOS;
+        int asked = (int) terms.stream().filter(t -> !t.generic()).count();
         int missing = switch (mode) {
             case ALL, TYPOS -> 0;
-            case BUT_ONE -> terms.size() < 3 ? 0 : 1;
-            case ANY -> terms.size() - 1;
+            case BUT_ONE -> asked < 3 ? 0 : 1;
+            case ANY -> asked - 1;
         };
         double[] weights = weights(terms, typos);
         List<FoundGroup> found = new ArrayList<>();
@@ -165,7 +187,7 @@ public final class SettingsCatalog {
                 for (int i = 0; i < own.length; i++) {
                     own[i] = SettingsSearch.score(fg.feature().text(), terms.get(i), typos);
                 }
-                int best = total(own, weights, missing);
+                int best = total(own, terms, weights, missing);
                 best += best * SettingsSearch.phrase(fg.feature().text(), query) / 4;
                 boolean named = best > 0;
                 List<Row> options = new ArrayList<>();
@@ -180,7 +202,7 @@ public final class SettingsCatalog {
                             itself = true;
                         }
                     }
-                    int score = itself ? total(both, weights, missing) : 0;
+                    int score = itself ? total(both, terms, weights, missing) : 0;
                     if (score > 0) {
                         options.add(option.row());
                         best = Math.max(best, score * 8 / 10);
@@ -224,6 +246,10 @@ public final class SettingsCatalog {
     private double[] weights(List<SettingsSearch.Term> terms, boolean typos) {
         double[] out = new double[terms.size()];
         for (int i = 0; i < out.length; i++) {
+            if (terms.get(i).generic()) {
+                out[i] = 0.5;
+                continue;
+            }
             int all = 0;
             int fits = 0;
             for (Group group : groups) {
@@ -238,12 +264,14 @@ public final class SettingsCatalog {
     }
 
     /** The sum of a row's scores, or 0 when more than {@code missing} words are not found. */
-    private static int total(int[] scores, double[] weights, int missing) {
+    private static int total(int[] scores, List<SettingsSearch.Term> terms, double[] weights, int missing) {
         double sum = 0;
         int lost = 0;
         for (int i = 0; i < scores.length; i++) {
             // With words missing, the others must be names or search words, not any word of a description.
-            if (scores[i] == 0 || missing > 0 && scores[i] < SettingsSearch.STRONG) {
+            if (terms.get(i).generic()) {
+                sum += scores[i] * weights[i];
+            } else if (scores[i] == 0 || missing > 0 && scores[i] < SettingsSearch.STRONG) {
                 lost++;
             } else {
                 sum += scores[i] * weights[i];

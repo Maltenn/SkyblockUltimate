@@ -40,7 +40,7 @@ final class TuningCard {
 
     private static Element header(ValueReader values) {
         Long free = values.get(UNSPENT).orElse(null);
-        if (free == null) return Ui.header("Tuning", Ui.chip("?", Tone.NEUTRAL));
+        if (free == null) return Ui.header("Tuning", Ui.chip("Open it once", Tone.NEUTRAL));
         String prefix = values.get(EXACT).orElse(false) ? "" : "~";
         return Ui.header("Tuning", free > 0 ? Ui.chip(prefix + free + " unspent", Tone.WARNING)
                 : Ui.chip(prefix + "All spent", Tone.SUCCESS));
@@ -49,11 +49,11 @@ final class TuningCard {
     static Element panel(TuningBook book, ValueReader values, Optional<Long> total, Optional<Long> next) {
         List<Element> rows = new ArrayList<>();
         if (book.stale) {
-            rows.add(Ui.hint("Auto-assigned — reopen Stats Tuning"));
+            rows.add(Ui.hint("Points changed: open Stats Tuning"));
             return Ui.card(header(values), rows);
         }
         for (Stat stat : ranked(book)) {
-            String points = stat.points().isPresent() ? stat.points().getAsLong() + " pts" : "? pts";
+            String points = stat.points().isPresent() ? stat.points().getAsLong() + " points" : "points unknown";
             rows.add(Ui.row(label(stat),
                     points + (stat.bonus().isPresent() ? " · " + bonus(book, stat) : "")));
         }
@@ -67,7 +67,7 @@ final class TuningCard {
         });
         if (!book.loads.isEmpty()) rows.add(Ui.row("Templates", Integer.toString(book.loads.size())));
         if (free != null && free > 0) rows.add(Ui.hint("Click a stat to spend · sneak adds 10"));
-        else next.ifPresent(ap -> rows.add(Ui.hint("Next point in " + ap + " AP")));
+        else next.ifPresent(ap -> rows.add(Ui.hint("Next point in " + ap + " Accessory Power")));
         return Ui.card(header(values), rows);
     }
 
@@ -85,18 +85,18 @@ final class TuningCard {
                 rows.add(Ui.line(line.name()));
                 unknown = true;
             } else if (stat == null || stat.points().isEmpty() || book.stale) {
-                rows.add(Ui.row(line.name(), "? → " + line.points().getAsLong()));
+                rows.add(Ui.row(line.name(), "unknown → " + line.points().getAsLong()));
             } else if (stat.points().equals(line.points())) unchanged++;
         }
         if (unchanged > 0) rows.add(Ui.row("Unchanged", unchanged + (unchanged == 1 ? " stat" : " stats")));
-        if (unknown) rows.add(Ui.hint("Amounts unknown"));
+        if (unknown) rows.add(Ui.hint("Points not shown here"));
         return Ui.card(template.slot() == book.selectedSlot
                 ? Ui.header("Template", Ui.chip("Selected", Tone.ACCENT)) : Ui.header("Template"), rows);
     }
 
     static Element content(ValueReader values) {
         if (values.get(SkyblockValues.ISLAND).filter("rift"::equals).isPresent()) return Element.EMPTY;
-        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Auto-assigned — reopen Stats Tuning"));
+        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Points changed: open Stats Tuning"));
         if (values.get(ASSIGNED).isEmpty() && values.get(UNSPENT).isEmpty() && values.get(BONUS).isEmpty()) {
             return Element.EMPTY;
         }

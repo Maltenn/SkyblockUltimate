@@ -40,9 +40,9 @@ class DianaHistoryCardTest {
     @Test
     void onlyCreatures() {
         String text = card().render(true).toString();
-        assertTrue(text.contains("Creatures"));
-        for (String hidden : List.of("Per hour", "Today", "Then", "Average", "Burrows", "Active",
-                "Sphinx", "King Minos", "Minos Inquisitor", "Manticore", "Unpriced", "nothing"))
+        assertTrue(text.contains("Mobs dug up"));
+        for (String hidden : List.of("Per hour", "Today", "Back then", "Average", "Burrows", "Time played",
+                "Sphinx", "King Minos", "Minos Inquisitor", "Manticore", "No price known", "nothing"))
             assertFalse(text.contains(hidden), hidden);
     }
 
@@ -55,8 +55,8 @@ class DianaHistoryCardTest {
         var card = new DianaHistoryCard(one, one.events().getFirst(), "rate", 12, Valuation.NPC);
         assertTrue(body(card.render(false)).getLast().toString().contains("Burrows"));
         String details = card.render(true).toString();
-        assertTrue(details.contains("Ancient Claw LS"));
-        assertTrue(details.contains("Unpriced"));
+        assertTrue(details.contains("Ancient Claw (shared)"));
+        assertTrue(details.contains("No price known"));
         assertTrue(details.contains("10 NPC"));
         assertFalse(details.contains("Per hour"));
     }
@@ -99,7 +99,7 @@ class DianaHistoryCardTest {
         data.put("t420.worth", "v1,25,npc,0");
         String details = card().render(true).toString();
         assertTrue(details.contains("25 NPC"));
-        assertTrue(details.contains("Today 50"));
+        assertTrue(details.contains("today 50"));
         assertFalse(details.contains("%"));
         data.put("t420.worth", "v1,25,market,0");
         assertTrue(card().render(true).toString().contains("%"));

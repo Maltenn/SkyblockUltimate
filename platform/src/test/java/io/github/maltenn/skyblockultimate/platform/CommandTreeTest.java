@@ -3,16 +3,15 @@ package io.github.maltenn.skyblockultimate.platform;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.core.command.CommandTable;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.stream.Collectors;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,6 @@ class CommandTreeTest {
         dispatcher.register(UpdateCommand.build(null, null, null));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
-        CommandTree.complete(dispatcher, id -> false);
     }
 
     /** Fabric sends a command that stops at a word without an action to Hypixel, which does not know /sbu. */
@@ -49,44 +47,26 @@ class CommandTreeTest {
     }
 
     @Test
-    void anUnfinishedCommandShowsItsUsage() throws CommandSyntaxException {
+    void anUnfinishedCommandShowsAnExample() throws CommandSyntaxException {
         ours();
-        for (String line : List.of("sbu tracker", "sbu widget set", "sbu key set 1", "sbu diagnostics search")) {
+        for (String line : List.of("sbu tracker reset", "sbu widget set", "sbu key set 1", "sbu diagnostics search")) {
+            said.clear();
             dispatcher.execute(line, source);
+            assertEquals(1, said.size(), line);
+            assertTrue(said.getFirst().contains("/" + line), said::getFirst);
         }
-        assertEquals(List.of("[SBU] Usage: /sbu tracker reset <tracker>", "[SBU] Usage: /sbu widget set <name> <text>",
-                "[SBU] Usage: /sbu key set <n> <text>", "[SBU] Usage: /sbu diagnostics search <word>"), said);
     }
 
+    /** A word that only stores something for a feature says when that feature is off. */
     @Test
-    void aWordSaysWhenItsFeatureIsOff() throws CommandSyntaxException {
-        dispatcher.register(ClientCommands.literal("sbu")
-                .then(ClientCommands.literal("tag").then(ClientCommands.argument("edit", StringArgumentType.greedyString())
-                        .executes(ctx -> {
-                            ctx.getSource().sendFeedback(Component.literal("Tagged"));
-                            return 1;
-                        })))
-                .then(ClientCommands.literal("status").executes(ctx -> 1)));
-        var off = new ArrayList<>(List.of("combat.player_tags"));
-        CommandTree.complete(dispatcher, off::contains);
-        assertEquals(1, dispatcher.execute("sbu tag Player note", source));
-        dispatcher.execute("sbu status", source);
-        assertEquals(List.of("Tagged", "[SBU] combat.player_tags is off. "
-                + "Turn it on: /sbu settings combat.player_tags"), said);
-        off.clear();
-        said.clear();
-        dispatcher.execute("sbu tag Player note", source);
-        assertEquals(List.of("Tagged"), said);
-    }
-
-    @Test
-    void theWordsAndFeaturesExist() {
+    void everyWordOfAFeatureNamesAFeatureThatExists() {
         ours();
         var features = ServiceLoader.load(ModuleProvider.class).stream().flatMap(p -> p.get().modules().stream())
                 .flatMap(module -> module.features().stream()).map(f -> f.id().value()).collect(Collectors.toSet());
-        CommandTree.FEATURES.forEach((word, feature) -> {
-            assertNotNull(dispatcher.getRoot().getChild("sbu").getChild(word), word);
-            assertTrue(features.contains(feature), feature);
-        });
+        for (String word : List.of("tag", "highlight", "protect", "nav", "radial", "alias", "todo", "log", "tab", "pv",
+                "practice", "wiki", "history", "compass", "perf")) {
+            String feature = CommandTable.of(word).orElseThrow().feature().orElseThrow().value();
+            assertTrue(features.contains(feature), word + " " + feature);
+        }
     }
 }

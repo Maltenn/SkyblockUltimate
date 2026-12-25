@@ -123,7 +123,7 @@ class DragonProfitTest {
         assertTrue(results.isEmpty());
         assertEquals(true, profits.getFirst().get("partial"));
         assertTrue(values.get(LAST_WEIGHT).isEmpty());
-        assertTrue(game.alerts().getLast().contains("unpriced"));
+        assertTrue(game.alerts().getLast().contains("no price"));
         assertTrue(game.alerts().getLast().contains("110+"));
     }
 

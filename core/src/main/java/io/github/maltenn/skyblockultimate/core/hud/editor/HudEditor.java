@@ -801,7 +801,8 @@ public final class HudEditor {
 
     /**
      * Arrow keys nudge by 1 (Shift: 10), +/- scale, Delete hides or shows, Ctrl+Z undoes, Ctrl+Y
-     * or Ctrl+Shift+Z redoes, Ctrl+A selects all, Escape cancels a drag or clears the selection.
+     * or Ctrl+Shift+Z redoes, Ctrl+A selects all, Page Up and Page Down go
+     * from card to card, Escape cancels a drag or clears the selection.
      */
     public boolean key(KeyEvent event) {
         float step = event.shift() ? 10 : 1;
@@ -813,6 +814,8 @@ public final class HudEditor {
             case PLUS -> scaleSelected(1 + SCALE_STEP);
             case MINUS -> scaleSelected(1 / (1 + SCALE_STEP));
             case DELETE -> toggleHidden();
+            case PAGE_DOWN -> step(1);
+            case PAGE_UP -> step(-1);
             case ESCAPE -> {
                 if (mode != Mode.NONE) {
                     cancelDrag();
@@ -891,6 +894,17 @@ public final class HudEditor {
                 resolvedRevision = -1;
             }
         }
+    }
+
+    /** Selects the next or previous card on the canvas: the way to a single card without a mouse. */
+    private void step(int by) {
+        cancelDrag();
+        List<Id> cards = widgets().stream().filter(this::onCanvas).toList();
+        if (cards.isEmpty()) {
+            return;
+        }
+        int at = selection.isEmpty() ? -1 : cards.indexOf(selection.iterator().next());
+        select(cards.get(at < 0 ? by > 0 ? 0 : cards.size() - 1 : Math.floorMod(at + by, cards.size())));
     }
 
     public void nudge(float dx, float dy) {
@@ -993,21 +1007,6 @@ public final class HudEditor {
             pos += (horizontal ? a.width() : a.height()) + gap;
         }
         moveTo(to, "Distribute");
-    }
-
-    /** Centres the selection horizontally on the screen, keeping the widgets' spacing. */
-    public void centerHorizontally() {
-        List<Id> ids = rootsOf(unlockedSelection());
-        if (ids.isEmpty()) {
-            return;
-        }
-        Map<Id, Rect> r = rects();
-        float dx = screen().centerX() - boundsOf(selection, r).centerX();
-        Map<Id, Rect> to = new LinkedHashMap<>();
-        for (Id id : ids) {
-            to.put(id, r.get(id).translate(dx, 0));
-        }
-        moveTo(to, "Center");
     }
 
     /** Hides the selection, or shows it when every selected widget is hidden. */
@@ -1179,26 +1178,6 @@ public final class HudEditor {
                 Anchor.BOTTOM_LEFT, Anchor.TOP_LEFT, 0, 0, p.scale())));
         commit("Attach");
         return true;
-    }
-
-    /** Places the selected widgets against the screen again, where they are now. */
-    public void detachSelected() {
-        List<Id> ids = new ArrayList<>();
-        for (Id id : selection) {
-            if (!(entry(id).placement().target() instanceof Placement.Target.Screen)) {
-                ids.add(id);
-            }
-        }
-        if (ids.isEmpty()) {
-            return;
-        }
-        Map<Id, Rect> r = rects();
-        remember(ids);
-        for (Id id : ids) {
-            layout.put(scope, id, entry(id).withPlacement(
-                    AutoAnchor.placementFor(r.get(id), screen(), entry(id).placement().scale())));
-        }
-        commit("Detach");
     }
 
     // ---- Helpers --------------------------------------------------------------------------------

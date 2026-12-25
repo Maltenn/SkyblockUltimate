@@ -16,13 +16,13 @@ final class DragonCards {
 
     static Card preview() {
         return new Card(Ui.card(Ui.header("Old Dragon · 2 eyes", Ui.chip("−2.6M", Tone.WARNING)),
-                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+ · Boots 290 in 20"))), true);
+                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+ · Boots at 290"))), true);
     }
 
     private static String compact(long n) { return CompactNumber.format(n, 3); }
     private static String signed(long n) { return (n < 0 ? "−" : "+") + compact(Math.abs(n)); }
     private static String title(DragonFight f) {
-        return f.kind.label() + " Dragon" + (f.late ? " · late" : "");
+        return f.kind.label() + " Dragon" + (f.late ? " · joined late" : "");
     }
 
     private static String rank(DragonFight f) {
@@ -31,7 +31,7 @@ final class DragonCards {
     }
 
     private static String flags(DragonFight f) {
-        return (!f.reasons().isEmpty() ? " · partial" : "") + (f.unpriced() ? " · unpriced" : "");
+        return (!f.reasons().isEmpty() ? " · incomplete" : "") + (f.unpriced() ? " · no price" : "");
     }
 
     private static List<DragonFight.Entry> items(DragonFight f) {
@@ -42,7 +42,7 @@ final class DragonCards {
     }
 
     private static String amount(DragonFight.Entry e) {
-        return "×" + e.count() + (e.coins() == 0 ? "" : " " + signed(e.coins())) + (e.unpriced() ? " unpriced" : "");
+        return "×" + e.count() + (e.coins() == 0 ? "" : " " + signed(e.coins())) + (e.unpriced() ? " no price" : "");
     }
 
     private static String qualified(DragonFight f) {
@@ -60,7 +60,7 @@ final class DragonCards {
             String next = DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
                     .map(g -> " · " + g.name() + " " + g.cost() + " in " + (g.cost() - min)).orElse("");
             rows.add(Ui.row("Weight", (f.livePlace == 0 ? min + "+" : "~" + min) + next));
-            if (f.unpriced()) rows.add(Ui.hint("Unpriced"));
+            if (f.unpriced()) rows.add(Ui.hint("No price for the eyes"));
             return new Card(Ui.card(header, rows), true);
         }
         var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.ACCENT));
@@ -80,7 +80,7 @@ final class DragonCards {
             if (details.size() >= room) break;
             details.add(Ui.row(e.name(), amount(e)));
         }
-        if (!gates.isEmpty()) details.add(Ui.row("Qualified", gates.reversed().stream().limit(2)
+        if (!gates.isEmpty()) details.add(Ui.row("Enough for", gates.reversed().stream().limit(2)
                 .map(g -> g.name() + " " + g.cost()).collect(Collectors.joining(" · "))));
         if (session.fights() > 0) details.add(Ui.row("Session", stats(session)
                 + (session.average() == 0 ? "" : " · " + signed(session.average()) + "/fight")));
@@ -105,10 +105,10 @@ final class DragonCards {
         lines.add("Base " + w.base() + " · Eyes " + w.eyes() + (w.minimum() ? "" : " · Share " + w.share()
                 + " (" + Math.round(f.damage) + " / " + Math.round(f.top) + ")"));
         if (f.eyes > 0) lines.add("Eyes " + f.eyes + " × " + (f.price.isPresent()
-                ? compact(Math.round(f.price.getAsDouble())) + " = " + signed(-f.cost()) : "unpriced"));
-        if (!qualified(f).isEmpty()) lines.add("Qualified · " + qualified(f));
+                ? compact(Math.round(f.price.getAsDouble())) + " = " + signed(-f.cost()) : "no price"));
+        if (!qualified(f).isEmpty()) lines.add("Enough for · " + qualified(f));
         DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > w.total()).findFirst()
-                .ifPresent(g -> lines.add(g.name() + " " + g.cost() + " needs " + (g.cost() - w.total())));
+                .ifPresent(g -> lines.add(g.name() + " " + g.cost() + " needs " + (g.cost() - w.total()) + " more"));
         long highest = 0;
         for (var e : items(f)) {
             lines.add(e.name() + " " + amount(e));
@@ -122,7 +122,7 @@ final class DragonCards {
             lines.add("Measured " + count(f, f.kind + "_FRAGMENT") + " / " + count(f, "ENCHANTED_ENDER_PEARL")
                     + " / " + count(f, "ENDER_PEARL"));
         }
-        if (!f.reasons().isEmpty()) lines.add("Partial · " + String.join(", ", f.reasons()));
+        if (!f.reasons().isEmpty()) lines.add("Incomplete · " + String.join(", ", f.reasons()));
         var profile = book.stats(false);
         if (profile.paid() > 0) lines.add("With eyes · " + split(profile.paid(), profile.paidProfit()));
         if (profile.counted() > profile.paid()) lines.add("Without eyes · "

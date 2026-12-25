@@ -113,7 +113,7 @@ public final class BazaarWatch implements Feature {
         card = context.own(values.publish(CARD));
         buying = context.own(values.publish(BUYING));
         happening = context.own(values.publish(SHOW));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Orders")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar orders")
                 .placement(Placement.below(Id.of("everyday.auctions"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(OrderCard::draw).orElse(Element.EMPTY))
@@ -158,7 +158,7 @@ public final class BazaarWatch implements Feature {
         saved = OrderCodec.encode(book);
         long now = clock.millis();
         long ready = book.totals(now, settings.get(STALE_HOURS)).claimable();
-        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert("Orders ready · " + ready);
+        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert(ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim");
         for (Pending event : pending) {
             if (now - event.at() <= 120000) apply(event.match(), event.at());
         }
@@ -247,7 +247,7 @@ public final class BazaarWatch implements Feature {
             if (settings.get(ALERT_OUTBID) && (o.beatenAlertAt < 0
                     || now - o.beatenAlertAt >= settings.get(OUTBID_COOLDOWN) * 60000)) {
                 o.beatenAlertAt = now;
-                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · top " + Format.coins(o.best));
+                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best));
             }
         }
         alert(messages);
@@ -265,15 +265,16 @@ public final class BazaarWatch implements Feature {
                 long hours = (now - o.progressAt) / HOUR;
                 triggers.fire(Id.of("items.bazaar_order_stale"), Map.of("side", o.side(), "item", o.product,
                         "hours", hours));
-                if (settings.get(ALERT_STALE)) messages.add("No progress · " + o.product + " · " + hours + "h");
+                if (settings.get(ALERT_STALE)) messages.add("No progress for " + hours + "h · " + o.product);
             }
             if (!o.alertedExpiry && o.expiring(now, settings.get(EXPIRE_WARN_HOURS))) {
                 o.alertedExpiry = true;
                 long left = Math.max(0, o.expiresAt - now);
                 triggers.fire(Id.of("items.bazaar_order_expiring"), Map.of("side", o.side(), "item", o.product,
                         "hours_left", left / HOUR));
-                messages.add((o.estimated ? "Estimated · " : "") + o.product
-                        + (left == 0 ? " expired" : " expires in " + OrderCard.age(left)));
+                messages.add(o.product + (o.buy ? " buy order" : " sell offer") + (left == 0
+                        ? o.estimated ? " probably expired" : " expired"
+                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left)));
             }
         }
         alert(messages);

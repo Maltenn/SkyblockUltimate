@@ -21,7 +21,7 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(card -> card.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(KEY, new WeightCard("~111.30", new WeightHistory.Gains(42, 110, 1.2), null)).build();
+                .preview(KEY, new WeightCard("at least 111.30", new WeightHistory.Gains(42, 110, 1.2), null)).build();
     }
 
     static String format(long hundredths) {
@@ -33,13 +33,13 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
         var rows = new ArrayList<Element>();
         if (gains.session() > 0) rows.add(Ui.row("This session", "+" + format(gains.session())));
         if (gains.today() > 0 && gains.today() != gains.session()) rows.add(Ui.row("Today", "+" + format(gains.today())));
-        if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", String.format(Locale.ROOT, "%.2f", gains.hourly())));
+        if (gains.hourly() > 0) rows.add(Ui.row("Per hour", String.format(Locale.ROOT, "%.2f", gains.hourly())));
         if (expanded && details != null) details.lines().forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.ACCENT)), rows);
     }
 
     static WeightCard build(WeightHistory.Gains gains, Details details) {
-        return new WeightCard((details.score.complete() ? "" : "~") + format(details.score.total()), gains, details);
+        return new WeightCard((details.score.complete() ? "" : "at least ") + format(details.score.total()), gains, details);
     }
 
     /**
@@ -67,7 +67,7 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
                     if (!inputs.get("spent_" + row.id()).present()) instructions.add("Open your HotM menu (every page)");
                     if (!inputs.get("held_" + row.id()).present()) instructions.add("Show Powders in the tab list");
                 } else if (row.group().equals("collection") && r.seenAt() > 0) {
-                    instructions.add("Co-op · own share unknown");
+                    instructions.add("Your own share in the co-op is not known yet");
                 } else instructions.add(switch (row.id()) {
                     case "xp" -> "Open Your Skills or mine once";
                     case "worm", "scatha" -> "Open Bestiary › Crystal Hollows";
@@ -77,15 +77,15 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
                     default -> "Open Mining Collections";
                 });
             }
-            readings.add(row.name() + "  " + (r.present() ? r.amount() + " " + r.state() + " "
-                    + MiningTab.duration((now - r.seenAt()) / 1000) + " ago" : "MISSING"));
+            readings.add(row.name() + "  " + (r.present() ? MiningTab.grouped(r.amount()) + (r.state() == WeightInputs.State.APPROX ? ", roughly, " : ", ")
+                    + MiningTab.duration((now - r.seenAt()) / 1000) + " ago" : "not seen yet"));
         }
         details.addAll(instructions);
         score.groups().forEach((group, amount) -> details.add(MiningTab.titleCase(group) + "  " + format(amount)));
         if (!tier.isBlank()) details.add("HotM " + tier);
         details.addAll(readings);
-        details.add("SULPHUR_ORE · not counted (Coleweight)");
-        if (misc) details.add("Nucleus runs counted since SBU saw them");
+        details.add("Sulphur Ore is not counted, as in Coleweight");
+        if (misc) details.add("Only Nucleus runs done with this mod count");
         details.addAll(days);
         return details;
     }

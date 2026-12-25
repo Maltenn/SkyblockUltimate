@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 public final class TodoCommand {
     public record Result(String message, String saved, String share, String mark, boolean done) {}
 
+    private static final String EXAMPLE = "/sbu todo add pets Feed the pets";
+
     private TodoCommand() {}
 
     private static Result message(String text) { return new Result(text, null, null, null, false); }
@@ -18,12 +20,14 @@ public final class TodoCommand {
         String id = args.length > 1 ? args[1] : "";
         String text = args.length > 2 ? args[2] : "";
         if (!text.isEmpty() && List.of("clear", "done", "undo", "remove", "off", "template", "import").contains(op)
-                || op.equals("clear") && !id.isEmpty()) throw new IllegalArgumentException("Unexpected argument");
-        String reply = "To-do list updated";
+                || op.equals("clear") && !id.isEmpty()) throw new IllegalArgumentException("Too many words after " + op + ". See /sbu todo list");
+        String reply;
         switch (op) {
             case "", "list" -> {
                 String lines = book.tasks().stream().map(TodoTask::description).collect(Collectors.joining("\n"));
-                return message(("To-do list\n" + lines + "\n" + String.join("\n", book.problems())).strip());
+                String head = book.tasks().isEmpty()
+                        ? "No tasks yet. Try " + EXAMPLE + " or /sbu todo template" : "To-do list, change it with /sbu todo edit";
+                return message((head + "\n" + lines + "\n" + String.join("\n", book.problems())).strip());
             }
             case "done", "undo" -> {
                 String mark = book.find(id).id();
@@ -32,24 +36,41 @@ public final class TodoCommand {
             }
             case "template", "import" -> {
                 if (op.equals("template") && id.isEmpty())
-                    return message(TodoTemplates.ALL.keySet().stream().sorted()
-                            .map(k -> k + " (" + TodoTemplates.ALL.get(k).size() + ")").collect(Collectors.joining(", ")));
+                    return message("Ready-made lists: " + TodoTemplates.ALL.keySet().stream().sorted()
+                            .map(k -> k + " (" + TodoTemplates.ALL.get(k).size() + ")").collect(Collectors.joining(", "))
+                            + ". Try /sbu todo template mining");
                 var tasks = op.equals("template") ? TodoTemplates.ALL.get(id) : TodoBook.importShare(id).tasks();
-                if (tasks == null) throw new IllegalArgumentException("Unknown template");
+                if (tasks == null) throw new IllegalArgumentException("No ready-made list called \"" + id + "\". See /sbu todo template");
                 if (op.equals("import") && TodoImport.is(id)) tasks = tasks.stream().map(book::beside).toList();
                 var result = book.appendAll(tasks);
-                reply = "Added " + result.added() + ", skipped " + result.skipped();
+                reply = "Added " + result.added() + (result.skipped() == 0 ? "" : ", already there or no room: " + result.skipped());
                 if (op.equals("import") && TodoImport.is(id) && result.added() == 1)
                     reply = "Added " + tasks.getFirst().label() + ". /sbu todo edit changes it";
             }
-            case "share" -> { return new Result("Click to copy to-do list", null, book.share(), null, false); }
-            case "clear" -> book = new TodoBook("");
-            case "remove" -> book.remove(id);
-            case "move" -> book.move(id, number(text));
-            case "add" -> book.add(new TodoTask(id, text, "daily", 0, 0, 1, "", "", "", "", List.of()));
-            case "label", "reset", "count", "on", "chat", "off", "only" -> book.replace(edit(book.find(id), op, text));
-            default -> throw new IllegalArgumentException("Use /sbu todo edit, list, add, label, reset, count, on, chat, off, "
-                    + "only, move, remove, clear, template, share, import, done or undo");
+            case "share" -> { return new Result("Click to copy your to-do list", null, book.share(), null, false); }
+            case "clear" -> {
+                book = new TodoBook("");
+                reply = "To-do list is empty now";
+            }
+            case "remove" -> {
+                book.remove(id);
+                reply = "Removed " + id;
+            }
+            case "move" -> {
+                book.move(id, number(text));
+                reply = "Moved " + id + " to " + text;
+            }
+            case "add" -> {
+                if (text.isEmpty()) throw new IllegalArgumentException("Give a short name, then the text: " + EXAMPLE);
+                book.add(new TodoTask(id, text, "daily", 0, 0, 1, "", "", "", "", List.of()));
+                reply = "Added " + text + ". Tick it off with /sbu todo done " + id;
+            }
+            case "label", "reset", "count", "on", "chat", "off", "only" -> {
+                var task = edit(book.find(id), op, text);
+                book.replace(task);
+                reply = "Saved " + task.description();
+            }
+            default -> throw new IllegalArgumentException("Change your tasks with /sbu todo edit, or try " + EXAMPLE);
         }
         return new Result(reply, book.save(), null, null, false);
     }
@@ -58,7 +79,7 @@ public final class TodoCommand {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Expected a whole number");
+            throw new IllegalArgumentException("End with a whole number");
         }
     }
 
@@ -66,11 +87,17 @@ public final class TodoCommand {
         String reset = task.reset(), trigger = task.trigger(), field = task.field(), value = task.value(), chat = task.chat();
         int hour = task.hour(), hours = task.hours(), minutes = task.minutes();
         if (text.isEmpty() && !op.equals("only") && !op.equals("off"))
-            throw new IllegalArgumentException("Missing " + op + " argument");
+            throw new IllegalArgumentException(switch (op) {
+                case "label" -> "Add the new text: /sbu todo label " + task.id() + " Feed the pets";
+                case "reset" -> "Say when it comes back: daily, daily 5, hours 12 or once";
+                case "count" -> "Say how many times: /sbu todo count " + task.id() + " 5";
+                case "on" -> "Say which event ticks it off: /sbu todo on " + task.id() + " dungeon.run_finished";
+                default -> "Add words from the chat message that ticks it off";
+            });
         String[] parts = text.split("\\s+", 2);
         if (op.equals("reset")) {
             reset = parts[0];
-            if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Use once");
+            if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Write only once, without a number");
             hour = reset.equals("daily") && parts.length == 2 ? number(parts[1]) : 0;
             hours = reset.equals("hours") && parts.length == 2 ? number(parts[1]) : 0;
             minutes = reset.equals("minutes") && parts.length == 2 ? number(parts[1]) : 0;
@@ -81,7 +108,7 @@ public final class TodoCommand {
             field = value = "";
             if (!trigger.isEmpty() && parts.length == 2) {
                 int split = parts[1].indexOf('=');
-                if (split < 1) throw new IllegalArgumentException("Use field=value");
+                if (split < 1) throw new IllegalArgumentException("After the event, write field=value, such as floor=F7");
                 field = parts[1].substring(0, split);
                 value = parts[1].substring(split + 1);
             }

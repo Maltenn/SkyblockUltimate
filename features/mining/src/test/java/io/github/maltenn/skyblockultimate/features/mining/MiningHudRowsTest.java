@@ -35,15 +35,15 @@ class MiningHudRowsTest {
         data.put(WishingCompass.STATE, "need_second");
         shows(Ui.row("Compass", "Trail lost", Tone.WARNING));
         data.remove(WishingCompass.HINT);
-        shows(Ui.row("Compass", "Tracing…", Tone.WARNING));
+        shows(Ui.row("Compass", "Following the trail", Tone.WARNING));
         data.put(WishingCompass.STATE, "solved");
         data.put(WishingCompass.TARGET, "Mines of Divan");
         data.put(WishingCompass.DISTANCE, 142L);
         data.put(WishingCompass.ERROR, 3.6);
-        shows(Ui.row("Compass", "Mines of Divan · 142 m ±4", Tone.SUCCESS));
+        shows(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
         // A failed later try leaves its hint behind. The answer still counts.
         data.put(WishingCompass.HINT, "Trail lost");
-        shows(Ui.row("Compass", "Mines of Divan · 142 m ±4", Tone.SUCCESS));
+        shows(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
     }
 
     @Test
@@ -67,7 +67,7 @@ class MiningHudRowsTest {
         data.put(MiningDailies.CULT_SECONDS, 9L);
         data.put(Commissions.LIST, "Goblin Slayer: 40%");
         data.put(WishingCompass.STATE, "tracing");
-        shows(Ui.row("Compass", "Tracing…", Tone.WARNING), Ui.row("Goblin Slayer", "40%"),
+        shows(Ui.row("Compass", "Following the trail", Tone.WARNING), Ui.row("Goblin Slayer", "40%"),
                 Ui.row("Star Cult", "in 9s", Tone.INFO));
     }
 }

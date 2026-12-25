@@ -21,9 +21,10 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size`, the whole log's count, the kill count it came at and the rate. Several queue.
-- `/sbu log kc <source id> <kills>` sets a kill count, for kills from before the mod was installed
-  (source ids are in `collection_log.json`, for example `revenant`, `f7`, `kuudra`).
+- `/sbu log kc <boss> <kills>` sets a kill count, for kills from before the mod was installed
+  (a short name such as `revenant`, `f7`, `kuudra`, or words from the full name).
   `/sbu log add <item>` and `/sbu log remove <item>` fill or clear a slot by hand.
+  An unknown boss or item is named in the answer and changes nothing.
 
 Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `seconds` the
 banner stays (6); `sound` for a new slot (SoundChoice grammar, default `level_up`, `none` for

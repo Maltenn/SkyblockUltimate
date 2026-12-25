@@ -466,13 +466,15 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         }
         memory.wish = null;
         if (input.equalsIgnoreCase("off") || input.equalsIgnoreCase("stop")) {
-            if (goal == null) return "No area line";
+            if (goal == null) return "No line to end. Pick a place with /sbu area";
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
             return "";
         }
         if (input.equalsIgnoreCase("skip")) return skip();
         if (input.equalsIgnoreCase("back")) return back();
         if (input.equalsIgnoreCase("near")) return list(position());
+        if (input.equalsIgnoreCase("forget"))
+            throw new IllegalArgumentException("Say which place, like /sbu area forget Graveyard");
         if (input.regionMatches(true, 0, "forget ", 0, 7)) return forget(input.substring(7).strip());
         String here = current();
         if (AreaSampler.allowed(island, here) && AreaAtlas.fold(here).equals(AreaAtlas.fold(input)))
@@ -569,7 +571,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (matches.size() > 1) throw which(matches);
         if (matches.isEmpty()) {
             var place = search().area(island, query);
-            if (place == null) throw new IllegalArgumentException("Not been to \"" + query + "\" yet");
+            if (place == null) throw new IllegalArgumentException("Nothing to forget: you have not been to \"" + query + "\"");
             if (!atlas.restore(island, place.name())) return place.name() + " comes with the mod, nothing of yours to forget";
             changed();
             return "All entrances of " + place.name() + " count again";
@@ -589,11 +591,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     }
 
     private void requireLine() {
-        if (!settings.get(LINE)) throw new IllegalArgumentException("Guide line is off. /sbu settings guide line");
+        if (!settings.get(LINE)) throw new IllegalArgumentException("Turn on Guide line first: /sbu settings guide line");
     }
 
     private IllegalArgumentException ambiguous(List<Goal> found) {
-        return which(found.stream().map(g -> g.island().equals(island) ? g.name() : g.name() + " (" + g.island() + ")").toList());
+        return which(found.stream().map(g -> g.island().equals(island) ? g.name() : g.name() + " (" + AreaList.island(g.island()) + ")").toList());
     }
 
     private static IllegalArgumentException which(List<String> names) {
@@ -609,7 +611,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (place == null && key.startsWith("relic")) return new IllegalArgumentException("Relics have a guide of their own: /sbu relics");
         if (place == null && key.startsWith("montezuma")) return new IllegalArgumentException("Montezuma's soul has a guide of its own: /sbu montezuma");
         if (place == null && key.startsWith("wooden button")) return new IllegalArgumentException("The wooden buttons have a guide of their own. Hit the first one");
-        return new IllegalArgumentException(place == null ? "No place called \"" + query + "\" known"
+        return new IllegalArgumentException(place == null ? "No place called \"" + query + "\". Type /sbu area to search the list"
                 : "Every known entrance of " + place.name() + " was wrong. Try again: /sbu area forget " + place.name());
     }
 
@@ -617,7 +619,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         requireLine();
         memory.wish = new Wish(next, clock.millis() + 120000);
         String warp = warp(search, next);
-        return next.name() + (warp.isEmpty() || search.elsewhere(next) ? " (" + next.island() + ")" : "")
+        return next.name() + (warp.isEmpty() || search.elsewhere(next) ? " (" + AreaList.island(next.island()) + ")" : "")
                 + " is on another island" + warp;
     }
 

@@ -105,7 +105,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         toBuy = context.own(values.publish(TO_BUY));
         session = COUNTS.of(values);
         blocked.set(session.count);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate value")
                 .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(

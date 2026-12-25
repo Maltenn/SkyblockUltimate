@@ -859,16 +859,16 @@ public final class StudioPage extends Component {
                     : names.event(rule.event).map(Entry::full).orElse(rule.event), "Pick an event", this::pickEvent));
         }, 0)));
         rows.addAll(conditionRows("Runs", rule.condition));
-        text(rows, "title", "Big text", "Middle of the screen");
+        text(rows, "title", "Big message", "Middle of the screen");
         text(rows, "line", "Small line", "Above the hotbar");
-        text(rows, "toast", "Card", "Corner of the screen");
+        text(rows, "toast", "Small notice", "Corner of the screen");
         if (!rule.text("toast").isEmpty()) {
-            var heading = keep("textheading", () -> new TemplateField("Card title", "The name of the rule", rule.heading, this::valueName, text -> {
+            var heading = keep("textheading", () -> new TemplateField("Notice title", "The name of the rule", rule.heading, this::valueName, text -> {
                 rule.heading = text;
                 changed();
             }, this::commit));
-            rows.add(row("Card title", new Cell(heading, 0), new Cell(value("textheading", heading, false), -1)));
-            rows.add(row("Picture", new Cell(keep("icon", () -> new PlainField("Picture on the card", "Item, such as hopper", rule.icon, 64, text -> {
+            rows.add(row("Notice title", new Cell(heading, 0), new Cell(value("textheading", heading, false), -1)));
+            rows.add(row("Picture", new Cell(keep("icon", () -> new PlainField("Picture on the notice", "Item, such as hopper", rule.icon, 64, text -> {
                 rule.icon = text;
                 changed();
             }, this::commit)), 0)));
@@ -879,7 +879,7 @@ public final class StudioPage extends Component {
                 changed();
             }, this::commit)), 48), new Cell(keep("staysseconds", () -> new Caption("seconds on screen")), -1)));
         }
-        text(rows, "chat", "Chat note", "Only you see it");
+        text(rows, "chat", "Chat message", "Only you see it");
         rows.add(row("Sound", new Cell(keep("sound", () -> new PickButton("Sound", () -> rule.sound == null ? "" : words(rule.sound), "None",
                 () -> host.pickSound(rule.name, () -> rule.sound == null ? "" : rule.sound.spec(), spec -> {
                     rule.sound = spec.isBlank() ? null : SoundChoice.parse(spec).orElse(rule.sound);

@@ -12,8 +12,8 @@ import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
+import io.github.maltenn.skyblockultimate.core.storage.SingleMemberGzip;
 import io.github.maltenn.skyblockultimate.core.ui.ThemeCodec;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.zip.GZIPInputStream;
+import java.util.function.Consumer;
 import java.util.zip.GZIPOutputStream;
 
 /**
@@ -75,32 +75,46 @@ public final class LayoutCodec {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("HUD layout is not a JSON object", e);
         }
-        int format = root.has("format") ? root.get("format").getAsInt() : FORMAT;
+        int format;
+        try {
+            format = root.has("format") ? root.get("format").getAsInt() : FORMAT;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("HUD layout has no readable format", e);
+        }
         if (format > FORMAT) {
             throw new IllegalArgumentException("HUD layout format " + format + " is newer than supported " + FORMAT);
         }
         // Migrations from older formats go here, one step per format version.
         HudLayout layout = new HudLayout();
         List<String> problems = new ArrayList<>();
-        if (root.has("hud_scale")) {
-            layout.setHudScale(root.get("hud_scale").getAsFloat());
-        }
-        if (root.has("constant_pixel_size")) {
-            layout.setConstantPixelSize(root.get("constant_pixel_size").getAsBoolean());
-        }
-        if (root.has("base")) {
-            readLayer(root.getAsJsonObject("base"), null, layout, problems);
-        }
-        if (root.has("contexts")) {
-            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("contexts").entrySet()) {
+        readPart(root, "hud_scale", problems, e -> {
+            float scale = e.getAsFloat();
+            if (!Float.isFinite(scale)) throw new IllegalArgumentException("not a size");
+            layout.setHudScale(scale);
+        });
+        readPart(root, "constant_pixel_size", problems, e -> layout.setConstantPixelSize(e.getAsBoolean()));
+        readPart(root, "base", problems, e -> readLayer(e.getAsJsonObject(), null, layout, problems));
+        readPart(root, "contexts", problems, all -> {
+            for (Map.Entry<String, JsonElement> e : all.getAsJsonObject().entrySet()) {
                 try {
                     readLayer(e.getValue().getAsJsonObject(), Id.of(e.getKey()), layout, problems);
                 } catch (RuntimeException ex) {
                     problems.add("context " + e.getKey() + ": " + ex.getMessage());
                 }
             }
-        }
+        });
         return new Loaded(layout, problems);
+    }
+
+    private static void readPart(JsonObject root, String name, List<String> problems, Consumer<JsonElement> read) {
+        if (!root.has(name)) {
+            return;
+        }
+        try {
+            read.accept(root.get(name));
+        } catch (RuntimeException e) {
+            problems.add(name + ": " + e.getMessage());
+        }
     }
 
     /** A compact string to paste in chat or Discord: gzip, then URL-safe Base64. */
@@ -152,7 +166,7 @@ public final class LayoutCodec {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("the layout string is damaged", e);
         }
-        try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(packed))) {
+        try (var in = new SingleMemberGzip(packed)) {
             byte[] json = in.readNBytes(MAX_SHARE_BYTES + 1);
             if (json.length > MAX_SHARE_BYTES) {
                 throw new IllegalArgumentException("the layout string is too large");

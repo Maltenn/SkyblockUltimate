@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -353,9 +354,9 @@ final class TooltipGameTest {
     private static Object bazaarTable(Map<String, double[]> prices) {
         try {
             var type = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables$BazaarTable");
-            var make = type.getDeclaredConstructor(Map.class, Map.class, java.util.Optional.class);
+            var make = type.getDeclaredConstructor(Map.class, Map.class, Optional.class);
             make.setAccessible(true);
-            return make.newInstance(Map.copyOf(prices), Map.of(), java.util.Optional.empty());
+            return make.newInstance(Map.copyOf(prices), Map.of(), Optional.empty());
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar table changed shape", e);
         }
@@ -441,7 +442,7 @@ final class TooltipGameTest {
                 "§d§l§ka §d§l§d§lMYTHIC DUNGEON CHESTPLATE §d§l§ka");
     }
 
-    private static ItemStack drill() {
+    static ItemStack drill() {
         return item(Items.PRISMARINE_SHARD, "§dAuspicious Titanium Drill DR-X655",
                 "{id:'TITANIUM_DRILL_4',uuid:'c4',rarity_upgrades:1,modifier:'auspicious',compact_blocks:4481,drill_fuel:5395,"
                 + "drill_part_fuel_tank:'mithril_fuel_tank',drill_part_upgrade_module:'goblin_omelette_sunny_side',"
@@ -467,7 +468,7 @@ final class TooltipGameTest {
                 "§6§l§ka §6§l§6§lLEGENDARY DUNGEON ACCESSORY §6§l§ka"));
     }
 
-    private static ItemStack pet() {
+    static ItemStack pet() {
         return head("GOLDEN_DRAGON", item(Items.PLAYER_HEAD, "§7[Lvl 183] §6Golden Dragon",
                 "{id:'PET',uuid:'c6',petInfo:'{\"type\":\"GOLDEN_DRAGON\",\"active\":false,\"exp\":182770000.0,"
                 + "\"tier\":\"LEGENDARY\",\"heldItem\":\"PET_ITEM_ANTIQUE_REMEDIES\",\"candyUsed\":0,"

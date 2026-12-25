@@ -235,12 +235,12 @@ public final class DianaInfo implements Feature {
             }
             case PHASE_ENDED -> {
                 triggers.fire(END, Map.of("kind", f.kind(), "phase", "fight", "seconds", (now - f.started) / 1000));
-                notice(ALERT_PHASE, f.name() + " vulnerable", false);
+                notice(ALERT_PHASE, f.name() + " can be hurt again", false);
             }
             case LOW -> {
                 triggers.fire(LOW, Map.of("kind", f.kind(), "health", f.health, "max", f.max, "percent", f.percent()));
                 String amount = f.max > 0 ? Math.round(f.percent()) + "%" : compact(f.health);
-                notice(LOW_ALERT, f.name() + " low: " + amount, settings.get(LOW_TITLE));
+                notice(LOW_ALERT, f.name() + " low on health: " + amount, settings.get(LOW_TITLE));
             }
             case NO_SHURIKEN -> {
                 triggers.fire(MISSING, Map.of("kind", f.kind(), "distance", Math.round(f.position.distanceTo(player))));
@@ -320,7 +320,7 @@ public final class DianaInfo implements Feature {
         String countdown = freeze.label(f.id, now);
         if (parts.size() < 2 && !countdown.isEmpty()) parts.add(countdown);
         if (parts.size() < 2 && f.missing) parts.add("No shuriken");
-        if (parts.size() < 2 && f.low) parts.add("Low");
+        if (parts.size() < 2 && f.low) parts.add("Low health");
         if (parts.isEmpty()) return;
         int color = f.phase != Phase.FIGHT ? color(COLOR_HITS, 0xFF7DCFFF)
                 : !countdown.isEmpty() ? color(COLOR_FROZEN, 0xFF89DDFF) : color(COLOR_WARNING, 0xFFFF9E64);
@@ -356,7 +356,7 @@ public final class DianaInfo implements Feature {
         if (widget != null) widget.close();
         subject = next;
         widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_info").hiddenByDefault()
-                .name("Diana mob info").happening(reader -> true).content(this::card)
+                .name("Diana mob health").happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(NAME, RareKind.KING.word).preview(PHASE, "hits")
                 .preview(HITS, 75L).preview(HEALTH, 42_000_000L).preview(MAX_HEALTH, 100_000_000L)
                 .preview(NEARBY, 3L).build());
@@ -372,10 +372,10 @@ public final class DianaInfo implements Feature {
             default -> reader.get(FROZEN_SECONDS).map(n -> "Frozen " + n + "s").orElse("Fight");
         };
         boolean counter = state.equals("hits");
-        String hp = reader.get(HEALTH).map(DianaInfo::compact).orElse("?")
-                + "/" + reader.get(MAX_HEALTH).map(DianaInfo::compact).orElse("?");
+        String hp = reader.get(HEALTH).map(DianaInfo::compact).orElse("unknown")
+                + reader.get(MAX_HEALTH).map(max -> (reader.get(HEALTH).isPresent() ? "/" : " of ") + compact(max)).orElse("");
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Health", counter ? "last " + hp : hp, s.tone));
+        rows.add(Ui.row("Health", counter && reader.get(HEALTH).isPresent() ? "last " + hp : hp, s.tone));
         float share = counter && s.initialHits > 0 ? 1 - (float) left / s.initialHits
                 : reader.get(PERCENT).orElse(0.0).floatValue() / 100;
         rows.add(Ui.meter(share, s.tone));

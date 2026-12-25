@@ -149,10 +149,15 @@ public final class ZoomRegistry implements CameraZoom {
     }
 
     public double frame(long nanos) {
+        return frame(nanos, false);
+    }
+
+    /** @param still reduced motion: the zoom is there at once */
+    public double frame(long nanos, boolean still) {
         thread.check("CameraZoom.frame");
         long elapsed = lastFrameNanos == Long.MIN_VALUE ? 0 : nanos - lastFrameNanos;
         lastFrameNanos = nanos;
-        current = ZoomMotion.follow(current, engaged ? target : 1, elapsed, transitionMillis);
+        current = ZoomMotion.follow(current, engaged ? target : 1, elapsed, still ? 0 : transitionMillis);
         return current;
     }
 

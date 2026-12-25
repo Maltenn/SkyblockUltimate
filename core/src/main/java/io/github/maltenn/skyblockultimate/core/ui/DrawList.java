@@ -35,13 +35,18 @@ public final class DrawList implements Painter {
     private static final int WORN = 16;
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
-    private int[] ops = new int[16];
+    private static final int[] NO_INTS = {};
+    private static final float[] NO_FLOATS = {};
+    private static final Object[] NO_OBJECTS = {};
+
+    // Made with the first command: every card has three lists, and most cards of an island never show.
+    private int[] ops = NO_INTS;
     private int opCount;
-    private float[] floats = new float[64];
+    private float[] floats = NO_FLOATS;
     private int floatCount;
-    private int[] ints = new int[16];
+    private int[] ints = NO_INTS;
     private int intCount;
-    private Object[] objects = new Object[8];
+    private Object[] objects = NO_OBJECTS;
     private int objectCount;
     private float fade = 1;
 
@@ -337,14 +342,14 @@ public final class DrawList implements Painter {
 
     private void op(int op) {
         if (opCount == ops.length) {
-            ops = Arrays.copyOf(ops, opCount * 2);
+            ops = Arrays.copyOf(ops, Math.max(16, opCount * 2));
         }
         ops[opCount++] = op;
     }
 
     private void f(float a) {
         if (floatCount == floats.length) {
-            floats = Arrays.copyOf(floats, floatCount * 2);
+            floats = Arrays.copyOf(floats, Math.max(64, floatCount * 2));
         }
         floats[floatCount++] = a;
     }
@@ -366,7 +371,7 @@ public final class DrawList implements Painter {
 
     private void i(int a) {
         if (intCount == ints.length) {
-            ints = Arrays.copyOf(ints, intCount * 2);
+            ints = Arrays.copyOf(ints, Math.max(16, intCount * 2));
         }
         ints[intCount++] = a;
     }
@@ -379,7 +384,7 @@ public final class DrawList implements Painter {
 
     private void o(Object a) {
         if (objectCount == objects.length) {
-            objects = Arrays.copyOf(objects, objectCount * 2);
+            objects = Arrays.copyOf(objects, Math.max(8, objectCount * 2));
         }
         objects[objectCount++] = a;
     }

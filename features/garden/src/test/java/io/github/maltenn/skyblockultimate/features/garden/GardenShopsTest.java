@@ -135,10 +135,10 @@ class GardenShopsTest {
         location("hub");
         game.kernel().events().post(new MenuChanged(shop.menu(), Optional.empty()));
         String text = panel(shop);
-        for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 / Kernel · ×48", "1 no resale",
-                "no price: Freshly Baked Talisman")) assertTrue(text.contains(token), text);
+        for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 per Kernel · ×48", "1 not sellable",
+                "no price for Freshly Baked Talisman")) assertTrue(text.contains(token), text);
         assertFalse(text.contains("open SkyMart"), "the Garden's shops are no comparison here");
-        assertTrue(text.contains("Wallet") && !text.contains("excl."), text);
+        assertTrue(text.contains("Wallet") && !text.contains("without "), text);
         assertEquals(4d, values.get(rate(ShopRead.Unit.KERNELS)).orElseThrow());
         assertEquals("bakery", values.get(OPEN).orElseThrow());
         game.accept(new Facts.Chat(GameText.of(ShopPatterns.KERNEL_GAIN.examples().getFirst()), false));
@@ -150,7 +150,7 @@ class GardenShopsTest {
         String sky = panel(menu("SkyMart Pests", a));
         assertTrue(sky.contains("Garden shops") && !sky.contains("Kernel"), sky);
         double brass = values.get(ValueKey.of("garden.shop_brass_value", Double.class)).orElseThrow();
-        assertTrue(sky.lines().anyMatch(l -> l.contains("Wallet") && l.contains(GardenHud.compact(Math.round(brass)) + " · excl.")),
+        assertTrue(sky.lines().anyMatch(l -> l.contains("Wallet") && l.contains(GardenHud.compact(Math.round(brass)) + " · without ")),
                 "4,820 coins in Kernels are not in this wallet: " + sky);
         profile(2);
         assertTrue(values.get(GardenShops.KERNELS).isEmpty());
@@ -162,7 +162,7 @@ class GardenShopsTest {
         var sky = menu("SkyMart Tools", a, item("C", "Cost", "1 Brass", "Jacob's Ticket x32"),
                 item("D", "Cost", "2 Brass"), item("B", "Cost", "10 Brass", "???"));
         String text = panel(sky);
-        for (String token : List.of("short 7", "1 unread", "1 no resale", "no price: Jacob's Ticket")) {
+        for (String token : List.of("7 more needed", "1 not readable", "1 not sellable", "no price for Jacob's Ticket")) {
             assertTrue(text.contains(token), text);
         }
         var book = new ShopBook();

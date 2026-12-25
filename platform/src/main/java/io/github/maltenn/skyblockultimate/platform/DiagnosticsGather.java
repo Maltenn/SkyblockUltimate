@@ -258,9 +258,7 @@ final class DiagnosticsGather {
     private List<SettingLine> settings() {
         var store = mod.kernel().settings();
         var result = new ArrayList<SettingLine>();
-        for (var row : mod.diagnostics().settings()) {
-            var setting = row.setting();
-            if (setting == null) continue;
+        for (var setting : mod.diagnostics().settings()) {
             var value = store.get(setting);
             boolean overridden = store.isOverridden(setting);
             if (overridden || !setting.defaultValue().equals(value)) {

@@ -43,8 +43,8 @@ final class FameLines {
         long left = s.left();
         if (left > 0) {
             lines.add(new TooltipLine(s.next() + " in " + (s.estimated() ? "~" : "") + number(left) + " Fame", AQUA));
-            lines.add(new TooltipLine((s.estimated() ? "~" : "= ") + number(left) + " Bits or " + number(gems(left)) + " Gems", GRAY));
-            if (r.cookie() > 0) lines.add(new TooltipLine("~" + number(Math.ceilDiv(left, r.cookie())) + " cookies of Bits", GRAY));
+            lines.add(new TooltipLine((s.estimated() ? "Spend about " : "Spend ") + number(left) + " Bits or " + number(gems(left)) + " Gems", GRAY));
+            if (r.cookie() > 0) lines.add(new TooltipLine("Bits from about " + number(Math.ceilDiv(left, r.cookie())) + " cookies", GRAY));
         }
         var target = FameLadder.find(s.next());
         if (target == null || FameLadder.find(s.rank()) == null) return List.copyOf(lines);

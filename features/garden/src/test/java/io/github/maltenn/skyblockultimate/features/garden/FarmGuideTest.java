@@ -95,20 +95,20 @@ class FarmGuideTest {
         assertEquals(155L, values.get(SPEED_TARGET).orElseThrow());
         assertEquals("fast", values.get(SPEED_STATE).orElseThrow());
         assertEquals("on", values.get(LOOK_STATE).orElseThrow());
-        assertTrue(content(values).toString().contains(Ui.row("Speed", "170 → 155", Tone.WARNING).toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Speed", "170, aim for 155 · too fast", Tone.WARNING).toString()));
         stat = OptionalDouble.of(157);
         advance(10);
         assertEquals(6, looks);
         assertEquals(2, speeds);
         assertEquals("ok", values.get(SPEED_STATE).orElseThrow());
-        assertTrue(content(values).toString().contains(Ui.row("Speed", "157 → 155", Tone.SUCCESS).toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Speed", "157, aim for 155", Tone.SUCCESS).toString()));
         stat = OptionalDouble.empty();
         rotation = null;
         advance(10);
         assertEquals("unknown", values.get(SPEED_STATE).orElseThrow());
         assertEquals("unknown", values.get(LOOK_STATE).orElseThrow());
         assertTrue(values.get(SPEED_DELTA).isEmpty());
-        assertTrue(content(values).toString().contains("Speed not readable"));
+        assertTrue(content(values).toString().contains("Your Speed is not readable"));
         settings.set(LAYOUT_MELON, 5.0);
         assertEquals(93L, values.get(SPEED_TARGET).orElseThrow());
         held.clear();
@@ -166,7 +166,7 @@ class FarmGuideTest {
         settings.set(SAVE_LOOK, true);
         assertFalse(settings.get(SAVE_LOOK));
         assertEquals(12.0, saved.getFirst().get("yaw_offset"));
-        assertTrue(content(values).toString().contains("Saved look"));
+        assertTrue(content(values).toString().contains("Your saved angles"));
         island("hub");
         assertTrue(values.get(SPEED).isEmpty());
         rotation = new Look(-78, -20);
@@ -249,7 +249,7 @@ class FarmGuideTest {
     @Test
     void preview() {
         String card = content(widget().previewReader()).toString();
-        for (String row : List.of("Melon", "160 → 155", "152", "90.2° · off by +0.2°", "-57.9° · ok",
-                Ui.chip("On", Tone.SUCCESS).toString())) assertTrue(card.contains(row), row);
+        for (String row : List.of("Melon", "160, aim for 155 · too fast", "152", "90.2° · off by +0.2°", "-57.9° · ok",
+                Ui.chip("Angle right", Tone.SUCCESS).toString())) assertTrue(card.contains(row), row);
     }
 }

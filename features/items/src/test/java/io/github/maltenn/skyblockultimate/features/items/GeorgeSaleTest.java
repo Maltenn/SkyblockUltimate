@@ -71,11 +71,11 @@ class GeorgeSaleTest {
         var contents = menu("Offer Pets", "2k coins", bee);
         assertTrue(lines(bee).isEmpty());
         settings.set(GeorgeSale.SHOW_UNKNOWN, true);
-        assertEquals(List.of("George: unknown, offer one to learn"), lines(bee));
+        assertEquals(List.of("George: unknown until you offer one"), lines(bee));
         assertTrue(panel(contents).contains("George"));
         panel(contents);
         assertEquals(List.of(Map.of("pet", "BEE;0", "coins", 2000L, "known_before", false)), seen);
-        assertEquals(List.of("George 2k · AH net 990 · George +1k"), lines(bee));
+        assertEquals(List.of("George 2k · AH after fees 990 · George +1k"), lines(bee));
         var values = game.session().values();
         assertEquals(990L, values.get(GeorgeSale.AH_NET).orElseThrow());
         assertEquals(1010L, values.get(GeorgeSale.GAIN).orElseThrow());

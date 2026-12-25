@@ -89,9 +89,9 @@ class MineshaftMarksTest {
         assertTrue(values.get(FOUND).isEmpty());
         shaft("1A");
         read(TUNGSTEN);
-        assertFalse(labels().contains("Tungsten corpse · key"));
+        assertFalse(labels().contains("Tungsten corpse · needs a key"));
         read(TUNGSTEN);
-        assertTrue(labels().contains("Tungsten corpse · key"));
+        assertTrue(labels().contains("Tungsten corpse · needs a key"));
         assertEquals("Tungsten", values.get(NEXT).orElseThrow());
         assertEquals(1L, values.get(DISTANCE).orElseThrow());
         assertEquals(List.of(Map.of("type", "Tungsten", "x", 1L, "y", 81L, "z", 0L,
@@ -99,7 +99,7 @@ class MineshaftMarksTest {
         assertTrue(lines.isEmpty());
         assertTrue(game.alerts().isEmpty());
         loot();
-        assertTrue(labels().contains("Tungsten ✔"));
+        assertTrue(labels().contains("Tungsten · looted"));
         assertEquals(1L, values.get(LOOT_COUNT).orElseThrow());
         assertTrue(values.get(NEXT).isEmpty());
         tab(" Lapis: NOT LOOTED", " Tungsten: LOOTED");
@@ -120,7 +120,7 @@ class MineshaftMarksTest {
         }
         game.kernel().settings().set(ENABLED, true);
         game.kernel().features().refresh();
-        assertTrue(labels().containsAll(List.of("Tungsten ✔", "Lapis corpse")));
+        assertTrue(labels().containsAll(List.of("Tungsten · looted", "Lapis corpse")));
         read(TUNGSTEN, LAPIS);
         read(TUNGSTEN, LAPIS);
         assertEquals(2, found.size());
@@ -144,10 +144,10 @@ class MineshaftMarksTest {
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         assertEquals(2L, values.get(LEFT).orElseThrow());
         loot();
-        assertTrue(labels().contains("Tungsten ✔"));
+        assertTrue(labels().contains("Tungsten · looted"));
         assertTrue(found.isEmpty());
         game.kernel().settings().set(LOOTED, "show");
-        assertTrue(labels().contains("Tungsten corpse · key ✔"));
+        assertTrue(labels().contains("Tungsten corpse · needs a key · looted"));
         game.kernel().settings().set(LOOTED, "hide");
         assertTrue(labels().isEmpty());
         tab();
@@ -162,7 +162,7 @@ class MineshaftMarksTest {
         read(TUNGSTEN);
         read(TUNGSTEN);
         tab(" Tungsten: LOOTED", " Lapis: LOOTED");
-        assertTrue(labels().contains("Tungsten ✔"));
+        assertTrue(labels().contains("Tungsten · looted"));
         read(LAPIS);
         read(LAPIS);
         assertEquals(List.of("All 2 corpses found"), lines);
@@ -175,7 +175,7 @@ class MineshaftMarksTest {
         feet = LANDING.add(10, 0, 0);
         read(new SeenEntity(0, SeenEntity.BLOCK, "minecraft:ladder", -2, 64, 7, 1, 1));
         assertEquals(10L, values.get(EXIT_DISTANCE).orElseThrow());
-        assertTrue(labels().containsAll(List.of("Exit", "Ladder ✔")));
+        assertTrue(labels().containsAll(List.of("Exit", "Ladder")));
         assertTrue(values.get(CONFIRMED).orElseThrow());
         game.kernel().settings().set(ENABLED, false);
         game.kernel().features().refresh();
@@ -183,10 +183,10 @@ class MineshaftMarksTest {
         game.kernel().features().refresh();
         read();
         assertEquals(10L, values.get(EXIT_DISTANCE).orElseThrow());
-        assertTrue(labels().contains("Ladder ✔"));
+        assertTrue(labels().contains("Ladder"));
         feet = new Vec3(-2, 64, 7);
         read();
-        assertFalse(labels().contains("Ladder ✔"));
+        assertTrue(labels().stream().noneMatch(l -> l.startsWith("Ladder")));
         shaft("2B");
         read();
         assertEquals(0L, values.get(EXIT_DISTANCE).orElseThrow());
@@ -208,7 +208,7 @@ class MineshaftMarksTest {
         read(TUNGSTEN);
         read(TUNGSTEN);
         assertEquals(15L, values.get(EXIT_DISTANCE).orElseThrow());
-        assertTrue(labels().contains("Tungsten ✔"));
+        assertTrue(labels().contains("Tungsten · looted"));
         assertTrue(found.isEmpty());
         assertTrue(completed.isEmpty());
         assertTrue(lines.isEmpty());
@@ -221,7 +221,7 @@ class MineshaftMarksTest {
         feet = LANDING.add(9, 0, 0);
         read(LAPIS);
         read(LAPIS);
-        assertTrue(labels().contains("1 of 2 unfound"));
+        assertTrue(labels().contains("1 of 2 corpses not found"));
         game.kernel().settings().set(EXIT, false);
         assertFalse(labels().contains("Exit"));
         game.kernel().settings().set(WALLS, false);

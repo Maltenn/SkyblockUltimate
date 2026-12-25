@@ -23,6 +23,8 @@ public final class Theme {
     private final Map<Id, Integer> colors;
     private final Map<String, Float> numbers;
     private final int revision;
+    /** Read once: {@link #color(ColorRef)} asks for every fixed colour. */
+    private final boolean safeColors;
 
     public Theme(Id id, Theme parent, Map<Id, Integer> colors, Map<String, Float> numbers) {
         this.id = Objects.requireNonNull(id);
@@ -30,6 +32,7 @@ public final class Theme {
         this.colors = Map.copyOf(colors);
         this.numbers = Map.copyOf(numbers);
         this.revision = REVISIONS.incrementAndGet();
+        this.safeColors = number(SafeColors.TOKEN, 0) != 0;
     }
 
     public Id id() {
@@ -45,9 +48,14 @@ public final class Theme {
         return revision;
     }
 
+    /** Whether this theme has the colour-blind safe colours ({@link SafeColors}). */
+    public boolean safeColors() {
+        return safeColors;
+    }
+
     public int color(ColorRef ref) {
         return switch (ref) {
-            case ColorRef.Fixed fixed -> fixed.argb();
+            case ColorRef.Fixed fixed -> safeColors ? SafeColors.map(fixed.argb()) : fixed.argb();
             case ColorRef.Token token -> color(token.token());
         };
     }

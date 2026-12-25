@@ -16,7 +16,7 @@ final class PairCard {
         var rows = new ArrayList<Element>();
         var clicks = board.clicksLeft();
         boolean shortBudget = clicks.isPresent() && clicks.getAsLong() < 2L * board.knownPairs();
-        rows.add(Ui.row("Clicks left", clicks.isPresent() ? Long.toString(clicks.getAsLong()) : "?",
+        rows.add(Ui.row("Clicks left", clicks.isPresent() ? Long.toString(clicks.getAsLong()) : "unknown",
                 shortBudget ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Known pairs", Integer.toString(board.knownPairs()), Tone.SUCCESS));
         rows.add(Ui.row("Seen once", Long.toString(board.seenOnce())));
@@ -45,7 +45,7 @@ final class PairCard {
         if (shortBudget) {
             String take = pairs.stream().limit(clicks / 2).map(card -> board.letter(card.slot()))
                     .collect(Collectors.joining(", "));
-            return "Clicks for " + clicks / 2 + " of " + board.knownPairs() + (take.isEmpty() ? " known pairs" : ": take " + take);
+            return "Enough clicks for " + clicks / 2 + " of " + board.knownPairs() + (take.isEmpty() ? " known pairs" : ": take " + take);
         }
         if (board.phase() == PairBoard.Phase.FIRST && board.knownPairs() > 0) return "Match two equal letters";
         return board.unseen() > 0 ? "Turn an unseen card" : "Check the remembered cards";

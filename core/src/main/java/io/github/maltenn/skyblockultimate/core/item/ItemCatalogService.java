@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Keeps the {@link ItemCatalog} current: the cached copy at start, then Hypixel's keyless item
@@ -124,14 +125,15 @@ public final class ItemCatalogService {
         Path file = cacheDir.resolve(CACHE);
         try {
             boolean[] backup = {!Files.exists(file)};
-            Optional<byte[]> cached = AtomicFiles.readExpendable(file, content -> {
-                boolean good = parses(content);
+            var parsed = new AtomicReference<ItemCatalog>();
+            boolean cached = AtomicFiles.readExpendable(file, content -> {
+                boolean good = parses(content, parsed);
                 backup[0] |= !good;
                 return good;
-            });
+            }).isPresent();
             tagged = !backup[0];
-            if (cached.isPresent()) {
-                install(ItemCatalog.parse(cached.get()));
+            if (cached) {
+                install(parsed.get());
                 Instant written = Files.getLastModifiedTime(backup[0] ? AtomicFiles.backupOf(file) : file).toInstant();
                 Instant now = clock.instant();
                 boolean known = !written.isAfter(now); // a clock set back: age unknown
@@ -142,7 +144,7 @@ public final class ItemCatalogService {
                 return;
             }
             lastResult = "no cached copy";
-        } catch (IOException | DataFormatException | RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             lastResult = "cache unreadable: " + e.getMessage();
         }
         nextRefresh = clock.instant();
@@ -194,9 +196,10 @@ public final class ItemCatalogService {
         revision++;
     }
 
-    private static boolean parses(byte[] content) {
+    private static boolean parses(byte[] content, AtomicReference<ItemCatalog> parsed) {
         try {
-            return ItemCatalog.parse(content).size() > 0;
+            parsed.set(ItemCatalog.parse(content));
+            return parsed.get().size() > 0;
         } catch (DataFormatException | RuntimeException e) {
             return false;
         }

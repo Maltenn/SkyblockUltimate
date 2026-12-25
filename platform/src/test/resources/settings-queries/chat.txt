@@ -6,3 +6,5 @@ old chat gone after restart > chat.history
 longer chat > chat.history
 search in chat > chat.history
 scroll further up in chat > chat.history
+keep chat log > chat.history
+suggest warps while typing > chat.autocomplete

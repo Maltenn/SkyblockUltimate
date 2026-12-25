@@ -102,7 +102,7 @@ class FossilProfitTest {
         assertEquals(1191200L, values.get(FossilProfit.PROFIT).orElseThrow());
         assertEquals(18, tracker.session("charges_max"));
         assertEquals(1, replay.alerts().stream().filter(s -> s.startsWith("chat ")).count());
-        assertTrue(replay.alerts().contains("title Fossil! Tusk Fossil"));
+        assertTrue(replay.alerts().contains("title Fossil found · Tusk Fossil"));
         assertTrue(replay.alerts().contains("title Tusk Fossil!"));
         assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap -10k"));
         now = now.plusSeconds(30);
@@ -177,7 +177,7 @@ class FossilProfitTest {
         assertEquals(true, runs.getFirst().get("partial"));
         assertEquals(1, tracker.session("unpriced.Enchanted Book"));
         assertEquals("Enchanted Book", values.get(FossilProfit.UNPRICED).orElseThrow());
-        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains("+?"));
+        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains(", some unknown"));
     }
 
     @Test
@@ -215,7 +215,7 @@ class FossilProfitTest {
                 }
             };
             var card = FossilProfit.content(fake);
-            assertTrue(card.toString().contains("?"));
+            assertTrue(card.toString().contains("not seen"));
             assertTrue(hasTone(card, n > 0 ? Tone.SUCCESS : n < 0 ? Tone.DANGER : Tone.NEUTRAL));
             assertTrue(hasTone(card, Tone.WARNING));
         }

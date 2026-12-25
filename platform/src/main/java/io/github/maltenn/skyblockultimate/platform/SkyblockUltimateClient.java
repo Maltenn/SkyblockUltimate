@@ -133,6 +133,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -371,6 +372,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
+        services.modCommands().help().names(id -> {
+            String key = "skyblockultimate.feature." + id;
+            String name = Words.of(key);
+            return name.equals(key) ? id.value() : name;
+        });
         packs = PackScreen.packs(kernel, hud, services.custom(), services.waypoints(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
         services.modCommands().add(Id.of("core.pack"), "pack", new io.github.maltenn.skyblockultimate.api.command.ModCommands.Command() {
@@ -583,9 +589,6 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
                 }));
-        // After every part of /sbu above.
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> CommandTree.complete(dispatcher,
-                id -> kernel.features().state(Id.of(id)) == FeatureState.DISABLED));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }

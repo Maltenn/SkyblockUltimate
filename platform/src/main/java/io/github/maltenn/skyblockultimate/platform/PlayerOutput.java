@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import net.minecraft.ChatFormatting;
+import io.github.maltenn.skyblockultimate.platform.ui.Narration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -54,6 +55,11 @@ final class PlayerOutput implements ClientOutput {
     @Override
     public void sound(Alerts.Sound sound) {
         play(SoundChoice.of(sound), 1, null);
+    }
+
+    @Override
+    public void say(String text) {
+        Narration.say(text);
     }
 
     private final FilePlayer files = new FilePlayer(FabricLoader.getInstance().getConfigDir()

@@ -104,7 +104,7 @@ public final class EditorChrome {
 
     /** English defaults for every label; the platform swaps in translations by key. */
     public static final Map<String, String> ENGLISH = Map.ofEntries(
-            Map.entry("widgets", "Widgets"),
+            Map.entry("widgets", "Cards"),
             Map.entry("widget_pinned", "Pinned"),
             Map.entry("area.now", "On now"),
             Map.entry("area.always", "Always on"),
@@ -118,7 +118,7 @@ public final class EditorChrome {
             Map.entry("area.diana", "Diana"),
             Map.entry("area.rift", "Rift"),
             Map.entry("cards_selected", "%s cards"),
-            Map.entry("back", "Widgets"),
+            Map.entry("back", "Cards"),
             Map.entry("card.feature", "Feature"),
             Map.entry("card.feature_off", "Off. Turn it on to see the card."),
             Map.entry("card.visible", "On screen"),
@@ -160,7 +160,7 @@ public final class EditorChrome {
                     "Ctrl+A|Select all",
                     "Ctrl+C / V|Copy / paste cards",
                     "Right-click|Settings",
-                    "Tab|Widgets",
+                    "Tab|List of cards",
                     "F1|This sheet"))
     );
 

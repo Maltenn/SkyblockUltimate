@@ -242,7 +242,7 @@ public final class KuudraSplits implements Feature {
                 "total", run.marks[i] / 1000.0, "best", pb / 1000.0,
                 "delta", comparable ? (duration - pb) / 1000.0 : 0.0, "new_best", comparable && duration < pb));
         if (settings.get(LINES) && (i + 1 < run.marks.length || !settings.get(SUMMARY))) {
-            alerts.line(duration == 0 ? label + " –" : String.format(Locale.ROOT, "%s %.2fs · %s",
+            alerts.line(duration == 0 ? label + ": time not known" : String.format(Locale.ROOT, "%s %.2fs · %s",
                     label, duration / 1000.0, difference(duration, pb, true)), 3);
         }
     }
@@ -254,7 +254,7 @@ public final class KuudraSplits implements Feature {
                 "delta", pb > 0 ? (run.last() - pb) / 1000.0 : 0.0, "new_best", result.improved(),
                 "phase_bests", result.phaseBests()));
         if (settings.get(SUMMARY)) {
-            alerts.line("T" + run.tier + " " + clock(run.last()) + " · " + (result.improved() ? "best " : "")
+            alerts.line("Kuudra T" + run.tier + " " + clock(run.last()) + " · " + (result.improved() ? "new best " : "")
                     + difference(run.last(), pb, false), 6);
         }
         if (result.improved() && settings.get(BEST_SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);

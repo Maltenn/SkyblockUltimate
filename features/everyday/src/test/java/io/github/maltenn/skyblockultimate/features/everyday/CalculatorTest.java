@@ -55,7 +55,7 @@ class CalculatorTest {
     @Test
     void applyOnceAndClearOnDisable() {
         var hint = chat("=2.5m/4").orElseThrow();
-        assertEquals(new Hint("= 625,000 (625k) · Enter", Tone.SUCCESS, Optional.of("625000")), hint);
+        assertEquals(new Hint("= 625,000 (625k) · Enter fills it in", Tone.SUCCESS, Optional.of("625000")), hint);
         var values = game.session().values();
         assertTrue(values.get(Calculator.LAST).isEmpty());
         assertTrue(events.isEmpty());
@@ -76,7 +76,7 @@ class CalculatorTest {
         assertTrue(chat("hello 2 3").isEmpty());
         assertTrue(chat("2.5m/4").isEmpty());
         var failure = chat("=1/0").orElseThrow();
-        assertEquals(new Hint("? division by zero at 1", Tone.WARNING, Optional.empty()), failure);
+        assertEquals(new Hint("Cannot work it out: nothing can be divided by 0, letter 1", Tone.WARNING, Optional.empty()), failure);
         settings.set(Calculator.CHAT_AUTO, true);
         assertTrue(chat("/bz 3s").isEmpty());
         assertTrue(chat("hello 2 3").isEmpty());
@@ -97,7 +97,7 @@ class CalculatorTest {
         assertTrue(chat("=2k").isEmpty());
         settings.set(Calculator.CHAT_REPLACE, "equation");
         var hint = chat("!!10k").orElseThrow();
-        assertEquals("= 10,000 · Enter", hint.label());
+        assertEquals("= 10,000 · Enter fills it in", hint.label());
         assertEquals(Optional.of("10k = 10,000"), hint.replacement());
         settings.set(Calculator.CHAT_PREFIX, "long");
         settings.set(Calculator.CHAT_REPLACE, "off");
@@ -131,8 +131,8 @@ class CalculatorTest {
         assertEquals("ans*2 = 1,250,000 (1.3M)".length(), calc("ans*2").length());
         assertEquals("sqrt(3^2 + 4^2) = 5", calc("sqrt(3^2 + 4^2)"));
         assertEquals(Map.of("where", "command", "expression", "sqrt(3^2 + 4^2)", "result", 5d), events.getLast());
-        assertEquals("division by zero at \"/0\"", calc("1/0"));
-        assertEquals("expected number at the end", calc("1+"));
+        assertEquals("nothing can be divided by 0 at \"/0\"", calc("1/0"));
+        assertEquals("a number is missing at the end", calc("1+"));
         assertEquals("purse not known at \"purse\"", calc("purse"));
         assertEquals("Type a sum, such as /sbu calc 2.5m / 4", calc(""));
     }
@@ -141,7 +141,7 @@ class CalculatorTest {
     void amountsAfterAnItemName() {
         assertEquals(Optional.of("/gfs enchanted coal 192"), chat("/gfs enchanted coal 3*64").orElseThrow().replacement());
         assertEquals(Optional.of("/gfs ENCHANTED_COAL 192"), chat("/gfs ENCHANTED_COAL 3s").orElseThrow().replacement());
-        assertEquals("= 192 · Enter", chat("/getfromsacks coal 3 * 64").orElseThrow().label());
+        assertEquals("= 192 · Enter fills it in", chat("/getfromsacks coal 3 * 64").orElseThrow().label());
         assertEquals(Optional.of("/getfromsacks coal 192"), chat("/getfromsacks coal 3 * 64").orElseThrow().replacement());
         assertTrue(chat("/getfromsacks coal 192").isEmpty(), "taken over");
         assertEquals(Map.of("where", "command", "expression", "3 * 64", "result", 192d), events.getLast());

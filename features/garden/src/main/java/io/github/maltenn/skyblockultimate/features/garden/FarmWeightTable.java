@@ -54,7 +54,7 @@ record FarmWeightTable(Map<String, String> crops, Map<String, String> pests, Map
                     // Report the source line for both unknown ids and invalid numbers.
                 }
             }
-            throw new IllegalArgumentException("Invalid farming cost on line " + line);
+            throw new IllegalArgumentException("Own crops per weight, line " + line + ": write it like WHEAT=100000");
         }
         return new FarmWeightTable(crops, pests, Map.copyOf(next));
     }

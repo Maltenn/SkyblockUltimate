@@ -601,7 +601,8 @@ public final class StandardServices {
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
-        modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
+        modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
+                () -> kernel.pause().paused());
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {

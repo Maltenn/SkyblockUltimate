@@ -145,20 +145,20 @@ class TreeGiftsTest {
         line("◆ Fading White Rune I (0.05%)");
         line(EDGE);
         String tree = TreeProgress.render(values).toString();
-        assertTrue(tree.contains("Fading White Rune I") && tree.contains("20% for 50% more"), tree);
+        assertTrue(tree.contains("Fading White Rune I") && tree.contains("Cut 20% for 50% more"), tree);
         now = now.plusSeconds(30);
         open("Fig", "100");
         line("+0 rewards gained!");
         line(EDGE);
-        assertFalse(WoodCard.render(values).toString().contains("Gifts/h"));
+        assertFalse(WoodCard.render(values).toString().contains("Tree gifts"));
         try (var expanded = values.publish(HudWidget.EXPANDED)) {
             expanded.set(true);
             String wood = WoodCard.render(values).toString();
-            assertTrue(wood.contains("Gifts/h") && wood.contains("Unpriced · Fading White Rune I"), wood);
+            assertTrue(wood.contains("Tree gifts") && wood.contains("No price: Fading White Rune I"), wood);
             assertTrue(wood.contains("Fig · 2 gifts · 1.15 trees · 57.6% avg"), wood);
             tracker.resetSession();
             game.ticks(10);
-            assertFalse(WoodCard.render(values).toString().contains("Gifts/h"));
+            assertFalse(WoodCard.render(values).toString().contains("Tree gifts"));
         }
     }
 
@@ -248,9 +248,9 @@ class TreeGiftsTest {
             assertTrue(line(EDGE).replacement().orElseThrow().contains("Bonus: "));
         }
         assertEquals(8, events.size());
-        assertEquals("10% for a gift", hint(9));
-        assertEquals("20% for 50% more", hint(10));
-        assertEquals("33% for 100% more", hint(20));
+        assertEquals("Cut 10% for a gift", hint(9));
+        assertEquals("Cut 20% for 50% more", hint(10));
+        assertEquals("Cut 33% for twice as much", hint(20));
         assertEquals("", hint(33));
     }
 

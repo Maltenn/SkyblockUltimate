@@ -337,7 +337,7 @@ public final class MagicalPower implements Feature {
         if (!settings.get(TOOLTIP) || !accessory(item)) return List.of();
         int ap = power(item);
         int gain = item.recombobulated() ? 0 : factor(item) * PowerMath.gain(item.rarity().orElseThrow());
-        return List.of(new TooltipLine("+" + ap + " Accessory Power" + (gain > 0 ? " · recomb +" + gain : "")
+        return List.of(new TooltipLine("+" + ap + " Accessory Power" + (gain > 0 ? " · +" + gain + " if recombobulated" : "")
                 + (phoneCase(item) && contacts == null ? " · open your Abiphone to add contacts" : ""), TooltipLine.GRAY));
     }
 

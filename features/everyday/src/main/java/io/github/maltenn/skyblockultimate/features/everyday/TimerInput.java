@@ -34,7 +34,7 @@ record TimerInput(Action action, String slot, long seconds) {
         String slot = seconds == NONE ? rest : rest.substring(0, Math.max(0, split)).strip();
         if (seconds != NONE && action != Action.START) throw new IllegalArgumentException(USE);
         if (!slot.isEmpty() && names.stream().noneMatch(slot::equalsIgnoreCase)) {
-            throw new IllegalArgumentException("No timer \"" + slot + "\". " + USE);
+            throw new IllegalArgumentException("No timer called \"" + slot + "\". " + USE);
         }
         return new TimerInput(action, slot, seconds);
     }

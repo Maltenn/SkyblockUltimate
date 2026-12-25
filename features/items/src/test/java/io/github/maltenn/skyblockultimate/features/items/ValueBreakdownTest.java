@@ -64,7 +64,7 @@ class ValueBreakdownTest {
                 "gems":{"COMBAT_0":"PERFECT","COMBAT_0_gem":"JASPER","SAPPHIRE_0":"FINE"}
                 """);
         // Each part at its resale share: gems 90 and 50 %, recombobulator 80 %, books 60 %, ultimate 85 %.
-        assertEquals(List.of("Est. value: 975.1M", "base 950M · gems 16.2M · recomb 5.6M · books 1.7M · ult 1.6M"),
+        assertEquals(List.of("Est. value: 975.1M", "base 950M · gems 16.2M · recomb 5.6M · books 1.7M · ultimate 1.6M"),
                 lines(item, false).subList(0, 2));
     }
 
@@ -85,7 +85,7 @@ class ValueBreakdownTest {
                 "Potato books (10 hot, 5 fuming): +3.5M", "Gemstones (Perfect Jasper): +16.2M",
                 "Reforge (Withered (Wither Blood), 250k to apply): +1.6M",
                 "Scrolls (Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll): +60M"), rows.subList(2, 10));
-        assertEquals("Raw cost: 1.2B", rows.get(10));
+        assertEquals("Cost to build: 1.2B", rows.get(10));
         settings.set(ItemValue.ROWS, 2L);
         assertEquals("+6 more", lines(item, true).get(4));
         settings.set(ItemValue.BREAKDOWN, false);
@@ -146,7 +146,7 @@ class ValueBreakdownTest {
         var blade = blade("\"rarity_upgrades\":1");
         var display = new ValueBreakdown(prices, game.kernel().settings(), null);
         assertTrue(display.card(blade).isEmpty());
-        assertEquals("NPC value: ?", display.lines(blade, true).getFirst().text());
+        assertEquals("NPC value: no price", display.lines(blade, true).getFirst().text());
         prices.npc("HYPERION", 300);
         display.refresh();
         var card = display.card(blade).orElseThrow();

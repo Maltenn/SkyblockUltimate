@@ -308,5 +308,52 @@ class CollectionLogTest {
         assertNull(CollectionCommand.run("kc revenant lots").edit());
         assertEquals(Map.of("action", "remove", "item", "Warden Heart"), CollectionCommand.run("remove Warden Heart").edit());
         assertNull(CollectionCommand.run("add").edit());
+        assertEquals("f7", CollectionCommand.run("kc necron 40").edit().get("source"));
+        assertEquals("revenant", CollectionCommand.run("kc Revenant Horror 40").edit().get("source"));
+        for (String wrong : List.of("kc", "kc nobody 5", "kc floor 5", "kc 5", "add", "add Nothing Like This",
+                "remove", "remove Nothing Like This")) {
+            var answer = CollectionCommand.run(wrong);
+            assertNull(answer.edit(), wrong);
+            assertNull(answer.search(), wrong);
+            assertTrue(answer.message().length() > 10, wrong);
+        }
+    }
+
+    /** A kill builds only its own source again and saves only the kill counts anew: nothing may differ from the whole. */
+    @Test
+    void whatIsBuiltInPartsIsTheSameAsTheWhole() {
+        var catalog = CollectionCatalog.bundled();
+        var book = new CollectionBook();
+        var view = CollectionView.of(catalog, book, name -> "");
+        var random = new java.util.Random(7);
+        var sources = catalog.tabs().stream().flatMap(t -> t.sources().stream()).toList();
+        for (int step = 0; step < 600; step++) {
+            var source = sources.get(random.nextInt(sources.size()));
+            var slot = catalog.slots(source).get(random.nextInt(catalog.slots(source).size()));
+            // From the middle on the item list is known.
+            java.util.function.Function<String, String> ids = step < 300 ? name -> "" : name -> "ID_" + name;
+            switch (random.nextInt(5)) {
+                case 0 -> {
+                    book.discover("Odd \"thing\" ◆ <" + random.nextInt(9) + ">\\", 1, step, "hub");
+                    view = view.withDiscovered(catalog, book, ids);
+                }
+                case 1 -> {
+                    book.record(slot.key(), 2, step, book.kills(source.id()));
+                    view = view.with(catalog, book, ids, source, true);
+                }
+                case 2 -> {
+                    book.clear(slot.key());
+                    view = view.with(catalog, book, ids, source, true);
+                }
+                default -> {
+                    book.addKill(source.id());
+                    view = view.with(catalog, book, ids, source, false);
+                }
+            }
+            String saved = book.save();
+            assertEquals(com.google.gson.JsonParser.parseString(saved).toString(), saved);
+            assertEquals(saved, CollectionBook.load(saved).orElseThrow().save());
+            assertEquals(CollectionView.of(catalog, book, ids), view, "step " + step);
+        }
     }
 }

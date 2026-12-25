@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
+import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
@@ -101,6 +102,16 @@ public final class HudHost {
         return current != null && current.staged;
     }
 
+    /** Whether the player asked for reduced motion, for drawing hooks without a clock of their own. */
+    public static boolean calm() {
+        return current != null && current.clock.reducedMotion();
+    }
+
+    /** A feature's own colour for a mark on a slot, in the player's safe colours when they are on. */
+    public static int slotColor(int argb) {
+        return current != null && current.runtime.theme().safeColors() ? SafeColors.mapSlot(argb) : argb;
+    }
+
     /** The ambient colour clock, advanced every HUD frame; shared with our screens. */
     public AmbientClock ambient() {
         return ambient;
@@ -154,11 +165,13 @@ public final class HudHost {
         HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST,
                 Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
         vanilla.register();
+        Appearance.comfort(this, kernel.settings());
     }
 
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
     public void tick(Minecraft client) {
         vanilla.tick(client);
+        Appearance.setHighContrast(this, client.options.highContrast().get());
     }
 
     private void draw(GuiGraphicsExtractor graphics) {

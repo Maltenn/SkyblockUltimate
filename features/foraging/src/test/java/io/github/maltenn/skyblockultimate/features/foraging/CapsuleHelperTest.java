@@ -185,7 +185,7 @@ class CapsuleHelperTest {
         assertTrue(card().contains("Strongarm"));
         assertTrue(marks().isEmpty());
         chat("You threw a Critter Capsule at the Areita!");
-        assertTrue(card().contains("Catching · 2"));
+        assertTrue(card().contains("Catching 2"));
         chat(ESCAPE);
         assertEquals("Areita", values.get(TARGET).orElseThrow());
         advance(20000);
@@ -240,7 +240,7 @@ class CapsuleHelperTest {
             aim();
             chat(THROW_LINE);
             assertEquals(i >= 3, values.get(SECONDS_LEFT).isPresent());
-            assertEquals(i >= 3, card().contains("~1.5s left"));
+            assertEquals(i >= 3, card().contains("About 1.5s left"));
             assertEquals(i == 5, marks().isEmpty());
             if (i == 5) {
                 settings.set(SKIP_SURE, false);
@@ -248,7 +248,7 @@ class CapsuleHelperTest {
                 settings.set(SKIP_SURE, true);
             }
             advance(1500);
-            if (i >= 3) assertTrue(card().contains("any moment"));
+            if (i >= 3) assertTrue(card().contains("Any moment"));
             chat(i == 5 ? ESCAPE : CATCH);
         }
         aim();

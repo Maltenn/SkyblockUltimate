@@ -114,4 +114,19 @@ class PatternCatalogTest {
         assertThrows(IllegalArgumentException.class,
                 () -> catalog.add(SidebarPatterns.PURSE, Confidence.UNVERIFIED, "twice"));
     }
+
+    @Test
+    void aMatchFollowsCorrectionsAndTheKillSwitch() {
+        PatternCatalog catalog = new PatternCatalog();
+        catalog.add(COINS, Confidence.UNVERIFIED, "test");
+        assertEquals("5", catalog.match(COINS, "Coins: 5").group("n"));
+        assertEquals("70", catalog.match(COINS, "Coins: 70").group("n"));
+        assertEquals(null, catalog.match(COINS, "Coin: 7"));
+        catalog.setRemote(Map.of(COINS.key(), PatternOverride.of("Coins?: (?<n>\\d+)")), key -> false);
+        assertEquals("7", catalog.match(COINS, "Coin: 7").group("n"));
+        catalog.setRemote(Map.of(), COINS.key()::equals);
+        assertEquals(null, catalog.match(COINS, "Coins: 5"));
+        catalog.setRemote(Map.of(), key -> false);
+        assertEquals("5", catalog.match(COINS, "Coins: 5").group("n"));
+    }
 }

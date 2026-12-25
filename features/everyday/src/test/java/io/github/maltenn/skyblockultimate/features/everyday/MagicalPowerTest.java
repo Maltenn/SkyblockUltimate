@@ -225,12 +225,12 @@ class MagicalPowerTest {
 
     @Test
     void accessoriesOnly() {
-        assertEquals(List.of("+16 Accessory Power · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+16 Accessory Power · +6 if recombobulated"), tooltip("A", "LEGENDARY ACCESSORY", 0));
         assertEquals(List.of("+22 Accessory Power"), tooltip("A", "MYTHIC ACCESSORY", 1));
-        assertEquals(List.of("+32 Accessory Power · recomb +12"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
-        assertEquals(List.of("+8 Accessory Power · recomb +4"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+32 Accessory Power · +12 if recombobulated"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
         assertTrue(tooltip("A", "SPECIAL ACCESSORY", 0).isEmpty(), "Special gives none since 0.27.3");
-        assertEquals(List.of("+8 Accessory Power · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("HAT", "RARE HATCESSORY", 0));
         assertTrue(tooltip("B", "LEGENDARY SWORD", 0).isEmpty());
         game.kernel().settings().set(TOOLTIP, false);
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());
@@ -238,7 +238,7 @@ class MagicalPowerTest {
 
     @Test
     void contactsCountForThePhoneCase() {
-        assertEquals(List.of("+8 Accessory Power · recomb +4 · open your Abiphone to add contacts"),
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated · open your Abiphone to add contacts"),
                 tooltip("ABICASE", "RARE ACCESSORY", 0));
         menu("Abiphone XIV Enormous Purple", button(51, "Contacts Directory", "Your contacts: 53/60"));
         assertEquals(List.of("+34 Accessory Power · recomb +4"), tooltip("ABICASE", "RARE ACCESSORY", 0));

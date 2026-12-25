@@ -81,7 +81,7 @@ class PlayerListsTest {
         list.set(id, "reset", "hours");
         list.set(id, "hours", "12");
         assertEquals("12 hours after it is done", entry(list, id).detail());
-        refused(list, id, "hours", "200", "1-168");
+        refused(list, id, "hours", "200", "1 to 168");
         list.set(id, "hours", "30 m");
         assertEquals("30 minutes after it is done", entry(list, id).detail());
         list.set(id, "hours", "12h");
@@ -140,7 +140,7 @@ class PlayerListsTest {
         list.remove("own 0");
         assertEquals("/tomb", entry(list, "own 0").name());
         assertTrue(AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF), "list").message()
-                .startsWith("Own /tomb → /warp hub (off)"));
+                .startsWith("Yours: /tomb → /warp hub (off)"));
         list.show("Ready-made", false);
         assertFalse(settings.get(WarpAlias.BUILT_IN));
         assertFalse(entry(list, "crypt").shown());

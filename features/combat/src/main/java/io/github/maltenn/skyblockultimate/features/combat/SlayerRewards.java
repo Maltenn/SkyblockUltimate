@@ -405,14 +405,14 @@ public final class SlayerRewards implements Feature {
         var tier = SlayerLevels.Tier.parse(end.boss());
         var line = tier == null ? SlayerLevels.fromBoss(end.boss()) : tier.line();
         boolean rewards = line != null && book.get(line).count() > 0;
-        String claim = rewards ? " · claim " + line.word + " LVL" : "";
+        String claim = rewards ? " · claim " + line.word + " levels" : "";
         if (!island.equals("rift") && !deadZone && inventory.contains(item -> item.id().equals("AATROX_BATPHONE")
                 || item.id().startsWith("ABIPHONE"))) {
             // The chat line with its button says it all. It waits until the last call has rung out.
             callText = "No slayer quest" + claim;
             offerCall();
         } else {
-            alerts.line("No slayer quest · " + (island.equals("rift") ? "Rift Maddox" : "visit Maddox") + claim, 4);
+            alerts.line("No slayer quest · " + (island.equals("rift") ? "visit Maddox in the Rift" : "visit Maddox") + claim, 4);
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("slayer.no_quest"), Map.of("reason", end.reason(), "boss", end.boss(),
@@ -439,8 +439,8 @@ public final class SlayerRewards implements Feature {
         reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest for", n + "s", Tone.WARNING)));
         long left = reader.get(PHONE).orElse(-1L);
         if (items.isEmpty() && left <= 0) return Element.EMPTY;
-        if (left >= 0) items.add(left == 0 ? Ui.chip("Phone ready", Tone.SUCCESS)
-                : Ui.chip("Phone in " + left + "s", Tone.WARNING));
+        if (left >= 0) items.add(left == 0 ? Ui.chip("Maddox can be called", Tone.SUCCESS)
+                : Ui.chip("Call Maddox in " + left + "s", Tone.WARNING));
         return Ui.card(Ui.header("Maddox"), items);
     }
 }

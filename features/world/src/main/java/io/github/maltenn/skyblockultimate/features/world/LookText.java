@@ -38,14 +38,14 @@ final class LookText {
                 case CHOICE -> {
                     String value = raw.toLowerCase(Locale.ROOT);
                     if (!setting.choices().contains(value)) {
-                        throw new IllegalArgumentException("one of " + String.join(", ", setting.choices()));
+                        throw new IllegalArgumentException("it can be " + String.join(", ", setting.choices()));
                     }
                     yield value;
                 }
-                default -> throw new IllegalArgumentException("unknown key");
+                default -> throw new IllegalArgumentException("no such setting");
             };
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("not a number");
+            throw new IllegalArgumentException("it needs a number");
         }
     }
 
@@ -62,7 +62,7 @@ final class LookText {
             int split = token.indexOf('=');
             var setting = split < 0 ? null : find(token.substring(0, split));
             if (setting == null) {
-                errors.add(token + " (unknown key)");
+                errors.add(token + " (no such setting)");
                 continue;
             }
             try {

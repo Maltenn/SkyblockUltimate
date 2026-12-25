@@ -44,7 +44,7 @@ final class KuudraProfitCard {
         var tier = result.chest().tier();
         var header = Ui.header(title(tier), result.complete()
                 ? Ui.chip(signed(result.net()), result.net() < 0 ? Tone.DANGER : Tone.SUCCESS)
-                : Ui.chip("?", Tone.WARNING));
+                : Ui.chip("No price", Tone.WARNING));
         var rows = new ArrayList<Element>();
         if (result.value() != null && result.value() != 0) rows.add(Ui.row("Chest", amount(result.value())));
         key(rows, result);
@@ -103,7 +103,7 @@ final class KuudraProfitCard {
         for (var result : results) {
             var chest = result.chest();
             String status = chest.opened() ? " · opened" : chest.blocked() ? " · blocked" : "";
-            String summary = !result.complete() ? "?" : !chest.paid() ? amount(result.net())
+            String summary = !result.complete() ? "price unknown" : !chest.paid() ? amount(result.net())
                     : signed(result.net()) + (result.cost() > 0 ? " after key" : "")
                     + (result.gain() >= 0 ? "" : result.salvageNet() != null
                             && result.salvageNet() + result.kismet() > 0 ? " · only if salvaged"
@@ -135,9 +135,9 @@ final class KuudraProfitCard {
                     && !chest.opened() && !chest.blocked() && open.favorites().isEmpty() && !open.npc())
                 rows.add(Ui.row("Reroll?", feather.isPresent() ? amount(-Math.round(feather.getAsDouble()))
                         : "Kismet Feather", Tone.WARNING));
-            if (open.complete() && open.net() != 0) rows.add(Ui.row("Net", signed(open.net())));
+            if (open.complete() && open.net() != 0) rows.add(Ui.row("Profit", signed(open.net())));
         }
         var current = open == null ? results.getFirst() : open;
-        return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC" : "")), rows);
+        return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC prices" : "")), rows);
     }
 }

@@ -49,7 +49,7 @@ class ShareFillTest {
         assertInstanceOf(ShareFill.Problem.class, fill("!wp unknown"));
         var hit = new ShareToken("!wp").find("!wp ge").orElseThrow();
         var unique = (ShareFill.Ok) ShareFill.build(hit, "waypoint", Optional.empty(), saved.subList(0, 1), "", true);
-        assertEquals("gem · Enter fills · current channel", unique.label());
+        assertEquals("gem · Enter fills it in · current channel", unique.label());
         assertInstanceOf(ShareFill.Problem.class, ShareFill.build(hit, "waypoint", feet, List.of(), "", true));
     }
 

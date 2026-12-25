@@ -131,7 +131,7 @@ class AttributesTest {
         assertTrue(gains.isEmpty());
         String panel = panel();
         assertTrue(panel.contains("314/325 maxed"), panel);
-        assertTrue(panel.contains("no price:"), panel);
+        assertTrue(panel.contains("No price:"), panel);
         assertFalse(panel.contains("Almighty Echo"));
         assertEquals(1, values.get(READY).orElseThrow());
         assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
@@ -148,10 +148,10 @@ class AttributesTest {
         assertEquals("0", mark(11).orElseThrow().text().orElseThrow());
         AttributeReadTest.replay(game, 16981);
         assertTrue(mark(10).isEmpty());
-        assertTrue(draw(10, false).contains("cannot syphon"));
+        assertTrue(draw(10, false).contains("Cannot be leveled with shards"));
         AttributeReadTest.replay(game, 17127);
         assertEquals(3, values.get(PAGES_UNREAD).orElseThrow());
-        assertTrue(panel().contains("filter on"), panel());
+        assertTrue(panel().contains("clear the menu"), panel());
     }
 
     @Test void chatAndBoxReset() {
@@ -187,7 +187,7 @@ class AttributesTest {
         chat("+1 Unknown Attribute (Level 1) - 2 more to upgrade!");
         assertTrue(values.get(STALE).orElseThrow());
         assertEquals(levels, values.get(LEVELS));
-        assertTrue(panel().contains("open the Attribute Menu"));
+        assertTrue(panel().contains("Open the Attribute Menu to update"));
     }
 
     @Test void profilesAndBaseline() {
@@ -244,7 +244,7 @@ class AttributesTest {
         game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(COST_TO_MAX).isEmpty());
-        assertTrue(panel().contains("no market"), panel());
+        assertTrue(panel().contains("No Bazaar on this profile"), panel());
         settings.set(PANEL, false);
         assertFalse(panel().contains("Attributes"));
         settings.set(PANEL, true);
@@ -304,7 +304,7 @@ class AttributesTest {
         assertTrue(reads.isEmpty());
         assertFalse(panel().contains("Attributes"));
         page(5);
-        assertTrue(panel().contains("box not read"), panel());
+        assertTrue(panel().contains("Open your Hunting Box"), panel());
         assertEquals(445, values.get(COST_TO_MAX).orElseThrow());
         open("Attribute Transfer", icon(9, "A X", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(mark(9).isEmpty());
@@ -317,7 +317,7 @@ class AttributesTest {
         now = now.plusSeconds(10800);
         settings.set(STALE_HOURS, 2L);
         page(5);
-        assertTrue(panel().contains("box 3h ago"), panel());
+        assertTrue(panel().contains("Hunting Box read 3h ago"), panel());
         now = now.plusSeconds(60);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertEquals(1, values.get(READ_AGE_MINUTES).orElseThrow());
@@ -326,8 +326,8 @@ class AttributesTest {
                 "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(panel().contains("1/1 maxed"), panel());
         assertFalse(panel().contains("Levels"));
-        assertFalse(panel().contains("box not read"));
-        assertTrue(draw(2, false).contains("maxed"));
+        assertFalse(panel().contains("Open your Hunting Box"));
+        assertTrue(draw(2, false).contains("Highest level"));
     }
 
     @Test void ownBuyOrdersCount() {

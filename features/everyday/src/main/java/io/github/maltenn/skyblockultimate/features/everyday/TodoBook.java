@@ -40,7 +40,7 @@ final class TodoBook {
                             case "id", "label", "reset", "trigger", "field", "value", "chat" -> {
                                 if (!item.getAsJsonPrimitive().isString()) throw new IllegalArgumentException();
                             }
-                            default -> throw new IllegalArgumentException("Unknown task property");
+                            default -> throw new IllegalArgumentException("This task has a part that is not known");
                         }
                     }
                     add(JSON.fromJson(object, TodoTask.class));
@@ -48,12 +48,12 @@ final class TodoBook {
                     Throwable cause = e;
                     while (cause.getCause() != null) cause = cause.getCause();
                     String reason = cause instanceof IllegalArgumentException && cause.getMessage() != null
-                            ? cause.getMessage() : "Invalid task";
+                            ? cause.getMessage() : "This task cannot be read";
                     problems.add("Task " + (i + 1) + " · " + reason);
                 }
             }
         } catch (RuntimeException e) {
-            problems.add("Expected a JSON array");
+            problems.add("The saved tasks cannot be read. Start again with /sbu todo clear");
         }
     }
 
@@ -62,13 +62,13 @@ final class TodoBook {
 
     TodoTask find(String id) {
         return entries.stream().filter(t -> t.id().equalsIgnoreCase(id)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown task " + id));
+                .orElseThrow(() -> new IllegalArgumentException("No task called \"" + id + "\". See /sbu todo list"));
     }
 
     void add(TodoTask task) {
-        if (entries.size() >= 50) throw new IllegalArgumentException("Maximum 50 tasks");
+        if (entries.size() >= 50) throw new IllegalArgumentException("The list is full: 50 tasks. Remove one first");
         if (entries.stream().anyMatch(t -> t.id().equals(task.id())))
-            throw new IllegalArgumentException("Duplicate id " + task.id());
+            throw new IllegalArgumentException("There is already a task called \"" + task.id() + "\"");
         entries.add(task);
     }
 
@@ -76,7 +76,7 @@ final class TodoBook {
     void remove(String id) { entries.remove(find(id)); }
 
     void move(String id, int position) {
-        if (position < 1 || position > entries.size()) throw new IllegalArgumentException("Position out of range");
+        if (position < 1 || position > entries.size()) throw new IllegalArgumentException("Use a place from 1 to " + entries.size());
         var task = find(id);
         entries.remove(task);
         entries.add(position - 1, task);
@@ -120,21 +120,21 @@ final class TodoBook {
 
     String share() {
         String text = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(save().getBytes(StandardCharsets.UTF_8));
-        if (text.length() > 8000) throw new IllegalArgumentException("Share exceeds 8000 characters");
+        if (text.length() > 8000) throw new IllegalArgumentException("The list is too long for one code. Remove a few tasks");
         return text;
     }
 
     static TodoBook importShare(String text) {
         if (text.length() <= 8000 && TodoImport.is(text)) return TodoImport.read(text);
-        if (text.length() > 8000 || !text.startsWith(PREFIX)) throw new IllegalArgumentException("Invalid to-do share");
+        if (text.length() > 8000 || !text.startsWith(PREFIX)) throw new IllegalArgumentException("This is not a to-do code. It starts with " + PREFIX);
         String json;
         try {
             byte[] bytes = Base64.getUrlDecoder().decode(text.substring(PREFIX.length()));
             json = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
         } catch (IllegalArgumentException | CharacterCodingException e) {
-            throw new IllegalArgumentException("Invalid to-do encoding");
+            throw new IllegalArgumentException("The code is damaged. Copy it again");
         }
-        if (json.isBlank()) throw new IllegalArgumentException("Empty share");
+        if (json.isBlank()) throw new IllegalArgumentException("The code holds no tasks");
         var book = new TodoBook(json);
         if (!book.problems.isEmpty()) throw new IllegalArgumentException(book.problems.getFirst());
         return book;

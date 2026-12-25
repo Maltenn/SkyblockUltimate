@@ -376,7 +376,7 @@ class TreasureChestsTest {
         discover(2);
         advance(20);
         String text = MiningTest.plain(MiningHud.content(values));
-        assertTrue(text.contains("Treasure chests 1 open · next ends in 40s"), text);
+        assertTrue(text.contains("Treasure chests 1 to open · next gone in 40s"), text);
         read();
         chat("TREASURE CHEST LOCKPICKED!");
         text = MiningTest.plain(MiningHud.content(values));

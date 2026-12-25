@@ -422,7 +422,7 @@ public final class FarmGuide implements Feature {
                 nextWarning.put(crop, now + 30_000);
                 triggers.fire(Id.of("garden.speed_wrong"), Map.of("crop", crop, "speed", (long) live,
                         "target", (long) target, "state", state));
-                if (settings.get(SPEED_TITLE)) alerts.title("Speed " + live + " → " + target, 1.5);
+                if (settings.get(SPEED_TITLE)) alerts.title("Speed too " + (state.equals("slow") ? "low" : "high") + ": " + live + ", aim for " + target, 1.5);
             }
         }
         if (!off) {
@@ -435,7 +435,7 @@ public final class FarmGuide implements Feature {
             lookWarned = true;
             triggers.fire(Id.of("garden.look_off"), Map.of("crop", crop, "yaw_error", tenth(yawMiss),
                     "pitch_error", tenth(pitchMiss)));
-            if (settings.get(LOOK_TITLE)) alerts.title("Check " + crop + " angles", 1.5);
+            if (settings.get(LOOK_TITLE)) alerts.title("Check your angle for " + crop, 1.5);
         }
     }
 
@@ -472,21 +472,25 @@ public final class FarmGuide implements Feature {
     static Element content(ValueReader v) {
         if (v.get(GUIDE_CROP).isEmpty()) return Element.EMPTY;
         Element chip = switch (v.get(LOOK_STATE).orElse("")) {
-            case "on" -> Ui.chip("On", Tone.SUCCESS);
-            case "close" -> Ui.chip("Close", Tone.INFO);
-            case "off" -> Ui.chip("Off", Tone.WARNING);
-            default -> Ui.chip("Unknown", Tone.INFO);
+            case "on" -> Ui.chip("Angle right", Tone.SUCCESS);
+            case "close" -> Ui.chip("Almost right", Tone.INFO);
+            case "off" -> Ui.chip("Wrong angle", Tone.WARNING);
+            default -> Ui.chip("Angle unknown", Tone.INFO);
         };
         var rows = new ArrayList<Element>();
         String speedStatus = v.get(SPEED_STATE).orElse("unknown");
-        rows.add(Ui.row("Speed", v.get(SPEED).map(Object::toString).orElse("—") + " → "
-                + v.get(SPEED_TARGET).map(Object::toString).orElse("—"),
+        rows.add(Ui.row("Speed", v.get(SPEED).map(Object::toString).orElse("?") + ", aim for "
+                + v.get(SPEED_TARGET).map(Object::toString).orElse("?") + switch (speedStatus) {
+                    case "slow" -> " · too slow";
+                    case "fast" -> " · too fast";
+                    default -> "";
+                },
                 speedStatus.equals("ok") ? Tone.SUCCESS : Tone.WARNING));
-        v.get(SPEED_TUNED).ifPresent(n -> rows.add(Ui.row("Tuned speed", n.toString())));
+        v.get(SPEED_TUNED).ifPresent(n -> rows.add(Ui.row("Best speed measured", n.toString())));
         v.get(YAW).ifPresent(n -> rows.add(Ui.row("Yaw", angle(n, v.get(YAW_ERROR).orElse(0.0)))));
         v.get(PITCH).ifPresent(n -> rows.add(Ui.row("Pitch", angle(n, v.get(PITCH_ERROR).orElse(0.0)))));
-        if (v.get(LOOK_SOURCE).orElse("").equals("saved")) rows.add(Ui.hint("Saved look"));
-        if (speedStatus.equals("unknown")) rows.add(Ui.hint("Speed not readable"));
+        if (v.get(LOOK_SOURCE).orElse("").equals("saved")) rows.add(Ui.hint("Your saved angles"));
+        if (speedStatus.equals("unknown")) rows.add(Ui.hint("Your Speed is not readable"));
         return Ui.card(Ui.header(v.get(GUIDE_CROP_ICON).orElse("wheat"), v.get(GUIDE_CROP).orElseThrow(), chip), rows);
     }
 

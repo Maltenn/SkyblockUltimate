@@ -299,9 +299,9 @@ class DianaRareTest {
         assertFalse(values.get(SECURED).orElseThrow());
         attack();
         scan(body(), tag("Manticore"), splash(4, "144k"));
-        assertEquals("Loot share ~secured", values.get(LINE).orElseThrow());
-        assertTrue(hud().contains("~Secured"));
-        assertTrue(shapes().toString().contains("share ~ok"));
+        assertEquals("Loot share likely safe", values.get(LINE).orElseThrow());
+        assertTrue(hud().contains("Likely safe"));
+        assertTrue(shapes().toString().contains("loot share likely safe"));
         assertTrue(values.get(SECURED).orElseThrow());
         game.ticks(45);
         attack();
@@ -391,7 +391,7 @@ class DianaRareTest {
                 new SeenEntity(10, SeenEntity.NAME_TAG, "[Lv90] Manticore 12.4M/40M❤", 4, 66, 0, .5, 1));
         assertEquals(500000L, values.get(DAMAGE).orElseThrow());
         assertEquals(4L, values.get(DISTANCE).orElseThrow());
-        assertTrue(hud().contains("~Secured"));
+        assertTrue(hud().contains("Likely safe"));
         assertEquals(1, crossings.size());
     }
 

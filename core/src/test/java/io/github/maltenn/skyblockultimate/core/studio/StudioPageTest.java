@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -477,7 +478,7 @@ class StudioPageTest {
         root.focus(page.control("wait"));
         assertTrue(page.label().startsWith("Rules, drop, Wait, Seconds between two runs, 0"), page.label());
         root.focus(page.control("texttitle"));
-        assertTrue(page.label().contains("Big text"), page.label());
+        assertTrue(page.label().contains("Big message"), page.label());
         assertTrue(page.label().contains("The whole line"), page.label());
         assertFalse(page.label().contains("{"), page.label());
         key(Key.DOWN);
@@ -1105,6 +1106,14 @@ class StudioPageTest {
         page.paste(code(content.rules().getFirst()));
         click("Add");
         assertEquals(List.of("y".repeat(64), "y".repeat(62) + " 2"), content.rules().stream().map(CustomContent.Rule::name).toList());
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        open(false);
+        WithoutMouse.check(root);
+        open(true);
+        WithoutMouse.check(root);
     }
 
     private List<String> lines() {

@@ -65,6 +65,17 @@ class ZoomRegistryTest {
     }
 
     @Test
+    void reducedMotionIsThereAtOnce() {
+        zoom.apply(new Config("hold", 4, 1.25, 300, "cinematic", true));
+        zoom.frame(0);
+        zoom.key(true, 0);
+        assertTrue(zoom.frame(16_000_000) < 2, "it glides otherwise");
+        assertEquals(4, zoom.frame(32_000_000, true));
+        zoom.key(false, 40_000_000);
+        assertEquals(1, zoom.frame(48_000_000, true));
+    }
+
+    @Test
     void smartTapThenPressAndLongHold() {
         zoom.apply(config("smart"));
         zoom.key(true, 0);

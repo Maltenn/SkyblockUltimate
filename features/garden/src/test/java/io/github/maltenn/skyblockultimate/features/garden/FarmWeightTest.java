@@ -197,7 +197,7 @@ class FarmWeightTest {
         settings.set(FarmWeight.CARD, true);
         settings.set(FarmWeight.COSTS, "nonsense");
         assertEquals("~10.00", card());
-        assertTrue(values.get(FarmWeightCard.KEY).orElseThrow().details().getFirst().endsWith(" · using defaults"));
+        assertTrue(values.get(FarmWeightCard.KEY).orElseThrow().details().getFirst().endsWith(". Using the built-in numbers"));
         assertEquals(10, weight("").orElseThrow());
     }
 }

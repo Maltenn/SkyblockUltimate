@@ -75,11 +75,11 @@ public final class MirrorRoutes implements Feature {
             var rows = new ArrayList<Element>();
             rows.add(Ui.row("Falls", Long.toString(falls)));
             rows.add(Ui.row("Run time", seconds + "s"));
-            rows.add(Ui.row("Best time", best == 0 ? "-" : best + "s"));
+            rows.add(Ui.row("Best time", best == 0 ? "none yet" : best + "s"));
             rows.add(Ui.meter(total == 0 ? 0 : (float) stop / total));
             if (!status.isEmpty()) rows.add(Ui.chip(status, Tone.ACCENT));
-            if (stop == 0 && status.equals("Recording")) rows.add(Ui.hint("Fall once or record to learn"));
-            return Ui.card(Ui.header(room, Ui.value("Stop " + stop + "/" + (total == 0 ? "?" : total), Tone.NEUTRAL)), rows);
+            if (stop == 0 && status.equals("Recording")) rows.add(Ui.hint("Start the run and your way is saved"));
+            return Ui.card(Ui.header(room, Ui.value("Step " + stop + (total == 0 ? "" : "/" + total), Tone.NEUTRAL)), rows);
         }
     }
 
@@ -128,7 +128,7 @@ public final class MirrorRoutes implements Feature {
         best = context.own(values.publish(BEST_SECONDS));
         total = context.own(values.publish(DONE_TOTAL));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.mirror_routes").name("Mirrorverse")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.mirror_routes").name("Mirrorverse parkours")
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 80)).show(Show.WHEN_ACTIVE)
                 .activity(STOP, FALLS).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))

@@ -389,7 +389,7 @@ public final class HoppityEggs implements Feature {
         if (upcoming == null) meal.clear();
         else meal.set(upcoming.label);
         if (total > 0 && settings.get(CARD)) {
-            String progress = here.isEmpty() ? "" : "Spots " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size()) + " here";
+            String progress = here.isEmpty() ? "" : "Egg spots " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size()) + " here";
             var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();

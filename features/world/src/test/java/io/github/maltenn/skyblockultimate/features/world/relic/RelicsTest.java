@@ -199,7 +199,7 @@ class RelicsTest {
         assertFalse(card());
         assertTrue(shapes().isEmpty());
         assertTrue(game.services().waypoints().on("combat_1").isEmpty());
-        assertEquals("Relics 1/28", game.services().modCommands().run("relics").text());
+        assertEquals("1 of 28 relics found", game.services().modCommands().run("relics").text());
         assertTrue(card());
         assertEquals(1, count(Shape.Beam.class));
     }
@@ -207,11 +207,11 @@ class RelicsTest {
     @Test
     void command() {
         var commands = game.services().modCommands();
-        assertEquals("Relics 0/28", commands.run("relics").text());
+        assertEquals("0 of 28 relics found", commands.run("relics").text());
         assertFalse(card());
-        assertEquals("Relics 28/28", commands.run("relics all").text());
+        assertEquals("28 of 28 relics found", commands.run("relics all").text());
         assertTrue(shapes().isEmpty());
-        assertEquals("Relics 0/28", commands.run("relics none").text());
+        assertEquals("0 of 28 relics found", commands.run("relics none").text());
         assertTrue(card());
         assertFalse(commands.run("relics some").done());
         assertTrue(complete.isEmpty());

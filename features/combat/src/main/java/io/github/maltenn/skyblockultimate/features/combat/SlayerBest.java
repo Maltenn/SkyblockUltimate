@@ -296,7 +296,7 @@ public final class SlayerBest implements Feature {
             }
             case PARTIAL -> {
                 if (settings.get(EVERY_KILL)) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
-                        + "s · not from spawn", 3);
+                        + "s · start not seen", 3);
             }
         }
     }
@@ -305,7 +305,7 @@ public final class SlayerBest implements Feature {
         if (card != null) card.close();
         // Siblings with the same anchor overlap. Heads only registers on The End.
         boolean heads = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("the_end") && settings.get(HEADS);
-        card = hud.add(HudWidget.builder("combat.slayer_best").hiddenByDefault().name("Fight")
+        card = hud.add(HudWidget.builder("combat.slayer_best").hiddenByDefault().name("Slayer fight time")
                 .placement(Placement.below(Id.of(heads ? "combat.void_heads" : "combat.slayer"), 4))
                 .show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(FIGHT_SECONDS).isPresent() || v.get(RECENT).orElse(false))
@@ -330,13 +330,13 @@ public final class SlayerBest implements Feature {
             String text = String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
             rows.add(Ui.row("Fight time", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
             target.ifPresent(b -> rows.add(Ui.meter(b == 0 ? 1 : (float) Math.min(1, elapsed / b), tone)));
-            if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("not from spawn"));
+            if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("Start of the fight not seen"));
         } else {
             if (result.isEmpty()) return Element.EMPTY;
             String text = time(Math.round(result.get() * 1000));
             if (reader.get(PARTIAL).orElse(false)) {
                 rows.add(Ui.row("Fight time", "~" + text));
-                rows.add(Ui.hint("not from spawn"));
+                rows.add(Ui.hint("Start of the fight not seen"));
             } else if (improved) {
                 rows.add(Ui.row("Fight time", text));
                 rows.add(Ui.chip("New best", Tone.SUCCESS));

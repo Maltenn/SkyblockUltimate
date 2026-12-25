@@ -19,8 +19,9 @@ final class ChocolateCards {
     static Element hud(String balance, Optional<Double> production, String best, double rate, double worth) {
         var lines = new ArrayList<Element>();
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
-        lines.add(Ui.row("Best", shortNumber(rate) + " / M · " + best, Tone.SUCCESS));
-        lines.add(Ui.row("Value", coins(worth) + " coins", Tone.ACCENT));
+        lines.add(Ui.row("Best buy", best, Tone.SUCCESS));
+        lines.add(Ui.row("Coins per 1M", shortNumber(rate), Tone.NEUTRAL));
+        lines.add(Ui.row("Worth", coins(worth) + " coins", Tone.ACCENT));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
 
@@ -48,18 +49,19 @@ final class ChocolateCards {
             } else if (!row.missing().isEmpty()) {
                 lines.add(Ui.row(label, "no price: " + row.missing(), Tone.WARNING));
             } else {
-                lines.add(Ui.row(label, p.readable() ? "no resale" : "unread", Tone.NEUTRAL));
+                lines.add(Ui.row(label, p.readable() ? "cannot be sold" : "not read", Tone.NEUTRAL));
             }
             made.accept(row, lines.get(at));
         }
         if (hoppity) lines.add(Ui.row("To buy", Long.toString(available), Tone.INFO));
-        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins", Tone.ACCENT)));
-        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("no gain");
-        if (unsold > 0) hints.add(unsold + " no resale");
-        if (unread > 0) hints.add(unread + " unread");
-        if (npc) hints.add("NPC values");
-        if (wallet.isEmpty()) hints.add("open /cf for your balance");
-        if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
+        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Your chocolate", coins(v) + " coins", Tone.ACCENT)));
+        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Nothing here makes a profit");
+        if (unsold > 0) hints.add(unsold + " cannot be sold");
+        if (unread > 0) hints.add(unread + " not read");
+        if (npc) hints.add("NPC prices");
+        if (wallet.isEmpty()) hints.add("Open /cf to read your chocolate");
+        if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.addFirst("/ M: coins per million chocolate");
+        hints.forEach(hint -> lines.add(Ui.hint(hint)));
         String title = hoppity ? "Hoppity" : "Chocolate Shop";
         return Ui.card(wallet.map(w -> Ui.header(title, Ui.value(balance(w)))).orElseGet(() -> Ui.header(title)), lines);
     }
@@ -111,7 +113,7 @@ final class ChocolateCards {
     static List<TooltipLine> tooltip(Row row, Ranking ranking, Optional<Estimate> wallet, long warn) {
         var lines = new ArrayList<TooltipLine>();
         row.rate().ifPresent(rate -> {
-            String text = shortNumber(rate) + " coins per M chocolate";
+            String text = shortNumber(rate) + " coins per million chocolate";
             var best = ranking.best();
             if (best.isEmpty()) lines.add(new TooltipLine(text, TooltipLine.AQUA));
             else if (best.get().equals(row)) lines.add(new TooltipLine(text + " · best", TooltipLine.GREEN));
@@ -126,7 +128,7 @@ final class ChocolateCards {
         if (row.value().isEmpty()) lines.add(new TooltipLine("No resale value", TooltipLine.GRAY));
         share(row, wallet, warn).ifPresent(s -> lines.add(new TooltipLine("Uses " + s, TooltipLine.YELLOW)));
         wallet.filter(w -> w.rate().orElse(0) > 0 && row.buys(w) == 0).ifPresent(w ->
-                lines.add(new TooltipLine("Affordable in " + row.affordability(w), TooltipLine.GRAY)));
+                lines.add(new TooltipLine("Affordable " + row.affordability(w), TooltipLine.GRAY)));
         return lines;
     }
 }

@@ -35,7 +35,8 @@ class DungeonSalvageTest {
     private static final Menu OPHELIA = menu("unknown", "Ophelia");
     private static final TooltipLine KEEP = new TooltipLine("Keep: quality 48/50", TooltipLine.GOLD).asDetail();
     private static final SlotDecoration GREEN = SlotDecoration.highlight(0x6055FF55);
-    private static final SlotDecoration RED = SlotDecoration.highlight(0x60FF5555);
+    private static final SlotDecoration RED = SlotDecoration.highlight(0x60FF5555)
+            .withCorner("K", TooltipLine.GOLD);
     private final SkyblockItem plain = gear("", 1);
     private final SkyblockItem roll = gear("\"baseStatBoostPercentage\":48,", 1);
     private final SkyblockItem kit = ItemReader.read(ItemReader.parseJson("{\"id\":\"DEFUSE_KIT\"}"),
@@ -79,7 +80,7 @@ class DungeonSalvageTest {
         assertTrue(slot(kit, SALVAGE).isEmpty());
         assertEquals(GREEN, slot(kit, COOKIE).orElseThrow());
         assertEquals(GREEN, slot(kit, OPHELIA).orElseThrow());
-        assertEquals(new SlotDecoration(Optional.of("3"), TooltipLine.GOLD, OptionalInt.of(0x60FF5555)),
+        assertEquals(new SlotDecoration(Optional.of("3"), TooltipLine.GOLD, OptionalInt.of(0x60FF5555)).withCorner("K", TooltipLine.GOLD),
                 slot(gear("\"upgrade_level\":3,", 1), SALVAGE).orElseThrow());
         assertTrue(slot(plain, menu("unknown", "Chest")).isEmpty());
         assertTrue(slot(plain, menu("unknown", "Ophelia II")).isEmpty());
@@ -90,11 +91,11 @@ class DungeonSalvageTest {
     @Test
     void explainsStackValueAndReadsLiveThresholds() {
         var tips = harness.services().tooltips();
-        assertTrue(tips.lines(plain).contains(new TooltipLine("Salvage: safe (~12k)", TooltipLine.GREEN)));
-        assertTrue(tips.lines(kit).contains(new TooltipLine("Sell: safe", TooltipLine.GREEN)));
+        assertTrue(tips.lines(plain).contains(new TooltipLine("Safe to salvage, worth ~12k", TooltipLine.GREEN)));
+        assertTrue(tips.lines(kit).contains(new TooltipLine("Safe to sell", TooltipLine.GREEN)));
         assertTrue(hasKeepLine());
         var pair = gear("", 2);
-        assertTrue(tips.lines(pair).contains(new TooltipLine("Salvage: safe (~24k)", TooltipLine.GREEN)));
+        assertTrue(tips.lines(pair).contains(new TooltipLine("Safe to salvage, worth ~24k", TooltipLine.GREEN)));
         settings.set(DungeonSalvage.SAFE_VALUE, 24_000L);
         assertTrue(slot(pair, SALVAGE).isEmpty());
         assertTrue(DungeonSalvage.tooltip(pair, settings, harness.prices(), false).isEmpty());
