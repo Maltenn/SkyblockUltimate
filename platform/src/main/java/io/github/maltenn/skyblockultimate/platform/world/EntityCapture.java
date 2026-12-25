@@ -264,8 +264,8 @@ public final class EntityCapture {
 
     private static final String TEXTURE = "texture:";
 
-    /** What an item display draws and whether that id is watched. The stack stays the same object until the server changes it. */
-    private record Shown(ItemStack stack, String id, boolean watched) {}
+    /** The watched id an item display draws, or null. The stack stays the same object until the server changes it. */
+    private record Shown(ItemStack stack, String id) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
     private Set<String> shownIds = Set.of();
     /** Far more than are ever in reach at once; ids of displays that are gone are never used again. */
@@ -283,12 +283,12 @@ public final class EntityCapture {
                 String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
                 String match = watched.contains(id) ? id : skyblockId.apply(stack).filter(watched::contains)
                         .orElseGet(() -> skin(stack).filter(watched::contains).orElse(null));
-                known = new Shown(stack, match == null ? id : match, match != null);
+                known = new Shown(stack, match);
                 if (displays.size() >= MOST_DISPLAYS) displays.clear();
                 displays.put(display.getId(), known);
             }
+            if (known.id() == null) return;
             int glide = display.getPosRotInterpolationDuration();
-            if (!known.watched() && (glide <= 0 || !watched.contains(Mobs.GLIDING))) return;
             seen.add(new Facts.SeenEntity(display.getId(), Facts.SeenEntity.ITEM_DISPLAY, known.id(),
                     display.getX(), display.getY(), display.getZ(), 0, 0, glide <= 0 ? null : (long) glide));
         } catch (RuntimeException | LinkageError failure) {

@@ -6067,12 +6067,14 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
+            "Forest: look at bee nests, search one, follow on",
             "Type /sbu area icy and walk there",
             "Type /sbu area safari bells, visit one, then skip and back"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
             "The card names the right biome and what is left there",
+            "Each nest goes once searched; none marked unseen",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
