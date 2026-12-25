@@ -86,7 +86,9 @@ on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averag
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
-`POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
+`POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
+which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
+long as the Bazaar trades them (`ProductNames`). `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
 ## Item values (prices.valuation)

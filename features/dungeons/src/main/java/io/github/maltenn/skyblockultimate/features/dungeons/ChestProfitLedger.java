@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.ProductNames;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -132,7 +133,7 @@ final class ChestProfitLedger {
             if (level == 0) return unknown;
             id = "ENCHANTMENT_" + (ULTIMATE.contains(enchant) ? "ULTIMATE_" : "") + enchant + "_" + level;
         } else if (essence.matches()) id = "ESSENCE_" + key(essence.group(1));
-        else if (shard.matches()) id = "SHARD_" + key(shard.group("name"));
+        else if (shard.matches()) id = ProductNames.shard(shard.group("name"));
         else if (ChestProfitReader.matches(ChestProfitPatterns.PET, name)) {
             double low = Math.min(market.price("SPIRIT;3"), market.price("SPIRIT;4"));
             return low < 0 ? unknown : new Line(drop.label(), low * drop.count(), Status.MINIMUM);

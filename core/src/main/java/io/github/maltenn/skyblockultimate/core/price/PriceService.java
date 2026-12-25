@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
@@ -254,7 +255,7 @@ public final class PriceService implements Prices {
         if (id.equals("POTION") && item.attribute("potion").orElse(null) instanceof String potion) {
             return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + item.number("potion_level").map(Number::intValue).orElse(0);
         }
-        return id;
+        return id.equals("ATTRIBUTE_SHARD") ? ProductNames.shardItem(item.name()).orElse(id) : id;
     }
 
     private static int level(Object value) {
@@ -293,7 +294,8 @@ public final class PriceService implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return catalog.get().idForName(displayName);
+        return catalog.get().idForName(displayName)
+                .or(() -> ProductNames.find(displayName, bazaar.table().prices()::containsKey));
     }
 
     @Override

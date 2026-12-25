@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
+import io.github.maltenn.skyblockultimate.api.price.ProductNames;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -93,7 +94,8 @@ public final class FixedPrices implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return Optional.ofNullable(names.get(displayName.strip().toLowerCase(Locale.ROOT)));
+        return Optional.ofNullable(names.get(displayName.strip().toLowerCase(Locale.ROOT)))
+                .or(() -> ProductNames.find(displayName, bazaar::containsKey));
     }
 
     public FixedPrices npc(String id, double price) {

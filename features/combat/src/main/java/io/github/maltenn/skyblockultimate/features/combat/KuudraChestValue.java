@@ -53,7 +53,7 @@ final class KuudraChestValue {
 
     private static String fallback(Drop drop) {
         if (drop.essence() != null) return "ESSENCE_" + id(drop.essence());
-        if (drop.shard() != null) return "SHARD_" + id(drop.shard());
+        if (drop.shard() != null) return ProductNames.shard(drop.shard());
         if (matches(TEETH, drop.name())) return "KUUDRA_TEETH";
         if (matches(PEARL, drop.name())) return "HEAVY_PEARL";
         var book = LineMatcher.once(BOOK, drop.name());
