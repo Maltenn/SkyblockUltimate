@@ -9,5 +9,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
  */
 @Experimental
 public enum VanillaElement {
-    HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR, TITLE, BOSS_BAR, SIDEBAR, STATUS_EFFECTS, CHAT, SUBTITLES
+    HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR, TITLE, BOSS_BAR, SIDEBAR, STATUS_EFFECTS, CHAT, SUBTITLES,
+    /** The name of the held item, shown over the hotbar for a moment after it changes. */
+    HELD_ITEM_NAME
 }

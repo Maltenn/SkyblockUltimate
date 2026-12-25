@@ -56,7 +56,7 @@ final class DropShare implements TextInputs.Provider {
         }
         String message = DropTemplate.fill(text(settings, SHARE_TEXT), last);
         if (message.isBlank() || message.length() > 252) {
-            return Optional.of(new Hint("The message must be 1 to 252 letters", Tone.WARNING, Optional.empty()));
+            return Optional.of(new Hint("The message must be 1 to 252 characters", Tone.WARNING, Optional.empty()));
         }
         String item = last.get("item").toString();
         pending = new Offer("/pc " + message, item);

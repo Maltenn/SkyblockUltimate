@@ -182,7 +182,7 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
 - Rows: a feature's switch (its row opens its settings in place when it has any), or one setting
   with the control for its kind: switch, segmented choice (up to four values), dropdown (more),
   slider with its value (whole numbers over a range of up to 1000, and decimals), text field, or a
-  colour field with its swatch. A one-feature area with five or more settings shows them directly
+  color field (`ColorField`). A one-feature area with five or more settings shows them directly
   under a section label carrying the feature's master switch. Every row is a target: a click on
   the label flips the switch, moves to the next option, opens the dropdown or focuses the field.
   A changed value shows the `↺` reset mark before its control; pointing at it says what comes back
@@ -191,6 +191,14 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
   disabled, and its open row says so.
 - A slider's number can be typed: click the number, or type while the slider has the focus. A number with
   its own field says its range ("0 to 5,000"); one that does not fit is not stored, and the row says so.
+- **Colors** (`Setting.color`): a swatch, which opens a popover of twelve named colors (arrow keys, Enter, Escape; a
+  color without a fixed default also offers "Usual color"), and a field that takes a code or a name ("red", "light
+  blue"). A name is stored as its code, as see-through as the default. What is no color is not stored, and the row says
+  so. Screen and features read a color with the same `api.setting.ColorCode`.
+- **Settings that need another one** (`Setting.onlyIf`, `onlyIfNot`): while the other one is off, the row is dimmed and its
+  line says why ("Needs Play a sound"; with a chain, the first thing to change). It can still be set, and the
+  feature is not touched. `core.setting.SettingNeeds` finds the line; the row grows for it when it has no line.
+- **HUD editor** and the settings return to each other: `HudEditorScreen(host, back)` makes the screen it came from again.
 - Every change is stored at once; the session's changes can be undone (the quiet `Undo` at the
   right of the description line). Switching a feature restarts or stops it.
 - Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show
@@ -269,6 +277,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu words edit` | `ChatWordList` | yes | no | yes |
 | `/sbu room edit` | marks | in the world | no | by pack |
 | `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
+| `/sbu scoreboard edit` | `ScoreboardList` | yes | yes | yes |
+| `/sbu tablist edit` | `TabSectionList` | no | yes | yes |
 
 - **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
   field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its
@@ -285,6 +295,34 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 
 Tests: `ListPageTest`, `PlayerListsTest`, `PlayerTagListTest`, and `ListsGameTest` in the `-PsbuSlots` run
 (pictures `sbu-lists-*` at GUI scale 2 and 4).
+
+## The player's own player list (`/sbu tablist`)
+
+The player list of the look (`platform/ui/vanilla/TabListStyle`, drawn by `TabHalves`) takes the player's choices.
+With none made it is the list as before: `TabChoice.apply` returns the same plan, and the game test compares the list
+before and after a round of choices.
+
+- **Sections.** `/sbu tablist edit`, or **Edit** beside *Tab sections* in the settings, lists what the list holds
+  where you stand: each player list, the top line (place, profile, pet) and every section. A switch hides one;
+  **Up** and **Down** move a section. A section goes by the name the tab cards use (`TabWidget.key`), so a choice
+  holds on every island where Hypixel sends it, and a section Hypixel adds later shows by itself. Only sections you
+  moved trade places; players and the top line keep theirs. `hide <section>`, `show <section>`, `list` and `reset`
+  do the same by hand.
+- **An island of its own.** `/sbu tablist here` gives the island you are on its own list, which starts as the one
+  for everywhere; `everywhere` drops it again. The editor's title names the island it edits. Scoreboard lines have
+  the same two words (`/sbu scoreboard here`). Both save through `api.setting.ScopedRows` (experimental): rows
+  `at <island> ...` beside the rows for everywhere, in the one setting.
+- **Players.** *Tab player names*: as sent, or the name alone (everything Hypixel puts behind it goes). *Tab player
+  levels* and *Tab player heads* switch those off. *Tab players side* puts them right of the sections.
+- **Narrow.** *Narrow tab list*: always the tight rows, columns six pixels apart and only as wide as what they say.
+
+The reading stays in `domain/tab/TabSheet`; `TabChoice` (same package, pure) holds the choice. The tab cards
+(`everyday.tab_widgets`) read the tab list on their own and are not touched by it: a section hidden here can still be a
+card. Tests: `TabChoiceTest`, `ScopedRowsTest`, and the `game_ui` section of the game test (pictures
+`sbu-gametest-ui-tablist-compact` and `-editor`).
+
+Not verified yet: the choices on Hypixel itself. Other lists (a dungeon run, an island Hypixel sorts differently) fall
+back to the one-sheet path, which takes the player options and the narrow rows, not the section choice.
 
 ## Placement model
 
@@ -325,6 +363,40 @@ A held entry wakes a When-active card with content. Empty cards still take no sp
 mode, ordinary fallbacks keep their placement but are hidden. Alert cards and cards with live
 warnings keep their normal layout. These are ordinary format-1 contexts, so existing files and
 `SBU-HUD1:` shares need no migration.
+
+### The game's own parts (`everyday.vanilla_hud`, #1452)
+
+The player moves six parts of the game's HUD in the same editor: hotbar, XP bar, health and mana (hearts,
+armour, hunger, air; our bars in their place), action bar, held item name and scoreboard. `/sbu hud`, Tab,
+**Game HUD**, switch a part on, drag it. The tab list, chat and boss bars stay where they are.
+
+- **Nothing moves by itself.** A part is a layout row like a card's (`everyday.vanilla_hud.hotbar`, `.xp`, `.stats`,
+  `.action_bar`, `.item_name`, `.scoreboard`), hidden until the player switches it on. Switched on it lies exactly on the
+  game's part; it counts as moved only once it was dragged or scaled. Until then no pose is touched and the reserved
+  zone at the bottom is the one there always was: `VanillaMovesTest.withNoChoiceMadeNothingMoves` and
+  `aPartSwitchedOnStaysWhereTheGameDrawsIt` hold that at every window size, GUI scale and HUD scale.
+- **Where it lives.** `core.hud.VanillaMoves` (no Minecraft) turns the rows into moves: from a box, to a box, a scale.
+  It is the experimental service `api.hud.HudParts`: a feature offers the parts (`HudParts.movable(part)`), so the
+  feature's switch, the kill switch and a pause all put the game's HUD back. Its `catalog(...)` wraps the card list
+  for the editor; `WidgetCatalog.moves(id)` says which element a row moves. `platform/ui/VanillaMover` wraps the
+  game's drawing steps (Fabric's `HudElementRegistry`) in a shifted pose, so whatever is drawn inside moves along: the
+  game's drawing, ours (`StatBars`, the action bar's backing, the scoreboard card) and other mods'.
+- **Cards know the real places.** `VanillaHudRects.at` returns the moved places, so a card set against the hotbar
+  follows it, and `reserved()` holds the bars still at the bottom plus each moved bar where it is now.
+- **A part differs from a card** in four ways: it is only ever placed against the screen (never against a card or
+  another part, whatever a file says), it drops exactly where it is released, it has no lock, and it is drawn in the
+  editor as a hairline box, because the game's own part is already under it.
+- **The scoreboard** steps down under news as before; it is moved from its place without that step, so the step
+  stays a step. Until our board was drawn once it has no box and stays.
+- **Fails open.** A drawing step that cannot be wrapped, or a move that cannot be read, leaves that part where the game
+  draws it. `/sbu diagnostics` has the line *Moved game HUD*.
+- **To add a part:** a constant in `VanillaElement` with its box in `VanillaLayout`, a line in `VanillaMoves.PARTS`
+  and `IDS`, its drawing steps in `VanillaMover.STEPS`, a name `hud.everyday.vanilla_hud.<part>` in the lang file,
+  and the part in `VanillaHud.PARTS`.
+
+Not done: a row of the held layer does not move a part; the chat's rise over a moved action bar and the bars'
+clearance for an open chat still reason from the game's own place. Nothing of this was seen on Hypixel yet
+(playtest step `vanilla_hud`).
 
 ## The editor
 

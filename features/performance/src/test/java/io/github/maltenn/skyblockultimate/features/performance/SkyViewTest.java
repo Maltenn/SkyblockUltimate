@@ -172,7 +172,7 @@ class SkyViewTest {
         assertEquals(-1, registry.current().sky().color());
         visit("mining_3");
         assertEquals(0x203060, registry.current().sky().color());
-        settings.set(SkyView.COLOR, "blue");
+        settings.set(SkyView.COLOR, "bluish");
         assertEquals(-1, registry.current().sky().color());
     }
 }

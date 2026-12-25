@@ -37,7 +37,7 @@ public final class SafeColors {
     private static final int[] NOTE = {0x6CCBFF, 0x7AA2F7, 0x7DCFFF};
     /** On a slot the game's own green, red and gold mean good, bad and soon too; in the world they name things. */
     private static final int[] SLOT_GOOD = {0x55E07A, 0x55FF55};
-    private static final int[] SLOT_SOON = {0xFFAA00, 0xFFFF55};
+    private static final int[] SLOT_SOON = {0xFF9E64, 0xFFAA00, 0xFFBA28, 0xFFFF55};
     private static final int[] SLOT_BAD = {0xEF4444, 0xFF5555};
 
     private SafeColors() {
@@ -73,6 +73,24 @@ public final class SafeColors {
         return safe == 0 ? argb : argb & 0xFF000000 | safe & 0xFFFFFF;
     }
 
+    /** The colour that stands for this tone, or 0 when the tone keeps its own. */
+    private static int of(Tone tone) {
+        return switch (tone) {
+            case SUCCESS -> SUCCESS;
+            case WARNING -> WARNING;
+            case DANGER -> DANGER;
+            case INFO -> INFO;
+            case NEUTRAL, ACCENT -> 0;
+        };
+    }
+
+    /** As {@link #map(int)}, after what the feature says its own colours mean, by {@code RRGGBB}. */
+    public static int map(int argb, Map<Integer, Tone> meanings) {
+        Tone tone = meanings.get(argb & 0xFFFFFF);
+        int safe = tone == null ? 0 : of(tone);
+        return safe == 0 ? map(argb) : argb & 0xFF000000 | safe & 0xFFFFFF;
+    }
+
     private static int status(int rgb) {
         return has(GOOD, rgb) ? SUCCESS : has(BAD, rgb) ? DANGER : has(SOON, rgb) ? WARNING : has(NOTE, rgb) ? INFO : 0;
     }
@@ -82,23 +100,23 @@ public final class SafeColors {
     }
 
     /** The same mark in the safe colour. */
-    public static Shape map(Shape shape) {
+    public static Shape map(Shape shape, Map<Integer, Tone> meanings) {
         return switch (shape) {
-            case Shape.Outline s -> new Shape.Outline(s.box(), map(s.argb()), s.filled(), s.throughWalls());
-            case Shape.Slide s -> new Shape.Slide(s.from(), s.to(), s.startMillis(), s.millis(), map(s.argb()), s.filled());
-            case Shape.Line s -> new Shape.Line(s.from(), s.to(), map(s.argb()), s.throughWalls());
-            case Shape.Round s -> new Shape.Round(s.center(), s.radius(), map(s.argb()), s.sphere());
-            case Shape.Beam s -> new Shape.Beam(s.base(), map(s.argb()));
-            case Shape.Label s -> new Shape.Label(s.position(), s.text(), map(s.argb()), s.throughWalls(), s.showDistance());
-            case Shape.Bar s -> new Shape.Bar(s.position(), s.fill(), map(s.argb()), s.text(), s.marked());
-            case Shape.Arc s -> new Shape.Arc(s.drops(), s.reach(), map(s.argb()));
-            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), map(s.argb()), s.throughWalls());
-            case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), map(s.argb()));
-            case Shape.Ghost s -> new Shape.Ghost(s.state(), s.corners(), s.opacity(), s.boxes(), map(s.argb()));
-            case Shape.Icon s -> new Shape.Icon(s.itemId(), s.mark(), (Shape.Label) map(s.plain()));
-            case Shape.Lead s -> new Shape.Lead(s.to(), map(s.argb()));
-            case Shape.Tag s -> new Shape.Tag(s.entityId(), s.up(), s.text(), map(s.argb()));
-            case Shape.GhostHead s -> new Shape.GhostHead(s.texture(), s.corners(), s.opacity(), map(s.argb()));
+            case Shape.Outline s -> new Shape.Outline(s.box(), map(s.argb(), meanings), s.filled(), s.throughWalls());
+            case Shape.Slide s -> new Shape.Slide(s.from(), s.to(), s.startMillis(), s.millis(), map(s.argb(), meanings), s.filled());
+            case Shape.Line s -> new Shape.Line(s.from(), s.to(), map(s.argb(), meanings), s.throughWalls());
+            case Shape.Round s -> new Shape.Round(s.center(), s.radius(), map(s.argb(), meanings), s.sphere());
+            case Shape.Beam s -> new Shape.Beam(s.base(), map(s.argb(), meanings));
+            case Shape.Label s -> new Shape.Label(s.position(), s.text(), map(s.argb(), meanings), s.throughWalls(), s.showDistance());
+            case Shape.Bar s -> new Shape.Bar(s.position(), s.fill(), map(s.argb(), meanings), s.text(), s.marked());
+            case Shape.Arc s -> new Shape.Arc(s.drops(), s.reach(), map(s.argb(), meanings));
+            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), map(s.argb(), meanings), s.throughWalls());
+            case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), map(s.argb(), meanings));
+            case Shape.Ghost s -> new Shape.Ghost(s.state(), s.corners(), s.opacity(), s.boxes(), map(s.argb(), meanings));
+            case Shape.Lead s -> new Shape.Lead(s.to(), map(s.argb(), meanings));
+            case Shape.Icon s -> new Shape.Icon(s.itemId(), s.mark(), (Shape.Label) map(s.plain(), meanings));
+            case Shape.Tag s -> new Shape.Tag(s.entityId(), s.up(), s.text(), map(s.argb(), meanings));
+            case Shape.GhostHead s -> new Shape.GhostHead(s.texture(), s.corners(), s.opacity(), map(s.argb(), meanings));
         };
     }
 }

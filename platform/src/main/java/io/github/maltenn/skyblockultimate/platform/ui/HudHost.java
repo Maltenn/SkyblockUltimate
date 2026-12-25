@@ -4,9 +4,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
@@ -77,6 +79,8 @@ public final class HudHost {
     /** The space of the last HUD frame, for pointer hits in the open chat. */
     private HudSpace lastSpace;
     private static HudHost current;
+    /** {@link Comfort}, for features. */
+    private final ValuePublisher<Boolean> safeColors, noFlashes;
     private final Values values;
     /** {@link #cards()} of frame {@link #cardsFrame}: the chat asks several times a frame. */
     private List<Rect> cards = List.of();
@@ -96,7 +100,17 @@ public final class HudHost {
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread(), clock);
         kernel.services().register(Hud.class, runtime);
+        safeColors = values.publish(Comfort.SAFE_COLORS);
+        noFlashes = values.publish(Comfort.NO_FLASHES);
         painter.setAmbient(ambient);
+    }
+
+    /**
+     * The game's own parts the player moves in the editor (issue #1452): from here on they are drawn, and reported
+     * to the cards, where the layout puts them.
+     */
+    public void setParts(io.github.maltenn.skyblockultimate.core.hud.VanillaMoves moves) {
+        vanilla.follow(layout, this::contextId, moves);
     }
 
     /** The player's edge for text on cards, or null for each card's own. */
@@ -178,12 +192,15 @@ public final class HudHost {
                 Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
         vanilla.register();
         Appearance.comfort(this, kernel.settings());
+        VanillaMover.register(vanilla);
     }
 
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
     public void tick(Minecraft client) {
         vanilla.tick(client);
         Appearance.setHighContrast(this, client.options.highContrast().get());
+        safeColors.set(runtime.theme().safeColors());
+        noFlashes.set(clock.reducedMotion() || client.options.hideLightningFlash().get());
     }
 
     private void draw(GuiGraphicsExtractor graphics) {

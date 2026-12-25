@@ -26,7 +26,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ChocolateRead.Ki
 public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_shop";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 15);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 15).onlyIf(PANEL);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(ID + ".slot_text", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Long> WARN_PERCENT = Setting.wholeNumber(ID + ".warn_percent", 50, 1, 100);

@@ -34,8 +34,8 @@ public final class CellsAlignment implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> CASTERS = Setting.toggle(PREFIX + "casters", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false).onlyIf(WARN);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(WARN);
     public static final Setting<Boolean> ONLY_KUUDRA = Setting.toggle(PREFIX + "only_kuudra", false);
 
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("combat.alignment_active", Boolean.class);

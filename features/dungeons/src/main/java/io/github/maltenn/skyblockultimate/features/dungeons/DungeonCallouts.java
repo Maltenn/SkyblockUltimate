@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -58,6 +59,7 @@ public final class DungeonCallouts implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         Id me = context.featureId();
+        OneVoice voice = OneVoice.of(context);
 
         context.own(chat.on(me, KEY_OBTAINED, m -> key(m.group("key"), m.group("player"), settings, alerts, triggers)));
         context.own(chat.on(me, KEY_PICKED, m -> key(m.group("key"), "", settings, alerts, triggers)));
@@ -76,7 +78,7 @@ public final class DungeonCallouts implements Feature {
         context.own(chat.on(me, PUZZLE_FAIL, m -> {
             triggers.fire(Id.of("dungeon.puzzle_failed"), Map.of("text", m.group("rest")));
             if (settings.get(PUZZLES)) {
-                alerts.line("Puzzle failed", 3);
+                voice.unlessTold(context.scheduler(), OneVoice.PUZZLE_FAILED, () -> alerts.line("Puzzle failed", 3));
             }
         }));
         context.own(chat.on(me, DEATH, m -> {

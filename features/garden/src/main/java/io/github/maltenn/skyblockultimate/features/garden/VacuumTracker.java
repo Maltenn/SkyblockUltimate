@@ -28,7 +28,7 @@ public final class VacuumTracker implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("garden.vacuum.hud", true);
     public static final Setting<Long> GOAL = Setting.wholeNumber("garden.vacuum.goal", VacuumBag.LIMIT, 1, VacuumBag.LIMIT);
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.vacuum.alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle("garden.vacuum.sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle("garden.vacuum.sound", false).onlyIf(ALERT);
 
     public static final ValueKey<Long> PESTS = ValueKey.of("garden.vacuum_pests", Long.class);
     public static final ValueKey<Long> HAND_IN = ValueKey.of("garden.vacuum_hand_in", Long.class);

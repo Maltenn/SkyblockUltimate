@@ -23,7 +23,12 @@ final class TabHalves {
     private static final int EDGE = 2;
     private static final int INSET = 6;
     private static final int GROUP_GAP = 6;
+    /** How wide the sheet was drawn last, for the game test. */
+    static float drawnWidth;
     private static final int COLUMN_GAP = 10;
+    /** The narrow list (the player's choice): columns closer together and no wider than what they say. */
+    private static final int COLUMN_GAP_NARROW = 6;
+    private static final int MIN_COLUMN_NARROW = 60;
     private static final int STRIP_PAD = 4;
     private static final int STRIP_GAP = 12;
     private static final int PANEL_ALPHA = 204;
@@ -64,42 +69,57 @@ final class TabHalves {
 
     /** Where everything goes at one row height. */
     private record Layout(int line, List<List<Block>> left, List<List<Block>> right, float leftColumn, float[] rightColumns,
-            int stripHeight, float width, float height) {
+            int stripHeight, float width, float height, int gap) {
     }
 
-    /** Draws the plan and returns {@code true}, or {@code false} when it does not fit the screen. */
+    /**
+     * Draws the plan and returns {@code true}, or {@code false} when it does not fit the screen.
+     *
+     * @param narrow tight rows and columns
+     * @param playersRight the players on the right of the sections
+     * @param bare the player hid the top line, so the sections start at the top
+     */
     static boolean draw(GuiGraphicsExtractor graphics, TabSheet.Plan plan, IntFunction<TabListStyle.Row> rows,
-            int screenWidth, Theme theme) {
+            int screenWidth, Theme theme, boolean narrow, boolean playersRight, boolean bare) {
         List<Block> players = blocks(plan.players(), rows);
         List<Block> groups = blocks(plan.groups(), rows);
         Layout layout = null;
-        for (int line : new int[] {TabListStyle.LINE, TabListStyle.LINE_COMPACT}) {
+        for (int line : narrow ? new int[] {TabListStyle.LINE_COMPACT} : new int[] {TabListStyle.LINE, TabListStyle.LINE_COMPACT}) {
             for (int columns = 2; columns <= 3 && layout == null; columns++) {
                 layout = fit(players, groups, plan.strip(), line, columns, TabListFit.room(screenWidth),
-                        graphics.guiHeight() - 12);
+                        graphics.guiHeight() - 12, narrow, bare);
             }
         }
         if (layout == null) {
             return false;
         }
         float x = Math.round((screenWidth - layout.width()) / 2);
+        drawnWidth = layout.width();
         float y = 8;
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             int background = theme.color(ThemeTokens.HUD_BACKGROUND);
             painter.fillRect(x, y, layout.width(), layout.height(), 0, PANEL_ALPHA << 24 | background & 0xFFFFFF);
             painter.strokeRect(x, y, layout.width(), layout.height(), 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
-            float cx = x + PAD;
+            int gap = layout.gap();
+            float playersWide = layout.left().size() * (layout.leftColumn() + gap);
+            float sectionsWide = Math.max(0, layout.width() - 2 * PAD - playersWide);
+            // The players stand left of the sections unless the player wants them on the right.
+            float cx = x + PAD + (playersRight ? sectionsWide + (sectionsWide > 0 ? gap : 0) : 0);
             for (List<Block> column : layout.left()) {
                 column(graphics, painter, theme, column, cx, y + PAD, layout.leftColumn(), layout.line());
-                cx += layout.leftColumn() + COLUMN_GAP;
+                cx += layout.leftColumn() + gap;
             }
-            float right = x + layout.width() - PAD;
-            strip(painter, theme, plan.strip(), cx, y + PAD, right - cx, layout.stripHeight());
-            float gy = y + PAD + layout.stripHeight() + GROUP_GAP;
+            if (playersRight) {
+                cx = x + PAD;
+            }
+            if (layout.stripHeight() > 0) {
+                strip(painter, theme, plan.strip(), cx, y + PAD, sectionsWide, layout.stripHeight());
+            }
+            float gy = y + PAD + layout.stripHeight() + (layout.stripHeight() > 0 ? GROUP_GAP : 0);
             for (int c = 0; c < layout.right().size(); c++) {
                 column(graphics, painter, theme, layout.right().get(c), cx, gy, layout.rightColumns()[c], layout.line());
-                cx += layout.rightColumns()[c] + COLUMN_GAP;
+                cx += layout.rightColumns()[c] + gap;
             }
         } finally {
             painter.end();
@@ -122,7 +142,8 @@ final class TabHalves {
     }
 
     private static Layout fit(List<Block> players, List<Block> groups, List<TabSheet.Block> strip, int line, int columns,
-            int roomWidth, int roomHeight) {
+            int roomWidth, int roomHeight, boolean narrow, boolean bare) {
+        int gap = narrow ? COLUMN_GAP_NARROW : COLUMN_GAP;
         int inner = roomHeight - 2 * PAD;
         List<List<Block>> left = split(players, line, inner);
         float leftColumn = 0;
@@ -131,20 +152,20 @@ final class TabHalves {
                 leftColumn = Math.max(leftColumn, block.width());
             }
         }
-        int stripHeight = 2 * STRIP_PAD + 19;
+        int stripHeight = bare ? 0 : 2 * STRIP_PAD + 19;
         List<List<Block>> right = flow(groups, line, columns);
         float[] widths = new float[right.size()];
         float rightWidth = 0;
         int tallest = 0;
         for (int c = 0; c < widths.length; c++) {
-            widths[c] = MIN_COLUMN;
+            widths[c] = narrow ? MIN_COLUMN_NARROW : MIN_COLUMN;
             for (Block block : right.get(c)) {
                 widths[c] = Math.max(widths[c], block.width());
             }
-            rightWidth += widths[c] + (c > 0 ? COLUMN_GAP : 0);
+            rightWidth += widths[c] + (c > 0 ? gap : 0);
             tallest = Math.max(tallest, height(right.get(c), line));
         }
-        float stripWidth = stripWidth(strip);
+        float stripWidth = bare ? 0 : stripWidth(strip);
         if (stripWidth > rightWidth && widths.length > 0) {
             widths[widths.length - 1] += stripWidth - rightWidth;
         }
@@ -153,12 +174,13 @@ final class TabHalves {
         for (List<Block> column : left) {
             players0 = Math.max(players0, height(column, line));
         }
-        float width = 2 * PAD + left.size() * (leftColumn + COLUMN_GAP) + rightWidth;
-        int content = Math.max(players0, stripHeight + (groups.isEmpty() ? 0 : GROUP_GAP + tallest));
-        if (width > roomWidth || content > inner) {
+        // With no section and no top line left, the sheet ends at the players.
+        float width = 2 * PAD + left.size() * (leftColumn + gap) + rightWidth - (bare && rightWidth == 0 && !left.isEmpty() ? gap : 0);
+        int content = Math.max(players0, stripHeight + (groups.isEmpty() ? 0 : (stripHeight > 0 ? GROUP_GAP : 0) + tallest));
+        if (width > roomWidth || content > inner || content == 0) {
             return null;
         }
-        return new Layout(line, left, right, leftColumn, widths, stripHeight, (float) Math.ceil(width), content + 2 * PAD);
+        return new Layout(line, left, right, leftColumn, widths, stripHeight, (float) Math.ceil(width), content + 2 * PAD, gap);
     }
 
     private static int height(List<Block> column, int line) {

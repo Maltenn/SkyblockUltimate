@@ -26,10 +26,10 @@ public final class ThrowingAxe implements Feature {
     public static final Setting<Boolean> THROWN = Setting.toggle(ID + ".thrown", true);
     public static final Setting<Boolean> OVERLAP = Setting.toggle(ID + ".overlap", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
-    public static final Setting<String> ON_COOLDOWN = Setting.choice(ID + ".on_cooldown", "dim", "dim", "hide", "show");
+    public static final Setting<String> ON_COOLDOWN = Setting.choice(ID + ".on_cooldown", "dim", "dim", "hide", "show").onlyIf(PREDICT);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 50, 10, 50);
     public static final Setting<Long> MIN_DISTANCE = Setting.wholeNumber(ID + ".min_distance", 5, 0, 20);
-    public static final Setting<Long> THROWN_SECONDS = Setting.wholeNumber(ID + ".thrown_seconds", 6, 2, 15);
+    public static final Setting<Long> THROWN_SECONDS = Setting.wholeNumber(ID + ".thrown_seconds", 6, 2, 15).onlyIf(THROWN);
     public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(ID + ".max_marks", 36, 8, 64);
 
     public static final ValueKey<String> TREE = ValueKey.of(ID + "_tree", String.class);

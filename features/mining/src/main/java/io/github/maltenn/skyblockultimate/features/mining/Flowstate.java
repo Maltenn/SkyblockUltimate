@@ -39,9 +39,9 @@ public final class Flowstate implements Feature {
     public static final Setting<Boolean> WARN = Setting.toggle(ID + ".warn", true);
     public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber(ID + ".warn_seconds", 3, 1, 8);
     public static final Setting<Long> WARN_FROM = Setting.wholeNumber(ID + ".warn_from", 50, 1, 200);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(WARN);
     public static final Setting<Boolean> BEST_ALERT = Setting.toggle(ID + ".best_alert", true);
-    public static final Setting<Long> BEST_FROM = Setting.wholeNumber(ID + ".best_from", 200, 1, 100000);
+    public static final Setting<Long> BEST_FROM = Setting.wholeNumber(ID + ".best_from", 200, 1, 100000).onlyIf(BEST_ALERT);
 
     public static final ValueKey<Long> STREAK = ValueKey.of(ID + "_streak", Long.class);
     public static final ValueKey<Long> BONUS = ValueKey.of(ID + "_bonus", Long.class);

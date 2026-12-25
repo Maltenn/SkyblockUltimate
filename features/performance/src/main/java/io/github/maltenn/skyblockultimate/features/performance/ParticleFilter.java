@@ -60,11 +60,11 @@ public final class ParticleFilter implements Feature {
     public static final Setting<String> NEVER_HIDE = Setting.text(PREFIX + "never_hide", "");
     public static final Setting<Boolean> PROTECT_WATCHED = Setting.toggle(PREFIX + "protect_watched", true).more();
     public static final Setting<Boolean> STORM = Setting.toggle(PREFIX + "storm", true);
-    public static final Setting<Long> STORM_RATE = Setting.wholeNumber(PREFIX + "storm_rate", 1500, 200, 20000);
-    public static final Setting<Long> STORM_LINGER = Setting.wholeNumber(PREFIX + "storm_linger", 10, 0, 60);
+    public static final Setting<Long> STORM_RATE = Setting.wholeNumber(PREFIX + "storm_rate", 1500, 200, 20000).onlyIf(STORM);
+    public static final Setting<Long> STORM_LINGER = Setting.wholeNumber(PREFIX + "storm_linger", 10, 0, 60).onlyIf(STORM);
 
     private static Setting<Long> share(ParticleCategory category) {
-        return Setting.wholeNumber(PREFIX + category.suffix, 100, 0, 100);
+        return Setting.wholeNumber(PREFIX + category.suffix, 100, 0, 100).onlyIf(PRESET, "custom");
     }
 
     private static final Map<ParticleCategory, Setting<Long>> SHARES = Map.of(
@@ -198,7 +198,7 @@ public final class ParticleFilter implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("performance.particles").name("Particles").settings("performance.particles")
+        return HudWidget.builder("performance.particles").name("Fewer particles").settings("performance.particles")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 150)).hiddenByDefault().show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(ACTIVE).orElse(false)).activity(DROPPED_PER_SECOND)
                 .preview(ACTIVE, true).preview(PROFILE, "busy").preview(IN_STORM, false)

@@ -47,10 +47,10 @@ public final class BazaarFlip implements Feature {
     public static final Setting<Boolean> INSTANT_BUYS = Setting.toggle(ID + ".instant_buys", false);
     public static final Setting<Boolean> CRAFTS = Setting.toggle(ID + ".crafts", true);
     public static final Setting<Boolean> SALE_LINE = Setting.toggle(ID + ".sale_line", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(SALE_LINE);
     public static final Setting<Boolean> RESET_SESSION = Setting.toggle(ID + ".reset_session", false);
     public static final Setting<Boolean> RESET_ALL = Setting.toggle(ID + ".reset_all", false);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 3, 0, 8);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 3, 0, 8).onlyIf(PANEL);
     public static final Setting<Long> STOCK_DAYS = Setting.wholeNumber(ID + ".stock_days", 3, 0, 30);
 
     public static final ValueKey<Long> INVESTED = ValueKey.of(ID + "_invested", Long.class);

@@ -41,7 +41,7 @@ public final class IslandBeacon implements Feature {
     private static final String ID = "everyday.beacon";
     private static final String LABEL = "beacon";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> SHOW_STAT = Setting.toggle(ID + ".show_stat", true).more();
+    public static final Setting<Boolean> SHOW_STAT = Setting.toggle(ID + ".show_stat", true).more().onlyIf(HUD);
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(ID + ".low_alert", true);
     public static final Setting<Boolean> EMPTY_ALERT = Setting.toggle(ID + ".empty_alert", true);
     public static final Setting<Boolean> EMPTY_REMIND = Setting.toggle(ID + ".empty_remind", true);

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.studio.ShareFacts.Fact;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextLines;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -106,19 +107,7 @@ final class SharePreview extends Component {
 
     /** At spaces, and inside a word that is wider than the room. */
     static List<String> wrap(UiContext ctx, String text, float width, TextStyle style) {
-        var out = new ArrayList<String>();
-        String left = text;
-        while (ctx.measurer().width(left, style) > width) {
-            int fits = 1;
-            while (fits < left.length() && ctx.measurer().width(left.substring(0, fits + 1), style) <= width) fits++;
-            int space = left.lastIndexOf(' ', fits);
-            int cut = space > fits / 2 ? space + 1 : fits;
-            if (cut < left.length() && Character.isLowSurrogate(left.charAt(cut)) && cut > 1) cut--;
-            out.add(left.substring(0, cut));
-            left = left.substring(cut);
-        }
-        out.add(left);
-        return out;
+        return TextLines.wrap(ctx.measurer(), text, style, width);
     }
 
     @Override

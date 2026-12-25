@@ -114,7 +114,7 @@ class WalkedGroundTest {
         assertEquals("No paths known here yet, just walk", paths(""));
         line("40 70 40");
         assertEquals(1, lines().size());
-        assertEquals("/sbu paths counts what is known here, /sbu paths forget starts over", paths("reset"));
+        assertEquals("/sbu paths counts what is known here, /sbu paths clear starts over", paths("reset"));
     }
 
     @Test

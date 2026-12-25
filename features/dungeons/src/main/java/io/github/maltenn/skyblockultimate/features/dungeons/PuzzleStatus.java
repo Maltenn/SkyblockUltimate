@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
@@ -50,6 +51,7 @@ public final class PuzzleStatus implements Feature {
     private PuzzleCard.View drawn;
     private Element drawing;
     private Alerts alerts;
+    private OneVoice voice;
     private InventoryQuery inventory;
     private Values values;
     private InstantSource clock;
@@ -71,6 +73,7 @@ public final class PuzzleStatus implements Feature {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         inventory = context.service(InventoryQuery.class);
         drafts = context.own(values.publish(DRAFTS));
         context.on(InventorySnapshot.class, snapshot -> {
@@ -187,6 +190,7 @@ public final class PuzzleStatus implements Feature {
         String where = held ? "inventory" : "sacks";
         alerts.chat(puzzle + " failed · " + ITEM + " in your " + where
                 + (held ? "" : " (" + amount + ") · /gfs architect's first draft 1"));
+        voice.tell(OneVoice.PUZZLE_FAILED);
         triggers.fire(Id.of("dungeons.draft_available"), Map.of("puzzle", puzzle, "player", player, "where", where));
     }
 

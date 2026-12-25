@@ -18,7 +18,7 @@ public final class CapsuleFilter implements Feature {
     private static final String PREFIX = "foraging.capsule_filter.";
     private static final String PLAIN = "CRITTER_CAPSULE", MASTER = "MASTERFUL_CRITTER_CAPSULE";
     public static final Setting<String> FLYING = Setting.choice(PREFIX + "flying", "near", "near", "always", "off");
-    public static final Setting<Double> NEAR = Setting.number(PREFIX + "near", 2, .5, 6);
+    public static final Setting<Double> NEAR = Setting.number(PREFIX + "near", 2, .5, 6).onlyIfNot(FLYING, "off");
     public static final Setting<Boolean> DROPPED = Setting.toggle(PREFIX + "dropped", true);
 
     @Override

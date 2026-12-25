@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -30,21 +31,22 @@ public final class DianaInfo implements Feature {
     public static final Setting<Boolean> PHASES = Setting.toggle(PREFIX + "phases", true);
     public static final Setting<Boolean> ALERT_PHASE = Setting.toggle(PREFIX + "alert_phase", true).more();
     public static final Setting<Boolean> SHURIKEN = Setting.toggle(PREFIX + "shuriken", false);
-    public static final Setting<String> SHURIKEN_KINDS = Setting.text(PREFIX + "shuriken_kinds", "minos_inquisitor,sphinx,manticore,king_minos");
-    public static final Setting<Long> SHURIKEN_RANGE = Setting.wholeNumber(PREFIX + "shuriken_range", 16, 4, 64);
-    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true).more();
+    public static final Setting<String> SHURIKEN_KINDS = Setting.text(PREFIX + "shuriken_kinds", "minos_inquisitor,sphinx,manticore,king_minos")
+            .onlyIf(SHURIKEN);
+    public static final Setting<Long> SHURIKEN_RANGE = Setting.wholeNumber(PREFIX + "shuriken_range", 16, 4, 64).onlyIf(SHURIKEN);
+    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true).more().onlyIf(SHURIKEN);
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99).main();
     public static final Setting<Long> LOW_HEALTH = Setting.wholeNumber(PREFIX + "low_health", 0, 0, 1_000_000_000);
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(PREFIX + "low_alert", false);
-    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false).more();
+    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false).more().onlyIf(LOW_ALERT);
     public static final Setting<Boolean> FREEZE = Setting.toggle(PREFIX + "freeze", true);
-    public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore");
-    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more();
+    public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore").onlyIf(FREEZE);
+    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more().onlyIf(FREEZE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> LYNX = Setting.toggle(PREFIX + "lynx", true);
-    public static final Setting<String> COLOR_HITS = Setting.text(PREFIX + "color_hits", "");
-    public static final Setting<String> COLOR_FROZEN = Setting.text(PREFIX + "color_frozen", "");
-    public static final Setting<String> COLOR_WARNING = Setting.text(PREFIX + "color_warning", "");
+    public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF").onlyIf(LABELS);
+    public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF").onlyIf(LABELS);
+    public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64").onlyIf(LABELS);
 
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> NAME = ValueKey.of("diana.info_name", String.class);
@@ -113,6 +115,7 @@ public final class DianaInfo implements Feature {
         triggers = context.service(Triggers.class);
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF9E64, Tone.WARNING);
         lynx = new LynxMark(context, LYNX);
         name = output(NAME);
         kind = output(KIND);
@@ -328,20 +331,13 @@ public final class DianaInfo implements Feature {
         if (parts.size() < 2 && f.missing) parts.add("No shuriken");
         if (parts.size() < 2 && f.low) parts.add("Low health");
         if (parts.isEmpty()) return;
-        int color = f.phase != Phase.FIGHT ? color(COLOR_HITS, 0xFF7DCFFF)
-                : !countdown.isEmpty() ? color(COLOR_FROZEN, 0xFF89DDFF) : color(COLOR_WARNING, 0xFFFF9E64);
+        int color = f.phase != Phase.FIGHT ? color(COLOR_HITS)
+                : !countdown.isEmpty() ? color(COLOR_FROZEN) : color(COLOR_WARNING);
         labels.add(new Shape.Label(f.position.add(0, .75, 0), String.join(" · ", parts), color, false, false));
     }
 
-    private int color(Setting<String> setting, int fallback) {
-        String hex = settings.get(setting).strip();
-        if (hex.length() != 6 && hex.length() != 8 || hex.startsWith("+")) return fallback;
-        try {
-            int value = Integer.parseUnsignedInt(hex, 16);
-            return hex.length() == 6 ? value | 0xFF000000 : value;
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+    private int color(Setting<String> setting) {
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     // Counts, health and seconds flow through reactive values, including the editor preview.

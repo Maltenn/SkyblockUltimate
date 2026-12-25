@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -147,8 +148,7 @@ final class IchorPools {
     }
 
     private int color() {
-        String text = settings.get(AbilityAreas.ICHOR_COLOR);
-        return SupplyGuide.color(text.length() == 6 ? "FF" + text : text, AbilityAreas.ICHOR_COLOR.defaultValue());
+        return ColorCode.of(settings.get(AbilityAreas.ICHOR_COLOR), AbilityAreas.ICHOR_COLOR);
     }
 
     private void draw(Seen seen, long now) {

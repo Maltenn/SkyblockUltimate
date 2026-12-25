@@ -218,6 +218,7 @@ class ShardGoalsTest {
         assertTrue(shard("add Cinderbat 0").contains("Type max or a number"));
         assertTrue(shard("remove Cinderbat").contains("not one of your goals"));
         shard("add Cinderbat");
-        assertEquals("1 goal removed", shard("clear"));
+        assertTrue(shard("clear").contains("/sbu shard clear confirm"), "asks first");
+        assertEquals("1 goal removed", shard("clear confirm"));
     }
 }

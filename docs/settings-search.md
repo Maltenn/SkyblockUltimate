@@ -1,7 +1,8 @@
 # Names, words and quiet defaults
 
 How a new player finds a setting, understands it, and is left in peace. Issue [#1118](https://github.com/Maltenn/SkyblockUltimate/issues/1118).
-Checked by `SettingsWordsTest` (platform), `SettingsSearchTest` and `SettingsPageTest` (core).
+Checked by `SettingsWordsTest` (platform; also the mod's own `sbu.*` part), `SettingsSearchTest`, `SettingsPageTest` and
+`SettingNeedsTest` (core).
 
 ## 1. Every feature and setting has plain words
 
@@ -67,6 +68,16 @@ first three results. Add a line with every new feature.
 A feature with more than 6 settings shows its switches and choices; numbers, colours and free text wait behind one
 row ("12 more"). `Setting....main()` keeps one in sight, `.more()` tucks one away. At most 10 are in sight.
 
+### Colors, and settings that need another one
+
+- A color is `Setting.color(id, "AARRGGBB")`, never a text: the player picks a name or types one. Read the value with
+  `ColorCode.of(value, SETTING)`, which gives the default for what is no color. An empty default means "it depends".
+- A setting that counts for nothing while another one is off says so: `SOUND_VOLUME = ....onlyIf(SOUND)`,
+  `.onlyIf(PRESET, "custom")`, `.onlyIfNot(MODE, "off")`. The other one is declared above it, or named by its id. The row is
+  dimmed and says "Needs Play a sound". The feature is not changed by it, so mark only what the code really skips:
+  a number that a rule, a value or a second switch still reads is not marked.
+- `SettingsWordsTest` finds a color that is a text, a needed setting that is not there, a choice it does not have, and circles.
+
 ### "Show card"
 
 `CardSwitches` (core) joins a feature's `hud` or `card` switch to its card in the HUD editor: the row says on only when
@@ -86,7 +97,19 @@ What a feature may do before the player asked for anything:
 4. **Cards on by default** show what is happening now and leave when it stops. Session statistics (profit, rates,
    records, weights, histories) start hidden and are added in the HUD editor.
 5. **Tooltips:** by default the few lines most players read. Rare detail waits for Shift or its switch.
-6. **One voice:** two features never say the same thing.
+6. **One voice:** two features never say the same thing, and no two switches do the same job. How:
+   - Before adding an alert, search the other modules for the same chat line, value or trigger. One event gets one
+     message, in one place on the screen. A notice, a line and a chat message for the same news are three voices.
+   - Who says it best speaks: the one that knows more, or that the player set up. It calls
+     `OneVoice.tell(...)` (`api.feature`) when it really showed it. The other asks one tick later with
+     `unlessTold(...)`, because the order in which two features see a line is not fixed. A card the player may have
+     hidden only `promise`s, and tells once it is on screen. Triggers and values go on, for the player's own rules.
+     News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
+     longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
+     Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
+   - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
+     with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
+   - Two limits that look alike (how many, how far) name each other in their descriptions.
 7. **Too early is noise:** a feature about gear, a quest or an area the player has not reached stays silent.
 
 Features stay on; their loud parts start off. What Marc picked in `decisions.md` is not changed here.

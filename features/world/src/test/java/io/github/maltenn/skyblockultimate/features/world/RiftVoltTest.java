@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -188,6 +189,7 @@ class RiftVoltTest {
         read("a", 4);
         var shapes = game.services().worldShapes().shapes();
         assertEquals(34, shapes.size());
+        SafeMarks.words(game, "Charging");
         var lines = shapes.stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).toList();
         assertEquals(32, lines.size());
         assertEquals(lines.getFirst().from(), lines.getLast().to());

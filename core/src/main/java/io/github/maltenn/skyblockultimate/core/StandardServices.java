@@ -239,6 +239,7 @@ public final class StandardServices {
     private final MarkerLookRegistry markerLooks;
     private final MenuScaleRegistry menuScale;
     private final HeldLayerState hudLayer;
+    private final io.github.maltenn.skyblockultimate.core.hud.VanillaMoves hudParts;
     private final RenderLimitRegistry renderLimits;
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
@@ -666,6 +667,8 @@ public final class StandardServices {
         services.register(MenuScale.class, menuScale);
         hudLayer = new HeldLayerState(kernel.clientThread());
         services.register(HudLayer.class, hudLayer);
+        hudParts = new io.github.maltenn.skyblockultimate.core.hud.VanillaMoves(kernel.clientThread());
+        services.register(io.github.maltenn.skyblockultimate.api.hud.HudParts.class, hudParts);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
@@ -918,6 +921,7 @@ public final class StandardServices {
     public MenuScaleRegistry menuScale() { return menuScale; }
 
     public HeldLayerState hudLayer() { return hudLayer; }
+    public io.github.maltenn.skyblockultimate.core.hud.VanillaMoves hudParts() { return hudParts; }
 
     public RenderLimitRegistry renderLimits() {
         return renderLimits;

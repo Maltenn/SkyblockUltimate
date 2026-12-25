@@ -55,7 +55,7 @@ public final class NucleusProfit implements Feature {
     public static final Setting<Boolean> GOBLIN_EGG = Setting.toggle(ID + ".goblin_egg", true).more();
     public static final Setting<String> SAPPHIRE = Setting.choice(ID + ".sapphire", "auto", "auto", "parts", "apparatus", "none").more();
     public static final Setting<Double> POWDER_COINS = Setting.number(ID + ".powder_coins", 0, 0, 1000);
-    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000);
+    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000).onlyIf(CHAT);
     public static final Setting<Boolean> ONLY_NUCLEUS = Setting.toggle(ID + ".only_nucleus", false).more();
 
     static final ValueKey<Long> PROFIT = ValueKey.of(ID, Long.class);

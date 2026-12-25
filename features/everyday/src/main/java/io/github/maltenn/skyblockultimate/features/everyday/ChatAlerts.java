@@ -7,11 +7,13 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DyePatterns;
@@ -104,12 +106,12 @@ public final class ChatAlerts implements Feature {
     public static final Setting<String> TITLE_TEXT = Setting.text(PREFIX + "title_text", "{name}{doubled_text}");
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<String> LINE_TEXT = Setting.text(PREFIX + "line_text",
-            "{name}{count_text}{doubled_text} · #{total}{ls_text}{value_text} · {gap_text}");
+            "{name}{count_text}{doubled_text} · #{total}{ls_text}{value_text} · {gap_text}").onlyIf(LINE);
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
-    public static final Setting<String> SHARE_TOKEN = Setting.text(PREFIX + "share_token", "!drop");
-    public static final Setting<Long> SHARE_MINUTES = Setting.wholeNumber(PREFIX + "share_minutes", 5, 1, 60);
+    public static final Setting<String> SHARE_TOKEN = Setting.text(PREFIX + "share_token", "!drop").onlyIf(SHARE);
+    public static final Setting<Long> SHARE_MINUTES = Setting.wholeNumber(PREFIX + "share_minutes", 5, 1, 60).onlyIf(SHARE);
     public static final Setting<String> SHARE_TEXT = Setting.text(PREFIX + "share_text",
-            "RARE DROP! {name}{count_text}{mf_text} #{total}");
+            "RARE DROP! {name}{count_text}{mf_text} #{total}").onlyIf(SHARE);
     public static final Setting<Long> CARD_ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
 
     /** The rarity of a pet and the enchantment of a book, written into Hypixel's own line. */
@@ -134,6 +136,8 @@ public final class ChatAlerts implements Feature {
     private Prices prices;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private InstantSource clock;
     private DropBook book;
@@ -166,6 +170,8 @@ public final class ChatAlerts implements Feature {
     public void activate(FeatureContext context) {
         ChatPatterns chat = context.service(ChatPatterns.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
@@ -411,7 +417,14 @@ public final class ChatAlerts implements Feature {
         share.remember(fields, now);
         // Its own feature already says the Treasure Dye.
         if (!announced(line) || item.equals(TREASURE_DYE)) return;
-        alerts.notice("minecraft:nether_star", DropTemplate.fill(text(settings, TITLE_TEXT), fields), 3);
+        String words = text(settings, TITLE_TEXT), news = OneVoice.drop(item);
+        Runnable notice = () -> {
+            alerts.notice("minecraft:nether_star", DropTemplate.fill(words, fields), 3);
+            voice.tell(news);
+        };
+        // The Collection log may be about to show this drop. What the player asked for by name or in own words stays.
+        if (listed(ALWAYS, line) || !words.equals(TITLE_TEXT.defaultValue())) notice.run();
+        else voice.unlessPromised(scheduler, news, notice);
         alerts.sound(ORDER.indexOf(line.kind()) >= 3 || line.rarity().equals(DropLine.DYE) ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }

@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.tab;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -112,10 +113,13 @@ class BlazeOrderTest {
     @Test
     void guessAndOverride() {
         var found = listen("found");
+        settings.set(CHAT, true);
         open();
         scan(54, 0, 1, 2, 3);
         assertEquals("active", values.get(STATE).orElseThrow());
         assertEquals("height", values.get(SOURCE).orElseThrow());
+        assertEquals(List.of("chat [SBU] Blaze: shoot the lowest health first (best guess)"), game.alerts(),
+                "only the height says so, and the chat line admits it");
         assertEquals(1100L, values.get(NEXT_HEALTH).orElseThrow());
         assertEquals(3L, values.get(TOTAL).orElseThrow());
         assertEquals(4, shapes().size());
@@ -169,6 +173,7 @@ class BlazeOrderTest {
         assertEquals(1, changes.size());
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.argb() == 0xFF55FF55
                 && Math.abs(o.box().center().x() - 4) < 0.01));
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
         scan(64, 0, 3);
         scan(64, 3);
         assertEquals(3, kills.size());

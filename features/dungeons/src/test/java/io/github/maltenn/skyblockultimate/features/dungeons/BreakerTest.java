@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -73,7 +74,8 @@ class BreakerTest {
         assertTrue(hotbar(pick).isEmpty());
         settings.set(SLOT_EVERYWHERE, true);
         assertEquals(yellow, hotbar(pick));
-        settings.set(SLOT, false);
+        settings.set(Setting.toggle("dungeons.breaker_slots.enabled", true), false);
+        game.kernel().features().refresh();
         assertTrue(hotbar(pick).isEmpty());
     }
 

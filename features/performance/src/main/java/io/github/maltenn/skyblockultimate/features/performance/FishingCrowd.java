@@ -146,7 +146,7 @@ public final class FishingCrowd implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("performance.fishing").name("Crowded fishing spot").settings("performance.fishing")
+        return HudWidget.builder("performance.fishing").name("Hide bobbers in crowds").settings("performance.fishing")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 60)).hiddenByDefault().show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(ACTIVE).orElse(false)).activity(HOOKS_HIDDEN, PARTICLES)
                 .preview(ACTIVE, true).preview(REASON, "crowded").preview(AVAILABLE, true)

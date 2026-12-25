@@ -32,9 +32,9 @@ public final class ShaftSupplies implements Feature {
     private static final String PREFIX = "mining.shaft_supplies.";
     static final String ROPE_ID = "ASCENSION_ROPE";
     public static final Setting<Boolean> KEYS = Setting.toggle(PREFIX + "keys", true);
-    public static final Setting<Boolean> NO_KEY = Setting.toggle(PREFIX + "no_key", true);
+    public static final Setting<Boolean> NO_KEY = Setting.toggle(PREFIX + "no_key", true).onlyIf(KEYS);
     public static final Setting<Boolean> ROPE = Setting.toggle(PREFIX + "rope", true);
-    public static final Setting<Long> ROPE_COLD = Setting.wholeNumber(PREFIX + "rope_cold", 80, 1, 99);
+    public static final Setting<Long> ROPE_COLD = Setting.wholeNumber(PREFIX + "rope_cold", 80, 1, 99).onlyIf(ROPE);
 
     /** The item and amount for {@code /gfs}. Absent while nothing you need lies in your sacks. */
     static final ValueKey<String> FETCH = ValueKey.of("mining.shaft_fetch", String.class);

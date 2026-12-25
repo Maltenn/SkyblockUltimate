@@ -4,11 +4,13 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
@@ -37,8 +39,14 @@ public final class PetPanel implements Feature {
     public void activate(FeatureContext context) {
         PetReadings.READING.join(context);
         Alerts alerts = context.service(Alerts.class);
-        context.own(context.service(Triggers.class).listen(CAPPED, pet ->
-                alerts.chat(pet.get("name") + " reached max level. Switch pets to keep earning XP.")));
+        OneVoice voice = OneVoice.of(context);
+        Scheduler scheduler = context.scheduler();
+        // The pet's tab line and its chat line come a moment apart. Pet leveling profit says what it sells for.
+        context.own(context.service(Triggers.class).listen(CAPPED, pet -> scheduler.after(20, () -> {
+            if (!voice.told(OneVoice.PET_MAXED, Duration.ofSeconds(30))) {
+                alerts.chat(pet.get("name") + " reached max level. Switch pets to keep earning XP.");
+            }
+        })));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.pet")
                 .name("hud.everyday.pet")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))

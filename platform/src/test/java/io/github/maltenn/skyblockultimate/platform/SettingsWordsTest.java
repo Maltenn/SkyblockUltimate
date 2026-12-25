@@ -8,8 +8,11 @@ import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.setting.SettingNeeds;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.net.OnlineFeatures;
@@ -94,6 +97,7 @@ class SettingsWordsTest {
         out.add(ChatCopy.module());
         out.add(CursorKeeper.module());
         out.add(OnlineFeatures.module(() -> null));
+        out.add(UpdateNotifier.module(() -> null, new UpdateNotifier.Environment("1.0.0", "26.4", false)));
         return out;
     }
 
@@ -140,6 +144,41 @@ class SettingsWordsTest {
         }
         none(problems);
     }
+
+    /** The Mod part is made by the core, not by a feature area, and was once left out here. */
+    @Test
+    void theModsOwnPartIsChecked() {
+        assertTrue(CATALOG.rows("").stream().filter(r -> r.setting() != null)
+                .anyMatch(r -> r.setting().id().value().equals("sbu.update_check.channel")));
+        assertTrue(CATALOG.rows("").stream().filter(r -> r.setting() != null)
+                .anyMatch(r -> r.setting().id().value().equals("sbu.pause.minutes")));
+    }
+
+    /** "Needs Play a sound" names a setting that is there and can be what is asked of it ({@link Setting#onlyIf}). */
+    @Test
+    void whatASettingNeedsIsThere() {
+        none(new SettingNeeds(CATALOG).problems());
+    }
+
+    /** Colors are picked or typed by name: {@link Setting#color}, never a text. */
+    @Test
+    void everyColorCanBePicked() {
+        List<String> problems = new ArrayList<>();
+        for (SettingsCatalog.Row row : rows(SettingsCatalog.Kind.OPTION)) {
+            Setting<?> setting = row.setting();
+            if (setting.kind() == Setting.Kind.TEXT && !COLOR_LISTS.contains(setting.id().value())
+                    && (ColorCode.parse((String) setting.defaultValue()).isPresent()
+                    || setting.id().value().matches(".*[._]colou?rs?(_.*)?"))) {
+                problems.add(setting.id() + ": make it Setting.color(...)");
+            }
+        }
+        none(problems);
+    }
+
+    /** Lists of "name=color", not one color. */
+    private static final Set<String> COLOR_LISTS = Set.of("combat.mob_types.colors", "foraging.critters.color",
+            // Island names.
+            "performance.sky.color_islands");
 
     /** A limit that only fires a rule trigger shows nothing itself, so its words must not promise an alert. */
     @Test

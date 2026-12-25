@@ -57,8 +57,10 @@ class DojoGuideTest {
         var bodies = List.of(new BodySeen(1, DojoTest.TARGET, "", p, Box.around(p, .6, 2)));
         guide.shapes(bodies, ZERO, new Look(0, 0), Optional.empty());
         assertEquals("On target 100%", guide.line);
+        assertEquals("On target", guide.words.getFirst().text());
         guide.shapes(bodies, ZERO, new Look(90, 0), Optional.empty());
         assertEquals("On target 50%", guide.line);
+        assertTrue(guide.words.isEmpty());
     }
 
     @Test void flames() {

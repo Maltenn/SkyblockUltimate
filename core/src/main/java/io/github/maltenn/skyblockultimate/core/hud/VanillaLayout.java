@@ -73,6 +73,8 @@ public final class VanillaLayout {
         out.put(VanillaElement.TITLE, title(w, h, s));
         // Sound subtitles: bottom right, above the hotbar row; three typical lines.
         out.put(VanillaElement.SUBTITLES, new Rect(w - 104, h - 65, 102, 30));
+        // The held item's name: one centred line between the bars and the action bar, in the hotbar's width.
+        out.put(VanillaElement.HELD_ITEM_NAME, new Rect(left, h - 59, 182, 10));
         return Map.copyOf(out);
     }
 

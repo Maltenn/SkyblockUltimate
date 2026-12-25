@@ -403,8 +403,7 @@ Pick a preset in game with `/sbu perf off|light|strong|custom`.
 | `preset` | `off` | `off`, `light`, `strong`, or `custom` (the settings below, `hide_players` aside) |
 | `preset_busy` | `same` | the preset on busy islands (hub, Dungeon Hub, Crimson Isle, Dwarven Mines): `same` as above, or one of its own. `preset off` with `preset_busy strong` limits only there |
 | `decorative_stands` | true | hide decorative stands |
-| `name_tag_distance` | 0 | hide name tags farther than this (0 = no limit) |
-| `max_name_tags` | 0 | at most this many name tags, nearest first |
+| `max_name_tags` | 0 | at most this many name tags, nearest first. By distance: `performance.distance.name_tags` |
 | `keep_names` | | comma list; a name tag containing one is always drawn |
 | `max_damage_numbers` | 30 | cap on floating damage numbers |
 | `max_items` | 0 | cap on ground items |
@@ -1000,7 +999,7 @@ for chained jumps, thin walls, chunk edges and crowds with Smart skip enabled.
 
 Off by default. Hypixel sends only the chunks near you and the game forgets the rest. With this on, ground you have seen
 stays in view: 16 chunks far by default, 8 to 32 with **Distance, chunks**. `/sbu terrain` says how much is remembered,
-`/sbu terrain forget` deletes all of it.
+`/sbu terrain clear` deletes all of it.
 
 The idea is [Bobby's](https://github.com/Johni0702/bobby) (by johni0702, LGPL-3.0-or-later). The code is our own (#1278).
 

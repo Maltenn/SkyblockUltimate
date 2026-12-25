@@ -44,7 +44,7 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 
 **First:** may players import Odin packs (#1042)? Their own routes can be shared by code since #1369. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
 
-**Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
+**Also:** may one line in `ContainerStyle` let `items.inventory_tidy` hide the 2x2 crafting grid (#1073)?
 
 ### 7. Six rule and privacy calls
 
@@ -151,6 +151,23 @@ One choice to confirm: in Classic, extra tooltip lines (craft cost, pet leveling
 **Recommended:** Yes to 1, 2, 3 and the Classic tooltips; leave 4 to 6 as they are until you have played with them.
 
 ---
+
+### 7. Options that overlap
+
+Found while reading every setting (#1375). Nothing here is changed yet; each one is a yes or a no.
+
+- One Wardrobe feature instead of Loadouts and Overview?
+- One shopping list instead of Craft plan and Buy list?
+- One fishing clutter feature instead of two?
+- Hiding chat lines only in Chat filter, not in the chat look as well?
+- One Bits card instead of two (`items.cookie_bits`, `everyday.bits`)?
+- One size for all cards in the HUD editor?
+- Color-blind colors as a step in the setup tour?
+- Off at the start: slayer level alert, sound for other players' rare catches, sound of the Diana lobby warning?
+- Ask before `/sbu todo clear`, `/sbu tag clear`, `/sbu alias reset` and `/sbu find forget all`?
+- Distances as "blocks" everywhere? Today cards say "m" and settings say "blocks".
+
+**Recommended:** Yes to all but the last. "m" is shorter on a card.
 
 ## Before the closed beta
 

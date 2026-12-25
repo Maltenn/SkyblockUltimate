@@ -40,7 +40,7 @@ public final class Spooky implements Feature {
     public static final Setting<Boolean> PARTY_ONLY = Setting.toggle(ID + ".party_only", false);
     public static final Setting<Long> WINDOW = Setting.wholeNumber(ID + ".window_seconds", 30, 5, 120);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> CANDY = Setting.toggle(ID + ".candy", true);
+    public static final Setting<Boolean> CANDY = Setting.toggle(ID + ".candy", true).onlyIf(HUD);
 
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("spooky.active", Boolean.class);
     public static final ValueKey<Long> SECONDS_LEFT = ValueKey.of("spooky.seconds_left", Long.class);

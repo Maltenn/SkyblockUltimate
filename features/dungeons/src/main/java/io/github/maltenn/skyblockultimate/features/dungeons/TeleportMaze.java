@@ -21,12 +21,12 @@ import java.util.regex.Pattern;
 public final class TeleportMaze implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.teleport_maze.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.teleport_maze.marks", true);
-    public static final Setting<Boolean> SHOW_USED = Setting.toggle("dungeons.teleport_maze.show_used", true);
+    public static final Setting<Boolean> SHOW_USED = Setting.toggle("dungeons.teleport_maze.show_used", true).onlyIf(MARKS);
     public static final Setting<Boolean> LOOK_HINT = Setting.toggle("dungeons.teleport_maze.look_hint", true).more();
-    public static final Setting<String> COLOR_GOOD = Setting.text("dungeons.teleport_maze.color_good", "").more();
-    public static final Setting<String> COLOR_USED = Setting.text("dungeons.teleport_maze.color_used", "").more();
+    public static final Setting<String> COLOR_GOOD = Setting.color("dungeons.teleport_maze.color_good", "FF9ECE6A").more().onlyIf(MARKS);
+    public static final Setting<String> COLOR_USED = Setting.color("dungeons.teleport_maze.color_used", "FFF7768E").more().onlyIf(MARKS);
 
-    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more();
+    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more().onlyIf(MARKS);
     public static final Setting<Boolean> NEXT = Setting.toggle("dungeons.teleport_maze.next", true);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.teleport_state", String.class);
@@ -315,8 +315,8 @@ public final class TeleportMaze implements Feature {
             marks.update(new TeleportMarks.View(settings.get(SHOW_USED) ? Set.copyOf(visible) : Set.of(),
                     log.candidates(), answer, settings.get(NEXT) && settings.get(LOOK_HINT) && arrival != null
                             ? log.next(arrival, facing, answer) : Optional.empty(), centre ? log.start() : Optional.empty(),
-                    centre ? log.end() : Optional.empty(), layout.start() != null, PuzzleSupport.color(settings.get(COLOR_GOOD), 0xFF9ECE6A),
-                    PuzzleSupport.color(settings.get(COLOR_USED), 0xFFF7768E)));
+                    centre ? log.end() : Optional.empty(), layout.start() != null, ColorCode.of(settings.get(COLOR_GOOD), COLOR_GOOD),
+                    ColorCode.of(settings.get(COLOR_USED), COLOR_USED)));
         } else marks.clear();
     }
 

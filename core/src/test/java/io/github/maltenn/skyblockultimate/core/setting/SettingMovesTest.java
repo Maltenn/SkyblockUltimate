@@ -1,0 +1,109 @@
+package io.github.maltenn.skyblockultimate.core.setting;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import org.junit.jupiter.api.Test;
+
+/** What a player saved keeps its effect after two settings became one (docs/settings-search.md, "One voice"). */
+class SettingMovesTest {
+    /** Loads the file as the game does and compares what it would save. A second load must change nothing. */
+    private static void moves(String saved, String expected) {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var store = new SettingsStore(thread);
+        store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        assertEquals(wanted, JsonParser.parseString(store.toJson()));
+        var again = new SettingsStore(thread);
+        again.loadJson(store.toJson());
+        assertEquals(wanted, JsonParser.parseString(again.toJson()));
+    }
+
+    @Test
+    void nothingSavedStaysNothing() {
+        moves("", "");
+        moves("\"addon.other\":3", "\"addon.other\":3");
+    }
+
+    @Test
+    void theAirWarningThatSpokeWhileLowAirWasOffIsLowAirNow() {
+        moves("""
+                "fishing.air.enabled":false,"everyday.extra_stats.air_alert_seconds":7,"everyday.extra_stats.air_sound":false
+                """, """
+                "fishing.air.enabled":true,"fishing.air.seconds":7,"fishing.air.sound":false
+                """);
+        moves("""
+                "fishing.air.enabled":false,"everyday.extra_stats.air_alert":true
+                """, """
+                "fishing.air.enabled":true,"fishing.air.seconds":3
+                """);
+    }
+
+    @Test
+    void anAirWarningThatNeverSpokeGetsNoVoice() {
+        moves("\"everyday.extra_stats.air_alert_seconds\":7", "");
+        moves("\"fishing.air.seconds\":9,\"everyday.extra_stats.air_sound\":false", "\"fishing.air.seconds\":9");
+        moves("\"fishing.air.enabled\":false,\"everyday.extra_stats.air_alert\":false", "\"fishing.air.enabled\":false");
+        moves("""
+                "fishing.air.enabled":false,"everyday.extra_stats.enabled":false,"everyday.extra_stats.air_alert":true
+                """, """
+                "fishing.air.enabled":false,"everyday.extra_stats.enabled":false
+                """);
+        moves("\"fishing.air.enabled\":false", "\"fishing.air.enabled\":false");
+    }
+
+    @Test
+    void theNameTagDistanceMovesAndHidesNothingElse() {
+        moves("""
+                "performance.preset":"custom","performance.name_tag_distance":40,"performance.keep_names":"Alex"
+                """, """
+                "performance.preset":"custom","performance.keep_names":"Alex","performance.distance.enabled":true,
+                "performance.distance.where":"everywhere","performance.distance.players":0,"performance.distance.mobs":0,
+                "performance.distance.stands":0,"performance.distance.frames":0,"performance.distance.items":0,
+                "performance.distance.name_tags":40,"performance.distance.keep_names":"[lv, slayer, Alex"
+                """);
+    }
+
+    @Test
+    void theStricterNameTagDistanceWins() {
+        String on = "\"performance.preset\":\"custom\",\"performance.distance.enabled\":true,";
+        String keep = ",\"performance.distance.keep_names\":\"[lv, slayer\"";
+        moves(on + "\"performance.distance.name_tags\":24,\"performance.name_tag_distance\":40",
+                on + "\"performance.distance.name_tags\":24" + keep);
+        moves(on + "\"performance.distance.name_tags\":64,\"performance.name_tag_distance\":40",
+                on + "\"performance.distance.name_tags\":40" + keep);
+        moves(on + "\"performance.name_tag_distance\":40", on + "\"performance.distance.name_tags\":40" + keep);
+    }
+
+    @Test
+    void aNameTagDistanceWithoutEffectWaits() {
+        for (String same : new String[] {"\"performance.name_tag_distance\":40",
+                "\"performance.preset\":\"light\",\"performance.name_tag_distance\":40",
+                "\"performance.preset\":\"custom\",\"performance.limits.enabled\":false,\"performance.name_tag_distance\":40"}) {
+            moves(same, same);
+        }
+        moves("\"performance.preset\":\"custom\",\"performance.name_tag_distance\":0", "\"performance.preset\":\"custom\"");
+    }
+
+    @Test
+    void theOtherMoves() {
+        moves("\"dungeons.breaker.slot\":false", "\"dungeons.breaker_slots.enabled\":false");
+        moves("\"dungeons.breaker.slot\":true,\"dungeons.breaker_slots.enabled\":false",
+                "\"dungeons.breaker_slots.enabled\":false");
+        moves("\"fishing.tracker.trophy_alerts\":false", "\"fishing.trophy_collection.catch_alert\":false");
+        moves("\"items.sack_watch.alert\":\"title\"", "\"items.sack_watch.alert\":\"toast\"");
+        moves("\"items.sack_watch.alert\":\"chat\"", "\"items.sack_watch.alert\":\"chat\"");
+    }
+
+    @Test
+    void aDamagedValueDoesNoHarm() {
+        moves("""
+                "performance.preset":3,"performance.name_tag_distance":"far","dungeons.breaker.slot":"no",
+                "items.sack_watch.alert":[1]
+                """, """
+                "performance.preset":3,"performance.name_tag_distance":"far","items.sack_watch.alert":[1]
+                """);
+    }
+}

@@ -26,8 +26,8 @@ public final class DianaMagicFind implements Feature {
     private static final String PREFIX = "world.diana_magic_find.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "term", "term", "profile");
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
-    public static final Setting<Boolean> SHOW_MISSING = Setting.toggle(PREFIX + "show_missing", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10).onlyIf(HUD);
+    public static final Setting<Boolean> SHOW_MISSING = Setting.toggle(PREFIX + "show_missing", false).onlyIf(HUD);
     public static final Setting<Boolean> RECORD_LINE = Setting.toggle(PREFIX + "record_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     static final Setting<Boolean> RARE = Setting.toggle("everyday.chat_alerts.enabled", true);

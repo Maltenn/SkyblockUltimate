@@ -20,7 +20,7 @@ final class ReforgeCard {
         };
     }
 
-    private static String stat(String key, double delta) {
+    static String stat(String key, double delta) {
         String[] words = key.split("_");
         for (int i = 0; i < words.length; i++) words[i] = Character.toUpperCase(words[i].charAt(0)) + words[i].substring(1);
         return number(delta) + " " + String.join(" ", words);

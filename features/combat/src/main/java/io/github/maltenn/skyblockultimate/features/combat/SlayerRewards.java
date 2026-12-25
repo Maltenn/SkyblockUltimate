@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -61,7 +62,7 @@ public final class SlayerRewards implements Feature {
     public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "delay_seconds", 4, 0, 30).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "").more();
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "6060D394").more().onlyIf(MENU_MARKS);
 
     static final ValueKey<Long> PENDING = ValueKey.of("slayer.rewards_pending", Long.class);
     static final ValueKey<String> LINES = ValueKey.of("slayer.rewards_lines", String.class);
@@ -305,19 +306,8 @@ public final class SlayerRewards implements Feature {
 
     private void renewMarks() {
         closeMarks();
-        tint = color(settings.get(COLOR));
+        tint = ColorCode.of(settings.get(COLOR), COLOR, 0x60);
         if (settings.get(MENU_MARKS)) marks = overlays.addMenuSlots(owner, this::decorate);
-    }
-
-    private static int color(String value) {
-        if (value.length() == 6 || value.length() == 8) {
-            try {
-                return java.util.HexFormat.fromHexDigits(value) | (value.length() == 6 ? 0x60000000 : 0);
-            } catch (IllegalArgumentException ignored) {
-                // Keep the default while editing.
-            }
-        }
-        return 0x6060D394;
     }
 
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {

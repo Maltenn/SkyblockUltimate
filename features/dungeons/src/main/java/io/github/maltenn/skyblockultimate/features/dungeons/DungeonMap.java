@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -38,8 +39,8 @@ public final class DungeonMap implements Feature {
     public static final Setting<Boolean> HIDE_IN_BOSS = Setting.toggle(ID + ".hide_in_boss", true);
     public static final Setting<String> ROOM_DONE = Setting.choice(ID + ".room_done", "secrets",
             "off", "cleared", "secrets", "both");
-    public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true).more();
-    public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none").more();
+    public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true).more().onlyIfNot(ROOM_DONE, "off");
+    public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none").more().onlyIfNot(ROOM_DONE, "off");
     public static final Setting<String> COLOR_ENTRANCE = color(Kind.ENTRANCE);
     public static final Setting<String> COLOR_NORMAL = color(Kind.NORMAL);
     public static final Setting<String> COLOR_PUZZLE = color(Kind.PUZZLE);
@@ -148,6 +149,7 @@ public final class DungeonMap implements Feature {
         view = context.own(values.publish(RolePlanner.View.KEY));
         context.own(values.observe(SpeedrunRoles.MARK, ignored -> dirty = true));
         context.own(values.observe(DungeonRooms.TABLE, ignored -> dirty = true));
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> restyle()));
         context.own(this::stop);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, ignored -> start()));
@@ -162,7 +164,7 @@ public final class DungeonMap implements Feature {
     }
 
     private static Setting<String> color(Kind kind) {
-        return Setting.text(ID + ".color_" + key(kind), MapPalette.hex(kind)).more();
+        return Setting.color(ID + ".color_" + key(kind), MapPalette.hex(kind)).more();
     }
 
     private void paint() {
@@ -295,7 +297,7 @@ public final class DungeonMap implements Feature {
         if (options == null) options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                 settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                 settings.get(UNOPENED), settings.get(PUZZLE_NAMES), settings.get(SECRETS), settings.get(HEADS),
-                leaping && settings.get(LEAP_NAMES), colors);
+                leaping && settings.get(LEAP_NAMES), colors, Comfort.safeColors(values));
         var drawing = new MapCard(labelled, layout, new MapMarks(marks.players(), marks.unsure(), shown), self, own, arrow,
                 options, names, secrets.rooms(), values.get(SpeedrunRoles.MARK).orElse(-1));
         model.set(drawing);

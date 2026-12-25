@@ -194,7 +194,7 @@ public final class LookPreset {
             case TOGGLE -> primitive.isBoolean() ? primitive.getAsBoolean() : null;
             case WHOLE_NUMBER -> whole(primitive) ? primitive.getAsLong() : null;
             case NUMBER -> primitive.isNumber() ? primitive.getAsDouble() : null;
-            case TEXT, CHOICE -> primitive.isString() ? primitive.getAsString() : null;
+            case TEXT, CHOICE, COLOR -> primitive.isString() ? primitive.getAsString() : null;
         };
         return value == null ? Optional.empty() : setting.validate(setting.valueType().cast(value));
     }

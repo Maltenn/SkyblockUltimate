@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -56,7 +57,8 @@ final class HealthLabel {
     }
 
     static int color(double percent, String high, String mid, String low) {
-        return BossHighlight.color(percent >= 50 ? high : percent >= 25 ? mid : low);
+        return percent >= 50 ? ColorCode.of(high, MobHealth.COLOR_HIGH)
+                : percent >= 25 ? ColorCode.of(mid, MobHealth.COLOR_MID) : ColorCode.of(low, MobHealth.COLOR_LOW);
     }
 
     static String maximum(MaxHealthBook.Estimate max) {
