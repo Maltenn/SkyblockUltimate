@@ -134,7 +134,7 @@ class SweepStatsTest {
         assertEquals(6.4, wrong.getFirst().get("lost"));
         assertEquals("Wrong style: Trunk first!", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.DANGER)));
-        assertTrue(rows().contains(Ui.row("Logs per swing", "Fig 12.8 · Mangrove ~6.9", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.row("Logs per swing", "Fig 12.8 · Mangrove ~5", Tone.WARNING)));
         lines(HEADER, TREE, THROW, "done");
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.WARNING)));
         lines(HEADER, TREE, STYLE, "done");

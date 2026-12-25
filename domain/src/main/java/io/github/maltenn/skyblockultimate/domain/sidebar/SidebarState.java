@@ -57,6 +57,7 @@ public final class SidebarState {
         values.setIfPresent(SkyblockValues.OBJECTIVE, read.objective());
         values.setIfPresent(SkyblockValues.COPPER, read.copper());
         values.setIfPresent(SkyblockValues.BRASS, read.copper());
+        values.setIfPresent(SkyblockValues.SOWDUST, read.sowdust());
         values.setIfPresent(SkyblockValues.MOTES_EXACT, read.motes());
         values.setIfPresent(SkyblockValues.MOTES, read.motes().map(Double::longValue));
         values.setIfPresent(SkyblockValues.NORTH_STARS, read.northStars());

@@ -27,6 +27,7 @@ public final class Attributes implements Feature {
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> BAZAAR_PANEL = Setting.toggle(PREFIX + "bazaar_panel", true);
     public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true).more();
+    public static final Setting<Boolean> USE_ORDERS = Setting.toggle(PREFIX + "use_orders", true).more();
     public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true).more();
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
@@ -72,6 +73,7 @@ public final class Attributes implements Feature {
     private final Set<String> saved = new HashSet<>();
     private BoxBook box;
     private Map<String, Long> amounts = Map.of();
+    private Map<String, Long> orders = Map.of();
     private Menu menu;
     /** The menu opened before the profile was known, read once it is. */
     private Menu early;
@@ -97,7 +99,7 @@ public final class Attributes implements Feature {
         table = context.own(values.publish(TABLE));
         cheapest = context.own(values.publish(CHEAPEST));
         context.own(this::reset);
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX,
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX, USE_ORDERS,
                 HIDE_MAXED, ROWS, STALE_HOURS, SORT, PRICE_SOURCE)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -128,6 +130,14 @@ public final class Attributes implements Feature {
         }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> refresh());
+        var buying = ValueKey.of("items.bazaar_buy_orders", BuyOrders.class);
+        orders = shards(values.get(buying));
+        context.own(values.observe(buying, next -> {
+            var known = shards(next);
+            if (known.equals(orders)) return;
+            orders = known;
+            refresh();
+        }));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, AttributePatterns.SYPHONED, this::syphon));
         context.own(chat.on(owner, AttributePatterns.SYPHONED_MAXED, this::syphon));
@@ -176,6 +186,17 @@ public final class Attributes implements Feature {
         loadBox();
         refresh();
         if (waiting != null) read(waiting);
+    }
+
+    /** Shards on order by product. A shard icon may carry a shared id, so the name decides then. */
+    private static Map<String, Long> shards(Optional<BuyOrders> orders) {
+        var amounts = new HashMap<String, Long>();
+        for (var order : orders.map(BuyOrders::orders).orElse(List.of())) {
+            String id = order.product().startsWith("SHARD_") ? order.product()
+                    : order.name().endsWith(" Shard") ? ShardIds.productId(order.name().substring(0, order.name().length() - 6)) : "";
+            if (!id.isEmpty()) amounts.merge(id, order.amount(), Long::sum);
+        }
+        return amounts;
     }
 
     private void loadBox() {
@@ -261,7 +282,8 @@ public final class Attributes implements Feature {
             table.set(snapshot);
         }
         var stock = box.coverage(now);
-        var plan = AttributePlan.build(book, amounts, stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
+        var plan = AttributePlan.build(book, amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
+                stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
                 prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(HIDE_MAXED));
         number(FOUND, plan.found());
         number(MAXED, plan.maxed());

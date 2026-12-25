@@ -33,10 +33,15 @@ class SlayerLevelsTest {
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromWord("Wolf"));
         assertEquals(SlayerLevels.BLAZE, SlayerLevels.fromBoss("Inferno Demonlord"));
         assertNull(SlayerLevels.Tier.parse("Inferno Demonlord V"));
-        assertEquals(1500, SlayerLevels.Tier.parse("Sven Packmaster V").base());
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromBoss("Packmaster Soul"));
         assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));
-        assertEquals(160, SlayerLevels.Tier.parse("Riftstalker Bloodfiend V").base());
+        // Tier V since patch 0.28, under its own name in the fight.
+        var soul = SlayerLevels.Tier.parse("Packmaster Soul V");
+        assertEquals(SlayerLevels.Tier.parse("Sven Packmaster V"), soul);
+        assertEquals(1500, soul.base());
+        assertEquals(100_000, soul.cost());
+        assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));
+        assertEquals(150, SlayerLevels.Tier.parse("Riftstalker Bloodfiend V").base());
         assertEquals(150_000, SlayerLevels.Tier.parse("Inferno Demonlord IV").cost());
         var state = new SlayerLevelState(7, 276544, 123456, false, "chat");
         assertEquals(state, SlayerLevelState.parse(state.format()).orElseThrow());

@@ -54,14 +54,14 @@ public final class Auctions implements Feature {
     private static final ValueKey<Card> CARD = ValueKey.of("auctions.card", Card.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of("auctions.happening", Boolean.class);
 
-    private record Row(String item, long top, long seconds, State state) {
+    private record Row(String item, long top, long seconds, boolean unsure, State state) {
         Element draw() {
             Tone tone = switch (state) {
                 case LEADING -> Tone.SUCCESS;
                 case OUTBID -> Tone.DANGER;
                 default -> Tone.NEUTRAL;
             };
-            String left = seconds > 0 ? " · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left" : "";
+            String left = seconds > 0 ? " · " + (unsure ? "~" : "") + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left" : "";
             return Ui.row(item, (top > 0 ? Format.shortNumber(top) + " coins" : "No bid") + left, tone);
         }
     }
@@ -74,6 +74,7 @@ public final class Auctions implements Feature {
 
     private record Rival(String item, String bidder) {}
 
+    private final AuctionListings listings = new AuctionListings();
     private final Map<String, AuctionBid> bids = new LinkedHashMap<>();
     private final Map<Rival, Long> duplicates = new HashMap<>();
     private final Map<String, Long> titles = new HashMap<>();
@@ -83,7 +84,7 @@ public final class Auctions implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Tracker tracker;
-    private ValuePublisher<Long> leading, count, next, lastBy, sold;
+    private ValuePublisher<Long> leading, count, next, lastBy, sold, running;
     private ValuePublisher<String> lastItem;
     private ValuePublisher<Boolean> happening;
     private ValuePublisher<Card> card;
@@ -105,14 +106,15 @@ public final class Auctions implements Feature {
         lastItem = context.own(values.publish(ValueKey.of("auctions.last_outbid_item", String.class)));
         lastBy = context.own(values.publish(ValueKey.of("auctions.last_outbid_by", Long.class)));
         sold = context.own(values.publish(ValueKey.of("auctions.sold_coins", Long.class)));
+        running = context.own(values.publish(ValueKey.of("auctions.listings", Long.class)));
         happening = context.own(values.publish(SHOW));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").name("Bids")
                 .placement(Placement.below(Id.of("everyday.mayor"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
-                .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, State.LEADING),
-                        new Row("Firedust Dagger", 559083, 193, State.OUTBID))))
+                .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, false, State.LEADING),
+                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID))))
                 .build()));
 
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -135,12 +137,13 @@ public final class Auctions implements Feature {
         lastItem.clear();
         lastBy.clear();
         AuctionBid.restore(tracker.label("bids").orElse(""), bids);
+        listings.restore(tracker.label("listings").orElse(""));
         update(false);
     }
 
     private AuctionBid current(String item, long now) {
         AuctionBid bid = bids.get(item);
-        if (bid == null || bid.stale(now) || (bid.end != 0 && bid.end <= now)) {
+        if (bid == null || bid.stale(now) || bid.over(now)) {
             bid = new AuctionBid(item);
         }
         bid.seen = now;
@@ -192,7 +195,7 @@ public final class Auctions implements Feature {
                         + (percent < 0 ? "% under" : "% over") + " lowest BIN");
             }
         }
-        alerts.sound(bid.end > 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);
+        alerts.sound(bid.end > 0 && bid.slack == 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);
     }
 
     private static String coins(long value) {
@@ -204,6 +207,7 @@ public final class Auctions implements Feature {
         long amount = match.number("coins");
         tracker.add("sold_coins", amount);
         sold.set((long) tracker.session("sold_coins"));
+        if (listings.sold(item, amount)) saveListings();
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
         if (settings.get(SOLD)) alerts.notice("minecraft:gold_ingot", "Sold " + item + " · " + coins(amount), 3);
     }
@@ -212,31 +216,49 @@ public final class Auctions implements Feature {
         if (!menu.type().equals("your_bids") && !menu.type().equals("manage_auctions")
                 && !menu.type().equals("auction_view")) return;
         long now = clock.instant().getEpochSecond();
+        if (menu.type().equals("manage_auctions") && listings.read(menu, now)) saveListings();
         boolean changed = false;
         for (MenuItem slot : menu.items()) {
             String item = slot.name().strip();
             if (item.isEmpty() || slot.slot() >= menu.slots()) continue;
             AuctionBid bid = bids.get(item);
             if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
-            State previous = bid.state;
             if (!bid.read(slot, menu.type(), now)) continue;
             changed = true;
-            boolean expired = bid.state == State.EXPIRED && previous != State.EXPIRED;
             // An auction page can be anybody's. Your own expired ones are in Manage Auctions.
-            if (expired && menu.type().equals("auction_view")) {
+            if (bid.state == State.EXPIRED && menu.type().equals("auction_view")) {
                 bids.remove(item);
                 continue;
             }
             bids.put(item, bid);
-            if (expired && menu.type().equals("manage_auctions") && settings.get(SOLD)) {
-                alerts.chat("Auction expired: " + item);
-            }
         }
         if (changed) update(true);
     }
 
+    private void saveListings() {
+        if (listings.size() == 0) tracker.removeLabel("listings");
+        else tracker.setLabel("listings", listings.encode());
+        running.set((long) listings.size());
+    }
+
+    /** Hypixel says when an auction sells, not when its time runs out. Sold while you were away also waits there. */
+    private void ended(long now) {
+        List<AuctionListings.Listing> over = listings.ended(now);
+        if (over.isEmpty()) return;
+        saveListings();
+        for (var listing : over) {
+            triggers.fire(Id.of("auction.listing_ended"), Map.of("item", listing.item(), "price", listing.price()));
+        }
+        if (settings.get(SOLD)) {
+            alerts.notice("minecraft:gold_ingot", (over.size() == 1 ? over.getFirst().item() + ": auction"
+                    : over.size() + " auctions") + " over, collect at the Auction House", 4);
+        }
+    }
+
     private void update(boolean changed) {
         long now = clock.instant().getEpochSecond();
+        ended(now);
+        running.set((long) listings.size());
         long millis = clock.millis();
         duplicates.values().removeIf(until -> until <= millis);
         titles.values().removeIf(time -> millis - time >= 3600000);
@@ -245,15 +267,15 @@ public final class Auctions implements Feature {
         List<Row> rows = new ArrayList<>();
         List<Row> warnings = new ArrayList<>();
         for (AuctionBid bid : bids.values()) {
-            if (!bid.active() || (bid.end != 0 && bid.end <= now)) continue;
-            long left = bid.end == 0 ? 0 : bid.end - now;
+            if (!bid.active() || bid.over(now)) continue;
+            long left = bid.left(now);
             if (left > 0) nearest = Math.min(nearest, left);
-            Row row = new Row(bid.item, bid.top, left, bid.state);
+            Row row = new Row(bid.item, bid.top, left, bid.slack > 0, bid.state);
             rows.add(row);
             if (bid.state != State.LEADING) continue;
             leaders++;
-            if (!bid.warned && left > 0 && left <= settings.get(WARN)) {
-                warnings.add(row);
+            if (!bid.warned && left > 0 && bid.end - now <= settings.get(WARN)) {
+                warnings.add(bid.slack == 0 ? row : new Row(bid.item, bid.top, bid.end + bid.slack - now, true, bid.state));
                 bid.warned = true;
                 changed = true;
             }
@@ -273,7 +295,8 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.notice("minecraft:gold_ingot", "Leading on " + row.item + " · " + row.seconds + "s", 3);
+                alerts.notice("minecraft:gold_ingot", "Leading on " + row.item + " · " + (row.unsure
+                        ? "ends within " + SkyblockCalendar.countdown(Duration.ofSeconds(row.seconds)) : row.seconds + "s"), 3);
             }
         }
     }

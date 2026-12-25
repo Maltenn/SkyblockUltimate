@@ -23,14 +23,17 @@ import java.util.stream.Collectors;
  *
  * <p>Presets ({@code performance.preset}): {@code off} (default until measured), {@code light}
  * (hide decorative armor stands, cap damage numbers and ground items), {@code strong} (also limit
- * name tags, thin particles more on busy islands; never hides players), {@code custom} (the settings
- * below). Busy islands: hub, Dungeon Hub, Crimson Isle, Dwarven Mines. Re-applied whenever a
- * setting or the island changes.
+ * name tags, thin particles, more on busy islands and not in Dungeons and Kuudra; never hides players),
+ * {@code custom} (the settings below). Busy islands (hub, Dungeon Hub, Crimson Isle, Dwarven Mines) can have a
+ * preset of their own. Re-applied whenever a setting or the island changes.
  */
 @RegisterFeature(id = "performance.limits")
 public final class PerformanceLimits implements Feature {
     public static final Setting<String> PRESET = Setting.choice("performance.preset", "off", "off", "light", "strong",
             "custom");
+    /** The Hub can need more than the rest. {@code same}: the preset above. */
+    public static final Setting<String> PRESET_BUSY = Setting.choice("performance.preset_busy", "same", "same", "off",
+            "light", "strong", "custom");
     public static final Setting<Boolean> DECORATIVE = Setting.toggle("performance.decorative_stands", true).more();
     public static final Setting<Long> NAME_TAG_DISTANCE = Setting.wholeNumber("performance.name_tag_distance", 0, 0, 256);
     public static final Setting<Long> MAX_NAME_TAGS = Setting.wholeNumber("performance.max_name_tags", 0, 0, 1000);
@@ -47,7 +50,7 @@ public final class PerformanceLimits implements Feature {
     /** Names that stay visible under every preset: what players look for in a crowd. */
     static final List<String> ALWAYS_KEEP = List.of("✯", "\uE01A", "[lv", "slayer", "spawned by");
 
-    private static final List<Setting<?>> ALL = List.of(PRESET, DECORATIVE, NAME_TAG_DISTANCE, MAX_NAME_TAGS,
+    private static final List<Setting<?>> ALL = List.of(PRESET, PRESET_BUSY, DECORATIVE, NAME_TAG_DISTANCE, MAX_NAME_TAGS,
             KEEP_NAMES, MAX_DAMAGE, MAX_ITEMS, HIDE_PLAYERS, HIDDEN_PARTICLES, PARTICLE_PERCENT);
 
     @Override
@@ -91,9 +94,12 @@ public final class PerformanceLimits implements Feature {
             case "busy" -> busy;
             default -> false;
         };
-        return switch (s.get(PRESET)) {
+        String here = busy && !s.get(PRESET_BUSY).equals("same") ? s.get(PRESET_BUSY) : s.get(PRESET);
+        // Boss warnings are particles too, so a fight keeps all of them.
+        int particles = busy ? 50 : IslandRules.protectBossEffects(island) ? 100 : 75;
+        return switch (here) {
             case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, noPlayers, Set.of(), 100);
-            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, noPlayers, Set.of(), busy ? 50 : 75);
+            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, noPlayers, Set.of(), particles);
             case "custom" -> new Limits(s.get(DECORATIVE), (int) (long) s.get(NAME_TAG_DISTANCE),
                     (int) (long) s.get(MAX_NAME_TAGS), keep(s.get(KEEP_NAMES)), (int) (long) s.get(MAX_DAMAGE),
                     (int) (long) s.get(MAX_ITEMS), noPlayers, particles(s.get(HIDDEN_PARTICLES)),

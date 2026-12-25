@@ -41,6 +41,23 @@ class HotfCostsTest {
     }
 
     @Test
+    void centerCostsForestWhispersUntilLevelThree() {
+        var fresh = plan(HotfCosts.CENTER, "Level 0/5");
+        assertEquals(0, fresh.next().orElseThrow().amount());
+        assertEquals(Optional.of(150_000L), fresh.nextN(3));
+        assertTrue(fresh.toMax().isEmpty());
+        assertEquals(50_000, plan(HotfCosts.CENTER, "Level 1/5").next().orElseThrow().amount());
+        assertEquals(100_000, plan(HotfCosts.CENTER, "Level 2/5").next().orElseThrow().amount());
+        assertTrue(plan(HotfCosts.CENTER, "Level 3/5").next().isEmpty());
+    }
+
+    @Test
+    void fiftyLevelsForFortuneAndStrength() {
+        assertEquals(50, HotfCosts.rule("Foraging Fortune").cap());
+        assertEquals(50, HotfCosts.rule("Strength Boost").cap());
+    }
+
+    @Test
     void centerNeverContributesToRefund() {
         var plans = new java.util.HashMap<String, HotfCosts.Plan>();
         HotfCosts.RULES.keySet().forEach(name -> plans.put(name, plan(name, "Level 1/2")));

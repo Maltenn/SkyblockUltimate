@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 final class FeatureKeys {
     /** Key name under {@code key.skyblockultimate.} and the feature it belongs to. */
     private static final Map<String, Id> KEYS = Map.of("plot_borders", Id.of("garden.plots"),
-            "area_list", Id.of("world.areas"));
+            "area_list", Id.of("world.areas"), "guides", Id.of("world.guides"));
 
     private final Map<KeyMapping, Id> keys = new LinkedHashMap<>();
     /** These switch something on and off, so a held key that the keyboard repeats must count once. */

@@ -37,6 +37,7 @@ class MinibossRosterTest {
                 "Atoned Champion", "Atoned Revenant");
         check(all, SlayerKind.TARANTULA, "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula",
                 "Primordial Jockey", "Primordial Viscount");
+        // Skyblocker lists the souls of tier V from tier IV on: one miss costs more than one name too many.
         var sven = Set.of("Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul");
         assertEquals(Set.of("Pack Enforcer"), MinibossRoster.names(SlayerKind.SVEN, 3));
         for (int tier = 4; tier <= 5; tier++) assertEquals(sven, MinibossRoster.names(SlayerKind.SVEN, tier));

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressPatterns;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -93,7 +94,7 @@ record CraftedMinions(Map<String, Icon> icons, int pages, Set<Integer> seen, Sta
                 var match = MinionPatterns.TIER.compiled().matcher(line);
                 if (!match.matches()) {
                     if (line.startsWith("Craft")) {
-                        var total = MinionPatterns.CRAFTED.compiled().matcher(line);
+                        var total = ProgressPatterns.CRAFTED.compiled().matcher(line);
                         if (total.matches()) crafts = (int) Math.min(100_000, MinionPatterns.number(total.group("crafted")));
                         var more = MinionPatterns.MORE.compiled().matcher(line);
                         if (more.matches()) left = (int) Math.min(100_000, MinionPatterns.number(more.group("left")));
@@ -125,6 +126,11 @@ record CraftedMinions(Map<String, Icon> icons, int pages, Set<Integer> seen, Sta
         var merged = new LinkedHashMap<>(icons);
         for (Icon icon : incoming) merged.merge(icon.name, icon, Icon::merge);
         return new CraftedMinions(Collections.unmodifiableMap(merged), total, visited, said.or(stated));
+    }
+
+    /** With a total read earlier, for as long as this book has not seen the menu's head itself. */
+    CraftedMinions known(int crafts) {
+        return new CraftedMinions(icons, pages, seen, stated.or(new Stated(crafts, -1)));
     }
 
     boolean complete() {
