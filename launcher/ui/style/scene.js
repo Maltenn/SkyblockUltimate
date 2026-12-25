@@ -253,7 +253,7 @@ function screen(v, part, typing) {
   if (kind === "tip") return [place("mid", tooltip(v))];
   if (kind === "menu") return [place("top", menu(v)), place("npc-at", npc(v))];
   if (kind === "pause") return [place("mid", pause(v))];
-  if (kind === "motion") return [place("left", cards(v)), place("mid slides", menu(v))];
+  if (kind === "motion") return [place("left", cards(v)), place("aside slides", menu(v))];
   const back = (id) => (part && !["text", id].includes(part) ? " back" : "");
   return [place(`left${back("cards")}`, cards(v)), place(`right${back("scoreboard")}`, board(v)),
     place(`chat-at${back("chat")}`, chat(v, typing)), !typing && place(`foot${back("bars")}`, bottom(v))];
@@ -272,6 +272,12 @@ export function show(frame, style, { part = "", typing = false, least = LEAST } 
   inner.replaceChildren(all);
   const scale = Math.min(frame.clientWidth / least.w, frame.clientHeight / least.h);
   Object.assign(inner.style, { width: `${frame.clientWidth / scale}px`, height: `${frame.clientHeight / scale}px`, transform: `scale(${scale})` });
+  // A frame squarer than a game window brings the chat up into the scoreboard: lift the board clear.
+  const right = all.querySelector(".at.right"), talk = all.querySelector(".at.chat-at");
+  if (right && talk) {
+    const room = talk.offsetTop - 4 - right.offsetHeight;
+    if (right.offsetTop > room) right.style.top = `${Math.max(9, room)}px`;
+  }
 }
 
 const PICTURES = {

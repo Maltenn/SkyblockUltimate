@@ -161,4 +161,112 @@ class ItemCatalogServiceTest {
         restarted.start();
         assertEquals(Optional.of(false), new CatalogItemUpgrades(restarted::catalog).auctionable("PRISMAPUMP"));
     }
+
+    private static DataFetcher.Response list(int items) {
+        var out = new StringBuilder("{\"success\":true,\"items\":[");
+        for (int i = 0; i < items; i++) {
+            out.append(i == 0 ? "" : ",").append("{\"id\":\"ITEM_" + i + "\",\"material\":\"STONE\"}");
+        }
+        return new DataFetcher.Response(200, (out + "]}").getBytes(StandardCharsets.UTF_8), Optional.of("\"" + items + "\""));
+    }
+
+    @Test
+    void aListThatLostMostOfItsItemsWaitsUntilOursIsOld() {
+        ItemCatalogService service = service();
+        service.start();
+        answers.add(list(1000));
+        service.tick();
+        now = now.plusSeconds(24 * 3600);
+        answers.add(list(100));
+        service.tick();
+        assertEquals(1000, service.catalog().size());
+        assertTrue(service.status().contains("only 100 items"), service.status());
+
+        // The same after a restart: the saved copy is still the good one.
+        ItemCatalogService restarted = service();
+        restarted.start();
+        assertEquals(1000, restarted.catalog().size());
+
+        int hours = 0;
+        while (service.catalog().size() == 1000 && hours < 100) {
+            now = now.plusSeconds(3600);
+            hours++;
+            answers.add(list(100));
+            service.tick();
+        }
+        assertEquals(48, hours, "three days after the last good answer it is Hypixel's list, not damage");
+        assertEquals(100, service.catalog().size());
+    }
+
+    @Test
+    void anErrorInTheJobIsNotTheLastDownload() {
+        boolean[] full = {true};
+        var service = new ItemCatalogService((uri, etag, max) -> {
+            requests.add(etag);
+            if (full[0]) throw new OutOfMemoryError("test");
+            return ok("\"v1\"");
+        }, dir, Runnable::run, new Clock() {
+            @Override
+            public java.time.ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+
+            @Override
+            public Clock withZone(java.time.ZoneId zone) {
+                return this;
+            }
+
+            @Override
+            public Instant instant() {
+                return now;
+            }
+        }, ItemCatalogService.DEFAULT_INTERVAL);
+        service.start();
+        try {
+            service.tick();
+        } catch (OutOfMemoryError e) {
+            // the executor's thread may see it; the list must go on
+        }
+        full[0] = false;
+        service.tick();
+        assertEquals(1, requests.size());
+        now = now.plusSeconds(3600);
+        service.tick();
+        assertEquals(5, service.catalog().size());
+    }
+
+    @Test
+    void aClockSetBackDoesNotStopTheDownloads() {
+        ItemCatalogService service = service();
+        service.start();
+        now = now.plusSeconds(400L * 24 * 3600);
+        answers.add(ok("\"v1\""));
+        service.tick();
+        now = now.minusSeconds(400L * 24 * 3600);
+        answers.add(ok("\"v1\""));
+        service.tick();
+        assertEquals(2, requests.size());
+        service.tick();
+        assertEquals(2, requests.size());
+    }
+
+    @Test
+    void theBackupIsNotTakenForTheListOfTheSavedEtag() throws IOException {
+        ItemCatalogService service = service();
+        service.start();
+        answers.add(list(300));
+        service.tick();
+        now = now.plusSeconds(24 * 3600);
+        answers.add(list(400));
+        service.tick();
+        Files.writeString(dir.resolve(ItemCatalogService.CACHE), "{\"items\":[{");
+        now = Instant.now().plusSeconds(25 * 3600);
+        ItemCatalogService restarted = service();
+        restarted.start();
+        assertEquals(300, restarted.catalog().size());
+        answers.add(list(400));
+        restarted.tick();
+        assertEquals(Optional.empty(), requests.getLast(), "its ETag would have answered: nothing new");
+        assertEquals(400, restarted.catalog().size());
+    }
 }

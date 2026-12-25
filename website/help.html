@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · Skyblock Ultimate</title>
+<meta name="claude:search" content="Help page for Skyblock Ultimate: common questions (Hypixel rules, other mods, performance), troubleshooting steps, how the client purchase works, and how to report a bug or get in touch.">
+<meta name="description" content="Help for Skyblock Ultimate: common questions, fixes for common problems, the client purchase, and how to reach us.">
+<meta name="theme-color" content="#0b0c1d">
+<link rel="canonical" href="https://skyblockultimate.com/help.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://skyblockultimate.com/help.html">
+<meta property="og:title" content="Help · Skyblock Ultimate">
+<meta property="og:description" content="Questions, fixes and contact for Skyblock Ultimate.">
+<meta property="og:image" content="https://skyblockultimate.com/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/oxanium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guides.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Skyblock Ultimate home">
+      <span class="word"><b>SKYBLOCK</b><i>ULTIMATE</i></span>
+    </a>
+    <a class="bt go small" href="download.html">Download</a>
+    <button class="menu-bt" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="mb-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
+    <nav class="links" id="site-nav" aria-label="Main">
+      <a href="features.html">Features</a>
+      <a href="./#yours">Customize</a>
+      <a href="guides.html">Guides</a>
+      <a href="help.html" aria-current="page">Help</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="download.html">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content" tabindex="-1">
+
+<section class="page" aria-labelledby="title">
+  <div class="wrap">
+    <div class="head">
+      <h1 id="title">Help.</h1>
+      <p class="lead">Quick answers, quick fixes. Still stuck? <a class="accent" href="#contact">Get in touch</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="help alt" id="questions" aria-labelledby="h-q">
+  <div class="wrap qa">
+    <div class="head"><h2 id="h-q">Questions.</h2></div>
+    <div class="faq">
+      <details class="sf"><summary>Is it allowed on Hypixel?</summary>
+        <p>It is built to Hypixel's rules: it shows you what the game already tells you and never plays for you. No macros, no automation. Hypixel approves no mod, so as with any mod, use it at your own risk.</p></details>
+      <details class="sf"><summary>Does it work with Sodium and other mods?</summary>
+        <p>Yes. We test it with Sodium, Iris and a shader pack, and next to Lithium, Entity Culling and ImmediatelyFast.</p></details>
+      <details class="sf"><summary>I also use another SkyBlock mod.</summary>
+        <p>That works. If both show the same thing, turn one off: search for it in <code>/sbu settings</code>, or switch it off in the other mod.</p></details>
+      <details class="sf"><summary>Will it cost me FPS?</summary>
+        <p>Features only run on the islands where they matter, and every one is checked against a cost budget. <code>/sbu perf</code> has presets that draw less for more frames, and <code>/sbu cost</code> shows what the mod takes.</p></details>
+      <details class="sf"><summary>Does it send my data anywhere?</summary>
+        <p>Online parts ask before they send anything about you. <code>/sbu privacy</code> shows what is sent, and lets you export or delete it. <a class="accent" href="privacy.html">Privacy</a></p></details>
+    </div>
+  </div>
+</section>
+
+<section class="help" id="fixes" aria-labelledby="h-f">
+  <div class="wrap qa">
+    <div class="head"><h2 id="h-f">Fixes.</h2></div>
+    <div class="faq">
+      <details class="sf"><summary>The game won't start.</summary>
+        <p>Check that Fabric Loader, <b>Fabric API</b> and the <b>Hypixel Mod API</b> are all for Minecraft 26.4, that the game runs on Java 25, and that only one copy of the mod is in your <code>mods</code> folder.</p>
+        <p>Still crashing? Send us <code>logs/latest.log</code> from your game folder.</p></details>
+      <details class="sf"><summary>A feature isn't showing.</summary>
+        <p>Search for it in <code>/sbu settings</code> and check it is on. Most features only run on their own island, so go there. If a <b>Paused</b> chip shows at the top left, type <code>/sbu pause off</code>.</p></details>
+      <details class="sf"><summary>A card is in the wrong place.</summary>
+        <p>Open <code>/sbu hud</code>, select the card and press <kbd>R</kbd> to reset it, or <kbd>Shift</kbd>+<kbd>R</kbd> for the whole layout. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a step.</p></details>
+      <details class="sf"><summary>My look got messy.</summary>
+        <p><code>/sbu tour</code> starts the setup again: pick a look and go from there. Save the ones you like in <code>/sbu style</code>.</p></details>
+      <details class="sf"><summary>Something seems broken.</summary>
+        <p>Type <code>/sbu diagnostics</code>. It shows the mod's health, with buttons to copy a report without your personal details. Paste it into your bug report.</p></details>
+      <details class="sf"><summary>Crash reports?</summary>
+        <p>Never sent on their own. You choose what to share.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="help alt" id="client" aria-labelledby="h-c">
+  <div class="wrap qa">
+    <div class="head"><h2 id="h-c">The client.</h2></div>
+    <div class="faq">
+      <details class="sf"><summary>What do I get?</summary>
+        <p>The launcher with everything set up, quests and mod levels, party finder and leaderboards, and starter cosmetics. It is in development; details and prices are set at launch.</p></details>
+      <details class="sf"><summary>How many accounts does one purchase cover?</summary>
+        <p>One Minecraft account per purchase (planned).</p></details>
+      <details class="sf"><summary>Is the mod still free?</summary>
+        <p>Yes. Every QoL feature and style option stays free and open source. Nothing paid gives an advantage.</p></details>
+      <p class="note">Need to move your purchase to another Minecraft account, or typed the wrong name at checkout? Email dev@skyblockultimate.com with your order and both account names.</p>
+    </div>
+  </div>
+</section>
+
+<section class="help" id="contact" aria-labelledby="h-ct">
+  <div class="wrap">
+    <div class="head" style="margin-bottom:36px"><h2 id="h-ct">Contact.</h2></div>
+    <div class="contact">
+      <div class="sf">
+        <h3>Bug or idea</h3>
+        <p>Open an issue on GitHub. Add what you did and your <code>/sbu diagnostics</code> report.</p>
+        <div class="cta"><a class="bt go" href="https://github.com/Maltenn/SkyblockUltimate/issues">Report on GitHub</a></div>
+      </div>
+      <div class="sf">
+        <h3>Email</h3>
+        <p>For anything else.</p>
+        <div class="cta"><a class="bt" href="mailto:dev@skyblockultimate.com">dev@skyblockultimate.com</a></div>
+      </div>
+    </div>
+    <p class="legal-links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="word"><b>SKYBLOCK</b><i>ULTIMATE</i></span></a>
+    <nav aria-label="Footer">
+      <a href="features.html">Features</a>
+      <a href="guides.html">Guides</a>
+      <a href="help.html">Help</a>
+      <a href="download.html">Download</a>
+      <a href="https://github.com/Maltenn/SkyblockUltimate">GitHub</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Not affiliated with or endorsed by Hypixel. Screens are from our offline test world; the style builder is a sketch. Mod code under LGPL-3.0-or-later. Contact: dev@skyblockultimate.com</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
