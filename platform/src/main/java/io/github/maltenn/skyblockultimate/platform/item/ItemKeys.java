@@ -117,7 +117,7 @@ public final class ItemKeys {
     }
 
     /** Any of our keys may be bound to a letter, so all are off while the player types: a name field, the recipe book, JEI or REI. */
-    private static boolean typing(Screen screen) {
+    static boolean typing(Screen screen) {
         if (screen.getFocused() instanceof EditBox) return true;
         try {
             return screen instanceof InventoryPartsHook.ScreenAccess book
