@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.features.combat.FightClock.Fight;
 import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -58,6 +60,31 @@ record FightRecords(Tracker tracker) {
         if (previous.isPresent() && gap >= 0) return new Outcome(Kind.SLOWER, previous, gap);
         tracker.setLabel("best_" + key, ms + ";" + epochMillis);
         return new Outcome(previous.isEmpty() ? Kind.FIRST : Kind.RECORD, previous, gap);
+    }
+
+    /** Forgets the best time, and the fights the average is made from. */
+    boolean forget(Tier tier) {
+        if (best(tier).isEmpty() && fights(tier) == 0) return false;
+        String key = suffix(tier);
+        tracker.removeLabel("best_" + key);
+        tracker.replace("fights_" + key, 0);
+        tracker.replace("fight_ms_" + key, 0);
+        return true;
+    }
+
+    /** Every tier with a record: {@code revenant 5}. */
+    List<String> known() {
+        var result = new ArrayList<String>();
+        for (var line : SlayerLevels.values()) {
+            for (int n = line.maxTier(); n > 0; n--) {
+                if (best(new Tier(line, n)).isPresent()) result.add(name(line) + " " + n);
+            }
+        }
+        return result;
+    }
+
+    static String name(SlayerLevels line) {
+        return line.boss.substring(0, line.boss.indexOf(' ')).toLowerCase(Locale.ROOT);
     }
 
     String summary() {

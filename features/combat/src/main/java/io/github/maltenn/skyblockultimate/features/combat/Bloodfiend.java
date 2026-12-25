@@ -23,6 +23,7 @@ import java.util.*;
 public final class Bloodfiend implements Feature {
     private static final String PREFIX = "combat.vampire.";
     public static final Setting<Boolean> TWINCLAWS_TITLE = Setting.toggle(PREFIX + "twinclaws_title", true);
+    public static final Setting<Double> TWINCLAWS_CUE = Setting.number(PREFIX + "twinclaws_cue_seconds", 0.0, 0, 3).more();
     public static final Setting<Boolean> MANIA_TITLE = Setting.toggle(PREFIX + "mania_title", true);
     public static final Setting<Boolean> RING_CHECK = Setting.toggle(PREFIX + "ring_check", true);
     public static final Setting<Boolean> RING_ALERT = Setting.toggle(PREFIX + "ring_alert", true);
@@ -67,6 +68,8 @@ public final class Bloodfiend implements Feature {
     private ValuePublisher<Long> ichors;
     private ValuePublisher<Long> effectsGuessed;
     private ValuePublisher<Double> twinclawsSeconds;
+    /** Whether this Twinclaws had its second message, or started too late for one. */
+    private boolean cued = true;
     private ValuePublisher<Double> maniaSeconds;
     private ValuePublisher<Double> effectDistance;
     private ValuePublisher<Double> maniaLength;
@@ -244,7 +247,21 @@ public final class Bloodfiend implements Feature {
         else countdown(fight.at(now));
     }
 
+    /** A second message for the moment to act. The first one comes with the tag, which can be too early for Holy Ice. */
+    private void cue(OptionalDouble left) {
+        double at = settings.get(TWINCLAWS_CUE);
+        if (left.isEmpty() || left.getAsDouble() > at) {
+            cued = left.isEmpty();
+            return;
+        }
+        if (cued || at <= 0 || left.getAsDouble() <= 0) return;
+        cued = true;
+        alerts.title(BloodfiendRead.holdsIce(inventory) ? "Holy Ice now" : "Twinclaws now", 1);
+        sound(Alerts.Sound.PING);
+    }
+
     private void countdown(BloodfiendFight.Snapshot state) {
+        cue(state.twinSeconds());
         state.twinSeconds().ifPresentOrElse(twinclawsSeconds::set, twinclawsSeconds::clear);
         state.maniaSeconds().ifPresentOrElse(maniaSeconds::set, maniaSeconds::clear);
         ticking(state.twinSeconds().orElse(0) > 0 || state.maniaSeconds().orElse(0) > 0);
