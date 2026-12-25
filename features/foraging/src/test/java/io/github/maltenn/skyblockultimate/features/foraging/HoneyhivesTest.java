@@ -409,6 +409,7 @@ class HoneyhivesTest {
         read(nest(2, "minecraft:air"), text(2, "Click to loot!"));
         look(0, 2);
         assertEquals(1L, full());
+        now += 60 * 60_000;
         collect(2);
         assertEquals(0L, full());
         assertEquals(3600L, next(), "a new loot starts the timer again");

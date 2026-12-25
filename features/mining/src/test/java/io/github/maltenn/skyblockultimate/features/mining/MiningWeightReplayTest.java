@@ -94,10 +94,10 @@ class MiningWeightReplayTest {
             open("Bestiary", List.of(icon(4, null, "Stoneworm", "")));
         }
         // 100 Scathas at 8 each and 400 worms at 12 each.
-        assertEquals(12.5 + 33.34, values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
-        assertFalse(values.get(Id.of("mining.weight_missing")).orElse("").contains("Scatha"));
+        assertEquals(12.5 + 33.34, (Double) values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
+        assertFalse(values.get(Id.of("mining.weight_missing")).map(Object::toString).orElse("").contains("Scatha"));
         game.warp("mini2", "crystal_hollows", "Apple", apple);
-        assertEquals(12.5 + 33.34, values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
+        assertEquals(12.5 + 33.34, (Double) values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 

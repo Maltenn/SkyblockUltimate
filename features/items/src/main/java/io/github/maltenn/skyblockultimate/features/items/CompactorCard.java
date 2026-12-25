@@ -26,7 +26,7 @@ final class CompactorCard {
                 case UNKNOWN -> Tone.INFO;
             };
             // The compactor of a skill has no switch of its own that anybody has seen.
-            rows.add(device.ofSkill() ? Ui.header(device.id(), device.title())
+            rows.add(device.ofSkill() ? Ui.header(device.id(), device.title(), Element.EMPTY)
                     : Ui.header(device.id(), device.title(), Ui.chip(words(device.status().name()), tone)));
             if (device.entries().isEmpty() && device.hint().isEmpty()) rows.add(Ui.hint("No items set"));
             device.entries().stream().limit(contents.rows())

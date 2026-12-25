@@ -1066,12 +1066,12 @@
             "Hover the compactor in the inventory, then hold Shift",
             "Hover the deletor, then one item it lists",
             "Toggle the device on and off in its menu",
-            "Open the compactor of one skill, look at every page, then hover it",
+            "Open one skill's compactor, every page, then hover it",
             "Open the HUD editor and show the Compactors card"
           ],
           "judge": [
             "Listed items match what the device menu shows",
-            "The compactor of a skill lists what its menu shows as ENABLED",
+            "A skill compactor lists what its menu shows as ENABLED",
             "On and off marks follow the toggle at once",
             "Unknown status is shown as unknown, not off",
             "Note the slot count of each tier you own",
@@ -1273,7 +1273,7 @@
             "Try wiki lookup on a name with a progress suffix",
             "Hover a Bazaar item, a book and a shard, press F8 on each",
             "Hover an auction item and press F8",
-            "Bind Compact recipe in Controls, press it over Cobblestone in a sack",
+            "Bind Compact recipe, press it over Cobblestone in a sack",
             "Open Craft Item with a dear quick craft result"
           ],
           "judge": [
@@ -5235,7 +5235,7 @@
             "Close and reopen the menu halfway, if it lets you",
             "On a second dig, waste charges on corners",
             "Turn on No tooltip on dirt, hover dirt and dug tiles",
-            "Turn on Avoid the fossil for one dig, note how much of it came out"
+            "Turn on Avoid the fossil for a dig, note what came out"
           ],
           "judge": [
             "One blue tile, never one already dug",
@@ -5492,7 +5492,7 @@
             "Weight rises while mining and per hour appears",
             "No trigger or alert after the warp",
             "Note the Copper, Timite and Living Metal Heart ids",
-            "Open Bestiary, Crystal Hollows, Stoneworm: both worms get a number, note the name",
+            "Stoneworm in the Bestiary gives both worms a number",
             "Record the max-level Mining action bar",
             "If you know your Coleweight from the bot, note both numbers"
           ],
@@ -6164,8 +6164,8 @@
           "judge": [
             "Fenced beehive not marked",
             "A full hive in sight reads Ready, a looted one does not",
-            "Looted hive shows a countdown, the same as the text over the hive",
-            "A hive whose text says Click to loot! reads Ready, even if its block looks empty",
+            "A looted hive's countdown matches the text over it",
+            "A hive saying Click to loot! reads Ready",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
             "Queen Bee title if it procs",
