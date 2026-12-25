@@ -5715,6 +5715,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(15);
         context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
         context.waitTicks(10);
+        String stake = context.computeOnClient(client -> mod.session().context() + ", at stake: " + mod.session().values()
+                .get(io.github.maltenn.skyblockultimate.features.everyday.LeaveConfirm.STAKE).orElse("nothing"));
+        check("a dungeon run is at stake " + stake, stake.endsWith("dungeon run"));
+        // Clicking without a question would leave the world and end every later test.
+        if (!stake.endsWith("dungeon run")) return;
         clickWidget(context, "menu.returnToMenu");
         context.waitTicks(2);
         check("Disconnect asks first in a dungeon", context.computeOnClient(client -> client.level != null
