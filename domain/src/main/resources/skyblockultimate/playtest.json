@@ -309,7 +309,8 @@
           "optional": true,
           "todo": [
             "Open /wardrobe, /pets and /accessories",
-            "Open your Ender Chest and one backpack",
+            "Open your Ender Chest, vault and one backpack",
+            "Open quiver, fishing and potion bag",
             "Run /sbu pv and open Net worth",
             "Move an item from inventory to a backpack"
           ],
@@ -1285,7 +1286,7 @@
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
             "Bot lines read Guild > Discord [name]",
-            "/crypt warps or says locked; /hub is untouched"
+            "/crypt warps, or a line says what it needs"
           ],
           "features": [
             "qol-calculator",
