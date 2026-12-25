@@ -12,8 +12,11 @@ import java.util.stream.Collectors;
 /** How often each kind of mineshaft came on this profile, and how long ago. */
 final class ShaftLog implements ModCommands.Command {
     private static final String COUNT = "kind.", AT = "kind_at.", ENTERED = "kind_entered.", ALL = "kinds";
-    /** Coming back to the same shaft after a restart is one visit. */
+    /** Coming back to the same shaft after a relog or restart is one visit. */
     private static final String HERE = "kind_here";
+
+    /** Longer than anyone survives the Cold. Server ids come round again, so the same place later is another shaft. */
+    private static final long SAME_SHAFT_MILLIS = 3_600_000;
 
     /**
      * @param since shafts entered since the last one of this kind, or -1 when this is the first
@@ -35,12 +38,13 @@ final class ShaftLog implements ModCommands.Command {
 
     Visit enter(ShaftKind kind, String server) {
         String here = server + " " + kind.code();
-        String[] saved = tracker.label(HERE).orElse("").split("\n");
-        if (!server.isEmpty() && saved.length == 3 && saved[0].equals(here)) {
-            return new Visit(kind, SavedNumbers.whole(saved[1]).orElse(-1L), SavedNumbers.whole(saved[2]).orElse(-1L), false);
-        }
         long now = clock.millis();
         long before = label(AT + kind.code());
+        String[] saved = tracker.label(HERE).orElse("").split("\n");
+        if (!server.isEmpty() && saved.length == 3 && saved[0].equals(here)
+                && now - before < SAME_SHAFT_MILLIS) {
+            return new Visit(kind, SavedNumbers.whole(saved[1]).orElse(-1L), SavedNumbers.whole(saved[2]).orElse(-1L), false);
+        }
         long entered = label(ENTERED + kind.code());
         long all = Math.round(tracker.total(ALL));
         var visit = new Visit(kind, entered < 0 ? -1 : Math.max(0, all - entered),

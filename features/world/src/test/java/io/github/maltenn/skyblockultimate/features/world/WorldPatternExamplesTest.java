@@ -32,7 +32,7 @@ class WorldPatternExamplesTest {
                 DianaCrownPatterns.ALL.stream(),
                 DianaRatePatterns.ALL.stream(), DianaGearPatterns.ALL.stream(),
                 TimePatterns.ALL.stream(),
-                Stream.of(ShaftRoutes.KIND, EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
+                Stream.of(EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
                         EffigyPatterns.AREA,
                         RiftTime.COLLAPSE, NucleusPatterns.SHARE, ChatCoordPatterns.FORMAT, ChatCoordPatterns.SPACE,
                         ChatCoordPatterns.EDGE, ChatCoordPatterns.INQUISITOR, ChatCoordPatterns.SBO,

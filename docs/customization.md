@@ -1195,7 +1195,7 @@ mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
 every block of the island.
 
 [Kind of mineshaft](mining.md#mineshaft-pity-and-cave-in-334): `mining.mineshaft_kind` and
-`mining.mineshaft_kind_since`. Listen for `mining.mineshaft_entered` (kind, since, seconds), or write names in
+`mining.mineshaft_kind_since`. `skyblock.mineshaft_layout` is the code itself. Listen for `mining.mineshaft_entered` (kind, since, seconds), or write names in
 `mining.mineshaft.kind_alert`. `mining.nucleus_profit_bal` fires when Bal drops its pet or shard. Gems from chests and
 other loot count as mined only with `mining.gem_profit.loot_gems`.
 

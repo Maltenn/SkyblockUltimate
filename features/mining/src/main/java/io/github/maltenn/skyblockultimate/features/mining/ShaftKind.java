@@ -3,8 +3,6 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.regex.Pattern;
 
 /**
  * Which of the 34 mineshaft layouts this is, from the code in the sidebar.
@@ -40,11 +38,8 @@ record ShaftKind(String code, String name) {
         return List.copyOf(result);
     }
 
-    static Optional<ShaftKind> read(List<String> sidebar, Pattern line) {
-        for (String text : sidebar) {
-            var match = line.matcher(text.strip());
-            if (match.matches()) return ALL.stream().filter(kind -> kind.code().equals(match.group("code"))).findFirst();
-        }
-        return Optional.empty();
+    /** A kind Hypixel adds after this table goes by its code. */
+    static ShaftKind of(String code) {
+        return ALL.stream().filter(kind -> kind.code().equals(code)).findFirst().orElse(new ShaftKind(code, code));
     }
 }

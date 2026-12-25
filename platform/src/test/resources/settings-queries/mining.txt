@@ -96,6 +96,7 @@ way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass
 gemstone locations crystal hollows > mining.hollows_veins
 vanguard mineshaft alert > mining.mineshaft
+tell party which mineshaft > mining.mineshaft
 count gems from treasure chests > mining.gem_profit
 mute mining sounds > mining.quiet
 wolf panting > mining.quiet

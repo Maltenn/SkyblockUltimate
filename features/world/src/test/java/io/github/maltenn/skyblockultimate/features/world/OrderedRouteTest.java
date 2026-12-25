@@ -110,6 +110,41 @@ class OrderedRouteTest {
         assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow(), "the nearest of its kind");
     }
 
+    @Test
+    void aRouteSavedInAShaftComesBackWithThatKindOnly() {
+        settings.set(OrderedRoute.ROUTE, "gem");
+        points.put("mineshaft", new Waypoint("old 1", 5, 5, 5, -1));
+        points.put("mineshaft", new Waypoint("old 2", 6, 5, 5, -1));
+        feet = new Vec3(500, 70, 0);
+        shaft("mini5E", "JASP_1");
+        assertTrue(values.get(Id.of("ordered_route.card")).isEmpty(), "no word about a hub route");
+        points.put("mineshaft", new Waypoint("vein 1", 60, 70, 0, -1));
+        points.put("mineshaft", new Waypoint("vein 2", 400, 70, 0, -1));
+        shaft("mini6F", "PERI_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        assertEquals(List.of("old 1", "old 2"), points.savedOn("mineshaft").stream().map(Waypoint::name).toList());
+        shaft("mini7G", "JASP_1");
+        assertEquals("vein", values.get(OrderedRoute.NAME).orElseThrow(), "however far away");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "the first stop, though the second is nearer");
+        visit(6, 2);
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+        lobby("mini1A");
+        shaft("mini7G", "JASP_1");
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow(), "back in the same shaft it goes on");
+        settings.set(OrderedRoute.ROUTE, "vein");
+        feet = new Vec3(500, 70, 0);
+        shaft("mini8H", "JASP_1");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "also one chosen by name");
+    }
+
+    @Test
+    void aNewShaftNeverShowsTheOldKind() {
+        shaft("mini2B", "TOPA_1");
+        assertTrue(game.services().modCommands().run("route").text().contains("TOPA_1"));
+        game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "mineshaft", null));
+        assertFalse(game.services().modCommands().run("route").text().contains("TOPA_1"));
+    }
+
     private void lobby(String id) {
         game.accept(new Facts.Location(id, "SKYBLOCK", null, "hub", null));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -239,7 +240,7 @@ class MineshaftsTest {
     private void shaft(String server, String code) {
         harness.warp("mini13B", "mining_3", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
         harness.warp(server, "mineshaft", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
-        sidebar("12/16/26 m2BC " + code, "Winter 12");
+        sidebar("12/16/26 " + server.replace("mini", "m") + " " + code, "Winter 12");
         harness.ticks(1);
     }
 
@@ -275,8 +276,102 @@ class MineshaftsTest {
         assertEquals(34, ShaftKind.ALL.size());
         var names = ShaftKind.ALL.stream().map(ShaftKind::name).toList();
         assertTrue(names.containsAll(List.of("Ruby Crystal", "Opal", "Opal Crystal", "Jade 2", "Titanium", "Littlefoot's Den")));
-        var line = MiningPatterns.SHAFT.compiled();
-        for (var kind : ShaftKind.ALL) assertEquals(kind, ShaftKind.read(List.of("m1A " + kind.code()), line).orElseThrow());
-        assertTrue(ShaftKind.read(List.of("12/16/26 m2BC", "Glacite Mineshafts"), line).isEmpty());
+        for (var kind : ShaftKind.ALL) {
+            sidebar("12/16/26 m1A " + kind.code());
+            assertEquals(kind.code(), values.get(SkyblockValues.MINESHAFT_LAYOUT).orElseThrow());
+            assertEquals(kind, ShaftKind.of(kind.code()));
+        }
+        assertEquals("NEWW_1", ShaftKind.of("NEWW_1").name(), "one added later goes by its code");
+    }
+
+    @Test
+    void theKindEndsWithItsServer() {
+        var entered = listen("mineshaft_entered");
+        shaft("mini20A", "TOPA_1");
+        // From shaft to shaft on one connection the old sidebar is still up.
+        harness.accept(new Facts.Location("mini21A", "SKYBLOCK", null, "mineshaft", null));
+        harness.ticks(20);
+        assertTrue(values.get(Mineshafts.KIND).isEmpty());
+        assertEquals(1, entered.size());
+        sidebar("12/16/26 m21A TOPA_1");
+        assertEquals("Topaz 1", values.get(Mineshafts.KIND).orElseThrow());
+        assertEquals(2, entered.size(), "the same kind on another server is another shaft");
+        assertEquals(0L, values.get(Mineshafts.KIND_SINCE).orElseThrow());
+    }
+
+    @Test
+    void aRelogIntoTheSameShaftSaysAndCountsNothing() {
+        harness.kernel().settings().set(Mineshafts.KIND_ALERT, "topaz");
+        harness.services().shareOffers().setKey("G");
+        shaft("mini20A", "TOPA_1");
+        int said = harness.said().size();
+        now = now.plusSeconds(70);
+        harness.ticks(20);
+        shaft("mini20A", "TOPA_1");
+        assertEquals(said, harness.said().size(), harness.said().toString());
+        assertTrue(harness.services().shareOffers().next().isEmpty());
+        assertEquals("Topaz 1 \u00d71 \u00b7 every time \u00b7 the last one", harness.services().modCommands().run("shafts").text());
+        location("hub");
+        assertEquals(1, harness.services().trackers().tracker(Id.of("mining_mineshaft")).total("mineshafts_entered"));
+        // Server ids come round again.
+        now = now.plusSeconds(4000);
+        shaft("mini20A", "TOPA_1");
+        assertTrue(harness.services().modCommands().run("shafts").text().startsWith("Topaz 1 \u00d72"));
+    }
+
+    @Test
+    void aShaftCountsForTheProfileThatEntersIt() {
+        shaft("mini20A", "TOPA_1");
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini21A", "SKYBLOCK", null, "mineshaft", null));
+        sidebar("12/16/26 m21A JADE_2");
+        harness.ticks(20);
+        assertTrue(values.get(Mineshafts.KIND).isEmpty(), "whose shaft is not known yet");
+        profile(2);
+        assertEquals("Jade 2", values.get(Mineshafts.KIND).orElseThrow());
+        assertEquals("Jade 2 \u00d71 \u00b7 every time \u00b7 the last one", harness.services().modCommands().run("shafts").text());
+        profile(1);
+        harness.warp("mini13B", "mining_3", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        assertTrue(harness.services().modCommands().run("shafts topaz").text().startsWith("Topaz 1 \u00d71"));
+        // Without the profile lines it still answers after a while.
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini22A", "SKYBLOCK", null, "mineshaft", null));
+        sidebar("12/16/26 m22A NEWW_1");
+        harness.ticks(101);
+        assertEquals("NEWW_1", values.get(Mineshafts.KIND).orElseThrow());
+    }
+
+    @Test
+    void theKindIsOnlyOfferedToTheParty() {
+        var shares = harness.services().shareOffers();
+        var sent = new ArrayList<String>();
+        shares.setKey("G");
+        harness.accept(new Facts.PartyInfo(true, List.of()));
+        shaft("mini20A", "RUBY_C");
+        harness.accept(new Facts.PartyInfo(true, List.of()));
+        assertEquals("Ruby Crystal mineshaft", shares.next().orElseThrow().text());
+        var lines = List.of("               Info", "Area: Mineshaft", " Server: mini20A", "Frozen Corpses:",
+                " Lapis: NOT LOOTED", " Umber: NOT LOOTED", " Lapis: LOOTED");
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+        assertEquals("Ruby Crystal mineshaft, corpses: 2 Lapis, 1 Umber", shares.next().orElseThrow().text());
+        assertTrue(sent.isEmpty());
+        now = now.plusSeconds(1);
+        shares.press(true, sent::add);
+        assertEquals(List.of("pc Ruby Crystal mineshaft, corpses: 2 Lapis, 1 Umber"), sent);
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.subList(0, 6).stream().map(GameText::of).toList()));
+        assertTrue(shares.next().isEmpty(), "once per shaft");
+        shaft("mini21A", "RUBY_C");
+        harness.accept(new Facts.PartyInfo(true, List.of()));
+        assertTrue(shares.next().isPresent());
+        later(61);
+        assertTrue(shares.next().isEmpty(), "nobody can come in any more");
+        shaft("mini23A", "RUBY_C");
+        harness.accept(new Facts.PartyInfo(true, List.of()));
+        assertTrue(shares.next().isPresent());
+        harness.kernel().settings().set(Mineshafts.KIND_SHARE, false);
+        assertTrue(shares.next().isEmpty());
+        assertEquals(1, sent.size());
     }
 }

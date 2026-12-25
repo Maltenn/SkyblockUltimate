@@ -12,8 +12,6 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -162,8 +160,11 @@ public final class OrderedRoute implements Feature {
         context.own(() -> { if (sampling != null) sampling.close(); });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
-        context.on(SidebarChanged.class, ignored -> shaft());
-        context.own(waypoints.onChange(() -> rebuild(true)));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, ignored -> shaft()));
+        context.own(waypoints.onChange(() -> {
+            shaft(); // The places of a layout come with its name: know the kind before a route begins.
+            rebuild(true);
+        }));
         context.own(settings.onChange(ROUTE, ignored -> {
             save();
             active = null;
@@ -368,20 +369,22 @@ public final class OrderedRoute implements Feature {
         shaft();
     }
 
-    /** Right after a warp the sidebar can still be the last shaft's. */
+    /** The value ends with its server, so a kind here is always this shaft's. */
     private void shaft() {
         if (!island.equals(ShaftRoutes.ISLAND)) return;
-        String kind = ShaftRoutes.kind(context.service(SkyblockState.class).sidebar().lines());
+        String kind = values.get(SkyblockValues.MINESHAFT_LAYOUT).orElse("");
         if (kind.isEmpty() || kind.equals(shaft)) return;
         shaft = kind;
-        if (active != null && wanted.isEmpty() && !ShaftRoutes.fits(active, shaft)) active = null;
-        // One that is on now was the player's own choice, or fits here.
+        if (active != null && wanted.isEmpty() && !ShaftRoutes.madeFor(active, shaft, waypoints)) active = null;
+        // One that is on now was the player's own choice, or was made for here.
         if (active == null) rebuild(false);
     }
 
     private void rebuild(boolean waypointChange) {
         var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         wanted = settings.get(ROUTE).strip();
+        // A route named for another island is no reason to complain in a shaft, or to hold back the shaft's own.
+        if (!wanted.isEmpty() && island.equals(ShaftRoutes.ISLAND) && RouteBook.find(next, wanted).isEmpty()) wanted = "";
         if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())
                 && route.stops().stream().anyMatch(stop -> stop.waypoint().shown())).toList();
         if (waypointChange && book.equals(next)) return;
@@ -427,17 +430,19 @@ public final class OrderedRoute implements Feature {
         walker = new RouteWalker(active, rules());
         var saved = memory.get(visit());
         if (saved != null) walker.restore(saved);
-        else walker.start(feet, settings.get(START).equals("nearest"));
+        // You always land at the same spot of a shaft, so its route begins at the first stop.
+        else walker.start(feet, settings.get(START).equals("nearest") && !ShaftRoutes.madeFor(active, shaft, waypoints));
     }
 
     private void pick(Vec3 feet) {
-        double min = 24 * 24;
+        double min = Double.MAX_VALUE;
         boolean flat = settings.get(IGNORE_HEIGHT);
         for (Route route : book) {
             if (!ShaftRoutes.fits(route, shaft)) continue;
+            double reach = ShaftRoutes.madeFor(route, shaft, waypoints) ? Double.MAX_VALUE : 24 * 24;
             for (var stop : route.stops()) {
                 double d = RouteWalker.squared(feet, stop.waypoint(), flat);
-                if (d <= min) {
+                if (d <= reach && d <= min) {
                     min = d;
                     active = route;
                 }

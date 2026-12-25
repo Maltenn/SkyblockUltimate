@@ -8,6 +8,10 @@ import java.util.List;
  * The player's own waypoints, per island (island ids as in {@code GameContext}, such as
  * {@code hub}), saved with the other settings. Added with {@code /sbu waypoint}; a feature draws
  * them. Obtain it with {@code context.service(Waypoints.class)}.
+ *
+ * <p>Inside a Glacite Mineshaft whose layout is known
+ * ({@link io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues#MINESHAFT_LAYOUT}) the island stands for that
+ * layout: new places are saved for it and come back with it. {@code mineshaft/TOPA_1} is one layout's own list.
  */
 @Experimental
 public interface Waypoints {

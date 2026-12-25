@@ -2555,6 +2555,7 @@ skyblock.max_health	Your max health
 skyblock.max_mana	Your max mana
 skyblock.max_vitality	Most Vitality
 skyblock.menu	SkyBlock menu that is open
+skyblock.mineshaft_layout	Layout of this Mineshaft
 skyblock.motes	Rift Motes
 skyblock.motes_exact	Rift Motes with decimals
 skyblock.north_stars	North Stars

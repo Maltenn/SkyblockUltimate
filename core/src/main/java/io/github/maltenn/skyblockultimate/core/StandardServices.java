@@ -640,6 +640,7 @@ public final class StandardServices {
         services.register(CooldownShades.class, cooldownShades);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
+        waypoints.follow(values);
         services.register(Waypoints.class, waypoints);
         paths = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, clock,
                 configDir.resolve("paths"), io, problems);

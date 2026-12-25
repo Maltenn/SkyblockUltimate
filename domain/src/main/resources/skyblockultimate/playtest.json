@@ -5395,6 +5395,32 @@
           "optional": true
         },
         {
+          "id": "mineshaft-kind",
+          "title": "Mineshaft kind and its route",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Bind the Share key and join a party",
+            "Enter a mineshaft, read the date line of the sidebar",
+            "Save gem 1 and gem 2, then relog into the shaft",
+            "Get the same kind again on another server"
+          ],
+          "judge": [
+            "Shaft row matches the code after the server id",
+            "The party line shows on the Share card, nothing sends itself",
+            "The relog says nothing",
+            "The route starts at stop 1, and in no other kind"
+          ],
+          "features": [
+            "mine-mineshaft",
+            "nav-ordered"
+          ],
+          "enable": [
+            "mining.mineshaft",
+            "world.ordered_route"
+          ],
+          "optional": true
+        },
+        {
           "id": "mineshaft-marks",
           "title": "Mineshaft markers",
           "where": "Glacite Mineshaft",

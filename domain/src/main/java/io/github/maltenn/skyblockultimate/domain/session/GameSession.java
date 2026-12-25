@@ -402,6 +402,7 @@ public final class GameSession {
                 } else {
                     networkValues.clear(SkyblockValues.LIMBO);
                 }
+                if (moved) guard(SIDEBAR, "sidebar", () -> sidebar.endLayout(newLocation.serverName()));
                 updateContext();
                 if (moved && context.onSkyblock()) {
                     guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
