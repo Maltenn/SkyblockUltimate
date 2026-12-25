@@ -35,10 +35,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.CartographyTableScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.LoomScreen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
@@ -297,6 +300,26 @@ public final class ContainerStyle {
         return instance.theme();
     }
 
+    /** One drawing of {@link MenuSkin} on a menu; {@code false}, and the game's look, when it failed. */
+    static boolean paint(GuiGraphicsExtractor graphics, java.util.function.BiConsumer<MinecraftPainter, Theme> drawing) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed) {
+            return false;
+        }
+        try {
+            MinecraftPainter painter = style.hud.painter().begin(graphics);
+            try {
+                drawing.accept(painter, style.theme());
+            } finally {
+                painter.end();
+            }
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            style.fail(e);
+            return false;
+        }
+    }
+
     /** The game drew a container's window in our colours: our wells go over its slots, once a frame. */
     static void tinted(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
         ContainerStyle style = instance;
@@ -468,6 +491,7 @@ public final class ContainerStyle {
             infos.clear();
         }
         Theme theme = theme();
+        int wide = wideResult(screen);
         MinecraftPainter painter = hud.painter().begin(graphics);
         try {
             for (SlotWidget widget : SlotWidgets.of(screen)) {
@@ -476,7 +500,12 @@ public final class ContainerStyle {
                 }
                 int rarity = rarityTint ? info(widget.slot().getItem()).rarityRgb() : 0;
                 plan.put(widget, new Entry(MenuLook.Treatment.FILLED, rarity));
-                ContainerLook.well(painter, theme, MenuLook.Treatment.FILLED.well(), widget.getX(), widget.getY());
+                if (widget.slot().index == wide) {
+                    // The game frames this slot in a 26 px box: one well of that size, not a well in a box.
+                    ContainerLook.recess(painter, theme, widget.getX() - 4, widget.getY() - 4, 26, 26);
+                } else {
+                    ContainerLook.well(painter, theme, MenuLook.Treatment.FILLED.well(), widget.getX(), widget.getY());
+                }
                 if (rarity != 0) {
                     ContainerLook.rarityFloor(painter, theme, widget.getX(), widget.getY(), rarity);
                 }
@@ -486,9 +515,19 @@ public final class ContainerStyle {
             float top = ((Frame) screen).sbuTop();
             switch (screen) {
                 case CraftingScreen crafting -> ContainerLook.arrow(painter, theme, left + 91, top + 36, 20, 13);
-                case AbstractFurnaceScreen<?> furnace -> ContainerLook.arrow(painter, theme, left + 80, top + 36, 20, 13);
-                case SmithingScreen smithing -> ContainerLook.arrow(painter, theme, left + 68, top + 50, 20, 13);
+                case AbstractFurnaceScreen<?> furnace -> {
+                    ContainerLook.arrow(painter, theme, left + 80, top + 36, 20, 13);
+                    cover(painter, theme, left + 57, top + 37, 13, 13);
+                    ContainerLook.flames(painter, theme, left + 57, top + 37);
+                }
+                case SmithingScreen smithing -> {
+                    ContainerLook.arrow(painter, theme, left + 68, top + 50, 20, 13);
+                    cover(painter, theme, left + 7, top + 7, 30, 31);
+                    painter.item("minecraft:smithing_table", left + 6, top + 6, 32);
+                }
                 case AnvilScreen anvil -> {
+                    cover(painter, theme, left + 17, top + 7, 30, 30);
+                    painter.item("minecraft:anvil", left + 16, top + 6, 32);
                     ContainerLook.arrow(painter, theme, left + 103, top + 49, 20, 13);
                     int color = theme.color(ThemeTokens.TEXT_MUTED);
                     painter.fillRect(left + 55, top + 55, 7, 1, 0, color);
@@ -501,6 +540,23 @@ public final class ContainerStyle {
         }
         titleShift = 0;
         drawn = screen;
+    }
+
+    /** The game's own art on its window, too dark in our colour: the panel goes over it. */
+    private static void cover(MinecraftPainter painter, Theme theme, float x, float y, float w, float h) {
+        painter.fillRect(x, y, w, h, 0, theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
+    }
+
+    /** The slot the game draws in a larger box on this screen, or -1. */
+    private static int wideResult(AbstractContainerScreen<?> screen) {
+        return switch (screen) {
+            case CraftingScreen crafting -> 0;
+            case StonecutterScreen stonecutter -> 1;
+            case AbstractFurnaceScreen<?> furnace -> 2;
+            case CartographyTableScreen cartography -> 2;
+            case LoomScreen loom -> 3;
+            default -> -1;
+        };
     }
 
     private Optional<MenuLayout> layout(AbstractContainerScreen<?> screen) {

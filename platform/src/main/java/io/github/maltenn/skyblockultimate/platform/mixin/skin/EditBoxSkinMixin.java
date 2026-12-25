@@ -41,6 +41,7 @@ abstract class EditBoxSkinMixin {
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private boolean sbu$frame(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y,
             int width, int height) {
-        return !VanillaSkin.editBox((AbstractWidget) (Object) this, isInEditMode(), graphics);
+        return !VanillaSkin.editBox((AbstractWidget) (Object) this, isInEditMode(), graphics)
+                && !MenuSkin.field((AbstractWidget) (Object) this, isInEditMode(), graphics);
     }
 }

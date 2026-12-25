@@ -1031,7 +1031,10 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
   2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
-  and arrows go over it. Overhaul only.
+  and arrows go over it. Overhaul only. Art the tint would turn black is replaced: the anvil and
+  smithing table are drawn as their items, the furnace's heat, the recipe book's buttons and search
+  and the enchanting rows in our own shapes. A result slot is one 26 px well.
+- **Tabs for pages of one menu** (wardrobe pages) carry their number, since they share a picture.
 
 ### 9.5 SkyBlock chest menus
 

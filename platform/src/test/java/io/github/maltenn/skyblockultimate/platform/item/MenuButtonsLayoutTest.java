@@ -57,4 +57,13 @@ class MenuButtonsLayoutTest {
         assertEquals("right", book.side());
         assertEquals(82, book.occupied().width());
     }
+
+    @Test
+    void onlyAPageButtonShowsANumber() {
+        assertEquals("2", MenuButtonsHost.number("2"));
+        assertEquals("1", MenuButtonsHost.number("1 \u2713 \u2605"));
+        assertEquals("12", MenuButtonsHost.number("Page 12"));
+        assertEquals("", MenuButtonsHost.number("Storage"));
+        assertEquals("", MenuButtonsHost.number("100 coins"));
+    }
 }

@@ -86,7 +86,8 @@ abstract class GuiGraphicsExtractorMixin {
     @Inject(method = SPRITE, at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$toast(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color,
             CallbackInfo ci) {
-        if (MenuSkin.toast(sprite, x, y, width, height, (GuiGraphicsExtractor) (Object) this)) {
+        if (MenuSkin.toast(sprite, x, y, width, height, (GuiGraphicsExtractor) (Object) this)
+                || MenuSkin.part(sprite, x, y, width, height, (GuiGraphicsExtractor) (Object) this)) {
             ci.cancel();
         }
     }

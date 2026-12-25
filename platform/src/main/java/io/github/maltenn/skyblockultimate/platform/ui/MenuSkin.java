@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -10,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -54,6 +56,9 @@ public final class MenuSkin {
             "textures/gui/recipe_book");
     private static final List<String> TOASTS = List.of("toast/advancement", "toast/recipe", "toast/system",
             "toast/now_playing");
+
+    /** Pictures whose own art the window's tint would turn black: they get a lighter one. */
+    private static final List<String> ART = List.of("recipe_book/page_");
 
     private enum Mode {
         /** Not one of the game's menus, or the look is off. */
@@ -246,7 +251,60 @@ public final class MenuSkin {
 
     /** The same for a sprite of the GUI atlas. */
     public static int sprite(Identifier sprite, int color) {
-        return tinted(sprite, SPRITES) ? tint(color) : color;
+        if (!tinted(sprite, SPRITES)) {
+            return color;
+        }
+        return tint(color, ART.stream().anyMatch(sprite.getPath()::startsWith) ? ThemeTokens.TEXT_MUTED
+                : ThemeTokens.SURFACE_RAISED);
+    }
+
+    /**
+     * The parts of a container that carry a picture or a text, in our own shapes instead of a dark tint:
+     * the recipe book's buttons and the enchanting table's rows. {@code false} leaves the game's.
+     */
+    public static boolean part(Identifier sprite, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
+        String path = sprite.getPath();
+        boolean book = path.startsWith("recipe_book/button");
+        boolean furnace = path.startsWith("recipe_book/furnace_filter_");
+        boolean filter = furnace || path.startsWith("recipe_book/filter_");
+        boolean spell = path.startsWith("container/enchanting_table/enchantment_slot");
+        if (!(book || filter || spell) || mode() != Mode.CONTAINER) {
+            return false;
+        }
+        boolean lit = path.endsWith("_highlighted");
+        return ContainerStyle.paint(graphics, (out, theme) -> {
+            if (spell && path.endsWith("_disabled")) {
+                Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, 0, ThemeTokens.SURFACE_SUNKEN);
+                return;
+            }
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x + 1, y + 1, w - 2, h - 2, 1, 0,
+                    theme.color(lit ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
+            if (filter && path.contains("filter_enabled")) {
+                out.strokeRect(x + 1, y + 1, w - 2, h - 2, 1, 0, theme.color(ThemeTokens.ACCENT));
+            }
+            if (!spell) {
+                String icon = book ? "minecraft:knowledge_book" : furnace ? "minecraft:furnace" : "minecraft:crafting_table";
+                float size = Math.min(16, h - 4);
+                out.item(icon, x + (w - size) / 2, y + (h - size) / 2, size);
+            }
+        });
+    }
+
+    /** The frame of a text field inside a container (the recipe book's search); {@code false} leaves the game's. */
+    public static boolean field(AbstractWidget field, boolean editing, GuiGraphicsExtractor graphics) {
+        if (mode() != Mode.CONTAINER) {
+            return false;
+        }
+        return ContainerStyle.paint(graphics, (out, theme) -> {
+            int x = field.getX();
+            int y = field.getY();
+            int w = field.getWidth();
+            int h = field.getHeight();
+            Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, 0, ThemeTokens.SURFACE_SUNKEN);
+            if (editing) {
+                out.fillRect(x, y + h - 1, w, 1, 0, theme.color(ThemeTokens.ACCENT));
+            }
+        });
     }
 
     /** After a texture was drawn: a container's window gets our wells over its grey slots. */
@@ -277,7 +335,11 @@ public final class MenuSkin {
 
     /** {@code color} times what turns the window grey into our panel colour. */
     private static int tint(int color) {
-        int panel = theme(mode()).color(ThemeTokens.SURFACE_RAISED);
+        return tint(color, ThemeTokens.SURFACE_RAISED);
+    }
+
+    private static int tint(int color, ColorRef grey) {
+        int panel = theme(mode()).color(grey);
         return color & 0xFF000000 | channel(color, panel, 16) | channel(color, panel, 8) | channel(color, panel, 0);
     }
 
