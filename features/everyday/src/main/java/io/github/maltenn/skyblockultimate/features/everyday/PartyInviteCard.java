@@ -38,13 +38,17 @@ import java.util.stream.Collectors;
 public final class PartyInviteCard implements Feature, CommandAliases.Provider {
     private static final String ID = "everyday.party_invite";
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    /** Off by default, as in SkyHanni PartyOnBoop.kt (idea only): a boop is often just a hello. */
+    public static final Setting<Boolean> BOOP = Setting.toggle(ID + ".boop", false);
 
+    private static final ValueKey<String> PARTY = ValueKey.of("party.members", String.class);
     static final ValueKey<String> FROM = ValueKey.of("party_invite.from", String.class);
     static final ValueKey<String> NAMES = ValueKey.of("party_invite.names", String.class);
     static final ValueKey<Long> SECONDS_LEFT = ValueKey.of("party_invite.seconds_left", Long.class);
 
     record Row(String player, long seconds, boolean again) {}
-    record View(List<Row> rows) {}
+    /** @param boop the one row is somebody to invite, not an invite */
+    record View(List<Row> rows, boolean boop) {}
     static final ValueKey<View> VIEW = ValueKey.of(ID + ".view", View.class);
 
     private static final Kept<PartyInvites> KEPT = new Kept<>(PartyInvites::new);
@@ -53,7 +57,7 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
-    private CommandOffers.Handle key;
+    private CommandOffers.Handle key, inviteKey;
     private ValuePublisher<String> from, names;
     private ValuePublisher<Long> left;
     private ValuePublisher<View> view;
@@ -75,6 +79,11 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
             invites().newest(clock.millis()).ifPresent(invite -> invites().gone(invite.player()));
             show();
         }));
+        inviteKey = context.own(context.service(CommandOffers.class).open(context.featureId(), Kind.INVITE, () -> {
+            invites().answered();
+            show();
+        }));
+        context.own(settings.onChange(BOOP, ignored -> show()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PartyInvitePatterns.INVITED, this::invited));
         context.own(chat.on(context.featureId(), PartyInvitePatterns.EXPIRED, match -> {
@@ -83,6 +92,11 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
         }));
         context.own(chat.on(context.featureId(), PartyInvitePatterns.DISBANDED,
                 match -> invites().disbanded(match.group("player"), clock.millis())));
+        context.own(chat.on(context.featureId(), PartyInvitePatterns.BOOPED, match -> {
+            invites().booped(match.group("player"), clock.millis());
+            triggers.fire(Id.of("party_invite.booped"), Map.of("player", match.group("player")));
+            show();
+        }));
         // You can only be in one party, so joining any of them settles the rest.
         context.own(chat.on(context.featureId(), PartyPatterns.YOU_JOINED, match -> {
             invites().clear();
@@ -113,15 +127,27 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
         long now = clock.millis();
         var open = invites().open(now);
         View next = open.isEmpty() ? null : new View(open.stream()
-                .map(invite -> new Row(invite.player(), invite.secondsLeft(now), invite.again())).toList());
+                .map(invite -> new Row(invite.player(), invite.secondsLeft(now), invite.again())).toList(), false);
+        // Whoever is in your party already needs no invite.
+        String party = " " + values.get(PARTY).orElse("").replace(",", " ") + " ";
+        var boop = settings.get(BOOP) ? invites().boop(now).filter(b -> !party.contains(" " + b.player() + " ")).orElse(null)
+                : null;
+        if (boop != null) next = new View(List.of(new Row(boop.player(), boop.secondsLeft(now), false)), true);
         if (next == null ? last == null : next.equals(last)) return;
         last = next;
-        if (next == null) {
+        // Only what the card shows can be sent, so a press always means the name on it.
+        if (boop == null) inviteKey.clear();
+        if (next == null || boop != null) {
             key.clear();
             from.clear();
             names.clear();
             left.clear();
-            view.clear();
+            if (next == null) {
+                view.clear();
+            } else {
+                inviteKey.offer(boop.player(), 0, boop.until());
+                view.set(next);
+            }
             return;
         }
         var newest = open.getFirst();
@@ -151,7 +177,7 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
                 // A question in chat runs out sooner, so the invite waits behind it.
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24)).takesTurns("everyday.chat_confirm", -10)
                 .happening(reader -> reader.get(VIEW).isPresent()).content(PartyInviteCard::content)
-                .preview(VIEW, new View(List.of(new Row("Steve", 48, false))))
+                .preview(VIEW, new View(List.of(new Row("Steve", 48, false)), false))
                 .preview(CommandOffers.KEYS, new Keys("J", "")).build();
     }
 
@@ -160,11 +186,11 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
         if (view == null) return Element.EMPTY;
         String key = reader.get(CommandOffers.KEYS).map(Keys::accept).orElse("");
         boolean again = view.rows().getFirst().again();
-        String title = again ? "Same party again" : "Party invite";
+        String title = view.boop() ? "Boop" : again ? "Same party again" : "Party invite";
         var rows = new ArrayList<Element>();
         for (Row row : view.rows()) {
             rows.add(Ui.row(row.player(), row.seconds() + "s left", row.seconds() <= 10 ? Tone.WARNING : Tone.NEUTRAL));
         }
-        return Ui.card(key.isEmpty() ? Ui.header(title) : Ui.header(title, Ui.chip(key + " · Join", Tone.ACCENT)), rows);
+        return Ui.card(key.isEmpty() ? Ui.header(title) : Ui.header(title, Ui.chip(key + (view.boop() ? " · Invite" : " · Join"), Tone.ACCENT)), rows);
     }
 }

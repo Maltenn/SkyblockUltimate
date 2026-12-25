@@ -353,3 +353,5 @@ hold a key to hide slot numbers > items.slot_text
 enabled widgets in tab menu > items.slot_text
 remind me when i can afford a rabbit upgrade > items.chocolate_factory
 how many crops for carrolyn > items.carrolyn
+what did i buy from the npc > items.npc_history
+shop history > items.npc_history

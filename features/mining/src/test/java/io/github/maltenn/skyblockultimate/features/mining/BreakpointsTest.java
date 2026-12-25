@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.render.BreakCracks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -236,5 +237,23 @@ class BreakpointsTest {
         live.set(false);
         assertTrue(values.get(Breakpoints.PRECISE).isEmpty());
         assertFalse(card().contains("On the precision spot"));
+    }
+
+    @Test
+    void cracksFollowTheTicksOnlyWhenAsked() {
+        id = "minecraft:light_blue_wool";
+        mine();
+        var cracks = game.services().breakCracks();
+        assertEquals(BreakCracks.Pace.NONE, cracks.current());
+        game.kernel().settings().set(Breakpoints.CRACKS, true);
+        assertEquals(new BreakCracks.Pace(id, get(Breakpoints.TICKS).intValue()), cracks.current());
+        id = "minecraft:dirt";
+        game.ticks(2);
+        assertEquals(BreakCracks.Pace.NONE, cracks.current(), "no time known, no picture of ours");
+        id = "minecraft:light_blue_wool";
+        game.ticks(2);
+        assertTrue(cracks.current().ticks() > 0);
+        held.clear();
+        assertEquals(BreakCracks.Pace.NONE, cracks.current());
     }
 }

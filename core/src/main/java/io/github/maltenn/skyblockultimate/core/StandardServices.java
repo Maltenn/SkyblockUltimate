@@ -40,6 +40,7 @@ import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.render.CooldownShades;
+import io.github.maltenn.skyblockultimate.api.render.BreakCracks;
 import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.FarTerrain;
@@ -133,6 +134,7 @@ import io.github.maltenn.skyblockultimate.core.render.BodyFadeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BreakCrackRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.FarTerrainRegistry;
@@ -259,6 +261,7 @@ public final class StandardServices {
     private final ShulkerLookRegistry shulkerLooks;
     private final BlockOutlineRegistry blockOutlines;
     private final DropOutlineRegistry dropOutlines;
+    private final BreakCrackRegistry breakCracks;
     private final DropSizeRegistry dropSizes;
     private final BodyFadeRegistry bodyFades;
     private final ReeledItemRegistry reeledItems;
@@ -686,6 +689,7 @@ public final class StandardServices {
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropOutlines = new DropOutlineRegistry(kernel.clientThread());
+        breakCracks = new BreakCrackRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         bodyFades = new BodyFadeRegistry(kernel.clientThread());
         reeledItems = new ReeledItemRegistry(kernel.clientThread());
@@ -716,6 +720,7 @@ public final class StandardServices {
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropOutlines.class, dropOutlines);
+        services.register(BreakCracks.class, breakCracks);
         services.register(DropSizes.class, dropSizes);
         services.register(BodyFades.class, bodyFades);
         services.register(ReeledItems.class, reeledItems);
@@ -980,6 +985,8 @@ public final class StandardServices {
     public SmoothSwapRegistry smoothSwaps() { return smoothSwaps; }
 
     public DropOutlineRegistry dropOutlines() { return dropOutlines; }
+
+    public BreakCrackRegistry breakCracks() { return breakCracks; }
 
     public BodyFadeRegistry bodyFades() { return bodyFades; }
 

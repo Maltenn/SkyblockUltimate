@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -31,7 +32,6 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -321,12 +321,10 @@ public final class EnchantedClock implements Feature {
         details.set(Ui.card("Enchanted Clock", Element.column(Ui.ROW_GAP, rows)));
     }
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter LATER = DateTimeFormatter.ofPattern("HH:mm EEE");
-
     Element panel() {
         long now = clock.millis();
         var zone = ZoneId.systemDefault();
+        String style = settings.get(ClockFormat.STYLE);
         var today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
         List<Element> lines = new ArrayList<>();
         charges.forEach((name, c) -> {
@@ -338,9 +336,9 @@ public final class EnchantedClock implements Feature {
             else {
                 var date = Instant.ofEpochMilli(c.at()).atZone(zone);
                 status = switch ((int) (date.toLocalDate().toEpochDay() - today.toEpochDay())) {
-                    case 0 -> date.format(TIME);
-                    case 1 -> date.format(TIME) + " tomorrow";
-                    default -> date.format(LATER);
+                    case 0 -> date.format(ClockFormat.of("HH:mm", style));
+                    case 1 -> date.format(ClockFormat.of("HH:mm", style)) + " tomorrow";
+                    default -> date.format(ClockFormat.of("HH:mm EEE", style));
                 };
             }
             lines.add(Ui.row(name, status, c.ready(now) ? Tone.SUCCESS

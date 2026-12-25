@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.features.everyday.HeardSounds.Heard;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.function.Consumer;
 
 /**
  * The sounds the player turned down, then the ones just heard, for the editor ({@code /sbu mute}). What was heard is
@@ -30,15 +32,18 @@ public final class MuteList implements EditList {
 
     private final Settings settings;
     private final long opened;
+    private final Consumer<SoundChoice> player;
     private final List<Row> rows = new ArrayList<>();
     private int next;
 
     /** Only what is turned down, as the settings screen opens it. */
-    public MuteList(Settings settings) {
-        this(settings, List.of(), 0);
+    public MuteList(Settings settings, Consumer<SoundChoice> player) {
+        this(settings, List.of(), 0, player);
     }
 
-    MuteList(Settings settings, List<Heard> heard, long now) {
+    /** @param player plays a sound at the level just chosen, so the player hears what is left of it */
+    MuteList(Settings settings, List<Heard> heard, long now, Consumer<SoundChoice> player) {
+        this.player = player;
         this.settings = settings;
         this.opened = now;
         for (var rule : SoundRule.parse(settings.get(MuteSounds.RULES))) {
@@ -127,6 +132,11 @@ public final class MuteList implements EditList {
         if (changed.percent() < 100 && !row.quiet()) room();
         row.rule = changed;
         save();
+        // Our own sounds pass every rule, so the new level is set here.
+        if (field.equals("island") || changed.percent() == 0) return;
+        double pitch = changed.pitch().orElse(row.heard == null || row.heard.pitches().isEmpty() ? 1
+                : row.heard.pitches().iterator().next());
+        player.accept(new SoundChoice(SoundChoice.Kind.GAME, changed.id(), changed.percent() / 100.0, pitch));
     }
 
     private void room() {

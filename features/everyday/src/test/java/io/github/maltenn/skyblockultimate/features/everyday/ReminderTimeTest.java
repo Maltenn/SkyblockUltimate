@@ -73,10 +73,12 @@ class ReminderTimeTest {
 
     @Test
     void words() {
-        assertEquals("in 1h 30m · 20:00", ReminderWords.when(Instant.parse("2026-12-24T19:00:00Z"), NOW, ZONE));
-        assertEquals("in 13h 30m · tomorrow 8:00", ReminderWords.when(Instant.parse("2026-12-25T07:00:00Z"), NOW, ZONE));
-        assertEquals("in 9d 13h · Jan 3 8:00", ReminderWords.when(Instant.parse("2027-01-03T07:00:00Z"), NOW, ZONE));
-        assertEquals("now", ReminderWords.when(NOW.minusSeconds(59), NOW, ZONE));
-        assertEquals("3m ago", ReminderWords.when(NOW.minusSeconds(200), NOW, ZONE));
+        assertEquals("in 1h 30m · 20:00", ReminderWords.when(Instant.parse("2026-12-24T19:00:00Z"), NOW, ZONE, "24h"));
+        assertEquals("in 13h 30m · tomorrow 8:00", ReminderWords.when(Instant.parse("2026-12-25T07:00:00Z"), NOW, ZONE, "24h"));
+        assertEquals("in 9d 13h · Jan 3 8:00", ReminderWords.when(Instant.parse("2027-01-03T07:00:00Z"), NOW, ZONE, "24h"));
+        assertEquals("in 13h 30m · tomorrow 8:00 AM",
+                ReminderWords.when(Instant.parse("2026-12-25T07:00:00Z"), NOW, ZONE, "12h"));
+        assertEquals("now", ReminderWords.when(NOW.minusSeconds(59), NOW, ZONE, "24h"));
+        assertEquals("3m ago", ReminderWords.when(NOW.minusSeconds(200), NOW, ZONE, "24h"));
     }
 }

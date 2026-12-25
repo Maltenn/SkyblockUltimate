@@ -45,6 +45,8 @@
   "skyblockultimate.setting.mining.breakpoints.ping_ticks": "Extra time for your ping, ticks",
   "skyblockultimate.setting.mining.breakpoints.ping_ticks.desc": "A tick is a twentieth of a second.",
   "skyblockultimate.setting.mining.breakpoints.alert_breakpoint": "Say when a block breaks faster",
+  "skyblockultimate.setting.mining.breakpoints.smooth_cracks": "Smooth cracks on the block you mine",
+  "skyblockultimate.setting.mining.breakpoints.smooth_cracks.desc": "They grow evenly with your Mining Speed instead of in jumps. Only a picture: blocks break as fast as before.",
   "skyblockultimate.feature.mining.carpets.words": "royal mines recolor floor wool block change visible mithril grey",
   "skyblockultimate.setting.mining.carpets.color": "New carpet color",
   "skyblockultimate.setting.mining.carpets.gray": "Change gray carpets",

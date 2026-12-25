@@ -19,6 +19,7 @@
     "AbstractSignEditScreenAccessor",
     "ArmorStandPushMixin",
     "BlockEffectsMixin",
+    "BreakCrackMixin",
     "BossBarMaskMixin",
     "ChatMaskMixin",
     "DebugEntryMaskMixin",

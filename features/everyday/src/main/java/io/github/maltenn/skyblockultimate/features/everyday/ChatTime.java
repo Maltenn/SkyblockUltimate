@@ -3,17 +3,16 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay.Line;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /** Cache the visible minute separately from the full-resolution hover. */
 final class ChatTime {
-    private static final DateTimeFormatter HOVER = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm:ss", Locale.ENGLISH);
-    private final DateTimeFormatter format;
+    private final DateTimeFormatter format, whole;
     private final ZoneId zone;
     private final int period;
     private long bucket = Long.MIN_VALUE;
@@ -24,13 +23,9 @@ final class ChatTime {
     ChatTime(String mode, ZoneId zone) {
         this.zone = zone;
         period = mode.endsWith("_seconds") ? 1000 : 60000;
-        format = DateTimeFormatter.ofPattern(switch (mode) {
-            case "24h" -> "HH:mm";
-            case "24h_seconds" -> "HH:mm:ss";
-            case "12h" -> "h:mm a";
-            case "12h_seconds" -> "h:mm:ss a";
-            default -> throw new IllegalArgumentException(mode);
-        }, Locale.ENGLISH);
+        String style = mode.startsWith("12h") ? "12h" : "24h";
+        format = ClockFormat.of(period == 1000 ? "HH:mm:ss" : "HH:mm", style);
+        whole = ClockFormat.of("d MMM yyyy, HH:mm:ss", style);
     }
 
     Insert mark(Line line) {
@@ -44,7 +39,7 @@ final class ChatTime {
                 spans = List.of(new Span(format.format(local) + " ", 0x808080, false));
                 bucket = current;
             }
-            hover = Optional.of(HOVER.format(local));
+            hover = Optional.of(whole.format(local));
             second = seconds;
         }
         return new Insert(line.start(), spans, hover);

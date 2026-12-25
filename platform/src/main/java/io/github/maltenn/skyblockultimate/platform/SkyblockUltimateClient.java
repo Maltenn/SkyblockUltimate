@@ -19,9 +19,11 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.alert.NarratorState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.time.PcClock;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -118,6 +120,7 @@ import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
@@ -275,6 +278,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** How far the PC clock is off, from the answers to our own downloads. */
     private final ServerTime serverTime = new ServerTime();
     private ValuePublisher<Long> clockValue;
+    private ValuePublisher<String> narratorValue;
+    private int narratorTicks;
     private ElectionService election;
     /** Our own online backend: off unless the player switches it on, and without an address for now. */
     private OnlineHost online;
@@ -631,7 +636,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         UpdateCommand.register(notifier, kernel.services().get(Links.class), () -> openPage = () ->
                 Minecraft.getInstance().gui.setScreen(new ReleasesScreen(hud, notifier, () -> null)));
         PicturesCommand.register(newest -> openPage = () -> Minecraft.getInstance().gui.setScreen(
-                new PicturesScreen(hud, ImageClipboard.detect(), newest, () -> null)));
+                new PicturesScreen(hud, kernel.settings().get(ClockFormat.STYLE), ImageClipboard.detect(), newest, () -> null)));
         DiagnosticsCommand.register(this);
         PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
                 text -> services.alerts().chat(text), kernel.settings(), () -> {
@@ -705,6 +710,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
         valuationValue.set("market");
         clockValue = session.values().publish(PcClock.OFF_SECONDS);
+        narratorValue = session.values().publish(NarratorState.MUTED);
         services.registerPrices(kernel, prices);
         AliasHost.register(session, services.commandAliases());
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
@@ -911,6 +917,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             if (groundItems != null) groundItems.tick(client, session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
+            BreakCrackHook.tick(client, services.breakCracks(), session.context().onSkyblock());
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
             BodyFadeHook.tick(client, services.bodyFades(), session.context().onSkyblock());
             if (reeledItems != null) reeledItems.tick(client, session.context().onSkyblock());
@@ -937,6 +944,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("items", items::tick);
         safely("valuation", this::tickValuation);
         safely("clock", () -> serverTime.offSeconds().ifPresentOrElse(clockValue::set, clockValue::clear));
+        // The sliders change by hand, so every ten seconds is soon enough.
+        if (narratorTicks++ % 200 == 0) {
+            safely("narrator", () -> NarratorLook.muted().ifPresentOrElse(narratorValue::set, narratorValue::clear));
+        }
         safely("prices", () -> prices.tick(session.context().onSkyblock()));
         safely("election", () -> election.tick(session.context().onSkyblock()));
         safely("online", () -> online.tick(client, session.context().onSkyblock()));

@@ -42,7 +42,7 @@ About 60 names or lines of foraging and mining were made clearer, no id changed:
 
 - ~~**Hunting profit for all items.**~~ Done (2026-12-25): the shard card counts what else comes in with a hunting tool.
 - **Planner for fusions.** The recipe lists we found have no licence we can use.
-- **HotM costs** still has up to three rows per perk in the panel. The hover card of the Heart of the Forest would suit it.
+- ~~**HotM costs** still has up to three rows per perk in the panel.~~ Done: five cheapest, and a card under the pointer.
 - **Shard goals and imports from SkyShards,** and foraging chat filters: another work package has them.
 
 ## Not taken, on purpose

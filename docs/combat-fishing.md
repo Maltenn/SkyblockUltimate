@@ -2840,6 +2840,9 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
+- Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
+  Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command
+  (its `-` row) is taken off again, and items you threw down and picked up within 15 seconds are no loot.
 - Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
   Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
   Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned
@@ -2893,8 +2896,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   and which rare drops appear in both chat and sacks.
 - Check exact auto-slayer bank wording, whether the purse loses one exact fee (half under
   Aatrox), typical Scavenger gains and whether Riftstalker's Covenant Seal enters a sack.
-- Follow-ups outside #338 include inventory-only loot (needs inventory differences),
-  Motes accounting, an item list with per-item drop rates and a reset button in a screen.
+- Follow-ups outside #338 include Motes accounting, an item list with per-item drop rates and a reset button in a screen.
 
 #### Fight timer and records (#416, `combat.slayer_best`)
 
@@ -3737,6 +3739,9 @@ and trophies. Before any priced loot the counts lead as usual.
   Missing prices contribute nothing. Direct coin catches count at face value.
 - `fishing.tracker.leave_out` takes parts of item names split by commas, such as `sponge, raw fish`.
   Those catches add nothing from then on.
+- **By kind** in the details adds up Fish, Trophies (Trophy Fish and Frogs), Creature drops, Shards, Gear, Other and
+  Coins, the most first, once two kinds came in (`fishing.profit_kinds`). `fishing.tracker.count_fish`, `count_trophies`,
+  `count_creatures`, `count_shards`, `count_gear` and `count_other` leave a kind out, for catches from then on.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
   NPC price. `+` marks a total that misses catches without one, also per fishing area, and
   `fishing.profit_unpriced` counts them. Earlier catches keep their value.
@@ -5978,7 +5983,8 @@ animal collector's place is one block from Spaceman, the shepherd's five from Sh
 A temporary waypoint, beam, label and block
 outline appear automatically. The card shows rounded distance. Within four
 blocks sideways and six up or down, **Treasure around here · Gorge cave** appears once for that example.
-The marker and row stay for another 60 seconds to allow digging, then go, found or not.
+The marker and row stay for another 60 seconds to allow digging, then go, found or not. A right click on a chest within three blocks of the marker ends it at once.
+**Not checked live:** that the treasure is a chest block. If it is something else, only the timer ends it.
 Before a riddle nothing shows.
 
 All switches under `world.barn_clues.` default on. `enabled` controls the feature,
@@ -9341,6 +9347,9 @@ saves nothing. Opening a menu hides the HUD card.
 In **Challenges**, the menu panel shows each test, a dash for untried tests, total points, belt
 and the gap to the next belt. Best gain picks the cheapest next rank, breaking ties in test order.
 Thresholds are bundled. The panel uses the shared menu layout so item tooltips keep priority.
+
+An open Dojo quest in the **Faction Quests** tab widget outlines its test there, with the rank it needs in the corner
+(`quest_mark`, on). Quests already done, and a player without the widget, get no mark.
 
 | Test | Display | Limits |
 | --- | --- | --- |

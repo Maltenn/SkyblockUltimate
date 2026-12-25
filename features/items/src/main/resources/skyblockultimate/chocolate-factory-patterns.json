@@ -73,6 +73,17 @@
     ]
   },
   {
+    "key": "lore.chocolate_factory.place",
+    "confidence": "OBSERVED",
+    "source": "SkyHanni CFDataLoader.kt leaderboard.place",
+    "regex": "You are #(?<place>[1-9][0-9,]{0,11})(?: in all-time)?(?: Chocolate\\.)?",
+    "examples": [
+      "You are #5,139 in all-time Chocolate.",
+      "You are #5,139 in all-time",
+      "You are #114"
+    ]
+  },
+  {
     "key": "lore.chocolate_factory.barn",
     "confidence": "VERIFIED",
     "source": "live recording 2026-12-14_09-51-05, SkyHanni CFDataLoader.kt barn.amount",

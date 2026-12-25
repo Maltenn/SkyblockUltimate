@@ -22,13 +22,13 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The player's screenshots ({@code /sbu screenshots}): all of them small, one of them large, and a copy of it
@@ -52,12 +52,9 @@ public final class PicturesPage extends Component {
     public record Tile(Picture picture, Rect rect) {}
 
     static final float PAD = 8, GAP = 6, TILE_W = 104, CAPTION = 12, BUTTON_H = 18;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH)
-            .withZone(ZoneId.systemDefault());
-    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH)
-            .withZone(ZoneId.systemDefault());
 
     private final Host host;
+    private final DateTimeFormatter date, shortDate;
     private final Button folder = adopt(new Button("Folder", this::folder));
     private final Button all = adopt(new Button("All", this::closePicture));
     private final Button newer = adopt(new Button("Newer", () -> step(-1)));
@@ -89,8 +86,11 @@ public final class PicturesPage extends Component {
     private Rect sheet = Rect.EMPTY;
     private Rect room = Rect.EMPTY;
 
-    public PicturesPage(Host host) {
+    /** @param clock the {@link ClockFormat#STYLE} of the player */
+    public PicturesPage(Host host, String clock) {
         this.host = host;
+        date = ClockFormat.of("d MMM yyyy, HH:mm", clock).withZone(ZoneId.systemDefault());
+        shortDate = ClockFormat.of("d MMM, HH:mm", clock).withZone(ZoneId.systemDefault());
     }
 
     // ---- what the platform tells ----------------------------------------------------------------
@@ -280,8 +280,8 @@ public final class PicturesPage extends Component {
                 + (message.isEmpty() ? "" : ", " + message);
     }
 
-    private static String name(Picture picture) {
-        return DATE.format(Instant.ofEpochMilli(picture.time()));
+    private String name(Picture picture) {
+        return date.format(Instant.ofEpochMilli(picture.time()));
     }
 
     private List<Component> buttons() {
@@ -454,7 +454,7 @@ public final class PicturesPage extends Component {
             Rect r = tile(i);
             out.fillRect(r.x(), r.y(), r.width(), r.height() - CAPTION, 0, theme.color(ThemeTokens.SURFACE_SUNKEN));
             if (i == chosen) out.strokeRect(r.x(), r.y(), r.width(), r.height() - CAPTION, 1, 0, theme.color(ThemeTokens.FOCUS_RING));
-            text(out, ctx, SHORT.format(Instant.ofEpochMilli(pictures.get(i).time())), r.x() + 1, r.bottom() - CAPTION + 2, r.width() - 2,
+            text(out, ctx, shortDate.format(Instant.ofEpochMilli(pictures.get(i).time())), r.x() + 1, r.bottom() - CAPTION + 2, r.width() - 2,
                     i == chosen ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED);
         }
         int rows = Math.ceilDiv(pictures.size(), columns);

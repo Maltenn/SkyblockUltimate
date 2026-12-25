@@ -42,6 +42,8 @@ final class FactoryPatterns {
     static final TextPattern UPGRADE = ALL.get("lore.chocolate_factory.upgrade");
     /** Source: live recording 2026-12-14_09-51-05, SkyHanni CFDataLoader.kt barn.amount; VERIFIED */
     static final TextPattern BARN = ALL.get("lore.chocolate_factory.barn");
+    /** Source: SkyHanni CFDataLoader.kt leaderboard.place; OBSERVED */
+    static final TextPattern PLACE = ALL.get("lore.chocolate_factory.place");
     /** Source: Skyblocker ChocolateFactorySolver.java, no example strings; UNVERIFIED */
     static final TextPattern NEXT_RATE = ALL.get("lore.chocolate_factory.next_rate");
     /** Source: live recording 2026-12-14_09-51-05; VERIFIED */

@@ -163,4 +163,70 @@ class PartyInviteCardTest {
         game.kernel().features().refresh();
         assertTrue(offers.offering(Kind.ACCEPT_INVITE).isEmpty());
     }
+
+    private boolean boop() {
+        return game.session().values().get(PartyInviteCard.VIEW).filter(PartyInviteCard.View::boop).isPresent();
+    }
+
+    @Test
+    void aBoopOffersToInviteOnlyWhenAsked() {
+        chat("From [MVP+] Eisengolem: Boop!");
+        assertFalse(boop());
+        game.kernel().settings().set(PartyInviteCard.BOOP, true);
+        assertTrue(boop(), "still news");
+        assertEquals("", from());
+        offers.seen(Kind.INVITE, true);
+        advance(1);
+        assertEquals(Press.NOTHING, offers.press(Kind.ACCEPT_INVITE, sent::add));
+        assertEquals(Press.SENT, offers.press(Kind.INVITE, sent::add));
+        assertEquals(Press.NOTHING, offers.press(Kind.INVITE, sent::add));
+        assertEquals(List.of("party invite Eisengolem"), sent);
+        assertFalse(boop());
+        chat("From nea89o: Boop! come");
+        chat("To nea89o: Boop!");
+        chat("Party > nea89o: Boop!");
+        assertFalse(boop());
+        chat("From nea89o: Boop!");
+        advance(29);
+        assertTrue(boop());
+        advance(1);
+        assertFalse(boop());
+    }
+
+    @Test
+    void whoeverInvitesAfterABoopNeedsNoInvite() {
+        game.kernel().settings().set(PartyInviteCard.BOOP, true);
+        chat("From nea89o: Boop!");
+        invite("[VIP] nea89o");
+        offers.seen(Kind.ACCEPT_INVITE, true);
+        advance(1);
+        assertEquals(Press.SENT, offers.press(Kind.ACCEPT_INVITE, sent::add));
+        assertFalse(boop(), "joining is the answer");
+        assertTrue(offers.offering(Kind.INVITE).isEmpty());
+        chat("You have joined [VIP] nea89o's party!");
+        assertFalse(boop());
+        assertEquals(List.of("party accept nea89o"), sent);
+    }
+
+    @Test
+    void anInviteGoesBeforeABoop() {
+        game.kernel().settings().set(PartyInviteCard.BOOP, true);
+        chat("From nea89o: Boop!");
+        offers.seen(Kind.INVITE, true);
+        invite("Steve");
+        assertEquals("Steve", from());
+        assertFalse(boop());
+        advance(1);
+        assertEquals(Press.NOTHING, offers.press(Kind.INVITE, sent::add));
+        chat("The party invite from Steve has expired.");
+        assertTrue(boop());
+        assertEquals(Press.LOOK, offers.press(Kind.INVITE, sent::add), "the press was about the invite");
+        String apple = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2", "dynamic", "Apple", apple);
+        game.ticks(10);
+        assertTrue(boop(), "a warp keeps it");
+        game.warp("mini3", "hub", "Banana", "00000000-0000-0000-0000-000000000002");
+        game.ticks(10);
+        assertFalse(boop(), "another profile does not");
+    }
 }

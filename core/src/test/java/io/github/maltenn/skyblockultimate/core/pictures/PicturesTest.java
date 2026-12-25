@@ -34,7 +34,7 @@ class PicturesTest {
             public void save(Picture picture, PictureEdit edit) { calls.add("save " + edit.crop() + edit.hidden().size()); }
             public void delete(Picture picture) { calls.add("delete " + picture.name()); }
             public void folder() { calls.add("folder"); }
-        });
+        }, "24h");
         var clock = new AnimationClock();
         clock.setReducedMotion(true);
         root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, new Clipboard.Memory()));
