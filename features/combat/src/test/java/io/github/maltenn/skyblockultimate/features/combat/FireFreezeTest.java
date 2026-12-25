@@ -214,13 +214,13 @@ class FireFreezeTest {
         game.accept(new Facts.Chat(GameText.of("Party > [MVP+] Alex: Oh? You found my Guardians' one weakness?"), false));
         assertTrue(values.get(PROFESSOR_TENTHS).isEmpty());
         professor();
-        assertEquals(60L, values.get(PROFESSOR_TENTHS).orElseThrow());
-        advance(3900);
+        assertEquals(30L, values.get(PROFESSOR_TENTHS).orElseThrow());
+        advance(900);
         assertEquals(21L, values.get(PROFESSOR_TENTHS).orElseThrow());
         assertTrue(card().contains("Cast in 2.1s"));
         advance(2100);
         advance(100);
-        assertEquals(List.of(Map.of("seconds", 6.0)), cues);
+        assertEquals(List.of(Map.of("seconds", 3.0)), cues);
         assertEquals("Cast Fire Freeze", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertTrue(card().contains("Cast now"));
         advance(2900);
@@ -282,6 +282,7 @@ class FireFreezeTest {
 
     @Test
     void disablingClearsEverything() {
+        settings.set(PROFESSOR_SECONDS, 6.0);
         professor();
         click();
         spend();

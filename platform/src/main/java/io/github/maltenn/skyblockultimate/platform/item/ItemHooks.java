@@ -44,6 +44,7 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -419,7 +420,7 @@ public final class ItemHooks {
                 }
                 if (!edits.isEmpty()) {
                     int start = lore.isEmpty() && dye != null ? lines.size()
-                            : LoreSplice.locate(lines, lore, Component::getString);
+                            : LoreSplice.locate(lines, lore, GameTexts::plain);
                     if (start >= 0) {
                         if (rewrite) beforeEdits = List.copyOf(lines);
                         var originals = List.copyOf(lines.subList(start, start + lore.size()));

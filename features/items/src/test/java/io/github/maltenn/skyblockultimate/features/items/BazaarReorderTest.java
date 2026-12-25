@@ -221,4 +221,10 @@ class BazaarReorderTest {
         assertTrue(values.get(SIDE).isEmpty());
         assertTrue(game.services().menuButtons().buttons(current).isEmpty());
     }
+
+    @Test
+    void marketPricesShowOneDecimal() {
+        assertEquals("6134.4", ReorderCard.market(6134.400000000001));
+        assertEquals("770", ReorderCard.market(770.04));
+    }
 }

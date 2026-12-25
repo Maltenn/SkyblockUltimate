@@ -216,7 +216,7 @@ public final class CrystalNucleus implements Feature {
                 }
                 updates.put(c, switch (match.group("status").toLowerCase(Locale.ROOT)) {
                     case "placed" -> Status.PLACED;
-                    case "found" -> Status.FOUND;
+                    case "found", "not placed" -> Status.FOUND;
                     default -> Status.MISSING;
                 });
             });

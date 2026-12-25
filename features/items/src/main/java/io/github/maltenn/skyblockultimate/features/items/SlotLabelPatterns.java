@@ -62,11 +62,11 @@ final class SlotLabelPatterns {
             "Vacuum Bag: 2,161  Pests", "Vacuum Bag: 2,161  Pests",
             "Vacuum Bag: 1 Pest", "Vacuum Bag: 444 Pests", "Vacuum Bag: 1,652 Pests",
             "Pests in Bag: 1,234", "Pests Stored: 39");
-    /** Source: SkyHanni ItemDisplayOverlayFeatures.kt; OBSERVED */
+    /** Source: live recording 2026-12-17 (Auctions Browser); VERIFIED. The trade lines have no reference */
     static final TextPattern LISTED = TextPattern.of(
             "item.slot_label.listed",
             "(?:(?:Seller|Auctioneer|Starting bid|Top bid|Buy it now|Trading with|Offered by): .+|(?:In Trade|Click to trade!|Click to inspect!?))",
-            "Seller: Alex", "Trading with: Sam");
+            "Seller: Player1", "Buy it now: 2,000 coins", "Click to inspect!", "Trading with: Player2");
     /** Source: SkyHanni ItemDisplayOverlayFeatures.kt; OBSERVED */
     static final TextPattern SKYBLOCK_LEVEL = TextPattern.anchored(
             "menu.slot_label.skyblock_level", "SkyBlock Level",
@@ -102,11 +102,11 @@ final class SlotLabelPatterns {
             "menu.slot_label.upgrade_tier", "Current Tier:",
             "Current Tier: (?<tier>[0-9]{1,3})/(?<max>[1-9][0-9]{0,2})",
             "Current Tier: 6/9", "Current Tier: 7/9", "Current Tier: 3/5", "Current Tier: 10/10");
-    /** Source: Skyblocker StatsTuningAdder.java; OBSERVED */
+    /** Source: SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java ("Stat has"); OBSERVED. The other labels have no reference */
     static final TextPattern TUNING_STAT = TextPattern.anchored(
             "menu.slot_label.tuning_stat", ": ",
             "(?:Stat has|Points(?: (?:Assigned|Allocated))?|Assigned Points|Tuning Points): (?<points>" + COUNT + ")(?: points?)?",
-            "Stat has: 1 point", "Stat has: 12 points", "Points: 4", "Points Assigned: 35");
+            "Stat has: 3 points", "Stat has: 1 point", "Points: 4", "Points Assigned: 35");
     /** Source: Skyblocker StatsTuningAdder.java; OBSERVED */
     static final TextPattern TUNING_UNASSIGNED = TextPattern.anchored(
             "menu.slot_label.tuning_unassigned", "Unassigned",
@@ -117,11 +117,11 @@ final class SlotLabelPatterns {
             "menu.slot_label.guide", "Guide",
             PAGE + "(?:(?:SkyBlock )?Guide ➜ [^ ].*|(?<stones>Power Stones Guide))",
             "Guide ➜ Farming", "Power Stones Guide");
-    /** Source: Skyblocker SkyblockGuideAdder.java; OBSERVED */
+    /** Source: live recording 2026-12-14 (Guide ➜ Professional), Skyblocker SkyblockGuideAdder.java; VERIFIED */
     static final TextPattern GUIDE_MARK = TextPattern.of(
             "menu.slot_label.guide_mark",
             "(?<mark>[✔✓✖✗✘]) *.+",
-            "✔ Craft a Pickaxe", "✖ Reach Combat V");
+            "✖ Donate Fossils", "✖ Dungeon Floors", "✔ Donate Fossils");
     /** Source: Skyblocker PowerStonesGuideAdder.java; OBSERVED */
     static final TextPattern STONE_LEARNED = TextPattern.anchored(
             "menu.slot_label.stone_learned", "Learned:",
@@ -155,11 +155,11 @@ final class SlotLabelPatterns {
             "menu.slot_label.level_suffix", " ",
             ".+ (?<level>" + LEVEL + ")",
             "Cave Spider IV", "Cave Spider 5", "Blobfish XIV", "Zombie IX", "Sea Walker 12");
-    /** Source: Skyblocker EnchantmentLevelAdder.java (Bazaar books carry the level as the last word); OBSERVED */
+    /** Source: live recording 2026-12-14 (a book page writes the level as a number, "Angler 6"), Skyblocker EnchantmentLevelAdder.java (roman); VERIFIED */
     static final TextPattern BAZAAR_BOOK = TextPattern.anchored(
             "menu.slot_label.bazaar_book", " ",
-            "(?!(?:BUY|SELL) ).+ (?<level>" + ROMAN + ")",
-            "Sharpness V", "Ultimate Wise IV");
+            "(?!(?:BUY|SELL) ).+ (?<level>" + ROMAN + "|[1-9][0-9]?)",
+            "Angler 6", "Fire Aspect 3", "Sharpness V", "Ultimate Wise IV");
     /** Source: Skyblocker ChipLevelAdder.java (title); OBSERVED */
     static final TextPattern CHIP_MENU = TextPattern.of(
             "menu.slot_label.chip_menu", PAGE + "Manage Chips", "Manage Chips", "(1/2) Manage Chips");

@@ -224,7 +224,7 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
         String text = ReorderCard.decimal(active.price().getAsDouble());
         if (!text.matches("[0-9]{1,15}(?:[.][0-9])?")) return List.of();
         var top = market();
-        String label = active.beaten(top) ? "Old price · best now " + ReorderCard.decimal(top.getAsDouble()) : "Old price";
+        String label = active.beaten(top) ? "Old price · best now " + ReorderCard.market(top.getAsDouble()) : "Old price";
         return List.of(new Suggestion(text, label));
     }
 

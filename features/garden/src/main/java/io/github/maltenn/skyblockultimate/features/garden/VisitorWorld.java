@@ -160,7 +160,7 @@ public final class VisitorWorld implements Feature {
                 boolean accept = button.reset(item.name()).matches();
                 for (String raw : item.lore()) {
                     String line = raw.strip();
-                    if (count.reset(line).matches()) accepted = OptionalInt.of(Integer.parseInt(count.group("count")));
+                    if (count.reset(line).matches()) accepted = OptionalInt.of(Integer.parseInt(count.group("count").replace(",", "")));
                     if (accept) {
                         ready |= give.reset(line).matches();
                         missing |= shortfall.reset(line).matches();
