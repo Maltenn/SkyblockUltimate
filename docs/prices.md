@@ -192,6 +192,8 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
+| [`items.bulk_sell`](#sell-everything-check-itemsbulk_sell) | On Sell Inventory Now and Sell Sacks Now: the gain as sell offers or at an NPC, the worst price, and a second click before a bad sale | `bulk_sell.tooltip`, `.ask`, `.min_loss`, `.min_gain_percent`, `.keep` |
+| [`items.book_route`](#cheaper-enchanted-books-itemsbook_route) | Lower books and an Anvil for less than the book itself, and held books that sell better combined | `book_route.panel`, `.tooltip`, `.min_percent`, `.min_coins` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
@@ -3393,7 +3395,9 @@ The helper compares enchantments only. Check that the game accepts the item.
 
 With both sides filled, **Preview** compares the game's enchanted result with
 the left item. Otherwise **Expected** uses `EnchantTable`. Equal normal enchants
-stop at the table level (at most V), Ultimates at their maximum. The card flags
+stop at the level the community wiki names for the Anvil (Life Steal, Experience and
+Dedication III, First Strike IV, most others V), else at the table's top level.
+Feather Falling and Infinite Quiver combine again from VI to X. The card flags
 wasted levels, conflicts, Ultimate swaps and stacking enchants. It shows at most
 six rows and never clicks, moves items or blocks Combine.
 
@@ -4493,6 +4497,49 @@ acquisition and rounds intermediate batches up. Consumers can cache against `ver
 The viewer's kind filter has no effect on prices. Live Hub recordings are still needed to
 compare NEU keys with pet, enchanted book, rune and shard price keys.
 
+## Sell everything check (`items.bulk_sell`)
+
+The Bazaar's Sell Inventory Now and Sell Sacks Now buttons list the dearest products they would sell. Under
+"You earn" we add, only when there is something to gain:
+
+- **As sell offers:** the total and the extra coins, from `min_gain_percent` (5) up. "Or more" means part of the
+  sale is unknown.
+- **An NPC pays:** what products that an NPC buys for more would bring there.
+- **Bad price:** the product that loses the most among those going for under half of an offer or NPC price.
+
+The tax is read from the button itself (its lines are before tax, "You earn" is after), so Bazaar Flipper levels
+count. An offer price is ignored when fewer than ten, or fewer than you would sell, are bought in a week. "Other
+items" are filled in from your inventory or sacks only when they add up to Hypixel's own sum within 10%, because
+the Instasell Ignore List and category pages leave products out.
+
+The first click is held back, and a second within three seconds sells, when items at under half price lose
+`min_loss` (500,000) coins together, or the sale holds something from `keep` (Recombobulator 3000 and Booster
+Cookie), an item locked with `/sbu protect`, or a stack in a [locked slot](#slot-locks-436-itemsslot_lock). An
+item hidden inside "Other items" is only noticed when that sum agrees.
+
+**Text.** Button names and lines come word for word from our recording of 2026-12-14. No reference mod reads them.
+**Not verified yet.** That a held-back click leaves the menu as it was: playtest step `bulk_sell`.
+
+## Cheaper enchanted books (`items.book_route`)
+
+Two books of one level make the next at an Anvil. We compare a book with 2, 4, 8 or 16 lower ones, walking up the Bazaar's sell offers, so a route needs enough books on sale. It shows
+
+- beside the book's Bazaar page: what to buy, the saving and the number of Anvil combines,
+- in the Bazaar's book lists: one line under the highest level,
+- on a book under Shift.
+
+From `min_percent` (5) and `min_coins` (50,000) saved. When nobody offers the book itself, the cheapest route is
+shown without a saving if it costs `min_coins` or more. A book you hold enough copies of says "Combine 2 to V before selling" when that pays more
+after tax. Anvil XP levels are not priced. Nothing shows under NPC valuation.
+
+Only enchantments and levels count whose own page on the community wiki says how far books combine (read
+2026-12-24, list in `EnchantTable`). Our recorded prices of 2026-12-14 fit it. Most stop at V. Experience, Life
+Steal, Dedication and Flowstate stop at III, First Strike and Triple-Strike at IV: their higher books are never made
+from lower ones, so nothing shows there. Drain, One For All and every enchantment without such a line stay silent.
+SkyHanni, Skyblocker and the NEU data name no levels. Skysoft's list of sources agrees with the wiki.
+
+**Not verified yet.** A recorded product page of a book, and an Anvil combine of each listed enchantment.
+
 ## Museum (`items.museum`)
 
 Open Your Museum and visit category pages to learn missing entries on this profile.
@@ -4521,6 +4568,11 @@ and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 | `sort` | `xp_per_coin` | Lowest coins per XP, `cheapest` or highest `xp` |
 | `owned_first` | on | Prioritize complete holdings |
 | `hide_soulbound` | off | Omit soulbound rows |
+| `resale_min` | 1,000,000 | From this price a tooltip warns that donating binds the item. 0 turns it off |
+
+**What a donation costs.** A donated item becomes soulbound. An item you could still sell for `resale_min` or
+more says so with its price, and its panel row no longer comes first as "owned": it ranks by coins per XP like
+something you would buy. Soulbound copies keep their head start. Nothing changes under NPC valuation.
 
 Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
 `xp`, `xp_total`, task `percent` (profile fraction until known), observed `missing`,
@@ -4528,7 +4580,9 @@ Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
 `items.museum_donated` and `items.museum_category_complete` require an observed
 transition since the last warp. The first reading stays quiet.
 
-**Not verified yet.** Record page titles and counts, gray set names, donated lore,
+**Not verified yet.** That a donated item turns soulbound comes from the wiki
+([skills-collections-progression.md](game/skills-collections-progression.md)), not from a recording.
+Record page titles and counts, gray set names, donated lore,
 confirmation slots, donation chat and remaining category lore. No donated-lore
 pattern is active pending evidence. Check panel placement against long tooltips.
 

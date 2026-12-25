@@ -1022,6 +1022,24 @@
           "optional": true
         },
         {
+          "id": "bulk_sell",
+          "title": "Sell buttons and books",
+          "todo": [
+            "Bazaar: hover Sell Inventory Now and Sell Sacks Now",
+            "Carry a Recombobulator, click Sell Inventory Now once",
+            "Hover ultimate books in the Bazaar list, open one",
+            "Hover an undonated item worth over 1M"
+          ],
+          "judge": [
+            "Offer and NPC gains match the product pages",
+            "The first click is held back with a reason",
+            "Combine cost matches the lower book's offers",
+            "The donation warns that it binds the item"
+          ],
+          "enable": ["items.bulk_sell", "items.book_route", "items.museum"],
+          "optional": true
+        },
+        {
           "id": "protect",
           "title": "Item protection",
           "todo": [

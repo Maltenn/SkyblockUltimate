@@ -126,6 +126,10 @@ what is the star in tooltips > items.modified_mark
 which mod changed this line > items.modified_mark
 museum missing items > items.museum
 what can i donate > items.museum
+sell inventory now warning > items.bulk_sell
+sell all sacks bazaar loss > items.bulk_sell
+combine books cheaper > items.book_route
+cheapest ultimate enchant > items.book_route
 npc shop profit > items.npc_shop
 npc flipping > items.npc_shop
 fishy treat prices > items.npc_shop

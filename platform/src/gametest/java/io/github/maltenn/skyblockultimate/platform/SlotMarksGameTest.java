@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
@@ -41,6 +42,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -105,6 +107,7 @@ final class SlotMarksGameTest {
             previews();
             narrowPanels();
             shops();
+            sellEverything();
             egglocator();
             commands();
         } finally {
@@ -117,6 +120,20 @@ final class SlotMarksGameTest {
                 mod.kernel().features().refresh();
             });
         }
+    }
+
+    /** The first click on the Bazaar's sell-all button is kept while the sale holds a listed item, the second passes. */
+    private void sellEverything() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(47, plain(Items.CHEST, "Sell Inventory Now", " 1x Recombobulator 3000 for 5,000,000 coins", "",
+                "You earn: 4,950,000 coins", "", "Click to sell!"));
+        openMenu(chest, "Bazaar ➜ Farming");
+        context.runOnClient(c -> {
+            check.accept("Sell Inventory Now asks first",
+                    !ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
+            check.accept("A second click sells", ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
+        });
+        close();
     }
 
     private void egglocator() {
