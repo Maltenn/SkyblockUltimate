@@ -24,7 +24,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 - Active pet and level: Autopet and summon messages with the star of a favourite pet
 - Exp Sharing: No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito
 - Rabbit collection: COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit
-- Factory upgrades: The next level's rate in an employee's lore, such as +10 Chocolate per second
+- Chocolate Factory upgrades: The next level's rate in an employee's lore, such as +10 Chocolate per second
 
 **Stop 2** (2 min). /wardrobe and /boostercookie. Open a recipe you cannot craft and hover Supercraft. Open a backpack with a star in its title.
 
@@ -63,7 +63,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 **Stop 6** (4 min). Bazaar: put up a cheap sell offer at your own price, claim it when it fills. Sell one Cobblestone to an NPC.
 
 - Bazaar flips: [Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!
-- Cancelled orders: The words on the sign when you set your own price: price, coins or pay
+- Canceled Bazaar orders: The words on the sign when you set your own price: price, coins or pay
 - Daily NPC sales: A sale for exactly 1 coin, or for part of a coin
 
 **Stop 7** (3 min). Museum: open every category, one second page, Armor Sets and a search sign.
@@ -131,7 +131,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 - Tree gifts: BONUS GIFT (2)
 - Tree gifts: (0.1% - 0.4%) or (2) after a drop
 - Clean tree cutting: Size and count of the flying blocks and axe sparks
-- Wood rates: Fig Log, Mangrove Log and Helix Log in the sack hover
+- Wood tracker: Fig Log, Mangrove Log and Helix Log in the sack hover
 - Forest perks: 1,331 Forest Whispers / Tokens Spent: 9 / Tier 7 / a perk's Disabled line / the names of the other buttons
 - Hunting Box: Requires Hunting Level 15!
 - Hunting Box: Query: hey
@@ -164,7 +164,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Bazaar flips | [Bazaar] Claimed 150 coins from selling 5x Clay at 30 each! | Claim the coins of a filled sell offer (`hub.bazaar`) | No realised profit for a sell offer |
-| Cancelled orders | The words on the sign when you set your own price: price, coins or pay | Set a custom price for a Bazaar order (`hub.bazaar`) | No price suggestion on the sign |
+| Canceled Bazaar orders | The words on the sign when you set your own price: price, coins or pay | Set a custom price for a Bazaar order (`hub.bazaar`) | No price suggestion on the sign |
 | Daily NPC sales | A sale for exactly 1 coin, or for part of a coin | Sell one Cobblestone to an NPC (`hub.npc_limit`) | That one sale is left out of the daily limit (a tiny amount) |
 | Minion storage | Time Between Actions: 14s / Max Storage: 64 | Open any minion and hover it in its menu (`hub.minion_text`) | No production estimate, and the storage size is guessed from the slots |
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
@@ -212,7 +212,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Visitor shopping list | Wheat x2 (Missing) in the offer lore | Open a visitor whose items you lack (`garden.visitors`) | Single missing items are not marked, own stock is still compared |
 | Garden level | Earn Garden experience by as the first lore line of the Garden icon in the SkyBlock Menu | Open the SkyBlock Menu in the Garden and hover the Garden icon (`garden.level_stereo`) | Garden XP is not read from that one menu (Desk and Garden Levels are proven) |
 | Rabbit collection | COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit | Open a page of Hoppity's Collection in /cf (`events.hoppity_collection`) | Opening the collection does not store rabbits by rarity |
-| Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
+| Chocolate Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (136, 6 off by default)
@@ -220,7 +220,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Enchanted Clock | Greenhouse, and the longer names (Fann, Kat, The Forge) | Open the Enchanted Clock with the Greenhouse unlocked (`hub.enchanted_clock`) | The Greenhouse boost gets no own name on the card |
-| Tia’s 9f relays | 9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done! | Do one relay job for Tia (`hub.tia_relays`) | No relay card and no chip order |
+| Tia's 9f relays | 9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done! | Do one relay job for Tia (`hub.tia_relays`) | No relay card and no chip order |
 | Clock and events | Year of the Seal in year 534, Year of the Witch in year 536, each again after 12 years | Compare with the in-game calendar in those years (`hub.hud`) | The year event is announced in the wrong year |
 | Great Spook helper | Fear: 50 below Stats in the tab list | During the Great Spook, turn on Stats in /tab and look at the tab list (`hub.great_spook`) | Your Fear is missing on the Great Spook card |
 | Carnival helper | Catch a Fish, centred, when the round ends | Finish one round of Catch a Fish (`hub.carnival`) | A fishing round ends late on the card |
@@ -274,7 +274,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Tree gifts | (0.1% - 0.4%) or (2) after a drop | Cut trees on Galatea until a gift shows a range or an amount (`foraging.foraging_tree_gifts`) | A drop with a range or an amount behind it is not counted |
 | Coupon shops | Titles Agatha's Shop and Miria's Shop, Agatha's Coupon x20, 50 Safari Essence | Open Agatha's or Miria's shop and hover five offers, one with essence (`foraging.coupon_shop`) | No coins per coupon, wrong for offers with extra materials, or two cards at once |
 | Clean tree cutting | Size and count of the flying blocks and axe sparks | Cut a tree on Galatea (`foraging.trees`) | Tree debris or axe sparks stay |
-| Wood rates | Fig Log, Mangrove Log and Helix Log in the sack hover | Cut Fig, Mangrove and Helix with sacks and hover the sack line (`foraging.trees`) | Wood per hour stays at zero on Galatea and Torrhus |
+| Wood tracker | Fig Log, Mangrove Log and Helix Log in the sack hover | Cut Fig, Mangrove and Helix with sacks and hover the sack line (`foraging.trees`) | Wood per hour stays at zero on Galatea and Torrhus |
 | Forest perks | 1,331 Forest Whispers / Tokens Spent: 9 / Tier 7 / a perk's Disabled line / the names of the other buttons | Open /hotf, hover the Heart, every button, a perk to level and a disabled one (`foraging.hotf`) | Costs, tokens or tier are missing, or a button counts as a perk |
 | Moonglade Beacon | Name of the pause item in the beacon menu | Open the beacon, press pause and hover the item in both states (`foraging.beacon`) | Paused state of the beacon is wrong |
 | Lasso timing | Hunting Toolkit as an item name | Hold the Hunting Toolkit (`foraging.hunting`) | Little: the item id is checked first |
@@ -296,7 +296,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Croesus chests | Chests expire in 1d 4h | Open Croesus with an unopened run and look at its lore (`dungeons.hub`) | The expiry countdown starts when the run was first seen, so it is too late |
 | Dungeon Party Finder | a requirement that ends in the needed class or dungeon level | Open the dungeon Party Finder with a group above your level (`dungeons.party_finder`) | Groups you cannot join are not dimmed |
 | Blood room | You have failed to prove yourself... / You'll do. / Go, fight! | Clear a Blood room (`dungeons.run`) | Later Blood room waves start no timer |
-| Dungeon bonuses | Mimic Killed! / Mimic on the name tag | Kill the Mimic on Floor 6 or 7 without a party message (`dungeons.run`) | The Mimic bonus shows only after a party message |
+| Mimic, Prince and Bat | Mimic Killed! / Mimic on the name tag | Kill the Mimic on Floor 6 or 7 without a party message (`dungeons.run`) | The Mimic bonus shows only after a party message |
 | Dungeon teammates | Player1 was revived by Player2! | Revive a teammate in a dungeon (`dungeons.run`) | A revived teammate stays marked as a ghost |
 | Personal secrets | Bat or Secret Bat on the name tag | Kill a secret bat and look at your own secret count (`dungeons.run`) | Bats are missing from your own secret count |
 | Livid finder | [BOSS] Azure Livid: Wrong one! / [BOSS] Livid: Oh my shadows! / the health sign after Livid 7M | Fight Livid on Floor 5 and hit a wrong one once (`dungeons.livid`) | Little: the wool still decides and other lines start the fight |
@@ -346,14 +346,14 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
 | Diana gear advice | Equip: [Lvl 100] Griffin, Held Item: Four-Eyed Fish, a rule with Griffin Burrow or Mythological Mob | Open the Autopet menu with a Griffin rule (`events.diana_gear`) | The Griffin rule is reported as missing |
 | Diana profit | Wow! You dug out 1,000 coins! | Dig treasure burrows (`events.diana_loot`) | Coins are missing in Diana profit |
-| Factory upgrades | +2.2x (Time Tower) in Chocolate Production while the tower runs | Start the Time Tower and reopen /cf (`events.chocolate_factory`) | The tower's boost is counted into the normal rate |
+| Chocolate Factory upgrades | +2.2x (Time Tower) in Chocolate Production while the tower runs | Start the Time Tower and reopen /cf (`events.chocolate_factory`) | The tower's boost is counted into the normal rate |
 | Jerry's Workshop | Island closes in: 1h | Press Tab in Jerry's Workshop (`events.winter`) | No closing reminder |
 | Island Beacon | The beacon's tier line in the Beacon menu | Open the Beacon on your island (`events.beacon`) | The beacon tier is not shown |
 | Thin whip trails (off) | The dust a Soul Whip sends | Turn it on and use a Soul Whip (`hub.fish_flay_effects`) | Whip trails stay as thick as before |
 | Player list cards (off) | Dungeon Player1: ... in the tab list | Open the tab list in a dungeon (`hub.tab_widgets`) | The Dungeon party group card never appears; the Party card does |
 | Fire Sale (off) | Starts in: 12m 30s / 2d 4h | Look at the Fire Sales tab section in the hour before a sale (`hub.fire_sale`) | The start time of a Fire Sale is missing in the last hour |
 | Arachne fight (off) | ... placed an Arachne's Calling! (1/4) to (3/4) | Watch four Callings being placed (`combat.arachne_chat`) | Other players' first three Callings are not hidden (quiet_outside) |
-| Hollows gemstone veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
+| Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
 ### Rare or end-game (58, 3 off by default)
@@ -380,7 +380,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Wrong Slayer quest | Restless Cave as an area name | Start a wolf quest and stand in the Restless Cave on Galatea (`combat.slayer_wrong`) | A wolf quest there is called the wrong area |
 | Arachne fight | Arachne is bored with your feeble attempt! | Let an Arachne fight run past ten minutes (`combat.arachne`) | The fight card stays until the time limit |
 | Healing Melon reminder | Healing, Juicy and Luscious Healing Melon heal 7, 9 and 12 hearts | Eat one melon of each kind in the Rift and note the hearts (`combat.vampire`) | The heal hint comes at the wrong health |
-| Shuriken marks | Star glyph on the name tag of a mob hit by a shuriken | Hit a slayer boss with an Extremely Real Shuriken (`combat.shuriken`) | The mob keeps saying No shuriken after the hit |
+| Shuriken markers | Star glyph on the name tag of a mob hit by a shuriken | Hit a slayer boss with an Extremely Real Shuriken (`combat.shuriken`) | The mob keeps saying No shuriken after the hit |
 | Barn clues | '[NPC] Treasure Hunter: ✆ ...' and '[NPC] Hungry Hiker: ✆ ...' when called by phone | Call the Treasure Hunter or Hungry Hiker with an Abiphone (`combat.barn_clues`) | No clue from a phone call; talking to the NPC still works |
 | Sea creature collection | The Sea Emperor arises from the depths. (caught in the Hub) | Catch a Sea Emperor in the Hub, if it still exists (`fishing.rare`) | That catch is not counted |
 | Nessie and Puddle Jumper | RIBBIT / COME AND GET ME! / Wow! You caught me! / Wow! You're a master jumper! Here's a bonus; on me! | Catch a Puddle Jumper on the Lotus Atoll and finish the ride (`fishing.creature_routes`) | No hop or wait call, and the route does not end by itself |
