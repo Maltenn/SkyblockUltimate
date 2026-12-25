@@ -18,7 +18,7 @@ public final class EssencePatterns {
     public static final TextPattern HEADER = TextPattern.of("items.essence_shop_owned",
             "Your " + TYPE + " Essence: " + AMOUNT, "Your Undead Essence: 12,664", "Your Wither Essence: 2,275",
             "Your Undead Essence: 28,439", "Your Wither Essence: 1,204");
-    /** The tab widget exists (Skyblocker EssenceWidget.java) but no mod shows its line form. Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni CurrencyApi.kt (essence.widget: type, colon, amount); OBSERVED */
     public static final TextPattern TAB = TextPattern.of("items.essence_tab",
             TYPE + ": " + AMOUNT, "Wither: 1,234");
     /** Source: Skyblocker EssenceShopPrice.java; OBSERVED */

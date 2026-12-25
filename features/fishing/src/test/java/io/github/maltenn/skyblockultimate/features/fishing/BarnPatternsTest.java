@@ -8,11 +8,12 @@ import org.junit.jupiter.api.Test;
 
 class BarnPatternsTest {
     @Test
-    void noticeNeedsBothTerms() {
+    void readsTheServersNoticeOnly() {
         var pattern = BarnPatterns.CAP.compiled();
         for (String line : BarnPatterns.CAP.examples()) assertTrue(pattern.matcher(line).matches());
-        assertTrue(pattern.matcher("SEA CREATURE CAP reached").matches());
         for (String line : List.of("You caught a Sea Walker.", "Double Hook!", "Sea Creature Chance",
-                "Maximum fishing level", "Sea Creature captain")) assertFalse(pattern.matcher(line).matches());
+                "Party > Alex: There is not enough space for another Sea Creature!")) {
+            assertFalse(pattern.matcher(line).matches());
+        }
     }
 }

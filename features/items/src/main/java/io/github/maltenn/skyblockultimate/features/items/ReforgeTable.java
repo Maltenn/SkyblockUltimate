@@ -69,9 +69,17 @@ final class ReforgeTable {
         return false;
     }
 
-    static Set<String> classes(SkyblockItem item) {
+    /** The type without what the rarity line puts before it. VERIFIED live 2026-12-17: {@code EPIC SLAYER SWORD}. */
+    static String baseType(SkyblockItem item) {
         String type = item.type();
-        if (type.startsWith("DUNGEON ")) type = type.substring(8);
+        for (String kind : List.of("DUNGEON ", "SLAYER ")) {
+            if (type.startsWith(kind)) return type.substring(kind.length());
+        }
+        return type;
+    }
+
+    static Set<String> classes(SkyblockItem item) {
+        String type = baseType(item);
         return switch (type) {
             case "SWORD", "LONGSWORD" -> Set.of("sword");
             case "GAUNTLET" -> Set.of("sword", "pickaxe");

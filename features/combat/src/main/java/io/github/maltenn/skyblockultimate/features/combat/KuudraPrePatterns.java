@@ -17,9 +17,9 @@ final class KuudraPrePatterns {
     /** Source: Odin NoPre.kt (partyRegex); OBSERVED. Also accepts a trailing rank symbol,
      * mixed case, spaced X Cannon and no final exclamation mark. */
     static final TextPattern CALL = TextPattern.anchored("chat.combat.kuudra_no_pre", "Party > ",
-            "^Party > (?:\\[[^\\]]*])? ?\\w{1,16}(?: ?\\p{S})?: (?i:no ?"
+            "^Party > (?:\\[[^\\]]*])? ?\\w{1,16}(?: ?[\\p{S}ቾ])?: (?i:no ?"
                     + "(?<spot>triangle|x(?: ?cannon)?|equals|slash|shop|square))!?$",
             "Party > [MVP+] Alex: No Triangle!", "Party > Alex: NoShop!", "Party > [VIP] Alex: No xCannon!",
             "Party > Alex: No X!", "Party > [MVP++] Alex: No Equals!", "Party > Alex: No Slash!",
-            "Party > Alex: No Square!", "Party > Alex ✦: No Shop!", "Party > [VIP]Alex: nO X Cannon");
+            "Party > Alex: No Square!", "Party > Alex ✦: No Shop!", "Party > Alex ቾ: No Shop!", "Party > [VIP]Alex: nO X Cannon");
 }
