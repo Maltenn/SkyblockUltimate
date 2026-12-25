@@ -134,6 +134,7 @@
     "DropSightMixin",
     "DropSizeMixin",
     "HeldItemMixin",
+    "HeldStillMixin",
     "DropSizeStateMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",

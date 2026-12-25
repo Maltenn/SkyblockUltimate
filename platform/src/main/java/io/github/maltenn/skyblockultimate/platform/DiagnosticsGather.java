@@ -33,6 +33,7 @@ import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
@@ -198,6 +199,7 @@ final class DiagnosticsGather {
         flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
+        flag(result, "Still held item", HeldStillHook::available);
         flag(result, "Smooth swap", SmoothSwapHook::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);

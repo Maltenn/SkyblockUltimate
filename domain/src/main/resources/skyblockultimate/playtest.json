@@ -3086,6 +3086,22 @@
           "enable": ["performance.held_item"]
         },
         {
+          "id": "held_still",
+          "title": "Still hand",
+          "where": "Dwarven Mines or Garden",
+          "todo": [
+            "Mine or farm a minute with a tool that has a counter",
+            "Swap to another tool and back"
+          ],
+          "judge": [
+            "The tool does not dip while its counter goes up",
+            "Swapping tools still lowers and raises the hand"
+          ],
+          "optional": true,
+          "features": ["qol-animations"],
+          "enable": ["performance.held_still"]
+        },
+        {
           "id": "etherwarp",
           "title": "Etherwarp landing",
           "where": "Private Island",

@@ -899,6 +899,23 @@ Switching worlds clears playback. Hold a tool in first person before checking
 have fired. A missing or failed hook leaves vanilla drawing in place.
 The Boolean `performance.held_item_available` reports the same health while enabled.
 
+## Still hand on updates (`performance.held_still`)
+
+On by default, no settings. Hypixel sends a tool again whenever its lore or a counter changes, and the
+game answers each time by lowering the hand and raising it again, as if you had changed items. On
+SkyBlock the new version now takes the old one's place without that dip, in both hands.
+
+| Update | Hand |
+| --- | --- |
+| Same SkyBlock ID and unique ID, whatever else changed (lore, name, counters, enchantments, glint) | stays still |
+| Item without a unique ID: only the lore changed | stays still |
+| Another ID, unique ID, item type, item model or stack size, or not a SkyBlock item | animates as usual |
+
+Drawing only. An update can still interrupt block breaking as in vanilla; this feature does not touch
+that. The swing from [Held item](#held-item-performanceheld_item) also goes on through such updates.
+Off SkyBlock and right after a warp the vanilla animation plays. If the hook is missing or fails it
+stays vanilla too: **Still held item** in `/sbu diagnostics`.
+
 ## Smooth teleport (`performance.smooth_teleport`)
 
 Off by default. On SkyBlock, enable it for a first-person ease-out after an Aspect of

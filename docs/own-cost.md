@@ -1028,6 +1028,10 @@ the vanilla prefix without parsing lore text again. No tick work.
 
 Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.
 
+### Still hand on updates
+
+`performance.held_still` has no timer or event. The game asks once per hand and tick; unless it wants to animate a change, the answer is returned at once. Only then are both stacks' custom data compared, for the few ticks a real swap takes.
+
 ### Clear shortbows
 
 `items.shortbow_overlay` has no timer, event or tick. The hook does nothing for a stack without a running cooldown. During one, it is a lookup per drawn stack without allocation. Lore is read once per item snapshot, and again only when the stack or the rules change.
