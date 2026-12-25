@@ -323,7 +323,7 @@ final class CritiquePanels {
         if (sheets != null) return;
         recorded = new HashMap<>();
         recordedSlots = new HashMap<>();
-        for (String file : List.of("2026-12-14-menus.jsonl.gz")) record(file);
+        for (String file : List.of("2026-12-14-guide-1.jsonl", "2026-12-14-guide-2.jsonl", "2026-12-14-menus.jsonl.gz")) record(file);
         List<Sheet> read = new ArrayList<>();
         try (var in = new BufferedReader(new InputStreamReader(
                 CritiquePanels.class.getResourceAsStream("/critique/menus.txt"), StandardCharsets.UTF_8))) {
@@ -437,8 +437,9 @@ final class CritiquePanels {
 
     private static void record(String file) {
         var titles = new HashMap<Integer, String>();
-        try (var in = new BufferedReader(new InputStreamReader(new GZIPInputStream(
-                CritiquePanels.class.getResourceAsStream(RECORDINGS + file)), StandardCharsets.UTF_8))) {
+        try (var raw = CritiquePanels.class.getResourceAsStream(RECORDINGS + file);
+                var in = new BufferedReader(new InputStreamReader(file.endsWith(".gz") ? new GZIPInputStream(raw) : raw,
+                        StandardCharsets.UTF_8))) {
             for (String line = in.readLine(); line != null; line = in.readLine()) {
                 if (!line.contains("\"menu_")) continue;
                 switch (FactCodec.decode(line).fact()) {

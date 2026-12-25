@@ -151,7 +151,8 @@ fabricApi {
 }
 // `-PsbuCritique` opens the menus of the live recordings (CritiquePanels).
 tasks.named('processGametestResources') {
-    from(rootProject.file('testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz')) {
+    from(rootProject.file('testkit/src/test/resources/recordings/live')) {
+        include '2026-12-14-guide-*.jsonl', '2026-12-14-menus.jsonl.gz'
         into 'critique/recordings'
     }
 }
