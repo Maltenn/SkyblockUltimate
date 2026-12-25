@@ -175,7 +175,7 @@ public final class PetLevelProfit implements Feature {
 
     /** The 200-level dragons are called "Golden Dragon Egg" until they hatch, with the same pet type. */
     private static String typeOf(String name) {
-        String type = name.toUpperCase(Locale.ROOT).replace(' ', '_');
+        String type = Part.petType(name);
         return type.endsWith("_DRAGON_EGG") ? type.substring(0, type.length() - "_EGG".length()) : type;
     }
 

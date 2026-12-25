@@ -225,11 +225,11 @@ minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings ar
 
 ## Before Derpy (`everyday.derpy_ready`)
 
-A mayor with **AH Closed** shuts the Auction House the moment he takes office, and nobody knows the winner before.
+A mayor with **QUAD TAXES!!!** takes four times the taxes from the moment he takes office, and nobody knows the winner before.
 So this goes by the candidate who leads the vote: one chat line, 24 hours before voting closes, such as
-`If Derpy wins, the Auction House closes in 1d 0h · 2 auctions still open · minions make double, so empty them first`.
+`If Derpy wins, AH and Bazaar taxes are 4x in 1d 0h · 2 auctions still open · minions make double, so empty them first`.
 A second line comes in the last hour, only while you still have auctions running. Both come once per election and
-profile, also after a warp or restart. It stays silent when he is behind, when his perks do not include AH Closed,
+profile, also after a warp or restart. It stays silent when he is behind, when his perks do not include Quad Taxes,
 when no votes are known, or on a profile that never opened the Auction House (Ironman, new players).
 
 The auction count is what Manage Auctions showed when you last opened it, minus sales announced in chat. Without a
@@ -240,9 +240,10 @@ look there it is left out. The minion part needs his Turbo Minions perk.
 | `hours` | 24 | How long before voting closes, 1 to 72 |
 | `last_call` | on | The second line in the last hour |
 
-The trigger `everyday.auction_house_closing` carries `mayor`, `seconds` and `auctions`.
-**Not verified yet:** the Manage Auctions page and its `Ends in` lines (no recording), and whether Hypixel takes
-away running auctions or only pauses them.
+The trigger `everyday.quad_taxes_soon` carries `mayor`, `seconds` and `auctions`.
+**Not verified yet:** the Manage Auctions page and its `Ends in` lines (no recording), and whether an
+auction that was already running pays the new tax. His perks are from our recording of 2026-12-17; the old AH CLOSED!!! is
+gone from the game.
 
 ## Advent Calendar (`everyday.advent`)
 
@@ -251,8 +252,9 @@ says that a new day is ready. It only comes if you opened a gift this December, 
 the calendar, and it stops after three days without a look. Settings: `mark` and `reminder`, both on.
 
 The texts come from our recording of 2026-12-14. **Not verified yet:** when a new day unlocks (we assume midnight in
-New York: on 14 and 17 December the last open day was that date), and what the second and third gift of a day need. A day with one gift
-opened therefore counts as done, although the menu still says `Click to open!`. The calendar is per account while our
+New York: on 14 and 17 December the last open day was that date). The first gift can still be taken on a later day. The second
+and third need 2 and 5 gifts given to other players and 20k and 50k Skill Exp on that very day, and expire after it (recorded
+2026-12-17). A day with one gift opened therefore counts as done, although the menu still says `Click to open!`. The calendar is per account while our
 memory is per profile, so a reminder can come once on a second profile until you open the calendar there.
 
 ## Hidden Jerries (#332)
@@ -2197,8 +2199,8 @@ your last ten gains), the next level and session XP. On reaching the goal one sm
 
 Trigger `skill.goal_reached` has `skill` and `level`.
 
-**Not proven live.** No recording holds an action bar of a maxed skill. `(5,183,244/0)` is read as XP since the maximum, as
-SkyHanni does. If it turns out to be all XP, a total known from the menu decides.
+**A maxed skill (recorded 2026-12-17).** `(5,183,244/0)` is the XP since the skill's own maximum, which can lie below 60:
+at Foraging 57 the bar plus the XP up to level 57 is the total in Your Skills.
 
 ## Earnings
 
