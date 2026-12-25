@@ -18,13 +18,31 @@ final class MonolithHunt {
     MonolithHunt(String saved) { book = new MonolithSpots(saved); }
 
     Spot scan(Vec3 feet) {
-        List<Spot> nearby = book.spots.stream().filter(s -> feet.distanceTo(s.cell()) <= 24).toList();
+        List<Spot> nearby = new ArrayList<>();
+        for (Spot s : book.spots) if (feet.distanceTo(s.cell()) <= 24) nearby.add(s);
+        if (nearby.isEmpty()) {
+            sampled.clear();
+            return null;
+        }
         sampled.retainAll(nearby);
         if (sampled.size() == nearby.size()) sampled.clear();
-        Spot next = nearby.stream().filter(s -> !sampled.contains(s))
-                .min(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).orElse(null);
+        Spot next = nearest(nearby, feet, sampled);
         if (next != null) sampled.add(next);
         return next;
+    }
+
+    /** Of two as near as each other the first. */
+    private static Spot nearest(List<Spot> spots, Vec3 feet, Collection<Spot> without) {
+        Spot best = null;
+        double least = 0;
+        for (Spot s : spots) {
+            double far = feet.distanceTo(s.cell());
+            if ((best == null || far < least) && !without.contains(s)) {
+                best = s;
+                least = far;
+            }
+        }
+        return best;
     }
 
     void read(Vec3 feet, double eyeY, Spot spot, Optional<BlockCube> cube, List<VisibleBlock> near,
@@ -83,22 +101,32 @@ final class MonolithHunt {
     }
 
     Vec3 nearestEgg(Vec3 feet) {
+        if (eggs.isEmpty()) return null;
         return eggs.keySet().stream().min(Comparator.comparingDouble(feet::distanceTo)).orElse(null);
     }
 
     boolean hunting(long now, long minutes) { return active != null && now - active < minutes * 60000; }
 
     void expire(long now, long minutes) {
+        if (checked.isEmpty()) return;
         checked.values().removeIf(time -> now - time >= minutes * 60000);
     }
 
+    /** Nearest first. */
     List<Spot> unchecked(Vec3 feet) {
         return book.spots.stream().filter(s -> !checked.containsKey(s) && (eggs.isEmpty() || !eggs.containsValue(s)))
                 .sorted(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).toList();
     }
 
-    Spot next(List<Spot> open) {
-        if (!open.isEmpty()) return open.getFirst();
+    /** The nearest unchecked spot, without sorting them all; when none is left, the one checked longest ago. */
+    Spot next(Vec3 feet) {
+        Set<Spot> without = checked.keySet();
+        if (!eggs.isEmpty()) {
+            without = new HashSet<>(without);
+            without.addAll(eggs.values());
+        }
+        Spot open = nearest(book.spots, feet, without);
+        if (open != null) return open;
         return checked.isEmpty() || !eggs.isEmpty() ? null : checked.keySet().iterator().next();
     }
 }
