@@ -55,7 +55,7 @@ public final class LeaveGuard {
         if (button == null) return;
         var guard = new Guard(button, values);
         ScreenMouseEvents.allowMouseClick(screen).register((current, event) ->
-                event.button() != 0 || !button.isActive() || !button.isMouseOver(event.x(), event.y()) || guard.press());
+                !event.buttonInfo().isLeftMouse() || !button.isActive() || !button.isMouseOver(event.x(), event.y()) || guard.press());
         ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) ->
                 !event.isSelection() || current.getFocused() != button || guard.press());
         ScreenEvents.afterTick(screen).register(current -> guard.tick());
