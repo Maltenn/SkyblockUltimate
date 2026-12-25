@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -29,8 +30,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.ChannelState.Channel;
+import java.time.Duration;
 import java.time.InstantSource;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -226,7 +227,7 @@ public final class ChatChannelTracker implements Feature {
             if (channel.equals("party") && danger) text += " · no party";
             if (channel.equals("private")) {
                 long left = v.get(SECONDS).orElse(0L);
-                text += left == 0 ? " · expired" : String.format(Locale.ROOT, " · %d:%02d left", left / 60, left % 60);
+                text += left == 0 ? " · expired" : " · " + SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " left";
             }
         }
         Element row = Ui.row("Chat", text, tone);
