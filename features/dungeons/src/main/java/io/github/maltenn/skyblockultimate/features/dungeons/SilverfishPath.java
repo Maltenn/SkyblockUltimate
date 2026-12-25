@@ -300,9 +300,9 @@ public final class SilverfishPath implements Feature {
             case "sliding" -> "Sliding";
             case "done" -> "At the exit";
             case "no_route" -> "No way out: let it reset";
-            case "no_exit" -> "Exit not found";
+            case "no_exit" -> "Cannot find the exit";
             case "unreadable" -> "Board not readable";
-            default -> "Reading the board";
+            default -> "Reading the ice";
         };
         boolean tentative = "plan".equals(status) && !board.certain();
         Tone tone = switch (status) {

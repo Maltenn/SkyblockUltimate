@@ -109,7 +109,7 @@ final class RoomMarkCommand implements ModCommands.Command {
         String source = input.split(" ")[1];
         int count = book.clear(where, source.equals("mine") ? "own" : source);
         if (count > 0) save.run();
-        return "Removed " + count + " marks";
+        return count == 0 ? "Nothing to remove" : "Removed " + count + (count == 1 ? " mark" : " marks");
     }
 
     /** True the first time, so that a second, equal command is needed. */
@@ -125,7 +125,7 @@ final class RoomMarkCommand implements ModCommands.Command {
 
     private RoomInfo room() {
         RoomInfo room = current.get();
-        if (room == null) throw new IllegalArgumentException("Room not known yet");
+        if (room == null) throw new IllegalArgumentException("This room is not known yet. Walk further into it, with Dungeon room name on");
         if (room.frame() == null) throw new IllegalArgumentException("Walk further into the room first");
         return room;
     }
@@ -133,7 +133,7 @@ final class RoomMarkCommand implements ModCommands.Command {
     private String add(String label, String kind) {
         var room = room();
         Vec3 p = kind.equals(RoomMark.WARP) ? landing() : player.target().map(TargetBlock::position).orElseGet(this::feet);
-        if (!room.cells().contains(RoomGrid.cell(p))) throw new IllegalArgumentException("Outside this room");
+        if (!room.cells().contains(RoomGrid.cell(p))) throw new IllegalArgumentException("That spot is outside this room");
         boolean added = book.place(room.name(), room.frame().toRelative(RoomMark.block(p)), label, kind);
         save.run();
         String what = kind.equals(RoomMark.WARP) ? "Warp spot" : "Mark";
@@ -152,7 +152,7 @@ final class RoomMarkCommand implements ModCommands.Command {
     }
 
     private String set(String words) {
-        if (words.isEmpty()) throw new IllegalArgumentException("Say how, for example: set red box large");
+        if (words.isEmpty()) throw new IllegalArgumentException("Say how, for example /sbu room set red box large");
         var mark = nearest(m -> !m.learned(), "No mark of yours nearby");
         var next = mark;
         for (String word : words.toLowerCase(Locale.ROOT).split("\\s+")) {
@@ -174,7 +174,7 @@ final class RoomMarkCommand implements ModCommands.Command {
         try {
             return RoomMarkLook.color(word);
         } catch (IllegalArgumentException unknown) {
-            throw new IllegalArgumentException("Unknown word: " + word + ". Use a colour, shape, size or kind");
+            throw new IllegalArgumentException("No look called \"" + word + "\". Use a color, shape, size or kind, for example red box large");
         }
     }
 
@@ -192,7 +192,7 @@ final class RoomMarkCommand implements ModCommands.Command {
                 : packs.entrySet().stream().map(e -> e.getKey() + " " + e.getValue() + (book.on(e.getKey()) ? "" : " (off)"))
                 .collect(Collectors.joining(", ")) + ". New marks go to " + book.current();
         if (!PACK_WORDS.contains(word)) throw new IllegalArgumentException("Use pack use, move, on, off, copy or remove, then a name");
-        if (name.isEmpty()) throw new IllegalArgumentException("Which pack?");
+        if (name.isEmpty()) throw new IllegalArgumentException("Say which pack, for example /sbu room pack " + word + " Bosses");
         if (word.equals("use")) {
             String pack = book.use(name);
             save.run();
@@ -219,14 +219,15 @@ final class RoomMarkCommand implements ModCommands.Command {
     }
 
     private String copy(List<RoomMark> placed) {
-        if (!clipboard.write(RoomMarkCode.write(placed))) throw new IllegalArgumentException("Clipboard unavailable");
+        if (placed.isEmpty()) return "No marks to copy. Add one with /sbu room add <name>";
+        if (!clipboard.write(RoomMarkCode.write(placed))) throw new IllegalArgumentException("Cannot write to the clipboard");
         return "Copied " + placed.size() + " marks from " + rooms(placed) + " rooms";
     }
 
     private String imported(String word) {
         if (word.isEmpty()) {
             var read = RoomMarkCode.read(clipboard.read().orElseThrow(() ->
-                    new IllegalArgumentException("Clipboard unavailable or too large")).strip());
+                    new IllegalArgumentException("Cannot read the clipboard, or the text is too long")).strip());
             int added = book.merge(read.marks(), false);
             preview = read.marks();
             expires = time.millis() + 60000;
@@ -238,8 +239,8 @@ final class RoomMarkCommand implements ModCommands.Command {
         if (!word.equals("confirm") && !word.equals("cancel")) throw new IllegalArgumentException("Use import, import confirm or import cancel");
         var pending = preview;
         preview = null;
-        if (pending == null || time.millis() >= expires) throw new IllegalArgumentException("No active import preview");
-        if (word.equals("cancel")) return "Import cancelled";
+        if (pending == null || time.millis() >= expires) throw new IllegalArgumentException("Nothing to import. Copy the marks, then type /sbu room import");
+        if (word.equals("cancel")) return "Import canceled";
         int added = book.merge(pending, true);
         if (added > 0) save.run();
         return "Imported " + added + " marks";
@@ -268,7 +269,7 @@ final class RoomMarkCommand implements ModCommands.Command {
     }
 
     private Vec3 feet() {
-        return player.feet().orElseThrow(() -> new IllegalArgumentException("Position unavailable"));
+        return player.feet().orElseThrow(() -> new IllegalArgumentException("Cannot tell where you stand. Try again in a moment"));
     }
 
     private static long rooms(List<RoomMark> marks) {

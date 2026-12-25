@@ -190,7 +190,7 @@ class LividFinderTest {
                 new SeenEntity(1, SeenEntity.PLAYER, null, 4, 64, 0, .6, 2),
                 new SeenEntity(11, SeenEntity.NAME_TAG, line, 4, 66, 0, 0, 0, "color:ff5555", 4L))));
         signal("red");
-        assertEquals("Tags only", values.get(CARD).orElseThrow().label());
+        assertEquals("By name only", values.get(CARD).orElseThrow().label());
         assertTrue(shapes().isEmpty());
         var tag = new Tag(11, line, List.of(new Span(line, 0xff5555, false)));
         assertTrue(game.services().nameTagText().edit(tag).isPresent());
@@ -202,7 +202,7 @@ class LividFinderTest {
         clones();
         signal("red");
         assertTrue(shapes().isEmpty());
-        assertEquals("No signal", values.get(CARD).orElseThrow().label());
+        assertEquals("Color not seen", values.get(CARD).orElseThrow().label());
         assertTrue(edit(0xff5555).isEmpty());
         floor("F5", 1);
         clear();
@@ -212,13 +212,13 @@ class LividFinderTest {
         signal("red");
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(DISTANCE).isEmpty());
-        assertEquals("Tags only", values.get(CARD).orElseThrow().label());
+        assertEquals("By name only", values.get(CARD).orElseThrow().label());
         assertEquals("Red", values.get(CARD).orElseThrow().color());
         assertTrue(edit(0xff5555).isPresent());
         game.session().mobs().tagColorsAvailable(false);
         clones();
         assertTrue(shapes().isEmpty());
-        assertEquals("Tags only", values.get(CARD).orElseThrow().label());
+        assertEquals("By name only", values.get(CARD).orElseThrow().label());
     }
 
     @Test
@@ -227,7 +227,7 @@ class LividFinderTest {
         game.accept(chat(ENTRY));
         mobs("ff5555", "ff5555", "ffff55");
         signal("red");
-        assertEquals("Unsure (2)", values.get(CARD).orElseThrow().label());
+        assertEquals("Not sure, 2 possible", values.get(CARD).orElseThrow().label());
         assertTrue(shapes().isEmpty());
         clones();
         settings.set(COLOR, "80223344");

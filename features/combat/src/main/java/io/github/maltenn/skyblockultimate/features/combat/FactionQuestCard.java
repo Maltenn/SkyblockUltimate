@@ -34,7 +34,7 @@ final class FactionQuestCard {
         var bosses = Arrays.stream(CrimsonBoss.values()).filter(b -> !book.kills.contains(b))
                 .map(CrimsonBoss::displayName).toList();
         if (runs.length() > 0 || !bosses.isEmpty()) {
-            rows.add(Ui.hint("Still worth rep"));
+            rows.add(Ui.hint("Still give reputation"));
             if (runs.length() > 0) rows.add(Ui.line(runs.toString()));
             for (int i = 0; i < bosses.size(); i += 2)
                 rows.add(Ui.row(String.join(" · ", bosses.subList(i, Math.min(i + 2, bosses.size()))),
@@ -73,7 +73,7 @@ final class FactionQuestCard {
                 }
             }
         }
-        if (book.today > 0) summary.add(Ui.row("Rep today", "+" + number(book.today)));
+        if (book.today > 0) summary.add(Ui.row("Reputation today", "+" + number(book.today)));
         var gate = FactionTitles.next(book.best());
         if (gate != null && !book.reputation.isEmpty()) summary.add(Ui.row("To " + gate.label + " Kuudra", number(gate.gate - book.best()) + " rep"));
 

@@ -102,7 +102,7 @@ class ChocolateShopTest {
         assertEquals(100.0, values.get(PRODUCTION).orElseThrow());
         var shop = menu("Chocolate Shop", cheap, bar, icon("Milestone", "Chocolate Spent: 1,500"));
         String text = panel(shop);
-        assertTrue(text.contains("Chocolate Shop") && text.contains("Balance worth") && text.contains("×5"), text);
+        assertTrue(text.contains("Chocolate Shop") && text.contains("Your chocolate") && text.contains("buys 5"), text);
         assertEquals(SlotDecoration.text("4.2k", SlotText.GREEN), mark(shop, 1).orElseThrow());
         assertEquals(bar.name(), values.get(BEST).orElseThrow());
         assertEquals(4200, values.get(RATE).orElseThrow(), 0.001);
@@ -143,7 +143,7 @@ class ChocolateShopTest {
         var big = trade("B", "Big", "6,200,000 Chocolate");
         var shop = menu("Chocolate Shop", bar, cheap, loss, unknown, big);
         panel(shop);
-        assertEquals(List.of("4.2k coins per M chocolate · best"), lines(bar));
+        assertEquals(List.of("4.2k coins per million chocolate · best"), lines(bar));
         assertTrue(lines(cheap).getFirst().endsWith("18% of best"));
         assertTrue(lines(loss).containsAll(List.of("Loses 1.2M coins on resale", "Uses 60% of your chocolate")));
         assertTrue(lines(unknown).contains("No resale value"));

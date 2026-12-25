@@ -183,7 +183,7 @@ public final class TradeValue implements Feature {
         if (change.side() == THEM && change.valueDelta() < 0 && -change.valueDelta() >= settings.get(MIN)
                 && settings.get(ALERT) && (lastAlert == null || !change.at().isBefore(lastAlert.plusSeconds(3)))) {
             lastAlert = change.at();
-            alerts.title("Trade changed: " + Format.coins(change.valueDelta()), 1.5);
+            alerts.title("Their offer dropped by " + Format.coins(-change.valueDelta()), 1.5);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -225,7 +225,7 @@ public final class TradeValue implements Feature {
                                 + (rest.stream().anyMatch(e -> e.unpriced() || e.unknownExtra()) ? "+" : "")));
             }
             if (side.unpriced() > 0) {
-                rows.add(Ui.chip(Format.shortNumber(side.unpriced()) + " unpriced", Tone.WARNING));
+                rows.add(Ui.chip(Format.shortNumber(side.unpriced()) + " without a price", Tone.WARNING));
                 rows.add(Ui.hint(String.join(", ", side.unpricedNames().stream().limit(3).toList())));
             }
             if (side.npcOnly() > 0) rows.add(Ui.chip("NPC price only", Tone.WARNING));
@@ -233,7 +233,7 @@ public final class TradeValue implements Feature {
                     .ifPresent(e -> {
                         double difference = e.deviation(prices);
                         rows.add(Ui.chip("BIN " + Format.shortNumber(Math.abs(difference))
-                                + (difference < 0 ? "% under" : "% over") + " 3-day avg", Tone.WARNING));
+                                + (difference < 0 ? "% below" : "% above") + " 3-day average", Tone.WARNING));
                         rows.add(Ui.hint(e.name()));
                     });
         }
@@ -242,7 +242,7 @@ public final class TradeValue implements Feature {
     }
 
     private static String price(TradeQuote.Entry entry) {
-        return entry.unpriced() ? "?" : Format.coins(entry.value()) + (entry.unknownExtra() ? "+" : "");
+        return entry.unpriced() ? "no price" : Format.coins(entry.value()) + (entry.unknownExtra() ? "+" : "");
     }
 
     private static Optional<String> freshness(TradeQuote quote, Prices prices, Instant now) {
@@ -254,7 +254,7 @@ public final class TradeValue implements Feature {
             }
         }
         if ((bazaar && prices.bazaarUpdated().isEmpty()) || (bin && prices.lowestBinUpdated().isEmpty())) {
-            return Optional.of("Prices missing update time");
+            return Optional.of("Prices may be out of date");
         }
         Instant oldest = bazaar ? prices.bazaarUpdated().orElseThrow() : now;
         if (bin && prices.lowestBinUpdated().orElseThrow().isBefore(oldest)) oldest = prices.lowestBinUpdated().orElseThrow();

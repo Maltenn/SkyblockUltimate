@@ -106,7 +106,7 @@ class FetchurTest {
         assertEquals("predicted", get(Fetchur.SOURCE));
         assertTrue(get(Fetchur.SHOW));
         assertEquals("Mithril Powder and 10 Bits", get(Fetchur.REWARD));
-        assertTrue(game.alerts().getFirst().contains("Today (predicted): Fetchur: 20× Yellow Stained Glass · you have 3"));
+        assertTrue(game.alerts().getFirst().contains("Probably today: Fetchur: 20× Yellow Stained Glass · you have 3"));
         island("hub");
         assertFalse(get(Fetchur.SHOW));
         island(MINES);
@@ -165,7 +165,7 @@ class FetchurTest {
         inventory(Map.of());
         chat(NPC + "theyre green and some dudes trade stuff for it");
         assertEquals(1234.0, get(Fetchur.COST), 0.0001);
-        assertTrue(game.alerts().getLast().endsWith("50 more ~1,234 coins"));
+        assertTrue(game.alerts().getLast().endsWith("50 more for about 1,234 coins"));
         inventory(Map.of(0, stack("EMERALD", "Emerald", 10)));
         assertEquals(40 * 24.68, get(Fetchur.COST), 0.0001);
         game.prices().lowestBin("IRON_DOOR", 42).bazaar("WOOD_DOOR", 60, 5);
@@ -223,7 +223,7 @@ class FetchurTest {
         assertTrue(values.get(Fetchur.ITEM).isEmpty());
         assertFalse(get(Fetchur.SHOW));
         assertEquals(List.of(Map.of("riddle", "its a hint")), unknown);
-        assertTrue(game.alerts().getLast().contains("needs a data update"));
+        assertTrue(game.alerts().getLast().contains("does not know yet: "));
     }
 
     @Test

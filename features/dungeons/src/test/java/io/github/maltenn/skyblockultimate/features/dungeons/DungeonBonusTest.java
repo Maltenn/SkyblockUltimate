@@ -77,7 +77,7 @@ class DungeonBonusTest {
         assertEquals(base + 2, values.get(DungeonRun.SCORE).orElseThrow());
         assertEquals(List.of(Map.of("source", "hypixel", "player", "")), prince);
         assertEquals(prince, bat);
-        assertEquals(List.of("Prince +1", "Bat +1"), lines);
+        assertEquals(List.of("Prince killed · +1 score", "Bat killed · +1 score"), lines);
     }
 
     @Test

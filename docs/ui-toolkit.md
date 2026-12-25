@@ -185,13 +185,18 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
   colour field with its swatch. A one-feature area with five or more settings shows them directly
   under a section label carrying the feature's master switch. Every row is a target: a click on
   the label flips the switch, moves to the next option, opens the dropdown or focuses the field.
-  A changed value shows the `↺` reset mark before its control. A feature's settings are disabled
-  while it is off, and the description line says why.
+  A changed value shows the `↺` reset mark before its control; pointing at it says what comes back
+  ("Back to 30"), and Delete does the same for the focused row. A feature's own `↺` puts its switch and
+  settings back in one step, but never text the player wrote. While a feature is off its settings are
+  disabled, and its open row says so.
+- A slider's number can be typed: click the number, or type while the slider has the focus. A number with
+  its own field says its range ("0 to 5,000"); one that does not fit is not stored, and the row says so.
 - Every change is stored at once; the session's changes can be undone (the quiet `Undo` at the
   right of the description line). Switching a feature restarts or stops it.
 - Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show
-  each area's name above its rows, with the matched letters in `accent_text`; "No matches" has a
-  quiet Clear. A query that is exactly an area's name opens that area, and a feature id opens that
+  each area's name above its rows, with the matched letters in `accent_text`; "Nothing found"
+  suggests one plain word and has a quiet Clear. `changed` (or the **Changed** button beside the list of
+  areas) lists everything that is not at its default; **HUD editor** stands beside it. A query that is exactly an area's name opens that area, and a feature id opens that
   feature. Escape clears the search, then closes an open feature, then the screen.
 - At 640 gp and wider a 150 gp **preview window** sits right of the rows: a hole in the sheet
   through which the blurred world shows, tinted toward the surface with a soft vignette, with the

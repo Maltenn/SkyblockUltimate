@@ -184,7 +184,7 @@ final class ToolCheck {
             confirmed = null;
         }
         String name = held == null ? "" : held.name();
-        if (stalled) return new State("wrong", "", "", name, "Not counting", "counter");
+        if (stalled) return new State("wrong", "", "", name, "Crops not counting", "counter");
         if (confirmed == null) return State.IDLE;
         String status = held == null ? (generic ? "generic" : "no_tool")
                 : held.equals(confirmed.crop) ? "ok" : "wrong";

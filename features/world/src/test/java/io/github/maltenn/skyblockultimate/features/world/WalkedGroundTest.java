@@ -114,7 +114,7 @@ class WalkedGroundTest {
         assertEquals("No paths known here yet, just walk", paths(""));
         line("40 70 40");
         assertEquals(1, lines().size());
-        assertEquals("Use /sbu paths or /sbu paths forget", paths("reset"));
+        assertEquals("/sbu paths counts what is known here, /sbu paths forget starts over", paths("reset"));
     }
 
     @Test
@@ -161,7 +161,7 @@ class WalkedGroundTest {
     @Test
     void aWarpKeepsWhatWasLearned() {
         game.warp("mini7G", "garden", "Lemon", "1");
-        assertEquals("Paths are not kept here", paths(""));
+        assertEquals("Paths are not remembered on this island", paths(""));
         assertFalse(game.kernel().services().get(WalkedPaths.class).here());
         game.warp("mini8H", "hub", "Lemon", "1");
         player.teleport(.5, 70, .5);

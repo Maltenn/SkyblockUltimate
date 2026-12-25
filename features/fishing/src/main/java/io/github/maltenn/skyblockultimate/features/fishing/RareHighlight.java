@@ -243,7 +243,7 @@ public final class RareHighlight implements Feature {
     }
 
     private static String health(OptionalLong hp) {
-        return hp.isPresent() ? FishingProfit.compact(hp.getAsLong()) + " HP" : "? HP";
+        return FishingProfit.compact(hp.orElseThrow()) + " HP";
     }
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.

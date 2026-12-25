@@ -33,7 +33,7 @@ class ContestTallyTest {
                 entry(3, "Potato", null, 30), entry(4, "Wheat", GOLD, 1240000)), now);
         book.likely = 1;
         var t = tally(21600);
-        assertEquals("2 Gold, 1 Silver, 1 no bracket", t.brackets());
+        assertEquals("2 Gold, 1 Silver, 1 without a medal", t.brackets());
         assertEquals(new Medals(2, 1, 0), t.medals());
         assertEquals(List.of("Wheat", "Potato", "Carrot"), t.rows().stream().map(ContestTally.Row::crop).toList());
         assertEquals("Wheat · Gold · 1.24M crops", t.last());

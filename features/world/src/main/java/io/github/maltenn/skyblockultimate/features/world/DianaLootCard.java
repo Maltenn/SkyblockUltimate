@@ -28,16 +28,16 @@ record DianaLootCard(DianaLootBook.Summary summary, long burrows, long coins, lo
         var drops = new ArrayList<Element>();
         for (var row : summary.rows()) {
             if (!expanded && drops.size() >= limit) break;
-            drops.add(Ui.row(DianaDrops.title(row.id()) + (row.shared() ? " LS" : ""),
-                    "×" + row.count() + (row.value() < 0 ? " · unpriced" : " · " + money(row.value()))));
+            drops.add(Ui.row(DianaDrops.title(row.id()) + (row.shared() ? " (shared)" : ""),
+                    "×" + row.count() + (row.value() < 0 ? " · no price" : " · " + money(row.value()))));
         }
-        if (summary.unknown() > 0) drops.add(Ui.row("Unpriced", "" + summary.unknown()));
+        if (summary.unknown() > 0) drops.add(Ui.row("No price known", "" + summary.unknown()));
         if (expanded) {
-            if (term > 0) drops.add(Ui.row("This term", money(term)));
-            if (profile > 0) drops.add(Ui.row("Profile", money(profile)));
-            if (!alerts) drops.add(Ui.hint("Drops need Chat alerts"));
+            if (term > 0) drops.add(Ui.row("This event", money(term)));
+            if (profile > 0) drops.add(Ui.row("All time", money(profile)));
+            if (!alerts) drops.add(Ui.hint("Turn on Rare drops and restarts to count drops"));
         }
         if (!drops.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, drops));
-        return Ui.card(Ui.header("Diana loot"), rows);
+        return Ui.card(Ui.header("Diana profit"), rows);
     }
 }

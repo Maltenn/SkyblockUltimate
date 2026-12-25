@@ -84,7 +84,7 @@ class DianaShareTest {
         assertTrue(game.alerts().contains("chat [SBU] Minos Inquisitor! Type !inq in chat to share it."),
                 game.alerts().toString());
         assertEquals(List.of("ready"), events);
-        assertTrue(hint("!inq").orElseThrow().label().contains("approx."));
+        assertTrue(hint("!inq").orElseThrow().label().contains("rough spot"));
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new SeenEntity(1, SeenEntity.MOB, "", 3, 64, 0, .6, 2),
                 new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv90] Minos Inquisitor 12.4M/40M❤", 3, 66, 0, .5, 1))));

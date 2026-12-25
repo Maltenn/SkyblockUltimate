@@ -297,7 +297,7 @@ public final class ChatConfirm implements Feature {
             if (!keys.yesKey().isEmpty()) labels.set(model.yes(), keys.yesKey() + " · " + labels.get(model.yes()));
             if (!keys.noKey().isEmpty()) labels.set(model.no(), keys.noKey() + " · " + labels.get(model.no()));
             if (keys.careful() && !keys.yesKey().isEmpty()) {
-                title = keys.armed() ? "Press " + keys.yesKey() + " again" : "Check first · " + keys.yesKey() + " twice";
+                title = keys.armed() ? "Press " + keys.yesKey() + " again" : "Check first · press " + keys.yesKey() + " twice";
                 tone = Tone.WARNING;
             }
         }

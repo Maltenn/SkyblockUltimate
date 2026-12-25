@@ -57,7 +57,7 @@ class CustomLookTest {
 
     @Test void onlyTheHeldUuidAndRealFacts() {
         hold("");
-        assertTrue(run("name Fake").contains("UUID"));
+        assertTrue(run("name Fake").contains("Hold a weapon"));
         assertTrue(looks.empty());
         hold("one");
         run("name Fake");
@@ -88,7 +88,9 @@ class CustomLookTest {
             run("name " + bad);
             assertEquals(saved, looks.saved());
         }
-        assertTrue(run("model nonsense").contains("Unknown"));
+        assertTrue(run("model nonsense").contains("No model called \"nonsense\""));
+        assertTrue(run("").contains("/sbu look name"));
+        assertTrue(run("nonsense").contains("/sbu look name"));
         assertEquals(saved, looks.saved());
         assertEquals(List.of("look model stick"), game.services().modCommands().suggest("look model st"));
     }
@@ -199,7 +201,7 @@ class CustomLookTest {
     @Test void limitsRejectionsAndCompletion() {
         assertTrue(run("head MASK").contains("unavailable"));
         armor();
-        assertTrue(run("boots list").contains("UUID"));
+        assertTrue(run("boots list").contains("Put on the boots"));
         assertTrue(run("dye #000000").contains("leather"));
         assertTrue(run("trim gold spire").contains("trimmable"));
         assertTrue(run("head stick").contains("texture"));

@@ -268,7 +268,7 @@ class FairySoulsTest {
         warp("hub");
         assertEquals("1/5", card().progress());
         assertEquals(2, card().unlisted());
-        assertTrue(card().details().contains("Moonglade Marsh 0/2, 2 not on our list"), card().details().toString());
+        assertTrue(card().details().contains("Moonglade Marsh 0/2, 2 in places we do not know"), card().details().toString());
         game.kernel().settings().set(FOUND_HERE, true);
         assertEquals("3/5", card().progress());
         assertEquals(2, card().unlisted());

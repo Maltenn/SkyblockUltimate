@@ -25,8 +25,8 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         String title = "Plot " + entry.name();
         if (!entry.name().equals(entry.number())) title += " [" + entry.number() + "]";
         Element chip = switch (entry.status()) {
-            case LOCKED_LEVEL -> Ui.chip("Level missing", Tone.WARNING);
-            case LOCKED_COMPOST -> Ui.chip("Need Compost", Tone.ACCENT);
+            case LOCKED_LEVEL -> Ui.chip("Garden level too low", Tone.WARNING);
+            case LOCKED_COMPOST -> Ui.chip("Compost missing", Tone.ACCENT);
             case READY -> Ui.chip("Ready", Tone.SUCCESS);
             default -> Element.EMPTY;
         };
@@ -34,7 +34,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         entry.cost().ifPresentOrElse(cost -> {
             lines.add(Ui.row("Cost", display(cost)));
             if (cost.compost().isPresent()) {
-                if (cost.item().equals("Compost Bundle")) lines.add(Ui.row("Equivalent", units(cost)));
+                if (cost.item().equals("Compost Bundle")) lines.add(Ui.row("That is", units(cost)));
                 prices(lines, pricing.quote(cost));
             }
         }, () -> lines.add(Ui.hint("Cost unknown")));
@@ -43,7 +43,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         if (entry.level().isPresent()) {
             lines.add(Ui.header(level, entry.levelMet() ? Ui.chip("Met", Tone.SUCCESS)
                     : Ui.chip("Missing", Tone.WARNING)));
-        } else lines.add(Ui.hint(level + " · unconfirmed"));
+        } else lines.add(Ui.hint(level + " · from our own table"));
         lines.add(Ui.hint("+3 Farming Fortune, +5 SkyBlock XP"));
         int position = sheet.owned(group) + 1;
         String suffix = switch (position) {
@@ -83,7 +83,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         if (left > 0) {
             lines.add(Ui.row("All remaining", plan.remaining().isPresent()
                     ? grouped(plan.remaining().getAsLong()) + " Compost" : "Unknown"));
-            if (plan.coins().isPresent()) lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Market" : "Bazaar", coins(plan.coins())));
+            if (plan.coins().isPresent()) lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Buying it all" : "Bazaar", coins(plan.coins())));
             if (plan.made().isPresent()) lines.add(Ui.row("Composter", coins(plan.made())));
         }
         if (plan.estimated()) lines.add(Ui.hint("Prices changed, totals are estimates"));

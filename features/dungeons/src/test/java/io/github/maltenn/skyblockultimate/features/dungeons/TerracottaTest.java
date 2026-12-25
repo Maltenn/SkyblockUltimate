@@ -249,7 +249,7 @@ class TerracottaTest {
         available = false;
         chat(START);
         advance(1200);
-        cardContains("0:01", "Respawns unavailable");
+        cardContains("0:01", "Cannot tell when they come back");
         assertTrue(watched.isEmpty());
         available = true;
         advance(50);
@@ -259,7 +259,7 @@ class TerracottaTest {
         assertEquals(5.0, values.get(NEXT).orElseThrow());
         available = false;
         advance(50);
-        cardContains("Respawns unavailable");
+        cardContains("Cannot tell when they come back");
         chat(DONE);
     }
 

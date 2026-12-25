@@ -127,7 +127,7 @@ public final class DamageNumbers implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> resetWindow()));
         context.on(MobsUpdated.class, ignored -> read());
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.damage").hiddenByDefault()
-                .name("Damage").placement(Placement.below(Id.of("combat.health"), 4))
+                .name("Damage per second").placement(Placement.below(Id.of("combat.health"), 4))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(DPS).isPresent())
                 .activity(DPS, HITS).content(DamageNumbers::content)
                 .preview(DPS, 1_240_000L).preview(HITS, 38L).preview(CRIT_PERCENT, 42L)
@@ -247,7 +247,7 @@ public final class DamageNumbers implements Feature {
     static Element content(ValueReader values) {
         var rate = values.get(DPS);
         if (rate.isEmpty()) {
-            return Ui.hint("Hit something");
+            return Ui.hint("Hit a mob to see your damage");
         }
         List<Element> rows = new ArrayList<>();
         values.get(CRIT_PERCENT).ifPresent(n -> rows.add(Ui.row("Crit hits", n + "%")));

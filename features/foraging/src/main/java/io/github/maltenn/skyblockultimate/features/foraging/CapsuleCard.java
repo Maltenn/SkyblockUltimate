@@ -36,7 +36,7 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
                     ? Ui.chip("Caught", Tone.SUCCESS) : Ui.chip("Escaped", Tone.DANGER);
             rows.add(Ui.row("Catch time", Math.round(elapsed / 100.0) / 10.0 + "s"));
         } else {
-            chip = Ui.chip(active > 1 ? "Catching · " + active : "Catching", Tone.NEUTRAL);
+            chip = Ui.chip(active > 1 ? "Catching " + active : "Catching", Tone.NEUTRAL);
             String timing = "Waiting " + elapsed / 1000 + "s";
             if (left != null) {
                 rows.add(Ui.meter(left == 0 ? 1f : (float) (elapsed / stats.meanMillis())));

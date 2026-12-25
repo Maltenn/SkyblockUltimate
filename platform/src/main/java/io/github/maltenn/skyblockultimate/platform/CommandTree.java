@@ -1,82 +1,93 @@
 package io.github.maltenn.skyblockultimate.platform;
 
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import java.util.Map;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+import io.github.maltenn.skyblockultimate.core.command.CommandHelp;
+import io.github.maltenn.skyblockultimate.core.command.CommandTable;
+import java.util.List;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 
-/**
- * Finishes the whole {@code /sbu} tree once every part is registered. Fabric passes a command that stops at a
- * word without an action on to the server, which answers "Unknown command", so such a word shows its usage.
- * A word that only works through a feature says so while that feature is off.
- */
+/** What every {@code /sbu} word shares: an answer to anything typed after it, clickable lines and tab completion. */
 final class CommandTree {
-    /** Words whose built-in command stores or asks something that a feature then has to act on. */
-    static final Map<String, String> FEATURES = Map.ofEntries(
-            Map.entry("tag", "combat.player_tags"), Map.entry("highlight", "combat.mob_highlight"),
-            Map.entry("protect", "items.protection"), Map.entry("nav", "everyday.quicknav"),
-            Map.entry("radial", "everyday.radial"), Map.entry("alias", "everyday.warp_alias"),
-            Map.entry("todo", "everyday.todos"), Map.entry("log", "everyday.collection_log"),
-            Map.entry("tab", "everyday.tab_widgets"), Map.entry("pv", "everyday.profile"),
-            Map.entry("profile", "everyday.profile"), Map.entry("practice", "dungeons.term_practice"),
-            Map.entry("wiki", "items.wiki"), Map.entry("history", "items.price_history"),
-            Map.entry("compass", "mining.compass"), Map.entry("perf", "performance.limits"));
+    /** What Minecraft shows as the next thing to type after a complete command. */
+    static final String REST = "nothing more";
 
     private CommandTree() {
     }
 
-    /** @param off whether the feature with this id is switched off */
-    static void complete(CommandDispatcher<FabricClientCommandSource> dispatcher, Predicate<String> off) {
-        var sbu = (LiteralCommandNode<FabricClientCommandSource>) dispatcher.getRoot().getChild("sbu");
-        LiteralArgumentBuilder<FabricClientCommandSource> root = sbu.createBuilder();
-        finish(root, sbu, "/sbu", null, off);
-        // Registering a tree again only adds to it: a node that exists takes the new command.
-        dispatcher.register(root);
+    /** Every word answers also when something is missing or wrong, instead of "Unknown or incomplete command". */
+    static LiteralArgumentBuilder<FabricClientCommandSource> finish(LiteralArgumentBuilder<FabricClientCommandSource> sbu) {
+        for (var child : List.copyOf(sbu.getArguments())) {
+            if (!(child instanceof LiteralCommandNode<?>)) continue;
+            var copy = child.createBuilder();
+            fill(copy, child.getChildren());
+            sbu.then(copy); // Brigadier joins it with the child of the same name
+        }
+        return sbu;
     }
 
-    private static void finish(ArgumentBuilder<FabricClientCommandSource, ?> builder,
-            CommandNode<FabricClientCommandSource> node, String path, String feature, Predicate<String> off) {
-        Command<FabricClientCommandSource> command = node.getCommand();
-        if (command == null) {
-            String usage = "[SBU] Usage: " + path + rest(node);
-            builder.executes(ctx -> {
-                ctx.getSource().sendFeedback(Component.literal(usage));
-                return 0;
-            });
-        } else if (feature != null) {
-            builder.executes(ctx -> {
-                int result = command.run(ctx);
-                if (off.test(feature)) {
-                    ctx.getSource().sendFeedback(Component.literal("[SBU] " + feature
-                            + " is off. Turn it on: /sbu settings " + feature));
-                }
-                return result;
-            });
+    private static void fill(ArgumentBuilder<FabricClientCommandSource, ?> to,
+                             Iterable<CommandNode<FabricClientCommandSource>> children) {
+        if (to.getCommand() == null) to.executes(CommandTree::wrong);
+        boolean text = false;
+        for (var child : children) {
+            text |= child instanceof ArgumentCommandNode<?, ?> node && node.getType() instanceof StringArgumentType type
+                    && type.getType() == StringArgumentType.StringType.GREEDY_PHRASE;
+            var copy = child.createBuilder();
+            fill(copy, child.getChildren());
+            to.then(copy);
         }
-        for (var child : node.getChildren()) {
-            var next = child.createBuilder();
-            finish(next, child, path + " " + name(child),
-                    path.equals("/sbu") ? FEATURES.get(child.getName()) : feature, off);
-            builder.then(next);
+        if (!text) {
+            to.then(ClientCommands.argument(REST, StringArgumentType.greedyString()).executes(CommandTree::wrong));
         }
     }
 
-    /** What may follow, down to where there is a choice. */
-    private static String rest(CommandNode<FabricClientCommandSource> node) {
-        var children = node.getChildren();
-        if (children.isEmpty()) return "";
-        String next = " " + children.stream().map(CommandTree::name).collect(Collectors.joining("|"));
-        return children.size() == 1 ? next + rest(children.iterator().next()) : next;
+    private static int wrong(CommandContext<FabricClientCommandSource> ctx) {
+        String line = ctx.getInput().strip();
+        return answer(ctx, CommandHelp.wrong(line.substring(line.indexOf(' ') + 1)));
     }
 
-    private static String name(CommandNode<FabricClientCommandSource> node) {
-        return node instanceof LiteralCommandNode ? node.getName() : "<" + node.getName() + ">";
+    /** Shows it in chat. A click fills in the command it names. */
+    static int answer(CommandContext<FabricClientCommandSource> ctx, CommandHelp.Answer answer) {
+        ctx.getSource().sendFeedback(clickable("[SBU] " + answer.text(), answer.fill(), ""));
+        return 0;
+    }
+
+    static MutableComponent clickable(String text, String fill, String hover) {
+        var part = Component.literal(text);
+        if (fill.isEmpty()) return part;
+        return part.withStyle(style -> {
+            var linked = style.withClickEvent(new ClickEvent.SuggestCommand(fill));
+            return hover.isEmpty() ? linked : linked.withHoverEvent(new HoverEvent.ShowText(Component.literal(hover)));
+        });
+    }
+
+    static Component line(CommandHelp.Line line) {
+        var out = Component.literal("");
+        for (var part : line.parts()) {
+            out.append(part.fill().isEmpty() ? Component.literal(part.text()).withStyle(ChatFormatting.GRAY)
+                    : clickable(part.text(), part.fill(), part.hover()));
+        }
+        return out;
+    }
+
+    /** The fixed words that can follow a command whose words are read elsewhere. */
+    static SuggestionProvider<FabricClientCommandSource> words(String word) {
+        return (ctx, builder) -> {
+            CommandTable.suggest(word, builder.getRemaining()).forEach(builder::suggest);
+            return builder.buildFuture();
+        };
     }
 }

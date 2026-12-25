@@ -379,12 +379,12 @@ public final class SlayerRewards implements Feature {
         var line = tier == null ? SlayerLevels.fromBoss(end.boss()) : tier.line();
         boolean rewards = line != null && book.get(line).count() > 0;
         String action = "visit Maddox";
-        if (island.equals("rift")) action = "Rift Maddox";
+        if (island.equals("rift")) action = "visit Maddox in the Rift";
         else if (!deadZone && inventory.contains(item -> item.id().equals("AATROX_BATPHONE")
                 || item.id().startsWith("ABIPHONE"))) {
-            action = "call Maddox" + (remaining > 0 ? " in " + remaining + "s" : "") + " (/sbu key)";
+            action = "call Maddox" + (remaining > 0 ? " in " + remaining + "s" : "");
         }
-        alerts.line("No slayer quest · " + action + (rewards ? " · claim " + line.word + " LVL" : ""), 4);
+        alerts.line("No slayer quest · " + action + (rewards ? " · claim " + line.word + " levels" : ""), 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("slayer.no_quest"), Map.of("reason", end.reason(), "boss", end.boss(),
                 "island", island, "rewards", rewards));

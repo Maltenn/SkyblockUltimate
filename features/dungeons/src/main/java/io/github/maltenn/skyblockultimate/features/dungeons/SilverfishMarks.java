@@ -41,7 +41,7 @@ final class SilverfishMarks {
         }
         var exit = board.centre(view.pushes.getLast().to());
         if (view.pushes.size() > 1) shapes.add(slab(exit, view.next));
-        if (!board.certain()) shapes.add(new Shape.Label(exit.add(0, .75, 0), "?", view.next, false, false));
+        if (!board.certain()) shapes.add(new Shape.Label(exit.add(0, .75, 0), "Not sure", view.next, false, false));
         handle.set(List.copyOf(shapes));
     }
 

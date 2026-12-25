@@ -25,7 +25,7 @@ class CalcFormatTest {
         assertEquals(Optional.of("2"), CalcFormat.sign(1.5, "nearest", true).replacement());
         assertEquals(Optional.of("2"), CalcFormat.sign(1.1, "up", true).replacement());
         assertEquals(Optional.of("999999999999999"), CalcFormat.sign(999999999999999L, "up", true).replacement());
-        assertEquals("? out of range", CalcFormat.sign(-.1, "up", true).label());
+        assertEquals("Cannot work it out: signs take 0 to 999 trillion", CalcFormat.sign(-.1, "up", true).label());
         assertTrue(CalcFormat.sign(1e15, "down", false).replacement().isEmpty());
     }
 

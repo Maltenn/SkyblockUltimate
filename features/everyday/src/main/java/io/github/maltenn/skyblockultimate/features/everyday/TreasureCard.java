@@ -31,8 +31,8 @@ final class TreasureCard {
         values.get(FrozenTreasure.COINS_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Profit/h", shorten(n))));
         values.get(FrozenTreasure.ICE).ifPresent(n -> lines.add(Ui.row("Ice", shorten(n))));
         var gaps = new StringJoiner(" · ");
-        values.get(FrozenTreasure.UNMEASURED).ifPresent(n -> gaps.add(n + " unmeasured"));
-        values.get(FrozenTreasure.UNPRICED).ifPresent(n -> gaps.add(n + " unpriced"));
+        values.get(FrozenTreasure.UNMEASURED).ifPresent(n -> gaps.add(n + " without an amount"));
+        values.get(FrozenTreasure.UNPRICED).ifPresent(n -> gaps.add(n + " without a price"));
         if (gaps.length() > 0) lines.add(Ui.hint(gaps.toString()));
         return Ui.card(Element.EMPTY, lines);
     }

@@ -34,7 +34,7 @@ final class CalcFormat {
     }
 
     static Hint sign(double value, String mode, boolean abbreviated) {
-        if (value < 0 || value > 999_999_999_999_999L) return warning("out of range");
+        if (value < 0 || value > 999_999_999_999_999L) return warning("signs take 0 to 999 trillion");
         // 4.35 * 100 is 434.99999999999994 in binary: a whole number that close is what was meant.
         double near = Math.rint(value);
         double exact = Math.abs(value - near) <= Math.min(1e-6, 4 * Math.ulp(value)) ? near : value;
@@ -47,7 +47,7 @@ final class CalcFormat {
     }
 
     static Hint warning(String reason) {
-        return new Hint("? " + reason.replace('§', '?').replace('\n', ' ').replace('\r', ' '),
+        return new Hint("Cannot work it out: " + reason.replace('§', '?').replace('\n', ' ').replace('\r', ' '),
                 Tone.WARNING, Optional.empty());
     }
 
@@ -56,8 +56,8 @@ final class CalcFormat {
         if (abbreviated && Math.abs(value) >= 10_000) label += " (" + Format.shortNumber(value) + ")";
         Optional<String> edit = Optional.of(replacement).filter(s -> !s.isEmpty() && s.length() <= 256
                 && s.indexOf('§') < 0 && s.indexOf('\n') < 0 && s.indexOf('\r') < 0);
-        if (edit.isPresent()) label += " · Enter";
-        if (label.length() > 80) return warning("too large");
+        if (edit.isPresent()) label += " · Enter fills it in";
+        if (label.length() > 80) return warning("the number is too large");
         return new Hint(label, Tone.SUCCESS, edit);
     }
 }

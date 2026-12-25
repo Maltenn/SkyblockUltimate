@@ -326,9 +326,9 @@ public final class BitsStatus implements Feature {
         if (!item.id().equals("BOOSTER_COOKIE") || !settings.get(TOOLTIP)) return List.of();
         long count = BitsPatterns.count(item);
         long amount = count * pool.perCookie;
-        String change = pool.available < 0 ? "" : String.format(Locale.US, " (pool %,d to %,d)",
+        String change = pool.available < 0 ? "" : String.format(Locale.US, " (%,d to %,d left to earn)",
                 pool.available, pool.available + amount);
-        return List.of(new TooltipLine(String.format(Locale.US, "+%,d Bits Available%s, +%dd buff",
+        return List.of(new TooltipLine(String.format(Locale.US, "+%,d Bits Available%s, %d more days of Cookie Buff",
                 amount, change, count * 4), TooltipLine.AQUA));
     }
 
@@ -338,8 +338,8 @@ public final class BitsStatus implements Feature {
         if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits available", "0", Tone.NEUTRAL));
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
-        String suffix = off ? " · cookie off" : values.get(HOURS)
-                .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h to claim").orElse("");
+        String suffix = off ? " · no Cookie active" : values.get(HOURS)
+                .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h to earn").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
         return Ui.card(Ui.itemRow("diamond", "Bits available", number + suffix, tone));
     }

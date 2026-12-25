@@ -55,7 +55,7 @@ class GuideLineInputTest {
             assertInstanceOf(GuideLineInput.Problem.class, parse(text));
         }
         for (String text : List.of("120 400 5", "0 -65 0", "20000 5", "1 -10001", "-999999999999999 5",
-                "9".repeat(500) + " 0")) assertEquals(new GuideLineInput.Problem("Out of range"), parse(text));
+                "9".repeat(500) + " 0")) assertEquals(new GuideLineInput.Problem("Those coordinates are outside the world"), parse(text));
         assertInstanceOf(Target.class, parse("-10000 -64 10000"));
         assertInstanceOf(Target.class, parse("0 319 0"));
     }

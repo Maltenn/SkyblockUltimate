@@ -36,7 +36,7 @@ final class KeyCard {
     }
 
     private static String estimate(KeyBook.Plan p) {
-        if (p.material().approximate() || p.stars().approximate()) return "~";
+        if (p.material().approximate() || p.stars().approximate() || p.sacksUnknown()) return "~";
         return "";
     }
 
@@ -64,10 +64,11 @@ final class KeyCard {
                 rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars()));
             if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
         }
-        if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Rep", rep(p), Tone.WARNING));
+        if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Reputation", rep(p), Tone.WARNING));
         if (p.faction() == null) rows.add(Ui.row("Faction", "Open your Emissary"));
         else if (!p.offer().materialsRead()) rows.add(Ui.hint("Open your Emissary for your prices"));
-        else if (p.repShort() == null) rows.add(Ui.row("Rep", "Turn on the Reputation tab widget"));
+        else if (p.repShort() == null) rows.add(Ui.hint("Turn on Reputation in /widget"));
+        if (p.sacksUnknown()) rows.add(Ui.hint("Open your sacks once to count them"));
         return Ui.card(header, rows);
     }
 

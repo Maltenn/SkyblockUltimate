@@ -121,7 +121,7 @@ class ContestMedalsTest {
             now = now.plusSeconds(60);
             farm("Collected 5,100");
             // 5,000 a minute with 400 Fortune is 100k in a contest, the target is 123k: (100 + 400) x 1.23 - 100.
-            assertTrue(panel().contains("needs ~515 Fortune (+115)"), panel());
+            assertTrue(panel().contains("needs about 515 Fortune (115 more)"), panel());
             assertEquals(515, values.get(ContestMedals.PLAN).orElseThrow().crops().get("Wheat").needed()
                     .get(ContestRead.Bracket.GOLD));
             var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
@@ -245,7 +245,7 @@ class ContestMedalsTest {
         now = now.plusSeconds(60);
         farm("Collected 8,300");
         assertEquals("Wheat · 18m 17s left | Gold pace  8.2k of ~6.3k/min | To Gold  ~114.7k crops | Ends at  ~158.2k · Gold", card(false));
-        assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe ~123k"
+        assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe from ~123k"
                 + " | 3 contests · newest 2d ago", card(true).replaceAll("newest \\d+d", "newest 2d"));
         farm("Collected 124,000");
         assertTrue(card(false).startsWith("Wheat · 18m 17s left  ~Gold | Gold  ~123k reached"), card(false));

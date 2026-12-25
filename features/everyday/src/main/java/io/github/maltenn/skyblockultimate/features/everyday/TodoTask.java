@@ -8,18 +8,18 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
                 String trigger, String field, String value, String chat, List<String> islands) {
     TodoTask {
         id = lower(id);
-        if (!id.matches("[a-z0-9_]{1,24}")) throw new IllegalArgumentException("Use 1-24 letters, digits or _");
+        if (!id.matches("[a-z0-9_]{1,24}")) throw new IllegalArgumentException("The short name takes 1 to 24 small letters, digits or _");
         label = clean(label).replaceAll("§.?","").strip();
         if (label.isEmpty() || label.length() > 40 || label.chars().anyMatch(Character::isISOControl))
-            throw new IllegalArgumentException("Use a label of 1-40 characters");
+            throw new IllegalArgumentException("The text takes 1 to 40 characters");
         reset = lower(reset);
         if (reset.isEmpty()) reset = "daily";
         if (!List.of("daily", "hours", "once").contains(reset))
-            throw new IllegalArgumentException("Use once, daily [hour] or hours <n>");
-        if (hour < 0 || hour > 23) throw new IllegalArgumentException("Use hour 0-23");
+            throw new IllegalArgumentException("Say when it comes back: daily, daily 5, hours 12 or once");
+        if (hour < 0 || hour > 23) throw new IllegalArgumentException("The hour goes from 0 to 23");
         if (hours < 0 || hours > 168 || reset.equals("hours") && hours == 0)
-            throw new IllegalArgumentException("Use 1-168 hours");
-        if (count < 1 || count > 100) throw new IllegalArgumentException("Use count 1-100");
+            throw new IllegalArgumentException("The hours go from 1 to 168");
+        if (count < 1 || count > 100) throw new IllegalArgumentException("The count goes from 1 to 100");
         trigger = lower(trigger);
         field = clean(field);
         value = clean(value);
@@ -27,16 +27,16 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
         if (!trigger.isEmpty()) {
             Id.of(trigger);
             if (trigger.startsWith("todos.") || trigger.startsWith("everyday.todo_mark"))
-                throw new IllegalArgumentException("Cannot trigger a task from to-do events");
-            if (!chat.isEmpty()) throw new IllegalArgumentException("Choose trigger or chat");
+                throw new IllegalArgumentException("A task cannot be ticked off by the to-do list itself");
+            if (!chat.isEmpty()) throw new IllegalArgumentException("Choose an event or a chat message, not both");
         }
         if (field.isEmpty() != value.isEmpty() || !field.isEmpty() &&
                 (trigger.isEmpty() || !field.matches("[a-zA-Z0-9_]+") || value.contains("=")))
-            throw new IllegalArgumentException("Use one field=value");
-        if (!chat.isEmpty() && chat.length() < 3) throw new IllegalArgumentException("Use at least 3 characters");
+            throw new IllegalArgumentException("After the event, write one field=value, such as floor=F7");
+        if (!chat.isEmpty() && chat.length() < 3) throw new IllegalArgumentException("The chat words need at least 3 characters");
         islands = islands == null ? List.of() : islands.stream().map(TodoTask::lower).distinct().toList();
         if (islands.stream().anyMatch(i -> !i.matches("[a-z0-9_]+")))
-            throw new IllegalArgumentException("Invalid island id");
+            throw new IllegalArgumentException("Island names are like hub or crystal_hollows");
     }
 
     private static String clean(String text) { return text == null ? "" : text.strip(); }
@@ -44,12 +44,12 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
 
     String description() {
         String schedule = switch (reset) {
-            case "daily" -> "daily " + hour;
-            case "hours" -> "hours " + hours;
+            case "daily" -> hour == 0 ? "daily" : "daily at " + hour + ":00";
+            case "hours" -> "every " + hours + "h";
             default -> reset;
         };
-        String auto = trigger.isEmpty() ? chat.isEmpty() ? "manual" : "chat " + chat
+        String auto = trigger.isEmpty() ? chat.isEmpty() ? "ticked off by you" : "chat: " + chat
                 : trigger + (field.isEmpty() ? "" : " " + field + "=" + value);
-        return String.join(" · ", id, label, schedule, Integer.toString(count), auto);
+        return String.join(" · ", id, label, schedule, count + (count == 1 ? " time" : " times"), auto);
     }
 }

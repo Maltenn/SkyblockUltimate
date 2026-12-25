@@ -50,13 +50,17 @@ class NavBookTest {
         assertTrue(pets.hideIslands().contains("garden"));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "add a A /pets;is"));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "confirm pets no"));
+        for (String wrong : new String[]{"move pets x", "move pets", "remove nobody", "add", "nonsense", "import"}) {
+            String said = assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", wrong), wrong).getMessage();
+            assertTrue(said.contains("/sbu nav "), said);
+        }
         assertEquals("", NavCommand.run(saved, "reset").saved());
     }
 
     @Test
     void aWrongPositionIsExplained() {
         for (String edit : List.of("move pets", "move pets abc", "move pets -1", "move pets 99999999999", "move pets \u0663")) {
-            assertEquals("Use move <id> <position>",
+            assertEquals("Say which place: /sbu nav move pets 1",
                     assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", edit)).getMessage(), edit);
         }
     }

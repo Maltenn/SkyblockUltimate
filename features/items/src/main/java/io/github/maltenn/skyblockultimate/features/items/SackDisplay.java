@@ -30,10 +30,10 @@ final class SackDisplay {
         if (!unknown && rate != 0) rows.add(Ui.row("Value/h", signed(rate))); // 0 while it is still measuring
         for (var item : panel.get().items()) {
             rows.add(Ui.row(item.name() + " " + count(item.delta()),
-                    item.priced() ? value(item) + " coins" : panel.get().npc() ? "?" : "No price"));
+                    item.priced() ? value(item) + " coins" : "no price"));
         }
-        if (panel.get().incomplete()) rows.add(Ui.hint("~ some items unpriced"));
-        return Ui.card(Ui.header("Sacks"), rows);
+        if (panel.get().incomplete()) rows.add(Ui.hint("Some items have no price"));
+        return Ui.card(Ui.header("Sack changes"), rows);
     }
 
     private static String count(long delta) {
@@ -56,7 +56,7 @@ final class SackDisplay {
     }
 
     private static String value(SackLedger.Item item) {
-        return item.priced() ? signed(item.value()) : "?";
+        return item.priced() ? signed(item.value()) : "no price";
     }
 
     static String top(List<SackLedger.Item> items) {
@@ -79,18 +79,18 @@ final class SackDisplay {
         if (seconds > 0) lines.add("Last " + (seconds % 60 == 0 ? seconds / 60 + "m" : seconds + "s"));
         for (var item : batch.top(12)) {
             lines.add(count(item.delta()) + " " + item.name() + "  "
-                    + (item.priced() ? amount(Math.abs(item.value())) : "unpriced"));
+                    + (item.priced() ? amount(Math.abs(item.value())) : "no price"));
         }
         if (batch.size() > 12) lines.add("+" + (batch.size() - 12) + " more");
         if (batch.omitted > 0) {
             lines.add(batch.omitted + (batch.omitted == 1 ? " other item" : " other items") + " not listed by Hypixel");
         }
-        if (batch.incomplete) lines.add("~ some items unpriced or missing");
+        if (batch.incomplete) lines.add("~ some items have no price or are not listed");
         if (batch.priced) {
             lines.add("Added " + amount(batch.addedValue) + " · Removed " + amount(batch.removedValue)
                     + " · Net " + signed(batch.net()));
         }
-        lines.add(mode.equals("npc") ? "NPC" : "Market");
+        lines.add(mode.equals("npc") ? "NPC prices" : "Market prices");
         return String.join("\n", lines);
     }
 }

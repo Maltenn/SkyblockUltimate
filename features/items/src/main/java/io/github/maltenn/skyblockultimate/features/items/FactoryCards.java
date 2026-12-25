@@ -26,7 +26,7 @@ final class FactoryCards {
         if (row.overCap()) return "Over cap";
         Long wait = r.in(row);
         if (wait == null) return "";
-        return wait == 0 ? "Buy ×" + r.balance() / row.cost() : "in " + duration(wait);
+        return wait == 0 ? "affordable" : "in " + duration(wait);
     }
 
     private static String prestige(Ranking r) {
@@ -121,7 +121,7 @@ final class FactoryCards {
                     ? "Best you can afford" : Math.round(100 * r.best().seconds() / row.seconds()) + "% of best",
                     TooltipLine.GREEN));
             Long wait = r.in(row);
-            if (row.overCap()) lines.add(new TooltipLine("Over the " + shortNumber(data.cap()) + " cap", TooltipLine.GOLD));
+            if (row.overCap()) lines.add(new TooltipLine("Costs more than the " + shortNumber(data.cap()) + " you can hold", TooltipLine.GOLD));
             else if (wait != null && wait > 0) lines.add(new TooltipLine("Affordable in " + duration(wait), TooltipLine.GRAY));
         }
         for (var u : data.upgrades()) {
@@ -137,7 +137,7 @@ final class FactoryCards {
                     + "/s" + (data.cookie() ? " · with Cookie Buff" : ""), TooltipLine.GRAY));
             for (var u : data.upgrades()) {
                 if (u.kind() == FactoryRead.Kind.OTHER && !u.maxed())
-                    lines.add(new TooltipLine("Other · " + u.target() + " · " + shortNumber(u.cost()), TooltipLine.GRAY));
+                    lines.add(new TooltipLine("Also: " + u.target() + " for " + shortNumber(u.cost()), TooltipLine.GRAY));
             }
         }
         return List.copyOf(lines);

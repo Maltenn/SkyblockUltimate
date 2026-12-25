@@ -78,7 +78,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
             String spec = settings.get(setting);
             String key = "cue:" + setting.id().value().substring(PREFIX.length());
             if (!spec.isBlank()) SoundChoice.parse(spec).ifPresentOrElse(
-                    choice -> valid.put(key, choice), () -> invalid.add(key));
+                    choice -> valid.put(key, choice), () -> invalid.add(setting.id().value().substring(PREFIX.length()).replace('_', ' ')));
         }
         for (String entry : settings.get(ROUTES).split(";")) {
             if (entry.isBlank()) continue;
@@ -97,7 +97,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
         mode.set(selected);
         routes.set((long) valid.size());
         errors.set((long) invalid.size());
-        if (!reported.getAndSet(List.copyOf(invalid)).equals(invalid) && !invalid.isEmpty()) alerts.chat("Skipped " + invalid.size() + " sound routes: " + String.join(", ", invalid));
+        if (!reported.getAndSet(List.copyOf(invalid)).equals(invalid) && !invalid.isEmpty()) alerts.chat("Not used: the sound for " + String.join(", ", invalid) + ". Choose it again with /sbu sound");
     }
 
     private static boolean validKey(String key) {

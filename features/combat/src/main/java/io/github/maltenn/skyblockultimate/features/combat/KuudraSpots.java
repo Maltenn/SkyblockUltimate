@@ -104,7 +104,7 @@ public final class KuudraSpots implements Feature {
         known = context.own(values.publish(KNOWN));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_spots")
-                .name("Kuudra pearl").placement(Placement.below(Id.of("combat.kuudra_build"), 4))
+                .name("Kuudra pearl throws").placement(Placement.below(Id.of("combat.kuudra_build"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(PearlCard::content).preview(CARD, PearlCard.preview()).build()));
         var chat = context.service(ChatPatterns.class);
@@ -375,7 +375,7 @@ public final class KuudraSpots implements Feature {
         }
         for (var spot : nearby) {
             if (list.size() > 14) break;
-            marker(list, spot.block(), spot.label() + (spot.uncertain() ? "?" : ""), color(spot.stand() ? COLOR_TARGET : COLOR_SAFE), false);
+            marker(list, spot.block(), spot.label() + (spot.uncertain() ? " (maybe)" : ""), color(spot.stand() ? COLOR_TARGET : COLOR_SAFE), false);
         }
         shapes.set(List.copyOf(list));
     }

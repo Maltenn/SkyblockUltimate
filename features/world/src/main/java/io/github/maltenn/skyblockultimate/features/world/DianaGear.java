@@ -382,7 +382,7 @@ public final class DianaGear implements Feature {
         long oldest = attrs == null ? Long.MAX_VALUE : attrs.readAtMillis();
         oldest = Math.min(oldest, book.oldestInUse());
         String age = oldest == Long.MAX_VALUE ? "" : DianaRateCard.age(now, oldest);
-        if (now - oldest > settings.get(STALE) * 3600000L) age += " · stale";
+        if (now - oldest > settings.get(STALE) * 3600000L) age += " · old";
         var cloak = book.worn("cloak");
         var helmet = book.worn("helmet");
         String note = "";
@@ -399,7 +399,7 @@ public final class DianaGear implements Feature {
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
                 id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
-                steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
+                steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add, hover it to see them"));
         hovers.clear();
         for (var entry : book.entries()) {
             Piece p = entry.piece();

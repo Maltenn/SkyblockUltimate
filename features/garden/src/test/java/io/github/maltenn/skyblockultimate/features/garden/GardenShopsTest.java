@@ -135,7 +135,7 @@ class GardenShopsTest {
         location("hub");
         game.kernel().events().post(new MenuChanged(shop.menu(), Optional.empty()));
         String text = panel(shop);
-        for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 / Kernel · ×48", "1 no resale",
+        for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 per Kernel · ×48", "1 not sellable",
                 "No price for Freshly Baked Talisman")) assertTrue(text.contains(token), text);
         assertFalse(text.contains("Open SkyMart"), "the Garden's shops are no comparison here");
         assertTrue(text.contains("Wallet") && !text.contains("without"), text);
@@ -162,7 +162,7 @@ class GardenShopsTest {
         var sky = menu("SkyMart Tools", a, item("C", "Cost", "1 Brass", "Jacob's Ticket x32"),
                 item("D", "Cost", "2 Brass"), item("B", "Cost", "10 Brass", "???"));
         String text = panel(sky);
-        for (String token : List.of("short 7", "1 unread", "1 no resale", "No price for Jacob's Ticket")) {
+        for (String token : List.of("7 more needed", "1 not readable", "1 not sellable", "No price for Jacob's Ticket")) {
             assertTrue(text.contains(token), text);
         }
         var book = new ShopBook();

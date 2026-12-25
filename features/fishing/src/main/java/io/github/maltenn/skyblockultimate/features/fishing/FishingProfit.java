@@ -349,10 +349,10 @@ final class FishingProfit {
         }
     }
 
-    /** {@code ~} marks a total that misses catches without an NPC price. With nothing else in it, it is unknown. */
+    /** {@code +} marks a total that misses catches without an NPC price. With nothing else in it, it is unknown. */
     static String amount(long coins, boolean partial) {
         if (!partial) return compact(coins);
-        return coins == 0 ? "?" : "~" + compact(coins);
+        return coins == 0 ? "no price" : compact(coins) + "+";
     }
 
     static String compact(long coins) {

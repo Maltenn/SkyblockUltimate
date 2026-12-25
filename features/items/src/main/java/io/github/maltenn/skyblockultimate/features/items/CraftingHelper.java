@@ -74,7 +74,7 @@ public final class CraftingHelper implements Feature {
                 var result = menu.item(grid.result()).flatMap(MenuItem::skyblockId);
                 for (var row : matches) {
                     long missing = row.inputs().stream().mapToLong(s -> grid.cell(s.slot(), s).left()).sum();
-                    String status = missing > 0 ? " +" + missing
+                    String status = missing > 0 ? " needs " + missing
                             : result.filter(CraftChoices.key(row)::equals).isPresent() ? " making" : " ready";
                     rows.add(action(name(CraftChoices.key(row)) + status,
                             () -> choices.select(row, clock.millis())));
@@ -91,7 +91,7 @@ public final class CraftingHelper implements Feature {
             var cell = grid.cell(index, targets[index]);
             marks[grid.slot(index)] = guide(cell, targets[index]);
             if (cell.state() == CraftGrid.State.WRONG)
-                rows.add(Ui.hint("Wrong item: row " + (index / 3 + 1) + ", " + (index % 3 + 1)));
+                rows.add(Ui.hint("Wrong item: row " + (index / 3 + 1) + ", column " + (index % 3 + 1)));
         }
         shown = menu;
         ingredients(recipe, grid, rows);
@@ -150,8 +150,8 @@ public final class CraftingHelper implements Feature {
             var detail = new StringJoiner("  ");
             if (!fits) detail.add(count);
             if (placed > 0) detail.add("Grid " + placed);
-            if (carried > 0) detail.add("Bag " + carried);
-            stock.filter(e -> e.amount() > 0).ifPresent(e -> detail.add("Sack " + (e.exact() ? "" : "~") + e.amount()));
+            if (carried > 0) detail.add("Carried " + carried);
+            stock.filter(e -> e.amount() > 0).ifPresent(e -> detail.add("Sacks " + (e.exact() ? "" : "~") + e.amount()));
             var quote = npc ? Optional.<CraftQuote>empty() : costs.quote(key);
             if (have < part.getValue()) quote.ifPresent(q -> detail.add(switch (q.route()) {
                 case INSTANT_BUY, BUY_ORDER -> "Bazaar";
@@ -163,7 +163,7 @@ public final class CraftingHelper implements Feature {
             double unit = npc ? prices.worthOf(key).orElse(-1) : quote.map(CraftQuote::unitCost).orElse(-1.0);
             cost += unit > 0 ? unit * part.getValue() : Double.NaN;
         }
-        if (crafts > 0 && crafts < Long.MAX_VALUE) rows.add(Ui.row("Crafts from stock", Long.toString(crafts)));
+        if (crafts > 0 && crafts < Long.MAX_VALUE) rows.add(Ui.row("You can craft", Long.toString(crafts)));
         var output = recipe.outputs().getFirst();
         double value = prices.worthOf(output.key()).orElse(-1) * output.count();
         if (cost > 0 && value > 0) rows.add(Ui.row(npc ? "Cost / NPC" : "Cost / sale",

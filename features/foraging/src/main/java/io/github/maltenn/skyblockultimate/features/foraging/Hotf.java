@@ -449,6 +449,7 @@ public final class Hotf implements Feature {
                 ? Optional.of(Integer.toString(perk.level())) : Optional.empty();
         OptionalInt tint = OptionalInt.empty();
         if (highlight && perk.state() == HotfPerk.State.DISABLED) {
+            text = Optional.of("off");
             tint = OptionalInt.of(0x66FF5555);
         } else if (perk.maxed()) {
             tint = OptionalInt.of(0x6655FF55);
@@ -524,7 +525,7 @@ public final class Hotf implements Feature {
         triggers.fire(Id.of("foraging.hotf_upgrade_affordable"),
                 Map.of("perk", best.name(), "cost", cost, "whispers", balance));
         if (settings.get(AFFORD_ALERT)) {
-            alerts.chat("HotF upgrade affordable: " + best.name());
+            alerts.chat("You can afford " + best.name() + " in the Heart of the Forest");
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -650,13 +651,13 @@ public final class Hotf implements Feature {
         List<Element> rows = new ArrayList<>();
         long have = reader.get(WHISPERS).orElse(-1L);
         long cost = reader.get(CHEAPEST_COST).orElse(-1L);
-        rows.add(Ui.row("Whispers", have < 0 ? "?" : compact(have), Tone.NEUTRAL));
+        rows.add(Ui.row("Whispers", have < 0 ? "unknown" : compact(have), Tone.NEUTRAL));
         if (cost > 0) {
             rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
             if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost));
         } else if (reader.get(PERKS).isEmpty()) {
-            rows.add(Ui.hint("Open /hotf"));
+            rows.add(Ui.hint("Open /hotf once to read your perks"));
         }
         // No title: a closed card shows two lines, and Whispers and the next perk are the two.
         return Ui.card(Element.EMPTY, rows);

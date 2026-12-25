@@ -68,7 +68,7 @@ final class ProfilePages {
                 items.add(item(slot++, "skills", String.format(Locale.ROOT, "Skill average %.2f", avg.getAsDouble()),
                         seen(now, sheet.seen(), "Skills")));
             }
-            if (sheet.worth() > 0) items.add(item(slot++, "worth", "Known items · " + coins(sheet.worth()),
+            if (sheet.worth() > 0) items.add(item(slot++, "worth", "Items with a price · " + coins(sheet.worth()),
                     seen(now, sheet.seen(), "Known prices")));
         }
         var entries = sheet.rows().entrySet().stream().filter(e -> e.getValue().page() == page)
@@ -121,7 +121,7 @@ final class ProfilePages {
             var category = part.category();
             unseen.remove(category);
             if (part.value() <= 0) {
-                if (part.unpriced() > 0) missing.add(category.label + " · " + part.unpriced() + " unpriced");
+                if (part.unpriced() > 0) missing.add(category.label + " · " + part.unpriced() + " without a price");
                 continue;
             }
             var lines = new ArrayList<String>();
@@ -129,7 +129,7 @@ final class ProfilePages {
                 lines.add(net.name(rated.stack()) + " · " + shortCoins(rated.value())
                         + (rated.stack().soulbound() ? " · Soulbound" : ""));
             }
-            if (part.unpriced() > 0) lines.add(part.unpriced() + " unpriced");
+            if (part.unpriced() > 0) lines.add(part.unpriced() + " without a price");
             if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
             lines.add(switch (category) {
                 case MUSEUM -> "Estimate from base prices";

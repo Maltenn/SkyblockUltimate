@@ -30,8 +30,8 @@ final class CouponCard {
             double rate = row.rate().getAsDouble();
             Tone tone = rate <= 0 ? Tone.DANGER : row == best && rate >= sell.orElse(0) ? Tone.SUCCESS : Tone.NEUTRAL;
             String quantity = row.buys() > 0 ? " · ×" + row.buys() : "";
-            String mark = row == affordable && row != best ? " · best now" : "";
-            rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · slow" : ""), tone));
+            String mark = row == affordable && row != best ? " · best you can afford" : "";
+            rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · sells slowly" : ""), tone));
             parts.put(rows.getLast(), tip(row));
         }
         if (insert) rows.add(sale(sell.getAsDouble()));
@@ -40,9 +40,9 @@ final class CouponCard {
                 .distinct().forEach(name -> rows.add(Ui.hint("No price: " + name)));
         var hints = new StringJoiner(" · ");
         hints.add(rates.npc() ? "NPC values" : rates.offer() ? "Sell offer" : "Instant sell");
-        if (auction) hints.add("AH after fees");
-        if (rates.unread() > 0) hints.add(rates.unread() + " unread");
-        if (rates.noResale() > 0) hints.add(rates.noResale() + " no resale");
+        if (auction) hints.add("Auction House after fees");
+        if (rates.unread() > 0) hints.add(rates.unread() + " not readable");
+        if (rates.noResale() > 0) hints.add(rates.noResale() + " cannot be sold");
         rows.add(Ui.hint(hints.toString()));
         var count = rates.owned().isPresent() ? Ui.value(Long.toString(rates.owned().getAsLong())) : Element.EMPTY;
         return Ui.card(Ui.header("Coupons", count), rows);
@@ -64,6 +64,6 @@ final class CouponCard {
         }
         long tenths = Math.round(rate * 10);
         String number = tenths % 10 == 0 ? Long.toString(tenths / 10) : Double.toString(tenths / 10.0);
-        return number + (scale == 0 ? "" : " kMBT".charAt(scale)) + " each";
+        return number + (scale == 0 ? "" : " kMBT".charAt(scale)) + " per coupon";
     }
 }

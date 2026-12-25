@@ -191,7 +191,7 @@ class LoadoutsTest {
         assertTrue(source.candidates(new CompletionQuery("wd", 1, "", List.of("2"))).isEmpty());
         game.kernel().settings().set(Wardrobe.ENABLED, false);
         var panel = ((Loadouts) source).panel(new MenuContents(Optional.of(first), List.of())).toString();
-        assertTrue(panel.contains("Sorrow") && panel.contains("p2") && panel.contains("/wd 2 opens page 2"));
+        assertTrue(panel.contains("Sorrow") && panel.contains("page 2") && panel.contains("/wd 2 opens page 2"));
         game.kernel().settings().set(Loadouts.COMPLETE, false);
         assertTrue(source.candidates(query).isEmpty());
         game.accept(new Facts.Location("mini1", "LOBBY", null, null, null));

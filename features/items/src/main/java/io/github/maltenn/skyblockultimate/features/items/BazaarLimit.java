@@ -167,7 +167,7 @@ public final class BazaarLimit implements Feature {
         switch (crossing) {
             case NONE -> { return; }
             case NEAR -> {
-                alerts.line("Bazaar limit " + Format.shortNumber(Math.floor(view.percent())) + "% · "
+                alerts.line("Bazaar limit " + Format.shortNumber(Math.floor(view.percent())) + "% used · "
                         + Format.coins(view.left()) + " left", 4);
                 triggers.fire(Id.of(ID + "_near"), Map.of("percent", view.percent(), "left", view.left()));
             }

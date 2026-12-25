@@ -73,9 +73,9 @@ record CraftPlanCard(List<Row> rows) {
 
     static Element panel(Target target, Presets presets, String unlock, int errors) {
         var rows = new ArrayList<Row>();
-        Element heading = Ui.header("Presets");
+        Element heading = Ui.header("Craft amounts");
         if (target != null) {
-            heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
+            heading = Ui.header("Craft plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
             if (!target.locks().isEmpty()) {
                 rows.add(new Row(unlock.isEmpty() ? "Locked" : "Unlock", target.locks().getFirst(), Tone.NEUTRAL));
             }

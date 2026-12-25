@@ -46,7 +46,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         long minutes = reader.get(READ_AGE_MINUTES).orElse(0L);
         long unread = reader.get(PAGES_UNREAD).orElse(0L);
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Surplus", card.surplus));
+        lines.add(Ui.row("Spare", card.surplus));
         long ready = reader.get(READY).orElse(0L);
         if (ready > 0) lines.add(Ui.row("Ready to level", number(ready) + (ready == 1 ? " shard" : " shards"), Tone.SUCCESS));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
@@ -58,7 +58,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     Element panel(BoxBook.Totals t, BoxBook.Coverage c, String sort, long limit, boolean pricing, boolean include) {
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Stored", number(t.shards()) + " shards · " + t.kinds() + " kinds"));
-        lines.add(Ui.row("Surplus", pricing ? number(t.surplus()) + " · " + surplus : surplus));
+        lines.add(Ui.row("Spare", pricing ? number(t.surplus()) + " · " + surplus : surplus));
         if (t.ready() > 0) lines.add(Ui.row("Ready to level", number(t.ready()), Tone.SUCCESS));
         boolean sell = sort.equals("surplus");
         for (var row : t.sorted(sort).stream().limit(limit).toList()) {
@@ -66,9 +66,9 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
             if (pricing && row.price().isPresent()) count += " · " + coins(sell ? row.sell() : row.value());
             lines.add(Ui.row(row.shard().name(), count));
         }
-        if (!c.complete() || c.searching()) lines.add(Ui.hint(c.read() + "/" + c.pages() + " pages read" + (c.searching() ? " · search on, partial" : "")));
+        if (!c.complete() || c.searching()) lines.add(Ui.hint(c.read() + "/" + c.pages() + " pages read" + (c.searching() ? " · clear the search to see all" : "")));
         if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " not readable"));
-        if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent since read" + (include ? "" : " (excluded)")));
+        if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent to the box since" + (include ? "" : ", not counted")));
         if (pricing && t.unpriced() > 0) lines.add(Ui.hint(number(t.unpriced()) + " without a price"));
         return Ui.card(header(), lines);
     }

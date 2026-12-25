@@ -130,7 +130,7 @@ class SpeedrunRolesTest {
         wait(50);
         assertEquals("Wait at the Wither door", next());
         assertEquals("Role: by class, floor and party.", command("auto"));
-        assertTrue(command("healer").startsWith("Roles: auto, camp"));
+        assertTrue(command("healer").startsWith("No role called \"healer\". Choose auto, camp"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         wait(5);
         assertTrue(values.get(SpeedrunRoles.CURRENT).isEmpty());

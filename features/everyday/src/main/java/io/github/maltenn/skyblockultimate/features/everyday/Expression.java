@@ -21,7 +21,7 @@ final class Expression {
     }
 
     static Result evaluate(String text, OptionalDouble ans) {
-        if (text.length() > 256) return new Failure("too long", 256);
+        if (text.length() > 256) return new Failure("the sum is too long", 256);
         Expression reader = new Expression(text, ans);
         try {
             double value = reader.sum();
@@ -57,7 +57,7 @@ final class Expression {
                     && !(leftPercent && word("of"))
                     && !(peek() == '(' && followsNumberOrGroup())) return value;
             double right = unary();
-            if (divide && right == 0) throw new Invalid("division by zero", at);
+            if (divide && right == 0) throw new Invalid("nothing can be divided by 0", at);
             if (divide) value = finite(value / right, at);
             else if (leftPercent || percentEnd == cursor) value = finite(percentageProduct(value, right), at);
             else value = finite(value * right, at);
@@ -94,18 +94,18 @@ final class Expression {
     private double atom() {
         int start = cursor;
         if (take('(')) {
-            if (++depth > 32) throw new Invalid("too deep", start);
+            if (++depth > 32) throw new Invalid("too many brackets", start);
             double value = sum();
             spaces();
             if (!take(')')) {
                 if (cursor < text.length()) throw unexpected();
-                throw new Invalid("missing ')'", cursor);
+                throw new Invalid("a ) is missing", cursor);
             }
             depth--;
             return value;
         }
         if (word("ans")) {
-            if (ans.isEmpty()) throw new Invalid("no answer yet", start);
+            if (ans.isEmpty()) throw new Invalid("ans needs an earlier answer", start);
             return finite(ans.getAsDouble(), start);
         }
         if (!digit(cursor) && !(peek() == '.' && digit(cursor + 1))) throw unexpected();
@@ -117,7 +117,7 @@ final class Expression {
         int group = digits();
         while (peek() == ',') {
             int comma = cursor++;
-            if (group > 3 || digits() != 3) throw new Invalid("bad grouping", comma);
+            if (group > 3 || digits() != 3) throw new Invalid("a comma is in the wrong place", comma);
         }
         if (take('.')) digits();
         if (peek() == 'e' || peek() == 'E') {
@@ -144,7 +144,7 @@ final class Expression {
         try {
             return finite(new BigDecimal(literal).multiply(BigDecimal.valueOf((long) scale)).doubleValue(), start);
         } catch (NumberFormatException e) {
-            throw new Invalid("too large", start);
+            throw new Invalid("the number is too large", start);
         }
     }
 
@@ -183,12 +183,12 @@ final class Expression {
     }
 
     private static double finite(double value, int at) {
-        if (!Double.isFinite(value)) throw new Invalid("too large", at);
+        if (!Double.isFinite(value)) throw new Invalid("the number is too large", at);
         return value;
     }
 
     private Invalid unexpected() {
-        return new Invalid(cursor == text.length() ? "expected number" : "unexpected '" + peek() + "'", cursor);
+        return new Invalid(cursor == text.length() ? "a number is missing" : "unexpected '" + peek() + "'", cursor);
     }
 
     /** An incomplete expression is normal while typing. Unwind without filling in a stack trace. */

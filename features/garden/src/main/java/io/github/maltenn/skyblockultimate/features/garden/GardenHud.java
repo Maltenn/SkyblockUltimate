@@ -189,7 +189,7 @@ public final class GardenHud implements Feature {
             income(rows, "Seeds", wheat ? beforePlanting(split.seeds(), split.replanting()) : split.seeds());
             if (split.replanting() > 0) rows.add(Ui.row("Replanting", "−" + compact(split.replanting()) + "/h"));
             income(rows, "Rare crops", split.rare());
-            for (String item : split.missing()) rows.add(Ui.row(item, "Unpriced", Tone.WARNING));
+            for (String item : split.missing()) rows.add(Ui.row(item, "No price", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
         });
         if (inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
@@ -225,14 +225,14 @@ public final class GardenHud implements Feature {
             String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
                     + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
             lines.add(Ui.row("Next pests", count + " in plot " + name + " · "
-                    + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
+                    + (distance == 0 ? "here" : distance + " blocks"), Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> pestCooldown(values, lines))));
         values.get(PestWarp.HINT_PLOT).ifPresent(name ->
                 lines.add(Ui.row("Warp key", "Plot " + name)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
-                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " blocks")));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
@@ -242,7 +242,7 @@ public final class GardenHud implements Feature {
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
             values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
         });
-        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " base";
+        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " without upgrades";
         values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
                 Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
         values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Composter empty in",
@@ -307,7 +307,7 @@ public final class GardenHud implements Feature {
                 rows.add(Ui.row("Spray", material + " · " + Sprays.time(left) + " left",
                         left <= d.lead() ? Tone.WARNING : Tone.NEUTRAL));
                 if (!values.get(Sprays.SPRAY_ADVICE_STATE).orElse("").equals("ok")) {
-                    values.get(Sprays.SPRAY_PESTS).ifPresent(p -> rows.add(Ui.row("Draws", p)));
+                    values.get(Sprays.SPRAY_PESTS).ifPresent(p -> rows.add(Ui.row("Attracts", p)));
                 }
             }, () -> {
                 if (d.unsprayed()) rows.add(Ui.row("Spray", "None"));

@@ -275,13 +275,13 @@ public final class VisitorStock implements Feature {
         for (String name : result.alerts()) {
             triggers.fire(Id.of("garden.visitor_covered"), Map.of("name", name));
             if (settings.get(ALERT)) {
-                alerts.line(name + " covered", 2);
+                alerts.line("You have everything for " + name, 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }
         if (result.allCovered()) {
             triggers.fire(Id.of("garden.visitors_all_covered"), Map.of());
-            if (settings.get(ALERT)) alerts.line("Visitors covered", 2);
+            if (settings.get(ALERT)) alerts.line("You have everything for your visitors", 2);
         }
     }
 

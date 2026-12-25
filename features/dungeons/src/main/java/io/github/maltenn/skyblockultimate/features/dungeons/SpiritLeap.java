@@ -253,7 +253,7 @@ public final class SpiritLeap implements Feature {
             }
             if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
         }
-        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last", Tone.NEUTRAL.text()));
+        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last leap", Tone.NEUTRAL.text()));
         Element row = Ui.row(t.name(), TeamCard.joined(spans));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);

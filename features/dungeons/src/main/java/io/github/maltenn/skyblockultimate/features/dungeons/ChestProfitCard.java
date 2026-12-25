@@ -58,7 +58,7 @@ final class ChestProfitCard {
             case UNKNOWN -> Ui.row(name, "No price");
             case NO_MARKET -> Ui.row(name, "Not sold");
             case IGNORED -> Ui.hint(name);
-            case MINIMUM -> Ui.row(name, number(line.value()) + " min");
+            case MINIMUM -> Ui.row(name, "at least " + number(line.value()));
             case PRICED -> Ui.row(name, number(line.value()));
         };
     }
@@ -89,7 +89,7 @@ final class ChestProfitCard {
         var rows = new ArrayList<Element>();
         if (open != null) {
             detail(rows, open, breakdown, notes);
-            if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this", Tone.SUCCESS));
+            if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this chest", Tone.SUCCESS));
             else if (hint) rows.add(Ui.row("Reroll costs", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
