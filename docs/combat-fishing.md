@@ -2996,7 +2996,8 @@ players. Learning stays in memory and resets on context changes. Your chat name 
 over the nearest named mob seen in the past two seconds. Unknown contents display as **Mob**.
 
 After three samples the timer uses the median of the last 20 stand lifetimes in this context,
-limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded. A disappearance counts
+limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded, and so is a cocoon first
+read more than 20 ticks after it appeared: its timer starts from its real age. A disappearance counts
 as a hatch only when a same-name mob appears within three blocks within one second.
 
 #### Settings
