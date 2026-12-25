@@ -4847,7 +4847,7 @@ verify unlocks, open Forge slots or stale sack counts. Reopen the page to refres
 sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
 by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
 `@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
-may still be locked. **Only what is ready** beside the sort button switches to **Crafting parts first**: then missing
+may still be locked. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
 Iron"). Profit then compares with selling the materials that really go in. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.

@@ -139,7 +139,7 @@ Read the last one before picking up anything the other side started.
   player's pause (`/sbu tracker pause`) holds it; new api `Tooltips.hideMenuLore` and `PlayerPosition.experienceLevel`.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
   Round 16 (#1482) went through the "still behind" column of better-than.md: past days in Earnings, several reminder times per event, market conditions
-  for price alerts, crafting the parts first, `items.carrolyn`, `world.rift_hearts`, `/sbu bosses`, four more profile pages. A counter another module reads is a tracker of its own.
+  for price alerts, "Can craft now" lists parts to craft first (a list, nothing is sent), `items.carrolyn`, `world.rift_hearts`, `/sbu bosses`, four more profile pages. A counter another module reads is a tracker of its own.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental
