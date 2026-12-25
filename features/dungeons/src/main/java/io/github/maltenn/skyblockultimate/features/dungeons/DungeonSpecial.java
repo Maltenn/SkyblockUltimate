@@ -234,12 +234,9 @@ public final class DungeonSpecial implements Feature {
         triggers.fire(trigger, Map.of("source", source.name().toLowerCase(Locale.ROOT), "player", player));
         switch (event) {
             case MIMIC -> {
-                if (settings.get(MIMIC_ALERT)) {
-                    alerts.line(switch (source) {
-                        case INFERRED -> "Mimic ?";
-                        case SEEN, HYPIXEL -> "Mimic killed: tell your party";
-                        default -> "Mimic killed";
-                    }, 4);
+                // A guess from 100% secrets is no news: the card says "Mimic ?".
+                if (settings.get(MIMIC_ALERT) && source != Source.INFERRED) {
+                    alerts.line(source == Source.PARTY ? "Mimic killed" : "Mimic killed: tell your party", 4);
                 }
             }
             case PRINCE -> {

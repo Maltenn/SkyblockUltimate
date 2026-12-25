@@ -53,8 +53,9 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return HudWidget.builder("dungeons.teammates").name("Teammates")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
-                .content(TeamCard::render).activity(KEY).preview(KEY, preview)
-                // Not in the activity: a teammate walking about is no reason to show the card.
+                .content(TeamCard::render).preview(KEY, preview)
+                // Not the card itself: health moves all run long and a teammate walking about is no reason to show it.
+                .activity(SIZE, ALIVE, DEAD, LOW, TEAM_DEATHS, MISSING_CLASSES, MY_CLASS).happening(TeamCard::needed)
                 .preview(TeamSight.SEEN, new TeamSight.Seen(Map.of("Dusk", 9, "Frost_9", 23)))
                 .preview(SIZE, 4L).preview(ALIVE, 3L).preview(DEAD, 1L).preview(LOW, 1L)
                 .preview(LOWEST, "Frost_9").preview(LOWEST_PERCENT, 22L).preview(TEAM_DEATHS, 1L)
@@ -69,7 +70,18 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 dead ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
     }
 
+    /** Somebody to revive or heal, a class to fix before the start, or the player heals: then the card stays. */
+    private static boolean needed(ValueReader values) {
+        return values.get(KEY).filter(card -> !card.missing.isEmpty() || !card.doubled.isEmpty()).isPresent()
+                || values.get(DEAD).orElse(0L) > 0 || values.get(LOW).orElse(0L) > 0
+                || values.get(MY_CLASS).orElse("").equals(DungeonClass.HEALER.id);
+    }
+
     static Element render(ValueReader values) {
+        // Read so that the HUD watches them from the start: a change wakes the card for a moment.
+        for (var key : List.of(SIZE, ALIVE, DEAD, LOW, TEAM_DEATHS)) values.get(key);
+        values.get(MISSING_CLASSES);
+        values.get(MY_CLASS);
         return values.get(KEY).map(card -> card.card(values.get(TeamSight.SEEN)
                 .map(TeamSight.Seen::metres).orElse(Map.of()))).orElse(Element.EMPTY);
     }

@@ -165,6 +165,24 @@ class BossGuideTest {
         assertEquals("Use Ragnarok", next());
     }
 
+    /** Back by way of the Dungeon Hub, as after a disconnect, with the profile lines of every warp. */
+    @Test void goesOnAfterARejoinThroughTheHub() {
+        game.warp("mini1A", "dungeon", "Mango", "0b1e2f34-0000-0000-0000-000000000000");
+        team("Berserk");
+        board("F6", "4m 0s");
+        game.accept(chat(SADAN));
+        game.accept(chat("[BOSS] Sadan: ENOUGH!"));
+        pass(10);
+        assertEquals("Kill the giants", next());
+        game.warp("mini9Z", "dungeon_hub", "Mango", "0b1e2f34-0000-0000-0000-000000000000");
+        pass(5);
+        game.warp("mini1A", "dungeon", "Mango", "0b1e2f34-0000-0000-0000-000000000000");
+        team("Berserk");
+        board("F6", "4m 15s");
+        pass(3);
+        assertEquals("Kill the giants", next());
+    }
+
     /** A disconnect in the middle of the fight. */
     @Test void goesOnAfterARejoin() {
         team("Berserk");
