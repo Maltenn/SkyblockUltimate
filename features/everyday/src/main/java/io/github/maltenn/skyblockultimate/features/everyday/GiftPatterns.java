@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
@@ -108,7 +109,7 @@ final class GiftPatterns {
         var id = lookup.apply(name);
         Matcher book = BOOK.compiled().matcher(text);
         if (rarity.equals("rare") && id.isEmpty() && book.matches()) return new Reward(line, text, rarity, "book",
-                "ENCHANTMENT_" + key(book.group("name")) + "_" + level(book), 1, partner);
+                ProductNames.book(book.group("name"), level(book)), 1, partner);
         return new Reward(line, text, rarity, "item", id.orElse(name), count, partner);
     }
 

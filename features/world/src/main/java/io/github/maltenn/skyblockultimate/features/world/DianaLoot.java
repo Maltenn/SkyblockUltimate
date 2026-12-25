@@ -158,7 +158,7 @@ public final class DianaLoot implements Feature {
             }
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
-            if (self.equalsIgnoreCase(m.group("player"))) drop("MYTHOLOGICAL_DYE", 1, false, "chat");
+            if (self.equalsIgnoreCase(m.group("player"))) drop("DYE_MYTHOLOGICAL", 1, false, "chat");
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));
