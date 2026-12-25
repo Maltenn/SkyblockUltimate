@@ -41,6 +41,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
             if (stats.score() >= 0) parts.add(score(stats.score()) + " crops");
             parts.add(contests(stats.count()));
             rows.add(Ui.row(row.crop(), parts.toString()));
+            index++;
         }
         var claimed = new StringJoiner(" · ");
         if (tally.tickets() > 0) claimed.add(compact(tally.tickets()) + " tickets");

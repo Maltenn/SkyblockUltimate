@@ -14,13 +14,13 @@ class VisitorStockCardTest {
 
     @Test void panelLimitsRowsAndShowsOneHint() {
         assertEquals(Element.EMPTY, VisitorStockCard.panel(null, 1));
-        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 17", Tone.DANGER)), List.of(
-                Ui.row("Fine Flour", "12/28", Tone.DANGER), Ui.hint("Shared with Duke"))),
+        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 17", Tone.WARNING)), List.of(
+                Ui.row("Fine Flour", "12/28", Tone.WARNING), Ui.hint("Shared with Duke"))),
                 VisitorStockCard.panel(visitor, 1));
         var ready = new Visitor("Duke", List.of(new Row("Wheat", 3, 4, "", "", 0)), false, false);
         assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Ready", Tone.SUCCESS)),
                 List.of(Ui.row("Wheat", "4/3", Tone.SUCCESS))), VisitorStockCard.panel(ready, 1));
-        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 1", Tone.DANGER)),
+        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 1", Tone.WARNING)),
                 List.of(Ui.row("Wheat", "2/3", Tone.WARNING), Ui.hint("Sacks not read"))),
                 VisitorStockCard.panel(new Visitor("Sam", List.of(wheat), false, false), 1));
     }
