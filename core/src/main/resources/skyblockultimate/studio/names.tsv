@@ -607,6 +607,7 @@ dungeon.boulder_presses_total	All pushes
 dungeon.boulder_state	State of the puzzle
 dungeon.chest_best	Best chest
 dungeon.chest_best_profit	Profit of the best chest
+dungeon.chest_close_keys	Keys that close a secret chest
 dungeon.chest_open_profit	Profit of the open chest
 dungeon.chest_rerolled	You used the reroll
 dungeon.chest_reveal_active	A chest is being opened
@@ -746,6 +747,7 @@ dungeon.room_secrets	Secrets in this room
 dungeon.room_shape	Shape of this room
 dungeon.room_type	Kind of this room
 dungeon.rooms_identified	Rooms known by name
+dungeon.run_lag	Seconds lost to lag since the start
 dungeon.runs_session	Runs this session
 dungeon.saver_bonzo_seconds	Time until Bonzo's Mask is ready
 dungeon.saver_invincible_tenths	Time you cannot die in tenths of a second

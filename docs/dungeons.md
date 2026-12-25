@@ -312,7 +312,7 @@ The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
 
 At `Team Score` the same card turns into the summary (`RunSummary`, made by `dungeons.stats`) and stays until you
 leave or another run starts: final score and rank, the two biggest losses in points (`Secrets 8 · Time 5`) or that
-the boss was not beaten, time against your best, your secrets, and the best chest once you have looked at one. The
+the boss was not beaten, time against your best, your secrets, and the best chest once you have looked at one. `Server lag 6.4s lost` joins from two seconds on. The
 losses come from our estimate just before the end, so they can miss a point. With `dungeons.stats` off
 the running card stays as it was.
 
@@ -451,10 +451,14 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
 `dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
-`dungeon.last_score`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
+`dungeon.last_score` and `dungeon.run_lag`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 Both triggers still come with the statistics off (`best` is then always false), as the Croesus count, the arrow check
 and to-dos wait for them.
 Floor and time come from the sidebar, so this also works with the score card switched off.
+
+`dungeon.run_lag` is the time the server fell behind since Mort's first line, in seconds, on every floor (`TickClock`: heartbeats
+counted one by one, else the world clock). It is absent if you joined later or no server time came. Put it on a widget of your
+own to see it during the run. The F7 timers keep their own count for the boss phases (`dungeon.tick_lag_run`).
 
 ## Run history (`dungeons.run_log`, #1457)
 
@@ -969,7 +973,8 @@ unlights it. Check for reopens after each click, a final snapshot before close a
 `skyblock.island` reading `dungeon` in the boss room.
 
 The gate 2 Lights device uses in-world levers and lamps and needs separate block reads.
-Click handling and wrong-click blocking are excluded. The HUD and `activated a terminal! (n/7)`
+Click handling and wrong-click blocking are excluded, also for the last click of a terminal (Odin 0ebcc08): cancelling
+vanilla clicks is on the list of things the [Hypixel rules](research/hypixel-rules.md) forbid. The HUD and `activated a terminal! (n/7)`
 tracking belong to `dungeon-terminal-hud`, times to `dungeon-term-times` and practice to
 `dungeon-term-practice`. The title stays outside `MenuTypes` and `TerminalMenu.Kind`.
 The manager handles the `playtest.json` step.
@@ -1182,6 +1187,25 @@ Check normal rooms for decorative heads. All player heads currently count as ess
 Keys. Distinguishing decorations needs placed skull textures in `BlockSeen`. A future action-bar reader
 for `3/7 Secrets` could corroborate other types. Personal secrets could reuse these clicks and inventory
 gains later. This feature adds no boxes, waypoints or room detection.
+
+## Close chests by key (`dungeons.chest_close`)
+
+One press of forward, back, left, right or jump closes a secret chest exactly as Esc does, through the screen's own close.
+Off by default. `keys` set to `any` takes every key except Esc and the inventory key (they close it anyway), Shift, Ctrl,
+Alt, the F keys and the keys for items (hotbar, drop, swap, pick).
+
+It never closes anything by itself. It leaves alone:
+
+- a key that was already held down when the chest opened,
+- mouse clicks, so taking an item stays a click,
+- a chest while an item is on your cursor, or while you type in the menu search,
+- every menu that is not a plain chest (`Chest` or `Large Chest`, in any game language): reward chests, terminals and
+  Spirit Leap. Outside a run it does nothing.
+
+The key logic is `ChestCloser` in platform; the feature publishes `dungeon.chest_close_keys` for it.
+
+**Not verified yet.** Whether the secret's item reaches your inventory without a click, and what happens to one left in the
+chest. Closing by key does the same as Esc either way. The game test `chest_close` has not run yet.
 
 ## Room marks (`dungeons.room_marks`)
 
