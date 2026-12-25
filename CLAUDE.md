@@ -197,6 +197,14 @@ Read the last one before picking up anything the other side started.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
 
+- **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,
+  `everyday.bank_interest`, `everyday.auctions`, `items.shop_upgrades`, `/sbu fee`, `garden.sowdust`, `world.rift_buttons`, `combat.packmaster`, `combat.kuudra_lair_health`,
+  `dungeons.terminal_melody`, `dungeons.target_secrets` and `/sbu guides` ([docs/guides-menu.md](docs/guides-menu.md); never rename a guide or step id).
+  Rules it left: on mining islands listen to the experimental `api.world.BlockMined`, not `BlockBroken`. Ask `Election.window(event, now)` for a mayor's event, never
+  `SkyblockEvent` alone. Auction end times go through `AuctionBid.slack`. A new `Shape` needs its room in `ShapeBounds`, or it is not drawn. Player names in our own text keep
+  their colours through `ColorCodes`. A full visitor queue is `garden.visitor_queue_full`. Rarities come from NotEnoughUpdates item lore, not SkyHanni-REPO's sea creatures.
+  Facts that the guides correct (#1423) are overridden in the build tools (`tools/recipes`, `tools/fairysouls`), so a rebuild keeps them.
+
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
   [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:

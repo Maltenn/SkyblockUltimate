@@ -23,6 +23,7 @@ customization, §10 rules, §14 probe features, §18 performance, §19 cosmetics
   clicks, moves, aims, fishes, farms or accepts for the player is not on this list at all; see
   [Never build](#never-build).
 - **Rank** inside each area table: the order we would build that area in.
+- **Status (2026-12-25)** under a heading says what of that table is not built yet; everything else in it is in the mod.
 
 ## Two products: the mod and the client
 
@@ -150,7 +151,7 @@ The order once milestone 1 is done (assuming option A):
 
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
-| M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
+| M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator followed on 2026-12-25 (`/sbu fee`) | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
 | M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). **Part 2 built 2026-12-14**: own boss highlight and HP, mob highlight by name, player waypoints. Fairy souls wait for a data set | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
 | M4 | Garden. **Part 1 built 2026-12-14**: Garden panel with pests, visitors, composter and contest alerts (docs/garden.md) | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons. **Part 1 built 2026-12-14**: live score HUD, S/S+ alerts, key/blood/puzzle callouts, run stats and personal bests (docs/dungeons.md); wording unverified | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
@@ -172,6 +173,8 @@ users can rebuild or restyle it (architecture §8.1).
 ## Catalogue
 
 ### 1. HUD, customization and general QoL
+
+**Status (2026-12-25):** open: "what's new" in the settings, one combined pack for settings, layouts and rules together, movable vanilla elements beyond their saved positions (#26). Lines of the scoreboard: `/sbu scoreboard edit`.
 
 Our main difference from SkyHanni, Skyblocker and SBO: everything below is built on the same
 Values, Triggers and Actions that users get.
@@ -195,6 +198,8 @@ Values, Triggers and Actions that users get.
 
 ### 2. Economy and prices
 
+**Status (2026-12-25):** built, fee calculator included (`/sbu fee`). Open: how many Bazaar order slots are left, and a purse check before the Dark Auction (#27).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Price tooltips: Bazaar buy/sell, lowest BIN, NPC, craft cost, total item value | H | M | `ITEM`, `PRICE`, `SLOT` | Milestone 2 |
@@ -210,6 +215,8 @@ Values, Triggers and Actions that users get.
 | 11 | Community Shop upgrade timers, Fire Sale alerts | L | S | `MENU`, `CHAT` | |
 
 ### 3. Items and gear
+
+**Status (2026-12-25):** built (#28); how each menu reads still needs live checks (#60).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -228,6 +235,8 @@ Values, Triggers and Actions that users get.
 
 ### 4. Skills, collections and progression
 
+**Status (2026-12-25):** built except the Bingo card (#1372). Quests, achievements and mod levels are Lucas's (#92).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Skill XP tracker: per hour, ETA to next level | H | S | `AB`, `TRK`, `TAB` | Milestone 1 |
@@ -243,6 +252,8 @@ Values, Triggers and Actions that users get.
 
 ### 5. Islands, events and mayors
 
+**Status (2026-12-25):** built (#30).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | SkyBlock clock and event timers | H | S | `CLOCK`, `SB` | Milestone 1 |
@@ -256,6 +267,8 @@ Values, Triggers and Actions that users get.
 | 9 | Event waypoints (Oringo, Fear Mongerer, Baker, event stands) | L | S | `WORLD` | |
 
 ### 6. Garden and farming
+
+**Status (2026-12-25):** built except mutation recipes and chip prices (#31).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -272,6 +285,8 @@ Values, Triggers and Actions that users get.
 
 ### 7. Mining
 
+**Status (2026-12-25):** built; one live check decides whether block counts work on every mining island (#1128).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Commission HUD and daily tracker | H | S | `TAB`, `CHAT` | Commissions widget not yet typed |
@@ -287,6 +302,8 @@ Values, Triggers and Actions that users get.
 
 ### 8. Fishing, foraging and hunting
 
+**Status (2026-12-25):** built. Open: the full list of shard fusions, whose source is not settled (#33).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Sea creature alerts and highlights (Jawbus, Thunder, Ragnarok, Reindrake...) | H | S | `CHAT`, `ENT`, `VTA` | |
@@ -300,6 +317,8 @@ Values, Triggers and Actions that users get.
 | 9 | Catch-rate calculator for bait, rod and zone | L | M | `ITEM`, `REPO` | |
 
 ### 9. Combat and slayers
+
+**Status (2026-12-25):** built; one recorded slayer quest has to confirm the boss marks (#34, #103).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -316,6 +335,8 @@ Values, Triggers and Actions that users get.
 
 ### 10. Dungeons
 
+**Status (2026-12-25):** built (#35); a second pass is running (#1432).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Dungeon HUD: live score estimate, time, secrets, crypts, deaths, S/S+ warnings | H | M | `SB`, `TAB`, `CHAT` | Dungeon text unverified |
@@ -331,6 +352,8 @@ Values, Triggers and Actions that users get.
 
 ### 11. Crimson Isle and Kuudra
 
+**Status (2026-12-25):** built (#36).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Kuudra profit tracker: chest value minus key cost | H | S | `MENU`, `PRICE` | |
@@ -343,6 +366,8 @@ Values, Triggers and Actions that users get.
 
 ### 12. The Rift
 
+**Status (2026-12-25):** built except the Montezuma soul pieces (#37).
+
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rift time HUD with warnings, motes per hour | M | S | `SB`, `AB`, `TRK` | Motes unverified |
@@ -351,6 +376,8 @@ Values, Triggers and Actions that users get.
 | 4 | Rift puzzle hints (Mirrorverse, Simon says) | L | M | `WORLD`, `ENT` | Hints only |
 
 ### 13. Diana (Mythological Ritual)
+
+**Status (2026-12-25):** built (#38).
 
 SBO's whole reason to exist; a strong area to beat it in.
 
@@ -363,6 +390,8 @@ SBO's whole reason to exist; a strong area to beat it in.
 | 5 | Griffin pet and gear warnings | L | S | `TAB`, `ITEM` | |
 
 ### 14. Performance (SkyBlock-aware FPS)
+
+**Status (2026-12-25):** built; which preset becomes the default waits for a measurement on a real PC (#39, #123).
 
 Rules from architecture §18.2: rendering only, hide never reveal, step aside for Sodium, Iris,
 Entity Culling and ImmediatelyFast, and measured before shipped.
@@ -378,6 +407,8 @@ Entity Culling and ImmediatelyFast, and measured before shipped.
 | 7 | Performance level for our own overlays | M | S | `WORLD`, `HUD` | |
 
 ### 15. Cosmetics
+
+**Status (2026-12-25):** item looks, player colours and pack icons are built; badges and capes wait for a decision (#40).
 
 Local first, no uploads, no per-player lookups (docs/research/cosmetics-and-visuals.md).
 
