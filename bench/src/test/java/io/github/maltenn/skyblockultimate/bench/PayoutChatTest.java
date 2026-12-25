@@ -90,7 +90,7 @@ class PayoutChatTest {
         }
         send("You dug out a Griffin Burrow! (2/4)");
         advance();
-        if (enabled) assertEquals(4L, hidden("spade"));
+        if (enabled) assertEquals(5L, hidden("spade"));
         game.warp("mini3", "crystal_hollows", "Apple", PROFILE);
         send(EDGE, "  CHEST LOCKPICKED ", "  REWARDS", "    Gemstone Powder x537", EDGE);
         heard.clear();

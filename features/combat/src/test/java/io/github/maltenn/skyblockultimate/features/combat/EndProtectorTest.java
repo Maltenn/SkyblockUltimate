@@ -217,4 +217,12 @@ class EndProtectorTest {
         assertEquals(4600000L, values.get(HP).orElseThrow());
         assertEquals(1, spawned.size());
     }
+
+    /** Live the stage stands under the Area line (recording 2026-12-17). */
+    @Test
+    void stageUnderTheArea() {
+        var lines = List.of(GameText.of("Info"), GameText.of("Area: The End"), GameText.of(" Protector: Disturbed"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
+        assertEquals(3L, values.get(STAGE).orElseThrow());
+    }
 }

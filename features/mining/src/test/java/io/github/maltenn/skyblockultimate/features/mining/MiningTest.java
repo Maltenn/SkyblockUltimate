@@ -312,6 +312,8 @@ class MiningTest {
         later(1);
         sidebar("Cold: 101❄", "Cold: --3❅", "Cold: 34", "Not Cold: 88❄");
         assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        sidebar("Cold: -15");
+        assertEquals(Optional.of(15L), values.get(Cold.LEVEL));
         sidebar("Cold:100❄");
         assertEquals(Optional.of(100L), values.get(Cold.LEVEL));
     }

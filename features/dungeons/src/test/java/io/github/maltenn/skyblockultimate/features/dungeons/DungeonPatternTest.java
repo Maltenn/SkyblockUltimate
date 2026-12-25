@@ -15,7 +15,7 @@ class DungeonPatternTest {
     @TestFactory
     Stream<DynamicTest> examples() {
         var patterns = new ArrayList<>(List.of(
-                SecretChime.LOCKED, SecretChime.USED, SecretChime.OPENED, SecretSignals.POTION,
+                SecretTracker.FOUND, SecretTracker.NONE, SecretChime.LOCKED, SecretChime.USED, SecretChime.OPENED, SecretSignals.POTION,
                 BlazeOrder.PUZZLE, BlazeRoster.NAME, BloodPatterns.SUMMON, BloodPatterns.MOVE,
                 BloodPatterns.FAILED, BloodPatterns.WATCHER, BoulderPatterns.PUZZLE, CluePatterns.ALSO,
                 CluePatterns.NAME, CluePatterns.CLUE, CluePatterns.WEIRDOS, CluePatterns.TIC, CluePatterns.QUIZ,

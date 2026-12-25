@@ -3,7 +3,10 @@ package io.github.maltenn.skyblockultimate.api.skyblock;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-/** Three Weirdos clauses. See the shared catalogue for confidence. Named forms preserve the other NPC's spelling. */
+/**
+ * Three Weirdos clauses. Source of every clause: no reference; UNVERIFIED (Skyblocker and Odin read whole sentences, which
+ * the solver tries first). Named forms preserve the other NPC's spelling.
+ */
 @Experimental
 public enum WeirdoPatterns {
     SELF_HOLDS("self_holds", "(?:the reward|it) is in my chest|my chest has (?:the reward|it)",

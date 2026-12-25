@@ -70,6 +70,7 @@ public final class SuperiorDragon implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private InstantSource time;
+    private final AreaTab areaTab = new AreaTab();
 
     @Override
     public void activate(FeatureContext context) {
@@ -112,8 +113,8 @@ public final class SuperiorDragon implements Feature {
         });
         listen(AreaBosses.SPAWN, match -> spawn(DragonKind.of(match.group("kind")), false));
         listen(AreaBosses.DOWN, match -> down());
-        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::tab));
-        context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::areaTab));
+        context.service(SkyblockState.class).tabList().widgets().forEach(this::areaTab);
     }
 
     private <T> void publish(ValueKey<T> key, Supplier<T> read) {
@@ -126,6 +127,7 @@ public final class SuperiorDragon implements Feature {
     }
 
     private void restart() {
+        areaTab.forget();
         altar = new Altar();
         refresh();
     }
@@ -144,6 +146,10 @@ public final class SuperiorDragon implements Feature {
         }));
     }
 
+    private void areaTab(TabWidget widget) {
+        if (inEnd()) areaTab.read(widget, this::tab);
+    }
+
     private void tab(TabWidget widget) {
         if (!inEnd() || altar.current() != null) return;
         TextPattern pattern = switch (widget.name()) {
@@ -159,10 +165,10 @@ public final class SuperiorDragon implements Feature {
             match.reset(lines.next());
         }
         if (pattern == AreaBosses.EYES_TAB) {
-            altar.total(Long.parseLong(match.group("eyes")));
+            altar.seen(Long.parseLong(match.group("eyes")));
             refresh();
         } else if (settings.get(LATE_JOIN)) {
-            spawn(DragonKind.of(match.group("kind")), true);
+            spawn(DragonKind.of(match.group("kind")), !altar.watched());
         }
     }
 

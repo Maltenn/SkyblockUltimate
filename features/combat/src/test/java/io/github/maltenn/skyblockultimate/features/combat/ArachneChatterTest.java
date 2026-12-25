@@ -153,7 +153,7 @@ class ArachneChatterTest {
         kept(DOWN, FIRST, BAR);
         area("Spider Mound");
         kept(CALLING, CRYSTAL);
-        hidden("[BOSS] Arachne: Welcome!", DOWN);
+        hidden("[BOSS] Arachne: Can you compete with this!", DOWN);
         kept(FIRST);
         named("Me");
         hidden(CALLING, CRYSTAL);
