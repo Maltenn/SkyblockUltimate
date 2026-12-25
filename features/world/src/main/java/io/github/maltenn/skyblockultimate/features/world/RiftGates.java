@@ -24,7 +24,7 @@ final class RiftGates {
     /** @param metres how far it is on foot to the entrance */
     record Gate(String zone, long seconds, double metres) {}
 
-    static final String TIMES = "Black Lagoon 4:00, West Village 3:00, Mirrorverse 3:30, Village Plaza 8:00, Living Cave 5:00, Mountaintop 9:00";
+    static final String TIMES = "Black Lagoon 4:00, West Village 3:00, Mirrorverse 3:00, Village Plaza 8:00, Living Cave 5:00, Mountaintop 9:00";
     /** The setting's own form, not game text. */
     private static final Pattern ENTRY = Pattern.compile("(?<zone>\\D+?)\\s+(?<minutes>\\d{1,3}):(?<seconds>[0-5]\\d)");
     /** Blocks beside a way that are still on it: entrances and mapped ways are the same places. */

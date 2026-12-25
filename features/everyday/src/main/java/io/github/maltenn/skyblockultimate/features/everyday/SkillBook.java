@@ -113,7 +113,7 @@ final class SkillBook {
             double need = event.needed().getAsDouble();
             double into = event.progress().getAsDouble();
             if (need <= 0) {
-                // At the maximum the bar counts from there. Which level that is, only a menu or the tab list says.
+                // At the maximum the bar counts from there (VERIFIED 2026-12-17). Which level that is, only a menu or the tab list says.
                 if (level < 0) return;
                 double past = SkillLevels.total(level) + into;
                 // Should it ever count from zero, what we know tells the two apart.

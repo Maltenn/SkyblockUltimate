@@ -371,7 +371,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
-| [Before Derpy](everyday.md#before-derpy-everydayderpy_ready) | A line before the Auction House may close | `everyday.derpy_ready` with `.enabled`, `.hours` and `.last_call` |
+| [Before Derpy](everyday.md#before-derpy-everydayderpy_ready) | A line before taxes may go up 4x | `everyday.derpy_ready` with `.enabled`, `.hours` and `.last_call` |
 | [Advent Calendar](everyday.md#advent-calendar-everydayadvent) | Tint days to open and remind once a day | `everyday.advent` with `.enabled`, `.mark` and `.reminder` |
 | [Forge under Cole](mining.md#forge-under-cole-miningforge_timing) | When to start long Forge jobs | `mining.forge_timing` with `.enabled`, `.last_hours` and `.wait` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |

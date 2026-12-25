@@ -27,8 +27,9 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 /**
- * Marks the days of the Advent Calendar with no gift opened, and says once a day that there is a new one. What the
- * second and third gift need is unknown, so a day with one gift opened counts as done.
+ * Marks the days of the Advent Calendar with no gift opened, and says once a day that there is a new one. The
+ * second and third gift ask for gifts given and Skill Exp on that very day and expire after it (recorded 2026-12-17),
+ * so a day with one gift opened counts as done.
  */
 @RegisterFeature(id = "everyday.advent")
 public final class Advent implements Feature {
