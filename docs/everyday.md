@@ -580,7 +580,8 @@ an equipped item, Autopet, summon and despawn.
 ## Chat channel
 
 **Chat** shows where your next message will go. A server reply updates it after a command
-or a calm chat tab click with `appearance.chat.tab_sends` enabled. Incoming party or guild
+or a calm chat tab click with `appearance.chat.tab_sends` enabled. A tab does not repeat the
+command sent last, so going from All to Chat sends `/chat a` once. Incoming party or guild
 messages alone never change it. Hover or hold the HUD details key for the party count or
 `/chat a to leave`.
 

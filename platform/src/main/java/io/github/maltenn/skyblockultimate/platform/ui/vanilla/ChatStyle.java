@@ -159,6 +159,8 @@ public final class ChatStyle {
     private static Component lastAdded;
     private static int lastTicks;
     private static int repeats = 1;
+    /** The last command sent on this connection, by the player or a tab. */
+    private static String lastCommand;
 
     private ChatStyle() {
     }
@@ -173,6 +175,21 @@ public final class ChatStyle {
     public static void setContext(
             java.util.function.Supplier<io.github.maltenn.skyblockultimate.api.feature.GameContext> value) {
         context = value;
+    }
+
+    /** Every command that leaves the game, without its slash. */
+    public static void commandSent(String command) {
+        lastCommand = command;
+    }
+
+    /**
+     * The command a click on this tab sends, or {@code null}. All and Chat share one channel, so
+     * going from one to the other sends nothing. After any other command the player may be in
+     * another channel (a private conversation too), so the tab sends its own again.
+     */
+    static String toSend(Tab tab) {
+        String command = tab.command();
+        return command == null || command.equals(lastCommand) ? null : command;
     }
 
     /** The feature that carries the chat settings. */
@@ -403,10 +420,11 @@ public final class ChatStyle {
         selected = tab;
         relayout();
         var where = context.get();
-        if (setting(TAB_SENDS) && tab.command() != null && where != null && where.onHypixel()) {
+        String command = toSend(tab);
+        if (setting(TAB_SENDS) && command != null && where != null && where.onHypixel()) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null && minecraft.getConnection() != null) {
-                minecraft.player.connection.sendCommand(tab.command());
+                minecraft.player.connection.sendCommand(command);
             }
         }
     }
@@ -591,6 +609,7 @@ public final class ChatStyle {
         lastPlain = null;
         lastAdded = null;
         repeats = 1;
+        lastCommand = null;
     }
 
     static PatternCatalog catalog() {
