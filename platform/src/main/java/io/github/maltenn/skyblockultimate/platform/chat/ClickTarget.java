@@ -111,8 +111,10 @@ public final class ClickTarget {
     private static String address(String uri) {
         String text = uri.startsWith("https://") ? uri.substring(8) : uri;
         int scheme = text.indexOf("://");
-        int path = text.indexOf('/', scheme < 0 ? 0 : scheme + 3);
-        return path > LONGEST ? text.substring(0, path) + "/…" : cut(text);
+        int end = scheme < 0 ? 0 : scheme + 3;
+        while (end < text.length() && "/?#".indexOf(text.charAt(end)) < 0) end++;
+        if (end <= LONGEST) return cut(text);
+        return end == text.length() ? text : text.substring(0, end) + "/…";
     }
 
     private static String cut(String text) {
