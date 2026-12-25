@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -62,11 +63,14 @@ public final class ContestWatch implements Feature {
     private long due;
     private List<String> own = List.of();
     private ValuePublisher<String> missing;
+    /** A contest read after a warp before the profile id, and so before the medals. */
+    private Runnable early;
 
     @Override
     public void activate(FeatureContext context) {
         inventory = null;
         due = 0;
+        early = null;
         GardenReadings.CONTEST.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
@@ -74,9 +78,16 @@ public final class ContestWatch implements Feature {
         settings.get(MEDAL);
         missing = context.own(values.publish(ContestPrep.MISSING));
         context.on(InventorySnapshot.class, event -> inventory = event);
-        context.scheduler().every(20, () -> prepare(context, clock.millis()));
+        context.scheduler().every(20, () -> {
+            if (early != null && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+                early.run();
+                early = null;
+            }
+            prepare(context, clock.millis());
+        });
 
         GardenTab.watch(context, "Jacob's Contest", widget -> {
+            early = null;
             if (widget.isEmpty()) {
                 return;
             }
@@ -84,17 +95,24 @@ public final class ContestWatch implements Feature {
             if (read.seconds().isEmpty()) {
                 return;
             }
-            List<String> next = read.crops();
-            long s = read.seconds().getAsLong();
-            long start = clock.millis() + s * 1000;
-            long warnAt = settings.get(WARN_MINUTES) * 60;
-            Set<String> mine = mine(settings, values);
-            if (warnAt == 0 || s > warnAt || !wanted(mine, next)) return;
-            due = start;
-            own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
-            prepare(context, clock.millis());
-            remind(context, start, s, next);
+            long start = clock.millis() + read.seconds().getAsLong() * 1000;
+            Runnable look = () -> look(context, start, read.crops(), clock.millis());
+            // Without the medals every contest would count as the player's.
+            if (!settings.get(MEDAL).equals("off") && values.get(SkyblockValues.PROFILE_ID).isEmpty()) early = look;
+            else look.run();
         });
+    }
+
+    private void look(FeatureContext context, long start, List<String> next, long now) {
+        Settings settings = context.service(Settings.class);
+        long s = (start - now) / 1000;
+        long warnAt = settings.get(WARN_MINUTES) * 60;
+        Set<String> mine = mine(settings, context.service(Values.class));
+        if (warnAt == 0 || s < 0 || s > warnAt || !wanted(mine, next)) return;
+        due = start;
+        own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
+        prepare(context, now);
+        remind(context, start, s, next);
     }
 
     private void prepare(FeatureContext context, long now) {

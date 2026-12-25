@@ -166,4 +166,28 @@ class TurboCropTest {
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         assertEquals("", missing(), "no Sprayonator with them");
     }
+
+    /** After a warp the tab list is read seconds before the profile id, and the medals come with the id. */
+    @Test void aWarpDoesNotMakeEveryContestYours() {
+        var soon = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("garden.contest_soon"), soon::add);
+        settings.set(ContestWatch.MEDAL, "bronze");
+        anita(LIST.stream().map(line -> "\u25CF\u25CF\u25CF\u25CF\u25CF" + line.substring(5)).toList());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        tab("2m", "INACTIVE", "None");
+        game.ticks(40);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        game.ticks(40);
+        assertEquals(List.of(), soon, "every medal is won");
+        anita(LIST);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "garden", null));
+        tab("2m", "INACTIVE", "None");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        game.ticks(40);
+        assertEquals(1, soon.size(), "Pumpkin has none yet");
+    }
 }
