@@ -22,6 +22,7 @@ Both tests were seen failing first.
 ## Open
 
 - `ShareOfferKey`: with the Share card hidden, the line to be sent now comes up a quarter of a second after the first press. A quick double press sends it before it can be read.
+- `CompletionLearner`: "Left-click to call!" is marked as seen in a recording of 2026-12-17 that is not in the repository, so it could not be checked here. The warp and Bazaar texts are in the recordings of 2026-12-14.
 
 ## Not read
 
