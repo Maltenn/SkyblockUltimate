@@ -144,6 +144,8 @@ class ContestTest {
 
     private boolean bonus() {
         var log = CouponReadTest.item("FIG_LOG", "Fig Log", 2);
+        // The game counts down. The same line twice is not a change.
+        board("Fig Trees");
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         board("Agatha's Contest 5m28s");
         game.kernel().events().post(new InventorySnapshot(Map.of(0, log)));
