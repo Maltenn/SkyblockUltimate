@@ -1265,7 +1265,6 @@ Existing settings carry over. Changes apply to the next line.
 | `heals` | Self heals and incoming heals | Any | No |
 | `teleport_pads` | Pad transfers and missing destinations | Any | Yes |
 | `show_off` | Public `/show` item and pet lines | Any | No |
-| `guild_exp` | Guild and event EXP | Any | Yes |
 | `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
 | `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
 | `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
@@ -1276,6 +1275,7 @@ Existing settings carry over. Changes apply to the next line.
 | `small_notices` | 0 coin interest, bait catches, Blessing drops, removed Power Orbs | Any | No |
 | `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
 | `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
+| `guild_exp` | Guild and event EXP | Any | Yes |
 | `sky_mall` | Daily buff and message settings hint | Any | No |
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
 | `watchdog` | Announcement frame, ban totals and warning | Any | Yes |

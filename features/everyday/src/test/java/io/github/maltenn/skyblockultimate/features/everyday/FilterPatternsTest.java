@@ -29,10 +29,10 @@ class FilterPatternsTest {
         assertEquals(37, ChatFilters.CATEGORIES.size());
         for (var category : ChatFilters.CATEGORIES) {
             for (var pattern : category.patterns()) {
-                if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());
-                else if (pattern == FilterPatterns.METAL) assertEquals("chat.mining.metal_found", pattern.key().value());
-                else if (category == ChatFilters.GIFTS) assertTrue(pattern.key().value().startsWith("chat.gift."));
+                if (category == ChatFilters.GIFTS) assertTrue(pattern.key().value().startsWith("chat.gift."));
                 else if (pattern == ChatAlerts.RARE_DROP) assertEquals("chat.everyday.rare_drop", pattern.key().value());
+                else if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());
+                else if (pattern == FilterPatterns.METAL) assertEquals("chat.mining.metal_found", pattern.key().value());
                 else assertTrue(pattern.key().value().startsWith("chat.filter."));
                 assertTrue(keys.add(pattern.key()), pattern.key().value());
             }
