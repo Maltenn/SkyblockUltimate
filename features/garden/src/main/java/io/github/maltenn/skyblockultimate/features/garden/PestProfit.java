@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -109,6 +110,7 @@ public final class PestProfit implements Feature {
     private boolean closing;
     private Triggers triggers;
     private InstantSource clock;
+    private FoundCoins found;
     private ValuePublisher<Long> profitSession;
     private ValuePublisher<Long> profitPerHour;
     private ValuePublisher<Long> profitTotal;
@@ -154,6 +156,7 @@ public final class PestProfit implements Feature {
         scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
+        found = FoundCoins.of(context);
         settings.get(CHAT);
         settings.get(ALERT_VALUE);
         settings.get(COINS);
@@ -510,10 +513,9 @@ public final class PestProfit implements Feature {
     }
 
     private void purse(PurseChanged event) {
-        long rise = event.difference();
+        long rise = found.in(event);
         if (paid || !settings.get(COINS) || rise < COIN_FLOOR || rise > settings.get(COINS_CAP)
-                || !ledger.recentKill(clock.millis(), COIN_MS)
-                || !values.get(SkyblockValues.MENU).orElse("").isEmpty()) return;
+                || !ledger.recentKill(clock.millis(), COIN_MS)) return;
         paid = true;
         tracker.count("coins", rise);
         profit(pest, rise);

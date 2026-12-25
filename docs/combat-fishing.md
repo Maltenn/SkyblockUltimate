@@ -35,6 +35,7 @@ with identical fields still prevents a duplicate.
 ## Combat text audit (2026-12-17)
 
 - Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.
+  The owner stays known when a read misses the line or a player in the boss stands closer to it.
   An owner tag such as `Ernor's SLAYER BOSS` and a tiered `94 Hits` shield identify the
   same player and boss through the health transition. The sidebar accepts kills or Combat XP.
 - RNG storage and menu progress accept grouped and abbreviated XP. Auto-Slayer bank costs
@@ -1849,9 +1850,11 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
   one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
   to count only numeric changes. Add Bestiary in `/widget` for exact counts.
 - Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
-  Find enter the average. `sack_loot` adds other positive sack rows. Prices use Bazaar instant
+  Find enter the average. `sack_loot` adds other positive sack rows;
+  what a sack compacts counts once, as the raw item. Prices use Bazaar instant
   sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
-- `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
+- `coins` counts purse gains from 2 through `coins_cap` (default 15,000). Open menus, the
+  three seconds after a menu closed and collected auctions are sales and never count.
   Other gains in that range can slip in. The million-coin bag counts separately from chat.
   `bag_alert` shows a small line. `alert_value` sets the threshold for a line about rare drops
   (default 1,000,000, zero includes unpriced drops). Sorrow also shows the previous streak.
@@ -2856,7 +2859,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   use the table, including for a quest joined midway. SLASHED Pricing or manual half price
   halves the estimate once. Riftstalker costs Motes and contributes zero coin fees.
 - Mob coins are an estimate. Small purse gains during a shown quest can include unrelated
-  income. Open menus, gains above the cap, the two seconds after a kill and the 1 or 5 coins a
+  income. Open menus, the three seconds after a menu closed and collected auctions, gains above the cap, the two seconds after a kill and the 1 or 5 coins a
   talisman pays each minute are excluded.
 
 **Values** use the `slayer.` prefix.
@@ -2884,7 +2887,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   belongs to `everyday.chat_alerts`. `half_price` defaults off.
   `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
 - `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
-  loot. `sack_window_seconds` defaults to 45 (10–120).
+  loot. What a sack compacts counts once, as the raw item. `sack_window_seconds` defaults to 45 (10–120).
 - `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
   exclude estimated gains. `goal` accepts 0 (default, off) through 10 billion coins.
   `breakdown` defaults on for the extra details rows.
@@ -7162,7 +7165,7 @@ The card starts hidden in the HUD editor (#1118); counting runs either way.
 activity). The session resets on restart or tracker reset. Term labels change at
 Late Spring 27 and retain past years. `loot_share`, `burrow_coins` and `scavenger`
 start on. Purse increases up to 10k within 1.5 seconds of a dig without a coin line
-or 150k within four seconds of a kill are estimates based on timing. Unrelated
+or 150k within four seconds of a kill are estimates based on timing. Open menus, the three seconds after a menu closed and collected auctions are left out. Unrelated
 income can overlap. SkyHanni DianaProfitTracker.kt supplies the coin example.
 While the Crown tracker reports a filling Crown of Avarice, dug coins show as
 “into crown”. Only `crown_coins_profit` includes them in profit (off by default).

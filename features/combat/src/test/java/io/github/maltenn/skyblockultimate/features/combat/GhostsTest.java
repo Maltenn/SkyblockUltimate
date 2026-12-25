@@ -224,6 +224,16 @@ class GhostsTest {
         assertEquals(0, tracker.session("sack_Volta"));
     }
 
+    /** A sack that compacts reports the raw items in, the raw items out and what they became. */
+    @Test
+    void compactedSacksCountOnce() {
+        game.prices().name("COAL", "Coal").name("ENCHANTED_COAL", "Enchanted Coal").name("ENCHANTED_COAL_BLOCK", "Enchanted Coal Block");
+        chat("[Sacks] +170 items. (Last 30s.)", "+170 Coal (Mining Sack)\n+3 Enchanted Coal (Mining Sack)",
+                "-320 Coal (Mining Sack)");
+        assertEquals(170, tracker.session("sack_Coal"));
+        assertEquals(1, tracker.session("sack_Enchanted Coal"));
+    }
+
     @Test
     void gatesAndBaseline() {
         tab("Ghost 21: 29,614/40,000");

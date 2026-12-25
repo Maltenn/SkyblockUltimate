@@ -26,6 +26,7 @@ class CommandKeysTest {
     void commandsLoseTheirLeadingSlash() {
         assertEquals("warp garden", CommandKeys.normalize(" /warp garden "));
         assertEquals("pt", CommandKeys.normalize("pt"));
+        assertEquals("pc Hyperion", CommandKeys.normalize("/pc \u00a76Hyperion\u00a7r")); // a section sign disconnects
         assertEquals("", CommandKeys.normalize(null));
     }
 

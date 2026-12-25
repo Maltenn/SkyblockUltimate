@@ -38,6 +38,8 @@ class TreasurePatternsTest {
         assertEquals("Fish Bait", reward("GOOD CATCH! You found a Fish Bait.").group("item"));
         // Feesh ShardsCaughtPublisher.kt and FishingProfitTracker.kt lines: the U+26C3 glyph is not private-use.
         assertEquals("Shinyfish Shard", reward("\u26C3 GOOD CATCH! You caught a Shinyfish Shard!").group("item"));
+        // Hypixel writes both articles (SkyHanni #6770).
+        assertEquals("Shinyfish Shard", reward("\uE025 GOOD CATCH! You caught an a Shinyfish Shard!").group("item"));
         var essence = reward("\uE025 GREAT CATCH! You caught an Ice Essence x56!");
         assertEquals("Ice Essence", essence.group("item"));
         assertEquals("56", essence.group("suffix"));

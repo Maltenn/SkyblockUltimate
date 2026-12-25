@@ -41,11 +41,10 @@ class GhostBookTest {
 
     @Test
     void limits() {
-        assertFalse(mobCoins(1, false, 15000));
-        assertTrue(mobCoins(2, false, 15000));
-        assertTrue(mobCoins(15000, false, 15000));
-        assertFalse(mobCoins(15001, false, 15000));
-        assertFalse(mobCoins(2, true, 15000));
+        assertFalse(mobCoins(1, 15000));
+        assertTrue(mobCoins(2, 15000));
+        assertTrue(mobCoins(15000, 15000));
+        assertFalse(mobCoins(15001, 15000));
         assertTrue(combatXp("Combat", 150));
         assertTrue(combatXp("Combat", 10000));
         assertFalse(combatXp("Combat", 10001));
