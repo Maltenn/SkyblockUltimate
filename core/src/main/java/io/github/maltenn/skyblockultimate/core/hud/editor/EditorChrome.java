@@ -1078,7 +1078,7 @@ public final class EditorChrome {
         y = cardSwitch(out, theme, y, "card.visible", Action.HIDE, !editor.entry(card).hidden(), on, clickable, px, py);
         y = cardSwitch(out, theme, y, "card.active", Action.LOCK, editor.show(card) != Show.ALWAYS, on, clickable, px, py);
         out.text(t("card.size"), list.x() + PAD, textY(y, CARD_ROW, TextStyle.BODY), TextStyle.BODY,
-                theme.color(locked ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                theme.color(locked ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT), TextShadow.NONE);
         if (clickable && editor.selection().equals(Set.of(editor.catalog().place(card)))) {
             float cy = y + (CARD_ROW - CONTROL) / 2;
             float x = list.right() - PAD - 2 * CONTROL - scaleWidth();
