@@ -23,7 +23,7 @@ import java.util.Optional;
  * alert when the pest count reaches {@code garden.pests.alert_at}, and when a trap is full or has
  * no bait. Wording verified in the 2026-12-14 live recording.
  */
-@RegisterFeature(id = "garden.pests", islands = {"garden"})
+@RegisterFeature(id = "garden.pests", islands = {"garden"}, ownOnly = true)
 public final class Pests implements Feature {
     public static final ValueKey<Long> ALIVE = ValueKey.of("garden.pests", Long.class);
     public static final ValueKey<String> PLOTS = ValueKey.of("garden.pest_plots", String.class);

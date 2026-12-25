@@ -22,7 +22,7 @@ import java.util.Map;
  * and when the queue is full (five waiting), since farming on then wastes visitors. Fires
  * {@code garden.visitor_arrived} (field {@code name}). Verified in the 2026-12-14 live recording.
  */
-@RegisterFeature(id = "garden.visitors", islands = {"garden"})
+@RegisterFeature(id = "garden.visitors", islands = {"garden"}, ownOnly = true)
 public final class Visitors implements Feature {
     public static final ValueKey<Long> COUNT = ValueKey.of("garden.visitors", Long.class);
     public static final ValueKey<String> NAMES = ValueKey.of("garden.visitor_names", String.class);

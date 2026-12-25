@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-@RegisterFeature(id = "garden.sprays", islands = {"garden"})
+@RegisterFeature(id = "garden.sprays", islands = {"garden"}, ownOnly = true)
 public final class Sprays implements Feature {
     private static final String PREFIX = "garden.sprays.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);

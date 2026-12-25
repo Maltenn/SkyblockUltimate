@@ -46,7 +46,7 @@ class PatternCatalogTest {
             var pattern = entry.declared();
             switch (entry.confidence()) {
                 case UNVERIFIED -> assertEquals(pattern.key().value().equals("sidebar.guest_title")
-                        ? "SkyHanni HypixelLocationApi.kt onScoreboardTitle (suffix only)"
+                        ? "SkyHanni HypixelData.kt checkSpecialModes, Skysoft Waypoints.kt (GUEST in the title)"
                         : "no reference", entry.source());
                 case OBSERVED -> assertTrue(entry.source().matches("(SkyHanni|Skyblocker|SBO|Odin|Skysoft|Feesh|feesh|Coleweight) .+[.](kt|java|js).*"), entry.source());
                 case VERIFIED -> assertTrue(entry.source().contains("live recording"));

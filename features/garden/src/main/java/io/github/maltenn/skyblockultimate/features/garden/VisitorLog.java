@@ -17,7 +17,7 @@ import java.time.InstantSource;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@RegisterFeature(id = "garden.visitor_log", islands = {"garden"})
+@RegisterFeature(id = "garden.visitor_log", islands = {"garden"}, ownOnly = true)
 public final class VisitorLog implements Feature {
     private static final String PREFIX = "garden.visitor_log.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);

@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  * Display only. Finds bait by SkyBlock id and uses SprayAdvice with garden.sprays.aim.
  * SprayTable is provisional until recorded, especially Moondew for Lunar Moth.
  */
-@RegisterFeature(id = "garden.pest_bait", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_bait", islands = {"garden"}, ownOnly = true)
 public final class PestBait implements Feature {
     private static final String PREFIX = "garden.pest_bait.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);

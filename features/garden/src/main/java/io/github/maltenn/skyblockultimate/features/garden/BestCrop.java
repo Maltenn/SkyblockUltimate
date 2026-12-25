@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-@RegisterFeature(id = "garden.best_crop", islands = {"garden"})
+@RegisterFeature(id = "garden.best_crop", islands = {"garden"}, ownOnly = true)
 public final class BestCrop implements Feature {
     private static final String PREFIX = "garden.best_crop.";
     private static final String MENU = "crop_milestones";

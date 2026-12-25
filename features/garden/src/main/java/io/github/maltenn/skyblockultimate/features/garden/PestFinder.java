@@ -42,7 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "garden.pest_finder", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_finder", islands = {"garden"}, ownOnly = true)
 public final class PestFinder implements Feature {
     public static final ValueKey<String> PLOT = ValueKey.of("garden.plot", String.class);
     public static final ValueKey<Long> PLOT_PESTS = ValueKey.of("garden.plot_pests", Long.class);

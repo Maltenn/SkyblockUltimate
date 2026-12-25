@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * away {@link #IDLE} after the counter stops. Publishes {@code garden.crop}, {@code garden.crops_per_second}
  * (tenths, so {@code 214} is 21.4), {@code garden.crops_per_hour}, {@code garden.coins_per_hour}.
  */
-@RegisterFeature(id = "garden.farming", islands = {"garden"})
+@RegisterFeature(id = "garden.farming", islands = {"garden"}, ownOnly = true)
 public final class FarmingRate implements Feature {
     public static final ValueKey<String> CROP = ValueKey.of("garden.crop", String.class);
     public static final ValueKey<Long> PER_SECOND_TENTHS = ValueKey.of("garden.crops_per_second", Long.class);

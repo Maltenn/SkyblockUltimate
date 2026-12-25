@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@RegisterFeature(id = "garden.composter_cost", islands = {"garden"})
+@RegisterFeature(id = "garden.composter_cost", islands = {"garden"}, ownOnly = true)
 public final class ComposterCost implements Feature {
     private static final String PREFIX = "garden.composter_cost.";
     public static final Setting<String> INPUT = Setting.choice(PREFIX + "input_price", "buy", "buy", "order");
