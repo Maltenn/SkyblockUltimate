@@ -4354,13 +4354,44 @@
           "optional": true
         },
         {
+          "id": "fishing_cues",
+          "title": "Slugfish, party and spot",
+          "where": "Crimson Isle lava, with a friend",
+          "todo": [
+            "Slugfish timer: any lava, then fish the isle's lava",
+            "Reel some bites just after 20s, note the first Slugfish",
+            "Let a friend's mod write a rare catch to the party",
+            "Hold a big hit until a fresh Thunder is not immune",
+            "Turn on Hide players at my bobber in a busy spot"
+          ],
+          "judge": [
+            "Slugfish never bites before the card says so",
+            "Party notice names friend, creature and distance once",
+            "First damage lands when the immune text ends",
+            "Strangers at the bobber vanish, party stays"
+          ],
+          "features": [
+            "fish-bite",
+            "fish-rare",
+            "fish-clutter"
+          ],
+          "enable": [
+            "fishing.slugfish",
+            "fishing.party_catches",
+            "fishing.rare_highlight",
+            "fishing.clutter"
+          ],
+          "optional": true
+        },
+        {
           "id": "trophy_frogs",
           "title": "Trophy frogs",
           "where": "Galatea, wherever trophy frogs bite",
           "todo": [
             "Start /sbu record, fish until a trophy frog",
             "Open the game's trophy frog collection menu",
-            "Hover a few frogs, note their tier lines"
+            "Hover a few frogs, note their tier lines",
+            "Compare the Lotus on a frog with Ribery's trade"
           ],
           "judge": [
             "Frog catch line matches chat.fishing.trophy_frog",
@@ -4368,6 +4399,7 @@
             "Menu title matches menu.fishing.trophy_frogs",
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
+            "Lotus on the tooltip is what Ribery gives",
             "New frog title once; dup line shows (#n · dup)"
           ],
           "features": [

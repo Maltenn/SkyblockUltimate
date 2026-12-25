@@ -16,7 +16,7 @@ class BarnCycleTest {
 
     static RareCreature creature(boolean own, long first, long left) {
         return new RareCreature(SeaCreatureCatalog.byKey("sea_walker").orElseThrow(), own,
-                START.plusSeconds(first), OptionalLong.empty(), left, 2, Optional.empty());
+                START.plusSeconds(first), OptionalLong.empty(), left, 2, Optional.empty(), 0);
     }
 
     private RareCreatures.Ended end(boolean own, String reason) {

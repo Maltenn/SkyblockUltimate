@@ -177,6 +177,7 @@ public final class CardIcons {
             Map.entry("fishing.lootshare", new Icon("minecraft:lead", 0xC98D4E)),
             Map.entry("fishing.rare_highlight", new Icon("minecraft:heart_of_the_sea", 0x6FD8FF)),
             Map.entry("fishing.records", new Icon("minecraft:cod_bucket", 0xF0C541)),
+            Map.entry("fishing.slugfish", new Icon("minecraft:slime_ball", 0xFFB547)),
             Map.entry("fishing.species", new Icon("minecraft:ink_sac", 0x7AA7FF)),
             Map.entry("fishing.totem", new Icon("minecraft:totem_of_undying", 0xB04FE0)),
             Map.entry("fishing.tracker", new Icon("minecraft:fishing_rod", 0x6FD8FF)),

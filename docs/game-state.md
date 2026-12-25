@@ -2784,6 +2784,13 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 | `chat.fishing.loot_share` | observed | SBO DianaState.kt · `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Named loot and optional final exclamation supported. Excludes foraging shards. |
 | `chat.fishing.lootshare_call` | unverified | no reference · `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
 
+| `chat.fishing.party_catch_feesh` | observed | Feesh RareCatchAlert.kt, RareCatchMessage.kt · `Party > [MVP++] Finch: --> A YETI has spawned <--`, `was cocooned`, `DOUBLE HOOK! Two YETIs have spawned` |
+| `chat.fishing.party_catch_skyhanni` | observed | SkyHanni SeaCreatureFeatures.kt, Feesh RareCatchAlert.kt · `Party > Finch: DOUBLE HOOK: I caught a Yeti!` |
+| `chat.fishing.party_cocoon_skyhanni` | observed | SkyHanni SeaCreatureCocoonWarning.kt · `Party > Finch: My Yeti has been cocooned!` |
+| `chat.fishing.party_catch_rfu` | observed | Feesh RareCatchAlert.kt · `Party > Finch: WOAH! A Water Hydra just surfaced! (Double Hook) Catch #334 after 18m 30s!`, `was cocooned!` |
+| `chat.fishing.party_catch_ours` | ours | the shipped template of `fishing.share_key.catch_template` · `Party > Finch: Thunder (legendary) at Blazing Volcano \| x: -512, y: 91, z: -640` |
+| `tab.fishing.slugfish_quest` | observed | SkyHanni CrimsonIsleReputationHelper.kt · `✖ Slugfish x1` |
+
 ## Warp suggestions (#464)
 
 | Pattern | Confidence | Expected text or form |

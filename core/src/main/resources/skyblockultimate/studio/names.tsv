@@ -1033,6 +1033,7 @@ fishing.rod_sinker	Sinker on your rod
 fishing.share_fills	Messages put in the chat box
 fishing.share_last	Last catch you could share
 fishing.since_rare	Catches since the last rare one
+fishing.slugfish_seconds	Seconds until a bite can be a Slugfish
 fishing.species_categories	Kinds you caught by place
 fishing.species_double_hooks	Double hooks
 fishing.species_drought	Creature you miss for longest
@@ -1068,6 +1069,7 @@ fishing.treasure_dry	Catches since the last treasure
 fishing.treasure_dry_dye	Catches since the last dye
 fishing.treasure_dry_great	Catches since the last GREAT one
 fishing.treasure_dry_outstanding	Catches since the last OUTSTANDING one
+fishing.treasure_dye_percent	Chance of a dye by now in %
 fishing.treasure_dyes	Dyes caught
 fishing.treasure_good	GOOD treasures
 fishing.treasure_great	GREAT treasures
@@ -2748,6 +2750,7 @@ trophy.synced_minutes	Minutes since Odger was read
 trophy.total	Trophy Fish caught
 trophy_frog.cells	Frogs and tiers you have
 trophy_frog.found	Kinds of frog found
+trophy_frog.held_lotus	Lotus for the frogs in your inventory
 trophy_frog.last_new	Last new frog or tier
 trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
@@ -3404,6 +3407,7 @@ zealots.since_eye	Zealots since the last eye
 !fishing.nessie_destination	It is known where Nessie flies
 !fishing.nessie_ready	Nessie has landed
 !fishing.not_ready	You are not ready to fish
+!fishing.party_catch	A party member catches a rare sea creature
 !fishing.puddle_soon	The Puddle Jumper moves soon
 !fishing.rare_catch	You catch a rare sea creature
 !fishing.rare_despawn_soon	A rare sea creature leaves soon
@@ -3412,6 +3416,7 @@ zealots.since_eye	Zealots since the last eye
 !fishing.record	You beat a fishing record
 !fishing.reeled	You reel in
 !fishing.share_filled	Your catch message is in the chat box
+!fishing.slugfish_ready	The next bite can be a Slugfish
 !fishing.species_caught	You catch a sea creature
 !fishing.species_first	You catch a sea creature for the first time
 !fishing.streak_ended	A fishing streak ends
