@@ -1249,9 +1249,9 @@ Garden bestiary and the Garden-only Pesthunter bonus supply the remaining known 
 balances the total before rounding. Remainders below half a point are hidden. A negative row
 warns that gear may have changed.
 
-Garden Infestation lore takes priority. The fallback is safe through four pests, then 5%, 15%,
-30% and 50% at five, six, seven and eight or more. Each full 100% Bonus Pest Chance shifts the
-thresholds by one. A shift already printed in the menu counts once. Only a positive penalty
+Garden Infestation lore takes priority. The fallback is safe through three pests, then 5%, 15%,
+30%, 50% and 75% at four, five, six, seven and eight or more. Each full 100% Bonus Pest Chance shifts the
+thresholds by one. The chance comes from **Stats & Equipment** or the tab list's Stats widget, whichever was read last. A shift already printed in the menu counts once. Only a positive penalty
 shows a warning. Menu totals also show estimated effective fortune. Tab totals stay untouched.
 
 Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita (Bazaar sell price of

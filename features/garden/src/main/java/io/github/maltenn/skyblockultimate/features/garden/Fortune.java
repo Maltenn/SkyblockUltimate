@@ -177,6 +177,7 @@ public final class Fortune implements Feature {
         if (!garden() || widget.isEmpty()) return;
         var read = FortuneRead.tab(widget.get().lines(), now());
         book.accept(read);
+        if (identified) book.saveChance(tracker);
         // Unchanged lines are not posted again, but they are still what the game shows.
         if (!read.stats().isEmpty()) expiry = ctx.scheduler().after(20 * (FortuneBook.FRESH - 1), () -> {
             tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));

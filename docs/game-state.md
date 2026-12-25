@@ -3798,6 +3798,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `tab.garden.fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color · ` Farming Fortune: \uE051297` |
+| `tab.garden.bonus_pest_chance` | VERIFIED | Garden recording 2026-12-14 · ` Bonus Pest Chance: \uE019118` |
 | `tab.garden.crop_fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt · ` Wheat Fortune: \uE051123` |
 | `menu.garden.farming_stats` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Farming Stats` |
 | `menu.garden.fortune_total` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE051 Farming Fortune 506.6` |
