@@ -118,7 +118,7 @@ class VoidHeadsTest {
         assertEquals(.3, values.get(VoidHeads.OLDEST).orElseThrow());
         assertEquals("Nukekubi heads", game.hud().name(Id.of("combat.void_heads")));
         String card = hud();
-        assertTrue(card.contains("Aim unavailable") && card.contains("~8k/s"), card);
+        assertTrue(card.contains("Look direction unknown") && card.contains("~8k/s"), card);
         var shapes = game.services().worldShapes().shapes();
         assertEquals(2, shapes.size());
         assertTrue(shapes.stream().allMatch(s -> s instanceof Shape.Label l && !l.throughWalls()
@@ -137,12 +137,12 @@ class VoidHeadsTest {
         tick(300);
         assertEquals("on", values.get(VoidHeads.AIM).orElseThrow());
         assertEquals(.6, values.get(VoidHeads.GAZE).orElseThrow());
-        assertTrue(hud().contains("Look ●"));
+        assertTrue(hud().contains("Keep looking ●"));
         game.hud().setExpanded(true);
         String expanded = hud();
-        assertTrue(expanded.contains("Look") && expanded.contains("Oldest") && expanded.contains("Damage"), expanded);
+        assertTrue(expanded.contains("Keep looking") && expanded.contains("Oldest") && expanded.contains("Damage"), expanded);
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
-                s instanceof Shape.Label l && l.text().equals("hold 60%") && l.position().z() == 4));
+                s instanceof Shape.Label l && l.text().equals("Look 60%") && l.position().z() == 4));
         tick(600);
         read("Me", LEFT);
         assertEquals(List.of(Map.of("age", .6, "left", 1L)), breaks);
@@ -178,9 +178,9 @@ class VoidHeadsTest {
         assertTrue(danger.isEmpty());
         read("Me", FRONT, LEFT, new SeenEntity(0, SeenEntity.BLOCK, GlyphTracker.BEACON, 2, 64, 0, 0, 0));
         assertEquals("placed", values.get(VoidGlyphs.STATE).orElseThrow());
-        assertEquals("Heads ~8k/s", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Heads deal ~8k/s", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         assertTrue(game.alerts().contains("title Break the glyph"));
-        assertFalse(game.alerts().contains("title Heads ~8k/s"));
+        assertFalse(game.alerts().contains("title Heads deal ~8k/s"));
         assertEquals(1, danger.size());
     }
 
@@ -188,7 +188,7 @@ class VoidHeadsTest {
     void thresholdsRearmSeparately() {
         health(20000);
         read("Me", FRONT, LEFT);
-        assertTrue(game.alerts().contains("title Heads ~8k/s"));
+        assertTrue(game.alerts().contains("title Heads deal ~8k/s"));
         assertFalse(game.alerts().contains("title 2 heads"));
         health(50000);
         tick(100);

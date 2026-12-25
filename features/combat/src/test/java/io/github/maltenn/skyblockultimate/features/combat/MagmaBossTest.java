@@ -70,7 +70,7 @@ class MagmaBossTest {
         assertEquals(44L, values.get(PERCENT).orElseThrow());
         assertTrue(changes.isEmpty());
         board(BOSS, SOAK, MOST);
-        assertEquals(Ui.card(Ui.header("Magma Boss", Ui.value("45%")), List.of(Ui.row("Soaked", "80%"))), card());
+        assertEquals(Ui.card(Ui.header("Magma Boss", Ui.value("45%")), List.of(Ui.row("Damage soaked", "80%"))), card());
         assertEquals(80L, values.get(SOAKED).orElseThrow());
         board(BOSS, SOAK, "§a§7" + "▎".repeat(25));
         assertEquals(0L, values.get(SOAKED).orElseThrow());

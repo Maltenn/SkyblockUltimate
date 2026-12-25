@@ -51,7 +51,7 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
         var rows = new ArrayList<Element>();
         if (gains.session() > 0) rows.add(Ui.row("This session", "+" + format(gains.session())));
         if (gains.today() > 0 && gains.session() != gains.today()) rows.add(Ui.row("Today", "+" + format(gains.today())));
-        if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", format(gains.hourly())));
+        if (gains.hourly() > 0) rows.add(Ui.row("Weight per hour", format(gains.hourly())));
         if (expanded) details().forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Farming weight", Ui.value(score)), rows);
     }
@@ -74,16 +74,30 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
         var names = FarmWeightTable.DEFAULT.crops();
         score.weights().entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
                 .forEach(row -> lines.add(names.get(row.getKey()) + "  " + round(row.getValue())));
-        score.bonuses().forEach((part, amount) -> lines.add(part + "  +" + round(amount)));
+        score.bonuses().forEach((part, amount) -> lines.add((part.equals(part.toLowerCase(Locale.ROOT)) ? medals(part) : part)
+                + "  +" + round(amount)));
         score.uncounted().forEach((id, amount) -> {
-            if (amount.signum() > 0) lines.add(names.get(id) + " excluded  " + amount);
+            if (amount.signum() > 0) lines.add(String.format(Locale.ROOT, "%,d ", amount.longValue()) + names.get(id) + " from pests left out");
         });
         score.readings().forEach((id, r) -> {
             String age = r.seenAt() == 0 ? "" : " · " + minutes(r, source.now) + "m ago";
-            String label = names.getOrDefault(id, id.replace('_', ' ').replace('.', ' '));
-            lines.add(label + "  " + (r.present() ? r.value() + " " : "") + r.state() + age);
+            String value = !r.present() ? "not read yet" : id.startsWith("minion.")
+                    ? r.value() > 0 ? "tier XII crafted" : "tier XII not crafted" : String.format(Locale.ROOT, "%,d", r.value());
+            String about = r.present() && r.state() != FarmWeightInputs.State.KNOWN ? " (estimate)" : "";
+            lines.add(label(id, names) + "  " + value + about + age);
         });
         lines.addAll(source.days);
         return lines;
+    }
+
+    private static String medals(String medal) { return medal.substring(0, 1).toUpperCase(Locale.ROOT) + medal.substring(1) + " medals"; }
+
+    private static String label(String id, Map<String, String> crops) {
+        if (id.equals("farming_level")) return "Farming level";
+        if (id.equals("anita_tier")) return "Anita's Extra Farming Fortune, tier";
+        if (id.startsWith("medals_")) return medals(id.substring(7));
+        if (id.startsWith("pest.")) return id.substring(5) + " kills";
+        if (id.startsWith("minion.")) return id.substring(7) + " Minion";
+        return crops.getOrDefault(id, id);
     }
 }

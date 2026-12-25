@@ -296,7 +296,7 @@ public final class SlayerBest implements Feature {
             }
             case PARTIAL -> {
                 if (settings.get(EVERY_KILL)) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
-                        + "s · not from spawn", 3);
+                        + "s · start not seen", 3);
             }
         }
     }
@@ -305,7 +305,7 @@ public final class SlayerBest implements Feature {
         if (card != null) card.close();
         // Siblings with the same anchor overlap. Heads only registers on The End.
         boolean heads = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("the_end") && settings.get(HEADS);
-        card = hud.add(HudWidget.builder("combat.slayer_best").hiddenByDefault().name("Fight")
+        card = hud.add(HudWidget.builder("combat.slayer_best").hiddenByDefault().name("Slayer fight time")
                 .placement(Placement.below(Id.of(heads ? "combat.void_heads" : "combat.slayer"), 4))
                 .show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(FIGHT_SECONDS).isPresent() || v.get(RECENT).orElse(false))

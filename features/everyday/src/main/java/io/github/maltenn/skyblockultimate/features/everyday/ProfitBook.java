@@ -27,12 +27,12 @@ final class ProfitBook {
             checkPrice(price);
             require(!items.isEmpty() && items.size() <= 60, "Choose 1 to 60 items");
             items.forEach((key, source) -> {
-                require(key.matches("[A-Z0-9_][A-Z0-9_:;.\\-]{0,127}"), "Invalid item id");
+                require(key.matches("[A-Z0-9_][A-Z0-9_:;.\\-]{0,127}"), "An item in the list cannot be read");
                 if (!"inherit".equals(source)) checkPrice(source);
             });
             places.forEach((island, areas) -> {
-                require(island.matches("[a-z0-9_]{1,64}"), "Invalid island");
-                for (String area : areas) require(clean(area, 96), "Invalid area");
+                require(island.matches("[a-z0-9_]{1,64}"), "An island in the list cannot be read");
+                for (String area : areas) require(clean(area, 96), "An area in the list cannot be read");
             });
         }
 
@@ -77,13 +77,13 @@ final class ProfitBook {
     }
 
     private static void checkId(String id) {
-        require(id.matches("[a-z][a-z0-9_]{0,47}"), "Invalid tracker id");
+        require(id.matches("[a-z][a-z0-9_]{0,47}"), "The list has a damaged name");
     }
 
     static void checkPrice(String source) {
         if (Set.of("default", "sell", "offer", "bin", "npc").contains(source)) return;
         require(source.matches("[0-9]{1,16}(\\.[0-9]{1,6})?") && Double.parseDouble(source) > 0,
-                "Choose sell, offer, bin, npc, default or positive coins");
+                "Use sell, offer, bin, npc, default or a price in coins");
     }
 
     ProfitBook(String saved) {
@@ -118,7 +118,7 @@ final class ProfitBook {
 
     private static Spec parse(JsonObject object) {
         Spec spec = JSON.fromJson(object, Spec.class);
-        require(JSON.toJsonTree(spec).equals(object), "Unexpected fields or types");
+        require(JSON.toJsonTree(spec).equals(object), "The code is from a newer version");
         return spec;
     }
 
@@ -148,18 +148,18 @@ final class ProfitBook {
 
     static String copy(Spec spec) {
         String code = PREFIX + Base64.getEncoder().encodeToString(JSON.toJson(spec).getBytes(StandardCharsets.UTF_8));
-        require(code.length() <= LIMIT, "Tracker exceeds 16 KiB");
+        require(code.length() <= LIMIT, "The list is too long for one code");
         return code;
     }
 
     static Spec paste(String code) {
-        require(code.startsWith(PREFIX) && code.length() <= LIMIT, "Expected sbu-profit1 code up to 16 KiB");
+        require(code.startsWith(PREFIX) && code.length() <= LIMIT, "Copy a profit list code first. It starts with " + PREFIX);
         try {
             byte[] bytes = Base64.getDecoder().decode(code.substring(PREFIX.length()));
             String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
             return parse(JSON.fromJson(text, JsonObject.class));
         } catch (CharacterCodingException | RuntimeException invalid) {
-            throw new IllegalArgumentException("Damaged profit code");
+            throw new IllegalArgumentException("The code is damaged. Copy it again");
         }
     }
 }

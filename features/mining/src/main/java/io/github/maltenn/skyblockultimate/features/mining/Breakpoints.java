@@ -239,10 +239,15 @@ public final class Breakpoints implements Feature {
         return count + (count == 1 ? " tick" : " ticks");
     }
 
+    /** A block we have no row for only has its id: say that in words. */
+    private static String blockName(String id) {
+        return MiningTab.titleCase(id.substring(id.indexOf(':') + 1).replace('_', ' '));
+    }
+
     private static HudWidget widget() {
         var preview = new Card("Jade", true, 7, 0, false, new SpeedReading(14450, 450, 100, 0),
                 6, TickMath.next(3000, 15000, 60), 0);
-        return HudWidget.builder(ID).hiddenByDefault().name("Breakpoints").show(Show.ALWAYS)
+        return HudWidget.builder(ID).hiddenByDefault().name("hud." + ID).show(Show.ALWAYS)
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4))
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, preview).build();
@@ -256,14 +261,14 @@ public final class Breakpoints implements Feature {
 
         Element render() {
             if (required == 0) {
-                return Ui.card(Ui.header("Breakpoints", Ui.chip("unknown block", Tone.WARNING)), Ui.line(name));
+                return Ui.card(Ui.header("Mining speed", Ui.chip("No data for this block", Tone.WARNING)), Ui.line(blockName(name)));
             }
             // The normal HUD keeps two lines. Put both the time and the next goal there.
             Element badge = missingPerk ? Ui.chip("Open /hotm once", Tone.WARNING) : Element.EMPTY;
             if (count == 0) {
                 Element warning = shortfall > 0 ? Ui.value("Needs Breaking Power " + required, Tone.WARNING) : Element.EMPTY;
                 return Ui.card(Ui.header(name, warning),
-                        speed.base() == 0 ? Ui.hint("Add Mining Speed to /tab Stats") : Element.EMPTY, badge);
+                        speed.base() == 0 ? Ui.hint("Add Mining Speed to Stats in /tab") : Element.EMPTY, badge);
             }
             var time = Ui.value((unverified ? "~" : "") + tickLabel(count) + String.format(Locale.ROOT, " · %.2fs a block", count * 0.05),
                     Tone.NEUTRAL);

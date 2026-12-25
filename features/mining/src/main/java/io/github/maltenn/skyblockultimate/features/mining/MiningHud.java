@@ -168,14 +168,14 @@ public final class MiningHud implements Feature {
         var rate = values.get(ScrapTracker.PER_HOUR);
         var total = values.get(ScrapTracker.PER_HOUR_TOTAL);
         if (rate.isPresent() || total.isPresent()) {
-            rows.add(Ui.row("Scrap/h", rate.map(r -> String.format(java.util.Locale.US, "%.1f", r)).orElse("—")
-                    + total.map(r -> String.format(java.util.Locale.US, " · %.1f all time", r)).orElse("")));
+            rows.add(Ui.row("Scrap per hour", rate.map(r -> String.format(java.util.Locale.US, "%.1f", r)).orElse("")
+                    + total.map(r -> String.format(java.util.Locale.US, (rate.isPresent() ? " · " : "") + "%.1f all time", r)).orElse("")));
         }
         values.get(ScrapTracker.SHAFT_SHARE).ifPresent(p -> rows.add(Ui.row("Shafts with scrap", Math.round(p) + "%")));
         if (values.get(ScrapTracker.SPLIT_MAYHEM).orElse(true)) {
             values.get(ScrapTracker.BUFFED_AVG_FIRST).ifPresent(buffed -> rows.add(Ui.row("First scrap, Mayhem",
                     "avg " + buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
-                            .map(s -> " · " + s + "s plain").orElse(""))));
+                            .map(s -> " · " + s + "s without").orElse(""))));
         }
     }
 
@@ -228,12 +228,12 @@ public final class MiningHud implements Feature {
         values.get(WishingCompass.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             if ("solved".equals(state)) {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.TARGET).orElse("") + " · "
-                        + values.get(WishingCompass.DISTANCE).orElse(0L) + " m ±"
-                        + Math.round(values.get(WishingCompass.ERROR).orElse(0.0)), Tone.SUCCESS));
+                        + values.get(WishingCompass.DISTANCE).orElse(0L) + " m · ±"
+                        + Math.round(values.get(WishingCompass.ERROR).orElse(0.0)) + " m", Tone.SUCCESS));
             } else {
                 // A hint is something to do, such as another use after a lost trail.
-                rows.add(values.get(WishingCompass.HINT).filter(text -> !text.equals("Tracing…")).map(text -> Ui.row("Compass", text, Tone.WARNING))
-                        .orElseGet(() -> Ui.row("Compass", "Tracing…")));
+                rows.add(values.get(WishingCompass.HINT).filter(text -> !text.equals("Following the trail")).map(text -> Ui.row("Compass", text, Tone.WARNING))
+                        .orElseGet(() -> Ui.row("Compass", "Following the trail")));
             }
         });
         long open = values.get(TreasureChests.SHOW).orElse(false) ? values.get(TreasureChests.OPEN).orElse(0L) : 0;
@@ -280,7 +280,7 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Cold", level + "/100" + eta, tone));
             rows.add(Ui.meter(level / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
         });
-        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Portal closes in", s + "s",
+        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
                 s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
         values.get(Mineshafts.CAVE_IN).ifPresent(seconds -> {
             Tone tone = seconds == 0 ? Tone.NEUTRAL
@@ -305,19 +305,19 @@ public final class MiningHud implements Feature {
                     rows.add(Ui.hint("Pity seen " + seen + " ago"));
                 } else values.get(Mineshafts.CHANCE).ifPresent(chance -> {
                     String odds = "1/" + Double.toString(chance).replaceFirst("\\.0$", "")
-                            + (values.get(Mineshafts.PARTIAL).orElse(false) ? "?" : "");
+                            + " per block" + (values.get(Mineshafts.PARTIAL).orElse(false) ? " or better" : "");
                     String eta = values.get(Mineshafts.ETA).map(s -> {
                         String duration = MiningTab.duration(s);
-                        return " · ~" + (duration.endsWith(" 0s") ? duration.substring(0, duration.length() - 3) : duration);
+                        return " · in about " + (duration.endsWith(" 0s") ? duration.substring(0, duration.length() - 3) : duration);
                     }).orElse("");
                     rows.add(Ui.row("Shaft chance", odds + eta
                             + (values.get(Mineshafts.VISION).orElse(false) ? " · Tunnel Vision" : "")));
                 });
             });
             if (!state.equals("no_widget") && values.get(HudWidget.EXPANDED).orElse(false)) {
-                values.get(Mineshafts.BLOCKS).ifPresent(lines -> lines.lines().forEach(line -> rows.add(Ui.hint(line))));
+                values.get(Mineshafts.BLOCKS).ifPresent(lines -> lines.lines().forEach(line -> rows.add(Ui.hint(line + " blocks left"))));
                 values.get(Mineshafts.TOTAL).ifPresent(total -> rows.add(Ui.row("Shafts found",
-                        values.get(Mineshafts.SESSION).orElse(0L) + " today · " + total + " total")));
+                        values.get(Mineshafts.SESSION).orElse(0L) + " this session · " + total + " total")));
                 values.get(Mineshafts.AVERAGE).ifPresent(avg -> rows.add(Ui.row("Avg pity at spawn",
                         MiningTab.grouped(avg))));
             }
@@ -345,7 +345,7 @@ public final class MiningHud implements Feature {
         if (values.get(SkyMall.SHOW).orElse(false)) {
             String state = values.get(SkyMall.STATE).orElse("unknown");
             if (state.equals("stale")) {
-                rows.add(Ui.row("Sky Mall", "New day · /hotm", Tone.WARNING));
+                rows.add(Ui.row("Sky Mall", "New buff · open /hotm", Tone.WARNING));
             } else if (state.equals("active")) {
                 values.get(SkyMall.LABEL).ifPresent(label -> rows.add(Ui.row("Sky Mall",
                         label + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(values.get(SkyMall.LEFT).orElse(0L))) + " left",
@@ -365,7 +365,7 @@ public final class MiningHud implements Feature {
         });
         if (values.get(Muncher.SHOW).orElse(false)) values.get(Muncher.FOSSIL).ifPresent(name -> {
             long have = values.get(Muncher.HAVE).orElse(0L);
-            String suffix = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "?" : "";
+            String guess = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "probably " : "";
             String detail = have > 0 ? " · have " + have : values.get(Muncher.COST)
                     .map(coins -> " · " + MiningTab.compact(Math.round(coins)) + " coins").orElse("");
             rows.add(Ui.row("Muncher", name + suffix + detail, have > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
@@ -389,11 +389,11 @@ public final class MiningHud implements Feature {
                     active ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (values.get(MiningDailies.GOURMAND_SHOW).orElse(false)) {
-            String pool = values.get(MiningDailies.GOURMAND_LEFT).map(n -> n == 0 ? "full" : n + " left").orElse("…");
+            String pool = values.get(MiningDailies.GOURMAND_LEFT).map(n -> n == 0 ? "full · " : "needs " + n + " · ").orElse("");
             long yours = values.get(MiningDailies.GOURMAND_YOURS).orElse(0L);
             long need = MiningDailies.PERSONAL_MINIMUM - yours;
             long carried = values.get(MiningDailies.GOURMAND_CARRIED).orElse(0L);
-            String text = pool + " · you " + yours + (need > 0 ? "/" + MiningDailies.PERSONAL_MINIMUM : "")
+            String text = pool + "you gave " + yours + (need > 0 ? "/" + MiningDailies.PERSONAL_MINIMUM : "")
                     + (carried > 0 ? " · carrying " + carried : "");
             rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.NEUTRAL : Tone.SUCCESS));
         }

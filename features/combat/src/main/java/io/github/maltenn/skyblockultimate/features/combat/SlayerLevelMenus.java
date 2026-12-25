@@ -183,7 +183,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
     private String summary(SlayerLevels line, SlayerLevelState state) {
         if (state.maxed()) return "Max";
         if (state.toNext() < 0) return "LVL " + state.level();
-        String label = SlayerTracker.shortNumber(state.toNext()) + " to " + (state.level() + 1);
+        String label = SlayerTracker.shortNumber(state.toNext()) + " XP to " + (state.level() + 1);
         Tier tier = best(line);
         return tier == null ? label : label + " · ×" + SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier))
                 + " Tier " + tier.roman();
@@ -215,7 +215,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         String label = "LVL " + state.level();
         if (state.maxed()) return Ui.card(line.boss, Ui.row(label, "Max", Tone.SUCCESS));
         if (state.toNext() < 0) return Ui.card(line.boss, Ui.hint(label));
-        rows.add(Ui.row(label, String.format(java.util.Locale.ROOT, "%,d XP to %d", state.toNext(), state.level() + 1)));
+        rows.add(Ui.row(label, String.format(java.util.Locale.ROOT, "%,d XP to LVL %d", state.toNext(), state.level() + 1)));
         if (state.xp() >= 0) rows.add(Ui.meter((float) line.percentInLevel(state.xp()) / 100f));
         Tier best = best(line);
         boolean half = values.get(SlayerLevel.SLASHED).orElse(false);

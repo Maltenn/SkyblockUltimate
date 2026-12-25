@@ -83,6 +83,7 @@
     "MultiPlayerGameModeMixin",
     "NameTagWidthMixin",
     "TextLettersMixin",
+    "TextCopiesMixin",
     "CulledNameMixin",
     "NightVisionMixin",
     "CloudsMixin",

@@ -20,6 +20,38 @@ in `skyblockultimate/lang`). A key may be in one file only.
 Write: sentence case, no full sentences in names, a unit for every number ("Warn at, seconds"), what happens instead
 of how ("Hide after, seconds", never "TTL"). SkyBlock's own names stay as Hypixel writes them.
 
+### The same word for the same thing
+
+American spelling in everything a player reads (color, armor, gray, favorite, canceled): that is how SkyBlock writes it.
+Code comments and docs are free. A text pattern keeps the exact letters Hypixel sends.
+
+| Say | For | Not |
+| --- | --- | --- |
+| card | a box on the HUD | widget, panel, overlay, box |
+| panel | a box beside an open menu | card, sidebar |
+| line | one line of a card, or one line in chat | row, entry |
+| big message | the large words in the middle of the screen | title, banner, popup |
+| small notice | the box at the top right | pop-up, toast, notification |
+| chat message | our own line in chat | chat line, chat output |
+| outline, light beam, name | the three ways to mark a thing in the world | glow, ESP, beacon, tag, label |
+| guide line | the line on the ground that leads somewhere | trail, path, route line |
+| marker | a mark at a place | waypoint, except the player's own `/sbu waypoint` |
+| hide, show, mute | for things, things and sounds | disable, suppress, filter |
+| profit, income | after costs, before costs | gain, earnings |
+| Distance, blocks | how far away | range, reach, radius (keep radius for a circle) |
+| teammate, party | in a run, the group | ally |
+
+- **Units** come after a comma: `Warn at, seconds`. Never `(seconds)` or `in seconds`.
+- **"0 is off"** belongs in the description, not the name.
+- **A switch says what happens when it is on.** No "Don't", "No" or "Disable" in a name.
+- **Two switches that nearly do the same** become one, or their names say the difference.
+
+### Errors and answers in chat
+
+One short line. What went wrong in the player's words, then what to do: `No waypoint called "gate". See /sbu waypoint list`.
+Never a bare "Invalid" or "Unknown", an id, a class name, or a list of every possible use. A command without the words it
+needs says one example that works. A command that did something says what: `Added gate`. Empty lists say how to fill them.
+
 ## 2. Search
 
 `SettingsSearch` looks in names, then search words, ids, choices and descriptions, and lists the best match first.

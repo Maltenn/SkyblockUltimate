@@ -69,10 +69,10 @@ public final class ArrowAlign implements Feature {
         framesLeft = context.own(values.publish(FRAMES_LEFT));
         exact = context.own(values.publish(EXACT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Arrow Align")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Arrow Align device")
                 .placement(Placement.below(Id.of("dungeons.simon_says"), 4)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card("12 clicks", "5 frames left", "Solved", Tone.ACCENT)).build()));
+                .preview(CARD, new Card("12 clicks", "5 frames left", "Answer known", Tone.ACCENT)).build()));
         context.own(this::release);
         memory = new ArrowMemory(settings.get(LEARNED));
         context.own(settings.onChange(LEARNED, text -> {
@@ -174,8 +174,8 @@ public final class ArrowAlign implements Feature {
             exact.set(false);
             marks.clear();
             show(board == null ? null : !available
-                    ? new Card("", "Frames not readable", "Unavailable", Tone.DANGER)
-                    : new Card("", "No match: turn by hand", "No match", Tone.DANGER));
+                    ? new Card("", "Cannot read the arrows", "Turn by hand", Tone.DANGER)
+                    : new Card("", "This wall is not known", "Turn by hand", Tone.DANGER));
             if (found) fireFound(0);
             return;
         }
@@ -196,10 +196,10 @@ public final class ArrowAlign implements Feature {
         if (done || !settings.get(MARKS)) marks.clear();
         else marks.update(new ArrowMarks.View(board, solution, settings.get(SHOW_DONE),
                 PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_UNSURE), 0xFFE0AF68)));
-        String count = clicks + " clicks";
+        String count = clicks + (clicks == 1 ? " click" : " clicks");
         if (done) show(new Card(count, "0 frames left", "Done", Tone.SUCCESS));
-        else if (solution.exact()) show(new Card(count, frames(left) + " left", "Solved", Tone.ACCENT));
-        else show(new Card(count, frames(unsure) + " unsure", "Unsure", Tone.WARNING));
+        else if (solution.exact()) show(new Card(count, frames(left) + " left", "Answer known", Tone.ACCENT));
+        else show(new Card(count, frames(unsure) + " not sure", "Best guess", Tone.WARNING));
         if (found) fireFound(clicks);
         if (done && !announced) {
             announced = true;

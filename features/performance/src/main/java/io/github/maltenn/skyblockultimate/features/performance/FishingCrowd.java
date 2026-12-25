@@ -146,7 +146,7 @@ public final class FishingCrowd implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("performance.fishing").name("Fishing focus").settings("performance.fishing")
+        return HudWidget.builder("performance.fishing").name("Crowded fishing spot").settings("performance.fishing")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 60)).hiddenByDefault().show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(ACTIVE).orElse(false)).activity(HOOKS_HIDDEN, PARTICLES)
                 .preview(ACTIVE, true).preview(REASON, "crowded").preview(AVAILABLE, true)
@@ -158,15 +158,21 @@ public final class FishingCrowd implements Feature {
     static Element content(ValueReader v) {
         String why = v.get(REASON).orElse("off");
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Hooks", v.get(HOOKS_HIDDEN).orElse(0L) + " of " + v.get(HOOKS_NEAR).orElse(0L) + " hidden"));
-        rows.add(Ui.row("Particles", v.get(PARTICLES).orElse(0L) + "/s dropped"));
-        v.get(SOUNDS_THINNED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Sounds", n + " thinned")));
+        rows.add(Ui.row("Bobbers", v.get(HOOKS_HIDDEN).orElse(0L) + " of " + v.get(HOOKS_NEAR).orElse(0L) + " hidden"));
+        rows.add(Ui.row("Particles", v.get(PARTICLES).orElse(0L) + " hidden a second"));
+        v.get(SOUNDS_THINNED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Splash sounds", n + " muted")));
         v.get(FPS_GAIN).ifPresent(gain -> rows.add(Ui.row("FPS", v.get(FPS_OFF).orElse(0L) + " → "
                 + v.get(FPS_ON).orElse(0L) + " · " + (gain >= 0 ? "+" : "−") + Math.abs(gain) + "%",
                 gain >= 10 ? Tone.SUCCESS : gain >= 0 ? Tone.NEUTRAL : Tone.WARNING)));
         if (!v.get(AVAILABLE).orElse(false)) {
-            rows.add(Ui.row("Not working", "/sbu status", Tone.WARNING));
+            rows.add(Ui.row("Not working", "See /sbu status", Tone.WARNING));
         }
-        return Ui.card(Ui.header("Fishing focus", Ui.chip(why, Tone.INFO)), rows);
+        return Ui.card(Ui.header("Crowded fishing spot", Ui.chip(switch (why) {
+            case "crowded" -> "Crowd";
+            case "fishing" -> "While you fish";
+            case "always" -> "Always on";
+            case "measuring" -> "Measuring";
+            default -> "Waiting for a crowd";
+        }, Tone.INFO)), rows);
     }
 }

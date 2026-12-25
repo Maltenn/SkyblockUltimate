@@ -42,6 +42,34 @@ record DianaGearCard(String name, String detail) {
         };
     }
 
+    /** Hypixel's word for a column of the table. */
+    private static String stat(String stat) {
+        return switch (stat) {
+            case "mf" -> "Magic Find";
+            case "chain" -> "Chain, burrows";
+            case "extra chain" -> "Longer chain, burrows";
+            case "tracker %" -> "Tracker";
+            case "with Echo %" -> "With Echo";
+            default -> {
+                String plain = stat.endsWith(" x") || stat.endsWith(" %") ? stat.substring(0, stat.length() - 2) : stat;
+                yield Character.toUpperCase(plain.charAt(0)) + plain.substring(1);
+            }
+        };
+    }
+
+    private static String amount(String stat, double amount) {
+        return (stat.endsWith(" x") ? "×" : "") + number(amount) + (stat.endsWith(" %") ? "%" : "");
+    }
+
+    private static String per(String per) {
+        return switch (per) {
+            case "" -> "";
+            case "mythological" -> " on Diana mobs";
+            case "X" -> " at level 10";
+            default -> " per " + per;
+        };
+    }
+
     static Element perk(String name, String id, int level) {
         var fact = DianaGearTable.DATA.get(id).getFirst();
         double amount = fact.amount() * level / Character.digit(fact.per().charAt(0), 10);

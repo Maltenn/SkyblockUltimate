@@ -208,6 +208,6 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
         }
         return build(map, new Vec3(0, 100, 0), Area.TUNNELS, HollowsMapModel.facing(-135),
                 "normal", 3, false, new Layers(veins, List.of(), List.of(), List.of("Onyx"),
-                        new Pin("Portal", new Vec3(-24, 100, 0), null), ground));
+                        new Pin("Mineshaft", new Vec3(-24, 100, 0), null), ground));
     }
 }

@@ -194,7 +194,7 @@ class IslandChestsTest {
         title("SKYBLOCK");
         read(A, null);
         assertEquals(1, chests().size());
-        assertTrue(find("diamond").contains("Total 1"));
+        assertTrue(find("diamond").contains("1 found"));
         assertEquals(0, marks());
     }
 
@@ -269,9 +269,9 @@ class IslandChestsTest {
         var stock = game.session().values().get(StorageStock.STOCK).orElseThrow();
         read(A, null);
         assertEquals(stock, game.session().values().get(StorageStock.STOCK).orElseThrow());
-        assertTrue(find("BLUE dia -enchanted").startsWith("Total 8\nChest"));
+        assertTrue(find("BLUE dia -enchanted").startsWith("8 found\nChest"));
         assertTrue(find("diamond").contains("Ender Chest 1 · ×7"));
-        assertTrue(find("dia -blue").contains("1 chests, 1 storage pages"));
+        assertTrue(find("dia -blue").contains("1 chest and 1 storage page"));
         assertEquals(0, marks());
         now += 8 * 86_400_000L;
         assertTrue(find("diamond").contains("§8seen 8d ago"));
@@ -301,10 +301,10 @@ class IslandChestsTest {
         assertEquals(256, chests().size());
         assertFalse(chests().stream().anyMatch(c -> c.includes(A.add(256, 0, 0))));
         String answer = find("diamond");
-        assertTrue(answer.contains("limit"));
+        assertTrue(answer.contains("Too many chests"));
         assertEquals(16, answer.lines().filter(line -> line.startsWith("Chest ") && line.contains(" blocks away")).count());
-        assertTrue(answer.startsWith("Total 256\n") && answer.contains("\n+240 more chests"), answer);
-        assertFalse(find("diamond").contains("limit"));
+        assertTrue(answer.startsWith("256 found\n") && answer.contains("\n+240 more chests"), answer);
+        assertFalse(find("diamond").contains("Too many chests"));
         assertEquals(16, marks());
         assertTrue(game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)
                 .map(Shape.Outline.class::cast).allMatch(s -> s.box().min().distanceTo(A) < 16));

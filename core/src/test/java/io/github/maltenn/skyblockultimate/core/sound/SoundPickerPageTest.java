@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.sound.SoundPickerPage.Target;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -197,5 +198,10 @@ class SoundPickerPageTest {
             assertTrue(c.bounds().x() >= 0 && c.bounds().right() <= 320 && c.bounds().bottom() <= 180
                     && c.bounds().height() > 0 && c.bounds().width() > 0, c.label() + " " + c.bounds());
         }
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
     }
 }

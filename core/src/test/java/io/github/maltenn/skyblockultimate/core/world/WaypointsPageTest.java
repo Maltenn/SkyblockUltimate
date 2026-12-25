@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -89,7 +90,7 @@ class WaypointsPageTest {
         draw();
         page.marks().choose(3);
         assertEquals(new Waypoint("Forge", 5, 60, 8, 0x80FF0000, Waypoint.Mark.BEAM), store.on("hub").get(1));
-        click(named("Colour 55FF55"));
+        click(named("Color 55FF55"));
         assertEquals(0x8055FF55, store.on("hub").get(1).argb());
         ((io.github.maltenn.skyblockultimate.core.ui.widget.Slider) named("Opacity")).setValue(0);
         assertEquals(10, Math.round((store.on("hub").get(1).argb() >>> 24) / 2.55), "never invisible");
@@ -111,5 +112,10 @@ class WaypointsPageTest {
         assertNull(page.chosen());
         assertTrue(draw().stream().anyMatch(call -> call.contains("None here")));
         assertTrue(store.on("hub").isEmpty());
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
     }
 }

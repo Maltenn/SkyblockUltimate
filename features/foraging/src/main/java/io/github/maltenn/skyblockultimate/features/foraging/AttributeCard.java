@@ -25,7 +25,7 @@ final class AttributeCard {
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
                 lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " shards"));
             }
-            if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
@@ -46,10 +46,10 @@ final class AttributeCard {
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
         if (c.stale()) return "Open the Attribute Menu";
-        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
+        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
         if (c.filtered()) return "Filter on";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
-            return "Advanced Mode off: unfound not listed";
+            return "Advanced Mode lists the missing ones";
         if (p.maxed() == p.all()) return "";
         if (p.usingBox() && !p.boxRead()) return "Box not read";
         if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Box read " + p.boxMinutes() / 60 + "h ago";
@@ -78,8 +78,8 @@ final class AttributeCard {
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
-        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
-        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Off"));
+        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
+        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

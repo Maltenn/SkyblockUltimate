@@ -279,8 +279,8 @@ public final class BlazeOrder implements Feature {
             triggers.fire(Id.of("dungeon.blaze_direction"), Map.of("direction", decision.order(),
                     "source", decision.evidence()));
             if (!announced && settings.get(CHAT)) {
-                alerts.chat("Blaze: " + decision.order().replace('_', ' '),
-                        "Read from: " + decision.evidence().replace("_conflict", ", but signs disagree"));
+                alerts.chat("Blaze: shoot the " + (decision.direction() == Direction.LOWEST_FIRST ? "lowest" : "highest")
+                        + " health first" + (decision.source() == Source.HEIGHT || decision.conflict() ? " (best guess)" : ""));
             }
             announced = true;
         }
@@ -291,7 +291,7 @@ public final class BlazeOrder implements Feature {
             warning.set("multi_arrow");
             if (!warned && settings.get(WARN_BOW)) {
                 warned = true;
-                alerts.title("Multi-arrow bow: can fail Blaze", 2);
+                alerts.title("Use a bow with one arrow", 2);
             }
         } else if (roster.left() > 1 && values.get(Teammates.MY_CLASS).filter("archer"::equals).isPresent()) {
             warning.set("bouncy_arrows");

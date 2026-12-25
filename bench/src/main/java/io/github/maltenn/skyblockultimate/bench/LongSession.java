@@ -73,6 +73,7 @@ public final class LongSession {
     LongSession(Path folder, ModuleDescriptor... modules) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(millis[0]), f -> true, modules);
         game.showEveryCard();
+        game.kernel().features().introduce(); // as the title screen does, or each new island would seem to leak
         hand = game.session().values().publish(SkyblockValues.HELD_ITEM);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() {
@@ -100,9 +101,12 @@ public final class LongSession {
     public static void main(String[] args) throws IOException, JMException {
         Logger.getLogger("").setLevel(Level.SEVERE);
         int hours = args.length > 0 ? Integer.parseInt(args[0]) : 8;
-        int classes = args.length > 1 ? Integer.parseInt(args[1]) : 25;
+        int named = args.length > 1 ? Integer.parseInt(args[1]) : 25;
         Path folder = Files.createTempDirectory("sbu-long");
         try {
+            double alone = used();
+            double classes = classMemory();
+            int loaded = ManagementFactory.getClassLoadingMXBean().getLoadedClassCount();
             var session = new LongSession(folder, Bench.modules().toArray(ModuleDescriptor[]::new));
             System.out.printf(Locale.ROOT, "%d chat, %d sidebar, %d tab and %d menu texts%n", session.chat.size(),
                     session.sidebar.size(), session.tab.size(), session.menus.size());
@@ -115,16 +119,19 @@ public final class LongSession {
                     early = histogram();
                 }
             }
+            double kept = session.kept() - alone;
             Map<String, long[]> late = histogram();
             Map<String, long[]> first = early;
             System.out.printf("%n%-90s %12s %12s%n", "grew most", "objects", "bytes");
             late.entrySet().stream().sorted(Comparator.comparingLong((Map.Entry<String, long[]> e) ->
-                    first.getOrDefault(e.getKey(), new long[2])[1] - e.getValue()[1])).limit(classes).forEach(e -> {
+                    first.getOrDefault(e.getKey(), new long[2])[1] - e.getValue()[1])).limit(named).forEach(e -> {
                         long[] was = first.getOrDefault(e.getKey(), new long[2]);
                         System.out.printf(Locale.ROOT, "%-90s %,12d %,12d%n", e.getKey(), e.getValue()[0] - was[0],
                                 e.getValue()[1] - was[1]);
                     });
-            System.out.println();
+            System.out.printf(Locale.ROOT, "%nThe mod keeps %.1f MB of objects and %.1f MB for %,d classes, lambdas included%n%n",
+                    kept, classMemory() - classes,
+                    ManagementFactory.getClassLoadingMXBean().getLoadedClassCount() - loaded);
             session.files(folder).entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                     .limit(12).forEach(f -> System.out.printf(Locale.ROOT, "%,10d B %s%n", f.getValue(), f.getKey()));
             session.game.errors().stream().distinct().limit(20).forEach(System.out::println);
@@ -151,9 +158,21 @@ public final class LongSession {
     /** Memory still in use after a collection, without what the test kit writes down about the game. */
     double kept() {
         game.forgetWhatWasSaid();
-        System.gc();
+        return used();
+    }
+
+    static double used() {
+        for (int i = 0; i < 4; i++) {
+            System.gc(); // the serial collector leaves some garbage in place three times out of four
+        }
         Runtime runtime = Runtime.getRuntime();
         return (runtime.totalMemory() - runtime.freeMemory()) / 1e6;
+    }
+
+    /** What the JVM keeps about classes, which is not part of the heap. */
+    private static double classMemory() {
+        return ManagementFactory.getMemoryPoolMXBeans().stream().filter(pool -> pool.getName().equals("Metaspace"))
+                .mapToLong(pool -> pool.getUsage().getUsed()).sum() / 1e6;
     }
 
     ReplayHarness game() {

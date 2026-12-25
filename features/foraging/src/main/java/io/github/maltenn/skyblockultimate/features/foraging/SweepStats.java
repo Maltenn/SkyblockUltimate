@@ -395,7 +395,7 @@ public final class SweepStats implements Feature {
                     }
                 }
             }
-            classic = "Classic ~" + fmt(Math.min(35, amount)) + (woods.length() == 0 ? "" : " · " + woods);
+            classic = "Other trees about " + fmt(Math.min(35, amount)) + (woods.length() == 0 ? "" : " · " + woods);
             set(nextFig, SweepCurve.nextLog("fig", amount));
             set(nextMangrove, SweepCurve.nextLog("mangrove", amount));
             curve.set(lines.toString());
@@ -416,8 +416,8 @@ public final class SweepStats implements Feature {
         warned.add(type);
         triggers.fire(Id.of(ID + "_too_low"), Map.of("tree", type, "sweep", amount.get(),
                 "needed", needed.isPresent() ? needed.getAsDouble() : "?"));
-        if (settings.get(LOW_ALERT)) alerts.chat(name(type) + " · low Sweep"
-                + (needed.isPresent() ? " · need ~" + fmt(needed.getAsDouble()) : ""));
+        if (settings.get(LOW_ALERT)) alerts.chat(name(type) + " needs more Sweep"
+                + (needed.isPresent() ? " · about " + fmt(needed.getAsDouble()) + " for one log" : ""));
     }
 
     private void finish(SweepSwing swing) {
@@ -524,7 +524,7 @@ public final class SweepStats implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(SWEEP, LOGS, SWINGS)
                 .happening(r -> r.get(VIEW).filter(v -> v.enabled() && (v.recent() != null
                         || (axe(r) && r.get(SWEEP).isPresent()))).isPresent())
-                .content(SweepStats::content).preview(VIEW, new View(true, true, sample, "Classic ~35"))
+                .content(SweepStats::content).preview(VIEW, new View(true, true, sample, "Other trees about 35"))
                 .preview(SWEEP, 142.5).preview(TREE, "fig").preview(TOUGHNESS, 7.0)
                 .preview(LOGS_BASE, 12.8).preview(LOGS, 6.4).preview(PENALTY, "style").preview(TIP, sample.tip())
                 .preview(EXPECTED_FIG, 12.8).preview(EXPECTED_MANGROVE, 6.9).preview(NEXT_FIG, 151.2)
@@ -540,7 +540,7 @@ public final class SweepStats implements Feature {
     static Element content(ValueReader r) {
         View card = r.get(VIEW).orElse(new View(true, false, null, ""));
         if (!card.enabled()) return Element.EMPTY;
-        if (r.get(SWEEP).isEmpty()) return Ui.card(Ui.hint("Show Sweep in /tablist Stats"));
+        if (r.get(SWEEP).isEmpty()) return Ui.card(Ui.hint("Turn on Sweep under Stats in /tablist"));
         if (card.axeOnly() && card.recent() == null && !axe(r)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double amount = r.get(SWEEP).orElseThrow();
@@ -548,7 +548,7 @@ public final class SweepStats implements Feature {
         lastSwing(card.recent(), rows);
         if (r.get(Lottery.SHOW).orElse(false) && axe(r)) {
             if (r.get(Lottery.STATE).orElse("").equals("stale")) {
-                rows.add(Ui.row("Lottery", "New day · /hotf", Tone.NEUTRAL));
+                rows.add(Ui.row("Lottery", "New day, open /hotf", Tone.NEUTRAL));
             } else {
                 r.get(Lottery.LABEL).ifPresent(label -> r.get(Lottery.LEFT).ifPresent(seconds -> {
                     String time = SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
@@ -577,7 +577,7 @@ public final class SweepStats implements Feature {
         r.get(HOTF_NEXT_COST).ifPresent(cost -> rows.add(Ui.row("Next +1 Sweep",
                 "~" + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")));
         rows.add(Ui.row("Swings", r.get(SWINGS).orElse(0L) + r.get(CLEAN_PERCENT)
-                .map(n -> " · " + n + "% clean").orElse(""), Tone.NEUTRAL));
+                .map(n -> " · " + n + "% without a penalty").orElse(""), Tone.NEUTRAL));
         r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost this session", fmt(n) + " logs")));
         return Ui.card(Ui.header("Sweep", Ui.value(fmt(amount))), rows);
     }
@@ -597,6 +597,6 @@ public final class SweepStats implements Feature {
     }
 
     private static String mark(String confidence, String type) {
-        return confidence.contains(type + ": documented") ? "~" : "";
+        return confidence.contains(type + ": documented") ? "about " : "";
     }
 }

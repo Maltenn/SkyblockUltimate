@@ -83,8 +83,8 @@ class QuietDefaultsTest {
         chat("☬ The Wise Dragon has spawned!");
         game.ticks(20);
         assertEquals(List.of(), game.alerts());
-        assertTrue(lines.contains("Broodmother!"), lines.toString());
-        assertTrue(lines.contains("Dragon!"), lines.toString());
+        assertTrue(lines.contains("Broodmother spawned"), lines.toString());
+        assertTrue(lines.contains("Dragon spawned"), lines.toString());
     }
 
     @Test
@@ -104,7 +104,7 @@ class QuietDefaultsTest {
         location("combat_3");
         chat("☬ The Superior Dragon has spawned!");
         game.ticks(20);
-        assertEquals(List.of("Dragon!"), lines);
+        assertEquals(List.of("Dragon spawned"), lines);
     }
 
     @Test

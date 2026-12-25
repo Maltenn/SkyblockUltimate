@@ -105,7 +105,8 @@ Unit tests reach 92 % of `core` and 96 % of `domain`.
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
 
 - **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
-  second half may not keep more memory than the first. `./gradlew :bench:longSession -Phours=8` plays longer and
+  second half may not keep more memory than the first. The whole mod may not keep more than 26 MB
+  there either (23 MB on 2026-12-25). `./gradlew :bench:longSession -Phours=8` plays longer and
   prints memory, tick time and file sizes per hour, and the classes that grew most.
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
@@ -121,6 +122,8 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
   card beside menus belongs in that list.
 - **Far terrain:** `-PsbuTerrain` (3 min) compares remembered ground with the real one, pixel for pixel; repeat with `-PsbuMods` and
   Sodium, Iris or Bobby after touching anything in `platform/terrain`. With Bobby it checks that ours steps aside.
+  `-PsbuTerrain=cost` (10 min) prints what it costs at 8, 16 and 32 chunks instead: memory, bytes and time of each hook on the
+  client thread, sections and vertices drawn, and frames a second with and without remembered ground (those need a real graphics card).
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 
 ## With a shader pack

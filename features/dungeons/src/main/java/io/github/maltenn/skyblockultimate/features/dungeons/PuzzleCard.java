@@ -39,9 +39,9 @@ final class PuzzleCard {
                     case UNKNOWN -> Ui.row(entry.name(), "Not known", Tone.NEUTRAL);
                 });
             }
-            if (read < declared) body.add(Ui.hint(read + " of " + declared + " read"));
+            if (read < declared) body.add(Ui.hint(read + " of " + declared + " puzzles read"));
             if (puzzles.size() > limit) body.add(Ui.hint("+" + (puzzles.size() - limit) + " more"));
-            String open = count(State.OPEN) + " open";
+            String open = count(State.OPEN) + " open" + (count(State.FAILED) > 0 ? " · " + count(State.FAILED) + " failed" : "");
             return Ui.card(Ui.header("Puzzles", switch (status()) {
                 case "all_done" -> Ui.value("All done", Tone.SUCCESS);
                 case "has_failed" -> Ui.value(count(State.FAILED) + " failed", Tone.DANGER);

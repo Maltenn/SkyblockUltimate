@@ -286,7 +286,7 @@ public final class ThreeWeirdos implements Feature {
             triggers.fire(Id.of("dungeon.weirdos_solved"), Map.of("npc", npc, "heard", Math.max((long) clues.size(), table),
                     "loose", Boolean.toString(loose)));
             if (settings.get(CHAT)) {
-                alerts.chat("Three Weirdos: open " + npc + "'s chest" + (loose ? " (best guess)" : ""));
+                alerts.chat("Three Weirdos: " + (loose ? "best guess, open " : "open ") + npc + "'s chest");
             }
         } else if (!conflictSent && result.state() == CONFLICT && !unknown) {
             conflictSent = true;

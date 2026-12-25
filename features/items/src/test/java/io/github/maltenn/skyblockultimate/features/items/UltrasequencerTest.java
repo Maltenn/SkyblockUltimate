@@ -134,7 +134,7 @@ class UltrasequencerTest {
                 assertEquals(0x603adf86, tint(slot));
                 assertTrue(panel().contains("Next"));
                 assertTrue(panel().contains("Step"));
-                if (slot == 21) assertTrue(panel().contains("row 3, col 4"));
+                if (slot == 21) assertTrue(panel().contains("row 3, column 4"));
                 click(slot);
                 assertEquals(i + 1L, values.get(STEP).orElseThrow());
                 assertEquals("", number(slot));

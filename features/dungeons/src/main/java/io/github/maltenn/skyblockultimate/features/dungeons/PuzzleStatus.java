@@ -94,7 +94,7 @@ public final class PuzzleStatus implements Feature {
         names = context.own(values.publish(NAMES));
         state = context.own(values.publish(STATE));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Puzzles")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Puzzle list")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 206)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).orElse(Element.EMPTY)).preview(CARD, PuzzleCard.preview()).build()));
         context.own(ledger::reset);

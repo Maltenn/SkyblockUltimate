@@ -23,7 +23,7 @@ final class McGrubberBook {
 
     String hint() {
         return switch (source()) {
-            case UNKNOWN -> "Open /sblevels, Consumable Items to sync";
+            case UNKNOWN -> "Open Consumable Items in /sblevels to read it";
             case MOTES -> "Read from Motes";
             case CHAT -> "Read from chat";
             case MENU -> "From Consumable Items" + (percent % 20 == 0 ? "" : " · " + percent + "% total");

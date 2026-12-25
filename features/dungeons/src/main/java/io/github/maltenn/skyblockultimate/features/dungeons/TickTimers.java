@@ -91,7 +91,7 @@ public final class TickTimers implements Feature {
         lag = context.own(values.publish(LAG));
         run = context.own(values.publish(LAG_RUN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Tick timers")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("F7 boss timers")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TickTimers::content)
                 .preview(CARD, new Card(Kind.GOLDOR, 14, "both", false, 46f / 60, 10, .4, false, null, Source.EXACT, null, null, null))
@@ -289,7 +289,7 @@ public final class TickTimers implements Feature {
                     boolean goldor = done.kind() == Kind.GOLDOR_START;
                     if (goldor) started();
                     else hideAt = now + 3000;
-                    if (settings.get(START_ALERT)) announce(goldor ? "Terminals open" : "Necron");
+                    if (settings.get(START_ALERT)) announce(goldor ? "Terminals open" : "Necron starts");
                 }
                 case CYCLE -> {
                     triggers.fire(Id.of("dungeon.tick_cycle"), Map.of("phase", key(phase.kind()),
@@ -347,7 +347,7 @@ public final class TickTimers implements Feature {
         String label = switch (card.kind) {
             case STORM -> "Storm pads in";
             case GOLDOR_START -> "Terminals in";
-            case GOLDOR -> "Goldor tick in";
+            case GOLDOR -> "Goldor hits in";
             case NECRON_START -> "Necron in";
             default -> "";
         };

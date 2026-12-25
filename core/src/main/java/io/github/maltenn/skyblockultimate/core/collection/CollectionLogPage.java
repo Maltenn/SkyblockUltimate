@@ -240,7 +240,18 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     @Override
     public String label() {
-        return "Collection log " + shown.filled() + " of " + shown.size();
+        var said = new StringBuilder("Collection log, ").append(shown.filled()).append(" of ").append(shown.size());
+        if (!query.isBlank()) {
+            said.append(". Search ").append(query.strip());
+        } else if (!sources().isEmpty()) {
+            Source chosen = sources().get(source);
+            said.append(". ").append(shown.tabs().get(tab).name()).append(", ").append(chosen.name());
+            if (chosen.kc() > 0) said.append(", ").append(chosen.kcLabel()).append(' ').append(chosen.kc());
+        }
+        List<Slot> slots = slots();
+        said.append(". Found ").append(slots.stream().filter(slot -> slot.count() > 0).count()).append(" of ").append(slots.size());
+        slots.stream().filter(slot -> slot.count() > 0).limit(8).forEach(slot -> said.append(", ").append(slot.name()));
+        return said.toString();
     }
 
     @Override
@@ -421,12 +432,16 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         }
         if (gridRect().contains(x, y)) {
             float before = gridScroll;
-            gridScroll = Math.clamp(gridScroll - amount * (CELL + GAP), 0, mostGrid());
+            scrollGrid(-amount * (CELL + GAP));
             gridGlide.moved(before - gridScroll, gridRect().height());
-            repaint();
             return true;
         }
         return false;
+    }
+
+    private void scrollGrid(float by) {
+        gridScroll = Math.clamp(gridScroll + by, 0, mostGrid());
+        repaint();
     }
 
     @Override
@@ -445,6 +460,8 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             case DOWN -> selectSource(source + 1);
             case LEFT -> selectTab(tab - 1);
             case RIGHT -> selectTab(tab + 1);
+            case PAGE_UP -> scrollGrid(-gridRect().height());
+            case PAGE_DOWN -> scrollGrid(gridRect().height());
             default -> {
                 return false;
             }

@@ -39,7 +39,7 @@ record SnakeCard(SnakeChain.State state, int left, boolean tail, long distance, 
         if (expanded) {
             if (calm) rows.add(Ui.row("Calm for", seconds(elapsed)));
             for (String other : others) rows.add(Ui.hint(other));
-            rows.add(Ui.row("Calms measured", Integer.toString(samples)));
+            rows.add(Ui.row("Calm times seen", Integer.toString(samples)));
         }
         return Ui.card(Ui.header("Snake", chip), rows);
     }

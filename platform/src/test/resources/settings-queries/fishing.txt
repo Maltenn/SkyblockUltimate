@@ -93,3 +93,22 @@ day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
 ironman fishing profit > fishing.tracker
+fishing panel > fishing.tracker
+coins per hour fishing > fishing.tracker
+trophy fish i am missing > fishing.trophy_collection
+missed bites > fishing.bite
+fishing reaction time > fishing.bite
+shark bait outside festival > fishing.bait
+no bait left > fishing.bait
+kill the pile > fishing.barn_timer
+is my bobber in the wormhole > fishing.wormholes
+useless enchanted books > fishing.junk_books
+drop chance radioactive vial > fishing.areas
+circle around thunder > fishing.lootshare
+time to kill jawbus > fishing.fights
+treasure streak > fishing.treasure
+when does the volcano erupt > fishing.volcano
+splash sounds > fishing.clutter
+suffocate under water > fishing.air
+transparent lava fishing > fishing.lava_view
+fishing rod wrong for lava > fishing.ready_check

@@ -85,6 +85,20 @@ class LootshareRangeTest {
     }
 
     @Test
+    void countsCreaturesNotPlayers() {
+        List<Facts.SeenEntity> rows = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            rows.add(new Facts.SeenEntity(2 + 10 * i, Facts.SeenEntity.MOB, null, 0, 64, 30 * i, .6, 2.9));
+            rows.add(new Facts.SeenEntity(3 + 10 * i, Facts.SeenEntity.NAME_TAG,
+                    "[Lv100] Thunder 8M/20M❤", 0, 67.4, 30 * i, .5, 1.975));
+        }
+        game.accept(new Facts.Entities("Me", 20, 64, 0, rows));
+        assertEquals(2L, values.get(LootshareRange.VISIBLE).orElseThrow());
+        String card = LootshareRange.content(values).toString();
+        assertTrue(card.contains("1 of 2 creatures in range"), card);
+    }
+
+    @Test
     void liveRingCardExitAndMiss() {
         assertEquals(Element.EMPTY, LootshareRange.content(values));
         read(20, Facts.SeenEntity.MOB);

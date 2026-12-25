@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -15,6 +16,9 @@ import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -70,6 +74,21 @@ public final class SidebarStyle {
 
     /** A game tick: the server's lines cannot change more often. */
     private static final long READ_NANOS = 50_000_000L;
+    /** So long lines may stand unread while no packet touched them, in case a mod changed one by itself. */
+    private static final long STILL_NANOS = 250_000_000L;
+
+    /** All that {@link #read} looks at besides the lines. */
+    private record Basis(int changes, boolean server, boolean clock, boolean icons, boolean title, boolean remap, int theme,
+            IslandLook island) {
+    }
+
+    /** Hidden names and the player's replacements follow their own rules, so with them every tick reads as before. */
+    private static boolean masked() {
+        return DisplayMaskHook.enabled() || TextRewriteHook.enabled(Place.SIDEBAR);
+    }
+
+    private static Basis basis;
+    private static long readLines;
 
     private static Board last;
     private static Objective readFrom;
@@ -136,8 +155,17 @@ public final class SidebarStyle {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
-                Board board = read(objective, look);
-                last = board.equals(last) ? last : board;
+                var next = new Basis(masked() ? -1 : CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
+                        clockShown(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS),
+                        VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE), VanillaStyle.remapColors(),
+                        VanillaStyle.theme().revision(), island());
+                if (last == null || readFrom != objective || readFor != look || next.changes() < 0 || !next.equals(basis)
+                        || now - readLines >= STILL_NANOS) {
+                    Board board = read(objective, look);
+                    last = board.equals(last) ? last : board;
+                    basis = next;
+                    readLines = now;
+                }
                 readFrom = objective;
                 readFor = look;
                 readAt = now;

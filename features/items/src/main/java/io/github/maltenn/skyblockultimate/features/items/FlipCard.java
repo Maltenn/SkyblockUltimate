@@ -50,7 +50,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         if (locked > 0 && stock > 0) {
             rows.add(Ui.hint(Format.coins(locked) + " in orders · " + Format.coins(stock) + " in stock"));
         }
-        if (hourly != 0) rows.add(Ui.row("Profit/h", Format.coins(hourly)));
+        if (hourly != 0) rows.add(Ui.row("Profit per hour", Format.coins(hourly)));
         if (expected != 0) rows.add(Ui.row("Expected profit", Format.coins(expected), tone(expected)));
         if (total != 0) rows.add(Ui.row("All time", Format.coins(total), tone(total)));
         rows.add(Ui.row("Tax", taxPaid()));
@@ -62,6 +62,6 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         if (kept > 0) rows.add(Ui.row("Kept items", Format.coins(kept)));
         if (noCost > 0) rows.add(Ui.row("Cost unknown", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
         if (unsure) rows.add(Ui.hint("Check Manage Orders"));
-        return Ui.card(Ui.header("Flips"), rows);
+        return Ui.card(Ui.header("Bazaar flips"), rows);
     }
 }

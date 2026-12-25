@@ -271,7 +271,7 @@ public final class SackPins implements Feature {
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : (partial && total == 0 ? "?" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
+        render(rows, off ? "" : (partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
         if (deltas.isEmpty()) return;
         List<News> news = new ArrayList<>();
         for (var row : rows) {
@@ -318,7 +318,7 @@ public final class SackPins implements Feature {
     }
 
     private HudWidget widget() {
-        return HudWidget.builder(ID).name("Pinned sacks").hiddenByDefault().show(Show.WHEN_ACTIVE)
+        return HudWidget.builder(ID).name("Pinned sack items").hiddenByDefault().show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(r -> r.get(CARD).map(Card::happening).orElse(false))
                 .placement(Placement.below(Id.of("items.sack_contents"), 4)).content(SackPins::content)
                 .onClick(() -> settings.set(DETAIL, switch (settings.get(DETAIL)) {
@@ -338,7 +338,7 @@ public final class SackPins implements Feature {
         var data = values.get(CARD).orElse(null);
         if (data == null) return Element.EMPTY;
         return Ui.card(Ui.header("Pinned", data.coins.isEmpty() ? Element.EMPTY :
-                Ui.value(data.coins + " coins")), data.body);
+                Ui.value(data.coins + (data.coins.startsWith("no") ? "" : " coins"))), data.body);
     }
 
     private void render(List<PinBoard.Row> rows, String coins) {
@@ -368,8 +368,8 @@ public final class SackPins implements Feature {
             row.secondsToGoal().ifPresent(s -> body.add(Ui.hint("Goal in " +
                     (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s / 3600 + "h"))));
         }
-        if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings sack pins"));
-        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " pin" : " pins") + " not understood"));
+        if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings pinned sack items"));
+        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not read: write Coal:20k<10"));
         var next = new Card(coins, List.copyOf(body), happening);
         if (!next.equals(shown)) {
             shown = next;

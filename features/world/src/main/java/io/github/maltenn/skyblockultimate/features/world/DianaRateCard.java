@@ -39,10 +39,10 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
 
     String hint() {
         String pet = inputs.griffin().name().charAt(0) + inputs.word().substring(1) + " Griffin";
-        if (!inputs.griffinSource().isEmpty()) pet += " " + inputs.griffinSource();
-        return "MF " + number(inputs.mf()) + " " + inputs.mfSource() + " · " + pet
-                + " · Tracking " + inputs.source() + age
-                + (inputs.burrow() > 0 ? " +" + number(inputs.burrow()) + " burrow" : "");
+        if (!inputs.griffinSource().isEmpty()) pet += " (" + inputs.griffinSource() + ")";
+        return "Magic Find " + number(inputs.mf()) + " (" + inputs.mfSource() + ") · " + pet
+                + " · Tracking from " + inputs.source() + age
+                + (inputs.burrow() > 0 ? " +" + number(inputs.burrow()) + " from burrows" : "");
     }
 
     Element render(boolean expanded) {
@@ -58,7 +58,7 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
         if (expanded) {
             odds.kills().forEach((reward, chance) -> body.add(Ui.row(
                     reward == DianaMagicReward.LOOTING ? "Looting VII" : reward.title,
-                    DianaRateMath.odds(chance) + " per kill · share "
+                    DianaRateMath.odds(chance) + " per kill · loot share "
                             + DianaRateMath.percent(DianaRateMath.share(chance)))));
             body.add(Ui.hint(hint()));
         }

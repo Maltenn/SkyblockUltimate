@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 final class QuizFilter implements ChatFilter.Filter {
     static final int RIGHT = 0x55FF55, WRONG = 0xFF5555;
     private final Map<TextPattern, Pattern> expressions = new HashMap<>();
+    private final SkyblockState game;
     private final Settings settings;
     private final InstantSource clock;
     private final BooleanSupplier active;
@@ -36,13 +37,12 @@ final class QuizFilter implements ChatFilter.Filter {
         this.settings = settings;
         this.clock = clock;
         this.active = active;
-        for (var pattern : QuizData.ALL) {
-            try {
-                expressions.put(pattern, game.compiled(pattern));
-            } catch (IllegalArgumentException missing) {
-                expressions.put(pattern, pattern.compiled());
-            }
-        }
+        this.game = game;
+    }
+
+    /** Looked up when a line needs it: most dungeon runs have no quiz. */
+    private Pattern compiled(TextPattern pattern) {
+        return expressions.computeIfAbsent(pattern, p -> PuzzleSupport.compiled(game, p));
     }
 
     void reset() {
@@ -63,7 +63,7 @@ final class QuizFilter implements ChatFilter.Filter {
     }
 
     private boolean matches(TextPattern pattern, String line) {
-        return expressions.get(pattern).matcher(line).matches();
+        return compiled(pattern).matcher(line).matches();
     }
 
     @Override
@@ -81,7 +81,7 @@ final class QuizFilter implements ChatFilter.Filter {
             }
             return Decision.KEEP;
         }
-        var option = expressions.get(QuizData.OPTION).matcher(line);
+        var option = compiled(QuizData.OPTION).matcher(line);
         if (option.matches()) {
             return option(line, option.group("letter").charAt(0), option.group("text"),
                     option.start("text"), option.end("text"));

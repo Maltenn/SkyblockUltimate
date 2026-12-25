@@ -36,7 +36,7 @@ record CellsAlignmentCard(long tenths, float fraction, boolean ending, List<Row>
             else body.add(Ui.row(row.name(), "ready in " + (row.estimate() ? "~" : "")
                     + row.readySeconds() + "s", Tone.NEUTRAL));
         }
-        if (others >= 0) body.add(Ui.row("You aligned", others + (others == 1 ? " player" : " players"), Tone.NEUTRAL));
+        if (others >= 0) body.add(Ui.row("Players you aligned", others + (others == 1 ? " player" : " players"), Tone.NEUTRAL));
         return Ui.card(Ui.header("Alignment", Ui.value(tenths == 0 ? "Ended" : seconds(tenths), tone)), body);
     }
 }

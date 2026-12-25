@@ -36,6 +36,9 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
     private static final String PREFIX = "items.dungeon_salvage.";
     private static final int SAFE_COLOR = 0x6055FF55;
     private static final int KEEP_COLOR = 0x60FF5555;
+    private static final SlotDecoration SAFE = SlotDecoration.highlight(SAFE_COLOR);
+    /** A letter as well, so the two are not told apart by colour alone. */
+    private static final SlotDecoration KEEP = SlotDecoration.highlight(KEEP_COLOR).withCorner("K", TooltipLine.GOLD);
 
     public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "marks", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
@@ -98,10 +101,10 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         }
         return verdict(item, settings, prices).map(v -> {
             if (v.kind() == Kind.SAFE) {
-                return SlotDecoration.highlight(SAFE_COLOR);
+                return SAFE;
             }
             return item.stars() > 0 ? new SlotDecoration(Optional.of(String.valueOf(item.stars())),
-                    TooltipLine.GOLD, OptionalInt.of(KEEP_COLOR)) : SlotDecoration.highlight(KEEP_COLOR);
+                    TooltipLine.GOLD, OptionalInt.of(KEEP_COLOR)).withCorner("K", TooltipLine.GOLD) : KEEP;
         });
     }
 
@@ -113,7 +116,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
             if (v.kind() == Kind.KEEP) {
                 return List.of(new TooltipLine("Keep: " + v.reason(), TooltipLine.GOLD).asDetail());
             }
-            String text = SalvageVerdict.junk(item) ? "Sell: safe" : "Salvage: safe (" + v.reason() + ")";
+            String text = SalvageVerdict.junk(item) ? "Safe to sell" : "Safe to salvage, worth " + v.reason();
             return List.of(new TooltipLine(text, TooltipLine.GREEN));
         }).orElseGet(List::of);
     }

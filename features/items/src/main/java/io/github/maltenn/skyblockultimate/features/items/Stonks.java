@@ -190,7 +190,7 @@ public final class Stonks implements Feature {
                 if (profile != null) change(round.markResult());
                 if (profile != null && round.hasBid() && now - round.late() <= 600) {
                     triggers.fire(Id.of(ID + "_over"), Map.of("bid", round.bid()));
-                    if (settings.get(RESULT_LINE)) alerts.line("Stonks round over · claim at Richard", 3);
+                    if (settings.get(RESULT_LINE)) alerts.line("Stonks Auction over · claim at Richard", 3);
                 }
             }
             ranks = List.of();
@@ -210,7 +210,7 @@ public final class Stonks implements Feature {
                 change(round.markReminder());
                 triggers.fire(Id.of(ID + "_ending"), Map.of("seconds", left));
                 if (minutes > 0) {
-                    alerts.line("Stonks ending soon · no bid", 3);
+                    alerts.line("Stonks Auction ends soon · you have no bid", 3);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
             }

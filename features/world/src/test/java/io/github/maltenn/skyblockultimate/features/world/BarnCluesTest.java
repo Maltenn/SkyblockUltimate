@@ -120,9 +120,9 @@ class BarnCluesTest {
         noMarker();
         String normal = hud(false);
         assertTrue(normal.contains("Gorge cave") && normal.contains("spot unknown"), normal);
-        assertFalse(normal.contains("Unknown hint"));
+        assertFalse(normal.contains("Riddles not known"));
         String details = hud(true);
-        assertTrue(details.contains("Unknown hint") && details.contains("Unknown request"), details);
+        assertTrue(details.contains("Riddles not known") && details.contains("Requests not known"), details);
         assertTrue(details.contains("treasure chest"), details);
         now = now.plusSeconds(1800);
         game.ticks(20);

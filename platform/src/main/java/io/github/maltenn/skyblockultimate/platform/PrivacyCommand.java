@@ -18,14 +18,14 @@ final class PrivacyCommand {
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(PrivacyDesk desk) {
-        return ClientCommands.literal("sbu").then(word("privacy", desk, PrivacyDesk::overview)
+        return CommandTree.finish(ClientCommands.literal("sbu").then(word("privacy", desk, PrivacyDesk::overview)
                 .then(word("agree", desk, PrivacyDesk::agree))
                 .then(word("export", desk, PrivacyDesk::export))
                 .then(word("delete", desk, PrivacyDesk::delete)
                         .then(word("confirm", desk, PrivacyDesk::confirmDelete)))
                 .then(word("leaderboard", desk, d -> d.leaderboard(Optional.empty()))
                         .then(word("on", desk, d -> d.leaderboard(Optional.of(true))))
-                        .then(word("off", desk, d -> d.leaderboard(Optional.of(false))))));
+                        .then(word("off", desk, d -> d.leaderboard(Optional.of(false)))))));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> word(String word, PrivacyDesk desk,

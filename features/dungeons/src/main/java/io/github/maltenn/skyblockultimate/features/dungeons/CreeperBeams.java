@@ -32,7 +32,7 @@ public final class CreeperBeams implements Feature {
 
     private record Card(int done, int total, String hint, Tone tone) {
         Element render() {
-            return DungeonCard.step("Creeper", total == 0 ? "" : done + "/" + total + " beams", hint, tone);
+            return DungeonCard.step("Creeper", total == 0 ? "" : done + "/" + total + " pairs", hint, tone);
         }
     }
 
@@ -99,7 +99,7 @@ public final class CreeperBeams implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.creeper").takesTurns("dungeons.score", 50).name("Creeper Beams")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(CreeperBeams::content)
-                .preview(CARD, new Card(1, 4, "Next: beam 2", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(1, 4, "Next: pair 2", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, SHOW_DONE, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));

@@ -92,7 +92,7 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                     for (long count : plan.reserved().values()) reserved += count;
                     plan.rawMissing().forEach((id, count) -> missing.merge(id, count, Math::addExact));
                 } catch (ArithmeticException overflow) {
-                    errors.add(label + " too large");
+                    errors.add(label + ": amount too large");
                 }
             }
             var leaves = new ArrayList<Leaf>();

@@ -228,7 +228,7 @@ public final class Ragnarock implements Feature {
                     triggers.fire(Id.of("combat.ragnarock_cancelled"),
                             Map.of("after_seconds", cast.afterSeconds(), "ready_seconds", left > 0 ? left : -1L));
                     if (settings.get(CANCEL_ALERT)) {
-                        alert("Ragnarok cancelled" + (left > 0 ? " · ready in " + left + "s" : ""), Alerts.Sound.WARNING);
+                        alert("Ragnarok canceled" + (left > 0 ? " · ready in " + left + "s" : ""), Alerts.Sound.WARNING);
                     }
                 }
                 case ENDED -> ended(cast.strength());
@@ -254,7 +254,7 @@ public final class Ragnarock implements Feature {
     }
 
     private String gainText() {
-        return cast.strength() < 0 ? "?" : (estimate ? "~+" : "+") + cast.strength();
+        return cast.strength() < 0 ? "Unknown" : (estimate ? "~+" : "+") + cast.strength();
     }
 
     private void refresh() {
@@ -323,18 +323,18 @@ public final class Ragnarock implements Feature {
                 case CHANNEL -> {
                     rows.add(Ui.meter(progress));
                     rows.add(Ui.hint(hit ? "Don't get hit · hit taken" : "Don't get hit"));
-                    yield Ui.value("Channel");
+                    yield Ui.value("Casting");
                 }
                 case ACTIVE -> {
                     rows.add(Ui.row("Strength", gain, Tone.SUCCESS));
                     rows.add(Ui.meter(1 - progress));
                     yield Ui.value(seconds + "s left");
                 }
-                case CANCELLED -> Ui.value("Cancelled", Tone.DANGER);
+                case CANCELLED -> Ui.value("Canceled", Tone.DANGER);
                 case IDLE -> Ui.value(cooldown.isEmpty() ? "Ready" : "Cooldown", Tone.NEUTRAL);
             };
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
-            if (casts > 0) rows.add(Ui.row("This session", casts + (casts == 1 ? " cast · " : " casts · ") + cancels + " cancelled", Tone.NEUTRAL));
+            if (casts > 0) rows.add(Ui.row("This session", casts + (casts == 1 ? " cast · " : " casts · ") + cancels + " canceled", Tone.NEUTRAL));
             return Ui.card(Ui.header("Ragnarok", status), rows);
         }
     }

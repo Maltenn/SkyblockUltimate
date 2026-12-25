@@ -84,9 +84,9 @@ class ChronoBoardTest {
         var whole = ChronoCard.panel(board, SuperpairsTier.HIGH, 9, false, false).toString();
         var remaining = ChronoCard.panel(board, SuperpairsTier.HIGH, 9, false, true).toString();
         assertTrue(whole.contains(RED.iconId()));
-        assertTrue(whole.contains("+1"));
+        assertTrue(whole.contains("1 more"));
         assertFalse(remaining.contains(RED.iconId()));
-        assertFalse(remaining.contains("+1"));
+        assertFalse(remaining.contains("1 more"));
         assertTrue(remaining.contains("Blue ×24"));
     }
 

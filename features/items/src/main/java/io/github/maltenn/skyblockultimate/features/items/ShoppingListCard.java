@@ -19,7 +19,7 @@ record ShoppingListCard(Element normal, Element details) {
         }
         prices(details, plan.instant(), plan.order(), approximate(plan));
         if (plan.instant() > 0 && plan.order() > 0 && plan.instant() != plan.order()) {
-            details.add(Ui.row(plan.instant() > plan.order() ? "Order saves" : "Instant saves",
+            details.add(Ui.row(plan.instant() > plan.order() ? "Buy orders save" : "Instant buy saves",
                     Format.coins(Math.abs(plan.instant() - plan.order()))));
         }
         for (var leaf : plan.leaves()) {
@@ -52,7 +52,7 @@ record ShoppingListCard(Element normal, Element details) {
     static List<Element> rows(ShoppingListPlan plan, int limit) {
         var rows = new ArrayList<Element>();
         for (var leaf : plan.leaves().stream().limit(limit).toList()) {
-            String text = leaf.stock().mark() + "×" + count(leaf.units());
+            String text = (leaf.stock().uncertain() ? "~" : leaf.stock().mark()) + "×" + count(leaf.units());
             double cost = leaf.total(plan.orders());
             if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "~" : "") + Format.coins(cost);
             String chip = switch (leaf.price().route()) {

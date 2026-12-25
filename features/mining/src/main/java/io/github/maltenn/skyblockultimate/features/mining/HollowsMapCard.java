@@ -27,7 +27,7 @@ final class HollowsMapCard {
             int limit = percent > 0 && hint == null ? Ui.MAX_ROWS - 1 : Ui.MAX_ROWS;
             for (var pin : model.pins()) {
                 if (rows.size() >= limit) break;
-                rows.add(Ui.row(pin.place().name + (pin.unsure() ? " ?" : ""), pin.meters() + " m " + pin.arrow()));
+                rows.add(Ui.row(pin.place().name, (pin.unsure() ? "about " : "") + pin.meters() + " m " + pin.arrow()));
             }
             if (percent > 0 && rows.size() < Ui.MAX_ROWS) rows.add(Ui.row("Walked", percent + "%"));
         }

@@ -31,7 +31,7 @@ final class PlayerTagColours {
 
     static String check(String colour) {
         String key = colour.toLowerCase(Locale.ROOT);
-        if (!RGB.containsKey(key)) throw new IllegalArgumentException("Colours: " + String.join(", ", RGB.keySet()));
+        if (!RGB.containsKey(key)) throw new IllegalArgumentException("No color \"" + colour + "\". Colors: " + String.join(", ", RGB.keySet()));
         return key;
     }
 

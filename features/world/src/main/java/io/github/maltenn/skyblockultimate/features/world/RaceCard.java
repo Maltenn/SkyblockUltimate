@@ -45,7 +45,7 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
                 rows.add(Ui.row(delta < 0 ? "Ahead" : delta > 0 ? "Behind" : "Even", sign + tenths / 10 + "." + tenths % 10 + "s",
                         delta > 0 ? Tone.WARNING : Tone.SUCCESS));
             }
-            rows.add(Ui.row("Stop", stop + "/" + count));
+            rows.add(Ui.row("Checkpoint", stop + "/" + count));
             rows.add(Ui.meter((float) stop / count));
         }
         if (best > 0 || details) {
@@ -53,7 +53,7 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
             rows.add(best > 0 ? Ui.row("Best", (layer == 0 ? exact(best) : time(best)) + (details ? " · " + session : ""))
                     : Ui.hint(session));
         }
-        if (recording) rows.add(Ui.hint("Recording route"));
+        if (recording) rows.add(Ui.hint("Recording your way"));
         if (details && count > 0) {
             rows.add(Ui.hint(count + " points · " + source + (splits > 0 ? " · best splits " + splits : "")));
         }

@@ -33,7 +33,7 @@ public final class CustomProfit implements Feature {
             var lines = new ArrayList<Element>();
             String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "?";
             if (rate > 0) lines.add(Ui.row("Profit/h", Format.shortNumber(rate)));
-            lines.add(Ui.hint("Before tax" + (missing > 0 ? " · " + missing + " unpriced" : "")));
+            lines.add(Ui.hint("Before tax" + (missing > 0 ? " · " + missing + " without a price" : "")));
             if (details) {
                 int top = 0;
                 for (Row row : rows) {

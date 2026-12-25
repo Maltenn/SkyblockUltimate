@@ -96,7 +96,7 @@ With `axe_only` on, the paused card hides when you put the axe away. Switch `coi
 and `xp` off to hide those rows. `price_source` defaults to `auto`: instant Bazaar sale,
 or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation). `insta_sell`,
 `sell_order` and `npc` fix it. Missing Bazaar prices fall back to NPC. Only priced woods
-contribute, at current base-log prices. With NPC prices `~` marks a total that misses a wood.
+contribute, at current base-log prices. With NPC prices `+` marks a total that misses a wood.
 
 Use `/sbu tracker reset foraging_wood` to restart. The tracker keeps `logs`,
 `logs_<type>` and `xp` across island trips. Active rates need one active minute
@@ -192,7 +192,7 @@ the previous effect.
 Hold an axe to see Lottery and its countdown on Sweep. Green means the bonus helps
 here. Fig and Mangrove apply on Galatea, Helix in Torrhus Canyon and Sweep on both
 and in The Park. The stat already includes the bonus. After a missed change the row
-says **New day · /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
+says **New day, open /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
 faster Critters, extra Honeycomb or a second Critter. Only the original refill
 reader changes hive timers.
 
@@ -359,7 +359,7 @@ are excluded. One known speed gives faster, slower or same (within 10%). With mo
 the nearest must be within 15%. Pitch compares bass notes with moves within 120 ms.
 Your notes teach Low, Normal and High. A majority of the last five target notes
 within 0.02 of a learned pitch gives its name. Until then expect a direction or
-“Listening…”. Simultaneous beats can leave pitch unknown. If sound observation is
+“Listening for the pitch…”. Simultaneous beats can leave pitch unknown. If sound observation is
 unavailable, colour and timing still work. Calibration and colour order are saved
 per profile.
 
@@ -504,7 +504,7 @@ the same source both count. Transfers and fusion stay outside this check.
 instant-buy quote or `none` to hide coins. If no shard of the session has an NPC price the card shows
 counts without coins, and `value` ranks by count. The card revalues the session at current Bazaar prices.
 Product IDs use `SHARD_` and the upper-case name with underscores, with 17 exceptions
-from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `?` and the subtotal
+from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `no price` and the subtotal
 ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
 1,000,000,000) for a local three-second line. `alert_sound` adds a ping and starts off.
 
@@ -744,7 +744,7 @@ profile, so the whole box is valued, not only the open page. It never clicks, se
 - A page read replaces only the shards last seen on that page; a one-page box replaces everything;
   while a search is active only the shown shards are updated and nothing is removed.
 - Shards sent to the box after a read (the Shards chat line) count as pending until the next read.
-- Surplus: for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
+- Spare (surplus): for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
   minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
   rarity or a name in `keep_names`.
 - Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
@@ -795,7 +795,7 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
   progress after one shard, gross value in and out, profit, affordable repeats and their
   total profit. Two slots using the same shard share one combined requirement. An ambiguous
-  result leaves the inputs visible and says `output not read`.
+  result leaves the inputs visible and says `Result not read yet`.
 
 ### Values and rules
 
@@ -958,7 +958,7 @@ the hive, since it hangs on a tree. It says nothing about dangers on the way. Ou
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
-“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “?” at any time.
+“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “Not checked” at any time.
 A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
 at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
 
@@ -1366,7 +1366,7 @@ Check whether it resets per server or stays solved per profile.
 ## Forest Temple terracotta (`foraging.terracotta`)
 
 Turn the 16 orange glazed terracotta blocks on the floor to match the wall. Blue
-`R1` and `R2` mean right click once or twice. White `L1` means left click once.
+`Right ×1` and `Right ×2` mean right click once or twice. White `Left ×1` means left click once.
 A label disappears as soon as the next scan sees the correct facing.
 
 Skyblocker's `TerracottaPuzzle.java` supplies the coordinates and direction mapping.
@@ -1511,7 +1511,7 @@ amount. Hold the details key for unlocks and completed quests.
 All switches under `foraging.quests.` default on. `enabled` controls the feature,
 `card` the HUD and `marker` the NPC label. `count_sacks` adds known sack stock
 to inventory. A question mark means inventory hasn't arrived. Missing sack
-entries leave the inventory count alone and ~ marks estimates. `ready_line`
+entries leave the inventory count alone and “about” marks estimates. `ready_line`
 shows one small line on crossing the target, at most once a minute per quest.
 Initial inventory and sack reads are silent. No input or chat is sent.
 
@@ -1609,7 +1609,7 @@ For example, Sweep Booster qualifies on Fig (0.5%) but misses the cutoff on Mang
 The tree card adds the bonus to your share and hints at the next threshold. At 10% you
 earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
 on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
-With coin values on, **Gifts/h** uses the Wood price choice and lists unpriced drops separately.
+With coin values on, **Tree gifts** uses the Wood price choice and lists unpriced drops separately.
 Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
 counters so skill XP stays unchanged.
 

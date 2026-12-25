@@ -124,7 +124,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     static String shortTime(long seconds) {
         if (seconds < 3600) return "<1h";
         if (seconds < 48 * 3600) return seconds / 3600 + "h";
-        return seconds > 99 * 86400 ? "99+" : seconds / 86400 + "d";
+        return seconds > 99 * 86400 ? "99d+" : seconds / 86400 + "d";
     }
 
     Optional<SlotDecoration> mark(Result r, boolean text, boolean tint) {

@@ -9,6 +9,8 @@ import java.util.function.Function;
 public final class RadialCommand {
     public record Result(String message, String saved, String share) {}
 
+    private static final String EXAMPLE = "/sbu radial add forge minecraft:compass warp forge";
+
     private RadialCommand() {}
 
     public static Result run(String saved, String edit, Function<String, Optional<String>> risk) {
@@ -18,7 +20,8 @@ public final class RadialCommand {
         String value = args.length > 2 ? args[2] : "";
         switch (args[0]) {
             case "", "list" -> {
-                var text = new StringBuilder("Shortcut wheel");
+                var text = new StringBuilder(book.entries.isEmpty()
+                        ? "The wheel is empty. Add one: " + EXAMPLE : "Shortcut wheel, change it with /sbu radial edit");
                 for (var e : book.entries) {
                     text.append('\n').append(e.id()).append(" (").append(e.label()).append(") /").append(e.command());
                     if (!e.islands().isEmpty()) text.append(" only ").append(e.islands());
@@ -26,22 +29,22 @@ public final class RadialCommand {
                 }
                 return new Result(text + notes(book), null, null);
             }
-            case "share" -> { return new Result("Click to copy wheel", null, book.share()); }
+            case "share" -> { return new Result("Click to copy your wheel", null, book.share()); }
             case "import" -> {
-                if (args.length != 2) throw new IllegalArgumentException("Use import <code> or import clipboard");
+                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu radial import clipboard");
                 book = RadialBook.read(id, risk);
                 if (book.entries.isEmpty() && !book.problems.isEmpty())
-                    return new Result("Wheel unchanged" + notes(book), null, null);
+                    return new Result("Nothing changed" + notes(book), null, null);
             }
-            case "reset" -> { return new Result("Wheel reset", "", null); }
+            case "reset" -> { return new Result("The wheel is back to the first set", "", null); }
             case "add" -> {
                 String[] parts = value.split("\\s+", 2);
-                if (parts.length != 2) throw new IllegalArgumentException("add <id> <icon> <command> [label]");
+                if (parts.length != 2) throw new IllegalArgumentException("Try " + EXAMPLE);
                 String tail = parts[1];
                 int end;
                 if (tail.startsWith("\"")) {
                     end = tail.indexOf('"', 1);
-                    if (end < 0) throw new IllegalArgumentException("Close the command quote");
+                    if (end < 0) throw new IllegalArgumentException("Put a second \" after the command");
                     book.append(new Entry(id, label(tail.substring(end + 1), id), parts[0],
                             tail.substring(1, end), null, null));
                 } else {
@@ -56,15 +59,15 @@ public final class RadialCommand {
             case "remove", "move", "label", "icon", "only", "hide" -> {
                 int i = 0;
                 while (i < book.entries.size() && !book.entries.get(i).id().equals(id)) i++;
-                if (i == book.entries.size()) throw new IllegalArgumentException("Unknown slice");
+                if (i == book.entries.size()) throw new IllegalArgumentException("No shortcut called \"" + id + "\". See /sbu radial list");
                 var old = book.entries.remove(i);
                 switch (args[0]) {
                     case "remove" -> { }
                     case "move" -> {
                         int pos;
                         try { pos = Integer.parseInt(value); }
-                        catch (NumberFormatException bad) { throw new IllegalArgumentException("Use a position from 1 to 8"); }
-                        if (pos < 1 || pos > book.entries.size() + 1) throw new IllegalArgumentException("Invalid position");
+                        catch (NumberFormatException bad) { throw new IllegalArgumentException("Use a place from 1 to 8"); }
+                        if (pos < 1 || pos > book.entries.size() + 1) throw new IllegalArgumentException("Use a place from 1 to " + (book.entries.size() + 1));
                         book.entries.add(pos - 1, old);
                     }
                     default -> {
@@ -76,7 +79,7 @@ public final class RadialCommand {
                     }
                 }
             }
-            default -> throw new IllegalArgumentException("edit, list, add, remove, move, label, icon, only, hide, reset, share, import");
+            default -> throw new IllegalArgumentException("Change the wheel with /sbu radial edit, or see /sbu radial list");
         }
         return new Result("Wheel saved" + notes(book), book.format(), null);
     }

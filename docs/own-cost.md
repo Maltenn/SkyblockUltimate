@@ -866,6 +866,70 @@ only on change. No per-frame feature scan. FPS not measured.
   pattern that must repeat.
 - Never add `minecraft:default` as a reference in a font of ours.
 
+## The whole mod, second round (#1374, 2026-12-25)
+
+Six lanes at once, measured against commit 2c857530a on the same cloud machine. Bytes repeat within a few percent; times
+there are noisy and only given where the bytes do not tell the story. Nothing looks or behaves differently on purpose; the
+three small exceptions are at the end.
+
+| Work, every feature on | Before | After |
+| --- | ---: | ---: |
+| Action bar / sidebar / tab list | 4,337 / 12,132 / 52,679 B | 1,628 / 4,676 / 21,190 B |
+| Chat line / busy lobby | 42,093 / 3,059 B | 35,427 / 2,177 B |
+| 60 mobs with name tags | 70,625 B | 30,053 B |
+| Menu opened / contents / tooltip | 18,289 / 53,302 / 2,381 B | 12,927 / 31,536 / 1,374 B |
+| HUD frame after a tick, Diana / Kuudra / Rift scene | 196,838 / 185,475 / 171,365 B | 81,232 / 62,417 / 60,911 B |
+| Island change / joining | 3,684 / 759 KB | 1,946 / 90 KB |
+| Island change after half an hour of play | 5.1 MB | 2.2 MB |
+| Client initializer | 292 MB allocated | 110 MB |
+| Module list, cold | 35.3 MB, 1,320 classes | 2.2 MB, 215 classes |
+| Kept by the mod in the running client | 27.1 MB | 19.9 MB |
+| Class memory in the bench | 67.6 MB | 63.4 MB |
+| In the Hub, defaults: our HUD per frame / our four busiest ticks | 95,864 / 135,528 B | 29,424 / 37,216 B |
+| 200 marks in the world, per frame | 389,960 B, 8,996 vertices | 112,680 B, 4,548 vertices |
+| 14 new chat lines / tab list of 80 | 406,216 / 116,304 B | 64,768 / 6,120 B |
+| Menu with 54 items, per tick | 790,280 B | 42,944 B |
+| Remembered ground at 8 / 16 / 32 chunks (far terrain) | 24 / 84 / 262 MB | 7 / 23 / 45 MB |
+| The mod jar (the second with what else landed that night) | 17.3 MB | 13.5 MB |
+
+The rows are from the lanes, each measured alone; the features that landed on main the same night cost a little on top.
+
+- **Steady work.** The HUD works out places with one reusable seat per card, not with maps per question. A stack that is
+  split is drawn once. A tooltip walks one copy of its providers, replaced when one comes or goes. A slot mark reads only
+  what it draws: it is asked for every slot of a page. Value observers are charged to the feature that observes. Spikes in
+  the bench's "tick" are file writes that run inline there; in the game they are off the client thread (`core.background`).
+- **Expressions.** `String.replaceAll` and `matches` make their expression again on every call (about 1.5 KB). The new
+  limits found one behind every item without a price: `ProductNames`. Make it a constant.
+- **Start and island changes.** A warp stops every feature and starts those of the new island in one frame. `Warps` in
+  `bench` plays 24 islands after half an hour of play, and `BudgetTest` holds each feature to 140,000 bytes and 12 ms a
+  warp and all of them to 7,500 bytes on average. Read bundled data once into a static, compile expressions once, make
+  labels and keys once, look things up when a line needs them, and do not save at a start what the next save writes anyway.
+  Nothing may ask all features for their settings while the game starts: `/sbu diagnostics` did, and now reads them at its
+  first use, which can take about 0.15 s. One HTTP client is made by the first download, for all.
+- **Memory.** Bundled and downloaded tables are read row by row into packed arrays, never through a whole JSON tree: the
+  Bazaar needs a heap of 9 MB to read instead of 69. `LongSessionTest` holds what the mod keeps to 26 MB and its growth to 2 MB.
+- **Drawing.** `:bench` does not see `platform/`; measure it with `-PsbuMarks=world` (frames and ticks), `-PsbuMarks=`
+  (marks, reads) and `-PsbuCost` (bytes, elements and vertices per screen). Compare runs with the same flags only. Marks
+  out of view are not handed to the game (`ShapeSight`). A name tag, tab line or
+  slot is read again only when its component or stack is another object, and all of them every 100 ticks. An outline's
+  copies share one placing of letters (`TextCopies`). `QuadBatch` stores two corners per rectangle until a turned one joins;
+  never split a batch for it. In a mixin on a hot path use `@ModifyVariable` or `@Inject`, not `@WrapOperation`: it boxes
+  its arguments on every call.
+- **Jar.** The mod jar holds one jar per module. Those are stored, not packed, so the outer jar packs thousands of small
+  classes together (3.3 MB less). Classes carry no names of local variables; `-PlocalNames` keeps them for a debugger.
+- **Scenes.** `GuideScenes`, `PlayScenes`, `TourScenes` and `MomentScenes` play guides, what a player adds, every island and
+  chat line, and what happens in one room, fight or season. To add a moment: warm up for 36 uncounted steps, use nothing
+  random and only made-up text, name a value that must change, add a limit a little above the costliest feature in
+  `Budget.MOMENTS`, and its owner in `BudgetTest`; the wasteful feature must trip it. `-PsbuPlain` runs the bench without
+  the optimising compiler: set limits from those bytes. "Features that did next to nothing" at the end of `:bench:run`
+  lists what no scene exercises (46 of 560 then): give one a scene before trusting its number. Do not walk `Map.of` on a
+  path that may stop early: its order is random per start.
+- **Behaves differently:** a sidebar line that changes without a packet shows within 250 ms instead of 50. A hidden card
+  is not built, so its errors are reported only once it shows, and a "when active" card the player just made visible waits
+  for its next change. Placements that form a circle (only in a file edited by hand) may break at another card.
+- **Left:** lambdas are about 16 MB of class memory, Bazaar history up to 4 MB. Every kill writes the whole collection log
+  as one text, about 80 KB for a full one.
+
 ## Left alone on purpose
 
 - **Text edges.** In the Overhaul look a text is drawn up to nine times (shadow and outline), which makes

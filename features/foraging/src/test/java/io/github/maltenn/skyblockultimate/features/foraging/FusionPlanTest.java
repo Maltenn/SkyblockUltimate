@@ -40,7 +40,7 @@ class FusionPlanTest {
         assertEquals(2, preview.repeats().orElseThrow());
         assertEquals(-260, preview.all().orElseThrow());
         assertEquals(1, model().preview(plan("Bolt", new Input(bat.icon(), 10))).repeats().orElseThrow());
-        assertEquals("box 3h ago", preview.inputs().getFirst().stock().age());
+        assertEquals("Hunting Box read 3h ago", preview.inputs().getFirst().stock().age());
         assertEquals("", preview.inputs().getLast().stock().age());
         assertTrue(preview.output().orElseThrow().attribute().orElseThrow().maxed());
         assertTrue(model().preview(plan("Bat", bolt)).output().orElseThrow().ready().orElseThrow());

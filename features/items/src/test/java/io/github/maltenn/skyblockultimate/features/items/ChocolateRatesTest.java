@@ -48,7 +48,7 @@ class ChocolateRatesTest {
         var wallet = new ChocolateWallet.Estimate(250, OptionalDouble.empty(), Duration.ZERO, false);
         assertEquals(2, best.buys(wallet));
         assertEquals(246.875, ranking.worth(Optional.of(wallet)).orElseThrow(), 0.00001);
-        assertEquals("short 50", best.affordability(new ChocolateWallet.Estimate(50, OptionalDouble.empty(), Duration.ZERO, false)));
-        assertEquals("25s", best.affordability(new ChocolateWallet.Estimate(50, OptionalDouble.of(2), Duration.ZERO, false)));
+        assertEquals("50 short", best.affordability(new ChocolateWallet.Estimate(50, OptionalDouble.empty(), Duration.ZERO, false)));
+        assertEquals("in 25s", best.affordability(new ChocolateWallet.Estimate(50, OptionalDouble.of(2), Duration.ZERO, false)));
     }
 }

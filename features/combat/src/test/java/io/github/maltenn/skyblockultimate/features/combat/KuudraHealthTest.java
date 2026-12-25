@@ -110,7 +110,7 @@ class KuudraHealthTest {
         assertFalse(label.showDistance());
         assertTrue(label.position().y() > outline.box().max().y());
         String card = content(values).toString();
-        for (String part : List.of("40k/~100k", "30k", "2s", "T5")) assertTrue(card.contains(part), card);
+        for (String part : List.of("40k/~100k", "30k", "2s", "Tier")) assertTrue(card.contains(part), card);
         seconds = 11;
         scan();
         assertTrue(shapes().isEmpty());
@@ -194,7 +194,7 @@ class KuudraHealthTest {
         assertTrue(content(values).toString().contains(Ui.row("Phase", "DPS").toString()));
         settings.set(supplies, false);
         game.kernel().features().refresh();
-        assertTrue(content(values).toString().contains(Ui.row("Phase", "–").toString()));
+        assertTrue(content(values).toString().contains("Kuudra") && !content(values).toString().contains("Phase"));
         settings.set(supplies, true);
         game.kernel().features().refresh();
         assertEquals(Element.EMPTY, content(values));
@@ -216,6 +216,6 @@ class KuudraHealthTest {
         game.session().mobs().bodiesAvailable(false);
         scan();
         assertTrue(shapes().isEmpty());
-        assertTrue(content(values).toString().contains("Body reading unavailable"));
+        assertTrue(content(values).toString().contains("Cannot find Kuudra right now"));
     }
 }

@@ -31,9 +31,9 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         if (row.rate().isEmpty()) return Ui.row(label, "No price for " + row.missing());
         double rate = row.rate().orElseThrow();
         String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
-                : DOT + "short " + row.shortage(wallet).orElseThrow()).orElse("");
+                : DOT + row.shortage(wallet).orElseThrow() + " more needed").orElse("");
         Tone tone = rate <= 0 ? Tone.DANGER : rates.best().get(row.unit()) == row ? Tone.SUCCESS : Tone.NEUTRAL;
-        return Ui.row(label, coins(rate) + " / " + one(row.unit()) + buys + age(row), tone);
+        return Ui.row(label, coins(rate) + " per " + one(row.unit()) + buys + age(row), tone);
     }
 
     private Element other(Unit u) {
@@ -76,11 +76,11 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
                 else if (rows.size() < limit) rows.add(trade(row));
             }
         }
-        if (unsold > 0) hints.add(unsold + " no resale");
-        if (unread > 0) hints.add(unread + " unread");
+        if (unsold > 0) hints.add(unsold + " not sellable");
+        if (unread > 0) hints.add(unread + " not readable");
         if (rates.rows().stream().anyMatch(r -> r.unit().shop == shop && r.rate().isPresent())
-                && rates.best().keySet().stream().noneMatch(u -> u.shop == shop)) hints.add("no gain");
-        if (rates.npc()) hints.add("NPC values");
+                && rates.best().keySet().stream().noneMatch(u -> u.shop == shop)) hints.add("nothing earns coins");
+        if (rates.npc()) hints.add("NPC prices");
         var total = rates.total(wallet, Arrays.stream(Unit.values()).filter(u -> counted(u, shop)).toArray(Unit[]::new));
         // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
