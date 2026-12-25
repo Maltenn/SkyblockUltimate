@@ -815,7 +815,8 @@ public final class CustomContent {
         }
     }
 
-    static CustomWidget widgetFrom(JsonObject o) {
+    /** A widget as {@code custom.json} holds it. */
+    public static CustomWidget widgetFrom(JsonObject o) {
         List<Template> lines = new ArrayList<>();
         for (JsonElement line : array(o, "lines")) {
             lines.add(Template.parse(line.getAsString()));
@@ -823,7 +824,8 @@ public final class CustomContent {
         return new CustomWidget(o.get("id").getAsString(), lines, text(o, "showIf").map(Expression::parse), text(o, "name"));
     }
 
-    static Rule ruleFrom(JsonObject o) {
+    /** A rule as {@code custom.json} holds it. */
+    public static Rule ruleFrom(JsonObject o) {
         When when;
         if (text(o, "chatContains").isPresent()) {
             when = When.chatContains(text(o, "chatContains").get());
@@ -864,7 +866,7 @@ public final class CustomContent {
         out.add(name, all);
     }
 
-    static JsonObject json(CustomWidget widget) {
+    public static JsonObject json(CustomWidget widget) {
         JsonObject o = new JsonObject();
         o.addProperty("id", widget.id());
         widget.name().ifPresent(n -> o.addProperty("name", n));
@@ -875,7 +877,7 @@ public final class CustomContent {
         return o;
     }
 
-    static JsonObject json(Rule rule) {
+    public static JsonObject json(Rule rule) {
         JsonObject o = new JsonObject();
         o.addProperty("name", rule.name());
         o.addProperty("enabled", rule.enabled());

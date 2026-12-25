@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.pack.Packs;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.StandardServices;
@@ -120,6 +121,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
@@ -237,6 +239,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private String collectionQuery;
     private String soundQuery;
     private Runnable openPage;
+    private Packs packs;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -362,6 +365,20 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
+        packs = PackScreen.packs(kernel, hud, services.custom(), services.waypoints(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
+        services.modCommands().add(Id.of("core.pack"), "pack", new io.github.maltenn.skyblockultimate.api.command.ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                requestPack(input);
+                return "";
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return List.of("import");
+            }
+        });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
             return true;
@@ -1019,6 +1036,22 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** The screen for the player's own widgets and rules, on either, or null for where it was. */
     private StudioScreen studio(Boolean rules, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
         return new StudioScreen(hud, services.custom(), session.values(), kernel.settings(), services.alerts(), rules, back);
+    }
+
+    /** Opens it on the next tick. A code is only shown there: adding it is a button. */
+    private void requestPack(String input) {
+        boolean clipboard = input.equalsIgnoreCase("import");
+        String code = input.toLowerCase(java.util.Locale.ROOT).startsWith("import ") ? input.substring(7) : input;
+        openPage = () -> {
+            var screen = packScreen(() -> null);
+            Minecraft.getInstance().gui.setScreen(screen);
+            if (clipboard) screen.with(Minecraft.getInstance().keyboardHandler.getClipboard());
+            else if (!code.isBlank()) screen.with(code);
+        };
+    }
+
+    PackScreen packScreen(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new PackScreen(hud, packs, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("packs"), back);
     }
 
     /** Opens that screen on the next tick. */

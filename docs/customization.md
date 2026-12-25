@@ -630,6 +630,32 @@ A value reads like a label with its unit ("Seconds until the next egg"), an even
 appears"). A `~` before the name keeps a value out of the list, for facts about the mod itself. `StudioNamesTest` fails
 with the line to add when a name has code words, says something twice or is taken in its group.
 
+### Your whole setup as one pack
+
+`/sbu pack` puts your setup in one code or one file for a friend. Left you pick the parts, right you see what is in them:
+
+| Part | What goes along | At your friend's |
+| --- | --- | --- |
+| Settings | Feature switches and settings you changed, also colours | Only these change, all others stay |
+| Look | The style, as in `/sbu style` | Replaces the look. The old one stays in `/sbu style` as **Last mix** if it was not saved |
+| HUD places | Where every card is, also per island | Replaces the places. Their own widgets stay where they are |
+| Widgets, Rules | All of yours | One with the same name is replaced, the others are added |
+| Waypoints | All islands except your private island | One with the same name is replaced, a route as a whole |
+
+- **Give one:** **Copy code**, or **Save file** (it opens `.minecraft/skyblockultimate/packs`). A long code is easier to send as the file.
+- **Take one:** copy the code and press **Paste code** (or type `/sbu pack import`), or drop the file on the screen. You see every
+  change first. Nothing happens until you press **Add**, and you can switch parts off before that.
+- **Undo last** puts back what the last pack replaced, also after a restart. The backups are in
+  `.minecraft/config/skyblockultimate/pack-backups` (the newest five). When no backup can be written, nothing is added.
+
+**A pack never holds** anything you wrote outside widgets, rules and waypoints: player tags, notes, to-dos, short commands, the
+command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, who
+a message goes to, or a switch that deletes something. A code made by hand cannot change these either: they are shown as **Left
+out**. Read your own rules before you share them: a chat text you look for can hold a friend's name.
+
+For developers: `core/pack`. `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds
+private, online or deleting until somebody decided. A setting that holds text never travels unless it is a colour.
+
 ### Your own widgets
 
 `everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel

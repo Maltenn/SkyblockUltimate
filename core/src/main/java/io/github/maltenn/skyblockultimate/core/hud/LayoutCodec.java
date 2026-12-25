@@ -232,13 +232,18 @@ public final class LayoutCodec {
             JsonObject s = o.getAsJsonObject("style");
             style = new WidgetStyle(
                     s.has("background") ? readColor(s.get("background").getAsString()) : null,
-                    s.has("padding") ? s.get("padding").getAsFloat() : null,
-                    s.has("radius") ? s.get("radius").getAsFloat() : null,
+                    s.has("padding") ? bounded(s.get("padding").getAsFloat()) : null,
+                    s.has("radius") ? bounded(s.get("radius").getAsFloat()) : null,
                     s.has("shadow") ? TextShadow.valueOf(s.get("shadow").getAsString().toUpperCase(Locale.ROOT)) : null);
         }
         Show show = o.has("show") ? Show.valueOf(o.get("show").getAsString().toUpperCase(Locale.ROOT)) : null;
         return new WidgetLayout(p, o.has("hidden") && o.get("hidden").getAsBoolean(),
                 o.has("locked") && o.get("locked").getAsBoolean(), style, show);
+    }
+
+    /** A layout can come from a stranger: a panel edge has no more than this. */
+    private static float bounded(float size) {
+        return Float.isFinite(size) ? Math.clamp(size, 0f, 64f) : 0;
     }
 
     private static Anchor anchor(JsonObject o, String field) {
