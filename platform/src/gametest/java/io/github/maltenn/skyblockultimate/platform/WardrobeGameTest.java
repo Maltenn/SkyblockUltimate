@@ -212,11 +212,23 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         context.waitTicks(4);
     }
 
+    /** The panel once it has kept its place for half a second: names and prices that arrive late widen it. */
+    private Rect settledPanel() {
+        Rect last = null;
+        for (int tries = 0; tries < 20; tries++) {
+            Rect now = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+            if (now != null && now.equals(last)) return now;
+            last = now;
+            context.waitTicks(10);
+        }
+        return last;
+    }
+
     /** Points at the panel's row for the set on the page that is not open. */
     private void row(int index, String picture, String at) {
         context.getInput().setCursorPos(2, 2);
         context.waitTicks(15);
-        Rect panel = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+        Rect panel = settledPanel();
         double[] spot = panel == null ? null : context.computeOnClient(c -> {
             Object last = null;
             int seen = -1;
@@ -235,7 +247,12 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.waitTicks(4);
             context.takeScreenshot(picture);
         }
-        check.accept("a set of another page shows from its row" + at, spot != null && drawing() && inside(200));
+        boolean drawn = spot != null && drawing();
+        boolean fits = spot != null && inside(200);
+        String seen = drawn && fits ? "" : context.computeOnClient(c -> " (row at " + (spot == null ? "none" : (int) spot[0] + " " + (int) spot[1])
+                + ", drawn " + drawn + ", fits " + fits + ", card " + mod.menuExtras().hoverBounds() + ", panel " + mod.menuExtras().panelBounds()
+                + ", panel when aimed " + panel + ")");
+        check.accept("a set of another page shows from its row" + at + seen, drawn && fits);
     }
 
     private void close() {
