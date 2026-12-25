@@ -94,6 +94,8 @@ public final class VanillaSkin {
     }
 
     private static final MinecraftPainter PAINTER = new MinecraftPainter();
+    /** Between a title and a button the game put right behind it, in GUI pixels. */
+    private static final int TITLE_GAP = 4;
     private static final AlphaPainter FADED = new AlphaPainter();
     private static final AlphaPainter LIT = new AlphaPainter();
     private static final MinecraftTextMeasurer MEASURER = new MinecraftTextMeasurer();
@@ -576,10 +578,29 @@ public final class VanillaSkin {
                 Integer left = VanillaMenus.titleLeft(screen);
                 if (left != null) {
                     x = Math.max(4, left); // a list can be wider than a small screen
+                } else {
+                    x = clearOfNeighbour(screen, label, x, width);
                 }
             }
             alphaOf(label, out).text(text, Math.round(x), Math.round(y), style, colour, TextShadow.NONE);
         });
+    }
+
+    /**
+     * Our title is wider than the game's, so it would run into a button the game put right behind
+     * its label (the warning mark on a server's dialog): there it ends a few pixels before it.
+     */
+    private static float clearOfNeighbour(Screen screen, AbstractWidget label, float x, float width) {
+        float out = x;
+        for (var child : screen.children()) {
+            if (child instanceof AbstractWidget other && other != label && other.isVisible()
+                    && other.getX() >= label.getX() + label.getWidth()
+                    && other.getY() < label.getY() + label.getHeight() && other.getY() + other.getHeight() > label.getY()
+                    && other.getX() - TITLE_GAP < out + width) {
+                out = other.getX() - TITLE_GAP - width;
+            }
+        }
+        return out;
     }
 
     /** The title a screen writes itself (add server, direct connection), in the same Title style. */

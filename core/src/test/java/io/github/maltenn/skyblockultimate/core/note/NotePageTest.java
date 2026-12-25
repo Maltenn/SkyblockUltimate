@@ -84,6 +84,14 @@ class NotePageTest {
     }
 
     @Test
+    void theBoxStaysOverTheHotbarAndTheHearts() {
+        open(NoteDraft.TOPICS, 427, 240);
+        for (var child : page.children()) {
+            assertTrue(child.bounds().bottom() <= 240 - 44, child.bounds().toString());
+        }
+    }
+
+    @Test
     void itIsUsedWithoutAMouseOnEveryScreenSize() {
         open(3, 640, 360);
         WithoutMouse.check(root);

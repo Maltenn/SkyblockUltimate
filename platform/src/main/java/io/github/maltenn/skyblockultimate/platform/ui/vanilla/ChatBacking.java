@@ -58,7 +58,7 @@ public final class ChatBacking {
     private static float backgroundOpacity = 0.5f;
     private static long chips;
     /** The closed chat's lines as last drawn, in GUI pixels, and when. */
-    private static Rect lines;
+    private static Rect shown;
     private static long linesAt;
 
     private ChatBacking() {
@@ -171,7 +171,7 @@ public final class ChatBacking {
 
     /** Where the closed chat's lines are now, in GUI pixels, or null while none show. */
     static Rect lines() {
-        return System.nanoTime() - linesAt < 100_000_000L ? lines : null;
+        return System.nanoTime() - linesAt < 100_000_000L ? shown : null;
     }
 
     /** Merge chips drawn since the game started, for the game test. */
@@ -232,7 +232,7 @@ public final class ChatBacking {
         }
         float scale = ChatStyle.scale();
         // Text starts 4 in; the chat may stand higher, over the health bar or the dialogue box.
-        lines = new Rect(0, (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
+        shown = new Rect(0, (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
                 (width + PAD_RIGHT + 4) * scale, (bottom - top + 2 * PAD_Y) * scale);
         linesAt = System.nanoTime();
         if (!ChatStyle.backed()) {
