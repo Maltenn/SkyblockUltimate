@@ -202,12 +202,12 @@ public final class RiftCrux implements Feature {
                 rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " kills left", tone)));
         if (book.synced() >= 0 && clock.millis() - book.synced() >= 86_400_000)
             rows.add(Ui.hint("Synced " + (clock.millis() - book.synced()) / 3_600_000 + "h ago"));
-        if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50 kills", tone));
+        if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50 kills"));
         book.sorted().stream().limit(settings.get(HUD_ROWS)).forEach(k -> rows.add(Ui.row(
-                k.name() + " " + k.tier(), k.maxed() ? "maxed" :
+                k.name() + " " + k.tier(), k.maxed() ? "Maxed" :
                         (k.estimated() > 0 ? "~" : "") + (k.current() + k.estimated()) + "/" + k.needed() + " kills",
-                k.maxed() ? Tone.SUCCESS : tone)));
+                k.maxed() ? Tone.SUCCESS : Tone.NEUTRAL)));
         rows.add(Ui.meter(reader.get(OVERALL).orElse(0.0).floatValue() / 100, tone));
-        return Ui.card(Ui.header("Crux", Ui.value(finished + "/" + count + " maxed", tone)), rows);
+        return Ui.card(Ui.header("Crux", Ui.value(finished + "/" + count + " maxed", tone == Tone.ACCENT ? Tone.NEUTRAL : tone)), rows);
     }
 }

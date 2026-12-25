@@ -158,16 +158,18 @@ public final class McGrubber implements Feature {
                 HudWidget.builder("world.mcgrubber").hiddenByDefault().name("McGrubber").show(Show.WHEN_ACTIVE)
                         .activity(STACKS).happening(reader -> true)
                         .preview(STACKS, 3L).preview(HINT, "From Consumable Items")
-                        .content(reader -> card(reader.get(STACKS).orElse(-1L), reader.get(HINT).orElse("")))
+                        .content(reader -> card(reader.get(STACKS).orElse(-1L), reader.get(HINT).orElse(""),
+                                reader.get(HudWidget.EXPANDED).orElse(false)))
                         .build()) : null;
     }
 
-    private static Element card(long count, String hint) {
+    private static Element card(long count, String hint, boolean expanded) {
         if (count < 0) return Ui.card("McGrubber", Ui.hint(hint));
         Tone tone = count == 5 ? Tone.SUCCESS : Tone.ACCENT;
         long missing = 5 - count;
-        return Ui.card("McGrubber", Ui.row("Burgers eaten", count + "/5", tone), Ui.meter(count / 5f, tone),
-                Ui.row("Left to eat", missing + " · +" + 12 * missing + "s Rift Time · +" + 5 * missing + "% Motes", tone),
-                Ui.hint(hint));
+        return Ui.card("McGrubber", Ui.row("Burgers eaten", count + "/5", count == 5 ? tone : Tone.NEUTRAL),
+                Ui.meter(count / 5f, tone),
+                missing == 0 ? Element.EMPTY : Ui.row("The rest give", "+" + TimeText.clock(12 * missing) + " · +" + 5 * missing + "% Motes"),
+                expanded ? Ui.hint(hint) : Element.EMPTY);
     }
 }

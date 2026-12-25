@@ -332,10 +332,10 @@ public final class DianaTimes implements Feature {
             var rows = new ArrayList<Element>();
             if (ms >= 0) rows.add(Ui.row("Fight time", chip, tone));
             if (best >= 0) rows.add(Ui.meter(Math.clamp((float) ms / Math.max(1, best), 0f, 1f), tone));
-            rows.add(Ui.row("Best time", best < 0 ? "none yet" : TimeText.duration(best), tone));
-            String avg = average < 0 ? "none yet" : TimeText.duration(average);
+            rows.add(Ui.row("Best time", best < 0 ? "None yet" : TimeText.duration(best)));
+            String avg = average < 0 ? "None yet" : TimeText.duration(average);
             rows.add(more > 0 ? Ui.hint("+" + more + " more")
-                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
+                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills")));
             return Ui.card(ms < 0 ? Ui.header(TimeText.name(kind), Ui.chip(chip, tone)) : Ui.header(TimeText.name(kind)), rows);
         }
     }

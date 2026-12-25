@@ -52,10 +52,9 @@ public final class RiftKloon implements Feature {
     private record Card(int done, String next, int unknown) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (done > 0) rows.add(Ui.row("Done", done + "/8", Tone.SUCCESS));
             if (!next.isEmpty()) rows.add(Ui.row("Next", next, Tone.ACCENT));
             if (unknown > 0) rows.add(Ui.row("Unknown", Span.of(Integer.toString(unknown), ThemeTokens.HUD_LABEL)));
-            return Ui.card(Ui.header("Kloon terminals"), rows);
+            return Ui.card(Ui.header("Kloon terminals", Ui.value(done + "/8", done == 8 ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
         }
     }
 

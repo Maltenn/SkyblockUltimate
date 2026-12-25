@@ -283,7 +283,7 @@ public final class RiftEffigies implements Feature {
     }
 
     private static String time(long seconds) {
-        return TimeText.padded(seconds / 60) + ":" + TimeText.padded(seconds % 60);
+        return TimeText.clock(seconds);
     }
 
     private void marker(List<Shape> markers, Slot slot, Row row) {
@@ -332,16 +332,18 @@ public final class RiftEffigies implements Feature {
         boolean seen = reader.get(VIEW).stream().flatMap(v -> v.rows().stream()).anyMatch(row -> row.state() != State.UNKNOWN);
         reader.get(VIEW).ifPresent(snapshot -> {
             int index = 0;
+            var unseen = new java.util.StringJoiner(" ");
             for (Row row : snapshot.rows()) {
                 String name = "#" + ++index;
-                rows.add(switch (row.state()) {
-                    case STANDING -> Ui.row(name, "Break", Tone.DANGER);
-                    case BROKEN -> Ui.row(name, "back in " + time(row.seconds()), Tone.ACCENT);
-                    case DUE -> Ui.row(name, "Back?", Tone.WARNING);
-                    case UNKNOWN -> Ui.row(name, "Not seen", Tone.NEUTRAL);
-                });
+                switch (row.state()) {
+                    case STANDING -> rows.add(Ui.row(name, "Break", Tone.DANGER));
+                    case BROKEN -> rows.add(Ui.row(name, "Back in " + time(row.seconds())));
+                    case DUE -> rows.add(Ui.row(name, "Back?", Tone.WARNING));
+                    case UNKNOWN -> unseen.add(name);
+                }
             }
-            if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
+            if (!seen) rows.add(Ui.hint("Walk near the effigies"));
+            else if (unseen.length() > 0) rows.add(Ui.row("Not seen", unseen.toString()));
             if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
         });
         return Ui.card(Ui.header("Effigies", Ui.value((seen ? count : "?") + "/6 standing",

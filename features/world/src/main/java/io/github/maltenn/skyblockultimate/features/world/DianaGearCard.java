@@ -12,7 +12,7 @@ record DianaGearCard(String name, String detail) {
 
     static DianaGearCard of(DianaGearPlan.Row row) {
         String gain = row.percent() == null ? "2 more rare mobs"
-                : row.percent() < .05 ? "<+0.1%" : String.format(Locale.ROOT, "~+%.1f%%", row.percent());
+                : row.percent() < .05 ? "under +0.1%" : String.format(Locale.ROOT, "+%.1f%%", row.percent());
         return new DianaGearCard(row.name(), gain + (row.cost() == null ? "" : " · " + DianaCrownCard.compact(row.cost())));
     }
 
@@ -22,12 +22,12 @@ record DianaGearCard(String name, String detail) {
         var rows = new ArrayList<Element>();
         for (var row : plan.rows().stream().limit(limit).toList()) {
             var card = of(row);
-            rows.add(Ui.row(card.name(), card.detail(), Tone.ACCENT));
+            rows.add(Ui.row(card.name(), card.detail(), rows.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
         }
         for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
-        rows.add(Ui.hint("MF " + number(math.mf()) + " · Tracking " + number(math.tracking())
+        rows.add(Ui.hint("Magic Find " + number(math.mf()) + " · Tracking " + number(math.tracking())
                 + (plan.hint().isEmpty() ? age : " · " + plan.hint())));
-        rows.add(Ui.hint(plan.order() + " · (100+M2)/(100+M1) × p(T2)/p(T1) − 1"));
+        rows.add(Ui.hint(plan.order() + " · gain in rare drops, estimated"));
         return Ui.card(Ui.header("Diana gear", Ui.chip("Upgrades", Tone.ACCENT)), rows);
     }
 

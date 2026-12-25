@@ -498,7 +498,6 @@ public final class DianaRare implements Feature {
             case OTHER -> "Nearby";
         };
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("", s.kind.word, tone));
         if (s.outcome != null) {
             rows.add(Ui.row("Outcome", switch (s.outcome) {
                 case KILLED -> "Killed";
@@ -512,10 +511,10 @@ public final class DianaRare implements Feature {
             reader.get(PROGRESS).filter(p -> p > 0).ifPresent(p -> rows.add(p == 100
                     ? Ui.row("Loot share", "~Secured", Tone.SUCCESS)
                     : Ui.row("Loot share", "~" + p + "%", tone)));
-            reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
-            rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
+            reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max))));
+            rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m"));
         }
-        rows.add(Ui.hint(reader.get(OWN).orElse(0L) + " dug · " + reader.get(KILLS).orElse(0L) + " killed"));
-        return Ui.card(Ui.header("Rare mob", Ui.chip(chip, tone)), rows);
+        rows.add(Ui.hint(reader.get(OWN).orElse(0L) + " dug up · " + reader.get(KILLS).orElse(0L) + " killed"));
+        return Ui.card(Ui.header(TimeText.name(s.kind), Ui.chip(chip, tone)), rows);
     }
 }

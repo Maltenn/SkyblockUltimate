@@ -77,8 +77,9 @@ public final class RiftDance implements Feature {
         Element render() {
             List<Element> rows = new ArrayList<>();
             if (remaining >= 0) rows.add(Ui.meter(remaining));
-            for (String label : ahead) rows.add(Ui.hint(label));
-            rows.add(Ui.chip(status, tone));
+            if (!ahead.isEmpty()) rows.add(Ui.row("Then", String.join(" · ", ahead)));
+            // While the dance simply goes on, the moving bar already says so.
+            if (!status.equals("Dancing")) rows.add(Ui.chip(status, tone));
             // The move sits in the header: a folded card drops rows, and the game's own title is hidden for it.
             return Ui.card(Ui.header("Dance " + count, Ui.value(prompt, Tone.ACCENT)), rows);
         }

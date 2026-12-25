@@ -86,11 +86,11 @@ public final class OrderedRoute implements Feature {
             rows.add(Ui.meter(progress, tone));
             if (!done && distance >= 0) rows.add(Ui.row("Next stop", distance + " m"));
             if (lap > 0) {
-                rows.add(Ui.row("Lap " + lap, seconds + "s"));
-                rows.add(Ui.row("Best lap", best + "s"));
+                rows.add(Ui.row("Lap " + lap, TimeText.clock(seconds)));
+                rows.add(Ui.row("Best lap", TimeText.clock(best)));
             }
-            String speed = pace > 0 ? String.format(Locale.ROOT, "%.1f stops/min · ", pace) : "";
-            rows.add(Ui.row("Pace", speed + skipped + " skipped"));
+            if (pace > 0) rows.add(Ui.row("Pace", String.format(Locale.ROOT, "%.1f stops/min", pace)));
+            if (skipped > 0) rows.add(Ui.row("Skipped", Integer.toString(skipped)));
             return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, tone)), rows);
         }
     }
