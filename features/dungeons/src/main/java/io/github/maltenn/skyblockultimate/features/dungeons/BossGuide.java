@@ -76,7 +76,8 @@ public final class BossGuide implements Feature {
                 Map.entry(SplitCues.TERRACOTTAS.cue(), BossPhase.GIANTS),
                 Map.entry(SplitCues.GIANTS.cue(), BossPhase.SADAN),
                 Map.entry(SplitCues.TERMS.cue(), BossPhase.GOLDOR),
-                Map.entry(SplitCues.GOLDOR.cue(), BossPhase.NECRON))) {
+                Map.entry(SplitCues.GOLDOR.cue(), BossPhase.NECRON_TALKS),
+                Map.entry(TickPatterns.NECRON_DROP, BossPhase.NECRON))) {
             context.own(chat.on(id, cue.getKey(), ignored -> begin(cue.getValue())));
         }
         for (var over : List.of(BossGuidePatterns.OVER, SplitCues.NECRON.cue())) context.own(chat.on(id, over, ignored -> begin(null)));
@@ -119,8 +120,9 @@ public final class BossGuide implements Feature {
         var cls = me == null ? null : me.cls().orElse(null);
         long now = clock.millis();
         long left = fight.phase == null ? 0 : fight.phase.delay - (now - fight.from);
-        show(fight.phase == null || !settings.get(PHASES) ? null : left > 0 && !fight.phase.who.isEmpty() ? countdown(left)
-                : fight.phase.step(master(), settings.get(CLASS_JOBS) ? cls : null, revive(), facts()));
+        var job = settings.get(CLASS_JOBS) ? cls : null;
+        show(fight.phase == null || !settings.get(PHASES) ? null : left > 0 && !fight.phase.who.isEmpty() ? countdown(left, job)
+                : fight.phase.step(master(), job, revive(), facts()));
         if (!fight.hint.waiting() && hinted == null) return;
         boolean alive = me != null && me.state() != TeamBook.State.DEAD;
         boolean livid = values.get(LividFinder.LIVID_COLOR).isPresent() && values.get(LividFinder.HIT_IN).isEmpty()
@@ -137,8 +139,9 @@ public final class BossGuide implements Feature {
 
     private long revive() { return Math.round(settings.get(master() ? Guardians.MASTER : Guardians.WINDOW)); }
 
-    private BossStep countdown(long left) {
-        return settings.get(COUNTDOWN) ? new BossStep(fight.phase.who + " in " + (left + 999) / 1000 + "s", "") : null;
+    private BossStep countdown(long left, DungeonClass job) {
+        return !settings.get(COUNTDOWN) ? null
+                : new BossStep(fight.phase.who + " in " + (left + 999) / 1000 + "s", fight.phase.waiting(job));
     }
 
     private BossPhase.Facts facts() {

@@ -134,6 +134,37 @@ class BossGuideTest {
         assertEquals("", next());
     }
 
+    /** The hole closes when Sadan stands, so a warning after that comes too late. */
+    @Test void theHoleIsNamedWhileItIsOpen() {
+        team("Tank");
+        board("F6", "4m 0s");
+        game.accept(chat(SADAN));
+        game.accept(chat("[BOSS] Sadan: You did it. I understand now, you have earned my respect."));
+        pass(2);
+        assertEquals("Sadan in 10s", next());
+        assertTrue(detail("Whoever falls in the hole kills you too"));
+        pass(11);
+        assertEquals("Kill Sadan", next());
+        assertFalse(detail("hole"));
+    }
+
+    /** The hint comes once, so it must not go to waste while Necron talks. */
+    @Test void theUltimateWaitsForNecronToDrop() {
+        team("Berserk");
+        board("F7", "5m 0s");
+        game.accept(chat("Ragnarok is ready to use! Press DROP to activate it!"));
+        game.accept(chat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!"));
+        game.accept(chat("[BOSS] Necron: You went further than any human before, congratulations."));
+        pass(6);
+        assertEquals("Kill Necron", next());
+        assertTrue(values.get(BossGuide.ABILITY).isEmpty());
+        game.accept(chat("[BOSS] Necron: I'm afraid, your journey ends now."));
+        pass(2);
+        assertTrue(values.get(BossGuide.ABILITY).isEmpty());
+        pass(2);
+        assertEquals("Use Ragnarok", next());
+    }
+
     /** A disconnect in the middle of the fight. */
     @Test void goesOnAfterARejoin() {
         team("Berserk");
@@ -227,6 +258,7 @@ class BossGuideTest {
                         new BossPhase.Bear(state, 30L, false)));
                 assertTrue(step.text().length() <= 26, step.text());
                 assertTrue(step.detail().length() <= 45, step.detail());
+                assertTrue(phase.waiting(cls).length() <= 45, phase.waiting(cls));
             }
         }
     }

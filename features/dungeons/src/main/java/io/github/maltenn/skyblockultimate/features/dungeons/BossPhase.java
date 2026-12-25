@@ -21,7 +21,9 @@ enum BossPhase {
     GIANTS("Giants", 7_800, true),
     SADAN("Sadan", 11_500, true),
     GOLDOR("", 0, true),
-    /** He talks and drags everybody first. The tick timers count that down. */
+    /** He talks and drags everybody first, for as long as nobody says. */
+    NECRON_TALKS("", 0, false),
+    /** From the line three seconds before he drops, which the tick timers count down. */
     NECRON("", 3_000, true);
 
     /** Who is awaited in the countdown, empty for none: then the step is there at once. */
@@ -62,12 +64,17 @@ enum BossPhase {
                     : "Each kill ends this 1 s sooner");
             case GIANTS -> new BossStep("Kill the giants", !master ? "" : cls == TANK ? "Use Castle of Stone here"
                     : "They come back with Sadan");
-            case SADAN -> new BossStep("Kill Sadan", cls == TANK ? "Whoever falls in the hole kills you too"
-                    : master && cls == MAGE ? "Hold him with the Gyrokinetic Wand" : "Keep away from the hole");
+            case SADAN -> new BossStep("Kill Sadan", !master ? "" : cls == MAGE ? "Hold him with the Gyrokinetic Wand"
+                    : "The giants are back, too");
             case GOLDOR -> new BossStep("Kill Goldor in the core", "");
-            case NECRON -> cls == MAGE ? new BossStep("Hit Necron first", "You draw him")
+            case NECRON_TALKS, NECRON -> cls == MAGE ? new BossStep("Hit Necron first", "You draw him")
                     : new BossStep("Kill Necron", "Keep hitting when he charges in the middle");
         };
+    }
+
+    /** What to mind while the boss cannot be hit yet. The hole is only open until Sadan stands. */
+    String waiting(DungeonClass cls) {
+        return this != SADAN ? "" : cls == TANK ? "Whoever falls in the hole kills you too" : "Keep away from the hole";
     }
 
     private static BossStep guardians(Guardians g, long revive) {

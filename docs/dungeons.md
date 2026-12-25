@@ -127,7 +127,7 @@ unsure: [dungeon-boss-phases.md](research/dungeon-boss-phases.md).
 - **Your class's part** shows where a source names it: M4, M6, a Tank at Sadan's hole and the Mage at Necron.
 - **Your ultimate** is named once each time the game says it is ready: Wish when a teammate is at 25% or two are low, Castle
   of Stone when a teammate is low in the boss, the other three once a boss can be hit. Nothing tells us that it was used, so
-  the hint does not repeat, and the first one of a run needs a ready line.
+  the hint does not repeat, and the first one of a run needs a ready line. At Necron it waits until he has dropped.
 
 A rejoin goes on in the same phase. Settings under `dungeons.boss_guide.`: `phases`, `countdown`, `class_jobs`, `ultimate`, all on.
 The switch `dungeons.copilot.boss` turns off the boss lines of the Next card altogether.

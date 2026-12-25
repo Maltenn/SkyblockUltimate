@@ -22,9 +22,12 @@ indicator (`MobFinder.kt`, commit 38124de), except Thorn's, which is the wiki's.
 | 5 | | | [Livid](../dungeons.md#livid-dungeonslivid-473) has its own card and step | same |
 | 6 | `So you made it all the way here` | none | Kill Terracottas: the phase lasts 2 minutes, each kill takes 1 s off | same |
 | 6 | `ENOUGH!` | 7.8 s | Kill the four giants | Mutant giants, 600M each. They come back with Sadan |
-| 6 | `You did it. I understand now` | 11.5 s | Kill Sadan. Falling into the hole kills you and every Tank | same, with the giants |
+| 6 | `You did it. I understand now` | 11.5 s | While he comes a hole is open: falling in kills you and every Tank. Then kill Sadan | same, with the giants |
 | 7 | `The Core entrance is opening!` | none | Kill Goldor in the core | same |
 | 7 | `You went further than any human before` | none | The Mage hits Necron first and draws him. At 80% and 5% he charges in the middle: damage makes the blast smaller | same, then the dragons |
+
+Necron drops 3 s after `I'm afraid, your journey ends now` (OdinLegacy `TickTimers.kt`, 60 ticks), so the ultimate hint waits for that. How long he talks
+before that line is in no source.
 
 The words in chat come from SkyHanni (`MobFinder.kt`), Skyblocker (`DungeonSplitsWidget.java`) and Odin (`SplitsManager.kt`),
 which read them live. Giants fall 0.9 s apart, so the last one can be hit about 2.7 s after the first.
