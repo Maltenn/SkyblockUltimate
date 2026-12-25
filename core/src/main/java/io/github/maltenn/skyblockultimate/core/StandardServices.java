@@ -258,6 +258,9 @@ public final class StandardServices {
         services.register(Triggers.class, triggers);
         alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
         alerts.register(hud);
+        if (hud instanceof io.github.maltenn.skyblockultimate.core.hud.HudRuntime cards) {
+            kernel.settings().onEffect(cards::invalidateAll);
+        }
         services.register(Alerts.class, alerts);
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);

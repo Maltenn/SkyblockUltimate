@@ -183,6 +183,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
+    /** Every card builds its content again. A card may read settings, and those are not reactive values. */
+    public void invalidateAll() {
+        for (Slot slot : slots.values()) {
+            slot.dirty = true;
+            slot.previewDirty = true;
+        }
+    }
+
     @Override
     public Subscription add(HudWidget widget, java.util.function.Consumer<Boolean> visibility) {
         clientThread.check("Hud.add");
