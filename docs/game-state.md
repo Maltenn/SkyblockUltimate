@@ -341,6 +341,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |
+| `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
+| `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower and became a ghost.`, ` ☠ You were killed by Kuudra Follower.` · Athen KuudraAPI.kt deathRegex · Record `kuudra` |
 | `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |

@@ -23,7 +23,8 @@ final class KuudraOverviewCard {
 
     static Element content(ValueReader reader) {
         String step = reader.get(STEP).orElse("");
-        if (step.isEmpty() || step.equals("done") || !reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
+        if (step.isEmpty() || !reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
+        if (step.equals("done")) return KuudraRecap.content(reader);
         String name = reader.get(TIER_NAME).orElse("");
         int tier = KuudraSteps.number(name);
         Tone tone = reader.get(KuudraDanger.LEVEL).orElse(0L) > 0 ? Tone.WARNING : Tone.ACCENT;

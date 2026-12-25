@@ -33,6 +33,7 @@ public final class KuudraOverview implements Feature {
     public static final Setting<Boolean> ALERT_STEP = Setting.toggle(PREFIX + "alert_step", false);
     public static final Setting<Boolean> CLOCKS = Setting.toggle(PREFIX + "clocks", true);
     public static final Setting<String> PODS = Setting.choice(PREFIX + "pods", "any", "any", "left", "middle", "right", "off");
+    public static final Setting<Boolean> RECAP = Setting.toggle(PREFIX + "recap", false);
 
     public static final ValueKey<String> STEP = ValueKey.of("combat.kuudra_step", String.class);
     public static final ValueKey<String> OBJECTIVE = ValueKey.of("combat.kuudra_objective", String.class);
@@ -44,6 +45,7 @@ public final class KuudraOverview implements Feature {
 
     private final KuudraSteps run = new KuudraSteps();
     private KuudraClocks clocks;
+    private KuudraRecap recap;
     private ValuePublisher<String> step, objective, name, then;
     private ValuePublisher<Long> seconds, left;
     private Values values;
@@ -75,6 +77,7 @@ public final class KuudraOverview implements Feature {
         context.own(settings.onChange(HUD, visible::set));
         context.own(settings.onChange(ROUTE, ignored -> route()));
         clocks = new KuudraClocks(context);
+        recap = new KuudraRecap(context);
         run.tier(KuudraPatterns.tier(values));
         for (var key : List.of(KuudraHealth.TIER, SkyblockValues.AREA)) {
             context.own(values.observe(key, ignored -> {
@@ -153,6 +156,7 @@ public final class KuudraOverview implements Feature {
         objective();
         clocks.step(current, run.tier());
         if (previous.equals(current)) return;
+        recap.step(current);
 
         var data = new HashMap<String, Object>();
         data.put("step", current);

@@ -119,6 +119,8 @@ your own `You purchased Human Cannonball!`, **Swallowed in**. That one starts at
 55 ticks) and is corrected when your view goes dark (9 ticks left). All count server ticks, so lag makes them wait too.
 `pods` marks the three pods while you are inside Kuudra on T3 and up, until one is destroyed: `any` (default), `left`,
 `middle` or `right` (that one green with the block to aim at, the others pale) or `off`. Marks do not show through walls.
+**Who did what.** With `recap` on (off by default) the card stays for 20 seconds after the run and lists supplies, fuel
+cells, pods and deaths per player, you first. It counts from Elle's start line and stays on your screen: nothing goes to chat.
 Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdown_to` (`supplies`, `build` or
 `swallowed`). Lengths and pod places come from Athen (BSD-3-Clause) and IQ (Apache-2.0); none is checked live.
 

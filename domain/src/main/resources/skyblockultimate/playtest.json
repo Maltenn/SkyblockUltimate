@@ -8733,16 +8733,18 @@
             "Watch the card from Elle's start line",
             "Buy Human Cannonball and use it",
             "Look at the three pods inside Kuudra",
-            "Break one and finish the run"
+            "Break one and finish the run",
+            "First turn on Who did what in Kuudra overview"
           ],
           "judge": [
             "Supplies in ends as the supplies appear",
             "Building in ends as you can build",
             "Swallowed in ends as you are inside",
             "Boxes sit on the pods and go after one breaks",
-            "Note the purchase line and the 3, 2, 1"
+            "Note the purchase line and the 3, 2, 1",
+            "Supplies, fuel, pods and deaths match the chat"
           ],
-          "features": ["kuudra-stun", "kuudra-start-clocks"],
+          "features": ["kuudra-stun", "kuudra-start-clocks", "kuudra-breakdown"],
           "enable": ["combat.kuudra_overview", "combat.kuudra_supplies"]
         },
         {
