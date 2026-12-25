@@ -338,7 +338,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.metal_pickup` | observed | SkyHanni CrystalNucleusChatFilter.kt · `PICK IT UP!` |
 | `chat.mining.nucleus_vault` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Pick it up near the Nucleus Vault!` |
 | `chat.mining.crystal_explore` | observed | SkyHanni CrystalNucleusChatFilter.kt · `  Keep exploring the Crystal Hollows to find the rest!` |
-| `chat.filter.spade` | observed | SBO MessageHider.kt and ChatSettings.kt · `Follow the arrows!`, `There are blocks in the way!`, `Couldn't find an appropriate burrow, try again!`, `Defeat all the burrow defenders in order to dig it!` |
+| `chat.filter.spade` | observed | SBO MessageHider.kt and ChatSettings.kt · `Follow the arrows!`, `There are blocks in the way!`, `Couldn't find an appropriate burrow, try again!`, `Follow the arrows to find the treasure!`, `Defeat all the burrow defenders in order to dig it!` |
 | `chat.mining.metal_found` | observed | SkyHanni MetalDetectorSolver.kt · `You found Gemstone Powder with your Metal Detector!` · SkyHanni CrystalNucleusChatFilter.kt |
 | `chat.mining.crystal_found_header` | observed | SkyHanni CrystalNucleusChatFilter.kt · `✦ CRYSTAL FOUND (1/5)` |
 | `chat.mining.crystal_found_name` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Jade Crystal`, `Amethyst Crystal` |
@@ -506,7 +506,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
-| `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `menu.calendar_month` | verified | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
 | `fame.projects.project` | observed | SkyHanni CityProjectFeatures.kt · first lore of slot 4, `City Project` |
 | `fame.projects.open` | observed | SkyHanni CityProjectFeatures.kt · `Contribute this component!` |
 | `fame.projects.ready` | observed | SkyHanni CityProjectFeatures.kt · `Click to contribute!` |
@@ -546,13 +546,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
 | `chat.pet.despawn` | observed | SBO PetReader.kt · `You despawned your Rabbit!` |
 | `tab.pet.none` | observed | SBO PetReader.kt · `No pet summoned!` |
-| `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul` |
+| `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul`, `⭐ [Lvl 100] Ender Dragon` (a favourite in the Pets menu) |
 | `pet.xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k XP (29.7%)`, `303.5/670` |
 | `pet.progress` | observed | SkyHanni PetStoragePatterns.kt · `Progress to Level 8: 45.3%` |
 | `pet.max` | observed | SkyHanni PetStoragePatterns.kt · `MAX LEVEL` |
 | `menu.pet.active` | observed | SBO PetReader.kt · `Click to despawn!` |
 | `pet.item` | observed | SkyHanni PetStoragePatterns.kt · `Held Item: Exp Share` |
-| `pet.rarity` | unverified | no reference · `LEGENDARY PET` |
+| `pet.rarity` | unverified | no reference (seen in the Auctions Browser) · `LEGENDARY PET` |
 | `menu.wardrobe` | verified | live/2026-12-14-guide-1.jsonl · `(1/3) Armor Sets`, `(3/3) Armor Sets` |
 | `menu.accessory_bag` | verified | testkit recordings/live · `(1/6) Accessory Bag` |
 | `menu.your_bags` | observed | SkyHanni MaxwellApi.kt · `Your Bags` |
@@ -704,7 +704,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
-| `cooldowns.lore_mana` | observed | `Mana Cost: 50` · Skyblocker ItemAbility.java |
+| `cooldowns.lore_mana` | observed | `Mana Cost: 20` · Skyblocker ItemAbility.java, live recording 2026-12-17 |
 | `cooldowns.lore_cooldown` | observed | `Cooldown: 3s`, `Cooldown: 0.5s` · Skyblocker ItemAbility.java |
 | `cooldowns.on_cooldown` | observed | `This ability is on cooldown for 4s.` · Skyblocker AbilityFilter.java |
 | `cooldowns.charge` | observed | `No more charges, next one in 1.5s!` · Skyblocker AbilityFilter.java |

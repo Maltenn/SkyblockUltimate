@@ -81,7 +81,7 @@ public final class LorePatterns {
 
     public static void register(PatternCatalog catalog) {
         catalog.observed("Skyblocker ItemUtilsTest.java", STAT, GEAR_SCORE, GEM_SLOTS, SET_BONUS, NAME_STARS, SEPARATOR);
-        catalog.observed("Skyblocker ItemAbility.java", AbilityLore.ABILITY, AbilityLore.MANA, AbilityLore.COOLDOWN);
+        catalog.observed("Skyblocker ItemAbility.java, live recording 2026-12-17", AbilityLore.ABILITY, AbilityLore.MANA, AbilityLore.COOLDOWN);
         catalog.observed("Skyblocker ItemAbility.java", ABILITY, MANA_COST, COOLDOWN);
         catalog.observed("Skyblocker ItemUtils.java", FUEL);
         catalog.observed("SkyHanni PetStoragePatterns.kt", PET_PROGRESS, PET_MAX, PET_XP);
