@@ -108,7 +108,9 @@ abstract class ColorTerminal<B> implements Feature {
     }
 
     final void progress(int done, int total, boolean lostProgress, Map<String, Object> opening) {
-        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
+        var menu = game.menu().orElseThrow();
+        if (TerminalVisit.filling(menu)) return;
+        if (visit.board(menu.title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"), opening);
         }
         int before = visit.done(done);

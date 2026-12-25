@@ -249,4 +249,15 @@ class KuudraBuildTest {
         progress(60);
         assertFalse(game.alerts().contains("title Go stun"), game.alerts()::toString);
     }
+
+    @Test
+    void oneFinishedPileInViewIsNotTheBallista() {
+        build();
+        scan("Progress 100%");
+        assertFalse(lines.contains("Ballista built"), lines.toString());
+        progress(60);
+        assertEquals(60L, values.get(PERCENT).orElseThrow());
+        chat("[NPC] Elle: The ballista is ready!");
+        assertEquals(1, Collections.frequency(lines, "Ballista built"));
+    }
 }

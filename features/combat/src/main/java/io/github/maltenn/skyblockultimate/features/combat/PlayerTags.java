@@ -231,7 +231,7 @@ public final class PlayerTags implements Feature {
         if (partyCount == 0) partyNearby.clear();
         else partyNearby.set((long) partyCount);
         publish(n, joined.toString(), next);
-        if (changed) settings.set(ENTRIES, book.save());
+        if (changed) settings.set(ENTRIES, book.saveAll());
     }
 
     private void publish(int n, String list, List<Shape> next) {

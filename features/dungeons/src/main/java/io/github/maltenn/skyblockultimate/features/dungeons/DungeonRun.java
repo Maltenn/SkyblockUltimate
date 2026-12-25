@@ -139,7 +139,7 @@ public final class DungeonRun implements Feature {
             var p = tabScore.puzzles;
             var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms,
                     tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
-                    p.failed(), p.open(), specialBonus);
+                    p.failed(), p.open(), specialBonus, pendingRooms(floor));
             int total = DungeonScore.of(r).total();
             score.set((long) total);
             rank.set(DungeonScore.rank(total));
@@ -204,6 +204,12 @@ public final class DungeonRun implements Feature {
                 .preview(FULL_SPEED_LEFT, 528L)
                 .preview(DungeonStats.BEST, 401L)
                 .build()));
+    }
+
+    /** Blood until the Watcher lets everyone go, and the boss until the fight begins. Both get done in a won run. */
+    private int pendingRooms(String floor) {
+        boolean boss = progress.stage != null;
+        return (progress.bloodDone || boss ? 0 : 1) + (boss || floor.equals("E") ? 0 : 1);
     }
 
     private boolean ezpz() {

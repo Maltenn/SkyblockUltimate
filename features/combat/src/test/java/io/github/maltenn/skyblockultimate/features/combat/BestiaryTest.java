@@ -299,4 +299,18 @@ class BestiaryTest {
         assertFalse(panel().contains("/widget"), panel());
         assertTrue(panel().contains("Cave Spider"), panel());
     }
+
+    /** Hypixel names the profile seconds after a warp, when the tab list has been read already. */
+    @Test
+    void theWidgetStaysKnownWhenTheProfileIsNamedLate(@TempDir Path fresh) {
+        game = ReplayHarness.withServices(fresh, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "mining_3", null));
+        tab("Cave Spider 5: 10/20");
+        profile(1);
+        menu("Cave Spider V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
+        assertFalse(panel().contains("Add Bestiary"), panel());
+        assertEquals(10L, values.get(CLOSEST_LEFT).orElseThrow());
+    }
 }

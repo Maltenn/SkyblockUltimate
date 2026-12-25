@@ -224,7 +224,8 @@ public final class KuudraBuild implements Feature {
             }
             fire("drop", n, loss);
         }
-        if (n == 100) finish(now);
+        // One finished pile in view is not the ballista: with the phase known, Elle says when it is built.
+        if (n == 100 && (!inferred || phase.isEmpty())) finish(now);
     }
 
     private void stun(int n) {

@@ -240,4 +240,16 @@ class CrimsonQuestsTest {
         visit("crimson_isle");
         assertEquals(1, get(QUESTS_READY));
     }
+
+    /** Hypixel names the profile seconds after a warp, when the inventory has been read already. */
+    @Test void theItemsStayKnownWhenTheProfileIsNamedLate() {
+        tab("Mage", "9,600", FIVE);
+        stock(12);
+        values.publish(SkyblockValues.PROFILE_ID).set("first");
+        tab("Mage", "9,610", FIVE);
+        assertTrue(get(CARD).toString().contains("12/20"), get(CARD).toString());
+        assertTrue(ready.isEmpty());
+        stock(20);
+        assertEquals(1, ready.size());
+    }
 }
