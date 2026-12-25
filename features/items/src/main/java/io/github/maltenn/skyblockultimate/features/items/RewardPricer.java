@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
@@ -54,8 +55,7 @@ final class RewardPricer {
                 case RewardLine.Xp amount -> experience.add(amount);
                 case RewardLine.Clicks ignored -> { }
                 case RewardLine.Book book -> {
-                    String key = "ENCHANTMENT_" + book.enchant().toUpperCase(Locale.ROOT).replace(' ', '_')
-                            + "_" + book.level();
+                    String key = ProductNames.book(book.enchant(), book.level());
                     lines.add(line(book.name(), 1, price(key, mode), ""));
                 }
                 case RewardLine.Item item -> {

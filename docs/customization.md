@@ -455,7 +455,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
-| [Room marks](#room-marks) | Your marks and previously found secrets in the current room | `dungeons.room_marks` and `dungeons.rooms` |
+| [Room marks](#room-marks) | Your marks, the secrets of the current room and the way to the next | `dungeons.room_marks` and `dungeons.rooms` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `both`, default `secrets`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
@@ -2198,14 +2198,16 @@ Unknown values are absent. `dungeon.rng.alert` carries `floor` and `reason` (`mi
 
 [Room marks](dungeons.md#room-marks-dungeonsroom_marks) requires room identification.
 Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (learned),
-`learn`, `hide_taken` and `labels` default on. `range` is 32 blocks (8–64).
-`saved` holds the internal account-wide book.
+`learn`, `hide_taken`, `labels`, `built_in` (secrets from the first visit) and `route` (lead to the next) default on.
+`range` is 32 blocks (8–64). `routes` holds the ways kept per room, `saved` holds the internal account-wide book.
 
 | Value or trigger | Meaning |
 | --- | --- |
 | `dungeon.room_marks` | Placed and imported here, in packs that are on |
 | `dungeon.room_known_secrets` | Learned here with enough finds to show |
-| `dungeon.room_known_left` | Known and still untaken this run, zero in a green room |
+| `dungeon.room_known_left` | Known or built in and still untaken this run, zero in a green room |
+| `dungeon.room_route_secrets` | Secrets on the way kept for this room |
+| `dungeon.tracked_secret` | Blocks to where the Secret Tracker pointed (`dungeons.secret_tracker`) |
 | `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
 | `dungeons.room_secret_taken` | Repeat find on a later run, with `room`, `kind`, `left` |
 

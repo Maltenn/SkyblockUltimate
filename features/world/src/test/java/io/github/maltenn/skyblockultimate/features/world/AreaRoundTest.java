@@ -196,7 +196,7 @@ class AreaRoundTest {
         warp("safari");
         assertFalse(leads(), "it does not come back by itself");
         warp("hub");
-        assertEquals("Safari Bell (Safari) is on another island", run("safari bell"));
+        assertEquals("Safari Bell is on another island · /warp safari", run("safari bell"));
         lines.clear();
         warp("safari");
         assertTrue(leads());

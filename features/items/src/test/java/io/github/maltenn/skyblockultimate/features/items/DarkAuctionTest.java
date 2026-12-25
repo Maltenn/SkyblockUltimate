@@ -122,7 +122,7 @@ class DarkAuctionTest {
         for (var key : values.published()) {
             if (key.value().startsWith("items.dark_auction")) data += values.get(key);
         }
-        assertFalse(data.contains("qtLuna") || data.contains("LOMENJUICE"));
+        assertFalse(data.contains("Player1") || data.contains("Player2"));
         now = now.plusSeconds(181);
         game.ticks(3601);
         assertTrue(values.get(CARD).isEmpty());

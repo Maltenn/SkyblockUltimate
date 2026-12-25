@@ -185,6 +185,12 @@ class HoppityEggsWarnTest {
         assertTrue(game.kernel().settings().get(LEARNED).startsWith("hub,0,70,0,~"));
     }
 
+    /** Shares arrive in public chat, where many players have a profile emblem before their name. */
+    @Test void shareFromAPlayerWithAnEmblem() {
+        chat("[264] ♫ [MVP+] Player1: [SkyHanni] Lunch Chocolate Egg located at x: 12, y: 70, z: -40 (on a lower platform)");
+        assertEquals(1, game.services().waypoints().on("hub").size());
+    }
+
     /** Warp suggestions look under the live name of the island. */
     @Test void sharedEggIsATargetOnEveryIsland() {
         island("mining_3");

@@ -84,7 +84,7 @@ final class RabbitPatterns {
     static final TextPattern HITMAN_ALL_SLOTS = TextPattern.of("menu.chocolate_factory.hitman_all_slots",
             "All slots in: " + TIME,
             "All slots in: 8h 8m 6s");
-    /** Source: SkyHanni HoppityApi.kt hitman.inventory; OBSERVED */
+    /** The menu's title and its button in the factory. Source: SkyHanni HoppityApi.kt hitman.inventory; OBSERVED, the button VERIFIED in SBU 2026-12-14-menus */
     static final TextPattern HITMAN_TITLE = TextPattern.of("menu.rabbit_hitman.title",
             "Rabbit Hitman",
             "Rabbit Hitman");

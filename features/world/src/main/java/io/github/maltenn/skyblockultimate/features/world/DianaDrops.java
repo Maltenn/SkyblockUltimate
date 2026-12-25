@@ -10,6 +10,9 @@ final class DianaDrops {
     static final String LOOTING = "ENCHANTMENT_LOOTING_7";
     /** Today's id of the same book. The old one has no orders. Source: SBO ItemPrices.kt. */
     private static final String LOOTING_NOW = "ENCHANTMENT_LOOTING_NEW_7";
+    static final String DYE = "DYE_MYTHOLOGICAL";
+    /** What older saves call the dye. Hypixel has no such item. */
+    private static final String DYE_BEFORE = "MYTHOLOGICAL_DYE";
     static final String CLAW = "ANCIENT_CLAW";
     static final String ENCHANTED = "ENCHANTED_ANCIENT_CLAW";
     static final Set<String> SHARDS = Set.of("SHARD_KING_MINOS", "SHARD_SPHINX", "SHARD_MINOTAUR",
@@ -18,7 +21,7 @@ final class DianaDrops {
             "ENCHANTED_GOLD", "DAEDALUS_STICK", "MINOS_RELIC", CHIMERA, "CROWN_OF_GREED",
             "WASHED_UP_SOUVENIR", "DWARF_TURTLE_SHELMET", "ANTIQUE_REMEDIES", "CROCHET_TIGER_PLUSHIE",
             "CRETAN_URN", "HILT_OF_REVELATIONS", "BRAIDED_GRIFFIN_FEATHER", "MANTI_CORE",
-            "FATEFUL_STINGER", "SHIMMERING_WOOL", "BRAIN_FOOD", LOOTING, "MYTHOLOGICAL_DYE", "MYTH_THE_FISH");
+            "FATEFUL_STINGER", "SHIMMERING_WOOL", "BRAIN_FOOD", LOOTING, DYE, "MYTH_THE_FISH");
     /** The bundled drops by title. Copied, not worked out again, on every warp. */
     private static final TreeMap<String, String> NAMES = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
@@ -58,13 +61,14 @@ final class DianaDrops {
             var now = prices.apply(LOOTING_NOW);
             if (now.isPresent()) return now;
         }
-        return prices.apply(id);
+        return prices.apply(id.equals(DYE_BEFORE) ? DYE : id);
     }
 
     static String title(String id) {
         return switch (id) {
             case CHIMERA -> "Chimera";
             case LOOTING -> "Looting VII";
+            case DYE -> "Mythological Dye";
             case "MANTI_CORE" -> "Manti-core";
             case "MYTH_THE_FISH" -> "Myth the Fish";
             default -> {

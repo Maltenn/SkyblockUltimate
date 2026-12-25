@@ -8,6 +8,7 @@ final class PromptPatterns {
     private static final String START = "(?i)^\\s*" + NPC;
     private static final String GAP = "(?:\\s*[-–—]\\s*|\\s+)";
     private static final String OPTION = "\\[[^\\[\\]]{1,80}]";
+    private static final String ARROW = "(?:[➜\\p{Co}]\\s*)?";
     private static final String YES_BRACKET = "\\[\\s*(?:yes|accept|confirm)\\s*]";
     private static final String NO_BRACKET = "\\[\\s*(?:no|decline|cancel)\\s*]";
 
@@ -15,13 +16,15 @@ final class PromptPatterns {
     static final TextPattern YES_NO = TextPattern.anchored("chat.prompt.yes_no", "[",
             START + "(?:(?<question>[^\\[]+?\\?)\\s*)?(?<choices>" + YES_BRACKET + GAP + NO_BRACKET + "|" + NO_BRACKET + GAP + YES_BRACKET + ")\\s*$",
             "[YES] - [NO]", "Take the hunt? [No] [Yes]");
-    /** Source: SkyHanni TrevorFeatures.kt; OBSERVED */
+    /** Source: SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt (one choice a line behind an arrow); OBSERVED */
     static final TextPattern OPTIONS = TextPattern.anchored("chat.prompt.options", "[",
             START + "(?:(?<question>[^\\[]+?\\?)\\s*)?(?:please )?(?:click|select|pick|choose) "
                     + "(?:on )?(?:one of )?(?:the following |the |an? |one )?(?:options?|choices?|answers?)(?: below)?"
-                    + "[:.!]?\\s*(?<choices>" + OPTION + "(?:" + GAP + OPTION + "){1,63})\\s*$",
+                    + "[:.!]?\\s*(?<choices>" + ARROW + OPTION + "(?:" + GAP + ARROW + OPTION + "){1,63})\\s*$",
             "Click an option: [Forest] [Caves]", "Select one of the following options: [Trade] - [Leave]",
-            "Click an option: [YES] - [NO]");
+            "Click an option: [YES] - [NO]",
+            "Select an option: \n  ➜ [Sure thing, partner!] \n  ➜ [Could ya tell me the rules again?] "
+                    + "\n  ➜ [I'd like to do somthin' else fer now.] ");
     // The live ring line names no caller. The named-caller forms after it have no reference.
     /** Source: SkyHanni AbiphoneFeatures.kt (ring line); OBSERVED */
     static final TextPattern CALL = TextPattern.anchored("chat.prompt.call", "[",
