@@ -428,7 +428,7 @@ public final class AuctionCompare implements Feature {
         rows.add(Ui.row("Price", Format.coins(l.price())));
         rows.add(switch (market.basis()) {
             case "3d" -> Ui.row("Usual (3 days)", Format.coins(market.typical()));
-            case "1d" -> Ui.row("Usual (today)", Format.coins(market.typical()));
+            case "1d" -> Ui.row("Usual (1 day)", Format.coins(market.typical()));
             default -> Ui.row("Usual", "Unknown");
         });
         rows.add(Ui.row("Lowest BIN", market.lowest() > 0 ? Format.coins(market.lowest()) : "Unknown"));

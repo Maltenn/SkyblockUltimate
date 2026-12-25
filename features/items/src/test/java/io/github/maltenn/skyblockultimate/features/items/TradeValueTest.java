@@ -155,7 +155,7 @@ class TradeValueTest {
         watch.accept(quote, now);
         assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("~-10M (-100%)", Tone.INFO)), List.of(
                 Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"), Ui.row("You get", "0+", Tone.NEUTRAL),
-                Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare no price"), Ui.itemRow("X", "Rare", "no price"),
+                Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare (no price)"), Ui.itemRow("X", "Rare", "no price"),
                 Ui.chip("1 without a price", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices may be out of date"))),
                 TradeValue.content(quote, watch, settings, game.prices(), now.plusSeconds(3)));
     }

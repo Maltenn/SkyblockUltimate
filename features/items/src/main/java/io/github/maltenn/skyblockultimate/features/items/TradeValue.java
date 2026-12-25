@@ -207,8 +207,8 @@ public final class TradeValue implements Feature {
                 rows.add(Ui.chip("Changed " + Format.shortNumber(change.age(now)) + "s ago",
                         grid == THEM ? Tone.DANGER : Tone.INFO));
                 var details = new ArrayList<String>();
-                for (var item : change.removed()) details.add("-" + item.label() + " " + price(item));
-                for (var item : change.added()) details.add("+" + item.label() + " " + price(item));
+                for (var item : change.removed()) details.add("-" + item.label() + " " + (item.unpriced() ? "(no price)" : price(item)));
+                for (var item : change.added()) details.add("+" + item.label() + " " + (item.unpriced() ? "(no price)" : price(item)));
                 if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "-")
                         + "Coins " + Format.coins(Math.abs(change.coinsDelta())));
                 for (int i = 0; i < details.size(); i += 2) {
@@ -233,7 +233,7 @@ public final class TradeValue implements Feature {
                     .ifPresent(e -> {
                         double difference = e.deviation(prices);
                         rows.add(Ui.chip("BIN " + Format.shortNumber(Math.abs(difference))
-                                + (difference < 0 ? "% below" : "% above") + " 3-day average", Tone.WARNING));
+                                + (difference < 0 ? "% below" : "% above") + " usual price", Tone.WARNING));
                         rows.add(Ui.hint(e.name()));
                     });
         }

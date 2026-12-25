@@ -45,6 +45,11 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + (card.coins.startsWith("no") ? "" : " coins"), Tone.SUCCESS)), body);
     }
 
+    /** The source belongs to a number: "2.4k NPC", but "no price" alone. */
+    private static String coins(SackBook.Totals totals, String source) {
+        return coins(totals) + (totals.value() == 0 && totals.unpriced() > 0 ? "" : source);
+    }
+
     static String coins(SackBook.Totals totals) {
         if (totals.value() == 0 && totals.unpriced() > 0) return "no price";
         return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
@@ -101,7 +106,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
     }
 
     static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known, String source) {
-        return new SackCard(coins(total) + source, Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
+        return new SackCard(coins(total, source), Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
                 rows, total.full() + " full · " + (known == 0 ? "not read yet" : "oldest read " + age(oldest) + " ago"));
     }
 
@@ -116,7 +121,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         if (more > 0) body.add(Ui.hint("+" + more + " more"));
         String hint = "read " + age(group.ageMillis()) + " ago" + (doubt ? " · ~ is a guess" : "");
         body.add(group.ageMillis() >= stale * 3600000 ? Ui.chip(hint, Tone.WARNING) : Ui.hint(hint));
-        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total) + source, Tone.SUCCESS)), body);
+        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total, source), Tone.SUCCESS)), body);
     }
 
     static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing, String source) {
@@ -129,6 +134,6 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         for (String name : unread) body.add(Ui.hint(name + " · open it once"));
         if (missing > 0) body.add(Ui.hint(missing + (missing == 1 ? " change" : " changes") + " missed · open your sacks again"));
         if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
-        return Ui.card(Ui.header("Sacks", Ui.value(coins(total) + source, Tone.SUCCESS)), body);
+        return Ui.card(Ui.header("Sacks", Ui.value(coins(total, source), Tone.SUCCESS)), body);
     }
 }

@@ -342,7 +342,7 @@ public final class PetLevelProfit implements Feature {
                     + " coins/XP", q.gain().getAsLong() < 0 ? TooltipLine.RED : TooltipLine.GREEN));
         }
         if (shift) lines.add(new TooltipLine("Buy " + price(q.buy()) + " · Sell " + detail(q.sale())
-                + " (lowest " + price(q.lowest()) + ", 1-day average " + price(q.median()) + ") · fees "
+                + " (lowest " + price(q.lowest()) + ", usual 1d " + price(q.median()) + ") · fees "
                 + amount(Math.round(q.sale()) - q.net().orElseThrow()), TooltipLine.GRAY));
     }
 

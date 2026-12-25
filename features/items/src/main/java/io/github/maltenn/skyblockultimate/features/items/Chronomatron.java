@@ -145,7 +145,7 @@ public final class Chronomatron implements Feature {
         if (!reached && number > target) {
             reached = true;
             fire("goal_reached", fields);
-            if (settings.get(GOAL_LINE)) alerts.chat("Chronomatron goal passed (" + target + ")");
+            if (settings.get(GOAL_LINE)) alerts.chat("Chronomatron goal reached: round " + target);
         }
     }
 

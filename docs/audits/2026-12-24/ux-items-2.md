@@ -14,7 +14,7 @@ The game was not started: panel widths, some a little longer now, and live text 
 | Reforge advice | `Str`, `CD`, `CC`, `AS`, `120k roll` | `Strength`, `Crit Dmg`, `Crit Chance`, `Attack Speed`, `120k per roll` |
 | Craft plan | `64 crafts: ?` | `maybe ready` and "open your sacks once" |
 | Supercraft | `Max ?`, `Limit` | `Max unknown`, `Runs out` |
-| Item prices | `1d 940M · 3d 925M` | `average 1d 940M · 3d 925M` |
+| Item prices | `1d 940M · 3d 925M` | `usual 1d 940M · 3d 925M` |
 | Estimated value | `ench`, `aow`, `Raw cost` | `enchants`, `Art of War`, `Cost to build` |
 
 **Color was the only sign.** Marks added: worn (✓) and favorite (★) sets, the best way to sell (`best`), Fann's
@@ -56,3 +56,20 @@ use with one line and an example.
 - `sbu_shared`: "Rows on the card" against the word list's "line"; "Distance in blocks" against "Distance, blocks".
 - First half of items: City Project's button **+ Shopping list** adds to the Buy list and should carry that name.
 - `items.sack_watch` counts list entries it cannot read, but no text tells the player.
+
+## Second reading of round one (everyday, social, items, appearance)
+
+Every changed text was held against the code that shows it.
+
+| Where | Round one said | True, and now |
+| --- | --- | --- |
+| Bazaar flips | `Open Manage Orders to update` (that never cleared it) | `Some orders were missed` |
+| Reforge advice | `Fortune` for three different stats | `Mine Fortune`, `Farm Fortune`, `Forage Fortune` |
+| Calculator | `letter 1` for the third character | `(character 3)`, nothing when the sum just stops too early |
+| Usual prices (medians) | `average`, `today` | `usual`, `1 day` |
+| Hoppity collection | `found 10 times`, `to go` | `with all 10 copies`, `still gain` |
+| Sacks on Ironman | `no price NPC` | `no price` |
+| Settings lines | named "Merge repeats" and "HUD cards key", which no longer exist | the names on the screen |
+
+A Bazaar tax test and an auction panel test had become looser with the new words and are exact again.
+Open: cards send the player to `/widget`, `/tab` or `/tablist` for the same Hypixel menu; one word needs a live check.

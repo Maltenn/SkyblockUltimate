@@ -81,7 +81,7 @@ the game downloaded it: GitHub starts the job only a few times a day (#1277). Fr
 figures are the median of those. Runs come hours apart, so each value counts for the hours until the next run,
 6 at most; an average needs 3 values over 12 hours, or 6 over 36 (#1277, live since 2026-12-24). A mean, as other mods show,
 moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
-on the lowest BIN line: `Lowest BIN: 950M · average 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
+on the lowest BIN line: `Lowest BIN: 950M · usual 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
 
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
@@ -603,7 +603,7 @@ Auctions. Check price lore wording and order, whether it reaches `SkyblockItem.l
 unchanged, search title truncation, item and button names and slots in both views and
 confirmation, the optional confirm cost, stack counts and pet price keys.
 
-Outside this feature are the separate Browser card, local ranking and filters (`items.ah_browser`),
+Outside this feature are the separate Auction deals card, local ranking and filters (`items.ah_browser`),
 search overlay (`ah-search`), external history links (`ah-history-link`), per-item history
 in the card, pet level pricing, next-bid button comparisons, Cosmetics Browser, Your Bids
 and Dark Auction. Purchase blocking, delays and automatic clicks are permanently excluded.
@@ -1561,7 +1561,7 @@ Returning after a timer expired or a target was reached produces no catch-up ale
 ### Settings
 
 Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line`
-and `milestone_line` default on. `panel` defaults off: Factory upgrades has that side of `/cf`. Choose `off`, `golden` or `all` (default) for `stray_alert`.
+and `milestone_line` default on. `panel` defaults off: Chocolate Factory upgrades has that side of `/cf`. Choose `off`, `golden` or `all` (default) for `stray_alert`.
 `stray_sound` defaults to `ping` and `golden_sound` to `rare`. Both accept `ping`, `level_up`,
 `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` or `none`, with optional volume and pitch.
 The HUD card starts hidden. When enabled it appears during the hunt with eggs waiting
@@ -4416,7 +4416,7 @@ stale sacks give an upper bound and no exact total. Open the sack again to refre
 The age limit comes from Sack contents (24 hours by default).
 Materials you just handed in are unknown until the menu closes.
 
-Click **+ Shopping list** to add identified shortages with exact counts as local goals.
+Click **+ Buy list** to add identified shortages with exact counts as local goals.
 Goals include held units because the list subtracts them itself. Existing goals stay
 unchanged and the button hides if the new goals would exceed 12 slots. No server action.
 
