@@ -46,7 +46,7 @@ final class TamingCap {
 
     record Wanted(String name, Rarity tier) {
         String type() {
-            return name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
+            return Part.petType(name);
         }
 
         String label() {
@@ -244,7 +244,8 @@ final class TamingCap {
         var match = GeorgePatterns.PETS_PAGE.compiled().matcher(menu.title());
         // A search shows a pet twice under another page number.
         if (!match.matches() || contents.items().isEmpty()) return;
-        String page = match.group("page") == null ? "1/1" : match.group("page") + "/" + match.group("pages");
+        String page = match.group("page") != null ? match.group("page") + "/" + match.group("pages")
+                : match.group("tail") != null ? match.group("tail") + "/" + match.group("tails") : "1/1";
         String count = page.substring(page.indexOf('/'));
         var spare = new TreeSet<String>();
         for (var item : contents.items()) item.pet().filter(TamingCap::spare).ifPresent(pet -> spare.add(key(pet)));

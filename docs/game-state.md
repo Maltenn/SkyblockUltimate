@@ -490,7 +490,6 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
 | `menu.minion.held_coins` | observed | SkyHanni MinionFeatures.kt updateCoinsPerDay and Skyblocker ChestValue.java · `Held Coins: 151,389` |
 | `chat.minion.hopper_emptied` | observed | SkyHanni MinionFeatures.kt minion.chat.coin-colorless · `You received 3,520,690 coins!` |
-| `chat.minion.picked_up` | observed | SkyHanni MinionFeatures.kt minion.chat.pickup · `You picked up a minion!` |
 | `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
 | `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
 | `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
@@ -3278,7 +3277,7 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.your_skills.taming` | verified | Recording 2026-12-14_09-51-05 · `Taming LI` |
 | `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
 | `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
-| `menu.pets.page` | verified | The title of `menu.pets` without a search · `Pets (1/3)` |
+| `menu.pets.page` | verified | testkit recordings/live, without a search · `(1/3) Pets`; SkyHanni also has `Pets (1/3)` |
 
 ## Pet leveling (#580)
 
