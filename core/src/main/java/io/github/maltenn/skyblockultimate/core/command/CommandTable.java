@@ -281,6 +281,9 @@ public final class CommandTable {
                     .form("", "Show them").form("<time>", "Count down", "4m")
                     .form("start <timer> <time>", "Start timer a, b or c", "start a 4m")
                     .form("pause", "Pause, or go on").form("finish", "Stop it").form("reset", "Set it back"),
+            cmd("safari", Group.TRACK, "What your last Safari visits brought").also("critter", "critters")
+                    .needs("foraging.safari_runs", SKYBLOCK)
+                    .form("", "Your last visits"),
             cmd("collection", Group.TRACK, "How far to the next collection tier").also("collections", "tier", "tiers")
                     .needs("everyday.collections", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
                     .form("", "The closest ones").form("<collection>", "Follow one", "Wheat")

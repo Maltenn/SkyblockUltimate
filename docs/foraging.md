@@ -26,6 +26,7 @@ for the measurements and workloads.
 | [Forest Temple terracotta](#forest-temple-terracotta-foragingterracotta) (`foraging.terracotta`) | Galatea (`foraging_2`), Forest Temple | Turns remaining on each wrong floor block |
 | [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
 | [Capsules](#critter-capsules-foragingcapsule) (`foraging.capsule`) | Critter Safari (`safari`) | Target, time to the result, reappear marker and catch record |
+| [Safari visits](#safari-visits-foragingsafari_runs) (`foraging.safari_runs`) | All SkyBlock islands | What each Safari visit brought, `/sbu safari` |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
@@ -1438,6 +1439,23 @@ Only the next place has a beam and “Next Hideyho spot”.
 When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,
 up to nine blocks from it. Seeing his tag replaces place markers and line with his live mark and distance.
+
+### Safari visits (`foraging.safari_runs`)
+
+Every visit with at least one catch is kept: how long it took, the kinds you caught, the kinds your group caught and what
+the shards were worth. One small line sums it up when you are back out ("Safari: 21 kinds (12 yours) in 12m 4s, shards
+worth 340k"). `/sbu safari` lists the last five visits, how many kinds you get on average, and the kinds nobody caught in
+the visits kept (30 per profile, on this computer only). The hidden "Safari visit" card counts along, with one row per biome.
+
+- A kind counts once for everybody in the group, because each different critter gives the whole group its Hunting XP.
+- The group's part is what the game shares with you ("LOOT SHARE!"). A catch that gives you no shard is unknown to us, and
+  who caught it is not kept.
+- The catches and their worth come from [Shards](#shards-384), so its price source, your profile's
+  prices and its ignored shards count here too. With Shards off there is nothing to count.
+- A reconnect to the same server goes on with the visit. A game closed in the middle ends it at the last catch, without a line.
+
+Values: `foraging.safari_group_kinds`, `safari_seconds`, `safari_coins` and `safari_visits`. Trigger: `foraging.safari_ended`
+with `kinds`, `own`, `seconds` and `value` (-1 without prices).
 
 ### Values and rules
 
