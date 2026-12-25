@@ -11,8 +11,6 @@ enum TrophyTier {
         return valueOf(text.strip().toUpperCase(Locale.ROOT));
     }
 
-    private final String suffix = "." + name().toLowerCase(Locale.ROOT);
-
     String counter(String key) {
         return key + suffix;
     }

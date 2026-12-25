@@ -56,8 +56,6 @@ final class FrogBook {
     }
 
     int mask(String key) {
-        long[] row = counts.get(key);
-        if (row == null) return 0;
         int bits = 0;
         long[] row = row(key);
         for (int i = 0; i < row.length; i++) if (row[i] > 0) bits |= 1 << i;

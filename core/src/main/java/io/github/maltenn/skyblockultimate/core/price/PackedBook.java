@@ -39,7 +39,7 @@ record PackedBook(double[] prices, long[] amounts, int split, long sells, long b
         for (var entry : summary.getAsJsonArray()) {
             if (!entry.isJsonObject()) continue;
             var level = entry.getAsJsonObject();
-            double price = PriceTables.number(level, "pricePerUnit");
+            double price = PriceTables.coins(level.get("pricePerUnit"));
             long amount = count(level, "amount");
             long orders = count(level, "orders");
             if (price <= 0 || amount == 0 || orders == 0 || orders >= 1L << ORDER_BITS
