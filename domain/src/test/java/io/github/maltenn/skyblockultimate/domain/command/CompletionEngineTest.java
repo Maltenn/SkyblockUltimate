@@ -122,11 +122,14 @@ class CompletionEngineTest {
 
     @Test
     void contactsAndNames() {
-        assertTrue(rows("/call ").isEmpty());
-        menu("contacts", "Maddox");
-        assertEquals(List.of("maddox"), names("/call "));
+        assertEquals("ahone", names("/call aho").getFirst());
+        assertEquals(Optional.of("Captain Ahone"), rows("/call aho").getFirst().tooltip());
+        menu("contacts", "Captain Ahone");
+        assertEquals("ahone", names("/call ").getFirst(), "the player's own contacts first, by the name that works");
+        assertFalse(names("/call ").contains("captain ahone"));
+        menu("contacts", "Newcomer");
         engine.sent("call Jacob", on);
-        assertTrue(names("/call ").contains("jacob"));
+        assertEquals(List.of("jacob", "ahone", "newcomer"), names("/call ").subList(0, 3));
         learner.tab(new TabList(List.of("[23] [MVP+] Steve", "[VIP] Self"), List.of(), List.of()));
         learner.chat(new ChatReceived("From [VIP] Alice: hi"));
         learner.chat(new ChatReceived("Party > Bob: hi"));
