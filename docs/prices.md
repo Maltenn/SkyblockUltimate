@@ -310,7 +310,8 @@ single unused ID at the same level. Ambiguous names stay blue. A blank line must
 block within 60 lines. Custom data determines grades even when the displayed numeral differs.
 
 Ultimate enchants are bold purple, maximum gold, above table green, table level blue and
-underleveled grey. Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
+underleveled grey. Items other players `/show` in chat get the same lore on hover, read from their words alone
+(no custom data there; not checked live). Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
 book raises a cap, and a new ID can get a cap from the Bazaar alone. Efficiency starts with
 a cap of X on pickaxes, drills, gauntlets and shovels and V elsewhere.
 
