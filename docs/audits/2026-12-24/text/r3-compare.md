@@ -55,12 +55,13 @@ items `chocolate_shop`, `city_project`, `exp_share`, `experiment_profit`, `guard
 `griffin_check`, `collection_log`; garden `composter_upgrade`, `harvest_feast`, `visitor_log`, `contest_rewards`;
 foraging `fusion`, `hotf`, `quests`, `sweep`. Each has a row in the unproven list.
 
+## Fixed after this report
+
+`items.dungeon_salvage` no longer calls dungeon accessories and the Dungeonbreaker safe to salvage; `items.craft_cost` and
+`items.menu_value` pass over a potion icon that does not say which potion it is.
+
 ## Noted, not changed (logic, for the owners)
 
-- `items.dungeon_salvage` says "Salvage: safe" on dungeon accessories and tools (Treasure Artifact, InfiniPot,
-  Dungeonbreaker) without asking `ItemUpgrades.salvageable`.
-- `items.craft_cost` and `items.menu_value` take the Healer icon in Dungeoneering for a Water Bottle: Hypixel gives
-  that icon the id `POTION` ("Craft cost 6 · NPC shop", "Value" panel).
 - `items.protect_use` adds its line to icons of the stat breakdown and recipe pages.
 - `items.bazaar_watch`: "Placed 0m ago" is the time since we first saw the order; the page said "5h ago".
 - `garden.shops` values a Jacob's Ticket before Bazaar tax, `items.npc_shop` after it (1.25 % apart).

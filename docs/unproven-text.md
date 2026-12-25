@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 255 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 257 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 65 minutes. It can settle 78 texts, 41 of them among the 50 that most players meet.
+14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 52 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -124,13 +124,14 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in
 brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.
 
-### Every player, in the first hours (11, 1 off by default)
+### Every player, in the first hours (12, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Bazaar flips | [Bazaar] Claimed 150 coins from selling 5x Clay at 30 each! | Claim the coins of a filled sell offer (`hub.bazaar`) | No realised profit for a sell offer |
 | Cancelled orders | The words on the sign when you set your own price: price, coins or pay | Set a custom price for a Bazaar order (`hub.bazaar`) | No price suggestion on the sign |
 | Daily NPC sales | A sale for exactly 1 coin, or for part of a coin | Sell one Cobblestone to an NPC (`hub.npc_limit`) | That one sale is left out of the daily limit (a tiny amount) |
+| platform.capture | Hypixel ends a menu it sends slot by slot with a slot behind the menu's own | Open Your Skills, Museum and Gifts: the cards appear at once (`hub.menus`) | Cards beside a menu come up to 4 ticks late |
 | Minion storage | Time Between Actions: 14s / Max Storage: 64 | Open any minion and hover it in its menu (`hub.minion_text`) | No production estimate, and the storage size is guessed from the slots |
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
 | Supercraft maximum | ✖ in front of an ingredient you lack | Open a recipe you cannot craft and hover Supercraft (`hub.supercraft`) | The card does not name the missing ingredient |
@@ -140,7 +141,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (39, 1 off by default)
+### Most active players, every week (40, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -181,6 +182,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Garden level | Earn Garden experience by as the first lore line of the Garden icon in the SkyBlock Menu | Open the SkyBlock Menu in the Garden and hover the Garden icon (`garden.level_stereo`) | Garden XP is not read from that one menu (Desk and Garden Levels are proven) |
 | Rabbit collection | COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit | Open a page of Hoppity's Collection in /cf (`events.hoppity_collection`) | Opening the collection does not store rabbits by rarity |
 | Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
+| Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
@@ -342,7 +344,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | George or auction | Sell for 2,000 coins | Show George a pet at Pet Care (`hub.menus`) | No advice beside George's offer |
 | Item details | Price paid: 100,000,000 Coins on a Midas' Sword or Staff | Hover a Midas' Sword or Staff (`hub.item_details`) | No line about the way to the full bonus |
 | Wiki lookup | Wheat (1/10) | Press the wiki key on an item with a counter in its name (`hub.search`) | A wrong wiki page name |
-| Ability areas | -N Mana (Gravity Storm) in the action bar (Odin says it is gone since October) | Cast Gravity Storm once (`hub.abilities`) | The Gyro area never turns grey on cooldown |
+| Ability cooldowns | Gravity Storm plays entity.enderman.teleport, pitch 0.619, volume 1 | Cast Gravity Storm once and look at the cooldown card and the ring (`hub.abilities`) | No timer, and the Gyro area never turns grey |
 | Fire Freeze Staff | -500 Mana (Freeze) in the action bar | Use the Fire Freeze Staff (`hub.abilities`) | The cast is not confirmed, the item use still starts it |
 | Ability cooldowns, Etherwarp preview | Mana Cost: 50% of max | Click an ability that costs half your mana without enough mana (`hub.abilities`) | The cost counts as zero: a click starts the timer even when the ability did not fire |
 | Ragnarock Axe | +100 Strength in the ability lore | Hover a Ragnarock Axe (`hub.abilities`) | The gained Strength is not shown |

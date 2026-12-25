@@ -98,6 +98,8 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
 
     private CraftCostLines.View evaluate(Hover request) {
         String key = request.key;
+        // A potion whose kind is unknown, or an icon with its id (the Healer class), is not the Water Bottle.
+        if (key.equals("POTION")) return CraftCostLines.View.EMPTY;
         var recipe = graph.production(key);
         if (recipe.isEmpty()) return CraftCostLines.View.EMPTY;
         var direct = graph.direct(key);
