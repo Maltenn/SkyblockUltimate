@@ -13,7 +13,7 @@ public record SoundChoice(Kind kind, String name, double volume, double pitch) {
     public enum Kind { CUE, GAME, FILE, NONE }
 
     private static final Pattern FILE = Pattern.compile("[A-Za-z0-9 _.()-]{1,64}");
-    private static final Pattern GAME = Pattern.compile("(?:[a-z0-9_.-]+:)?[a-z0-9_.-]+");
+    private static final Pattern GAME = Pattern.compile("(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+");
     private static final Pattern SPEC = Pattern.compile(
             "(?i)(file:\\s*\"[^\"]+\"|(?:file:|game:)\\s*\\S+|\\S+)(?:\\s+(\\S+))?(?:\\s+(\\S+))?");
 

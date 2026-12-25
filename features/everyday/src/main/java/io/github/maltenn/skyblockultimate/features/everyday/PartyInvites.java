@@ -49,6 +49,8 @@ final class PartyInvites {
     Invite invited(String player, long lasts, long now) {
         boolean again = player.equalsIgnoreCase(disbandedBy) && now - disbandedAt < LASTS_MILLIS;
         gone(player);
+        // Whoever booped and then invites wants you in their party, not an invite to yours.
+        if (player.equalsIgnoreCase(booper)) answered();
         var invite = new Invite(player, now, now + lasts, again);
         open.addFirst(invite);
         if (open.size() > KEEP) open.removeLast();

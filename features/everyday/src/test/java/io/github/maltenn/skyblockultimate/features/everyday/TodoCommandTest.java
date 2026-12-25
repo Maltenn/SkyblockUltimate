@@ -30,6 +30,16 @@ class TodoCommandTest {
         assertEquals("1,15", edit("reset test 15, 1 5").find("test").reset());
         assertEquals(5, edit("reset test 1,15 5").find("test").hour());
         assertEquals("31", edit("reset test last").find("test").reset());
+        // As the card and the list write it.
+        for (String hour : List.of("5 PM", "5pm", "17", "17:00")) {
+            assertEquals(17, edit("reset test 1,15 " + hour).find("test").hour(), hour);
+            assertEquals(17, edit("reset test mon fri " + hour).find("test").hour(), hour);
+            assertEquals("mon,fri", edit("reset test mon, fri " + hour).find("test").reset(), hour);
+        }
+        assertEquals(0, edit("reset test daily 12 AM").find("test").hour());
+        assertEquals(12, edit("reset test daily 12 PM").find("test").hour());
+        for (String wrong : List.of("13 PM", "0 am", "5:30", "24", "noon"))
+            assertThrows(IllegalArgumentException.class, () -> TodoCommand.run(saved, "reset test daily " + wrong), wrong);
         assertEquals("minecraft:cake", edit("icon test cake").find("test").icon());
         assertEquals("minecraft:cake", edit("label test Again").find("test").icon());
         assertThrows(IllegalArgumentException.class, () -> TodoCommand.run(saved, "icon test a cake"));

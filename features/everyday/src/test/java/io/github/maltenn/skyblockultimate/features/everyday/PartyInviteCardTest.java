@@ -194,6 +194,21 @@ class PartyInviteCardTest {
     }
 
     @Test
+    void whoeverInvitesAfterABoopNeedsNoInvite() {
+        game.kernel().settings().set(PartyInviteCard.BOOP, true);
+        chat("From nea89o: Boop!");
+        invite("[VIP] nea89o");
+        offers.seen(Kind.ACCEPT_INVITE, true);
+        advance(1);
+        assertEquals(Press.SENT, offers.press(Kind.ACCEPT_INVITE, sent::add));
+        assertFalse(boop(), "joining is the answer");
+        assertTrue(offers.offering(Kind.INVITE).isEmpty());
+        chat("You have joined [VIP] nea89o's party!");
+        assertFalse(boop());
+        assertEquals(List.of("party accept nea89o"), sent);
+    }
+
+    @Test
     void anInviteGoesBeforeABoop() {
         game.kernel().settings().set(PartyInviteCard.BOOP, true);
         chat("From nea89o: Boop!");

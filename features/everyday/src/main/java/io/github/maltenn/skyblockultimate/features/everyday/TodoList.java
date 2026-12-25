@@ -41,7 +41,7 @@ public final class TodoList implements EditList {
             when = t.weekly() ? "On " + t.reset().replace(",", ", ") + " at " + at
                     : "Every month, " + t.monthWords() + ", at " + at;
             String days = t.reset().replaceFirst("(^|,)31$", "$1last").replace(",", ", ");
-            fields.add(new Field("days", "Days", Type.LINE, days + (t.hour() == 0 ? "" : " at " + t.hour()),
+            fields.add(new Field("days", "Days", Type.LINE, days + (t.hour() == 0 ? "" : " at " + (clock.equals("12h") ? at : t.hour())),
                     t.weekly() ? "mon, fri at 5" : "1, 15, last at 5"));
         } else if (t.timed()) {
             boolean hours = t.reset().equals("hours");
