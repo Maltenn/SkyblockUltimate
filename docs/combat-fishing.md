@@ -1182,7 +1182,7 @@ estimated kills and your session spawns. Death ends tracking. After 15 seconds m
 or leaving the island clears sightings and claims.
 
 The [game notes](game/crimson-kuudra-rift.md#vanquisher) put base odds at 1 in 640 per kill,
-then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts your own non-Vanquisher kills,
+then x2 at 640, and certain after 750 (patch 0.27.2); from 640 on the card counts down to that. The estimate counts your own non-Vanquisher kills,
 resets on your spawn and saves per profile every 25 kills, on reset and on deactivation.
 Your own kill is a mob you left-clicked within about ten seconds of its death, or a bow or ability kill
 that shows Combat XP (#1360). The multiplier is an estimate of the streak bonus only.

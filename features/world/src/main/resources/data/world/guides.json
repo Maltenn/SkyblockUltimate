@@ -194,7 +194,7 @@
           "text": ["Type /warp garden", "Locked? Talk to Sam first"],
           "at": {"island": "garden"},
           "done": {"type": "island", "name": "garden"},
-          "source": "islands-and-travel-scrolls.md#islands-and-how-to-reach-them"
+          "source": "islands-and-travel-scrolls.md#opening-the-islands-in-a-sensible-order"
         },
         {
           "id": "wheat",
@@ -283,20 +283,20 @@
         {
           "id": "class",
           "title": "Pick a class",
-          "text": ["Healer and Tank are easiest at first", "The only one of a class: double bonus"],
-          "source": "dungeons.md#picking-a-class"
+          "text": ["Berserk is the easiest start", "Only one of a class: more bonus"],
+          "source": "dungeons.md#classes"
         },
         {
           "id": "entrance",
           "title": "Play the Entrance",
           "text": ["Learn the rooms, secrets and the map", "Its boss is The Watcher"],
-          "source": "dungeons.md#floor-by-floor"
+          "source": "dungeons.md#the-floors-at-a-glance"
         },
         {
           "id": "floor_1",
           "title": "Clear Floor I",
           "text": ["Needs Catacombs Level 1", "Boss: Bonzo"],
-          "source": "dungeons.md#floor-by-floor"
+          "source": "dungeons.md#the-floors-at-a-glance"
         },
         {
           "id": "chest",

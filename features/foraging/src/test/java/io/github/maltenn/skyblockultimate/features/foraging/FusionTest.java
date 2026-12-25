@@ -277,8 +277,8 @@ class FusionTest {
         // Two shards come out: 400 for 100, six more times.
         view = draw(-1, false);
         assertTrue(view.contains("×6 · +1.8k"), view);
-        assertTrue(draw(7, false).contains("2 Birries"));
-        assertFalse(draw(9, false).contains("Birries"));
+        assertTrue(draw(19, false).contains("2 Birries"));
+        assertFalse(draw(21, false).contains("Birries"));
         confirm();
         assertEquals(300, values.get(PROFIT).orElseThrow());
         assertTrue(draw(-1, false).contains("x2"));
@@ -288,7 +288,7 @@ class FusionTest {
         assertTrue(draw(-1, false).contains("×6 · +1.8k"));
         settings.set(KNOWN, false);
         assertFalse(draw(-1, false).contains("+1.8k"));
-        assertFalse(draw(7, false).contains("2 Birries"));
+        assertFalse(draw(19, false).contains("2 Birries"));
         settings.set(KNOWN, true);
         game.prices().bazaar("SHARD_BOLT", 40, 30);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
