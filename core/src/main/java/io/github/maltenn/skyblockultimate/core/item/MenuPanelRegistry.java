@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
@@ -20,7 +21,9 @@ import io.github.maltenn.skyblockultimate.core.ui.LayoutMemo;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -36,6 +39,38 @@ public final class MenuPanelRegistry implements MenuPanels {
 
     private record Entry(Id owner, Provider provider, PartProvider parts) {
     }
+
+    /** The room beside the menu. Its width is known; its height may depend on the side the panels take. */
+    public interface Room {
+        float maxWidth();
+
+        /** @param naturalWidth how wide the panels would like to be, which decides their side */
+        float maxHeight(float naturalWidth);
+
+        /** That width, and any height. */
+        static Room wide(float maxWidth) {
+            return new Room() {
+                @Override
+                public float maxWidth() {
+                    return maxWidth;
+                }
+
+                @Override
+                public float maxHeight(float naturalWidth) {
+                    return Float.POSITIVE_INFINITY;
+                }
+            };
+        }
+    }
+
+    /** A card that does not show all its rows: where it is, and how far the wheel moves them. */
+    private record Cut(Rect area, int card, int furthest) {
+    }
+
+    private List<Cut> cuts = List.of();
+    /** How many rows down each card is, while one menu is open. */
+    private final Map<Integer, Integer> moved = new HashMap<>();
+    private String movedIn = "";
 
     /** Laying out and drawing all panels; what a provider does is on its feature's bill ({@link CostMeter}). */
     private static final Id CARD = Id.of("core.menu_panels");
@@ -56,6 +91,10 @@ public final class MenuPanelRegistry implements MenuPanels {
     private boolean hoverShift;
     private Theme hoverTheme;
     private Size hoverSize = Size.ZERO;
+    private float hoverMaxWidth;
+    private float hoverMaxHeight;
+    private ElementLayout hoverFrom;
+    private ElementLayout hoverNarrow;
 
     private final ClientThread thread;
     private final ErrorSink errors;
@@ -64,6 +103,7 @@ public final class MenuPanelRegistry implements MenuPanels {
     private MenuContents built;
     private Theme builtTheme;
     private float builtWidth;
+    private float builtHeight;
     private float naturalWidth;
 
     public float naturalWidth() {
@@ -119,11 +159,20 @@ public final class MenuPanelRegistry implements MenuPanels {
     }
 
     public Size hover(Menu menu, MenuItem hovered, boolean shiftDown, Theme theme, ElementLayout layout) {
+        return hover(menu, hovered, shiftDown, theme, layout, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
+    }
+
+    /** The card of the hovered slot, no larger than given: a wider one wraps its rows, a taller one folds them. */
+    public Size hover(Menu menu, MenuItem hovered, boolean shiftDown, Theme theme, ElementLayout layout,
+                      float maxWidth, float maxHeight) {
         // MenuItem equality includes the slot, even for two otherwise identical icons.
         if (hovered.equals(hoverItem) && menu.title().equals(hoverTitle)
-                && shiftDown == hoverShift && theme == hoverTheme) {
+                && shiftDown == hoverShift && theme == hoverTheme
+                && maxWidth == hoverMaxWidth && maxHeight == hoverMaxHeight) {
             return hoverSize;
         }
+        hoverMaxWidth = maxWidth;
+        hoverMaxHeight = maxHeight;
         hoverItem = hovered;
         cardPart = null;
         hoverTitle = menu.title();
@@ -135,9 +184,7 @@ public final class MenuPanelRegistry implements MenuPanels {
             try {
                 Element panel = entry.provider().panel(menu, hovered, shiftDown);
                 if (panel == null || panel instanceof Element.Empty) continue;
-                LayoutNode node = layout.layout(panel, Constraints.UNBOUNDED);
-                layout.paint(node, 0, 0, theme, hoverList);
-                hoverSize = new Size(node.width(), node.height());
+                paintHover(panel, layout, theme, maxWidth, maxHeight);
                 break;
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 hoverList.clear();
@@ -147,8 +194,37 @@ public final class MenuPanelRegistry implements MenuPanels {
         return hoverSize;
     }
 
-    /** Lays out the card of the part under the pointer; draw it with {@link #hoverDrawList}. Zero for none. */
+    private void paintHover(Element card, ElementLayout layout, Theme theme, float maxWidth, float maxHeight) {
+        ElementLayout used = layout;
+        Constraints limits = Constraints.UNBOUNDED;
+        LayoutNode node = layout.layout(Element.column(GAP, card), limits);
+        if (node.width() > maxWidth) {
+            if (layout != hoverFrom) {
+                hoverFrom = layout;
+                hoverNarrow = layout.forNarrowPanels();
+            }
+            used = hoverNarrow;
+            limits = Constraints.loose(maxWidth, Float.POSITIVE_INFINITY);
+            node = used.layout(Element.column(GAP, card), limits);
+        }
+        if (node.height() > maxHeight) {
+            var folded = PanelFold.fold(List.of(card), node, GAP, maxHeight, hintHeight(used), i -> 0, false);
+            node = used.layout(Element.column(GAP, folded.panels()), limits);
+        }
+        used.paint(node, 0, 0, theme, hoverList);
+        hoverSize = new Size(node.width(), node.height());
+    }
+
+    private static float hintHeight(ElementLayout layout) {
+        return layout.layout(Ui.hint("+1"), Constraints.UNBOUNDED).height();
+    }
+
     public Size card(PanelPart part, boolean shiftDown, Theme theme, ElementLayout layout) {
+        return card(part, shiftDown, theme, layout, Float.POSITIVE_INFINITY);
+    }
+
+    /** Lays out the card of the part under the pointer; draw it with {@link #hoverDrawList}. Zero for none. */
+    public Size card(PanelPart part, boolean shiftDown, Theme theme, ElementLayout layout, float maxHeight) {
         if (part == cardPart && shiftDown == hoverShift && theme == hoverTheme) {
             return hoverSize;
         }
@@ -162,9 +238,7 @@ public final class MenuPanelRegistry implements MenuPanels {
             try {
                 Element card = part.card().get().show(shiftDown);
                 if (card != null && !(card instanceof Element.Empty)) {
-                    LayoutNode node = layout.layout(card, Constraints.UNBOUNDED);
-                    layout.paint(node, 0, 0, theme, hoverList);
-                    hoverSize = new Size(node.width(), node.height());
+                    paintHover(card, layout, theme, Float.POSITIVE_INFINITY, maxHeight);
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 hoverList.clear();
@@ -209,7 +283,14 @@ public final class MenuPanelRegistry implements MenuPanels {
 
     /** Only constrain the column when its natural width exceeds the wider side of the menu. */
     public Size update(MenuContents contents, Theme theme, ElementLayout layout, float maxWidth) {
-        if (!dirty && contents.equals(built) && theme == builtTheme && maxWidth == builtWidth) {
+        return update(contents, theme, layout, Room.wide(maxWidth));
+    }
+
+    /** As above, and a column taller than the room folds its tallest cards ({@link PanelFold}). */
+    public Size update(MenuContents contents, Theme theme, ElementLayout layout, Room room) {
+        float maxWidth = room.maxWidth();
+        if (!dirty && contents.equals(built) && theme == builtTheme && maxWidth == builtWidth
+                && room.maxHeight(naturalWidth) == builtHeight) {
             return size;
         }
         Id before = CostMeter.enter(CARD);
@@ -224,13 +305,14 @@ public final class MenuPanelRegistry implements MenuPanels {
                 rows.clear();
                 narrowRows.clear();
             }
-            return rebuild(contents, theme, maxWidth);
+            return rebuild(contents, theme, room);
         } finally {
             CostMeter.leave(before);
         }
     }
 
-    private Size rebuild(MenuContents contents, Theme theme, float maxWidth) {
+    private Size rebuild(MenuContents contents, Theme theme, Room room) {
+        float maxWidth = room.maxWidth();
         dirty = false;
         builtWidth = maxWidth;
         built = contents;
@@ -238,6 +320,12 @@ public final class MenuPanelRegistry implements MenuPanels {
         List<Element> panels = new ArrayList<>();
         List<Entry> shown = new ArrayList<>();
         parts = List.of();
+        cuts = List.of();
+        String title = contents.menu().map(Menu::title).orElse("");
+        if (!title.equals(movedIn)) {
+            movedIn = title;
+            moved.clear();
+        }
         for (Entry entry : List.copyOf(providers)) {
             Id self = CostMeter.enter(entry.owner());
             try {
@@ -255,6 +343,7 @@ public final class MenuPanelRegistry implements MenuPanels {
         drawList.clear();
         if (panels.isEmpty()) {
             naturalWidth = 0;
+            builtHeight = room.maxHeight(0);
             size = Size.ZERO;
             return size;
         }
@@ -267,6 +356,18 @@ public final class MenuPanelRegistry implements MenuPanels {
             layout = narrow;
             narrowRows.begin();
             node = layout.layout(column, Constraints.loose(maxWidth, Float.POSITIVE_INFINITY));
+        }
+        builtHeight = room.maxHeight(naturalWidth);
+        if (builtHeight > 0 && node.height() > builtHeight) {
+            var folded = PanelFold.fold(panels, node, GAP, builtHeight, hintHeight(layout),
+                    card -> moved.getOrDefault(card, 0), true);
+            node = layout.layout(Element.column(GAP, folded.panels().stream()
+                            .filter(panel -> !(panel instanceof Element.Empty)).toList()),
+                    layout == wide ? Constraints.UNBOUNDED : Constraints.loose(maxWidth, Float.POSITIVE_INFINITY));
+            while (node.children().size() < shown.size()) shown.removeLast();
+            List<Cut> found = new ArrayList<>();
+            for (var cut : folded.folded()) area(node, 0, 0, cut, found);
+            cuts = found;
         }
         layout.paint(node, 0, 0, theme, drawList);
         List<Part> found = new ArrayList<>();
@@ -281,6 +382,37 @@ public final class MenuPanelRegistry implements MenuPanels {
         parts = found;
         size = new Size(node.width(), node.height());
         return size;
+    }
+
+    private static void area(LayoutNode node, float x, float y, PanelFold.Folded cut, List<Cut> out) {
+        if (node.element() == cut.element()) {
+            out.add(new Cut(new Rect(x, y, node.width(), node.height()), cut.card(), cut.furthest()));
+            return;
+        }
+        if (node.element() instanceof Element.Box) return;
+        for (int i = 0; i < node.children().size(); i++) {
+            area(node.children().get(i), x + node.childX()[i], y + node.childY()[i], cut, out);
+        }
+    }
+
+    /**
+     * The wheel over a point of the panels, positive for down. Moves the rows of a card that does not show them all.
+     *
+     * @return whether there is such a card, so the menu does not get the wheel as well
+     */
+    public boolean wheel(float x, float y, int rows) {
+        for (Cut cut : cuts) {
+            if (cut.area().contains(x, y)) {
+                int from = Math.min(moved.getOrDefault(cut.card(), 0), cut.furthest());
+                int to = Math.clamp(from + rows, 0, cut.furthest());
+                if (to != from) {
+                    moved.put(cut.card(), to);
+                    refresh();
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void parts(Id owner, LayoutNode node, float x, float y, PartProvider provider, List<Part> out) {

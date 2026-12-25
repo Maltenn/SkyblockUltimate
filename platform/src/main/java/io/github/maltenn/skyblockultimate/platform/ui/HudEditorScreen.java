@@ -121,6 +121,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         return frames;
     }
 
+    /** The message on screen now, empty for none. For the game test. */
+    public String status() {
+        return status;
+    }
+
     @Override
     protected void init() {
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));

@@ -42,6 +42,10 @@ and never touches the player. It is rebuilt only when the pieces, the skin or th
 costs one entity draw per frame. The game has one texture for entities in the GUI, so a second set in the
 same frame would show the wrong armor: show one at a time.
 
+A menu panel gets the width and height of the free side. A row too long for it puts its value under the name
+(`NarrowRows`), so a name is never cut for its value; a sentence wraps at its words. A column too tall folds its tallest
+cards (`PanelFold`): title and warnings stay, the last line counts the missing rows, and the wheel over the card moves them.
+
 A row of a menu panel can open a card beside the menu: return `PanelPart.card(shift -> ...)` from the
 panel's `PartProvider`. It shares its place with the card of a hovered slot.
 
