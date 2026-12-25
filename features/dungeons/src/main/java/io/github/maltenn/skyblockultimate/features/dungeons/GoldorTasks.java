@@ -24,6 +24,7 @@ public final class GoldorTasks implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> COMPACT = Setting.toggle(ID + ".compact", false).more();
     public static final Setting<Boolean> TALLY = Setting.toggle(ID + ".tally", true).more();
+    public static final Setting<Boolean> MELODY = Setting.toggle(ID + ".melody", true);
     public static final Setting<Boolean> SHOW_NEAREST = Setting.toggle(ID + ".nearest", true).more();
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
     public static final Setting<Boolean> MARK_TERMINALS = Setting.toggle(ID + ".mark_terminals", true);
@@ -71,6 +72,7 @@ public final class GoldorTasks implements Feature {
     private Subscription demand, hide;
     private GoldorSpots spots;
     private String self = "";
+    private final MelodyCalls melody = new MelodyCalls();
     private Output<GoldorCard> card;
     private Output<Long> section;
     private Output<Long> done;
@@ -130,7 +132,7 @@ public final class GoldorTasks implements Feature {
                 .placement(Placement.below(Id.of("dungeons.term_times"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(GoldorTasks::content)
                 .preview(CARD, GoldorCard.preview()).build()));
-        for (var setting : List.of(HUD, COMPACT, TALLY, SHOW_NEAREST, MARKS, MARK_TERMINALS,
+        for (var setting : List.of(HUD, COMPACT, TALLY, MELODY, SHOW_NEAREST, MARKS, MARK_TERMINALS,
                 MARK_LEVERS, MARK_DEVICES, MAX_MARKS, ALERT_LAST, SOUND)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
@@ -141,6 +143,12 @@ public final class GoldorTasks implements Feature {
         context.own(chat.on(id, TickPatterns.STORM_DEFEATED, m -> begin(true)));
         context.own(chat.on(id, SplitCues.STORM.cue(), m -> begin(true)));
         context.own(chat.on(id, SimonPatterns.PROGRESS, this::progress));
+        context.own(chat.on(id, MelodyCalls.CALL, m -> {
+            if (demand == null || m.group("player").equalsIgnoreCase(self)) return;
+            melody.heard(m.group("player"), MelodyCalls.progress(m.group("done"), m.group("total"), m.group("percent")), time.millis());
+            refresh();
+        }));
+        context.own(chat.on(id, DungeonCallouts.DEATH, m -> melody.done(m.group("text").strip().split(" ", 2)[0])));
         context.own(chat.on(id, GoldorPatterns.GATE, m -> gateDestroyed()));
         context.own(chat.on(id, SplitCues.TERMS.cue(), m -> finish()));
         context.own(chat.on(id, SplitCues.GOLDOR.cue(), m -> {
@@ -235,6 +243,7 @@ public final class GoldorTasks implements Feature {
 
     private void clear() {
         release();
+        melody.clear();
         phase.board = null;
         spots = null;
         refresh();
@@ -265,6 +274,7 @@ public final class GoldorTasks implements Feature {
             case "activated a lever" -> Kind.LEVER;
             default -> Kind.DEVICE;
         };
+        if (kind == Kind.TERMINAL) melody.done(name);
         int count = Integer.parseInt(match.group("done")), size = Integer.parseInt(match.group("total"));
         hear(board -> board.progress(name, kind, count, size, self));
         var change = phase.board.progress(name, kind, count, size, self);
@@ -340,7 +350,8 @@ public final class GoldorTasks implements Feature {
                 : name + " " + Math.round(spots.distance(closest)) + " m";
         card.update(board == null || !settings.get(HUD) ? null : new GoldorCard(s, settings.get(COMPACT),
                 label, spots == null ? List.of() : spots.open(number).stream().map(m -> m.place().number()).filter(n -> n > 0).toList(),
-                settings.get(TALLY) ? board.players(self) : List.of(), self));
+                settings.get(TALLY) ? board.players(self) : List.of(), self,
+                settings.get(MELODY) && s != null ? melody.open(time.millis()) : List.of()));
     }
 
     private void marks() {

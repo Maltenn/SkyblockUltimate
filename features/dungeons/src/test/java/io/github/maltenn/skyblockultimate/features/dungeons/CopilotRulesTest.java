@@ -178,4 +178,12 @@ class CopilotRulesTest implements ValueReader {
         data.put(ChestProfit.BEST_PROFIT, 1500L);
         assertEquals("Open the Obsidian chest · 1.5k", line());
     }
+
+    @Test void leaped() {
+        data.put(DungeonCard.STAGE, "boss");
+        data.put(SpeedrunRoles.JOB, "Hold the left pad");
+        assertEquals("Hold the left pad", line());
+        data.put(LeapCount.COUNT, new LeapGather.Count(List.of("Alex", "Sam"), List.of("Kim")));
+        assertEquals("Leaped to you 2/3", line());
+    }
 }

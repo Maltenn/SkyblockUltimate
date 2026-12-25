@@ -9,7 +9,10 @@ import java.util.zip.*;
 
 final class RoomMarkCode {
     private static final String PREFIX = "SBU-DR1:";
-    /** Adds kind, pack, colour, shape and size to each line. Only written when a mark needs it. */
+    /**
+     * Adds kind, pack, colour, shape and size to each line, and phase and class to a boss mark that has one. Only written
+     * when a mark needs it. An older version skips the boss marks and takes the rest.
+     */
     private static final String STYLED = "SBU-DR2:";
     private static final int LIMIT = 256 * 1024;
     record Preview(List<RoomMark> marks, int skipped) {}
@@ -18,7 +21,8 @@ final class RoomMarkCode {
         boolean plain = marks.stream().allMatch(RoomMark::plain);
         String rows = marks.stream().filter(m -> !m.learned()).map(m -> m.room() + "|" + m.x()
                 + "|" + m.y() + "|" + m.z() + "|" + m.label() + (plain ? "" : "|" + m.kind() + "|" + m.pack() + "|"
-                + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size())).collect(Collectors.joining("\n"));
+                + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size()
+                + (m.limited() ? "|" + m.phase() + "|" + m.cls() : ""))).collect(Collectors.joining("\n"));
         return pack(plain ? PREFIX : STYLED, rows);
     }
 
@@ -42,13 +46,13 @@ final class RoomMarkCode {
         String[] lines = rows.isEmpty() ? new String[0] : rows.split("\n", RoomMarkBook.MAX + 1);
         if (lines.length > RoomMarkBook.MAX) throw new IllegalArgumentException("More than 600 marks");
         for (var line : lines) {
-            String[] f = line.split("\\|", 11);
-            if (f.length != (styled ? 10 : 5) || !RoomMarkBook.ROOMS.contains(f[0])) continue;
+            String[] f = line.split("\\|", 13);
+            if (f.length != (styled ? 10 : 5) && !(styled && f.length == 12) || !RoomMarkBook.known(f[0])) continue;
             try {
                 marks.add(new RoomMark(f[0], styled ? f[5] : "mark", Integer.parseInt(f[1]), Integer.parseInt(f[2]),
                         Integer.parseInt(f[3]), f[4], 0, "imported",
                         styled ? new RoomMarkLook(RoomMarkLook.color(f[7]), f[8], f[9]) : RoomMarkLook.PLAIN,
-                        styled ? f[6] : RoomMark.IMPORTED));
+                        styled ? f[6] : RoomMark.IMPORTED, f.length == 12 ? f[10] : "", f.length == 12 ? f[11] : ""));
             } catch (IllegalArgumentException damaged) {
                 // Count this row in skipped.
             }

@@ -4,10 +4,11 @@ import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /** One room's marks for the editor: a heading per pack, then the secrets found here. */
 final class RoomMarkList implements EditList {
-    private static final String FOUND = "Found";
+    private static final String FOUND = "Found", ANY = "any";
     private static final List<Option> SHAPES = List.of(new Option("edges", "Edges"), new Option("box", "Box"),
             new Option("flat", "Flat"), new Option("name", "Name"));
     private static final List<Option> SIZES = List.of(new Option("small", "Small"), new Option("normal", "Normal"),
@@ -30,6 +31,10 @@ final class RoomMarkList implements EditList {
         this.live = live;
     }
 
+    private static Option phase(String phase) { return new Option(phase, RoomMark.phaseName(phase)); }
+
+    private static List<Option> choices(Option any, Stream<Option> others) { return Stream.concat(Stream.of(any), others).toList(); }
+
     @Override public String title() { return room; }
     @Override public String hint() { return "Look at a block and type /sbu room add <name>"; }
 
@@ -50,13 +55,22 @@ final class RoomMarkList implements EditList {
         var packs = new TreeSet<>(book.packs().keySet());
         packs.add(book.current());
         packs.add(m.pack());
-        return new Entry(id(m), m.label().isEmpty() ? kind : m.label(), at, m.pack(), book.shown(m), argb, List.of(
+        var fields = new ArrayList<>(List.of(
                 new Field("label", "Name", Type.TEXT, m.label()),
                 new Field("kind", "Kind", Type.CHOICE, m.kind(), KINDS),
                 new Field("shape", "Marker", Type.CHOICE, m.look().shape().isEmpty() ? m.warp() ? "flat" : "edges" : m.look().shape(), SHAPES),
                 new Field("size", "Size", Type.CHOICE, m.look().size().isEmpty() ? m.warp() ? "small" : "normal" : m.look().size(), SIZES),
                 new Field("color", "Color", Type.COLOR, m.look().hex()),
                 new Field("pack", "Pack", Type.CHOICE, m.pack(), packs.stream().map(p -> new Option(p, p)).toList())));
+        if (BossRoom.is(room)) {
+            var phases = BossRoom.phases(room);
+            if (!phases.isEmpty()) fields.add(new Field("phase", "Phase", Type.CHOICE, m.phase().isEmpty() ? ANY : m.phase(),
+                    choices(new Option(ANY, "Whole fight"), phases.stream().map(RoomMarkList::phase))));
+            fields.add(new Field("class", "Class", Type.CHOICE, m.cls().isEmpty() ? ANY : m.cls(),
+                    choices(new Option(ANY, "Everyone"), Arrays.stream(DungeonClass.values()).map(c -> new Option(c.id, c.display)))));
+        }
+        return new Entry(id(m), m.label().isEmpty() ? kind : m.label(), m.limited() ? m.when() + " · " + at : at, m.pack(),
+                book.shown(m), argb, fields);
     }
 
     private Optional<RoomMark> find(String id) {
@@ -74,6 +88,8 @@ final class RoomMarkList implements EditList {
             case "size" -> old.looking(new RoomMarkLook(look.rgb(), look.shape(), value));
             case "color" -> old.looking(new RoomMarkLook(RoomMarkLook.color(value), look.shape(), look.size()));
             case "pack" -> old.in(value);
+            case "phase" -> old.during(value.equals(ANY) ? "" : value);
+            case "class" -> old.by(value.equals(ANY) ? "" : value);
             default -> old;
         };
         if (!next.equals(old) && book.replace(old, next)) save.run();

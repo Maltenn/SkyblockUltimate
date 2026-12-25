@@ -5,11 +5,13 @@ import io.github.maltenn.skyblockultimate.features.dungeons.GoldorBoard.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-record GoldorCard(Section section, boolean compact, String nearest, List<Integer> open, List<Player> players, String self) {
+record GoldorCard(Section section, boolean compact, String nearest, List<Integer> open, List<Player> players, String self,
+        List<MelodyCalls.Call> melody) {
     static GoldorCard preview() {
         return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 3 14 m", List.of(3, 5),
                 List.of(new Player("Alex", 2, 0, 1, 0), new Player("Sam", 1, 0, 0, 0),
-                        new Player("Jo", 0, 1, 0, 0)), "Alex");
+                        new Player("Jo", 0, 1, 0, 0)), "Alex",
+                List.of(new MelodyCalls.Call("Sam", "2/3")));
     }
 
     Element render(boolean expanded) {
@@ -46,6 +48,7 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
                     s.left() == 0 ? "Opening" : "Closed", tone(s.gate())));
         }
         if (s.unknown() > 0) rows.add(Ui.hint("+" + s.unknown() + " not read"));
+        for (var call : melody) rows.add(Ui.row(call.player(), call.progress().isEmpty() ? "Melody" : "Melody " + call.progress(), Tone.INFO));
         if (nearest != null) rows.add(Ui.row("Nearest", nearest, Tone.NEUTRAL));
     }
 
