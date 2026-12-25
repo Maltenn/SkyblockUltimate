@@ -581,6 +581,17 @@ class MiningTest {
         assertEquals(List.of(), harness.alerts());
     }
 
+    /** Every widget refresh reads the whole list, and the event row still shows its old time. */
+    @Test
+    void anotherWidgetDoesNotTurnTheEventBack() {
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 10m");
+        later(50);
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 10m\nPickaxe Ability:\n Pickobulus: 34s");
+        assertEquals(Optional.of(550L), values.get(MiningEvents.LEFT));
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 9m");
+        assertEquals(Optional.of(540L), values.get(MiningEvents.LEFT));
+    }
+
     @Test
     void abilityLearnsItsCooldown() {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
