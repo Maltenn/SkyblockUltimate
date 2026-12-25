@@ -86,6 +86,12 @@ public final class MayorPanel implements Feature {
         return year % 8 == 0 ? List.of("", "Derpy", "Jerry").get(year / 8 % 3) : "";
     }
 
+    /** The card's line for the next special candidate, named as the game names the ballot. */
+    static String nextSpecial(int year) {
+        int predicted = (year + 7) / 8 * 8;
+        return special(predicted).isEmpty() ? "" : special(predicted) + " Y" + (predicted + 1);
+    }
+
     static long rotationSeconds(Term term, Instant now) {
         long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
         return Math.min(STEP - elapsed % STEP, term.end().getEpochSecond() - now.getEpochSecond());
@@ -224,12 +230,11 @@ public final class MayorPanel implements Feature {
             }
             // The game names a ballot after the year it closes in. VERIFIED (live recording 2026-12-17, in Year 532):
             // menu "Election, Year 533", and "Upcoming Special Mayor..." says "Derpy", "Year 537 Candidate".
-            int predicted = (term.year() + 7) / 8 * 8;
             String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor) + " "
                     + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
-                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + " Y" + (predicted + 1)));
+                    rotation, nextSpecial(term.year())));
 
             if (primed && wasOpen != voting) {
                 triggers.fire(Id.of(voting ? "election.opened" : "election.closed"),
