@@ -324,7 +324,7 @@ public final class FireFreeze implements Feature {
         Tone tone;
         float meter = 0;
         if (circle.pending()) {
-            status = circle.confirmed() ? "Charging" : "~Charging";
+            status = circle.confirmed() ? "Charging" : "Maybe charging";
             tone = Tone.WARNING;
             meter = 1 - (float) impact / delay();
         } else if (missed) {

@@ -69,7 +69,7 @@ class DojoReplayTest {
 
     @Test void liveAndResult() {
         start();
-        assertTrue(String.valueOf(value("card")).contains("Points 590 · C · 10 to B"));
+        assertTrue(String.valueOf(value("card")).contains("Points 590 · rank C · 10 to B"));
         assertEquals(70L, value("time_seconds"));
         mastery(622);
         assertEquals("B", value("rank"));
@@ -80,7 +80,7 @@ class DojoReplayTest {
         mastery(622);
         chat("CHALLENGE COMPLETED");
         assertEquals(List.of("combat.dojo_test_started", "combat.dojo_rank_up", "combat.dojo_test_ended"), events);
-        assertTrue(String.valueOf(value("card")).contains("Mastery · B · 622 points"));
+        assertTrue(String.valueOf(value("card")).contains("Mastery · rank B · 622 points"));
         assertEquals(true, value("recent"));
         now = now.plusSeconds(8);
         game.ticks(4);

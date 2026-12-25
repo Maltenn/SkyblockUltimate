@@ -142,14 +142,14 @@ class SuperiorDragonTest {
         settings.set(AreaBosses.SOUND, false);
         tab("Dragon: (Superior)");
         game.ticks(1);
-        assertTrue(game.alerts().contains("title Superior Dragon up"));
+        assertTrue(game.alerts().contains("title Superior Dragon here"));
         tab("Dragon: Superior Dragon");
         chat(SPAWN);
         game.ticks(6);
         assertEquals(List.of("sound BELL"), sounds());
         assertEquals(1, spawned.size());
         assertEquals(List.of(Map.of("my_eyes", 0L, "since_last", 0L, "late", true)), superior);
-        assertEquals(1, game.alerts().stream().filter("chat [SBU] Superior Dragon already up (joined late)"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("chat [SBU] Superior Dragon is here already (you joined late)"::equals).count());
         assertEquals(1L, values.get(SuperiorDragon.SEEN_TOTAL).orElseThrow());
     }
 

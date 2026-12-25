@@ -24,7 +24,7 @@ public final class PlayerTagList implements EditList {
         var entries = new ArrayList<Entry>();
         for (var e : book().entries()) entries.add(new Entry("" + entries.size(), e.name(), e.note().isEmpty() ? "No note" : e.note(),
                 "", true, 0xFF000000 | e.rgb(), List.of(new Field("note", "Note", Type.TEXT, e.note()),
-                        new Field("colour", "Colour", Type.CHOICE, e.colour(), COLOURS))));
+                        new Field("colour", "Color", Type.CHOICE, e.colour(), COLOURS))));
         return entries;
     }
 
@@ -57,7 +57,7 @@ public final class PlayerTagList implements EditList {
 
     @Override public List<Field> blank() {
         return List.of(new Field("name", "Player", Type.LINE, "", "Their name"), new Field("note", "Note", Type.TEXT, "", "Up to 24 characters"),
-                new Field("colour", "Colour", Type.CHOICE, PlayerTagColours.DEFAULT, COLOURS));
+                new Field("colour", "Color", Type.CHOICE, PlayerTagColours.DEFAULT, COLOURS));
     }
 
     @Override public String add(Map<String, String> values) {

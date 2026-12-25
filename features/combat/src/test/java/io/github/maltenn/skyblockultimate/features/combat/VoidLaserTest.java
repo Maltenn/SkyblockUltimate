@@ -142,8 +142,8 @@ class VoidLaserTest {
         read("Me", "105M/210M");
         assertEquals(List.of("soon", "start"), events);
         assertEquals("health", values.get(VoidLaser.SOURCE).orElseThrow());
-        assertEquals("Laser ~7.0s · 2/3", labels().getFirst().text());
-        assertTrue(SlayerTracker.content(values).toString().contains("~7.0s · 2/3"));
+        assertEquals("Laser ~7.0s · 2 of 3", labels().getFirst().text());
+        assertTrue(SlayerTracker.content(values).toString().contains("~7.0s · 2 of 3"));
         read("Me", "100M/210M");
         assertEquals(false, fields.getLast().get("measured"));
         assertTrue(values.get(VoidLaser.LAST_SECONDS).isEmpty());

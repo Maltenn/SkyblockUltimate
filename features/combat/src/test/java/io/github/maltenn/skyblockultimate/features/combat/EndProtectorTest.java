@@ -100,7 +100,7 @@ class EndProtectorTest {
         assertEquals(1, rising.size());
         assertEquals(-639L, rising.getFirst().get("x"));
         assertEquals(1, markers());
-        assertEquals(1, game.alerts().stream().filter(s -> s.contains("Protector rising · North-east")).count());
+        assertEquals(1, game.alerts().stream().filter(s -> s.contains("End Stone Protector rising · North-east")).count());
         assertNotEquals(Element.EMPTY, content(values));
         chat("BEWARE - An End Stone Protector has risen!");
         assertEquals(1, spawned.size());
@@ -119,7 +119,7 @@ class EndProtectorTest {
         assertEquals(9L, down.getFirst().get("seconds_alive"));
         assertEquals(ProtectorWeight.of(5, 88966, 9659033, 27), down.getFirst().get("weight"));
         assertEquals(1L, values.get(FIGHTS_TOTAL).orElseThrow());
-        assertEquals(1, game.alerts().stream().filter(s -> s.contains("Protector · #5 · 88,966 (0.9% of #1)")).count());
+        assertEquals(1, game.alerts().stream().filter(s -> s.contains("End Stone Protector · #5 · 88,966 damage (0.9% of #1)")).count());
         now = now.plusSeconds(15);
         game.ticks(21);
         assertEquals("resting", values.get(PHASE).orElseThrow());

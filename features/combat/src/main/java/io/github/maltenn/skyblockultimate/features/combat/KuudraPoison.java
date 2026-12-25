@@ -151,7 +151,7 @@ public final class KuudraPoison implements Feature {
             summary.put("level", check.level());
             triggers.fire(Id.of("combat.kuudra_check"), Map.copyOf(summary));
             if (poisonAlert || arrowAlert || settings.get(PRERUN_SUMMARY)) {
-                alerts.chat("Kuudra check: " + check.toxic() + " Toxic, " + check.twilight() + " Twilight, "
+                alerts.chat("Kuudra check: " + check.toxic() + " Toxic and " + check.twilight() + " Twilight Arrow Poison, "
                         + check.arrows().map(n -> n + " arrows").orElse("arrows unknown"));
             }
         }
@@ -173,8 +173,8 @@ public final class KuudraPoison implements Feature {
             case "low" -> Tone.WARNING;
             default -> Tone.SUCCESS;
         };
-        return Ui.card(Ui.header("Poison arrows", Ui.value(reader.get(TOTAL).orElseThrow().toString(), tone)), List.of(
-                Ui.row("Arrows left", reader.get(ARROWS).map(Object::toString).orElse("?")),
+        return Ui.card(Ui.header("Arrow poison", Ui.value(reader.get(TOTAL).orElseThrow().toString(), tone)), List.of(
+                Ui.row("Arrows left", reader.get(ARROWS).map(Object::toString).orElse("Unknown")),
                 Ui.row("Toxic Poison", reader.get(TOXIC).orElseThrow().toString()),
                 Ui.row("Twilight Poison", reader.get(TWILIGHT).orElseThrow().toString())));
     }

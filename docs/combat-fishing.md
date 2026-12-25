@@ -143,10 +143,10 @@ recent DPS and estimated seconds left when known. The maximum is the larger of t
 client attribute and the highest reading this run. A `~` marks an estimate from the peak.
 Joining late can overstate the percentage. A body without health data gets only an outline.
 When the body disappears, shapes vanish immediately and the card says “Out of sight”.
-The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.
+The last readings expire after ten seconds. A failed reader shows “Cannot find Kuudra right now”.
 
 The card reads `combat.kuudra_phase` from Supplies. It shows Supplies, Build, DPS during
-`fuel`, Lair during `boss`, Done or `-` on arrival or without phase data. The sidebar
+`fuel`, Lair during `boss`, or Done. The row is left out until the phase is known. The sidebar
 supplies the tier when known. Returning to `arrival` or changing islands resets the run.
 
 #### Settings
@@ -517,8 +517,8 @@ after arrival has no matching key. It waits for both the sidebar tier and invent
 #### Values and rules
 
 Keys count **in your inventory only**. Coins come from your purse. The bank is excluded.
-Materials include inventory and, by default, sacks. A question mark on stock means the
-sack count is unknown. We count only what we can see. A tilde marks an estimate.
+Materials include inventory and, by default, sacks. The card asks you to open your
+sacks while their count is unknown. We count only what we can see. A tilde marks an estimate.
 Buy rest prices only the missing items, using Bazaar buy then lowest BIN. The purse
 shortfall is separate. Missing prices suppress the affected estimate. Ironman, Stranded
 and Bingo get quantities without market estimates.
@@ -575,7 +575,7 @@ best complete net, including ties. A loss gets a skip hint. A question mark and
 the missing names flag incomplete prices. The Crimson Isle has no profit HUD.
 
 The key uses the faction offer saved by Kuudra keys, plus the buy cost of material
-and Nether Stars. Without a learned offer, `~ default` uses the tier amounts and
+and Nether Stars. Without a learned offer, **usual price** uses the tier amounts and
 the cheaper priced material if faction is unknown. NPC valuation counts coins only.
 Free costs zero. For Crimson Essence we use the last Kuudra reading available from
 pet history. At level 100, Common adds 10%, Uncommon and Rare 15%, Epic and Legendary
@@ -681,7 +681,7 @@ count and percentage. Compare that share with the usual roughly 4% chance.
 
 The Bosses card keeps its single Dragon row and its own alerts.
 Both features read the same altar totals, egg, spawn, defeat and tab text. For a Superior the
-Superior title replaces the generic “Dragon!” line, or takes the shared title slot one tick after
+Superior title replaces the generic “Dragon spawned” line, or takes the shared title slot one tick after
 the generic banner if you turned that on. If the Dragon tab widget names
 a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
 message. A later chat spawn for that fight cannot count it or alert you again here.
@@ -811,7 +811,7 @@ Four sources update the Protector values. The latest signal wins during the buil
 | North-east | -639 | -328 |
 | North | -678 | -332 |
 
-At imminent, chat shows **Protector rising · North-east · 74 blocks** with coordinates
+At imminent, chat shows **End Stone Protector rising · North-east · 74 blocks** with coordinates
 on hover. Distance is horizontal. Missing distance is omitted. With an unknown spot nothing is
 said, since the game already announces the rise. The temporary waypoint lasts from imminent through the fight.
 
@@ -1041,10 +1041,10 @@ Use the optional Magma Boss phases playtest to check the bars and transition ord
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by
-the soonest respawns, `Up?` and unknown (`–`). A warning announces a spawn once. Seeing the
+the soonest respawns, **Probably alive** and **Not seen**. A warning announces a spawn once. Seeing the
 boss afterward confirms it silently. A sighting without a warning can alert on its own.
 A kill announcement or nearby mob death starts a countdown. Signals within ten seconds
-count once. A missed deadline leaves `Up?` until new evidence arrives or the server expires.
+count once. A missed deadline leaves **Probably alive** until new evidence arrives or the server expires.
 
 The wiki disagrees on respawn times. A `~` marks the unverified 120-second fallback.
 For each boss we time confirmed kills to the next warning on that server, accepting 30–900
@@ -1473,7 +1473,7 @@ quests below Ashfang. The live card keeps the full quest list and optional daily
 It wakes on the Crimson Isle after a live reputation change,
 quest progress or a recognized Town Board page. It stays while quests are outstanding.
 On arrival or a profile switch, the first readings set a silent baseline.
-Only positive live changes count towards Rep today. The current faction determines
+Only positive live changes count towards Reputation today. The current faction determines
 the title, while the higher of the two saved counts determines Kuudra access.
 Friendly, Trusted, Honored and Hero share the Hot through Infernal gates.
 
@@ -2136,7 +2136,7 @@ and ceiling edges. Compare a merged Aspect and a Conduit on the private island.
 ### Ability areas (`combat.ability_areas`)
 
 Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
-that follows your feet even after you swap items. A faint ring and **~Burning**
+that follows your feet even after you swap items. A faint ring and **Maybe burning**
 mean the cast is an estimate. The Fire Veil mana line confirms it. A covered action
 bar leaves the estimate running. A second click during a confirmed burn only restarts
 the timer if confirmed. A mana line alone can start a burn while you hold the wand.
@@ -2286,7 +2286,7 @@ Earlier losses and blocks still present three seconds after expiry count as neit
 at five seconds, then uses the median of the last five inferred explosions, limited to 3–8 seconds.
 Leaving scan range late can look like a miss. Counts and learning reset on profile change.
 
-**Skulls** shows the count and nearest distance within 20 blocks. A skull is known by its skin (#1321), from
+**Heads** shows the count and nearest distance within 20 blocks. A skull is known by its skin (#1321), from
 SkyHanni-REPO (MIT); Skyblocker uses the same one. `skull_textures` adds comma-separated hashes of further skins.
 Until the first known skin since the game started, `skull_guess` marks **guessed** skulls: unknown heads first
 seen under 60 ticks old within eight blocks of your boss. After it, or with your own hashes, nothing is guessed.
@@ -2399,7 +2399,7 @@ delay before a broken stand disappears and heads per wave by tier.
 
 This feature never aims, moves the camera or clicks. Particle hiding, total fight
 damage, Tier V and Riftstalker heads are out of scope. The existing Slayer card
-Skulls row stays unchanged.
+Heads row stays unchanged.
 
 #### Fire pillars and pits (#363, `combat.blaze_fire`)
 
@@ -2452,7 +2452,7 @@ The helper is on by default and never clicks or uses an item.
 - **Mania** starts on the tag or after 40 ticks of riding. The ride supplies the countdown.
   The same row shows whether your feet are over green terracotta. Stepping off gives
   **Back on the green**. An unreadable floor leaves the status blank and gives no warning.
-- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Steak!** and
+- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Use the steak!** and
   the green outline. Only the ready glyph on the health tag confirms the timing.
 - **Killer Spring and Blood Ichor** show counts and the distance to the nearest effect.
   A ping marks the first effect in a group. Labels and outlines respect walls.
@@ -2682,7 +2682,7 @@ records, highest tier first within each line.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
-`not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+**Start of the fight not seen**. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
 Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
@@ -2701,7 +2701,7 @@ Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest
 
 | Setting | Effect |
 | --- | --- |
-| `hud` | Show the Fight card. |
+| `hud` | Show the Slayer fight time card. |
 | `pace` | Change the clock and meter tone when slower than the best. |
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
@@ -2748,7 +2748,7 @@ Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
 
 With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
 or unanswered attempt starts a 20-second estimate. The card shows the countdown, then
-**Phone ready** while another row remains. With no phone or no reception, visit Maddox
+**Maddox can be called** while another row remains. With no phone or no reception, visit Maddox
 in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
 for Maddox in Stillgore Château.
 
@@ -3913,11 +3913,11 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 
 | Command | Effect |
 | --- | --- |
-| `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag` or `/sbu tag list` | List tags, or show an example when there are none |
 | `/sbu tag edit` | Open the [editor](ui-toolkit.md#editor-for-the-players-own-lists) to add, change and delete tags, also **Edit** at **Your tags** in the settings |
 | `/sbu tag Friend` | Look up one tag |
 | `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
-| `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
+| `/sbu tag Friend color aqua` | Pick a chat color, also accepts `colour` |
 | `/sbu tag Friend off` | Remove one tag |
 | `/sbu tag * off` | Remove all tags |
 

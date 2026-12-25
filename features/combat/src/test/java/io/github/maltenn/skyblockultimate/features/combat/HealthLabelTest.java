@@ -41,6 +41,6 @@ class HealthLabelTest {
         assertEquals("~25%", HealthLabel.beside(500, guess, "percent"));
         assertEquals("500/~2k", HealthLabel.beside(500, guess, "health"));
         assertEquals("", HealthLabel.beside(500, guess, "off"));
-        assertEquals("?", HealthLabel.beside(500, new MaxHealthBook.Estimate(0, false), "percent"));
+        assertEquals("500", HealthLabel.beside(500, new MaxHealthBook.Estimate(0, false), "percent"));
     }
 }

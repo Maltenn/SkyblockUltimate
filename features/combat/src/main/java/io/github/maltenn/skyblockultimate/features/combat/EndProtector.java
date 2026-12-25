@@ -338,7 +338,7 @@ public final class EndProtector implements Feature {
                         + values.get(DISTANCE).map(d -> " · " + d + " m").orElse("");
                 String hover = stage.spot().map(s -> s.x() + ", " + s.z() + " · ").orElse("")
                         + "stage " + stage.stage() + "/5";
-                context.service(Alerts.class).chat("Protector rising · " + where, hover);
+                context.service(Alerts.class).chat("End Stone Protector rising · " + where, hover);
             }
         }
     }
@@ -380,8 +380,8 @@ public final class EndProtector implements Feature {
             String share = result.topDamage() > 0
                     ? String.format(Locale.ROOT, " (%.1f%% of #1)", 100 * result.damage() / result.topDamage()) : "";
             String reaches = result.reached().isEmpty() ? "" : "Reaches: " + String.join(", ", result.reached()) + " · ";
-            context.service(Alerts.class).chat("Protector · #" + result.place() + " · " + format(result.damage())
-                    + share + " · " + Math.min(100, result.zealots()) + "/100 Zealots · weight " + weight(result),
+            context.service(Alerts.class).chat("End Stone Protector · #" + result.place() + " · " + format(result.damage())
+                    + " damage" + share + " · " + Math.min(100, result.zealots()) + "/100 Zealots · loot weight " + weight(result),
                     reaches + "Fights: " + book.fights() + " · Best: #" + book.bestPlace());
         });
     }
