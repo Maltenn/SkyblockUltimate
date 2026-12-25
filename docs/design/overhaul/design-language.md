@@ -1031,7 +1031,10 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
   2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
-  and arrows go over it. Overhaul only.
+  and arrows go over it. Overhaul only. Art the tint would turn black is replaced: the anvil and
+  smithing table are drawn as their items, the furnace's heat, the recipe book's buttons and search
+  and the enchanting rows in our own shapes. A result slot is one 26 px well.
+- **Tabs for pages of one menu** (wardrobe pages) carry their number, since they share a picture.
 
 ### 9.5 SkyBlock chest menus
 
@@ -1075,7 +1078,8 @@ signature top highlight may drift is open for Marc, section 16; until he answers
 supporting panel (4.5.5), one surface step darker, with the lighter shadow and its top highlight
 at 60 %, and no key light.
 
-**Search (Ctrl+F).**
+**Search (Ctrl+F).** Built as a 16-tall strip over the tabs, exactly as wide as the menu's panel: the search glass,
+"Search", and `Ctrl+F` at the right in `text_disabled`. A placed chest's title stays in Label style (9.4). The first idea was:
 - A 20-tall field replaces the title text while open. It is not auto-focused when you return to a
   menu.
 - Items that miss the search get `dim`.
@@ -1092,6 +1096,9 @@ frame.
 menu" switch, and none of them automates clicks or paging.
 
 ### 9.6 Tooltips
+
+Hypixel's progress bars are struck-through spaces: they keep the game font's width in every look, are never
+stripped as an indent, joined to the line above or wrapped (`StyledText.startsWithBar`).
 
 **Built in round 8 (#160), and it wins over the older notes below.** SkyBlock items get a card
 (`platform/ui/vanilla/TooltipStyle` draws, `ItemCard` lays out, `domain.item.LoreLayout` reads the lore):

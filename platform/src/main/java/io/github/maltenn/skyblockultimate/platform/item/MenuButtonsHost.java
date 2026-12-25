@@ -161,6 +161,12 @@ public final class MenuButtonsHost {
                         Math.round(r.y() + (r.height() - 8) / 2), TextStyle.CAPTION, color, TextShadow.NONE);
             } else {
                 painter.item(button.icon(), r.x() + 2, r.y() + 2, 16);
+                String number = number(button.label());
+                if (!number.isEmpty()) {
+                    // Pages share one picture: the number tells them apart, where the game puts a count.
+                    painter.text(number, r.right() - 2 - MEASURE.width(number, TextStyle.CAPTION), r.bottom() - 10,
+                            TextStyle.CAPTION, theme.color(ThemeTokens.TEXT), TextShadow.OUTLINE);
+                }
             }
             if (hover && (waiting || !list)) {
                 graphics.setTooltipForNextFrame(net.minecraft.network.chat.Component.literal(
@@ -170,6 +176,14 @@ public final class MenuButtonsHost {
     }
 
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
+
+    /** The page a button's name starts with ("2", "2 ★" or "Page 2"), or nothing. */
+    static String number(String label) {
+        String text = label.startsWith("Page ") ? label.substring(5) : label;
+        int end = 0;
+        while (end < text.length() && Character.isDigit(text.charAt(end))) end++;
+        return end <= 2 ? text.substring(0, end) : "";
+    }
 
     /** The whole name, else its first word, else as much as fits. */
     private static String fit(String name, float width, TextStyle style) {

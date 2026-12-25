@@ -88,7 +88,8 @@ abstract class GuiGraphicsExtractorMixin {
     private void sbu$toast(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color,
             CallbackInfo ci) {
         GuiGraphicsExtractor self = (GuiGraphicsExtractor) (Object) this;
-        if (MenuSkin.toast(sprite, x, y, width, height, self) || MenuSkin.instead(sprite, x, y, width, height, self)) {
+        if (MenuSkin.toast(sprite, x, y, width, height, self) || MenuSkin.instead(sprite, x, y, width, height, self)
+                || MenuSkin.part(sprite, x, y, width, height, self)) {
             ci.cancel();
         }
     }

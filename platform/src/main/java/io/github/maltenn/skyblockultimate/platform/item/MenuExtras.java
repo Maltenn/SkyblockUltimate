@@ -285,7 +285,7 @@ public final class MenuExtras {
                 var rail = buttons.arrange(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
                         frame, graphics.guiWidth(), graphics.guiHeight());
                 if (wantSearch) {
-                    drawSearch(graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
+                    drawSearch(graphics, painter, theme, slots, frame, minX, maxX, rail);
                 }
                 buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
@@ -307,7 +307,7 @@ public final class MenuExtras {
                 if (wantPanels) {
                     PanelRoom room = PanelRoom.measure(frame, graphics.guiWidth(), graphics.guiHeight(),
                             rail, searchBox().orElse(Rect.EMPTY), hover);
-                    drawPanels(screen, graphics, painter, theme, slots, room, taken, minX, minY);
+                    drawPanels(screen, graphics, painter, theme, slots, room, taken, minX);
                 }
                 if (panel == null) lastPanel = null;
                 hover = lastHover;
@@ -399,7 +399,7 @@ public final class MenuExtras {
     }
 
     private void drawPanels(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, PanelRoom room, List<Rect> taken, int minX, int minY) {
+                            List<SlotWidget> slots, PanelRoom room, List<Rect> taken, int minX) {
         Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
         List<SkyblockItem> items = new ArrayList<>();
         for (SlotWidget slot : slots) {
@@ -410,7 +410,7 @@ public final class MenuExtras {
         }
         Size size = panels.update(new MenuContents(menu, items), theme, layout, room.maxWidth());
         if (panels.naturalWidth() <= 0) return;
-        Rect at = room.place(size, panels.naturalWidth(), minY - 18, tooltip, taken, lastPanel,
+        Rect at = room.place(size, panels.naturalWidth(), room.frame().y(), tooltip, taken, lastPanel,
                 graphics.mouseX(), graphics.mouseY());
         if (at == null) {
             String title = screen.getTitle().getString();
@@ -501,7 +501,8 @@ public final class MenuExtras {
     }
 
     private void drawSearch(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, int minX, int frameY, int maxX, MenuButtonsLayout rail) {
+                            List<SlotWidget> slots, Rect frame, int minX, int maxX, MenuButtonsLayout rail) {
+        int frameY = (int) frame.y();
         ItemSearch query = search.search();
         int matches = 0;
         if (!query.isEmpty()) {
@@ -532,15 +533,15 @@ public final class MenuExtras {
                 }
             }
         }
-        // The box sits above the menu's frame, as wide as the slots. A tall menu (six rows) leaves no
+        // The box sits above the menu's frame, as wide as it. A tall menu (six rows) leaves no
         // room there, so the box moves beside the frame, level with the title, instead of covering it.
         // Tabs standing on the menu push the box up (round 10); a list on the left takes the place beside it.
         int over = rail.tabs().stream().mapToInt(tab -> frameY - (int) tab.y()).max().orElse(0);
         int above = frameY - Math.max(0, over) - BOX_GAP - BOX_HEIGHT;
         int besideWidth = rail.side().equals("left") ? 0 : Math.min(120, minX - 8 - BOX_GAP - 2);
         if (above >= 2) {
-            boxWidth = Math.max(80, maxX - minX);
-            boxX = minX;
+            boxWidth = Math.max(80, (int) frame.width());
+            boxX = (int) frame.x();
             boxY = above;
         } else if (besideWidth < 80) {
             // No room anywhere (320 x 240, or a list on the left): the end of the title's row, so the title stays readable.
@@ -553,7 +554,7 @@ public final class MenuExtras {
             boxY = Math.max(2, frameY);
         }
         boxShown = true;
-        SearchBox.draw(painter, theme, boxX, boxY, boxWidth, search.text(), search.focused(), "Search  (Ctrl+F)",
+        SearchBox.draw(painter, theme, boxX, boxY, boxWidth, search.text(), search.focused(), "Search", "Ctrl+F",
                 Integer.toString(matches));
     }
 }

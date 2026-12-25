@@ -195,4 +195,13 @@ class MenuTypesTest {
         }
         assertEquals(MenuTypes.ALL.size(), new HashSet<>(MenuTypes.ids()).size(), "type ids are unique");
     }
+
+    @Test
+    void onlyAPlacedChestIsAChest() {
+        assertTrue(MenuTypes.isChest("Chest"));
+        assertTrue(MenuTypes.isChest("Large Chest"));
+        for (String menu : new String[] {"SkyBlock Menu", "Ender Chest", "Gold Chest", "Bedrock Chest"}) {
+            assertFalse(MenuTypes.isChest(menu), menu);
+        }
+    }
 }

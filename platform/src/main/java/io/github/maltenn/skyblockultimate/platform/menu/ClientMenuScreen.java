@@ -159,8 +159,8 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             if (frame == null) return;
             // Above the menu, or beside it on a small window where a tall menu leaves no room.
             float y = frame.y() - SearchBox.HEIGHT - 4;
-            float width = Math.min(162, frame.width() - 14);
-            float x = frame.x() + 7;
+            float width = frame.width();
+            float x = frame.x();
             if (y < 2) {
                 y = Math.max(2, frame.y());
                 width = Math.min(120, frame.x() - 6);
@@ -170,7 +170,7 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             var painter = hud.painter().begin(graphics);
             try {
                 SearchBox.draw(painter, hud.runtime().theme(), (int) x, (int) y, (int) width, search.text(),
-                        search.focused(), "Type to search", "");
+                        search.focused(), "Search", "", "");
             } finally {
                 painter.end();
             }
