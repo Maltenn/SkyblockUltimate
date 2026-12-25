@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import java.time.InstantSource;
 import java.util.Comparator;
 
@@ -86,8 +85,8 @@ public final class StoragePreview implements Feature {
             stock.clear();
             return;
         }
-        // Rift Storage holds other things than the storage these values describe, so it is left out.
-        var pages = store.pages().stream().filter(page -> page.id().kind() != Kind.RIFT).toList();
+        // Rift Storage and the vault hold other things than the storage these values describe, so they are left out.
+        var pages = store.pages().stream().filter(page -> page.id().kind().storage()).toList();
         known.set((long) pages.size());
         free.set(pages.stream().mapToLong(StoragePage::free).sum());
         base.set(pages.stream().mapToDouble(page -> page.value(prices::worthOf).coins()).sum());

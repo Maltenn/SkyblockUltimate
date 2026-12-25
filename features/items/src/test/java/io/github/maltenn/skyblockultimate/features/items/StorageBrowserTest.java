@@ -123,6 +123,23 @@ class StorageBrowserTest {
     }
 
     @Test
+    void thePersonalVaultIsOneOfThePages() {
+        grid();
+        open("Personal Vault", diamonds(0, 5), diamonds(20, 6), new SlotItem(49, "minecraft:barrier", null, 1,
+                GameText.of("Close"), List.of()));
+        close();
+        command("");
+        var vault = page("Personal Vault");
+        assertEquals(List.of(0, 20), vault.items().stream().map(ItemPages.Item::place).toList());
+        assertEquals("Opens at the Banker", vault.closed());
+        assertTrue(screen.command(vault.slot()).isEmpty());
+        assertEquals(0L, game.session().values().get(StoragePreview.KNOWN).orElseThrow(), "not one of the Storage pages");
+        warp("dynamic", 1);
+        command("diamond");
+        assertEquals(java.util.Optional.of(Set.of(0, 20)), page("Personal Vault").found());
+    }
+
+    @Test
     void wordsKeepPagesWithMatchesAndSayWhichItemsThoseAre() {
         grid();
         three();

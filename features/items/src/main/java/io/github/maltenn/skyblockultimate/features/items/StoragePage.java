@@ -117,7 +117,7 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
     Map<Integer, Details> details() {
         var result = new HashMap<Integer, Details>();
         for (Slot slot : slots) {
-            slot.details.ifPresent(d -> result.put(slot.index + StorageLayout.CONTENT_FIRST_SLOT, d));
+            slot.details.ifPresent(d -> result.put(slot.index + id.kind().first(), d));
         }
         return result;
     }
