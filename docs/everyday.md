@@ -3024,6 +3024,52 @@ Record Fetchur and dungeon runs to check one event per completion. Check Fetchur
 against midnight Eastern and try eight tasks alongside other widgets. This checkout has
 no King event. Check its timing and reset when the mining reader is available.
 
+## Reminders (`everyday.reminders`)
+
+`/sbu remind 1h30m Check the Forge` tells you once at that time, then keeps it on a small card until it is done. The time can
+be a length (`90s`, `30m`, `2 hours`, `1d12h`) or a time of day on your PC (`20:00`, `8pm`, `tomorrow 8am`), up to 30 days
+ahead. The answer names both, such as "in 1h 30m · 20:00". Unlike `/sbu timer`, `4:00` is a time of day here.
+
+Reminders are saved for all profiles and work anywhere on Hypixel. One that came due while the game was closed is told
+when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
+still lasts as long and a time of day keeps its hour. Set ahead, a length ends early: that looks the same as a PC that slept.
+
+- `list` (also without a word) numbers them, `remove <n>` deletes one, `edit` or **Edit** in the settings opens the
+  [editor](ui-toolkit.md#editor-for-the-players-own-lists). At most 30.
+- `done` ends the due ones, as a click on the card with the chat open does. `done <n>` ends one.
+- `snooze` brings the due ones back after `everyday.reminders.snooze_minutes` (10), `snooze 1h` after that long. Put it on a
+  command key with `/sbu key`.
+
+`everyday.reminders.sound` (on) is the bell. The card takes the mayor card's place while something is due. Values:
+`reminders.next`, `reminders.next_seconds`, `reminders.due` and `reminders.count`. `reminders.due` fires with `text` and
+`late_seconds`. Everything is local.
+
+## Community upgrades (`everyday.upgrades`)
+
+Says one line when an Account or Profile Upgrade of the Community Shop can be claimed. It learns the running ones from the
+shop's upgrades tab and from the "You started" line. The shop shows only the whole length, so a second look keeps the earlier
+end. An upgrade whose start was not seen counts its whole length from the first look: the line can come late, never early.
+
+The line waits a minute for Elizabeth's own call and stays away after it. It also waits while you are in a dungeon, Kuudra,
+the Rift or a Mineshaft. Later starts of the game say it again, three times in all. Profile Upgrades are kept with the profile,
+Account Upgrades with the account. Claiming, or a look at the shop, corrects what is remembered.
+
+Beside the tab a small panel shows the time left, "Ready" or "Free" for each kind. Settings under `everyday.upgrades.`:
+`remind` and `panel`, both on. Values: `upgrades.account` and `upgrades.profile` with `_seconds` for the time left;
+`upgrades.ready` fires with `upgrade` and `kind`.
+
+Not verified yet: the texts come from SkyHanni's `UpgradeReminder.kt` and Skyblocker's `CommunityShopAdder.java`. How the shop
+writes a length is not shown there; one we cannot read is never called ready (optional playtest step `community-upgrades`).
+
+## PC clock check (`everyday.clock_check`)
+
+Event timers count from the PC clock. When it is wrong by `everyday.clock_check.seconds` (5) or more, one chat line says how far
+and which way, once per start of the game. The mod compares the clock with the time in the answers to downloads it makes
+anyway (prices and game data), so no other service is asked. It needs three answers from two hosts. A cached answer can carry
+an old date, which makes the PC look fast: it is called fast only when every recent fresh answer says so, and slow only when two
+hosts do. Slow downloads do not count, and a clock set in the meantime starts the comparison over. `pc.clock_off_seconds`
+holds the difference, above zero when the PC is ahead.
+
 ## Extra stats (#637, `everyday.extra_stats`)
 
 The **Stats** card starts beside the hotbar. Move it with `/sbu hud`. It works with every look,
@@ -3337,6 +3383,24 @@ Check whether revealing a prize refreshes the menu contents.
 No reference reads progress, ticket totals, ticket rewards or losing entries. Unrecognized
 slots stay plain. The feature never clicks or claims and adds no HUD or sidebar countdown.
 Century Cakes, Party Invitations and the Dwarven Mines raffle are separate.
+
+## Cake Counter (`everyday.cake_counter`)
+
+On your own island the mod reads the text above each Cake Counter and says one line with what came in since the
+reading of your last visit: "Cake Counter: +3,000 cakes, +2 souls in 3d · 1k a day". The first reading is only remembered. A trip under an hour
+adds to the next line, and a rate appears from two days on. Counters are compared by their place, and two that show the same
+total count once. Guest islands are never read. Name tags are read until the first answer, three minutes at most.
+
+"You found a Cake Soul!" also shows a notice, and the soul goes into `/sbu log`. Rules can use `cakes.counted` (`cakes`,
+`souls`, `seconds`) and `cakes.soul_found`.
+
+| Setting under `everyday.cake_counter.` | Default | Effect |
+| --- | --- | --- |
+| `visit` | on | The line after coming home |
+| `soul` | on | The notice for a Cake Soul |
+
+Not verified yet: the texts come from SkyHanni's `CakeCounterFeatures.kt`, no recording has them. Check whether the numbers
+belong to one counter or to the whole island (optional playtest step `cake-counter`).
 
 ## New Year Cakes (`everyday.cakes`)
 

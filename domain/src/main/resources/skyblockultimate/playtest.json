@@ -1195,6 +1195,27 @@
           ]
         },
         {
+          "id": "last-storage",
+          "title": "Last storage page",
+          "where": "Anywhere",
+          "todo": [
+            "Open an Ender Chest page, then a backpack from the menu",
+            "Type /last, then /last 2 twice",
+            "Type /last ec and /last bp"
+          ],
+          "judge": [
+            "Each opens the page it should",
+            "/last 2 swaps between the two pages"
+          ],
+          "features": [
+            "item-storage"
+          ],
+          "enable": [
+            "items.last_storage"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage-search",
           "title": "Storage search",
           "where": "Anywhere, then the Rift Storage in the Rift",
@@ -3158,6 +3179,73 @@
           ],
           "enable": [
             "everyday.todos"
+          ],
+          "optional": true
+        },
+        {
+          "id": "reminders",
+          "title": "Reminders",
+          "where": "Anywhere",
+          "todo": [
+            "Type /sbu remind 1m Test, read the answer",
+            "Wait for it; type /sbu remind snooze 1m",
+            "When it is back, open chat and click the card",
+            "Type /sbu remind 5m Later, restart the game after that"
+          ],
+          "judge": [
+            "The answer names the right clock time",
+            "One notice, then a card until done",
+            "The missed one is told once after joining"
+          ],
+          "features": [
+            "chat-todos"
+          ],
+          "enable": [
+            "everyday.reminders"
+          ],
+          "optional": true
+        },
+        {
+          "id": "community-upgrades",
+          "title": "Community upgrades",
+          "where": "Hub, Elizabeth, with an upgrade to start or claim",
+          "todo": [
+            "Open the Account & Profile Upgrades tab",
+            "Start or claim an upgrade, open the tab again",
+            "Point at a running upgrade so its lore is recorded"
+          ],
+          "judge": [
+            "The panel beside the shop has the right time left",
+            "A free kind says Free",
+            "One line when it is ready, none after the claim"
+          ],
+          "features": [
+            "chat-todos"
+          ],
+          "enable": [
+            "everyday.upgrades"
+          ],
+          "optional": true
+        },
+        {
+          "id": "cake-counter",
+          "title": "Cake Counter",
+          "where": "Your island, with a Cake Counter placed",
+          "todo": [
+            "Stand near the Cake Counter for ten seconds",
+            "Come back after an hour or more",
+            "Eat cake until you find a Cake Soul, if you can"
+          ],
+          "judge": [
+            "One line with the cakes since your last visit",
+            "The gain matches the counter",
+            "A Cake Soul shows a notice and is in /sbu log"
+          ],
+          "features": [
+            "event-anniversary"
+          ],
+          "enable": [
+            "everyday.cake_counter"
           ],
           "optional": true
         },

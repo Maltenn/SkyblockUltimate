@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.time.PcClock;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
@@ -35,6 +36,7 @@ import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
+import io.github.maltenn.skyblockultimate.core.data.ServerTime;
 import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
 import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
@@ -53,7 +55,9 @@ import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import io.github.maltenn.skyblockultimate.features.everyday.CakeCounter;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
+import io.github.maltenn.skyblockultimate.features.everyday.CommunityUpgrades;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Bingo;
@@ -250,6 +254,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PriceService prices;
     private final ValuationPolicy valuation = new ValuationPolicy();
     private ValuePublisher<String> valuationValue;
+    /** How far the PC clock is off, from the answers to our own downloads. */
+    private final ServerTime serverTime = new ServerTime();
+    private ValuePublisher<Long> clockValue;
     private ElectionService election;
     /** Our own online backend: off unless the player switches it on, and without an address for now. */
     private OnlineHost online;
@@ -506,6 +513,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         Bingo.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         Raffle.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         Cakes.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
+        CakeCounter.registerPatterns(session.patterns()::observed);
+        CommunityUpgrades.registerPatterns(session.patterns()::observed);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             party = new PartyClient(() -> session.context().onHypixel(), LOG);
             services.setParty(party);
@@ -586,7 +595,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     new DataRepoClient.Config(URI.create(DATA_RELEASES),
                             FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("data"),
                             Boolean.getBoolean("sbu.data.allowUnsigned")),
-                    new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version),
+                    new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version, serverTime),
                     SignatureVerifier.fromClasspath());
             data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.installed(version),
                     DataService.DEFAULT_INTERVAL, this::applyDirectives);
@@ -607,26 +616,27 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void startItems() {
         String version = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0");
-        items = new ItemCatalogService(new HttpDataFetcher(ItemCatalogService.HOSTS, "SkyblockUltimate/" + version),
+        items = new ItemCatalogService(new HttpDataFetcher(ItemCatalogService.HOSTS, "SkyblockUltimate/" + version, serverTime),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("items"), downloads, Clock.systemUTC(),
                 ItemCatalogService.DEFAULT_INTERVAL);
         items.start();
         hud.painter().setItemCatalog(items);
         // Prices (docs/prices.md): Bazaar from Hypixel's keyless endpoint, NPC prices from the item
         // list, lowest BIN from the data repository. Downloads only while on SkyBlock.
-        prices = new PriceService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
+        prices = new PriceService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version, serverTime),
                 Optional.of(new PriceService.Source(URI.create(LOWEST_BIN),
-                        new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version))),
+                        new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version, serverTime))),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), downloads, Clock.systemUTC(),
                 items::catalog, kernel.events()::post, valuation::current);
         valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
         valuationValue.set("market");
+        clockValue = session.values().publish(PcClock.OFF_SECONDS);
         services.registerPrices(kernel, prices);
         AliasHost.register(session, services.commandAliases());
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));
-        election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
+        election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version, serverTime),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
                 downloads, Clock.systemUTC(), kernel.events()::post);
         kernel.services().register(Election.class, election);
@@ -848,6 +858,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         safely("items", items::tick);
         safely("valuation", this::tickValuation);
+        safely("clock", () -> serverTime.offSeconds().ifPresentOrElse(clockValue::set, clockValue::clear));
         safely("prices", () -> prices.tick(session.context().onSkyblock()));
         safely("election", () -> election.tick(session.context().onSkyblock()));
         safely("online", () -> online.tick(client, session.context().onSkyblock()));

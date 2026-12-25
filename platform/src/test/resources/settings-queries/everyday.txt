@@ -236,3 +236,12 @@ weekly profit > everyday.earnings
 income this month > everyday.earnings
 skill goal > everyday.skill_tracker
 overflow skill xp > everyday.skill_tracker
+remind me later > everyday.reminders
+set a reminder > everyday.reminders
+snooze > everyday.reminders
+cakes eaten > everyday.cake_counter
+cake soul > everyday.cake_counter
+account upgrade ready > everyday.upgrades
+community shop upgrade > everyday.upgrades
+pc clock > everyday.clock_check
+computer time wrong > everyday.clock_check

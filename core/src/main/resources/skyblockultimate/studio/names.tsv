@@ -2444,6 +2444,7 @@ party.out_of_range	Members far away
 party.previous_leader	Leader before the last transfer
 party.role	Your party role
 party.you_lead	You are the party leader
+pc.clock_off_seconds	Seconds your PC clock is off
 performance.armor_players	Players with hidden armour
 performance.clutter_hidden	Bolts and orbs hidden
 performance.dead_hidden	Dying mobs hidden
@@ -2540,6 +2541,10 @@ reforge.focus	Stat you want most
 reforge.item	Item in the anvil
 reforge.rolls	Rolls this session
 reforge.rolls_expected	Rolls you need on average
+reminders.count	Reminders you have
+reminders.due	Reminders that are due
+reminders.next	Your next reminder
+reminders.next_seconds	Seconds until your next reminder
 rift.agaricus_next_seconds	Time until the next cap is ready
 rift.agaricus_ready	An Agaricus Cap is ready
 rift.hearts	Your Rift hearts
@@ -2805,6 +2810,10 @@ trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
 trophy_frog.total	Trophy Frogs caught
+upgrades.account	Running Account Upgrade
+upgrades.account_seconds	Seconds until the Account Upgrade is ready
+upgrades.profile	Running Profile Upgrade
+upgrades.profile_seconds	Seconds until the Profile Upgrade is ready
 wardrobe.known	Wardrobe sets known
 wardrobe.label	Name of your armour set
 wardrobe.page	Page of your loadout
@@ -3072,6 +3081,8 @@ zealots.since_eye	Zealots since the last eye
 !broodmother.slain	The Broodmother is killed
 !broodmother.soon	The Broodmother spawns soon
 !broodmother.stage	The Broodmother reaches a new stage
+!cakes.counted	Your Cake Counters counted cakes while you were away
+!cakes.soul_found	You find a Cake Soul
 !calculator.applied	The calculator writes its result
 !carnival.game_ended	A Carnival game ends
 !carnival.game_started	A Carnival game starts
@@ -3924,6 +3935,7 @@ zealots.since_eye	Zealots since the last eye
 !reforge.rolled	You reforge an item
 !reforge.stone_overwrite	You are about to reforge over a stone
 !reforge.target_reached	You get the reforge you want
+!reminders.due	A reminder is due
 !rift.hearts_low	Your hearts are low in the Rift
 !rift.hearts_safe	Your hearts are safe again in the Rift
 !sacks.changed	Your sacks change
@@ -4026,6 +4038,7 @@ zealots.since_eye	Zealots since the last eye
 !trophy_frog.duplicate	You catch a Trophy Frog you already have
 !trophy_frog.new_tier	You catch a Trophy Frog in a new tier
 !trophy_frog.synced	Your Trophy Frogs are read from the menu
+!upgrades.ready	A Community Shop upgrade is ready
 !vanquisher.gone	A Vanquisher is gone
 !vanquisher.killed	A Vanquisher is killed
 !vanquisher.share_filled	Your Vanquisher message is in the chat box

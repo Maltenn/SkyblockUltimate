@@ -1919,6 +1919,18 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `chat.combat.crimson_miniboss_spawning` | observed | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. · SkyHanni CrimsonMinibossRespawnTimer.kt · matched · Retained and tested |
 | `chat.combat.crimson_miniboss_down` | observed | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. · SkyHanni CrimsonMinibossRespawnTimer.kt · fixed · Allow mixed case and centred text |
 
+## Community upgrades and Cake Counter
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.community_upgrade.type` | observed | SkyHanni UpgradeReminder.kt · lore `Account Upgrade` or `Profile Upgrade` |
+| `menu.community_upgrade.duration` | observed | SkyHanni UpgradeReminder.kt · lore `Duration: ` and a length. Its form is not shown there, except `Instant!`. |
+| `menu.community_upgrade.running` | observed | SkyHanni UpgradeReminder.kt, Skyblocker CommunityShopAdder.java · `Currently upgrading!`, `Click to instantly upgrade!` |
+| `menu.community_upgrade.ready`, `.startable` | observed | SkyHanni UpgradeReminder.kt · `Click to claim!`, `Click to start upgrade!` |
+| `chat.community_upgrade.started`, `.claimed` | observed | SkyHanni UpgradeReminder.kt · `You started the <upgrade> upgrade!`, `You claimed the <upgrade> upgrade!` |
+| `name_tag.cake_counter.eaten`, `.souls` | observed | SkyHanni CakeCounterFeatures.kt · `Cakes Eaten: 9,453,416`, `Souls Found: 9,341` |
+| `chat.cake_soul` | observed | SkyHanni CakeCounterFeatures.kt · `You found a Cake Soul!` |
+
 ## Storage preview (#379)
 
 | Pattern | Confidence | Expected text or form |

@@ -51,7 +51,7 @@ class SettingsWordsTest {
     private static final Set<String> ALL_LISTED = Set.of("everyday", "performance", "social", "items",
             "garden", "fishing", "foraging", "combat", "dungeons", "world", "mining");
     /** Not switches: what these features remember between sessions. */
-    private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
+    private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.upgrades.accounts", "everyday.profile.sheets",
             "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
             "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
             "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",

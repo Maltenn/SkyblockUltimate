@@ -2186,6 +2186,13 @@ card says "names only".
 Not verified yet: Rift Storage's page size and titles on the live server (`menu.storage.rift_page`, optional
 playtest step `storage-search`).
 
+## Last storage page (`items.last_storage`)
+
+`/last` opens the Ender Chest page or backpack you used last, `/last 2` the one before it, so pressing that again swaps between
+two pages. `/last ec` and `/last bp` open the last one of that kind. A page counts however it was opened: by a command, a
+menu click or a page button. The pages are kept with the profile. Until one is known, `/last` opens `/storage`. Rift Storage does
+not count, since no command opens it. One press sends one command, also from a command key (`/sbu key`).
+
 ## Menu panels (`MenuPanels` service)
 
 `MenuPanels.add(owner, contents -> element)` draws an `Element` beside the open menu in the HUD's

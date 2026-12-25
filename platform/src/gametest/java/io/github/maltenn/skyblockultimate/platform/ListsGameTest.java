@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.MuteSounds;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
+import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
@@ -31,7 +32,7 @@ import net.minecraft.util.RandomSource;
 /** The player's own lists in their editor, by keyboard and from the settings, at GUI scale 2 and 4. */
 final class ListsGameTest {
     private static final List<Setting<String>> SAVED = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
-            Radial.SLICES, PlayerTags.ENTRIES, MuteSounds.RULES);
+            Radial.SLICES, PlayerTags.ENTRIES, MuteSounds.RULES, Reminders.LIST);
     private final ClientGameTestContext context;
     private final SkyblockUltimateClient mod;
     private final BiConsumer<String, Boolean> check;
@@ -63,7 +64,8 @@ final class ListsGameTest {
                     "todo only runs dungeon_hub", "todo add minions Collect minions", "todo reset minions hours 12",
                     "todo chat minions you collected", "alias add zz warp garden", "alias off crypts", "nav label pets My pets",
                     "tag Friend carry, owes 2m", "tag Friend colour aqua", "tag OldGuild sells flowers",
-                    "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2")) command(command);
+                    "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2",
+                    "remind 20m Check the Forge", "remind tomorrow 8am Dailies")) command(command);
             watch = client(() -> AliasHost.observeForTest(sent::add));
             sent.clear();
             for (int size : new int[] {4, 2}) {
@@ -76,6 +78,7 @@ final class ListsGameTest {
                 shot("replace", size, 0);
                 hear();
                 shot("mute", size, 0);
+                shot("remind", size, 0);
             }
             scale(4);
             muting();

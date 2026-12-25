@@ -15,6 +15,8 @@ import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
 import io.github.maltenn.skyblockultimate.features.everyday.RadialList;
+import io.github.maltenn.skyblockultimate.features.everyday.ReminderList;
+import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.TodoList;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
@@ -31,6 +33,7 @@ final class PlayerLists {
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
             MuteSounds.RULES.id().value(), MuteList::new,
+            Reminders.LIST.id().value(), ReminderList::new,
             Radial.SLICES.id().value(), RadialList::new,
             ChatWords.WORDS.id().value(), ChatWordList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);

@@ -131,6 +131,7 @@ public final class CollectionLog implements Feature {
         drops(context, "garden.fever_drop", "item", "amount");
         drops(context, "garden.visitor_rare_reward", "item", "");
         drops(context, "mining.corpse_valuable", "item", "count");
+        context.own(triggers.listen(CakeCounter.SOUL_FOUND, f -> drop("Cake Soul", "", 1, Optional.empty())));
         context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "",
                 f.get("count") instanceof Number n ? n.longValue() : 1, Optional.empty())));
 

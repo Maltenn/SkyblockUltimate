@@ -270,3 +270,5 @@ refill from sacks > items.sack_key
 supercraft lose coins > items.supercraft_loss
 supercraft confirm > items.supercraft_loss
 what can i craft > items.recipe_book
+open last backpack > items.last_storage
+reopen ender chest > items.last_storage
