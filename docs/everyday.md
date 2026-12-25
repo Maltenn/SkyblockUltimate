@@ -3222,7 +3222,8 @@ small card above the action bar shows the exact line, where it goes and the key.
   sent line is in the log.
 - **The newest one wins.** Sending it brings back the one before, if it still holds.
 - **What you see is what you send.** If the card is hidden, or changed less than 0.4 s ago, the first
-  press only shows the line above the action bar. Press again within 10 s to send it.
+  press sends nothing: the card shows the line, or the space above the action bar does when you hid the
+  card. Press again within 10 s to send it.
 - **Party, guild, co-op or all chat**, chosen per feature, party by default. Party lines stay hidden
   while Hypixel says you are not in a party. All chat gets a warning colour on the card.
 - **Nothing waiting?** The press shows the line with your own block and area, the next one sends it.

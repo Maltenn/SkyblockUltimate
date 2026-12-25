@@ -49,7 +49,7 @@ final class CalcFormat {
     }
 
     private static Hint success(double value, String replacement, boolean abbreviated) {
-        String label = "= " + number(value);
+        String label = "= " + number(value).replace('-', '−');
         if (abbreviated && Math.abs(value) >= 10_000) label += " (" + Format.shortNumber(value) + ")";
         Optional<String> edit = Optional.of(replacement).filter(s -> !s.isEmpty() && s.length() <= 256
                 && s.indexOf('§') < 0 && s.indexOf('\n') < 0 && s.indexOf('\r') < 0);

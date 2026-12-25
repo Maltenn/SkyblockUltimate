@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 class GardenTest {
     @Test
     void compactRoundsHalfUpAndMovesToTheNextUnit() {
-        assertEquals("-1k", GardenHud.compact(-1000));
+        assertEquals("−1k", GardenHud.compact(-1000));
         assertEquals("999", GardenHud.compact(999));
         assertEquals("1k", GardenHud.compact(1049));
         assertEquals("1.1k", GardenHud.compact(1050));
@@ -140,7 +140,7 @@ class GardenTest {
         map.put(FarmingRate.CROP_ICON, "wheat");
         map.put(FarmingRate.COINS_PER_HOUR, 462_000L);
         map.put(FarmingRate.SOURCE, "sell_order");
-        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] Wheat/h 77k\n[gold_ingot] Profit/h 462k\nContest Now"),
+        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] Wheat/h 77k\n[sbu:coin] Profit/h 462k\nContest Now"),
                 plain(GardenHud.content(reader)));
         map.put(io.github.maltenn.skyblockultimate.api.hud.HudWidget.HOVERED, true);
         assertTrue(plain(GardenHud.content(reader)).contains("Profit/h 462k\nInsta Order NPC\n"),

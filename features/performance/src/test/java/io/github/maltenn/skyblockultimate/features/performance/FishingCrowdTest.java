@@ -95,7 +95,7 @@ class FishingCrowdTest {
         for (long change : new long[]{-4, 0, 9}) {
             on.set(100 + change);
             gain.set(change);
-            String comparison = "100 → " + (100 + change) + " · " + (change < 0 ? "" : "+") + change + "%";
+            String comparison = "100 → " + (100 + change) + " · " + (change < 0 ? "−" : "+") + Math.abs(change) + "%";
             assertEquals(Ui.card(Ui.header("Fishing focus", Ui.chip("off", Tone.INFO)), List.of(
                     Ui.row("Hooks", "0 of 0 hidden"), Ui.row("Particles", "0/s dropped"),
                     Ui.row("FPS", comparison, change < 0 ? Tone.WARNING : Tone.NEUTRAL))), FishingCrowd.content(values));

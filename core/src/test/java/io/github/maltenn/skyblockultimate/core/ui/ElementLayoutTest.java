@@ -190,4 +190,11 @@ class ElementLayoutTest {
         assertFalse(ElementLayout.warns(row.apply("−2M", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.DANGER)),
                 "a loss does not hold a card on the HUD");
     }
+
+    @Test
+    void aMeterWithoutAMeaningIsTheNormalGradient() {
+        var ui = io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f);
+        assertEquals(ui, io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f,
+                io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL), "never a white bar");
+    }
 }

@@ -454,8 +454,9 @@ font. I want something looking very clean and professional." Research:
 - **Fallback, per character.** Characters Inter lacks (Hypixel's private-use icons for stats,
   skills and mobs, `❤`, `✦`, other scripts) are kept in the game's font by `StyledText`
   (`FontCoverage` knows what our font holds), inside the same line. No `reference` in the
-  definitions: it loaded the game's whole character set once per definition. They keep their pixel look; drawn replacements for the
-  most common icons are a later task.
+  definitions: it loaded the game's whole character set once per definition. They keep their pixel look, except the
+  signs we write ourselves (ticks, crosses, arrows, stars, dots, `≈`): those are our own drawings in
+  `font/sbu/symbols.ttf`, made by `tools/fonts/symbols.py`, a second provider in every definition.
 - **Where the game font stays** (role `GAME`): chat (its scale is the player's free setting, so it
   cannot be rasterised at an exact size; a "Smooth chat font" option is offered later, off by
   default), the action bar, titles and subtitles, signs, books, name tags, item counts and our

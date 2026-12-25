@@ -101,7 +101,7 @@ class StonksTest {
         game.prices().bazaar("STOCK_OF_STONKS", 3000000, 1500000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         String text = panel();
-        for (String part : List.of("Top 100", "25x", "+12.5M", "Everyone else", "2M each", "-500k")) {
+        for (String part : List.of("Top 100", "25x", "+12.5M", "Everyone else", "2M each", "−500k")) {
             assertTrue(text.contains(part), text);
         }
         assertEquals(12500000L, get(BEST_PROFIT));

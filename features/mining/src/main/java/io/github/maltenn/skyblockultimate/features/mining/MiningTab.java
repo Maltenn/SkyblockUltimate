@@ -130,12 +130,12 @@ final class MiningTab {
             return tenths(n, (a + 50_000) / 100_000, "M");
         }
         if (a >= 10_000) {
-            return Math.round(n / 1e3) + "k";
+            return (n < 0 ? "−" : "") + Math.round(a / 1e3) + "k";
         }
         if (a >= 1_000) {
             return tenths(n, (a + 50) / 100, "k");
         }
-        return Long.toString(n);
+        return (n < 0 ? "−" : "") + a;
     }
 
     private static String tenths(long n, long tenths, String unit) {

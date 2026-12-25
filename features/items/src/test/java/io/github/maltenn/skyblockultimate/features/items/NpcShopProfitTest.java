@@ -235,7 +235,7 @@ class NpcShopProfitTest {
         var loss = trade("CANDY_RING", "Ring", "819,456 Coins");
         var shop = menu(Menu.UNKNOWN, "Shop", loss);
         panel(shop);
-        assertEquals(SlotDecoration.text("-123k", SlotText.RED), mark(shop).orElseThrow());
+        assertEquals(SlotDecoration.text("−123k", SlotText.RED), mark(shop).orElseThrow());
         assertEquals(-123456L, game.session().values().get(BEST_PROFIT).orElseThrow());
         assertTrue(events.isEmpty());
         game.prices().name("BOOT", "Old Leather Boot");
