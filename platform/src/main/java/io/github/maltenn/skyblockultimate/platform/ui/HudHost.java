@@ -55,6 +55,7 @@ public final class HudHost {
     private String lastIsland;
     private Id contextId;
     private long frames;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
     private int drawFailures;
     /** UI time for the HUD's motion; shared with the editor and settings screens. */
     private final AnimationClock clock = new AnimationClock();
@@ -186,7 +187,7 @@ public final class HudHost {
             var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
             runtime.setReserved(vanilla.reserved());
-            runtime.setCovers(covers(client, graphics.guiWidth(), graphics.guiHeight()));
+            runtime.setCovers(covers(client, card(NEWS), graphics.guiWidth(), graphics.guiHeight()));
             runtime.frame(painter.begin(graphics).withEdge(edge), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -198,13 +199,16 @@ public final class HudHost {
         }
     }
 
-    /** The open chat or the dialogue box: cards under them would show through. */
-    private static List<Rect> covers(Minecraft client, int width, int height) {
+    /** The open chat, the dialogue box and news at the top right: cards under them would show through. */
+    private static List<Rect> covers(Minecraft client, Rect news, int width, int height) {
         if (client.gui.screen() instanceof ChatScreen) {
             return ChatSheet.places(width, height);
         }
         Rect box = NpcDialogueHost.place(width, height);
-        return box == null ? List.of() : List.of(box);
+        if (box == null) {
+            return news == null ? List.of() : List.of(news);
+        }
+        return news == null ? List.of(box) : List.of(box, news);
     }
 
     /**
