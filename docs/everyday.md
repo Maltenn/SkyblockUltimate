@@ -1603,7 +1603,8 @@ if omitted, and the separator and message always come last. On your private isla
 YouTube stays unless you turn off `keep_youtube` and omit `rank`.
 
 Use `level_brackets` to drop the brackets. Hiding a rank preserves the original name
-colour. Set `name_colour` to `hypixel`, `level` (public level digits), `white` or `gray`.
+colour. Set `name_colour` to `hypixel`, `level` (public level digits; players who show no level keep
+their own colour), `white` or `gray`.
 Switch channels independently with `public`, `party`, `guild` (also Officer), `coop`
 and `private`. The shared `prefix` defaults to `full`. Use `short` for P >, G >, O > or C >
 on player lines, or `hidden` to remove those prefixes. From and To always stay.
