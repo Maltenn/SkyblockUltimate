@@ -119,11 +119,11 @@ final class Budget {
 
     /**
      * For {@link Warps}: what one feature may take to stop and start again on an island, all of it in one frame. The
-     * costliest took 132,000 bytes on 2026-12-25 (a card for each of 24 remembered tab list sections), the next 83,000.
+     * costliest took 111,000 bytes on 2026-12-25 (a card for each of 24 remembered tab list sections), the next 80,000.
      */
-    static final Limit WARP = new Limit(12_000, 160_000);
-    /** What a feature may take of a warp on average, over all that start: 5,200 to 5,700 bytes on 2026-12-25. */
-    static final int WARP_EACH = 8_000;
+    static final Limit WARP = new Limit(12_000, 140_000);
+    /** What a feature may take of a warp on average, over all that start: 5,000 to 5,900 bytes on 2026-12-25. */
+    static final int WARP_EACH = 7_500;
 
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {
