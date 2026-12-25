@@ -1320,10 +1320,14 @@ foraging.safari_biome	Biome you are in
 foraging.safari_biome_left	Kinds left in this biome
 foraging.safari_captured	Captures in the sidebar
 foraging.safari_captures_run	Your captures on this Safari
+foraging.safari_coins	Coins the shards of this Safari are worth
+foraging.safari_group_kinds	Kinds your group caught on this Safari
 foraging.safari_kinds_run	Kinds you caught on this Safari
 foraging.safari_nearest_new	Nearest kind you do not have
 foraging.safari_nearest_new_distance	Distance to the nearest new kind in blocks
+foraging.safari_seconds	Seconds on this Safari
 foraging.safari_sparkling	A sparkling critter is near
+foraging.safari_visits	Safari visits so far
 foraging.sea_lumies_nearby	Sea Lumies near you
 foraging.shard_coins_per_hour	Coins per hour
 foraging.shard_coins_session	Coins this session
@@ -3617,6 +3621,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !foraging.quest_done	You finish a Park quest
 !foraging.quest_gate	A Park quest needs your next step
 !foraging.quest_ready	You have all items for a Park quest
+!foraging.safari_ended	You leave the Safari
 !foraging.safari_new_kind	You catch a new kind of Safari critter
 !foraging.safari_sparkling	A sparkling critter is caught
 !foraging.shard_gained	You get a shard

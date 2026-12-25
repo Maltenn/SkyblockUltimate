@@ -304,6 +304,36 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     }
 
     @Override
+    public Optional<FacePlane> cluster(int max) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null || !(client.hitResult instanceof BlockHitResult hit)
+                    || hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
+            var pos = hit.getBlockPos();
+            var chunks = level.getChunkSource();
+            if (!RealChunks.has(chunks, pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+            var start = level.getBlockState(pos);
+            if (start.isAir()) return Optional.empty();
+            var eye = player.getEyePosition();
+            var cursor = new BlockPos.MutableBlockPos();
+            return ClusterWalk.read(new Vec3(eye.x(), eye.y(), eye.z()),
+                    BuiltInRegistries.BLOCK.getKey(start.getBlock()).toString(),
+                    new Vec3(pos.getX(), pos.getY(), pos.getZ()), hit.getDirection().getName(), max, p -> {
+                int x = (int) p.x(), z = (int) p.z();
+                if (!RealChunks.has(chunks, x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
+                return level.getBlockState(cursor.set(x, (int) p.y(), z)).getBlock() == start.getBlock()
+                        ? FaceWalk.Cell.SAME : FaceWalk.Cell.OTHER;
+            }, end -> blocker(level, player, eye, end), shape(start.getShape(level, pos)));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<BlockLine> line(int max) {
         if (failed) return Optional.empty();
         try {

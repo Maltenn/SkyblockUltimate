@@ -1273,9 +1273,15 @@ leads. It ends in a green room and in the boss fight. The mark of a secret that 
 A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps. A room has one row per
 way, beginning with the secret it starts at, if any. A longer chain from an older version is split when it is read.
 
+### Locked chests
+
+A chest that answers `That chest is locked!` to your click keeps a red outline and the word **Locked** (`locked`, on). It still
+counts as an open secret, but the way leads elsewhere. The mark goes when a lever you pull in that room opens something, when the
+chest opens for you, or with the run. A teammate's lever is not told to you, so then the mark stays until you try the chest.
+
 ### Settings and learning
 
-`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken`, `locked` and `labels` default on.
 `range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
 lists the values and triggers. Learning uses the secret chime's decisions independently during
 clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same

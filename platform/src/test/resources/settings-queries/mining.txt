@@ -132,3 +132,4 @@ when can the next worm spawn > mining.scatha
 suspicious scrap average > mining.scrap
 where does my wishing compass point > mining.compass
 titanium commission mobs outline > mining.commission_target
+crystal hollows bedrock wall warning > mining.scatha

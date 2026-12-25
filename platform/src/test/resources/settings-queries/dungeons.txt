@@ -171,3 +171,4 @@ what lever do i pull > dungeons.water_board
 turn arrows device > dungeons.arrow_align
 who is dead before leaping > dungeons.leap
 catacombs best times > dungeons.stats
+mark a locked chest > dungeons.room_marks

@@ -4185,6 +4185,15 @@ aimed side, or the way you look when you aim at a top or bottom. The line model 
 (`BuildersWandPreview.java`). It also draws blocks buried in a wall. Ours stops at the first one you
 cannot see and shows a plus.
 
+### Block Zapper
+
+Hold `BLOCK_ZAPPER` and aim at a block: red boxes go around the connected blocks of the same type, with **12 blocks in view**. The
+zapper takes up to 164, also ones you cannot see, so the count only speaks of what is in view, and we never say that something is
+hidden. At 164 the label says **164 blocks, the most** without boxes, as nobody knows which ones go first. Chests, crops and
+prismarine get no mark, terracotta goes one by one (both from the Minecraft Wiki,
+[private-island.md](game/guides/private-island.md)). The zapper also refuses blocks that no player placed and minions: the client cannot
+tell those apart. Setting `items.wand_preview.zapper` (on). Not played yet: whether diagonal neighbours count as connected.
+
 The preview refreshes on a new target, every four ticks on the same block and on the tick
 after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
 It signals an incomplete scan. A narrow strip can exhaust the rays before 241 cells.
@@ -4216,6 +4225,18 @@ and whether the state or just the block type must match. Check visited and co-op
 Garden plot borders and whether vanilla crosshair reach matches the wand's reach.
 For the ruler, check side faces (its lore speaks of the top of a block), whether it needs the same
 state or only the same block to collect, and that both lines end at the plot's border.
+
+## Off and done marks (items.menu_state)
+
+- **Off:** in a menu with at least three switches, such as **Toggle Potion Effects**, the ones that are off get a red
+  background. A page with one switch among other icons stays as it is.
+- **Done:** a finished task or category gets a small green check in the corner: Ways to Level Up, its category pages, the
+  chapters of the SkyBlock Guide. Open ones get nothing. The list of the tasks with the most XP left stays with
+  [SkyBlock XP left](everyday.md#skyblock-xp-left-everydaylevel_tasks).
+
+It goes by the icon's own line ("Click to enable!", "Total Progress: 100%"), recorded live, so new menus with the same words
+work too. **Not recorded:** the Toggle Potion Effects menu itself; SkyblockTweaks reads the same line there. Settings: `off`
+and `done`, both on.
 
 ## Menu focus (items.menu_focus)
 

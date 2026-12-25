@@ -324,3 +324,6 @@ pet maxed notification > items.pet_leveling
 minion problem alert > items.minion_helper
 stonks bid reminder > items.stonks
 coins from selling to npc > items.npc_limit
+block zapper preview > items.wand_preview
+which potion effects are turned off > items.menu_state
+completed tasks > items.menu_state
