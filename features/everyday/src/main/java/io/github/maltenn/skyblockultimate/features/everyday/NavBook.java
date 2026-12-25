@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 final class NavBook {
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
@@ -47,13 +49,21 @@ final class NavBook {
         return PREFIX + Base64.getEncoder().encodeToString(json().getBytes(StandardCharsets.UTF_8));
     }
 
-    static NavBook importShare(String text) {
+    /**
+     * A layout from another player. Buttons whose command is a risk are left out and named in {@link #problems()};
+     * anything damaged refuses the whole layout.
+     */
+    static NavBook importShare(String text, Function<String, Optional<String>> risk) {
         if (!text.startsWith(PREFIX)) throw new IllegalArgumentException("This is not a menu button code. It starts with " + PREFIX);
         var data = Base64.getDecoder().decode(text.substring(PREFIX.length()));
         if (data.length == 0 || new String(data, StandardCharsets.UTF_8).isBlank())
             throw new IllegalArgumentException("The code holds no buttons");
         var result = new NavBook(new String(data, StandardCharsets.UTF_8));
         if (!result.problems.isEmpty()) throw new IllegalArgumentException(result.problems.getFirst());
+        for (var button : result.buttons()) risk.apply(button.command()).ifPresent(reason -> {
+            result.entries.remove(button);
+            result.problems.add("Skipped " + button.id() + " (" + reason + ")");
+        });
         return result;
     }
 

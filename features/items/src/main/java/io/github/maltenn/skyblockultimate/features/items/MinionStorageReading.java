@@ -17,6 +17,7 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
             21, 22, 23, 24, 25,
             30, 31, 32, 33, 34,
             39, 40, 41, 42, 43);
+    private static final int HOPPER = 28;
     /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCKED = TextPattern.of("menu.minion_storage.locked",
             "(?i)(?:Storage Slot )?Locked", "Locked", "Storage Slot Locked");
@@ -41,6 +42,13 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
                     stored.values().stream().mapToLong(Long::longValue).sum(),
                     info.current().storage(), info.current().time());
         });
+    }
+
+    /** What the hopper of this minion holds, or {@link PlacedMinion#NONE} without one. */
+    static long heldCoins(Menu menu) {
+        return menu.item(HOPPER).stream().flatMap(item -> item.lore().stream())
+                .map(line -> MinionPatterns.HELD_COINS.compiled().matcher(line)).filter(java.util.regex.Matcher::matches)
+                .flatMapToLong(match -> MinionPatterns.coins(match.group("coins")).stream()).findFirst().orElse(PlacedMinion.NONE);
     }
 
     Optional<String> mainItem() {

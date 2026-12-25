@@ -21,5 +21,10 @@ final class StoragePatterns {
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
-    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT);
+    /** Source: SkyHanni HuntrapMisclickPrevention.kt; SkyOcean GalateaItemStorage.kt; OBSERVED */
+    static final TextPattern TOOLKIT = TextPattern.anchored("menu.storage.hunting_toolkit", "Hunting Toolkit",
+            "Hunting Toolkit(?: .*)?", "Hunting Toolkit");
+    /** Source: SkyOcean GalateaItemStorage.kt, which looks for the word only; whole title UNVERIFIED (no reference) */
+    static final TextPattern HUNTAXE = TextPattern.of("menu.storage.huntaxe", "(?!.*Recipe)(?:.* )?Huntaxe(?: .*)?", "Huntaxe");
+    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, TOOLKIT, HUNTAXE);
 }

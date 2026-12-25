@@ -45,7 +45,7 @@ public final class ChatCoordPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern FORMAT = TextPattern.of("chat.world.coord_format", "§.?", "§a", "§");
     /** Source: no reference; UNVERIFIED */
-    static final TextPattern SPACE = TextPattern.of("chat.world.coord_space", "\\s+", " ", "  ");
+    static final TextPattern SPACE = TextPattern.of("chat.world.coord_space", "[\\s\\p{Zs}]+", " ", "  ", "\u202f", "\u00a0");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern EDGE = TextPattern.of("chat.world.coord_edge",
             "(?i)^(?:[ |:,@-]|at\\b)+|(?:[ |:,@-]|\\bat)+$", " at ", " | ");

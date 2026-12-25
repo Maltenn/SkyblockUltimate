@@ -76,7 +76,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
         }
         switch (words[0]) {
             case "edit" -> {
-                if (!editor.open(list)) throw new IllegalArgumentException("The editor is not available");
+                if (!editor.open(list)) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
             case "list" -> {

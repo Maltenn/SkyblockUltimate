@@ -417,4 +417,58 @@ class DianaLootTest {
         var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("diana_loot"));
         assertTrue(tracker.label(old + "loot").isPresent());
     }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void aDeletedDyeIsNotLootAndADoubledOneIsTwo() {
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        wear();
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("Tragically, this item was DELETED by their High Class Archfiend Helmet!");
+        game.ticks(30);
+        assertTrue(drops.isEmpty());
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!");
+        assertEquals(1, drops.size());
+        assertEquals(2L, ((Number) drops.getFirst().get("count")).longValue());
+    }
+
+    /** The drop is told after its fate, so the helmet's own line changes nothing more. */
+    @Test
+    void aDropTheHelmetSettledIsCountedOnce() {
+        var gambles = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("world.diana_loot_gamble"), gambles::add);
+        wear();
+        dig();
+        game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Griffin Feather", "count", 2, "doubled", true));
+        chat("JACKPOT! You just DOUBLED a Griffin Feather!");
+        assertEquals(1000, value("profit"));
+        // One by one, or as one stack.
+        pickup();
+        pickup();
+        assertEquals(1000, value("profit"));
+        game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Griffin Feather", "count", 2, "doubled", true));
+        game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 2));
+        assertEquals(2000, value("profit"));
+        game.services().triggers().fire(Id.of("drop.deleted"), Map.of("item", "Griffin Feather", "count", 1));
+        chat("WOMP WOMP! You just DELETED a Griffin Feather!");
+        assertEquals(2000, value("profit"));
+        assertEquals(List.of("doubled", "doubled", "deleted"), gambles.stream().map(g -> g.get("result")).toList());
+        assertEquals(List.of(1L, 1L, 1L), gambles.stream().map(g -> g.get("count")).toList());
+    }
+
+    @Test
+    void aDyeTheHelmetStillHoldsIsLootWhenYouWarpAway() {
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        wear();
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        assertTrue(drops.isEmpty());
+        game.warp("mini2", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, drops.size());
+    }
 }

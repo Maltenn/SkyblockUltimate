@@ -10,7 +10,6 @@ final class SpookyBook {
     static final long DUPLICATE_MS = 2000;
     private static final long TAIL_MS = 300_000;
     private final Map<String, Long> appearances = new HashMap<>();
-    private final Function<Instant, SkyblockEvent.Window> festivals;
     private String kind;
     private long sidebarEnd = Long.MIN_VALUE;
     private long resultEnd = Long.MIN_VALUE;
@@ -31,11 +30,6 @@ final class SpookyBook {
         // Time away from SkyBlock is no hunting time. A warp itself takes seconds.
         if (now - sampledAt > 60_000) sampledAt = now;
     }
-
-    SpookyBook() { this(SkyblockEvent.SPOOKY_FESTIVAL::current); }
-
-    /** @param festivals the festival that runs or comes next: Foxy can add one */
-    SpookyBook(Function<Instant, SkyblockEvent.Window> festivals) { this.festivals = festivals; }
 
     boolean chest(String next, long now) {
         Long last = appearances.get(next);
@@ -61,8 +55,14 @@ final class SpookyBook {
         sidebarEnd = now + seconds * 1000;
     }
 
-    // Account only for the part of a long tick that was covered by a festival.
-    long refresh(long now) {
+    long refresh(long now) { return refresh(now, SkyblockEvent.SPOOKY_FESTIVAL::current); }
+
+    /**
+     * Account only for the part of a long tick that was covered by a festival. The book outlives a warp, so it is
+     * asked with the festivals instead of holding on to the session they come from.
+     * @param festivals the festival that runs or comes next: Foxy can add one
+     */
+    long refresh(long now, Function<Instant, SkyblockEvent.Window> festivals) {
         if (activeUntil > sampledAt) elapsed += Math.max(0, Math.min(now, activeUntil) - sampledAt);
         sampledAt = now;
         long end = sidebarEnd;

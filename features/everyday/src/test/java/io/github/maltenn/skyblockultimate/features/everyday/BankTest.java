@@ -66,6 +66,10 @@ class BankTest {
         game.ticks(100);
     }
 
+    private List<String> said() {
+        return game.said().stream().filter(s -> s.startsWith("everyday.bank_interest ")).map(s -> s.substring(s.indexOf(": ") + 2)).toList();
+    }
+
     private Object value(String key) {
         return game.session().values().get(Id.of(key)).orElse(null);
     }
@@ -132,23 +136,24 @@ class BankTest {
 
     @Test
     void reminderIsOptionalAndComesOncePerPayout() {
+        settings.set(BankInterest.REMIND, false);
         now = PAYOUT.minusSeconds(700);
         chat(PROFILE);
         purse("5,200,000");
         advance(200);
-        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), said());
         settings.set(BankInterest.REMIND, true);
         settings.set(BankInterest.MIN_PURSE, 6_000_000L);
         advance(1);
-        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), said());
         settings.set(BankInterest.MIN_PURSE, 1_000_000L);
         advance(1);
-        assertEquals(List.of("title Bank interest in 8m 18s · 5.2M in purse"), game.alerts());
+        assertEquals(List.of("Bank interest in 8m 18s · 5.2M in purse"), said());
         game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         chat(PROFILE);
         purse("5,200,000");
         advance(10);
-        assertEquals(1, game.alerts().size());
+        assertEquals(1, said().size());
         assertFalse(paid.iterator().hasNext());
     }
 

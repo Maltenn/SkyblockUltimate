@@ -229,7 +229,7 @@ public final class ItemGuardHook {
                     var plain = ItemBridge.plain(stack);
                     return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
                 });
-                return show(guard.check(item, Action.MENU).map(r -> new ItemGuardRegistry.Warning(item, r, 1)),
+                return show(guard.check(item, Action.MENU, ItemGuard.NO_SLOT, press(button, input)).map(r -> new ItemGuardRegistry.Warning(item, r, 1)),
                         Action.MENU);
             }
             if (input == ContainerInput.SWAP) {
@@ -268,6 +268,12 @@ public final class ItemGuardHook {
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
+    }
+
+    private static ItemGuard.Press press(int button, ContainerInput input) {
+        if (input == ContainerInput.QUICK_MOVE) return ItemGuard.Press.SHIFT;
+        if (input != ContainerInput.PICKUP) return ItemGuard.Press.OTHER;
+        return button == 1 ? ItemGuard.Press.RIGHT : ItemGuard.Press.LEFT;
     }
 
     /** Without an inventory slot of its own, such as armor, an item can be handed over but not be moved from one. */

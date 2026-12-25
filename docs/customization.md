@@ -210,19 +210,24 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
+| [Less fog](performance.md#less-fog-performanceair_fog) | Air haze farther away by island | `performance.air_fog` (off by default) with `islands` (`crimson_isle`) and `distance` (256 blocks, 96 to 512) |
 | [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
 | [Clear shortbows](prices.md#clear-shortbows-itemsshortbow_overlay) | No white cooldown shade on shortbows | `items.shortbow_overlay` (on by default), no settings, values or triggers |
 | [Vanilla HUD fixes](performance.md#vanilla-hud-fixes-performancehud_fixes) | Crosshair and vanilla hearts in any world | `performance.hud_fixes` (off by default) with `center`, `back`, `steady` and `compact` |
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
+| [Still hand on updates](performance.md#still-hand-on-updates-performanceheld_still) | No dip when only the lore or counters of the held item change | `performance.held_still` (on by default), no settings, values or triggers |
 | [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
 | [Dropped item outlines](performance.md#dropped-item-outlines-performancedrop_outline) | Visible ground loot in rarity colours | `performance.drop_outline` (off by default), `min_rarity` (Rare), `range` (24 blocks, 8–48), `max_items` (40 nearest, 1–64) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
 | [Sludge crowds](performance.md#sludge-crowds-performancesludge) | Hide distant Sludges and their tags in Crystal Hollows crowds | `performance.sludge` (off by default) |
+| [Fire on mobs, own name](performance.md#fire-on-mobs-performanceentity_fire-and-your-own-name-performanceown_name) | No flames on burning mobs. Your name above your head in third person | `performance.entity_fire` and `performance.own_name` (both off by default) |
 | [Horsezooka](performance.md#horsezooka-performancehorsezooka) | Hide nearby horses nobody rides while the Horsezooka is in your hand, Rift only | `performance.horsezooka` (off by default) with `distance` (16 blocks, 4–48) |
 | [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
-| [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
+| [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `times`, `color_pile`, `color_target`, `color_drop` |
+| [Boss Collection rewards](combat-fishing.md#boss-collection-rewards-combatboss_rewards) | Marks in the menus and one reminder per game start | `combat.boss_rewards` with `marks`, `reminder` |
+| [Share mana used](combat-fishing.md#share-mana-used-combatkuudra_mana) | One party line on the Share key after an End Stone Sword use | `combat.kuudra_mana` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
@@ -233,6 +238,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
 | [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `salvage`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
+| [Low enough to catch](combat-fishing.md#low-enough-to-catch-combatcatch_ready) | Outlines mobs under 10% health while you hold a huntaxe or Pocket Black Hole | `combat.catch_ready` with `sound`, `range`, `color` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `number`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -240,6 +246,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
 | [Packmaster Soul](combat-fishing.md#packmaster-soul-combatpackmaster) | The possessed wolf, when to hit and Bloodfrenzy | `combat.packmaster` with `enabled`, `mark`, `color`, `vulnerable_alert`, `frenzy_alert` |
 | [Tarantula](combat-fishing.md#tarantula-broodfather-combattarantula) | Invulnerable phase, your Egg Sacs and the tier V phase | `combat.tarantula` with `enabled`, `title`, `sound`, `outline`, `egg_sacs`, `sac_alert`, `sac_range` |
+| [Sven's pups](combat-fishing.md#svens-pups-combatsven_pups) | Living pups and the damage your boss resists, on the Slayer card | `combat.sven_pups` with `enabled`, `alert` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
@@ -256,12 +263,20 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Ability areas · Wisp pools](combat-fishing.md#ability-areas-combatability_areas) | Nearby count, nearest distance, inside status and one trigger each for discovery and entry | `combat.ability_areas` with `pool`, `pool_range`, `pool_low`, `pool_any_pet`, `pool_color`, `pool_low_color` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
+| SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
+| [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers` and `period`, hidden by default |
+| [Earnings](everyday.md#earnings) | Coins from slayer, fishing, visitors and more today, this week, month, mayor or in all. Click to change the time | `everyday.earnings` with `period`, hidden by default; `/sbu earned [period]` |
+| [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
+| [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
+| [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `shards`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
+| Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
+| [Skill XP per hour](everyday.md#skill-goals) | One line: the skill trained last and its XP per hour, or the time left to the goal set with `/sbu skill farming 60`; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Fishing Festival when the mayor holds it, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
 | [Collection progress](everyday.md#collection-progress-everydaycollections) | Left, time, rate and reward of the next tier while a chosen collection grows | `everyday.collections` with `which`, `panel`; `/sbu collection` |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins`. Bank transfers do not count |
-| [Bank interest](everyday.md#bank-interest) | Time to the next interest, the expected amount and what was paid. Off by default: add it in the editor | `everyday.bank_interest` with `.remind` (off), `.remind_minutes` 10, `.min_purse` 1000000 |
+| [Bank interest](everyday.md#bank-interest-everydaybank_interest) | Time to the next interest, the expected amount, what a deposit from the purse adds, what was paid, coins lost on death. Comes up before a payout when a deposit helps | `everyday.bank_interest` with `.remind` (on), `.remind_minutes` 60, `.min_gain` 10000, `.min_purse` 1000000, `.death` (on), `.min_loss` 500000, `.menu_lines` (on) |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time, XP and actions left to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
@@ -290,6 +305,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
 | [Chat history](everyday.md#chat-history-604-chathistory) | Scrollback and local restore | `chat.history.enabled`, `chat.history.limit`, `chat.history.save` |
+| [Chat words](everyday.md#chat-words-everydaychat_words) | Colour and sound for your name and your own words. Off by default. Trigger `chat.word_seen` with `word`, `sender`, `channel`, `message` | `everyday.chat_words` · `enabled`, `words`, `sound`, `cooldown` |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
@@ -348,13 +364,16 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
 | [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
-| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
+| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud, checklist |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
+| [Before Derpy](everyday.md#before-derpy-everydayderpy_ready) | A line before the Auction House may close | `everyday.derpy_ready` with `.enabled`, `.hours` and `.last_call` |
+| [Advent Calendar](everyday.md#advent-calendar-everydayadvent) | Tint days to open and remind once a day | `everyday.advent` with `.enabled`, `.mark` and `.reminder` |
+| [Forge under Cole](mining.md#forge-under-cole-miningforge_timing) | When to start long Forge jobs | `mining.forge_timing` with `.enabled`, `.last_hours` and `.wait` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
 | [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
 | [Beach ball](everyday.md#beach-ball-everydaybeach_ball) | Bounces, where to stand and Fishy Treats in the Year of the Seal | `everyday.beach_ball` with `.enabled`, `.landing`, `.full_line` |
@@ -370,6 +389,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Atoms](combat-fishing.md#atoms-combatatoms) | Mystic Marsh outlines, harvest labels and merge guide | `combat.atoms.enabled`, `.tool_only`, `.exe`, `.wai`, `.zee`, `.labels`, `.labels_gives`, `.pair`, `.color_exe`, `.color_wai`, `.color_zee` |
 | [Dojo](combat-fishing.md#dojo-combatdojo) | Live rank, test guides and Challenges summary | `combat.dojo.enabled`, `.card`, `.menu_panel`, `.rank_line`, `.sound`, `.force`, `.stamina`, `.mastery`, `.discipline`, `.swiftness`, `.control`, `.tenacity`, `.mastery_arrow_speed`, `.force_life_tenths`, `.mastery_life_tenths`, `.result_seconds` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.hunting_only`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
+| [Presents in the lobbies](combat-fishing.md#presents-in-the-lobbies-worldlobby_hunt) | December presents left in this lobby and the way to the next | `world.lobby_hunt` with `.markers`, `.max_markers`, `.beam` and `.line` |
 | [Guides for new players](guides-menu.md) | The step to do now, how far its place is | `world.guides` with `.way` and `.auto` |
 | [Spider's Den relics](combat-fishing.md#spiders-den-relics-worldrelics) | Relic count, nearest missing relic and finds without a place | `world.relics` with `.markers`, `.max_markers`, `.beam`, `.show_found`, `.find_line` and `.sound` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
@@ -378,6 +398,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon quality](prices.md#dungeon-item-quality-541-itemsdungeon_quality) | Quality and floor tier on dungeon drops, quality on slots | `items.dungeon_quality` with `tooltip`, `tier`, `slot`, `slot_min` |
 | [Dungeon salvage](prices.md#dungeon-salvage-546-itemsdungeon_salvage) | Marks dungeon drops safe to salvage or sell, guards good ones | `items.dungeon_salvage` with `marks`, `tooltip`, `guard`, `safe_value`, `keep_quality`, `keep_starred`, `keep_shiny` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
+| [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Storage and stack XP (yours, or base XP before the first collection), actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert`, `labels`, `label_name`, `label_range` |
+| [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound`, `hopper` |
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Storage and stack XP (yours, or base XP before the first collection), actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
 | [Inferno minion](prices.md#inferno-minion) | Fuel cost, daily range, profit and a brief collection card | `items.inferno_minion` with `panel`, `expected`, `rare`, `after_collect`, `guard` (off), `guard_grade` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
@@ -403,6 +425,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
 | [Timer A, Timer B, Timer C](everyday.md#timers-497) | Movable stopwatches or countdowns with bests and warnings. Click in chat to start, pause or resume. Double-click to reset | `everyday.timers` with `title`, `sound`, `tenths`, `zero_alert`, `best_alert` and per-slot `a`, `b`, `c` settings for names, modes, lengths, automatic starts and stops, and actions |
 | [Nukekubi heads](combat-fishing.md#nukekubi-heads-407-combatvoid_heads) | Live count, estimated damage per second and health share, turn cue, gaze meter, oldest head and last/best clear | `combat.void_heads` with `.hud`, `.warn_count`, `.warn_percent`, `.sound`, `.labels`, `.line`, `.gaze_tenths`, `.aim_tolerance_tenths`, `.color` and `.aim_color` |
+| [Shard goals](foraging.md#shard-goals-foragingshard_goals) | The goal that just moved and the closest ones, after a shard came in | `foraging.shard_goals.enabled`, `.panel`, `.rows`, `.stay`, `.reached` |
 | [Hunting Box](foraging.md#hunting-box-406) | Whole-box value, surplus value, ready attributes and oldest page age per profile | `foraging.hunting_box.enabled`, `.price_source`, `.keep_extra`, `.keep_names`, `.sell_maxed`, `.include_sent`, `.stale_hours` |
 | [Shard fusion](foraging.md#shard-fusion-foragingfusion) | No widget. Under `foraging.` use `fusion_open`, `fusion_output`, `fusion_new`, `fusion_profit`, `fusion_repeats`, `fusion_ready_to_level`, `fusions_session`, `fusions_total`, `fusion_shards_session`, `fusion_profit_session`, `fusion_unpriced_session`, `fusion_reptiles_session`, `fusion_learned`. Triggers are `fusion_read`, `fusion_done`, `fusion_pure_reptile` and `fusion_reset`. | `foraging.fusion.enabled`, `.panel`, `.hover`, `.require_shift`, `.slot_text`, `.rows`, `.price_source`, `.log` |
 | [Attribute levels](foraging.md#attribute-levels-foragingattributes) | No widget. Under `foraging.` use `attr_found`, `attr_maxed`, `attr_total`, `attr_levels`, `attr_levels_max`, `attr_ready`, `attr_shards_to_max`, `attr_cost_to_max`, `attr_unpriced`, `attr_cheapest`, `attr_cheapest_cost`, `attr_pages_unread`, `attr_read_age_minutes`, `attr_stale`, `attr_open`. Triggers are `attr_read`, `attr_levelled`, `attr_maxed` and `attr_forget`. | `foraging.attributes.enabled`, `.panel`, `.hover`, `.require_shift`, `.slot_text`, `.bazaar_panel`, `.rows`, `.sort`, `.price_source`, `.use_box`, `.hide_maxed`, `.stale_hours` |
@@ -421,7 +444,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Tidy inventory](prices.md#tidy-inventory-itemsinventory_tidy) | Boolean `items.inventory_tidy_active` (hiding requested) and `items.inventory_tidy_available` (hook working) | `items.inventory_tidy.enabled` defaults off. `items.inventory_tidy.recipe_book` defaults on and hides the vanilla book and button in your SkyBlock inventory. |
 | [Smooth swap](prices.md#smooth-swap-itemssmooth_swap) | Boolean `items.smooth_swap_available` reports drawing and prediction hooks after use | `items.smooth_swap.enabled` defaults off. `items.smooth_swap.duration` ranges from 60 to 720 ms and defaults to 120 ms. Reduce motion takes priority. |
 | [Tooltip scroll](prices.md#tooltip-scroll-itemstooltip_scroll) | Tall tooltips start at the top and move with the wheel and Page Up / Page Down | `items.tooltip_scroll` with `step` and `in_chat` |
-| [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
+| [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled`, `.taming` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
 | [Ultrasequencer](prices.md#ultrasequencer-itemsultrasequencer) | Number positions, next two slots and bonus goal | `items.ultrasequencer.enabled`, `.numbers`, `.mark_next`, `.look_ahead`, `.follow`, `.panel`, `.goal_line` |
@@ -430,7 +453,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Museum triggers | `items.museum_donated` supplies `id`, `name`, `xp`, `category`. `items.museum_category_complete` supplies `category`. | Require a prior missing or incomplete reading on this island |
 | [Island NPCs](prices.md#island-npcs-itemsisland_npcs) | NPCs still to place on a Stranded island, marked and counted | `items.island_npcs.enabled`, `.count` |
 | [Coral's fish](prices.md#corals-fish-itemscoral_fish) | Fish Coral still wants, beside her menu, cheapest first | `items.coral_fish.enabled`, `.rows` |
-| [Shop upgrades](prices.md#shop-upgrades-itemsshop_upgrades) | Tells you when an account or profile upgrade is done. Card off by default | `items.shop_upgrades` with `.alert` (on), `.repeat_hours` 12 (0 tells once) |
+| [Shop upgrades](prices.md#shop-upgrades-itemsshop_upgrades) | Tells you when an account or profile upgrade is done. Card off by default | `items.shop_upgrades` with `.alert` (on), `.panel` (on), `.repeat_hours` 12 (0 tells once) |
 | [City Project](prices.md#city-project-itemscity_project) | Missing materials, prices, slot checks and one ready line | `items.city_project.enabled`, `.price`, `.reminder` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
@@ -443,7 +466,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
-| [Chocolate Factory](prices.md#chocolate-factory-upgrades-itemschocolate_factory) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
+| [Chocolate Factory](prices.md#chocolate-factory-upgrades-itemschocolate_factory) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify`, `barn`, `barn_low` |
 | [Diana burrow faces](combat-fishing.md#behind-a-dying-mob) | `diana.burrow_covered` (Boolean, true) and `diana.burrow_open_percent` (Long, 0 to 100) for the nearest covered burrow only | `world.diana_burrows.open_faces` (on) marks reachable patches while holding a spade |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_seconds`, `diana.route_warp`, `diana.route_saving`, `diana.route_saving_seconds`, `diana.fly_speed` and `diana.travel_trips` | `world.diana_burrows` with `.route`, `.route_cost`, `.learn_travel`, `.route_age`, `.route_age_free`, `.route_age_double`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Spade music](combat-fishing.md#spade-music-worlddiana_spade_sound) | `diana.spade_music_available` (Boolean, hook works), `diana.spade_music_active` (Boolean, working rule), `diana.spade_music_muted` (Long, stopped plays since game start, absent at zero). No trigger. | `world.diana_spade_sound.enabled` on, `world.diana_spade_sound.discs` off |
@@ -453,13 +476,14 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside or inside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.in_xp_bar`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
 | [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.air_alert`, `.air_alert_seconds`, `.air_sound`, `.vitality_alert_percent` |
-| [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, estimated melee share, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other`, `.alert_end`, `.lootshare`, `.lootshare_alert` and `.lootshare_percent` |
+| [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, estimated melee share, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other`, `.alert_end`, `.lootshare`, `.lootshare_alert`, `.lootshare_percent`, `.lootshare_party` and `.lootshare_report` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
 | [Diana Magic Find](combat-fishing.md#diana-magic-find) | Last, best, average, trend and drop counts by reward | `world.diana_magic_find` with `.hud`, `.scope`, `.rows`, `.show_missing`, `.record_line` and `.sound` |
 | [Crown of Avarice](combat-fishing.md#crown-of-avarice-worlddiana_crown) | Coins your Crown of Avarice consumed this session, this term and on the profile, with time to the next digit and to 1B | `world.diana_crown` with `.hud`, `.maxed_line`, `.sound` |
 | [Diana odds](combat-fishing.md#diana-odds-worlddiana_rates) | Creature, dry-streak, kill and loot-share chances while hunting | `world.diana_rates` with `.hud`, `.tracking`, `.burrow_tracking`, `.magic_find`, `.griffin`, `.streak` |
 | [Diana loot](combat-fishing.md#diana-loot-worlddiana_loot) | Drops and profit per burrow and active hour after the first dig | `world.diana_loot` with `.hud`, `.scope`, `.rows`, `.loot_share`, `.burrow_coins`, `.scavenger`, `.crown_coins_profit`, `.pause_after`, `.extra_items`, `.drop_line`, `.line_min`, `.goal` |
+| [Shiny Pigs](combat-fishing.md#shiny-pigs-worldshiny_pigs) | Your pigs in the Year of the Pig: time, way to the orb, profit | `world.shiny_pigs` with `.line`, `.side`, `.warn_at`, `.pet_line`, `.stats` (off), `.pigs_before` |
 | [Diana history](combat-fishing.md#diana-history-worlddiana_history) | `/sbu diana` compares saved terms on any island | `world.diana_history` with `.metric`, `.prices`, `.events`, `.seconds`, `.min_minutes` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
@@ -526,7 +550,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing hotspots](combat-fishing.md#fishing-hotspots-fishinghotspots) | Bonus labels, measured rings, bobber position and radar estimates | `fishing.hotspots.enabled`, `.hide_particles`, `.markers`, `.ring`, `.card`, `.radar`, `.learn`, `.gone_line`, `.spawn_line`, `.wanted` |
 | [Fishing wormholes](combat-fishing.md#fishing-wormholes-fishingwormholes) | Measured edge, bobber position, personal closure and local sightings | `fishing.wormholes.enabled`, `.hide_particles`, `.fill`, `.ring`, `.label`, `.card`, `.closed_line`, `.learn`, `.seen_spots` |
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
-| [Ready to fish](combat-fishing.md#ready-to-fish-568-fishingready_check) | Ready to fish check: Bait Sack, bait, armor, rod | `fishing.ready_check.enabled`, `.bait_sack`, `.bait`, `.armor`, `.armor_pieces`, `.armor_extra`, `.rod_liquid`, `.wrong_tool`, `.tool_tenths`, `.idle_minutes`, `.chat`, `.sound` |
+| [Ready to fish](combat-fishing.md#ready-to-fish-568-fishingready_check) | Ready to fish check: Bait Sack, bait, armor, rod, gear that stops trophies, Fishing Speed over the cap | `fishing.ready_check.enabled`, `.bait_sack`, `.bait`, `.armor`, `.armor_pieces`, `.armor_extra`, `.rod_liquid`, `.trophy`, `.wasted_speed`, `.wrong_tool`, `.tool_tenths`, `.idle_minutes`, `.chat`, `.sound` |
 | [Moby-Duck and Salts](combat-fishing.md#moby-duck-and-salts-573-fishingmoby_duck) | Moby-Duck evolution in the slot, bar and tooltip, plus an evolved alert | `fishing.moby_duck.enabled`, `.slot`, `.bar`, `.tooltip`, `.evolved_alert` |
 | [Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) | Thunder, Storm and Hurricane charge, full alert and fishing reminder | `fishing.charge_bottle.enabled`, `.slot`, `.bar`, `.tooltip`, `.full_alert`, `.reminder`, `.reminder_minutes` |
 | [Rod parts](combat-fishing.md#rod-parts-612-fishingrod_parts) | Rod labels, compact part lore and Expertise kills | `fishing.rod_parts.enabled`, `.slot`, `.compact`, `.expertise` |
@@ -534,7 +558,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
-| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel`, `world.coord_share.key`, `world.coord_share.key_channel`, `world.coord_share.key_at_once` |
+| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `world.diana_rare.lootshare_report`, `fishing.share_key.channel`, `world.coord_share.key`, `world.coord_share.key_channel`, `world.coord_share.key_at_once` |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | One press shares a fresh catch, or review a catch or waypoint draft | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Creature routes](combat-fishing.md#creature-routes-fishingcreature_routes) | Nessie's entrance, ready line and party offer, Puddle Jumper loot warning | `fishing.creature_routes.enabled`, `.nessie`, `.nessie_marker`, `.nessie_ready`, `.puddle`, `.puddle_seconds` (40, 30–50), `.sound`, `.share` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
@@ -552,10 +576,13 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Inventory HUD](everyday.md#inventory-hud) | Three movable cards for main storage, armor and last-seen equipment | `everyday.inventory_hud` (off) with `.mode` (low, always, details), `.threshold`, `.compact`, `.armor` and `.equipment` (quiet or always) |
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
 | [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
+| [Party invites](everyday.md#party-invites-everydayparty_invite) | Who invited you, the seconds left and your key | `everyday.party_invite` with `.sound` |
+| [Command too early](everyday.md#command-too-early-everydaycommand_retry) | The refused command, when it is allowed and your key | `everyday.command_retry` |
 | [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
 | [Vermin](combat-fishing.md#rift-vermin-and-mcgrubber) | Lifetime and session counts by kind, bin, goal remaining and recent rate | `world.rift_vermin` with `.hud`, `.show_everywhere`, `.goal`, `.recent_minutes`, `.alert`, `.sound`, `.outline` |
 | [Larvas and Odonatas](combat-fishing.md#larvas-and-odonatas-worldrift_creatures) | Marks Larvas and Odonatas while you hold the hook or bottle, and times the bottle hold | `world.rift_creatures` with `.larva`, `.odonata`, `.range`, `.max_marks`, `.outline`, `.hold_timer`, `.bottle_range`, `.facing_degrees`, `.learn`, `.larva_textures` and `.odonata_textures` |
 | [Living Metal and defense blocks](combat-fishing.md#living-metal-and-defense-blocks-worldrift_metal) | Shows where a struck Living Metal block went and marks defense blocks to break | `world.rift_metal` with `.metal`, `.defense`, `.owner_line`, `.hide_particles`, `.range`, `.max_marks` and `.show_seconds` |
+| [Temporal Pillar](combat-fishing.md#temporal-pillar-worldrift_pillar) | Guide lines lead around it, a line when it is close | `world.rift_pillar` with `.avoid` and `.warn` |
 | [Living Metal suit](combat-fishing.md#living-metal-suit-worldrift_suit) | How far your worn armor has turned into Living Metal, gone once full | `world.rift_suit` with `.hud` and `.full_line` |
 | [Blobbercysts](combat-fishing.md#blobbercysts-worldrift_blobbercysts) | Marks the Blobbercysts of the Bacte fight and counts what is left | `world.rift_blobbercysts` with `.label` and `.range` |
 | [Sun Gecko](combat-fishing.md#sun-gecko) | Keep a combo and distinguish fakes | `world.rift_gecko` with `.enabled`, `.card`, `.combo_cue`, `.sound`, `.deadline` and `.mark_fakes` on, `.mark_real` off and `.warn_at` 3 green squares (1–6) |
@@ -703,7 +730,7 @@ Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available`
 `world.relay_finished` fires once with `number` and `island` when maintenance succeeds.
 
 [Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
-`world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
+`world.areas.enter_line`, `signs` and `signs_small` off. Turning learning off keeps the shared `world.areas.learned` atlas.
 Use `/sbu area` for a list to click (also a key), `/sbu area <name>`, `/sbu area near`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
 `world.areas_known` counts places you visited here. `world.area_target` names an active destination.
 During [a round](combat-fishing.md#a-round-over-the-safari-bells) `world.guide_line_reached` fires for each place the line leads to.
@@ -779,7 +806,8 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.personal_bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.traveling_zoo.pet`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
-`coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`, `skill.xp_left`, `skill.actions_left`.
+`coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`, `skill.xp_left`, `skill.actions_left`,
+`skill.goal_seconds`, `earned.today`, `earned.week`.
 
 [Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
 (Long, 0–23) each second even with the card hidden. Set `everyday.event_timers.local_format`
@@ -947,8 +975,8 @@ Progress rules can use `items.stacking_level_reached` and `items.evolving_ready`
 [Pet Exp Sharing](prices.md#pet-exp-sharing) has `items.exp_share.panel`, `.marks` and `.chat`
 on by default. The card starts hidden. Rules can use `items.exp_share_earning` and
 `items.exp_share_off` (counts), `items.exp_share_pets` (filled names in order),
-`items.exp_share_rate` (slot one in percent when complete) and `items.exp_share_diana`
-(absent when unknown). The trigger `items.exp_share_changed` supplies `active` and `pets`
+`items.exp_share_rate` (slot one in percent when complete), `items.exp_share_diana`
+(absent when unknown) and `items.exp_share_taming` (the Taming level last seen in Your Skills). The trigger `items.exp_share_changed` supplies `active` and `pets`
 even with chat disabled.
 
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
@@ -1200,6 +1228,7 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 
 [Fishing wormholes](combat-fishing.md#fishing-wormholes-fishingwormholes) publishes `fishing.wormhole_count`, `fishing.wormhole_in`, `fishing.wormhole_distance` (metres) and `fishing.wormhole_card`. Listen for `fishing.wormhole_seen` (x, y, z, distance), `fishing.wormhole_entered` (distance) and `fishing.wormhole_closed` (no fields).
 [Share key](everyday.md#share-key-everydayshare) publishes `share.label` and `share.channel` while something is waiting. Listen for `share.sent` with `owner`, `label` and `channel`.
+[Party invites](everyday.md#party-invites-everydayparty_invite) publishes `party_invite.from`, `party_invite.names` and `party_invite.seconds_left`. Listen for `party_invite.received` with `player` and `again`. [Command too early](everyday.md#command-too-early-everydaycommand_retry) publishes `command_retry.command` and `command_retry.seconds_left`. [Short party commands](everyday.md#short-party-commands-everydayparty_commands) publish `party.previous_leader`.
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
 
 [Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) uses the prefix `mining.muncher_`.
@@ -1261,6 +1290,8 @@ jobs and hides labels when no gem is wanted. Filters leave learning on.
 [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) publishes `mining.raid_active`, `mining.raid_show`, `mining.raid_zone`, `mining.raid_in_zone`, `mining.raid_left_seconds`, `mining.raid_remaining`, `mining.raid_progress`, `mining.raid_kills`, `mining.raid_kills_per_minute`, `mining.raid_goal_left`, `mining.raid_superprotectrons`, `mining.raids_session`, `mining.raid_last_kills`, `mining.goblin_own`, `mining.goblin_own_seconds`, `mining.goblin_own_distance`, `mining.goblin_own_show`. Listen for `mining.raid`, `mining.raid_goal`, `mining.raid_ending`, `mining.goblin_own` and `mining.goblin_own_gone`.
 
 [Mineshaft markers](mining.md#mineshaft-markers-miningmineshaft_marks) publishes `mining.mineshaft_corpses_found`, `mining.mineshaft_corpses_looted`, `mining.mineshaft_corpses_total`, `mining.mineshaft_corpses_left`, `mining.mineshaft_corpse_next`, `mining.mineshaft_corpse_distance`, `mining.mineshaft_exit_distance` and `mining.mineshaft_ladder_confirmed`. Listen for `mining.mineshaft_corpse_found` and `mining.mineshaft_corpses_complete`.
+
+[Corpse keys and rope](mining.md#corpse-keys-and-rope-miningshaft_supplies) publishes `mining.shaft_fetch` and `mining.shaft_keys_missing`. Listen for `mining.shaft_keys_needed` and `mining.shaft_rope`.
 
 [Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
@@ -1495,6 +1526,9 @@ two Booleans. `performance.drop_size_active` means some size differs from 100%.
 reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
+
+[Frost overlay](performance.md#frost-overlay-performancefrost) starts off. `performance.frost.opacity` (0 to 100,
+default 0) is what stays of the ice on the screen, `performance.frost.where` is `everywhere` or `safari`.
 
 [Smart skip](performance.md#smart-skip-performancesmart_skip) publishes
 `performance.smart_skip_available` (Boolean, hook health) and `performance.smart_skip_entities`
@@ -1815,7 +1849,8 @@ An empty island list clears that filter. Try `/sbu nav add equipment minecraft:i
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the JSON setting.
 `/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
-`/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
+`/sbu nav import <string>` to replace the list. Commands that give items away, write in chat or change a party, guild or
+co-op are left out and named, as with command keys. Still review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
 
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
@@ -1848,7 +1883,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 27 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 40 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1876,9 +1911,15 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
 | [Witches Stew](everyday.md#witches-stew-everydaywitch_stew) | Ingredients the stews not eaten still need, ticks on eaten and gold on ready stews. While the menu is open: `stew.eaten`, `stew.ready` (stews you can hand in) and `stew.missing` (ingredients you are short of, absent while any amount is unknown) | `everyday.witch_stew` · `panel` (on), `marks` (on), `rows` (8) |
+| [Century party and cake](everyday.md#century-party-and-cake-everydaycentury_guests) | Players in view the held Century Party Invitation or cake slice still works on. `everyday.century_colors_left` counts the missing level colours, `everyday.century_players_nearby` the players, both absent without the item | `everyday.century_guests` · `party`, `cake`, `outline` (on) |
+| [Bingo Card](everyday.md#bingo-card-everydaybingo) | Open goals of the Bingo Card on a Bingo profile. `everyday.bingo_goals_done`, `everyday.bingo_goals_left`, trigger `everyday.bingo_goal_done` (`goal`) | `everyday.bingo` · `pinned` (off), `marks`, `tips`, `panel` (on) |
+| [Bingo minion crafts](prices.md#bingo-minion-crafts-itemsbingo_minions) | New minion tiers to craft now, on a Bingo profile: `items.bingo_minion`, `items.bingo_minion_crafts`, absent when there is none | `items.bingo_minions` · `sacks` (on) |
 | [Fruit Bowl](everyday.md#fruit-bowl-everydayfruit_bowl) | Missing profile names while held, a tick on players already asked. `everyday.fruit_bowl_left` counts the names, absent without a bowl in the hand or when complete | `everyday.fruit_bowl` · `mark` (on) |
 | Contest and Nucleus | Hover a claim, crystal, run or component summary for the originals | `everyday.chat_compact` · `contest`, `nucleus` (on) |
 | Blazetekk radio | Hide or route signal lines. The first line after a change to weak or lost stays in chat. Rules read `chat_filter.hidden_radio` | `everyday.chat_filter` · `radio` (off, outside quiet), `route_radio` |
+| Quieter areas | Tree warnings, hunting chatter, Safari captures, loot shares, new Hoppity eggs, factory upgrades, sacrifices of others, parkour checkpoints, event levels, tournaments and tips, repeated reminders, visitor talk. Rules read `chat_filter.hidden_<id>` | `everyday.chat_filter` · `trees`, `hunting`, `captures`, `loot_share`, `hoppity`, `factory`, `sacrifices`, `parkour`, `event_level`, `network`, `reminders`, `visitors` (all off), `route_<id>` |
+| Daily buffs | Hide Sky Mall, Lottery and Beekeeper lines, everywhere or only where the buff does nothing | `everyday.chat_filter` · `sky_mall`, `lottery`, `keep_useful` (all off) |
+| [Mute game sounds](everyday.md#mute-game-sounds-everydaymute_sounds) | `/sbu mute` lists the sounds just heard, each to turn down by pitch and island | `everyday.mute_sounds` · `rules` |
 | Detector and spade | Hide or route separately. Rules read `chat_filter.hidden_metal` and `chat_filter.hidden_spade` | `everyday.chat_filter` · `metal`, `spade` (off), `route_metal`, `route_spade` |
 | Reward summaries | Full originals always available on hover | `everyday.chat_compact` · `chests`, `rabbits`, `experiments` (on) |
 | Mining notices | Hide or route chest notices and Breaking Power warnings independently | `everyday.chat_filter` · `chest_notices`, `tool_warnings` (both off, outside quiet), `route_chest_notices`, `route_tool_warnings` |
@@ -1897,7 +1938,7 @@ sample for non-full prefixes. `chat.format_changed` counts requests on arrival o
 Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a hello),
 `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `chat_compact.bestiary` (`line`, `from`, `to`, `closed_by`),
-`skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, clean `item`, `magic_find`, `rarity`,
+`skill.xp_gained` (`skill`, `gained`), `skill.goal_reached` (`skill`, `level`), `drop.rare` (`kind`, clean `item`, `magic_find`, `rarity`,
 `count`, `bonus`, `item_id`, `price`, `value`, `total`, `ls_total`, `session`, `lootshare`, `first`,
 `since_seconds`, `drops_since`, `best_magic_find`, `average_magic_find`, `line`),
 `drop.share_filled` (`item`, local draft filled),
@@ -1938,6 +1979,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 ### Hoppity egg rules
 
 `world.hoppity_eggs.jingle` accepts `keep` (default), `soft` or `mute`.
+`world.hoppity_eggs.warp_count` (on) shows the egg places left per island on the Fast Travel menu.
 `world.hoppity_eggs.pet_line` opts into a quiet Egglocator reminder.
 `world.hoppity_eggs.locator` (on) marks where the Egglocator points and leads there.
 `items.hoppity_rabbits.stray_wait` starts on and works independently of the statistics panel.
@@ -1994,6 +2036,7 @@ supplies `expression` and `answer`.
 Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel` or `minion`). Unknown amounts in coins are omitted.
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
+Presents in the lobbies supply `world.lobby_present_found` (`lobby`, `found`, `total`, `left`, optional `x`, `y`, `z`).
 Wooden buttons supply `world.button_hit` (`index`, 0 when unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
 Montezuma's soul supplies `world.montezuma_piece` (`index`, 0 without a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
 [Guides](guides-menu.md) supply `world.guides_step_began` (`guide`, `step`, `number`) and `world.guides_finished` (`guide`).
@@ -2037,6 +2080,7 @@ Diana guesses supply `diana.burrow_guessed` (`x`, `y`, `z`, `exact`, `radius`, `
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
 Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
 Melee hits only. Ability and arrow damage is not counted.
+`lootshare_party` (on) counts the party's reports on the card. `lootshare_report` chooses the line your Share key offers: `plain` (default), `sbo` or `off`.
 The shown assisted encounter supplies `diana.lootshare_damage` (Long) and `diana.lootshare_contested` (Boolean) after matched damage. Known maximum health adds `diana.lootshare_progress` (Long, 0–100 toward the target) and `diana.lootshare_secured` (Boolean).
 The `diana.lootshare_secured` trigger carries `kind`, `damage` and `percent` of maximum health. With `fishing.lootshare.enabled`, `diana.lootshare_result` adds `secured`, `contested` and `received` for each such kill. Unknown percent is -1. One LOOT SHARE message pairs with one kill within five seconds either way, oldest first. Neither trigger includes names.
 
@@ -2185,6 +2229,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
 - Experimental `ClipboardText` gives a running player command `read()` and `write(text)`. Outside the client command, including suggestions, reads return empty and writes return false. Reads over 64 KiB return empty.
 - Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
+- Experimental `CommandOffers` offers a party invite to accept, or the refused command to send again, to the player's own key ([how](everyday.md#for-add-on-authors-commandoffers)). A feature never supplies a command.
 - Experimental `ShareOffers` prepares one chat line for the player's Share key ([how](everyday.md#for-add-on-authors-shareoffers)). A feature can offer, update and withdraw, never send.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
 - **Services** (`core/StandardServices`, built by the platform and by
@@ -2307,6 +2352,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | Value | Type | Availability |
 | --- | --- | --- |
 | `garden.dna_swaps_left` | Long | Valid open DNA board, including zero when solved |
+| `garden.greenhouse_layout_left` | Long | By the beds of a layout that is not finished |
 | `garden.phantomleaf_spots` | Long | Active hunt after a reading |
 | `garden.phantomleaf_spot` | String | Unique candidate block as x,y,z |
 | `garden.weight` | Double | Total with any crop or bonus input |
@@ -2325,6 +2371,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | Trigger | Fields | When |
 | --- | --- | --- |
 | `garden.dna_solved` | `swaps` | First solve of an initially unsolved board, with its opening swap count |
+| `garden.greenhouse_layout_done` | None | The last crop of a layout is planted while you are there |
 | `garden.phantomleaf_located` | `x`, `y`, `z` | First unique candidate per hunt |
 | `garden.phantomleaf_found` | None | Success line during a hunt |
 | `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |
@@ -2381,6 +2428,13 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 `queue.eta_seconds` (Long) appears only with a usable estimate, even with the card off.
 `everyday.queue_started` gives `position`. On arrival, `everyday.queue_done` gives
 `waited` in seconds and `first_position`, even for short waits. A timeout fires no arrival.
+
+## Shiny Pigs
+
+`world.shiny_pigs_running` (Long) and `world.shiny_pig_seconds` (Long, the uncharged pig with the least time) exist while
+your pigs are out, `world.shiny_pig_profit` (Long) in the Hub after your first orb of the session. Triggers:
+`world.shiny_pig_started`, `world.shiny_pig_charged`, `world.shiny_pig_expired` and `world.shiny_pig_looted` with
+`coins`, `xp`, `items` and `value`.
 
 ## Rabbit collection
 

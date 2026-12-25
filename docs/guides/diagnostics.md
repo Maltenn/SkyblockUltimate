@@ -16,6 +16,9 @@ Only you choose where to paste it. The command works locally and never uploads a
 Start with **Summary**. It counts warning signs and names the first few. A clean summary
 doesn't rule out a bug. Search for the feature or check the full report next.
 
+- **Game settings** appears only when Minecraft's narrator is on while Narrator/Voice or Master Volume is 0:
+  it then speaks every line unheard. It is a hint and never counts as a problem. We have not measured
+  what it costs.
 - **Features** shows `FAILED` when a feature stopped after errors. Look at the operation,
   exception type and last message. A clickable chat notice appears once per feature per
   session. A kill switch lists the affected versions and reason. `DISABLED` can also mean

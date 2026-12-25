@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 /** {@link HttpDataFetcher} over real HTTP, against two servers on this PC of which one is allowed. */
 class HttpAnswersTest {
     private final List<String> requests = new CopyOnWriteArrayList<>();
+    private final ServerTime hourSlow = new ServerTime(() -> Instant.now().minusSeconds(3600), System::nanoTime);
     private HttpServer ours;
     private HttpServer foreign;
     private HttpDataFetcher fetcher;
@@ -39,7 +40,7 @@ class HttpAnswersTest {
         ours.start();
         foreign.start();
         int port = ours.getAddress().getPort();
-        fetcher = new HttpDataFetcher(uri -> uri.getPort() == port, "test");
+        fetcher = new HttpDataFetcher(uri -> uri.getPort() == port, "test", hourSlow);
     }
 
     @AfterEach
@@ -85,8 +86,19 @@ class HttpAnswersTest {
     }
 
     @Test
+    void redirectsAndFilesBothTellTheTime() throws IOException {
+        answer(ours, "/file", 302, "", "Location", "http://127.0.0.1:" + ours.getAddress().getPort() + "/asset");
+        answer(ours, "/asset", 200, "body");
+        fetcher.fetch(at(ours, "/file"), Optional.empty(), 100);
+        assertTrue(hourSlow.offSeconds().isEmpty());
+        fetcher.fetch(at(ours, "/file"), Optional.empty(), 100);
+        long off = hourSlow.offSeconds().orElseThrow();
+        assertTrue(off <= -3590 && off >= -3601, off + " s");
+    }
+
+    @Test
     void onlyHttpsToAListedHost() {
-        var real = new HttpDataFetcher(Set.of("localhost"), "test");
+        var real = new HttpDataFetcher(Set.of("localhost"), "test", hourSlow);
         var thrown = assertThrows(IOException.class, () -> real.fetch(at(ours, "/file"), Optional.empty(), 100));
         assertTrue(thrown.getMessage().startsWith("host not allowed"), thrown.getMessage());
     }

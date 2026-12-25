@@ -98,10 +98,11 @@ public final class HeldItemHook {
 
     /**
      * The stack the swing belongs to now, or null when another item is held. The server may send the
-     * same item again at any time; vanilla goes on drawing it, so the swing goes on too.
+     * same item again at any time; vanilla goes on drawing it, so the swing goes on too. With new lore or
+     * counters that is only so while {@link HeldStillHook} keeps the hand still.
      */
     static ItemStack follow(ItemStack swung, ItemStack held) {
-        return swung == held || ItemStack.matches(swung, held) ? held : null;
+        return swung == held || ItemStack.matches(swung, held) || HeldStillHook.follows(swung, held) ? held : null;
     }
 
     private static void begin(SwingDescription swing) {

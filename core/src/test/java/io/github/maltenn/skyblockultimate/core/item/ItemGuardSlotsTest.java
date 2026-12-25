@@ -61,6 +61,26 @@ class ItemGuardSlotsTest {
     }
 
     @Test
+    void anotherPressIsAnotherAction() {
+        var registry = new ItemGuardRegistry(thread, (id, where, error) -> errors.add(where),
+                InstantSource.fixed(Instant.EPOCH));
+        registry.add(Id.of("left"), new ItemGuard.Guard() {
+            public Optional<String> reason(SkyblockItem item, Action action) { return Optional.empty(); }
+
+            public Optional<String> reason(SkyblockItem item, Action action, int slot, ItemGuard.Press press) {
+                return press == ItemGuard.Press.RIGHT ? Optional.empty() : Optional.of(press.name());
+            }
+        });
+        var stack = new SkyblockItem("STONE", Optional.empty(), "Stone", List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        assertEquals(Optional.of("LEFT"), registry.check(stack, Action.MENU));
+        assertTrue(registry.check(stack, Action.MENU, ItemGuard.NO_SLOT, ItemGuard.Press.RIGHT).isEmpty());
+        assertEquals(Optional.of("SHIFT"), registry.check(stack, Action.MENU, ItemGuard.NO_SLOT, ItemGuard.Press.SHIFT));
+        assertTrue(registry.check(stack, Action.MENU, ItemGuard.NO_SLOT, ItemGuard.Press.SHIFT).isEmpty());
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
     void uncachedPlayerMarksRespectOrderAndRemoval() {
         var overlays = new SlotOverlayRegistry(thread, (id, where, error) -> errors.add(where));
         var bad = overlays.addPlayerSlots(Id.of("bad"), (s, i, surface) -> { throw new AssertionError(); });

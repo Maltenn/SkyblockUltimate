@@ -189,6 +189,7 @@ combat.arrow_poison_state	Arrow poison state
 combat.arrow_poison_toxic	Toxic Arrow Poison
 combat.arrow_poison_twilight	Twilight Arrow Poison
 combat.atom_distance	Distance to the nearest atom in blocks
+combat.boss_rewards_waiting	Boss Collection rewards to claim
 combat.corrupted_kills	Corrupted mobs killed
 combat.corrupted_near	Corrupted mobs near you
 combat.crimson_daily_kuudra_left	Kuudra runs with reputation left today
@@ -549,6 +550,9 @@ dragon.superior	This dragon is a Superior
 dragon.superior_share	Superior Dragons in %
 dragon.superior_total	Superior Dragons seen
 dragon.with_eyes_total	Dragons with your eyes
+drop.helmet_deleted	Drops your Archfiend Helmet deleted
+drop.helmet_doubled	Drops your Archfiend Helmet doubled
+drop.helmet_net	Coins your Archfiend Helmet won or lost
 drop.last_value	Value of the last drop
 drop.session_value	Value of the drops this session
 drop.total_count	Rare drops in total
@@ -846,6 +850,12 @@ dungeons.cleanup_hidden	Things hidden
 dungeons.party_finder_matches	Parties that fit you
 dungeons.party_finder_open	The Party Finder is open
 dungeons.selected_class	Class you chose
+earned.mayor	Coins earned under this mayor
+earned.month	Coins earned this month
+earned.session	Coins earned this session
+earned.today	Coins earned today
+earned.total	Coins earned in all
+earned.week	Coins earned this week
 effects.count	Active effects
 effects.next_name	Effect that ends next
 effects.next_seconds_left	Time until the next effect ends
@@ -871,6 +881,8 @@ everyday.beacon_seconds_left	Beacon power left
 everyday.beacon_stat	Stat of the Beacon
 everyday.beacon_state	Island Beacon state
 everyday.beacon_tier	Island Beacon tier
+everyday.bingo_goals_done	Bingo goals done
+everyday.bingo_goals_left	Bingo goals left
 everyday.cake_claimed	You got this year's cake
 everyday.cakes_in_bag	Cakes in your bag
 everyday.cakes_missing	Cakes you do not have
@@ -883,6 +895,8 @@ everyday.clock_next_left	Time until the next boost is ready
 everyday.clock_ready	Boosts that are ready
 everyday.distance_enchants.meters	Range the bonus counts in blocks
 everyday.distance_enchants.unavailable	Nearby bonuses cannot be read
+everyday.century_colors_left	Colours your Century Party still needs
+everyday.century_players_nearby	Players in view for your cake or party item
 everyday.fruit_bowl_left	Players left for your Fruit Bowl
 everyday.hunt_duplicate_chocolate	Chocolate from duplicates in this hunt
 everyday.hunt_rabbits_duplicate	Duplicate rabbits in this hunt
@@ -939,6 +953,7 @@ fishing.bait_casts_per_minute	Casts per minute
 fishing.bait_cost	Cost of the bait you used
 fishing.bait_is_low	Your bait is low
 fishing.bait_left	Bait left
+fishing.bait_loss	Bait that costs more than it brings
 fishing.bait_minutes_left	Minutes until the bait is gone
 fishing.bait_sack_on	Bait from your sack is on
 fishing.bait_type	Bait you use
@@ -966,6 +981,9 @@ fishing.bottles_full	Full bottles
 fishing.caught_per_hour	Sea creatures per hour
 fishing.caught_session	Sea creatures this session
 fishing.clutter_active	~Fishing clutter is hidden
+fishing.costs	Costs this session
+fishing.costs_per_hour	Costs per hour
+fishing.costs_unpriced	Used things without a price
 fishing.double_hook_best	Most double hooks in a row
 fishing.double_hook_streak	Double hooks in a row now
 fishing.festival_active	A Fishing Festival is on
@@ -1035,11 +1053,12 @@ fishing.nessie_destination	Where Nessie flies
 fishing.night	It is night
 fishing.outstanding_best	Most OUTSTANDING catches in a row
 fishing.outstanding_streak	OUTSTANDING catches in a row now
-fishing.profit	Profit this session
-fishing.profit_net	Profit after bait
-fishing.profit_net_per_hour	Profit after bait per hour
-fishing.profit_per_hour	Profit per hour
-fishing.profit_total	Profit in total
+fishing.profit	Profit this session before costs
+fishing.profit_net	Profit after costs
+fishing.profit_net_per_hour	Profit after costs per hour
+fishing.profit_net_total	Profit after costs in total
+fishing.profit_per_hour	Profit per hour before costs
+fishing.profit_total	Profit in total before costs
 fishing.puddle_hops	Catches at this puddle
 fishing.puddle_seconds	Time at this puddle
 fishing.rare_catches	Rare catches this session
@@ -1491,6 +1510,7 @@ garden.fortune_other	Fortune from other sources
 garden.fortune_pest_penalty	Fortune lost to pests in %
 garden.fortune_universal	Farming Fortune for all crops
 garden.greenhouse_harvestable	Crops you can harvest
+garden.greenhouse_layout_left	Greenhouse crops left to plant
 garden.greenhouse_next_stage	Seconds until the next growth stage
 garden.greenhouse_ready	A growth stage is ready
 garden.greenhouse_status	State of the Greenhouse
@@ -1712,6 +1732,7 @@ great_spook.fears_total	Primal Fears in total
 great_spook.math_answer	Answer to the maths question
 great_spook.math_answered	Maths questions answered
 great_spook.next_fear_seconds	Time until a Primal Fear can appear
+hypixel.lobby	Kind of lobby you are in
 hypixel.limbo	You are in Limbo
 inventory.full	Your inventory is full
 inventory.low	Your inventory is almost full
@@ -1734,6 +1755,7 @@ items.anvil_right	Item to put right
 items.anvil_useful	You can combine something
 items.anvil_value_change	Value gained or lost
 items.anvil_warning	Something would be wasted
+items.barn_free	Free places in the Rabbit Barn
 items.bazaar_affordable	Items your purse can pay for
 items.bazaar_cancelled_amount	Amount of the cancelled order
 items.bazaar_cancelled_item	Item of the cancelled order
@@ -1785,6 +1807,8 @@ items.bazaar_reorder_sign	~Amount for the sign
 items.bazaar_space	Items that fit in your inventory
 items.bazaar_unit_price	Price per item
 items.bazaar_watch.happening	There is Bazaar news
+items.bingo_minion	Minion you can craft now, on Bingo
+items.bingo_minion_crafts	New minions you can craft, on Bingo
 items.chocolate_affordable	Shop items you can pay for
 items.chocolate_all_time	Chocolate made in total
 items.chocolate_balance	Chocolate you have
@@ -1851,6 +1875,7 @@ items.exp_share_earning	Pets that get XP
 items.exp_share_off	Pets that get no XP
 items.exp_share_pets	Names of the pets
 items.exp_share_rate	XP a pet gets in %
+items.exp_share_taming	Your Taming level
 items.experiment_attempts_session	Experiments this session
 items.experiment_attempts_total	Experiments in total
 items.experiment_bits_total	Bits spent in total
@@ -1930,9 +1955,12 @@ items.minion_actions_per_hour	Actions per hour
 items.minion_coins_per_hour	Coins per hour
 items.minion_crafts_to_next_slot	Crafts to the next minion slot
 items.minion_full_in_minutes	Minutes until the minion is full
+items.minion_hopper_coins	Coins in your minion hoppers
+items.minion_hopper_per_day	Coins a day from minion hoppers
 items.minion_items_per_hour	Items per hour
 items.minion_next_cost	Price of the next upgrade
 items.minion_next_ready	You have all items for the upgrade
+items.minion_payback_days	Days until the next tier has paid for itself
 items.minion_slot_cost	Price of the next minion slot
 items.minion_slots	Minion slots
 items.minion_storage_known	~All items of the minion are known
@@ -2116,6 +2144,16 @@ mining.call	Who is worth a call now
 mining.call_forge	~Fred can be called for the Forge
 mining.call_hand_in	~Queen Mismyla can take the commission
 mining.call_why	Why that call is worth it
+mining.chest_loot_chests	Chests with loot this session
+mining.chest_loot_chests_per_hour	Chests per hour
+mining.chest_loot_chests_total	Chests in total
+mining.chest_loot_coins	Loot this session in coins
+mining.chest_loot_parts	Robot parts you have
+mining.chest_loot_parts_missing	Robot parts missing
+mining.chest_loot_per_chest	Coins per chest
+mining.chest_loot_per_hour	Loot per hour in coins
+mining.chest_loot_recent	~A chest was opened just now
+mining.chest_loot_total	Loot in total in coins
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2253,6 +2291,8 @@ mining.hollows_map_search_explored	Explored part of this zone in %
 mining.hollows_next	Next zone
 mining.hollows_next_distance	Distance to the next zone in blocks
 mining.hollows_next_side	Direction of the next zone
+mining.hollows_pass_low	Your Crystal Hollows pass ends soon
+mining.hollows_pass_minutes	Minutes left on your Crystal Hollows pass
 mining.hollows_wanted	Zones your commissions need
 mining.hollows_zone	Zone you are in
 mining.hotm_ability	Ability you chose
@@ -2390,6 +2430,8 @@ mining.scrap_plain_avg_first	Average seconds to the first scrap without Mayhem
 mining.scrap_shaft_share	Mineshafts with scrap in %
 mining.scrap_split_mayhem	~The card shows Mayhem apart
 mining.scrap_this_shaft	Scrap in this Mineshaft
+mining.shaft_fetch	Item to get from your sacks
+mining.shaft_keys_missing	Corpse keys not on you
 mining.sky_mall	Today's perk
 mining.sky_mall_buff	Kind of today's perk
 mining.sky_mall_left	Seconds until the perk changes
@@ -2434,8 +2476,10 @@ party.in_range	Members near you
 party.leader	Party leader
 party.members	Names of the members
 party.out_of_range	Members far away
+party.previous_leader	Leader before the last transfer
 party.role	Your party role
 party.you_lead	You are the party leader
+pc.clock_off_seconds	Seconds your PC clock is off
 performance.armor_players	Players with hidden armour
 performance.clutter_hidden	Bolts and orbs hidden
 performance.dead_hidden	Dying mobs hidden
@@ -2533,6 +2577,10 @@ reforge.focus	Stat you want most
 reforge.item	Item in the anvil
 reforge.rolls	Rolls this session
 reforge.rolls_expected	Rolls you need on average
+reminders.count	Reminders you have
+reminders.due	Reminders that are due
+reminders.next	Your next reminder
+reminders.next_seconds	Seconds until your next reminder
 rift.agaricus_next_seconds	Time until the next cap is ready
 rift.agaricus_ready	An Agaricus Cap is ready
 rift.hearts	Your Rift hearts
@@ -2553,6 +2601,11 @@ server.state	New server or known one
 server.visits	Times you were on this server
 share.channel	Channel the share key writes to
 share.label	What the share key would send
+skill.goal_actions_left	Actions left to your skill goal
+skill.goal_level	Skill level you aim for
+skill.goal_seconds	Time to your skill goal
+skill.goal_xp_left	XP left to your skill goal
+skill.level	Level of the last skill
 skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks
@@ -2670,6 +2723,8 @@ slayer.rng.percent	RNG meter in %
 slayer.rng.xp	XP on the RNG meter
 slayer.spawn_eta_seconds	Time until the boss spawns
 slayer.spawn_percent	Quest progress in %
+slayer.sven_pups	Living pups of your Sven
+slayer.sven_resistance	Damage your Sven resists, in %
 slayer.tarantula_egg_sac_seconds	Time until an egg sac hatches
 slayer.tarantula_egg_sacs	Egg sacs near you
 slayer.tarantula_invulnerable	The Tarantula cannot be hurt
@@ -2794,6 +2849,10 @@ trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
 trophy_frog.total	Trophy Frogs caught
+upgrades.account	Running Account Upgrade
+upgrades.account_seconds	Seconds until the Account Upgrade is ready
+upgrades.profile	Running Profile Upgrade
+upgrades.profile_seconds	Seconds until the Profile Upgrade is ready
 wardrobe.known	Wardrobe sets known
 wardrobe.label	Name of your armour set
 wardrobe.page	Page of your loadout
@@ -2913,6 +2972,8 @@ world.kloon_rows_aligned	Rows that fit
 world.kloon_visor	You wear the Retro-Encabulating Visor
 world.larva_distance	Distance to the nearest Larva in blocks
 world.larvas_near	Larvas near you
+world.lobby_present_distance	Distance to the present you go to in blocks
+world.lobby_presents_left	Presents left in this lobby
 world.mcgrubber_hint	What to do next
 world.mcgrubber_left	Burgers left
 world.mcgrubber_motes_percent	Motes from burgers in %
@@ -2973,6 +3034,9 @@ world.rift_rate	How fast your Rift time runs
 world.rift_real_seconds	Real time left
 world.rift_seconds	Rift time left
 world.rift_state	State of your Rift time
+world.shiny_pig_profit	Shiny Pig profit this session
+world.shiny_pig_seconds	Seconds left for your Shiny Pig
+world.shiny_pigs_running	Your Shiny Pigs out now
 world.shy_cues	Shys near you
 world.shy_distance	Distance to the nearest Shy in blocks
 world.shy_dodged_session	Shys dodged this session
@@ -3064,12 +3128,15 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !broodmother.slain	The Broodmother is killed
 !broodmother.soon	The Broodmother spawns soon
 !broodmother.stage	The Broodmother reaches a new stage
+!cakes.counted	Your Cake Counters counted cakes while you were away
+!cakes.soul_found	You find a Cake Soul
 !calculator.applied	The calculator writes its result
 !carnival.game_ended	A Carnival game ends
 !carnival.game_started	A Carnival game starts
 !carnival.goal_done	You reach a Carnival goal
 !carnival.tickets_ready	You can get new Carnival tickets
 !chat.bridge_message	A message comes from the Discord bridge
+!chat.word_seen	Someone writes one of your chat words
 !chat_channel.changed	Your chat channel changes
 !chat_channel.private_expiring	Your private chat ends soon
 !chat_compact.bestiary	A Bestiary message is made shorter
@@ -3231,6 +3298,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !dragon.result	A dragon fight shows its results
 !dragon.spawned	A dragon spawns
 !dragon.superior	A Superior Dragon spawns
+!drop.deleted	Your Archfiend Helmet deletes a drop
 !drop.share_filled	Your drop message is in the chat box
 !dungeon.arrow_done	The Arrow Align device is solved
 !dungeon.arrow_found	The Arrow Align device is found
@@ -3385,11 +3453,13 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !ender_nodes.mined	You mine an Ender Node
 !ender_nodes.nest	You mine into an Endermite nest
 !everyday.alpha_entered	You join the Alpha server
+!everyday.auction_house_closing	The Auction House may close soon
 !everyday.away_ended	You come back to the game
 !everyday.away_started	You are away from the game
 !everyday.beacon_empty	Your Island Beacon has no power left
 !everyday.beacon_low	Your Island Beacon has little power left
 !everyday.beacon_read	You look into your Island Beacon
+!everyday.bingo_goal_done	You finish a Bingo goal
 !everyday.cake_added	A New Year Cake is put in your bag
 !everyday.cake_claimed	You get this year's New Year Cake
 !everyday.clock_ready	An Enchanted Clock boost is ready
@@ -3592,6 +3662,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.fortune_changed	Your Farming Fortune changes
 !garden.fortune_penalty	Pests lower your Farming Fortune
 !garden.greenhouse_diagnosed	The Crop Diagnostics are read
+!garden.greenhouse_layout_done	Your Greenhouse layout is planted
 !garden.greenhouse_stage_read	The next growth stage is read
 !garden.greenhouse_stage_ready	The Greenhouse reaches a growth stage
 !garden.lane_end_soon	The end of your farm lane is near
@@ -3666,6 +3737,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.ah_search_done	You search the Auction House
 !items.anvil_ready	Two books in the anvil can be combined
 !items.anvil_wasted	The anvil would waste an enchantment
+!items.barn_low	The Rabbit Barn is nearly full
 !items.bazaar_cancelled	You cancel a Bazaar order
 !items.bazaar_fill_likely_filled	A Bazaar order is likely filled
 !items.bazaar_fill_status	The place of a Bazaar order in line changes
@@ -3718,6 +3790,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.inferno_guarded	A wrong Inferno Minion fuel is stopped
 !items.island_chest_saved	The contents of an island chest are saved
 !items.low_fuel	Your drill has little fuel
+!items.minion_hopper_emptied	You empty a minion hopper
 !items.minion_ready	You have all items for a minion upgrade
 !items.minion_status	A minion needs your attention
 !items.minion_storage_full	The storage of a minion is full
@@ -3817,6 +3890,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.flowstate_ended	Your Flowstate ends
 !mining.flowstate_ending	Your Flowstate ends soon
 !mining.flowstate_maxed	Your Flowstate is at its highest
+!mining.forge_bonus_ending	Cole's Forge bonus ends soon
 !mining.fossil_profit_dig	You finish an excavation
 !mining.fossil_profit_fossil	You dig out a fossil
 !mining.fossil_profit_valuable	You dig out something valuable
@@ -3832,6 +3906,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.hollows_locations_learned	A Crystal Hollows place is found
 !mining.hollows_locations_received	A player shares a Crystal Hollows place
 !mining.hollows_map_search_changed	Another part of the Hollows is advised
+!mining.hollows_pass_bought	You buy a Crystal Hollows pass
+!mining.hollows_pass_low	Your Crystal Hollows pass ends soon
 !mining.hollows_zone_entered	You enter another Crystal Hollows zone
 !mining.hotm_ability_changed	You choose another pickaxe ability
 !mining.hotm_reset	You reset the Heart of the Mountain
@@ -3876,6 +3952,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.scrap_found	You find Suspicious Scrap
 !mining.scrap_mayhem	Mineshaft Mayhem gives more scrap
 !mining.scrap_shaft_left	You leave a Mineshaft and its scrap is counted
+!mining.shaft_keys_needed	Corpse keys are not on you
+!mining.shaft_rope	It is time for your Ascension Rope
 !mining.sky_mall_changed	Sky Mall has a new perk
 !mining.sky_mall_ending	The Sky Mall perk changes soon
 !mining.tunnel_gem_arrived	You reach a gem vein in the Tunnels
@@ -3913,6 +3991,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !reforge.rolled	You reforge an item
 !reforge.stone_overwrite	You are about to reforge over a stone
 !reforge.target_reached	You get the reforge you want
+!reminders.due	A reminder is due
 !rift.hearts_low	Your hearts are low in the Rift
 !rift.hearts_safe	Your hearts are safe again in the Rift
 !sacks.changed	Your sacks change
@@ -3921,6 +4000,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !server.restarting	The server restarts soon
 !server.returned	You are back on a recent server
 !share.sent	You share something with a share key
+!skill.goal_reached	You reach a skill goal
 !skill.xp_gained	You get skill XP
 !skyblock_xp.gained	You get SkyBlock XP
 !skyblock_xp.level_up	You reach a SkyBlock level
@@ -3953,10 +4033,12 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !slayer.revenant_boom_end	The Revenant's explosion ends
 !slayer.rewards_claimed	You claim your slayer rewards
 !slayer.rewards_unclaimed	Slayer rewards wait for you
+!slayer.rng.empty	A slayer RNG meter has no drop selected
 !slayer.rng.full	A slayer RNG meter is full
 !slayer.rng.near	A slayer RNG meter is almost full
 !slayer.sack_loot	Slayer loot goes into your sacks
 !slayer.spawn_soon	The slayer boss appears soon
+!slayer.sven_pups_dead	The pups of your Sven are dead
 !slayer.tarantula_conjoined	The Conjoined Brood spawns
 !slayer.tarantula_egg_sac	The Tarantula lays an egg sac
 !slayer.tarantula_invulnerable	The Tarantula cannot be hurt
@@ -4073,6 +4155,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !world.kloon_aligned	A row of the Kloon terminal fits
 !world.kloon_all_done	All Kloon terminals are hacked
 !world.kloon_terminal	A Kloon terminal is hacked
+!world.lobby_present_found	You find a present in a lobby
 !world.mcgrubber_changed	Your McGrubber's Burgers change
 !world.metal_moved	The Living Metal moves
 !world.mirror_done	You finish a Mirrorverse parkour
@@ -4108,6 +4191,10 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !world.rift_paused	Your Rift time stands still
 !world.rift_resumed	Your Rift time runs again
 !world.rift_warning	Your Rift time is low
+!world.shiny_pig_charged	A Shiny Orb of yours is charged
+!world.shiny_pig_expired	Your Shiny Pig runs out of time
+!world.shiny_pig_looted	You loot a Shiny Orb
+!world.shiny_pig_started	You start a Shiny Pig
 !world.shy_dodged	You get away from a Shy
 !world.shy_stole	A Shy steals Rift time
 !world.shy_warning	A Shy looks at you

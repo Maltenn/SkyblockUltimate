@@ -20,6 +20,8 @@ public final class InventoryPartsHook {
     public interface BookAccess {
         void sbu$snapshot(Snapshot snapshot);
         Snapshot sbu$snapshot();
+        /** Whether the search field of the open book has the keyboard. */
+        boolean sbu$typing();
     }
 
     public static final class Snapshot {

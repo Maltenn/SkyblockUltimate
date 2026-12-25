@@ -163,4 +163,23 @@ class RiftTimeTest {
         harness.ticks(80);
         assertTrue(harness.session().values().get(RiftTime.LAST_CHANGE).isEmpty());
     }
+
+    /** From the Wizard Tower with a line asked for. The first answer names the gate, whatever is said later. */
+    @Test
+    void anAskedWayNamesTheZoneThatNeedsMore() {
+        var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(-44.5, 122, 69.5);
+        harness.services().setPlayerPosition(new io.github.maltenn.skyblockultimate.api.world.PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public java.util.Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> feet() { return java.util.Optional.of(feet); }
+        });
+        bar(170);
+        harness.services().modCommands().run("area West Village");
+        for (int i = 0; i < 5; i++) bar(169 - i);
+        assertEquals(1, harness.said().stream().filter(line -> line.contains(" needs about ")).count(), harness.said().toString());
+        harness.services().modCommands().run("area off");
+        bar(1500);
+        harness.services().modCommands().run("area West Village");
+        for (int i = 0; i < 5; i++) bar(1499 - i);
+        assertEquals(1, harness.said().stream().filter(line -> line.contains(" needs about ")).count(), harness.said().toString());
+    }
 }

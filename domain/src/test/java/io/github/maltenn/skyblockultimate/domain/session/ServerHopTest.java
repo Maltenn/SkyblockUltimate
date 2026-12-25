@@ -26,6 +26,15 @@ class ServerHopTest {
         session.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 " + server))));
     }
 
+    @Test void aRoomAfterTheServerIdDoesNotHideTheServer() {
+        // A "mini" location names the server too, which hid this.
+        location("mega4F", "SKYBLOCK");
+        board("m4F 830,-420");
+        assertEquals("m4F", session.values().get(SkyblockValues.SERVER).orElseThrow());
+        board("m1A JASP_C");
+        assertEquals("m1A", session.values().get(SkyblockValues.SERVER).orElseThrow());
+    }
+
     @Test void theNewServerIsKnownBeforeItsSidebar() {
         location("mini1A", "SKYBLOCK");
         assertEquals("m1A", session.values().get(SkyblockValues.SERVER).orElseThrow());

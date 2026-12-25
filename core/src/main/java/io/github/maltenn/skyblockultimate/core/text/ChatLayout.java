@@ -16,17 +16,18 @@ public final class ChatLayout {
     private ChatLayout() {}
 
     /** Independent of range order. Slice boundaries and insertion anchors keep source coordinates. */
-    public record Ink(EnumSet<Effect> effects, Inline spoiler) {
+    public record Ink(EnumSet<Effect> effects, Inline spoiler, int rgb) {
         private Ink add(Effect effect, Inline run) {
             var combined = effects.clone();
             combined.add(effect);
-            return new Ink(combined, effect == Effect.SPOILER ? run : spoiler);
+            return new Ink(combined, effect == Effect.SPOILER ? run : spoiler,
+                    effect == Effect.COLOR ? run.rgb() : rgb);
         }
     }
 
     public static Ink[] overlay(int length, List<Inline> runs, IntPredicate clickable, IntPredicate link) {
         var ink = new Ink[length];
-        var empty = new Ink(EnumSet.noneOf(Effect.class), null);
+        var empty = new Ink(EnumSet.noneOf(Effect.class), null, -1);
         java.util.Arrays.fill(ink, empty);
         outer: for (var run : runs) {
             int from = run.start() + run.trim();

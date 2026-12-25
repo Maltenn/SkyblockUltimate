@@ -1,9 +1,12 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.DyePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.MinionChatPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PiggyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
@@ -208,6 +211,7 @@ public final class ChatPatterns {
 
     public static void register(PatternCatalog catalog) {
         catalog.observed("SkyHanni GFSPiggyBank.kt / SkyOcean PiggyBankRepairHelper.kt", PiggyPatterns.DAMAGE);
+        catalog.observed("SkyHanni MinionFeatures.kt (minion.chat.pickup)", MinionChatPatterns.PICKED_UP);
         catalog.observed("SkyHanni RiftGunthersRace.kt", RiftRacePatterns.START, RiftRacePatterns.FINISH,
                 RiftRacePatterns.CANCEL);
         catalog.observed("SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt",
@@ -232,6 +236,9 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", PARTY_INVITE);
         catalog.observed("Skysoft ChatTabMessageRouter.kt", FRIEND_REQUEST, GUILD_INVITE);
         catalog.observed("SkyHanni RareDropMessages.kt", RARE_DROP);
+        catalog.observed("Feesh RareDropsPublisher.kt", HelmetPatterns.ALL.toArray(TextPattern[]::new));
+        catalog.observed("Feesh RareDropsPublisher.kt", DyePatterns.SHARED);
+        catalog.observed("Skyblocker DyeSpecialEffects.java, DyeSpecialEffectsTest.java", DyePatterns.FOUND);
         catalog.observed("SkyHanni ChatFilter.kt", SEPARATORS, TRAVEL, PRESENCE);
         catalog.observed("SkyHanni ChatFilter.kt, WatchdogHider.kt, Skyblocker ChatRulesHandlerTest.java", LOBBY);
         catalog.observed("SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt, Feesh TreasureCatchPublisher.kt",
@@ -239,11 +246,14 @@ public final class ChatPatterns {
         catalog.observed("Feesh ChumBucketAutoPickupAlert.kt CHUM_BUCKET_PICKED_UP_MESSAGE",
                 io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUM);
         catalog.unverified(io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUMCAP);
+        catalog.observed("Feesh ConsumablesPublishers.kt MOBY_DUCK_CONSUMED_MESSAGE",
+                io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.MOBY);
         catalog.observed("Skyblocker AbilityFilterTest.java, ComboFilterTest.java / SkyHanni ChatFilter.kt, GhostTracker.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);
         catalog.observed("Skyblocker SkyMallFilterTest.java", SKY_MALL);
         catalog.observed("SkyHanni StashCompact.kt", StashPatterns.COUNT, StashPatterns.TYPES,
                 StashPatterns.PICKUP, StashPatterns.ADDED);
+        catalog.observed("SkyHanni PlayerChatManager.kt", StashPatterns.FROM);
         catalog.observed("SkyHanni AuctionOutbidWarning.kt", AuctionPatterns.OUTBID);
         catalog.observed("SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         catalog.observed("SkyHanni ShortenCoins.kt", AuctionPatterns.SOLD);

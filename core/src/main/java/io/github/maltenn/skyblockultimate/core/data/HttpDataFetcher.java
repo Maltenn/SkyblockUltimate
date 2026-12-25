@@ -32,13 +32,16 @@ public final class HttpDataFetcher implements DataFetcher {
 
     private final Predicate<URI> allowed;
     private final String userAgent;
+    private final ServerTime serverTime;
 
-    public HttpDataFetcher(Set<String> allowedHosts, String userAgent) {
-        this(onHttps(Set.copyOf(allowedHosts)), userAgent);
+    /** @param serverTime told the time of every answer, also of a redirect: GitHub makes that fresh, the file is cached */
+    public HttpDataFetcher(Set<String> allowedHosts, String userAgent, ServerTime serverTime) {
+        this(onHttps(Set.copyOf(allowedHosts)), userAgent, serverTime);
     }
 
     /** For tests: a server on this PC has neither HTTPS nor a name of its own. */
-    HttpDataFetcher(Predicate<URI> allowed, String userAgent) {
+    HttpDataFetcher(Predicate<URI> allowed, String userAgent, ServerTime serverTime) {
+        this.serverTime = serverTime;
         this.allowed = allowed;
         this.userAgent = userAgent;
     }
@@ -69,12 +72,14 @@ public final class HttpDataFetcher implements DataFetcher {
                     .GET();
             etag.ifPresent(tag -> request.header("If-None-Match", tag));
             HttpResponse<InputStream> response;
+            var sent = serverTime.now();
             try {
                 response = Shared.CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IOException("interrupted", e);
             }
+            serverTime.answer(at.getHost(), response.headers().firstValue("Date"), response.headers().firstValue("Age"), sent);
             var limit = closeAfter(response.body(), BODY_TIMEOUT);
             try (InputStream body = response.body()) {
                 int status = response.statusCode();

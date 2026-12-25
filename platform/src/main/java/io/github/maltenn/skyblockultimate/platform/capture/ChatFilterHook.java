@@ -346,6 +346,7 @@ public final class ChatFilterHook {
                 if (effects.contains(Effect.REMOVE)) continue;
 
                 Style style = base;
+                if (run.rgb() >= 0) style = style.withColor(run.rgb());
                 if (effects.contains(Effect.BOLD)) style = style.withBold(true);
                 if (effects.contains(Effect.ITALIC)) style = style.withItalic(true);
                 if (effects.contains(Effect.STRIKE)) style = style.withStrikethrough(true);

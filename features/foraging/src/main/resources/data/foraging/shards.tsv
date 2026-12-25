@@ -1,0 +1,505 @@
+# tools/foraging/build_shards.py. S: shard, code, attribute, from our recording of 2026-12-14.
+# D: who drops the shard above, place, needs, chance: NotEnoughUpdates-REPO f03698a9757d2979880b0b93c5279be19dda1b64 (MIT), see shards.LICENSE.txt
+S	Grove	C1	Nature Elemental
+S	Mist	C2	Fog Elemental
+S	Flash	C3	Light Elemental
+S	Phanpyre	C4	Nocturnal Animal
+D	Phanpyre	Galatea		
+S	Cod	C5	Cheapstake
+D	Cod	Galatea		
+S	Howling Spirit	C6	Animal Resistance
+D	Howling Spirit	The Park		
+D	Pack Spirit	The Park		
+D	Wild Spirit	The Park		
+S	Phanflare	C7	Moonglade Mastery
+D	Phanflare	Galatea		
+S	Dumpster Diver	C8	Aquatic Resistance
+D	Dumpster Diver	Backwater Bayou	Fishing 8	
+S	Lapis Zombie	C9	Experience
+D	Lapis Zombie	Deep Caverns		
+S	Hideonleaf	C10	Mossy Box
+D	Hideonleaf	Galatea		
+S	Verdant	C11	Forest Fishing
+D	Verdant	Galatea		
+S	Chill	C12	Skeletal Ruler
+D	Chillblade	Galatea		
+D	Chillshot	Galatea		
+S	Fly	C13	Fortunate Farmer
+D	Fly	Garden		
+S	Bogged	C14	Creature Fisher
+D	Bogged	Galatea	Fishing 5	
+S	Voracious Spider	C15	Arthropod Resistance
+D	Voracious Spider	Spider's Den		
+S	Hideongift	C16	Happy Box
+S	Birries	C17	Yummy
+D	Birries	Galatea		
+S	Tank Zombie	C18	Undead Resistance
+D	Super Tank Zombie	The Catacombs		
+D	Tank Zombie	The Catacombs		
+S	Crow	C19	Fig Sharpening
+S	Tadgang	C20	Unity is Strength
+D	Tadgang	Galatea	Fishing 9	
+S	Zealot	C21	Ender Resistance
+D	Zealot	The End		
+S	Rabbit Mafioso	C22	Hitman Cooldown
+S	Coralot	C23	Bucket Lover
+D	Coralot	Galatea		
+S	Harpy	C24	Tree Lurker
+D	Harpy	Hub		
+S	Mudworm	C25	Visitor Speed
+S	Lotusfish	C26	Lotus Trophy
+D	Lotusfish	Lotus Atoll		
+S	Golden Ghoul	C27	Midas Touch
+D	Golden Ghoul	Hub		
+S	Locust	C28	Crop Speed
+D	Locust	Garden		
+S	Azure	C29	Forest Strength
+D	Azure	Galatea		
+S	Bezal	C30	Blazing Resistance
+D	Bezal	Crimson Isle		
+S	Stag Beetle	C31	Woodland Resistance
+D	Stag Beetle	Galatea		
+S	Inkling	C32	Fisherman
+S	Yog	C33	Yog Membrane
+D	Yog	Crystal Hollows		
+S	Boreal Owl	C34	Owl Friend
+S	Newt	C35	Decent Karma
+S	Miner Zombie	C36	Rotten Pickaxe
+D	Miner Zombie	Deep Caverns		
+S	Flitter	C37	Fortunate Miner
+S	Tepid	C38	Lake Fishing
+S	Cretan Bull	C39	Mythological Resistance
+D	Cretan Bull	Hub		
+S	Ant	C40	Queen Tracker
+D	Ant	Torrhus Canyon		
+S	Cavernfish	C41	Cave Fishing
+S	Strongarm	C42	Frozen Resistance
+S	Hideonsun	C43	Gold Box
+D	Hideonsun	Torrhus Canyon		
+S	Haggard	C44	Skeletal Resistance
+D	Haggard	Torrhus Canyon		
+S	Honeyhog	C45	Honey Speed
+D	Honeyhog	Galatea		
+S	Shyworm	C46	Subterranean Resistance
+S	Brineling	C47	Arcane Resistance
+D	Brineling	Torrhus Canyon		
+S	Chocobun	C48	Rabbit Youth
+S	Foxtrot	C49	Foraging Speed
+S	Firefox	C52	Torrhus Mastery
+D	Fox	Torrhus Canyon		
+D	Helix Tree Gift	Torrhus Canyon		15%
+S	Groundhog	C55	Diurnal Animal
+D	Groundhog	Torrhus Canyon		
+D	Helix Tree Gift	Torrhus Canyon		15%
+S	Timil	C56	Torrhus Diver
+D	Timil	Torrhus Canyon		
+S	Blue Jay	C58	Airborne Resistance
+D	Blue Jay	Torrhus Canyon		
+S	Bunbun	C61	Chocolate Speed
+D	BunBun	Torrhus Canyon		
+S	Honeybuzz	C64	Honey Haul
+D	Honeybuzz	Torrhus Canyon		
+S	Pollendart	C67	Honey Luck
+D	Pollendart	Torrhus Canyon		
+S	Bramble	U1	Wood Elemental
+S	Tide	U2	Water Elemental
+S	Quake	U3	Stone Elemental
+S	Sparrow	U4	Fig Collector
+S	Goldfin	U5	Gold Bait
+S	Troglobyte	U6	Mountain Climber
+S	Hideoncave	U7	Bigger Box
+S	Salamander	U8	Good Karma
+S	Cuboa	U9	Echo of Boxes
+S	Field Mouse	U10	Pest Luck
+D	Field Mouse	Garden		
+S	Mossybit	U11	Forest Trap
+D	Mossybit	Galatea		
+S	Rain Slime	U12	Mana Steal
+D	Rain Slime	Spider's Den		
+D	Slimey Slime	Spider's Den		
+D	Toxic Rain Slime	Spider's Den		
+S	Wetwing	U14	Humanoid Ruler
+D	Wet Wing	Galatea	Fishing 7	
+S	Seer	U15	Dragon Shortbow Improvement
+D	Seer	The End		
+S	Heron	U16	Mangrove Sharpening
+S	Sea Witch	U17	Witch's Fortune
+S	Obsidian Defender	U18	Speed
+D	Obsidian Defender	The End		
+S	Cricket	U19	Pest Fortune
+D	Cricket	Garden		
+S	Salmon	U20	Lost and Found
+D	Salmon	Galatea		
+S	Viper	U21	Hunter's Fang
+S	Praying Mantis	U22	Pest Ruler
+D	Praying Mantis	Garden		
+S	Lotum	U23	Lily Tracker
+D	Lotum	Lotus Atoll		
+S	Zombie Soldier	U24	Undead Ruler
+D	Zombie Commander	The Catacombs		
+D	Zombie Knight	The Catacombs		
+D	Zombie Lord	The Catacombs		
+D	Zombie Soldier	The Catacombs		
+S	Bambuleaf	U25	Strong Arms
+D	Bambuleaf	Galatea		
+S	Treasure Hoarder	U26	Dwarven Training
+D	Treasure Hoarder	Dwarven Mines		
+S	Sycophant	U27	Life Recovery
+D	Revenant Sycophant	Hub		
+S	Seagull	U28	Mangrove Collector
+S	Ent	U29	Woodland Ruler
+D	Ent	Galatea		
+S	Soul of the Alpha	U30	Combo
+D	Soul of the Alpha	The Park		
+S	Mochibear	U31	Strong Legs
+D	Mochibear	Galatea		
+S	Magma Slug	U32	Infection
+D	Baby Magma Slug	Crimson Isle	Fishing 27	
+D	Magma Slug	Crimson Isle	Fishing 27	
+S	Flaming Spider	U33	Arthropod Ruler
+D	Flaming Spider	Crimson Isle		
+S	Kiwi	U34	Kat's Favorite
+S	Zealot Bruiser	U36	Ender Ruler
+D	Zealot Bruiser	The End		
+S	Stridersurfer	U38	Magmatic Ruler
+D	Stridersurfer	Galatea		
+S	Rana	U39	Battle Frog
+S	Earthworm	U40	Infiltration
+D	Earthworm	Garden		
+S	Flipflopper	U41	Golden Frog
+D	Flipflopper	Lotus Atoll		
+S	Polaris	U42	Frozen Ruler
+S	Treefrog	U43	Foraging Frog
+S	Bayou Sludge	U44	Compost Speed
+D	Bayou Sludge	Backwater Bayou	Fishing 15	
+D	Bayou Sludgling	Backwater Bayou		
+S	Areita	U45	Battle Arachnid
+S	Bluebird	U46	Airborne Ruler
+S	Osedax	U47	Flexible Fisher
+S	Duplico	U48	Arcane Ruler
+S	Litterbug	U49	Buckle Fisher
+S	Water Snake	U50	Titanoboa Tracker
+D	Water Snake	Torrhus Canyon		
+S	Gazer	U51	Zealot Tracker
+S	Honeybug	U52	Visitor Honey
+S	Shuddersquid	U53	Yeti Tracker
+S	Solsnatcher	U55	Soul Snatcher
+S	Sepialot	U56	Bucket Greed
+D	Sepialot	Torrhus Canyon		
+S	Honey Badger	U57	Honey Serendipity
+S	Driftling	U58	Subterranean Ruler
+S	Tewtil	U59	Lily Puncher
+D	Tewtil	Lotus Atoll		
+S	Minos Hunter	U60	Mythological Ruler
+S	Woodchucker	U61	Builder Discount
+S	Solar	U62	Starlyn Training
+D	Solar	Torrhus Canyon		
+S	Parched	U63	Visitor Compost
+D	Parched	Torrhus Canyon		
+S	Bloodbat	U64	Bartender Discount
+S	Dustybit	U65	Combat Trap
+D	Dustybit	Torrhus Canyon		
+S	Woodlouse	U67	Visitor Cheese
+D	Woodlouse	Galatea		
+S	Ember	U68	Galatea Training
+D	Ember	Torrhus Canyon		
+S	Cheeky Tiki	U69	Bayou Treasure
+D	Cheeky Tiki	Torrhus Canyon		
+S	Red Panda	U70	Visitor Plant
+S	Sprawl	U71	Animal Ruler
+D	Sprawl	Torrhus Canyon		
+S	Sneaky Tiki	U72	Tiki Tracker
+D	Sneaky Tiki	Torrhus Canyon		
+S	Packrat	U73	Fiesta Fortune
+S	Shrieky Tiki	U75	Construct Ruler
+D	Shrieky Tiki	Torrhus Canyon		
+S	Woodpecker	U76	Helix Timber
+S	Honeymite	U78	Mite Spawner
+D	Honeymite	Galatea		
+S	Queen Ant	U79	Elusive Ruler
+D	Queen Ant	Torrhus Canyon		
+S	Hawk	U82	Helix Collector
+S	June Bug	U85	Ticket Discount
+S	Dung Beetle	U88	Visitor Dung
+S	Rat	U91	Sprayonator Serendipity
+D	Rat	Garden		
+S	Keeled Slug	U94	Bonus Pest Chance
+D	Slug	Garden		
+S	Mite	U97	Filter Upgrade
+D	Mite	Garden		
+S	Moth	U100	Pest Cooldown
+D	Moth	Garden		
+S	Mosquito	U103	Enchanted Farmer
+D	Mosquito	Garden		
+S	Rabbit Cat	U106	Legendary Rabbit Luck
+S	Sylvan	R1	Forest Elemental
+S	Cascade	R2	Torrent Elemental
+S	Bolt	R3	Lightning Elemental
+S	Bambloom	R4	Animal Expertise
+S	Toad	R5	Frog Legs
+S	Glacite Walker	R6	Essence of Ice
+D	Glacite Walker	Dwarven Mines		
+S	Beaconmite	R7	Beacon Zealot
+S	Lizard King	R8	Great Karma
+S	Python	R9	Hunter's Pressure
+S	Invisibug	R10	Fancy Visit
+D	Invisibug	Galatea		
+S	Piranha	R11	Moonglade Serendipity
+S	Hideongeon	R13	Catacombs Box
+S	Lapis Skeleton	R15	Bone Font
+S	Beetle	R16	Crop Bug
+D	Beetle	Garden		
+S	Drowned	R18	Undead Fortune
+S	Vulture	R19	Helix Sharpening
+S	Star Sentry	R21	Atomized Mithril
+D	Star Sentry	Dwarven Mines		
+S	Hideondra	R22	Kuudra's Box
+S	Abyssal Lanternfish	R23	Dwarven Serendipity
+S	Arachne	R24	Essence of Arthropods
+S	Bitbug	R25	Cookie Eater
+S	Lava Leech	R26	Essence of Crimson
+D	Lava Leech	Crimson Isle	Fishing 30	
+S	Revenant	R27	Essence of Unliving
+D	Revenant Horror III+	Hub		1%
+S	Folf	R28	Catacombs Cap
+S	Silentdepth	R29	Crystal Serendipity
+S	Skeletor	R30	Deadeye
+D	Skeletor	The Catacombs		
+S	Thyst	R31	Atomized Crystals
+D	Thyst	Crystal Hollows		
+S	Seashine	R32	Diamond Frog
+D	Seashine	Lotus Atoll		
+S	Quartzfang	R33	Quartz Speed
+S	Hideonring	R34	Accessory Size
+S	Snowfin	R35	Winter's Serendipity
+S	Kada Knight	R36	Lifeline
+D	Kada Knight	Crimson Isle		
+S	Hummingbird	R37	Chop
+D	Fig Tree Gift	Galatea		0.15%
+D	Helix Tree Gift	Torrhus Canyon		0.03%
+D	Mangrove Tree Gift	Galatea		0.25%
+S	Carrot King	R38	Rabbit Crew
+D	Carrot King	Any water	Fishing 15, Carrot Bait	
+S	Wither Spectre	R39	Breeze
+D	Wither Spectre	Crimson Isle		
+S	Badger	R40	Battle Tracker
+S	Matcho	R42	Ignition
+D	Matcho	Crimson Isle		
+S	Ladybug	R43	Visitor Brass
+S	Lumisquid	R44	Extreme Pressure
+D	Lumisquid	Galatea		
+S	Crocodile	R45	Pure Reptile
+S	Wild Hog	R46	Animal Fortune
+S	Bullfrog	R47	Berry Enjoyer
+S	Dreadwing	R49	Essence of the Forest
+D	Dreadwing	Galatea		
+S	Joydive	R50	Deep Diving
+D	Joydive	Galatea		
+S	Stalagmight	R51	Atomized Glacite
+S	Fungloom	R52	Fungy Luck
+S	Eel	R53	Eelastic
+S	King Cobra	R54	Hunter's Grasp
+S	Hewver	R55	Critter Fortune
+D	Hewver	Galatea		
+S	Lava Flame	R56	Blazing Fortune
+D	Lava Flame	Crimson Isle	Fishing 33	
+S	Draconic	R57	Essence of Dragons
+S	Falcon	R58	Battle Experience
+S	Inferno Koi	R59	Crimson Serendipity
+S	Wither	R60	Essence of Wither
+S	Gecko	R61	Echo of Sharpening
+S	Wiki Tiki	R62	Construct Fortune
+D	Wiki Tiki	Backwater Bayou	Fishing 40, Fishing Hotspot	
+S	Minotaur	R63	Mythological Fortune
+D	Minotaur	Hub		
+S	Hivethief	R64	Cubic Fortune
+D	Hive Thief	Torrhus Canyon		
+S	Maggot	R65	Boot Fisher
+S	Snoozle	R66	Sleepy Spread
+S	Parakeet	R67	Flying Fortune
+S	Thunder	R68	Thunder Speed
+D	Thunder	Crimson Isle	Fishing 36	
+S	Rockmite	R69	Cavernous Tracker
+S	Anteater	R70	Floor Fortune
+S	Scrappy	R72	Scrap Chance
+S	Hideyho	R73	Elusive Fortune
+S	Mantis Shrimp	R74	Great Treasure
+S	Chuckwalla	R75	Subterranean Fortune
+S	Hideonfloor	R76	Woodland Fortune
+S	Gimmiegold	R77	Greedy Goblin
+S	Billygoat	R78	Frozen Fortune
+S	Hideonwall	R79	Arcane Fortune
+S	Nozzlenose	R80	Underwater Tracker
+S	Stoneworm	R81	Refined Luck
+D	Stoneworm	Crystal Hollows		
+S	Fluffling	R82	Foraging Tracker
+S	Stingray	R83	Torrhus Serendipity
+S	Zombuddy	R84	Mutation Serendipity
+D	Zombuddy	Garden		
+S	Puck	R85	Forest Serendipity
+D	Helix Tree Gift	Torrhus Canyon		5%
+D	Puck	Torrhus Canyon		
+S	Troodon	R86	Essence of Fossils
+S	Black Widow	R87	Arthropod Fortune
+S	Pangolin	R88	Atomized Whispers
+D	Pangolin	Torrhus Canyon		
+S	Giant Water Bug	R89	Aquatic Fortune
+S	Murkbat	R91	Rekindle
+D	Murkbat	Galatea		
+S	Goldolot	R92	Echo of Buckets
+D	Goldolot	Torrhus Canyon		
+S	Rabbit Neighbor	R94	Mythic Rabbit Luck
+S	Torrid	R95	First Sweep
+D	Torrid	Torrhus Canyon		
+S	Drybark	R97	Axe Cooldown
+D	Drybark	Torrhus Canyon		
+D	Helix Tree Gift	Torrhus Canyon		5%
+S	Terra	E1	Earth Elemental
+S	Cryo	E2	Frost Elemental
+S	Aero	E3	Wind Elemental
+S	Pandarai	E4	Foraging Wisdom
+S	Leviathan	E5	Excellent Karma
+S	Alligator	E6	Echo of Resistance
+D	Alligator	Backwater Bayou	Fishing 10	
+S	Fenlord	E7	Berry Mogul
+S	Abyssal Miner	E8	Pickaxe Cooldown
+D	Abyssal Miner	Crystal Hollows	Fishing 24	
+S	Basilisk	E9	Hunter's Suppress
+S	Iguana	E10	Echo of Atomized
+S	Moray Eel	E11	Lucky Rod
+S	Special Zealot	E12	Special Upgrades
+S	Lunar Moth	E13	Lunar Power
+D	Lunar Moth	Garden		
+S	Fire Eel	E14	Trophy Hunter
+D	Fire Eel	Crimson Isle	Fishing 34	
+S	Bal	E15	Deep Technique
+D	Bal	Crystal Hollows		
+S	Hideonsack	E16	Sack Size
+S	Water Hydra	E17	Fishing Speed
+D	Water Hydra	Any water	Fishing 1	
+S	Flare	E18	Infernal Ruler
+D	Flare	Crimson Isle		
+S	Murderwing	E19	Sky High
+S	Loch Emperor	E20	Sea Wisdom
+D	Loch Emperor	Galatea	Fishing 20	
+S	Prince	E21	Reborn
+S	Komodo Dragon	E22	Echo of Essence
+S	Blue Crab	E23	Outstanding Fisher
+S	Mimic	E24	Faker
+D	Mimic	The Catacombs		
+S	Wolverine	E25	Slayer Progress
+S	Shellwise	E26	Shell
+D	Shellwise	Galatea		
+S	Barbarian Duke X	E27	Warrior
+D	Barbarian Duke X	Crimson Isle		
+S	Toucan	E28	Why Not More
+S	Caiman	E30	Echo of Ruler
+S	Firefly	E31	Solar Power
+D	Firefly	Garden		
+S	Sea Serpent	E32	Echo of Hunter
+S	Ghost	E33	Veil
+D	Ghost	Dwarven Mines		
+S	XYZ	E34	Mana Regeneration
+D	Exe	Crimson Isle		
+D	Wai	Crimson Isle		
+D	Zee	Crimson Isle		
+S	Leatherback	E35	Hunt Wisdom
+S	Cavernshade	E36	Cavern Wisdom
+S	Dragonfly	E37	Garden Wisdom
+D	Dragonfly	Garden		
+S	Sphinx	E39	Mythological Tracker
+D	Sphinx	Hub		
+S	King Minos	E42	King of Greed
+S	Dive Ghast	E43	Ghastly Distraction
+D	Dive Ghast	Crimson Isle		
+S	Silkbreeze	E44	Forager's Fortune
+D	Silkbreeze	Torrhus Canyon		
+S	Gemzie	E45	Devouring Spread
+S	Rabbit Godmother	E46	Divine Rabbit Luck
+S	Giant Isopod	E47	Fisher's Fortune
+D	Giant Isopod	Torrhus Canyon		
+S	Inferno Demonlord	E48	Attack Speed
+D	Inferno Demonlord II+	Crimson Isle		2%
+S	Queen Bee	E49	Honey Refill
+S	Bonzo	E51	Catacombs Explorer
+S	Beeheemoth	E52	Lathering Greed
+D	Beeheemoth	Torrhus Canyon		
+S	Scarf	E54	Catacombs Graduate
+S	Thorn	E57	Dominance
+S	Mountain Goat	E58	Social Wisdom
+D	Mountain Goat	Torrhus Canyon		
+S	Scatha	E60	Glossy Fortune
+D	Scatha	Crystal Hollows		
+S	Nilbog	E63	Royal Riches
+S	Littlefoot	E66	Freezing Spread
+D	Littlefoot	Glacite Mineshafts		
+S	Tenebris	L1	Shadow Elemental
+S	Blizzard	L2	Snow Elemental
+S	Tempest	L3	Storm Elemental
+S	Chameleon	L4	Reptiloid
+D	Fig Tree Gift	Galatea		0.08%
+D	Helix Tree Gift	Torrhus Canyon		0.01%
+D	Mangrove Tree Gift	Galatea		0.08%
+S	Nessie	L5	Loch Hook
+D	Nessie	Galatea		
+S	Tiamat	L6	Echo of Echoes
+S	Wyvern	L7	Echo of Wisdom
+S	Tortoise	L8	Cloak Improvement
+S	End Stone Protector	L9	Unlimited Fortitude
+D	End Stone Protector	The End		
+S	Rabbit Godfather	L10	Egg Finder
+S	Naga	L11	Charmed
+S	Lapis Creeper	L12	Book Wisdom
+S	Wartybug	L13	Wart Eater
+S	Spike	L14	Payback
+D	Spike	Galatea		
+S	Kraken	L15	Vitality
+S	Taurus	L17	Unlimited Torment
+D	Taurus	Crimson Isle	Fishing 35	
+S	Daemon	L18	Pity
+S	Moltenfish	L20	Star Bait
+S	Doomspiral	L21	Echo of Tracking
+S	Macaw	L22	Splendor
+S	Shinyfish	L23	Help From Above
+S	Ananke	L24	Wings of Destiny
+S	Hideonbox	L25	Tuning Box
+S	Lord Jawbus	L26	Crimson Hook
+D	Lord Jawbus	Crimson Isle	Fishing 45	
+S	Hellwisp	L27	Matriarch Cubs
+D	Hellwisp	Crimson Isle		
+S	Cinderbat	L28	Magic Find
+D	Cinderbat	Crimson Isle		
+S	Megalith	L29	Hunter's Karma
+S	Power Dragon	L30	Elite
+S	Condor	L31	Pet Wisdom
+S	Sun Fish	L32	Starborn
+S	Apex Dragon	L33	Veteran
+S	Dodo	L34	Tracking
+S	Queen Snake	L35	Queenly Echo
+S	Jormung	L36	Unlimited Power
+S	Ghost Crab	L38	Treasure Fisher
+S	Etherdrake	L39	Unlimited Energy
+S	Grizzly Bear	L40	Tough Claws
+D	Grizzly Bear	Torrhus Canyon		
+D	Helix Tree Gift	Torrhus Canyon		1%
+S	Galaxy Fish	L41	Ultimate DNA
+S	Molthorn	L42	Almighty Echo
+S	Starborn	L44	Echo of Elemental
+S	Primordial	L45	Cocoon Chance
+D	Tarantula Broodfather V+	Spider's Den		1%
+S	Cocoaleech	L46	Groovy Radar
+S	Titanoboa	L47	Bayou Hook
+D	Titanoboa	Backwater Bayou	Fishing 30	
+S	Rainbug	L49	Miracle Chance
+S	Packmaster	L51	Fragment Extract
+D	Sven Packmaster V+	Hub		1%
+S	Flora	L52	Unique Bonus
+S	Paragon	L54	Slayer Discount
+D	Inferno Demonlord IV+	Crimson Isle		0.1%
+D	Revenant Horror IV+	Hub		0.1%
+D	Sven Packmaster IV+	Hub		0.1%
+D	Tarantula Broodfather IV+	Spider's Den		0.1%
+D	Voidgloom Seraph IV+	The End		0.1%
+S	Timestalk Clone	L57	Greenhouse Speed
+D	Timestalk Clone	Garden		
+S	Wumpa	L60	Cold Resistance

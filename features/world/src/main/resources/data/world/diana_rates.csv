@@ -1,4 +1,5 @@
-# Mythological Ritual wiki (2026-12-22), Hypixel 0.23.6 (2025-11-04), SBO DianaDropChances.kt (Legendary middle values)
+# Mythological Ritual wiki (2026-12-22) and Hypixel 0.23.6 (2025-11-04). The Legendary chances of stick and relic: SkyblockOverhaul (SBO),
+# https://github.com/SkyblockOverhaul/SBO, DianaDropChances.kt, commit 345515106abc5d18d1a1661cff0e6134faa748eb, Apache-2.0 (diana_rates.LICENSE.txt).
 # creature,name,weight,minimum Griffin,elusive
 creature,Minos Hunter,1000,common,false
 creature,Siamese Lynxes,1000,common,false

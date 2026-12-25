@@ -122,11 +122,15 @@ public final class CommandTable {
             cmd("style", Group.LOOK, "Save, load and share your look").also("theme", "styles", "preset")
                     .form("", "Open your styles")
                     .form("<code>", "Look at a style somebody shared", "SBU1-..."),
-            cmd("sound", Group.LOOK, "Pick alert sounds").also("sounds", "volume", "mute")
+            cmd("sound", Group.LOOK, "Pick alert sounds").also("sounds")
                     .form("", "Open the sound picker")
                     .form("find <words>", "Open it with a search", "find bell")
                     .form("play <sound>", "Hear one", "play bell")
                     .form("list", "Your own files, and which alert uses which sound"),
+            cmd("mute", Group.LOOK, "Turn game sounds down").also("volume", "quiet", "silence", "loud")
+                    .needs("everyday.mute_sounds", SKYBLOCK).same(Map.of("clear", "reset"))
+                    .form("", "Pick from the sounds you just heard").form("edit", "The same")
+                    .form("list", "Which sounds are turned down").form("reset", "Every sound as usual"),
             cmd("guiscale", Group.LOOK, "Menu and tooltip size").also("scale", "size", "resize")
                     .needs("items.gui_scale", "")
                     .form("", "Show the sizes")
@@ -204,15 +208,25 @@ public final class CommandTable {
                     .form("", "Open the recipe book")
                     .form("<item>", "Its recipes", "aspect of the end")
                     .form("uses:<item>", "What it is needed for", "uses:diamond")
-                    .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill"),
+                    .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill")
+                    .form("@now", "What you can craft now"),
             cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")
                     .form("<price> auction", "The same for an auction", "12.5m auction")
                     .form("keep <coins>", "The price you need", "keep 10m"),
-            cmd("mutation", Group.FIND, "How to grow a Greenhouse mutation").also("mutations", "greenhouse")
+            cmd("mutation", Group.FIND, "How to grow a Greenhouse mutation").also("mutations")
                     .needs("garden.mutations", "in the Garden").same(Map.of("list", ""))
                     .form("", "Which ones you have enough for").form("<mutation>", "What one needs", "Ashwreath"),
+            cmd("greenhouse", Group.FIND, "Show a planned Greenhouse layout on your beds").also("layout", "layouts", "beds")
+                    .needs("garden.greenhouse_layout", SKYBLOCK).same(Map.of("clear", "hide", "off", "hide", "list", "edit"))
+                    .form("", "Which layout you have").form("paste", "Show the layout whose link you copied")
+                    .form("paste <name>", "Show it and keep it", "paste wheat")
+                    .form("here", "Put it on the beds you stand by").form("save <name>", "Keep it", "save wheat")
+                    .form("show <name>", "Show one you kept", "show wheat")
+                    .form("left", "Turn it left").form("right", "Turn it right").form("mirror", "Mirror it")
+                    .form("need", "What you still have to plant").form("hide", "Stop showing it")
+                    .form("edit", "Open the list of layouts"),
             cmd("guides", Group.FIND, "Step by step guides").also("guide me", "tutorial", "howto")
                     .needs("world.guides", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
                     .form("", "Choose one").form("<guide>", "Start it, or go on", "first day")
@@ -285,6 +299,27 @@ public final class CommandTable {
                     .needs("everyday.collections", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
                     .form("", "The closest ones").form("<collection>", "Follow one", "Wheat")
                     .form("<collection> <amount>", "Follow it to an amount", "Wheat 500k").form("off", "Follow none"),
+            cmd("skill", Group.TRACK, "Set a skill level as your goal").also("skill goal", "level")
+                    .needs("everyday.skill_tracker", SKYBLOCK)
+                    .form("", "Your goals and what is left").form("<skill> <level>", "Set one, or off", "farming 60"),
+            cmd("shard", Group.TRACK, "Shards you want to collect").also("shards", "attribute", "attributes")
+                    .needs("foraging.shard_goals", SKYBLOCK)
+                    .form("", "Open the editor").form("edit", "Open the editor").form("list", "Show your goals")
+                    .form("add <shard>", "Up to the highest level", "add Grove")
+                    .form("add <shard> <amount>", "Only so many", "add Grove 10")
+                    .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all"),
+            cmd("earned", Group.TRACK, "Coins you earned, all features together").also("earnings", "income", "made")
+                    .needs("everyday.earnings", SKYBLOCK)
+                    .form("", "For the time the card shows").form("session", "Since you joined")
+                    .form("today", "Today").form("week", "This week").form("month", "This month")
+                    .form("mayor", "Under this mayor").form("total", "In all"),
+            cmd("remind", Group.TRACK, "Remind me at a time").also("reminder", "reminders", "remindme")
+                    .needs("everyday.reminders", HYPIXEL)
+                    .form("", "Show them").form("list", "Show them").form("edit", "Open the editor")
+                    .form("<time> <text>", "Set one", "30m Check the Forge")
+                    .form("done", "The one that rang is done").form("snooze", "Remind me again later")
+                    .form("snooze <time>", "Again after that time", "snooze 10m")
+                    .form("remove <number>", "Take one away", "remove 1"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")
@@ -388,6 +423,10 @@ public final class CommandTable {
                     .form("hide <line>", "Hide one", "hide date").form("show <line>", "Show it again", "show date")
                     .form("add <text>", "Add your own", "add Hello").form("remove <number>", "Take yours away", "remove 1")
                     .form("reset", "As Hypixel sends it; it asks first").form("reset confirm", "Really delete yours"),
+            cmd("words", Group.LISTS, "Words that stand out in chat").also("word", "mention", "keyword", "keywords")
+                    .needs("everyday.chat_words", SKYBLOCK)
+                    .form("list", "Show them").form("edit", "Open the editor")
+                    .form("add <word>", "Notice one more", "add carry").form("remove <word>", "Take one away", "remove carry"),
             cmd("tag", Group.LISTS, "Notes on players").also("tags", "friend", "player", "nick")
                     .needs("combat.player_tags", SKYBLOCK)
                     .same(Map.of("add", "%s", "remove", "%s off", "clear", "* off"))
@@ -468,7 +507,8 @@ public final class CommandTable {
             cmd("discord", Group.TROUBLE, "Is the Discord status working?").also("rpc", "presence")
                     .needs("social.discord", SKYBLOCK)
                     .form("", "Show the connection").form("retry", "Connect again"),
-            cmd("chat", Group.TROUBLE, "Chat kept from earlier sessions")
+            cmd("chat", Group.TROUBLE, "Hidden chat, and chat kept from earlier sessions")
+                    .form("hidden", "Messages the mod hid").form("hidden show <kind>", "Stop hiding one kind", "hidden show Chat filter: Warping")
                     .form("history", "How much is saved").form("history clear", "Delete it"),
             cmd("terrain", Group.TROUBLE, "Ground remembered for far terrain").also("bobby", "chunks")
                     .needs("performance.far_terrain", SKYBLOCK).same(Map.of("clear", "forget"))

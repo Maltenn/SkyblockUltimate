@@ -52,6 +52,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
 | `mining.fossil_solver` | Dwarven Mines | [Fossil solver](#fossil-solver-miningfossil_solver), the next tile to dig and the chance to finish |
+| `mining.scrap_fetch` | Dwarven Mines | [Scrap from the sacks](#scrap-from-the-sacks-miningscrap_fetch): one button beside the Fossil Excavator |
 | `mining.fossil_muncher` | Glacite Tunnels, Great Glacite Lake and Dwarven Base Camp | [Fossil Muncher](#fossil-muncher-miningfossil_muncher) daily fossil, count or price and marker |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
@@ -61,10 +62,13 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
 | `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
 | `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
+| `mining.forge_timing` | every island | [When to start long Forge jobs](#forge-under-cole-miningforge_timing) around Cole's Molten Forge |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
 | `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
+| `mining.chest_loot` | Crystal Hollows and Dwarven Mines | [Chest loot](#chest-loot-miningchest_loot): what treasure chests gave besides powder, in coins per chest and hour, and the robot parts still missing |
+| `mining.hollows_pass` | every island | [Crystal Hollows pass](#crystal-hollows-pass-mininghollows_pass): time left, a warning before it ends, the way to Gwendolyn |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
@@ -95,6 +99,24 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
 
+## Forge under Cole (`mining.forge_timing`)
+
+Cole's **Molten Forge** takes a quarter off a Forge job that starts while the perk is active. Two lines, each once per
+term, only with an open slot and only for a profile that has run a job of four hours or more:
+
+- **Before it ends:** `Forge bonus ends in 3h 00m · 2 slots open`, on every island. Cole may be mayor, minister or
+  borrowed by Jerry, then the time is that of Jerry's next step. It says `may end` while Cole leads the next vote. Setting `last_hours` (default 3, 0 = off).
+- **When waiting pays:** `If Cole wins in 10h 00m, Forge jobs over 1d 16h are done sooner when you start them then`.
+  A job of length T started now ends after T, started under Cole after the wait plus ¾ T. Waiting wins when the wait is
+  shorter than a quarter of T, so the line needs a job that long among those you have run. It needs Cole in the lead and
+  the `Forges` tab widget in view. Setting `wait` (default on).
+
+In the recipe book, Forge recipes also show their time if started now while the perk is active.
+Open slots are the `EMPTY` ones of the tab widget plus finished jobs. Locked slots do not count.
+The trigger `mining.forge_bonus_ending` carries `seconds` and `slots`.
+**Not verified yet:** that a running job keeps its shorter time after the term, and Quick Forge together with the perk
+(both shorten by a share, so the comparison holds). No text of the Forge menu itself is read, because no mod or
+recording shows it.
 ## Mined blocks
 
 Mining islands break blocks on the server ([game/mining.md](game/mining.md)), so the client's own break event
@@ -576,10 +598,29 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants, counts by type,
-inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
+**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants and counts by type
+are separate work. The keys have their [own section](#corpse-keys-and-rope-miningshaft_supplies), Organ Donor mute is
+`mining.quiet`. Coordinate sharing
 and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
 locations are deliberately excluded.
+
+## Corpse keys and rope (`mining.shaft_supplies`)
+
+Two seconds after you enter, one line says which corpses you cannot open with what you carry, and where the keys
+are: **2 Umber corpses · keys: 1 in your sacks**. It looks in the inventory, sacks, Ender Chest and Backpacks, and says
+how old a sighting is once it is over a day. Enough keys on you means no line. `no_key` also tells you when you own none.
+It needs the Frozen Corpses widget in `/tab`.
+
+When Cold rises to `rope_cold` (80, below the last cold warning) in a mineshaft, one line says **use your Ascension
+Rope** if it is on you, or that it is in your sacks. Without a rope it says nothing. Cold you brought along counts only
+once it rises further. A drop below the level arms it again. It reads `mining.cold`, so that feature must be on.
+
+`mining.shaft_fetch` holds what to take out of the sacks now, first the rope once it is due, then the keys. One command key
+fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. The value is absent when there is nothing to fetch.
+`mining.shaft_keys_missing` counts keys not on you. Events: `mining.shaft_keys_needed` (`missing`, `text`) and `mining.shaft_rope`
+(`cold`, `where`).
+
+**Not verified yet:** that `/gfs` takes these ids with an amount.
 
 ## Glacite cold (#214)
 
@@ -694,8 +735,7 @@ for a chat alert. After a minute of activity, `mining.gem_paused` fires once per
 rate covers `live_seconds` (60) and disappears after `pause_seconds` (30) without mining activity.
 Reset keeps profile totals and leaves the powder tracker intact.
 
-Chest and Crystal Loot Bundle gems can count too. Separating them belongs to treasure and Nucleus
-tracking. Perfect forging, expected Fortune and Pristine yields, fuel costs and subarea breakdowns
+Chest and Crystal Loot Bundle gems can count too. [Chest loot](#chest-loot-miningchest_loot) and Nucleus profit show them apart. Perfect forging, expected Fortune and Pristine yields, fuel costs and subarea breakdowns
 are outside this feature. Use `items.sack_changes` for chat summaries per batch.
 
 ### Not verified yet
@@ -784,7 +824,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   the exact total can stand in for the player's share. A missing name leaves the share
   unknown. Without a total the profile estimate sums contribution lines.
   Gunpowder in Combat Collections is `SULPHUR`. Mining Sulphur (`SULPHUR_ORE`) is excluded.
-- **Miscellaneous** uses Bestiary's focused Scatha or Worm kills. Subsequent increases
+- **Miscellaneous** uses the kills of the Bestiary family **Stoneworm** (Crystal Hollows), which holds both worms with one
+  count (#1454; name and family from NotEnoughUpdates-REPO's `bestiary.json` and Skysoft). A fifth of them counts as Scathas, or
+  as many as are already known, so both stay estimates. Subsequent increases
   in the mining session spawn counters estimate kills until the next reading.
   Nucleus runs count only increases seen by SBU. They remain approximate, so an exact
   score currently requires disabling misc and reading every other input.
@@ -793,7 +835,7 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 
 Under `mining.weight.`, `card` and `misc` default on. Choose `collections` = `own`
 (default) or `profile`. The default `islands` are `gold_mine,deep_caverns,dwarven_mines,crystal_hollows,glacite_mineshafts`.
-Set `bestiary_names` in Scatha,Worm order. Leave `costs` blank for bundled costs or
+`bestiary_names` is the family of both worms (`Stoneworm`), or two names in Scatha,Worm order. Leave `costs` blank for bundled costs or
 give positive integer overrides such as `xp=2400000,INK_SACK:4=1000000`, one per line
 or comma separated. Invalid overrides show the offending id in details and use defaults.
 
@@ -984,7 +1026,7 @@ after rewards. `mining.chest_loot` gives `powder` separately. Fire
 `mining.chests_reset` to clear session counters while keeping lifetime samples.
 
 Everything stays local. There is no lock-spot highlight, lock counter, aiming,
-clicking, sound muting, pricing, gemstone profit split, Great Explorer chance
+clicking, pricing (that is [Chest loot](#chest-loot-miningchest_loot)), Great Explorer chance
 estimate, structure waypoint or separate widget. `mining.gem_profit` and the
 everyday chat filter are unchanged. The manager handles the `/sbu playtest` step.
 
@@ -998,6 +1040,46 @@ seen ([mined blocks](#mined-blocks)), whether the chest appears at that block or
 its id is `minecraft:chest` or a trapped chest. Check how quickly opening removes
 the block and whether chat arrives first. Repeat nearby expiries to measure the
 median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfirmed.
+
+## Chest loot (`mining.chest_loot`)
+
+Counts what treasure chests give besides powder. The card **Chest loot** is hidden until you add it in the HUD editor:
+loot in coins and per hour, chests and chests per hour, coins per chest and the three best kinds. The details key lists up
+to twelve kinds and the profile's total. It shows for three minutes after a chest, so it is not there on arrival.
+
+- **Only counts are saved, never coins.** The worth follows the prices of now and `prices.valuation`: NPC prices on
+  Ironman, Stranded and Bingo. `~` marks a sum that misses items without a price, `?` one with no price at all.
+- **Gems from chests are in [Gemstone profit](#gemstone-profit-348) too.** Those are two views of the same gems. Never add them.
+- Powder stays with the Powders tracker. A chest whose rewards never came through is not counted.
+- **Robot parts**, `4/6`, once a chest gave one this session: found in chests, carried or in the sacks, minus what Professor
+  Robot took. An exact sack count wins over what was found earlier. From four of six on, the missing ones are named. A part
+  sold from a chest or traded away cannot be seen until the sacks say so.
+- `mining.chest_loot.structure_chests` (off) also counts `LOOT CHEST COLLECTED`, the chests inside structures.
+
+Values start with `mining.chest_loot_`: `coins`, `per_hour`, `per_chest`, `chests`, `chests_per_hour`, `total`, `chests_total`,
+`parts` and `parts_missing`. Fire `mining.chests_reset` to begin a new session here and in Treasure chests.
+
+Not verified yet: real reward blocks (the texts are SkyHanni's and Skyblocker's), and whether robot parts go into a sack.
+
+## Crystal Hollows pass (`mining.hollows_pass`)
+
+A pass lasts six hours of real time, also while you are elsewhere. The clock starts at Gwendolyn's line after a purchase and
+is saved per profile. **Hollows pass** stands on the Mining card during the last 30 minutes (as a warning in the last ten), and always
+with the details key.
+In the Crystal Hollows one line warns once per pass, `warn_minutes` (10, 0 is off) before the end.
+
+- When Hypixel says there is no active pass, a marker and a ground line lead to Gwendolyn for five minutes (`lead`). Elsewhere one
+  line says `Buy a pass from Gwendolyn · /warp mines`, and the marker waits there. It ends with a purchase or on entering the Hollows.
+- Who has the **free pass** (Heart of the Mountain 7 and Dulin's quest) never sees any of this: Hypixel does not refuse entry. Opening
+  Fast Travel, whose lore names the free pass, also ends a clock that still ran.
+- The mod never buys a pass. Coleweight's command for it is from Minecraft 1.8.9 and unchecked, so it is not shown.
+
+Values: `mining.hollows_pass_minutes`, `mining.hollows_pass_low`. Triggers: `mining.hollows_pass_bought`, `mining.hollows_pass_low`
+(`minutes`).
+
+Not verified yet: Hypixel's own line one minute before the end (Coleweight, 1.8.9), whether buying again adds to a running pass (we
+start again at six hours), and whether Fast Travel shows the time left of a bought pass. A pass bought before the mod was
+installed has no clock.
 
 ## Tick breakpoints (`mining.breakpoints`, #467)
 
@@ -1564,8 +1646,12 @@ fewest digs still needed, and the chance to finish. `Not possible` replaces that
 longer do it, and the marks go away. Nothing shows before `Start Excavator` or after the last tile. It reads and
 marks only, every click is yours.
 
-**Settings** under `mining.fossil_solver.`: `panel` (on) for the card, `shade` (off) for a faint tint on other
-tiles at least three quarters as likely as the marked one. `hide_dirt` (off) removes the tooltip of undug tiles
+**Avoid the fossil** (`avoid`, off) is for those who dig for the treasures between and for Fossil Essence. The blue tile is then the
+least likely to be fossil, and the card shows that chance as `Fossil here` instead of the digs needed and the chance to finish.
+Worked through for all 204 ways with 18 charges: 84 digs never touch the fossil, the other 120 touch one tile of it.
+
+**Settings** under `mining.fossil_solver.`: `avoid` as above, `panel` (on) for the card, `shade` (off) for a faint tint on other
+tiles at least three quarters as likely as the marked one, or as safe as it when avoiding. `hide_dirt` (off) removes the tooltip of undug tiles
 during a dig, `hide_tiles` (off) that of every tile: dirt, fossil and empty. The card then also shows the progress,
 so nothing the tooltip told is lost. With the card off, or while it says `No known fossil fits`, the tooltips stay,
 because only they tell the charges then. The start screen, the finished board and your own inventory keep theirs.
@@ -1621,6 +1707,18 @@ Under `mining.fossil_solver_` use `slot` (0 to 53), `chance` and `finish` in per
 - In a window too small for any card beside the menu, the tooltips hide although the card has no room.
 - Count which fossils turn up, to replace the equal odds.
 
+
+## Scrap from the sacks (`mining.scrap_fetch`)
+
+One button beside the Fossil Excavator, only before a dig (while it offers Start Excavator) and only while you carry fewer than
+`below` (3) Suspicious Scrap. **Get 62 of 1.2k** runs `/gfs SUSPICIOUS_SCRAP 62` on your click and fills you up to `amount` (64).
+It hides until the scrap arrives, for five seconds at most, so a second click takes nothing twice. The count is read from your
+inventory while the menu is open, so it also comes back when a row of digs used the scrap up.
+
+With no scrap in the sacks it says **Buy scrap** and opens the Bazaar page, but only when the sack count is exact and the profile can
+trade. Sacks nobody has opened yet show no button. The client game test covers the click (`SlotMarksGameTest`).
+
+Not verified yet: that the excavator stays open after `/gfs`, as SkyHanni's panel expects.
 
 ## Flowstate (`mining.flowstate`)
 

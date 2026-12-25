@@ -41,7 +41,7 @@ class NpcSkinsTest {
     @Test
     void aNameMatchesHoweverTheChatWritesIt() {
         NpcSkins skins = table("\"Jacob's Aide\":\"" + A + "\",\"Marina\":\"" + B + ":slim\",\"Dr. Stone\":\"" + C + "\"");
-        for (String name : List.of("Jacob's Aide", "\u00a7bJacob\u2019s  Aide\u00a7f", "JACOB'S AIDE", "\u2706 Jacob's Aide",
+        for (String name : List.of("Jacob's Aide", "\u00a7bJacob\u2019s  Aide\u00a7f", "JACOB'S AIDE", "Jacob's\u202fAide", "Jacob's\u00a0Aide", "\u2706 Jacob's Aide",
                 "Jacob's Aide (Rift)")) {
             assertEquals(Optional.of(new Skin(A, false)), skins.find(name, false), name);
         }
