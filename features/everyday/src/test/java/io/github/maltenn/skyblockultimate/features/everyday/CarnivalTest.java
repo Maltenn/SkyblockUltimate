@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -16,7 +17,6 @@ class CarnivalTest {
     private Instant now = Instant.parse("2026-12-22T23:59:30Z");
     private ReplayHarness game;
     private Values values;
-    private ValuePublisher<Boolean> perk;
     private final List<String> events = new ArrayList<>();
     private final List<String> lines = new ArrayList<>();
     private static final String START = "[NPC] Carnival Cowboy: Good luck, pal!";
@@ -26,12 +26,17 @@ class CarnivalTest {
         game = ReplayHarness.withServices(folder, () -> now, f -> f.id().value().equals("everyday.carnival"),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
-        perk = values.publish(Carnival.PERK);
-        perk.set(true);
+        perk(true);
         game.services().triggers().listenAll((id, fields) -> events.add(id.value()));
         values.observe(ValueKey.of("sbu.alert.line",String.class), v -> v.ifPresent(lines::add));
         island("hub");
         profile("Apple",1);
+    }
+
+    private void perk(boolean active) {
+        var term = Election.Term.at(now);
+        game.election(Optional.of(new Election.Snapshot("Foxy", "", active ? List.of(new Election.Perk("Chivalrous Carnival", "")) : List.of(),
+                Optional.empty(), term.year(), now, List.of(), term.open(now))));
     }
 
     private void profile(String name, int id) {
@@ -91,7 +96,7 @@ class CarnivalTest {
         assertTrue(values.get(Carnival.CARD).isEmpty());
         assertTrue(values.get(Carnival.GAME).isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
-        perk.set(false);
+        perk(false);
         board("⏣ Village");
         shooting();
         chat(START);
@@ -157,7 +162,7 @@ class CarnivalTest {
         assertFalse(mobs.wanted());
         assertEquals(1, Collections.frequency(events,"carnival.game_ended"));
         chat(START);
-        perk.set(false);
+        perk(false);
         assertFalse(mobs.wanted());
         assertEquals(1, Collections.frequency(events,"carnival.game_ended"));
     }
