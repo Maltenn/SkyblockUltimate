@@ -96,11 +96,19 @@ public final class Etherwarp implements Feature {
         };
     }
 
+    /** A Necron's Blade teleports only with all three scrolls. Ids: SkyHanni SkyBlockItemModifierUtils.kt; OBSERVED */
+    private static boolean witherImpact(SkyblockItem item) {
+        return item.attribute("ability_scroll").orElse(null) instanceof List<?> scrolls
+                && (scrolls.contains("ULTIMATE_WITHER_SCROLL") || scrolls.containsAll(
+                        List.of("IMPLOSION_SCROLL", "WITHER_SHIELD_SCROLL", "SHADOW_WARP_SCROLL")));
+    }
+
+    /** Ids and blocks: Skyblocker TeleportOverlay.java; OBSERVED */
     static int hop(SkyblockItem item) {
         int tuned = Math.clamp(item.number("tuned_transmission").orElse(0).intValue(), 0, 4);
         return switch (item.id()) {
             case "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" -> 8 + tuned;
-            case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> 10;
+            case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> witherImpact(item) ? 10 : 0;
             case "SINSEEKER_SCYTHE" -> 4 + tuned;
             case "ASPECT_OF_THE_LEECH_1" -> 3;
             case "ASPECT_OF_THE_LEECH_2" -> 4;
@@ -115,6 +123,7 @@ public final class Etherwarp implements Feature {
         if (status != null) clear();
         if (Objects.equals(next, floor)) return;
         floor = next;
+        mark.visibleTarget(null); // Not in the colour of the last Etherwarp.
         mark.set(next == null ? List.of()
                 : List.of(new Shape.Outline(Box.block((int) next.x(), (int) next.y(), (int) next.z()), 0x9974b9ff,
                         false, false)));
@@ -139,7 +148,6 @@ public final class Etherwarp implements Feature {
             else clear();
             return;
         }
-        floor = null;
         String next = switch (hit.outcome()) {
             case TOO_FAR -> "Too far";
             case NO_ROOM -> "No room";
@@ -150,6 +158,7 @@ public final class Etherwarp implements Feature {
             clear();
             return;
         }
+        floor = null;
         if (next.equals(status) && hit.equals(last)) return;
         last = hit;
         status = next;

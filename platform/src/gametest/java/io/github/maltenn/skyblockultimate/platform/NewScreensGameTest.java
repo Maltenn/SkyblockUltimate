@@ -364,7 +364,7 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.getInput().typeChars("carry mini");
             context.waitTicks(3);
             check.accept("streamer mode covers a line found " + lines(), lines().size() == 1 && !lines().getFirst().contains("70CE"));
-            context.getInput().typeChars("70");
+            context.getInput().typeChars("70ce"); // the whole id: a made-up one can begin with the same digits
             context.waitTicks(3);
             check.accept("and what it covers cannot be searched " + lines(), lines().isEmpty());
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);

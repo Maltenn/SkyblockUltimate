@@ -114,6 +114,7 @@ public final class EditorChrome {
             Map.entry("widget_pinned", "Always"),
             Map.entry("area.now", "On now"),
             Map.entry("area.always", "Always on"),
+            Map.entry("area.game", "Game HUD"),
             Map.entry("area.farming", "Farming"),
             Map.entry("area.foraging", "Foraging"),
             Map.entry("area.mining", "Mining"),
@@ -128,6 +129,7 @@ public final class EditorChrome {
             Map.entry("card.feature", "Feature"),
             Map.entry("card.feature_off", "Off. Turn it on to see the card."),
             Map.entry("card.visible", "On screen"),
+            Map.entry("card.moved", "Move this part"),
             Map.entry("card.active", "Only while active"),
             Map.entry("card.size", "Size"),
             Map.entry("card.position", "Locked in place"),
@@ -164,6 +166,7 @@ public final class EditorChrome {
                     "P|Preview other screens",
                     "Ctrl+Z / Y|Undo / redo",
                     "Ctrl+A|Select all",
+                    "Game HUD|Switch a part on, drag it",
                     "Ctrl+C / V|Copy / paste cards",
                     "Right-click|Settings",
                     "Tab|List of cards",
@@ -819,7 +822,9 @@ public final class EditorChrome {
         }
         List<Group> groups = new ArrayList<>();
         areas.forEach((area, ids) -> {
-            boolean live = ids.stream().anyMatch(editor.catalog()::live);
+            // The game's own parts are always there: their group opens once one of them is switched on.
+            boolean live = ids.stream().anyMatch(id -> editor.catalog().live(id)
+                    && (editor.catalog().moves(id) == null || !editor.entry(id).hidden()));
             Boolean folded = collapsed.get(area);
             if (folded == null) {
                 folded = !live && ids.stream().noneMatch(editor::picked);
@@ -853,7 +858,8 @@ public final class EditorChrome {
         int total = groups.stream().mapToInt(Group::rows).sum();
         // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.
         float head = 4 + TITLE_HEIGHT + 4;
-        float page = head + (editor.widgets().contains(card) ? CARD_ROWS : 2) * CARD_ROW + 6;
+        float page = head + (!editor.widgets().contains(card) ? 2
+                : editor.catalog().moves(card) != null ? CARD_ROWS - 1 : CARD_ROWS) * CARD_ROW + 6;
         Rect over = tabRow.width() > 0 ? strip.union(tabRow) : strip;
         boolean pageMeetsStrip = card != null && drawerTop >= 0
                 && overlap(new Rect(EDGE, drawerTop, w + TAB_WIDTH, page), over) > 0;
@@ -1088,8 +1094,13 @@ public final class EditorChrome {
             return;
         }
         boolean locked = editor.entry(editor.catalog().place(card)).locked();
-        y = cardSwitch(out, theme, y, "card.visible", Action.HIDE, !editor.entry(card).hidden(), on, clickable, px, py);
-        y = cardSwitch(out, theme, y, "card.active", Action.LOCK, editor.show(card) != Show.ALWAYS, on, clickable, px, py);
+        // A part of the game's HUD is moved or not; it has no "only while active".
+        boolean part = editor.catalog().moves(card) != null;
+        y = cardSwitch(out, theme, y, part ? "card.moved" : "card.visible", Action.HIDE, !editor.entry(card).hidden(), on,
+                clickable, px, py);
+        if (!part) {
+            y = cardSwitch(out, theme, y, "card.active", Action.LOCK, editor.show(card) != Show.ALWAYS, on, clickable, px, py);
+        }
         out.text(t("card.size"), list.x() + PAD, textY(y, CARD_ROW, TextStyle.BODY), TextStyle.BODY,
                 theme.color(locked ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT), TextShadow.NONE);
         if (clickable && editor.selection().equals(Set.of(editor.catalog().place(card)))) {

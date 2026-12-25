@@ -211,11 +211,6 @@ public final class GardenHud implements Feature {
                         + values.get(MilestoneAlert.GOAL_ETA)
                         .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
         shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest tier", hint)));
-        if (values.get(FarmingRate.CROP).isPresent()) {
-            values.get(Sowdust.PER_HOUR).ifPresent(n -> lines.add(Ui.row("Sowdust/h", compact(n))));
-            values.get(Sowdust.GOAL_ETA).ifPresent(s -> lines.add(Ui.row("Sowdust goal in",
-                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
-        }
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
             boolean full = values.get(Visitors.FULL).orElse(false);
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));

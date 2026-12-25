@@ -18,24 +18,28 @@ final class OrderCheck {
     /** Bazaar prices older than this are no reason to stop a click. */
     static final Duration FRESH = Duration.ofMinutes(5);
 
-    /** Source: BtrBz BazaarMenuClassifier.java; OBSERVED */
+    /** Source: live recording 2026-12-17 (buy side) and BtrBz BazaarMenuClassifier.java (both); VERIFIED for buy orders */
     static final TextPattern TITLE = TextPattern.of("menu.items.bazaar_confirm_order",
             "Confirm (?:Buy Order|Sell Offer)", "Confirm Buy Order", "Confirm Sell Offer");
-    /** Source: BtrBz OrderInfoParser.java (parseSetOrderItem); OBSERVED */
+    /** Source: live recording 2026-12-17 (buy side) and BtrBz OrderInfoParser.java (both); VERIFIED for buy orders */
     static final TextPattern BUTTON = TextPattern.of("menu.items.bazaar_confirm_button",
             "(?<side>Buy Order|Sell Offer)", "Buy Order", "Sell Offer");
-    /** Source: BtrBz OrderInfoParser.java (parseSetOrderItem) and its tests; OBSERVED */
+    /**
+     * Source: live recording 2026-12-17 (buy side) and BtrBz OrderInfoParser.java with its tests (both); VERIFIED for
+     * buy orders. A gemstone's icon stays in the lore of a click and is gone in menu lore.
+     */
     static final TextPattern GOODS = TextPattern.of("menu.items.bazaar_confirm_goods",
-            "(?:Order|Selling): (?<amount>[0-9]{1,3}(?:,[0-9]{3})*|[0-9]{1,9})x (?<item>.+)",
+            "(?:Order|Selling): (?<amount>[0-9]{1,3}(?:,[0-9]{3})*|[0-9]{1,9})x (?:[^\\p{L}\\p{N}] )?(?<item>.+)",
             "Order: 12x Enchanted Diamond", "Selling: 5x Summoning Eye", "Order: 71,680x Flawed Topaz Gemstone",
-            "Order: 4x Bank III");
+            "Order: 640x \uE01C Flawed Topaz Gemstone", "Order: 4x Bank III");
     private static final TitleMatch CONFIRM = new TitleMatch(TITLE);
 
     /**
+     * @param id the SkyBlock id of the button, which is the product's own item, or empty
      * @param unit coins for one
      * @param line the lore line of the goods, for a tooltip line below it
      */
-    record Order(boolean buy, double unit, long amount, String product, int line) {
+    record Order(boolean buy, String id, double unit, long amount, String product, int line) {
         double total() { return unit * amount; }
     }
 
@@ -48,7 +52,7 @@ final class OrderCheck {
         return CONFIRM.test(title);
     }
 
-    static Optional<Order> read(String name, List<String> lore) {
+    static Optional<Order> read(String id, String name, List<String> lore) {
         var side = BUTTON.compiled().matcher(name.strip());
         if (!side.matches()) return Optional.empty();
         double unit = 0;
@@ -73,19 +77,25 @@ final class OrderCheck {
             }
         }
         if (!(unit > 0) || !Double.isFinite(unit) || amount <= 0 || product == null) return Optional.empty();
-        return Optional.of(new Order(side.group("side").equals("Buy Order"), unit, amount, product, at));
+        return Optional.of(new Order(side.group("side").equals("Buy Order"), id, unit, amount, product, at));
     }
 
-    static Optional<String> product(String name, Prices prices) {
-        return prices.idForName(name).filter(id -> prices.bazaarBuy(id).isPresent() || prices.bazaarSell(id).isPresent())
-                .or(() -> ProductNames.find(name, id -> prices.bazaarBuy(id).isPresent() || prices.bazaarSell(id).isPresent()));
+    /** Books and shards share one id, so they go by their name. */
+    static Optional<String> product(Order order, Prices prices) {
+        if (traded(order.id(), prices)) return Optional.of(order.id());
+        return prices.idForName(order.product()).filter(id -> traded(id, prices))
+                .or(() -> ProductNames.find(order.product(), id -> traded(id, prices)));
+    }
+
+    private static boolean traded(String id, Prices prices) {
+        return prices.bazaarBuy(id).isPresent() || prices.bazaarSell(id).isPresent();
     }
 
     /** Empty for an ordinary order, an unknown product and prices that are old or missing. */
     static Optional<Verdict> judge(Order order, Prices prices, long percent, long minLoss, Instant now) {
         var updated = prices.bazaarUpdated();
         if (updated.isEmpty() || Duration.between(updated.get(), now).compareTo(FRESH) > 0) return Optional.empty();
-        var id = product(order.product(), prices);
+        var id = product(order, prices);
         if (id.isEmpty()) return Optional.empty();
         var book = prices.bazaarBook(id.get());
         double mine = order.total();

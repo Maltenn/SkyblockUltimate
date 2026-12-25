@@ -94,6 +94,7 @@ class JerryMarkerTest {
         assertEquals(List.of(new Shape.Outline(box, green, false, false),
                 new Shape.Line(feet.add(0, 1, 0), box.center(), green, false),
                 new Shape.Label(pos.add(0, 1.2, 0), "Green Jerry", green, false, true)), shapes());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows it through walls");
         assertTrue(values.get(JerryMarker.ARMED).orElseThrow());
         assertEquals(1L, values.get(JerryMarker.VISIBLE).orElseThrow());
         assertEquals("green", values.get(JerryMarker.COLOUR).orElseThrow());

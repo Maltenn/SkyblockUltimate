@@ -72,6 +72,8 @@ public final class Packmaster implements Feature {
     private boolean active, enraged;
     private String shownState = "", shownWolf = "";
 
+    private CrosshairLine crosshair;
+
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
@@ -79,6 +81,7 @@ public final class Packmaster implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         mobs = context.service(Mobs.class);
+        crosshair = new CrosshairLine(context);
         sounds = context.service(Sounds.class);
         particles = context.service(Particles.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
@@ -221,7 +224,7 @@ public final class Packmaster implements Feature {
             marks.add(new Shape.Label(target.get().position().add(0, box.max().y() - box.min().y() + .4, 0),
                     "Possessed", color, false, false));
         }
-        if (line) marks.add(new Shape.Lead(box.center(), color));
+        if (line) crosshair.add(marks, box, color);
         shapes.set(marks);
     }
 

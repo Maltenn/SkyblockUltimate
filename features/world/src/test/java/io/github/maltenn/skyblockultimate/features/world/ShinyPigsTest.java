@@ -111,6 +111,7 @@ class ShinyPigsTest {
         pigs.put(1, PLACE.add(8, 0, 0));
         pass(10);
         assertEquals(List.of("Orb 1:20"), labels());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows the pig through walls");
         assertEquals(8, card().orElseThrow().pigs().getFirst().metres());
         var lines = shapes().stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).toList();
         assertEquals(new Vec3(10, 71.5, 0), lines.getFirst().to());

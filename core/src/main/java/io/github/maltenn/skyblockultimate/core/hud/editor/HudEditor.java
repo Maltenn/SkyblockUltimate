@@ -353,8 +353,8 @@ public final class HudEditor {
         }
         Set<Id> loose = new HashSet<>();
         for (Id id : ids) {
-            if (id.value().startsWith("sbu.alert")) {
-                loose.add(id);
+            if (id.value().startsWith("sbu.alert") || catalog.moves(id) != null) {
+                loose.add(id); // a part of the game's HUD is where it is: cards keep clear of it as a reserved place
             } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 free.add(id);
                 if (CardFlow.docked(entry(id).placement())) {
@@ -487,7 +487,8 @@ public final class HudEditor {
         }
         Map<VanillaElement, Rect> out = new EnumMap<>(VanillaElement.class);
         HudSpace space = space();
-        vanillaGui.forEach((k, v) -> out.put(k, space.toLayout(v)));
+        catalog.vanilla(vanillaGui, layout, HeldLayer.is(scope) ? HeldLayer.parent(scope) : scope, space)
+                .forEach((k, v) -> out.put(k, space.toLayout(v)));
         return out;
     }
 
@@ -509,7 +510,7 @@ public final class HudEditor {
     public List<List<Id>> overlaps() {
         List<Id> visible = new ArrayList<>();
         for (Id id : widgets()) {
-            if (onCanvas(id)) {
+            if (onCanvas(id) && catalog.moves(id) == null) {
                 visible.add(id);
             }
         }
@@ -720,7 +721,7 @@ public final class HudEditor {
 
     private void finishMove() {
         Placement attach = null;
-        if (lastSnap != null && roots.size() == 1) {
+        if (lastSnap != null && roots.size() == 1 && catalog.moves(roots.get(0)) == null) {
             attach = lastSnap.attachment(startPlacements.get(roots.get(0)).scale());
         }
         Map<Id, Rect> now = rects();
@@ -735,7 +736,9 @@ public final class HudEditor {
             } else {
                 // Dropped freely: anchor to the screen, which also detaches it from a parent.
                 // Never on top of a card the player placed (round 11); default cards make room by themselves.
-                next = AutoAnchor.placementFor(CardFlow.nearestFree(at, placed(now), screen()), screen(), p.scale());
+                // A part of the game's HUD goes exactly where it is dropped, also onto a card.
+                next = AutoAnchor.placementFor(catalog.moves(id) != null ? at
+                        : CardFlow.nearestFree(at, placed(now), screen()), screen(), p.scale());
             }
             layout.put(scope, id, entry(id).withPlacement(next));
         }
@@ -747,7 +750,7 @@ public final class HudEditor {
         List<Rect> out = new ArrayList<>();
         for (Id id : widgets()) {
             if (onCanvas(id) && !roots.contains(id) && !dependsOnAny(id, Set.copyOf(roots))
-                    && !id.value().startsWith("sbu.alert")
+                    && !id.value().startsWith("sbu.alert") && catalog.moves(id) == null
                     && !CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 out.add(PlacementResolver.clamp(now.get(id), screen()));
             }
@@ -803,10 +806,20 @@ public final class HudEditor {
         List<Snapper.Candidate> out = new ArrayList<>();
         out.add(new Snapper.Candidate(Placement.Target.SCREEN, screen()));
         Set<Id> moving = startRects.keySet();
+        // The parts of the game's HUD among them: a dragged part never snaps to itself or to a card that hangs on it.
+        Set<VanillaElement> own = new HashSet<>();
+        for (Id id : moving) {
+            VanillaElement part = catalog.moves(id);
+            if (part != null) {
+                own.add(part);
+            }
+        }
         Map<Id, Rect> r = rects();
         for (Id id : widgets()) {
-            // Only visible widgets that are not moving and do not follow a moving one.
-            if (moving.contains(id) || !onCanvas(id) || dependsOnAny(id, moving)) {
+            // Only visible widgets that are not moving and do not follow a moving one. A part of the game's HUD
+            // is a candidate as the game's element below, never as a widget.
+            if (moving.contains(id) || !onCanvas(id) || dependsOnAny(id, moving) || catalog.moves(id) != null
+                    || hangsOn(id, own)) {
                 continue;
             }
             Rect rect = r.get(id);
@@ -814,8 +827,11 @@ public final class HudEditor {
                 out.add(new Snapper.Candidate(new Placement.Target.Widget(id), rect));
             }
         }
-        vanillaLayout().forEach((element, rect) ->
-                out.add(new Snapper.Candidate(new Placement.Target.Vanilla(element), rect)));
+        vanillaLayout().forEach((element, rect) -> {
+            if (!own.contains(element)) {
+                out.add(new Snapper.Candidate(new Placement.Target.Vanilla(element), rect));
+            }
+        });
         return out;
     }
 
@@ -1191,7 +1207,8 @@ public final class HudEditor {
      * parent. Refused (returns false) when that would make a cycle.
      */
     public boolean attachBelow(Id child, Id parent) {
-        if (child.equals(parent) || dependsOn(parent, child)) {
+        if (child.equals(parent) || dependsOn(parent, child) || catalog.moves(child) != null
+                || catalog.moves(parent) != null) {
             return false;
         }
         remember(List.of(child));
@@ -1258,6 +1275,27 @@ public final class HudEditor {
             }
             if (!known.contains(w.id()) && !standIns.containsKey(w.id())) {
                 // Placed below a widget that is not installed now (its feature is off): the chain ends.
+                return false;
+            }
+            at = w.id();
+        }
+        return false;
+    }
+
+    /** Whether a card's placement chain ends at one of these parts of the game's HUD. */
+    private boolean hangsOn(Id id, Set<VanillaElement> parts) {
+        if (parts.isEmpty()) {
+            return false;
+        }
+        Set<Id> seen = new HashSet<>();
+        List<Id> known = catalog.widgets();
+        Id at = id;
+        while (seen.add(at) && (known.contains(at) || standIns.containsKey(at))) {
+            Placement.Target target = placementOf(at).target();
+            if (target instanceof Placement.Target.Vanilla v) {
+                return parts.contains(v.element());
+            }
+            if (!(target instanceof Placement.Target.Widget w)) {
                 return false;
             }
             at = w.id();

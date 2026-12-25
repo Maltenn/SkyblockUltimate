@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -96,6 +97,8 @@ public final class Todos implements Feature {
     private static final long SETTLE_MILLIS = 3_000;
     private long settled;
     private boolean looked;
+    /** Whether the tab list was filled in at that look: a section that comes later is new then. */
+    private boolean sections;
     private SkyblockState state;
     private ZoneId zone;
     private boolean invalidZone;
@@ -202,7 +205,7 @@ public final class Todos implements Feature {
         sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
                 event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
         tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
-                event.name(), event.widget().map(w -> w.lines()).orElse(List.of())));
+                event.name(), event.widget().map(Todos::lines).orElse(List.of())));
         bar = listen(bar, reads(TodoWords.Where.BAR), ActionBarReceived.class,
                 event -> seen(TodoWords.Where.BAR, "", List.of(event.text())));
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
@@ -258,10 +261,19 @@ public final class Todos implements Feature {
     private void look() {
         if (looked || time.millis() < settled) return;
         looked = true;
+        sections = !state.tabList().widgets().isEmpty();
         if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
         if (reads(TodoWords.Where.TAB)) {
-            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), widget.lines());
+            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), lines(widget));
         }
+    }
+
+    /** With the header, which is all there is of a section like {@code Event: Harvest Feast}. */
+    private static List<String> lines(TabWidget widget) {
+        var lines = new ArrayList<String>(widget.lines().size() + 1);
+        lines.add(widget.header());
+        lines.addAll(widget.lines());
+        return lines;
     }
 
     private void note(TodoWords.Where where, String part, List<String> lines) {
@@ -294,6 +306,7 @@ public final class Todos implements Feature {
             if (lower == null) lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
             boolean there = lower.stream().anyMatch(text::in);
             Boolean before = shown.put(task.id() + "|" + part, there);
+            if (before == null && where == TodoWords.Where.TAB && looked && sections) before = false;
             if (there && before != null && !before && time.millis() >= settled) mark(task, true, where.name().toLowerCase(Locale.ROOT));
         }
     }

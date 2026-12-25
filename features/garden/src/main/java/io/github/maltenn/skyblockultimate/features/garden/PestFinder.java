@@ -163,6 +163,7 @@ public final class PestFinder implements Feature {
         shapes.meaning(0xFF5555, Tone.DANGER);
         shapes.meaning(0xFFAA00, Tone.WARNING);
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         snapshot = ctx.own(values.publish(ROUTE));
         plot = ctx.own(values.publish(PLOT));
         plotPests = ctx.own(values.publish(PLOT_PESTS));

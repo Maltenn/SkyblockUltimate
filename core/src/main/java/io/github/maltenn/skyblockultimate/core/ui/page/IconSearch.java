@@ -17,7 +17,10 @@ public final class IconSearch {
     /** @param id what the painter draws, as {@code minecraft:compass} or {@code ASPECT_OF_THE_END} */
     public record Icon(String id, String name) {}
 
-    private record Entry(Icon icon, String words) {}
+    /** Everything about an item that one typed letter asks for, made once. */
+    private record Entry(Icon icon, String name, String id, String words) {}
+
+    private record Hit(Entry entry, int rank) {}
 
     private final Supplier<Map<String, String>> items;
     private List<Entry> entries;
@@ -33,20 +36,23 @@ public final class IconSearch {
         if (text.isEmpty()) return List.of();
         if (entries == null) {
             var all = new ArrayList<Entry>();
-            items.get().forEach((id, name) -> all.add(new Entry(new Icon(id, name), " " + words(name) + " " + words(id) + " ")));
+            items.get().forEach((id, name) -> {
+                String byName = words(name), byId = words(id);
+                all.add(new Entry(new Icon(id, name), byName, byId, " " + byName + " " + byId + " "));
+            });
             entries = List.copyOf(all);
         }
         String[] parts = text.split(" ");
         return entries.stream().filter(entry -> {
             for (String part : parts) if (!entry.words.contains(part)) return false;
             return true;
-        }).sorted(Comparator.comparingInt((Entry entry) -> rank(entry, text))
-                .thenComparingInt(entry -> entry.icon.name.length())
-                .thenComparing(entry -> entry.icon.id)).limit(MOST).map(Entry::icon).toList();
+        }).map(entry -> new Hit(entry, rank(entry, text))).sorted(Comparator.comparingInt(Hit::rank)
+                .thenComparingInt(hit -> hit.entry.icon.name.length())
+                .thenComparing(hit -> hit.entry.icon.id)).limit(MOST).map(hit -> hit.entry.icon).toList();
     }
 
     private static int rank(Entry entry, String text) {
-        if (words(entry.icon.name).equals(text) || words(entry.icon.id).equals(text)) return 0;
+        if (entry.name.equals(text) || entry.id.equals(text)) return 0;
         if (entry.words.startsWith(" " + text)) return 1;
         return entry.words.contains(" " + text) ? 2 : 3;
     }

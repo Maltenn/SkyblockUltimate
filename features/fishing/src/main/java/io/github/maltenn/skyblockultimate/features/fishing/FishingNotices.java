@@ -36,13 +36,13 @@ public final class FishingNotices implements Feature {
 
     /** Source: Feesh PlayerDeathAlert.kt, SkyHanni PlayerDeathManager.kt; OBSERVED */
     static final TextPattern OWN_DEATH = TextPattern.anchored("chat.fishing.own_death", "You were killed by ",
-            "\\s*☠ You were killed by (?<name>[A-Z][A-Za-z' -]{1,40})\\.",
+            "\\s*☠ You were killed by (?<name>[A-Za-z][A-Za-z' -]{1,40})\\.",
             " ☠ You were killed by Thunder.", " ☠ You were killed by Lord Jawbus.",
             " ☠ You were killed by Jawbus Follower.", " ☠ You were killed by Wiki Tiki Laser Totem.");
     /** What a boss brings along, and whose it is (Feesh PlayerDeathAlert.kt). */
     private static final Map<String, String> HELPERS = Map.of("Jawbus Follower", "Lord Jawbus",
             "Wiki Tiki Laser Totem", "Wiki Tiki");
-    /** Feesh WormTheFishCaughtAlert.kt looks for its name; the id is the one of NotEnoughUpdates-REPO. */
+    /** Feesh WormTheFishCaughtAlert.kt looks for its name; the id is in its FishingProfitDrops.kt; OBSERVED */
     private static final String WORM_THE_FISH = "WORM_THE_FISH";
 
     private Values values;

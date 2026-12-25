@@ -31,6 +31,8 @@ final class CrystalCarry {
         return placed;
     }
 
+    boolean carrying() { return since >= 0; }
+
     /** @param carried whether the crystal lies in your hotbar */
     OptionalLong hotbar(boolean carried, long now) {
         if (since < 0) return OptionalLong.empty();

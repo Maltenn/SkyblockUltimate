@@ -93,8 +93,11 @@ public final class SlayerMinibosses implements Feature {
     private ValuePublisher<Long> distance;
     private ValuePublisher<Boolean> own;
 
+    private CrosshairLine crosshair;
+
     @Override
     public void activate(FeatureContext context) {
+        crosshair = new CrosshairLine(context);
         SlayerSidebar.READING.join(context);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -243,8 +246,8 @@ public final class SlayerMinibosses implements Feature {
         }
         // Your boss has its own line, and one at a time is enough.
         if (target != null && settings.get(LINE) && mobs.ownBoss().isEmpty()) {
-            shapes.add(new Shape.Lead(target.box().get().center(),
-                    ColorCode.of(settings.get(hasOwn ? OWN_COLOR : COLOR), hasOwn ? OWN_COLOR : COLOR)));
+            crosshair.add(shapes, target.box().get(),
+                    ColorCode.of(settings.get(hasOwn ? OWN_COLOR : COLOR), hasOwn ? OWN_COLOR : COLOR));
         }
         boxes.set(shapes);
         near.set(count);

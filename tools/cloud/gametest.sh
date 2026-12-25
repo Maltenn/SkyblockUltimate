@@ -49,8 +49,11 @@ play() { # name, properties
     mkdir -p "$folder"
     cd "$folder" || return 1
     echo 'eula=true' >eula.txt
+    # Every game unpacks its native libraries here. Shared, one rewrites a file the other has loaded, and Java dies (SIGBUS).
+    local unpack
+    unpack=$(mktemp -d)
     timeout "${SBU_GAMETEST_LIMIT:-3600}" xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
-        "$java" -Xmx3g "$@" "@$root/platform/build/gametest-launch.args" >out.log 2>&1
+        "$java" -Xmx3g "-Djava.io.tmpdir=$unpack" "$@" "@$root/platform/build/gametest-launch.args" >out.log 2>&1
 }
 jobs=()
 for run in "${runs[@]}"; do

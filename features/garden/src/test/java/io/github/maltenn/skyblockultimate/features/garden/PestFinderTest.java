@@ -124,6 +124,7 @@ class PestFinderTest {
         assertTrue(shapes().contains(new Shape.Beam(new Vec3(192, 66, 0), 0xffff5555)));
         SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         assertFalse(((Shape.Outline) shapes().getFirst()).throughWalls());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows a pest through walls");
         settings.set(HIDE_CURRENT, false);
         settings.set(THROUGH_WALLS, true);
         waitFor(250);

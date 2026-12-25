@@ -40,18 +40,7 @@ final class TabSections {
     }
 
     static String key(String name) {
-        StringBuilder out = new StringBuilder();
-        boolean gap = false;
-        for (char c : name.toLowerCase(Locale.ROOT).toCharArray()) {
-            if (c == '\'') continue;
-            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
-                if (gap && !out.isEmpty()) out.append('_');
-                if (out.isEmpty() && Character.isDigit(c)) out.append("section_");
-                out.append(c);
-                gap = false;
-            } else gap = true;
-        }
-        return out.isEmpty() ? "section" : out.toString();
+        return TabWidget.key(name);
     }
 
     /** What a widget's name alone says; {@code null} for one that is never shown. Names repeat with every tab list. */
