@@ -31,11 +31,13 @@ final class MinionPatterns {
      * Tab list "Minions" widget rows. Live rows name the minion without the word "Minion"
      * ("1x Cobblestone XI [ACTIVE]"); the reader adds it back. A row without the "Nx" count must
      * still say "Minion", so stray lines such as "Tier III" never count. Source: Skyblocker
-     * tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name); OBSERVED
+     * tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name), live recording
+     * 2026-12-14 (also [FULL] and [SLOW]); VERIFIED
      */
     static final TextPattern ENTRY = TextPattern.of("tab.minions.entry",
             "\\s*(?:(?<count>\\d+)x +|(?=[\\w' -]+? Minion +[IVX]))(?<name>[\\w' -]+?(?: Minion)?) +" + ROMAN
                     + "(?: +\\[(?<status>[^\\]]+)\\])?\\s*",
+            "14x Gold XI [ACTIVE]", "5x Slime XI [FULL]", "1x Lily Pad XI [SLOW]", "1x Cod XII [FULL]",
             "1x Cobblestone XI [ACTIVE]", "2x Snow XI [BLOCKED]", "1x Dark Oak IX [SLOW]",
             "1x Cave Spider XI [ACTIVE]", "Cobblestone Minion XI", "2x Snow Minion XI [BLOCKED]");
 

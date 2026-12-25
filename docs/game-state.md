@@ -250,12 +250,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.pet_level` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 200] [122✦] Golden Dragon` |
 | `item.lore.stat` | observed | Skyblocker ItemUtilsTest.java · `Strength: +517 (+30) [+5] (+220) (+32) (+3,194.1)` |
 | `item.lore.gear_score` | observed | Skyblocker ItemUtilsTest.java · `Gear Score: 1561 (5000)` |
-| `item.lore.gem_slots` | observed | Skyblocker ItemUtilsTest.java · `[❁] [❁]` |
+| `item.lore.gem_slots` | observed | live recording 2026-12-14 · Skyblocker ItemUtilsTest.java · `[⚔] [⚔]` |
 | `item.lore.ability` | observed | Skyblocker ItemAbility.java · `Ability: Wither Impact  RIGHT CLICK` |
 | `item.lore.set_bonus` | observed | Skyblocker ItemUtilsTest.java · `Full Set Bonus: Witherborn (0/4)` |
 | `item.lore.mana_cost` | observed | Skyblocker ItemAbility.java · `Mana Cost: 150` |
 | `item.lore.cooldown` | observed | Skyblocker ItemAbility.java · `Cooldown: 120s` |
-| `item.lore.fuel` | observed | Skyblocker ItemUtils.java · `Fuel: 5,395/10k` |
+| `item.lore.fuel` | observed | live recording 2026-12-14 · Skyblocker ItemUtils.java · `Fuel: 9,748/10k` |
 | `item.lore.pet_progress` | observed | SkyHanni PetStoragePatterns.kt · `Progress to Level 52: 29.7%` |
 | `item.lore.pet_max` | observed | SkyHanni PetStoragePatterns.kt · `MAX LEVEL` |
 | `item.lore.pet_xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k` |
@@ -468,7 +468,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `area.fishing.blazing_volcano` | OBSERVED | SkyHanni DiscordLocationKey.kt and GeyserFishing.kt, Skysoft SkyBlockLocationCatalog.kt · exact `Blazing Volcano` in the cleaned area. Fishing catalogue test, live sidebar recording pending. |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
-| `tab.fishing.event_ends` | observed | SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |
+| `tab.fishing.event_ends` | verified | live recording 2026-12-17 · Skysoft SkyBlockEventState.kt, read under the tab EVENT widget · ` Ends In: 30h` |
 | `tab.area` | verified | testkit recordings/live · `Area: Hub` |
 | `tab.profile` | verified | testkit recordings/live · `Profile: Banana` |
 | `tab.skyblock_level` | verified | testkit recordings/live · `SB Level: [302] 45/100 XP` |
@@ -493,7 +493,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.items.eyedrops_empty` | observed | SkyHanni MinionFeatures.kt · `You applied the eyedrops on the minion and ran out!` |
 | `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | observed | Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each Crafted Minions head) (audit 2026-12-21) · `✔ Tier I`, `✖ Tier XI` |
-| `tab.minions.entry` | observed | Skyblocker tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name) (audit 2026-12-21) · `2x Snow Minion XI [BLOCKED]` |
+| `tab.minions.entry` | verified | live recording 2026-12-14 · Skyblocker tabhud/widget/MinionWidget.java · `14x Gold XI [ACTIVE]`, `5x Slime XI [FULL]`, `1x Lily Pad XI [SLOW]`; `[BLOCKED]` from Skyblocker |
 | `menu.minion_storage.locked` | unverified | no reference · `Locked`, `Storage Slot Locked` |
 | `menu.bazaar_category` | verified | testkit recordings/live · `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | testkit recordings/live · `Farming ? Wheat` |
@@ -885,8 +885,8 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | `menu.items.bazaar_order_price` | observed | SkyHanni BazaarApi.kt · `How much do you want to pay?` |
 | `items.bazaar_buy_up_to` | observed | Skyblocker BazaarMax.java · `Buy up to 71,680x.` |
 | `items.bazaar_lore_amount` | unverified | no reference · `Amount: 2,240x` |
-| `items.bazaar_lore_price` | unverified | no reference · `Price: 12,345.6 coins` |
-| `items.bazaar_sign_price` | unverified | no reference · `Enter price`, `Coins per unit` |
+| `items.bazaar_lore_price` | verified | live recording 2026-12-14 · `Price: 0.7 coins` |
+| `items.bazaar_sign_price` | observed | Skyblocker AbstractSignEditScreenMixin.java, Skysoft InputMath.kt: only the word `price` in the third line. `Enter price`, `Coins per unit` have no reference |
 
 ### Essence
 
@@ -897,7 +897,7 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | `items.essence_cost_label` | observed | Skyblocker EssenceShopPrice.java · Cost or Cost: |
 | `items.essence_cost` | observed | Skyblocker EssenceShopPrice.java · 1,500 Wither Essence after the label, or Cost: 100 Forest Essence |
 | `items.essence_perk_done` | observed | Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt · UNLOCKED, Maxed out! |
-| `items.essence_tab` | unverified | no reference · Wither: 1,234 under Essence |
+| `items.essence_tab` | observed | SkyHanni CurrencyApi.kt essence.widget · `Wither: 1,234` under Essence |
 
 Record a shop opening with the header, available and completed perks, and the Essence widget.
 Capture a Kuudra item before and after prestige to check whether `upgrade_level` returns to zero.
@@ -1227,7 +1227,7 @@ lore, including blank lines. The Calendar title alone does not verify the lore.
 
 | Key | Example and scope |
 | --- | --- |
-| `tab.election.vote` | unverified · `Cole: 52.5%` or a bar followed by `(52%)` under Election |
+| `tab.election.vote` | verified | live recordings 2026-12-14 and 2026-12-17 · Skyblocker ElectionWidget.java · `Diana: \|\|\|\|\|\|\|\|\|\| (26%)` under Election |
 | `menu.calendar.jerry_head` | observed · `Mayor Jerry` or `Jerry` in the calendar menu · SkyHanni ElectionApi.kt |
 | `menu.calendar.jerry_mayor` | unverified · `Current Mayor: Paul` on that head |
 | `menu.calendar.jerry_perks` | observed · `Perkpocalypse Perks:` followed by a recognizable perk such as `Mining Fiesta` · SkyHanni ElectionApi.kt |
@@ -2040,7 +2040,7 @@ requires registration in the domain catalogue.
 | `lore.rift.crux_bonuses` | observed | SkyHanni CruxTalismanDisplay.kt — `Total Bonuses:` ends the progress rows. The colon is optional. |
 | `mob.rift.shy_cue` | observed | SkyHanni ShyCruxWarnings.kt — four whole speech lines in `shyNames`. We also accept changes in case, outer spaces, curly apostrophes and missing final punctuation. |
 | `mob.rift.shy` | unverified | no reference — the stripped body name may be `Shy`. Check the tag and body together in the Wyld Woods. |
-| `item.rift.crux` | unverified | no reference — Accessory display name fallback when the ID is unavailable. |
+| `item.rift.crux` | observed | NotEnoughUpdates-REPO item names — Accessory display name fallback when the ID is unavailable. |
 | `mob.rift.volt` | unverified | no reference — Default Volt name. Custom names still use the configured list. |
 | `mob.rift.crux_word` | unverified | no reference — Look for the longest whole mob name learned from lore. |
 
@@ -2092,7 +2092,7 @@ The Craft Room uses visible bodies and existing mob data only. The room box and 
 | `sidebar.rift.west_village` | observed | SkyHanni RiftApi.kt (inWestVillage, scoreboard area) · `Infested House` (new 2026-12-21) |
 | `sidebar.rift.stillgore` | observed | SkyHanni RiftApi.kt (inStillgoreChateau, scoreboard area) · `Stillgore Chateau` (new 2026-12-21) |
 | `title.rift.dance_step` | unverified | no reference · `Move!`, `Don't jump!`, `Sneak + Jump!` or actions joined by comma, ampersand or “and” |
-| `title.rift.dance_start` | observed | SkyHanni DanceRoomHelperConfig.kt (title wording) · `It's happening!` |
+| `title.rift.dance_start` | unverified | no reference reads it; SkyHanni DanceRoomHelperConfig.kt only names the wording · `It's happening!` |
 | `title.rift.dance_cheer` | observed | SkyHanni DanceRoomHelperConfig.kt (title wording) · `Keep it up!` |
 
 ## Mirrorverse parkour (#561)
@@ -2250,7 +2250,7 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
-| `items.bazaar_top_order` | observed | Skyblocker BazaarOrderTracker.java · `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
+| `items.bazaar_top_order` | verified | live recordings 2026-12-14 and 2026-12-17 · Skyblocker BazaarOrderTracker.java · `- 13,432,123.3 coins each \| 31x in 2 orders`, `- 13,588,999.9 coins each \| 130x from 5 offers` |
 
 ## Stonks Auction (`items.stonks`)
 
@@ -2428,23 +2428,23 @@ domain catalogue and are not remotely correctable yet.
 | `item.slot_label.egg_distance` | unverified | `Blocks Walked: 950`, `Blocks Walked: 4,200` |
 | `item.slot_label.larva_harvests` | observed | SkyHanni ItemDisplayOverlayFeatures.kt (harvest); line from the Skysoft item list (audit 2026-12-21) · `You may harvest 8 larvas per hook.` |
 | `item.slot_label.vacuum_pests` | observed | SkyHanni ItemDisplayOverlayFeatures.kt and SkyHanni CurrencyApi.kt · `Vacuum Bag: 2,161  Pests`, `Pests in Bag: 1,234`, `Pests Stored: 39` |
-| `item.slot_label.listed` | observed | `Seller: Alex`, `Trading with: Sam` · SkyHanni ItemDisplayOverlayFeatures.kt |
+| `item.slot_label.listed` | verified | `Seller: Player1`, `Buy it now: 2,000 coins` · live recording 2026-12-17 · SkyHanni ItemDisplayOverlayFeatures.kt; the trade lines have no reference |
 | `menu.slot_label.skyblock_level` | observed | `SkyBlock Level: 42`, `Your SkyBlock Level: [310]` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bestiary_family` | observed | `Bestiary ➜ Hub`, `(1/2) Fishing Bestiary ➜ Sea Creatures` · SkyHanni BestiaryApi.kt |
 | `menu.slot_label.bestiary_complete` | observed | `Overall Progress: 100%`, `Progress: 100.0%` · SkyHanni BestiaryApi.kt |
 | `menu.slot_label.upgrade_menu` | observed | `Crop Upgrades`, `Greenhouse Upgrades` · Skyblocker GardenUpgradesAdder.java |
 | `menu.slot_label.upgrade_tier` | observed | `Current Tier: 3/5`, `Current Tier: 10/10` · Skyblocker GardenUpgradesAdder.java |
-| `menu.slot_label.tuning_stat` | observed | `Points: 4`, `Points Assigned: 35` · Skyblocker StatsTuningAdder.java |
+| `menu.slot_label.tuning_stat` | observed | `Stat has: 3 points` · SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java; the other labels have no reference |
 | `menu.slot_label.tuning_unassigned` | observed | `Unassigned Points: 3`, `Unassigned Tuning Points: 12` · Skyblocker StatsTuningAdder.java |
 | `menu.slot_label.guide` | observed | `Guide ➜ Farming`, `Power Stones Guide` · Skyblocker SkyblockGuideAdder.java |
-| `menu.slot_label.guide_mark` | observed | `✔ Craft a Pickaxe`, `✖ Reach Combat V` · Skyblocker SkyblockGuideAdder.java |
+| `menu.slot_label.guide_mark` | verified | `✖ Donate Fossils`, `✖ Dungeon Floors` · live recording 2026-12-14 · Skyblocker SkyblockGuideAdder.java |
 | `menu.slot_label.stone_learned` | observed | `Learned: Yes`, `Learned: Not Yet` · Skyblocker PowerStonesGuideAdder.java |
 | `menu.slot_label.upgrade_state` | observed | `MAXED!`, `Upgrading...` · Skyblocker CommunityShopAdder.java |
 | `menu.slot_label.dungeon_menu` | observed | `Dungeon Classes`, `The Catacombs`, `Dungeoneering`, `Ready Up` · Skyblocker CatacombsLevelAdder.java |
 | `menu.slot_label.class_level` | observed | Skyblocker CatacombsLevelAdder.java (getBracketedLevelFromName, Dungeon Classes) (audit 2026-12-21) · `[Lvl 30] Archer`, `[Lvl 22] Mage` |
 | `menu.slot_label.catacombs` | observed | `Catacombs XXX`, `The Catacombs Level: 24` · Skyblocker CatacombsLevelAdder.java |
 | `menu.slot_label.level_suffix` | observed | `Zombie IX`, `Sea Walker 12` · SkyHanni BestiaryApi.kt |
-| `menu.slot_label.bazaar_book` | observed | Skyblocker EnchantmentLevelAdder.java (Bazaar books carry the level as the last word) (audit 2026-12-21) · `Sharpness V`, `Ultimate Wise IV` |
+| `menu.slot_label.bazaar_book` | verified | live recording 2026-12-14: a book page writes the level as a number, `Angler 6`; the roman form `Ultimate Wise IV` from Skyblocker EnchantmentLevelAdder.java. A group such as `Wisdom 1-5` is no book |
 | `menu.slot_label.bestiary_kills` | observed | SkyHanni BestiaryApi.kt (kills.line) and ItemDisplayOverlayFeatures.kt (a family icon has a "Deaths: " line) · `Deaths: 3` (new 2026-12-21) |
 | `menu.slot_label.chip_menu` | observed | `Manage Chips` · Skyblocker ChipLevelAdder.java |
 | `menu.slot_label.chip_level` | observed | `Level 5/10`, `Level 3` (first lore line) · Skyblocker ChipLevelAdder.java |
@@ -2499,12 +2499,12 @@ The selected power comes from `accessory.power`.
 | Key | Confidence | Example |
 | --- | --- | --- |
 | `menu.power_stones.stone_header` | observed | SkyHanni PowerStoneGuideFeatures.kt — `Power stone:` |
-| `menu.power_stones.stats_header` | unverified | No reference — `Stats:`. Playtest `power_stones`. |
-| `menu.power_stones.unique_header` | unverified | No reference — `Unique Power Bonus:`. Playtest `power_stones`. |
-| `menu.power_stones.stat_line` | unverified | No reference — `+19.4❁ Strength`, `+19.4 ❁ Strength`, `+3.35 ❤ Health`, `+4.35% ☣ Crit Chance`, `+16 Strength`, `+1,234.5% Crit Damage`. Playtest `power_stones`. |
-| `menu.power_stones.tier` | unverified | No reference — `Starter Power`, `Intermediate Power`, `Master Power`. Playtest `power_stones`. |
+| `menu.power_stones.stats_header` | verified | live recording 2026-12-14 (Select Power Stone) — `Stats:` |
+| `menu.power_stones.unique_header` | verified | live recording 2026-12-14 (Select Power Stone) — `Unique Power Bonus:` |
+| `menu.power_stones.stat_line` | verified | live recording 2026-12-14 (Select Power Stone) — `+743.93 Crit Damage`; a stat can be negative, `-324 Health` (NotEnoughUpdates-REPO items/VITAMIN_LIFE.json) |
+| `menu.power_stones.tier` | verified | live recording 2026-12-14 (Select Power Stone) — `Master Stone Power`; `Starter Power` has no reference |
 | `menu.power_stones.select_hint` | unverified | No reference — `Click to select power!`. Playtest `power_stones`. |
-| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower ("Total: 419 Accessory Power") (audit 2026-12-21) · No reference — `You have: 0 Magical Power`, `You have: 1,263 Magical Power`, `You have: 419 Accessory Power`. Playtest `power_stones`. |
+| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower (`Total: 419 Accessory Power`) · live recording 2026-12-14 (`You have: 1,263 Magical Power`, Select Power Stone) |
 | `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
 
 ## Reforge advice (#631)
@@ -3136,11 +3136,11 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `menu.items.navigation` | observed | Skyblocker WardrobeMenu.java | `Go Back` |
 | `items.wiki.bonus` | observed | Skyblocker EventCalendarLookup.java | `Bonus Fishing Festival` |
 | `items.wiki.election` | observed | Skyblocker EventCalendarLookup.java | `Election Over!` |
-| `items.bazaar.fill_inventory` | unverified | no reference | `Fill My Inventory` |
-| `items.bazaar.stack` | unverified | no reference | `Buy a Stack` |
+| `items.bazaar.fill_inventory` | verified | live recording 2026-12-17 | `Fill my inventory!` |
+| `items.bazaar.stack` | verified | live recording 2026-12-17 | `Buy a stack!` |
 | `menu.loadout.label` | verified | 2026-12-14-menus.jsonl.gz (wardrobe loadout lore, "Helmet: ..." lines) (audit 2026-12-21) · | `Helmet: None` |
 | `menu.minion.upgrade` | unverified | no reference | `Next Tier` |
-| `tab.minions.slots` | observed | SkyHanni TabWidget.kt (Minions: used/max), live recording 2026-12-14 (audit 2026-12-21) · | `1/25` |
+| `tab.minions.slots` | verified | live recording 2026-12-14 (`Minions: 31/31`), SkyHanni TabWidget.kt | `31/31` |
 | `items.wiki.pet` | observed | SkyHanni PetStoragePatterns.kt | `[Lvl 100] Griffin ✦` |
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |

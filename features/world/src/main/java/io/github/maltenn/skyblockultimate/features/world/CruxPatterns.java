@@ -20,7 +20,7 @@ public final class CruxPatterns {
     /** Source: SkyHanni CruxTalismanDisplay.kt; OBSERVED */
     public static final TextPattern BONUS_HEADING = TextPattern.of("lore.rift.crux_bonuses",
             "(?i)\\s*total\\s+bonuses\\s*:?\\s*", "Total Bonuses:", "TOTAL BONUSES");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: NotEnoughUpdates-REPO item names; OBSERVED */
     static final TextPattern ITEM = TextPattern.of("item.rift.crux",
             "(?i).*crux.*", "Crux Talisman", "Crux Ring");
     /** Source: no reference; UNVERIFIED */
