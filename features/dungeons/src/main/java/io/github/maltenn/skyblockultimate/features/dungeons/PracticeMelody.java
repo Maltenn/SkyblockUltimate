@@ -2,9 +2,10 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import java.util.random.RandomGenerator;
 
-// Four playable rows and the default ten-tick beat still need live timing.
+// Three rows between two marker rows, as in Odin (MelodyHandler.kt takes clicks on slots 16, 25 and 34 only).
+// The default ten-tick beat still needs live timing.
 final class PracticeMelody {
-    static final int ROWS = 4;
+    static final int ROWS = 3;
     private final RandomGenerator random;
     private final int speed;
     private int ticks;

@@ -706,7 +706,7 @@ dungeon.seconds	Run time
 dungeon.secret_chimes	Sounds this run
 dungeon.secret_chimes_confirmed	Chests confirmed this run
 dungeon.secret_last_kind	Kind of the last secret
-dungeon.secrets_needed	Secrets needed for the next rank
+dungeon.secrets_needed	Secrets needed for S+
 dungeon.shadow_alert	A warning is on
 dungeon.shadow_jumps	Jumps this run
 dungeon.silverfish_next	Direction of the next push
@@ -766,6 +766,7 @@ dungeon.terminal_letter	Letter to look for
 dungeon.terminal_lights_left	Panes left
 dungeon.terminal_lights_rule	How panes change
 dungeon.terminal_lights_total	All panes
+dungeon.terminal_melody_step	When to click in Melody
 dungeon.terminal_order_left	Numbers left
 dungeon.terminal_order_next	Next number
 dungeon.terminal_order_total	All numbers
