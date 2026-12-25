@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 313 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 309 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 59 that most players meet.
+14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 58 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -141,7 +141,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (47, 1 off by default)
+### Most active players, every week (46, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -160,7 +160,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Wardrobe overview | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
-| Minion storage | Max Storage and Time Between Actions lines, and second drops in an opened minion | Open a minion and compare storage and full time with its menu (`hub.minion_text`) | The full-in time and storage estimate are missing or wrong |
 | Craft plan | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
 | Shorter chat messages | View Stash as a menu title | Type /viewstash with something in your stash (`hub.stash_summary`) | The stash reminder does not clear |
@@ -193,7 +192,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (186, 9 off by default)
+### Regulars of one activity (184, 9 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -365,9 +364,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana's burrows | You dug out a Griffin Burrow! (1/4), Poof! You have cleared your griffin burrows!, ☠ You were killed by Minos Hunter. | Dig one chain, clear the burrows and die once (`events.diana_chains`) | Burrow marks and chains stay or vanish wrongly |
 | Diana odds | Chances of the creatures, taken from the wiki | Not shown in the game: compare many burrows (`events.diana_rates`) | Wrong odds |
 | Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
-| Diana gear advice | a condition line with "Griffin Burrow" | Open Autopet with a Griffin rule for digging a burrow (`events.diana_gear`) | The panel says the burrow rule is missing although it is set |
 | Diana gear advice | Equip: [Lvl 100] Griffin, Held Item: Four-Eyed Fish, a rule with Griffin Burrow or Mythological Mob | Open the Autopet menu with a Griffin rule (`events.diana_gear`) | The Griffin rule is reported as missing |
-| Diana gear advice | a condition line with "Mythological Mob" | Open Autopet with a Griffin rule for a mythological kill (`events.diana_gear`) | The panel says the kill rule is missing although it is set |
 | Diana profit | Wow! You dug out 1,000 coins! | Dig treasure burrows (`events.diana_loot`) | Coins are missing in Diana profit |
 | Time Tower | Your Time Tower has deactivated! | Let a Time Tower charge run out (`events.hoppity`) | The end of a charge is not noticed until the menu is read |
 | Factory upgrades | +2.2x (Time Tower) in Chocolate Production while the tower runs | Start the Time Tower and reopen /cf (`events.chocolate_factory`) | The tower's boost is counted into the normal rate |
@@ -384,7 +381,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gemstone veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (68, 3 off by default)
+### Rare or end-game (67, 3 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -402,7 +399,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Yes and No prompts | Words such as coins, buy or sell near a prompt | Meet a chat prompt that costs coins (`hub.chat`) | A paid prompt is accepted with one key press instead of two |
 | Short warp commands, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
 | Warp suggestions | Scroll crafted from ..., Scrolls drops from ..., Scroll found on ..., Island is closed until Winter | Open the island pages of Fast Travel without all scrolls (`hub.warp_lore`) | A locked warp counts as unlocked |
-| Inferno Minion | The fuel of an opened minion lies in slot 19 and carries the line Inferno Minion Fuel | Open an Inferno minion with fuel and click another fuel (`hub.inferno_minion`) | No warning before Inferno fuel is lost, or profit reads the wrong fuel |
 | Inferno Minion | Inferno Minion Fuel / Speed multiplier: 10x / Specialty: Blaze Rod | Open a fuelled Inferno Minion (`hub.inferno_minion`) | The fuel is not recognised |
 | Stonks Auction | ▶ EVERYONE ELSE - Stock of Stonks x1 | Open the Stonks Auction while it runs and hover the bid item (`hub.stonks`) | The reward for everyone outside the brackets is not shown |
 | Stonks Auction | Your current position: None | Open the Stonks Auction before bidding (`hub.stonks`) | Having no bid is not told apart from an unreadable position |
