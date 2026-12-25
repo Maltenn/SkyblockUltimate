@@ -216,24 +216,48 @@ class DungeonRoomsTest {
         assertEquals(1, events.size());
     }
 
-    @Test void severalCellsNeedNoLookAtTheRoof() {
-        var scan = new RoomScan(Map.of(hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 1, 0)));
-        var centre = RoomGrid.centre(0, 70);
-        scan.step(0, centre, List.of());
-        for (int t = 5; t <= 20; t += 5)
-            scan.step(t, centre, List.of(column(t <= 10 ? 0 : 1, C)));
-        assertEquals(new RoomFrame(-200, 90, -200, 0), scan.current().info.frame());
-        assertTrue(scan.requests().isEmpty());
+    /** A long room lies one of two ways. The corner in reach tells which, blue or not. */
+    @Test void aLongRoomAsksTheClayWhichWayItLies() {
+        for (boolean blue : new boolean[] {true, false}) {
+            var scan = new RoomScan(Map.of(hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 1, 0)));
+            var centre = RoomGrid.centre(0, 70);
+            scan.step(0, centre, List.of());
+            for (int t = 5; t <= 20; t += 5)
+                scan.step(t, centre, List.of(column(t <= 10 ? 0 : 1, C)));
+            assertNull(scan.current().info.frame(), "the shape alone does not tell");
+            for (int t = 25; t <= 60 && scan.current().info.frame() == null; t += 5) {
+                var asked = scan.requests().stream().filter(r -> !r.column()).toList();
+                for (var r : asked) assertEquals(new Vec3(-200, 90, -200), r.min(), "the far corner is out of reach");
+                scan.step(t, centre, asked.stream().map(r -> new BlockArea(r.min(), 1, 1, 1, List.of(blue ? "minecraft:blue_terracotta" : AIR))).toList());
+            }
+            assertEquals(blue ? new RoomFrame(-200, 90, -200, 0) : new RoomFrame(-138, 90, -170, 180), scan.current().info.frame());
+            assertTrue(scan.requests().isEmpty());
+        }
     }
 
-    @Test void threeCellsAreEnoughForASquare() {
+    @Test void aSquareMayLieAnyOfFourWays() {
         var match = new RoomScan.Match(new RoomCatalog.Room("Square", "normal", "2x2", 1, 0), 90);
         match.add(1);
         match.add(7);
         assertNull(match.info.frame());
         match.add(6);
-        assertEquals(Set.of(0, 1, 6, 7), match.info.cells());
-        assertEquals(new RoomFrame(-200, 90, -200, 0), match.info.frame());
+        assertEquals(Set.of(0, 1, 6, 7), match.info.cells(), "three cells are enough for the fourth");
+        assertNull(match.info.frame());
+        var corners = RoomFrame.corners(match.info.cells(), 90);
+        assertEquals(corners, match.clay());
+        match.probe(corners.get(0), false);
+        match.probe(corners.get(1), false);
+        assertNull(match.info.frame());
+        match.probe(corners.get(3), false);
+        assertEquals(new RoomFrame(-138, 90, -138, 180), match.info.frame(), "the one corner left");
+        var other = new RoomScan.Match(new RoomCatalog.Room("Square", "normal", "2x2", 1, 0), 90);
+        for (int cell : List.of(0, 1, 6)) other.add(cell);
+        other.probe(corners.get(3), true);
+        assertEquals(new RoomFrame(-200, 90, -138, 270), other.info.frame());
+        // An L needs no look: the missing cell shows it.
+        var bent = new RoomScan.Match(new RoomCatalog.Room("Bent", "normal", "L", 1, 0), 90);
+        for (int cell : List.of(0, 1, 6)) bent.add(cell);
+        assertEquals(new RoomFrame(-138, 90, -200, 90), bent.info.frame());
     }
 
     @Test void aMissingClayIsLookedForAgainEightTimes() {

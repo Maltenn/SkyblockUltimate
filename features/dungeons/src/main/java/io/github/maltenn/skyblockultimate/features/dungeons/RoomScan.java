@@ -20,6 +20,7 @@ final class RoomScan {
         final Set<Integer> candidates = new LinkedHashSet<>();
         final Set<Vec3> checked = new HashSet<>();
         List<Vec3> corners;
+        List<Integer> turns = List.of();
         RoomInfo info;
         int rounds;
         boolean failed;
@@ -33,12 +34,15 @@ final class RoomScan {
             if (!cells.add(cell)) return;
             if (room.shape().equals("2x2") && cells.size() == 3) cells.add(fourth());
             boolean whole = cells.size() == room.size();
-            info = new RoomInfo(room.name(), room.type(), room.shape(), cells,
-                    whole && room.size() > 1 ? RoomFrame.of(room.shape(), cells, top) : null);
+            RoomFrame frame = null;
             if (whole) {
-                if (room.size() == 1) corners = RoomFrame.corners(cells, top);
+                turns = RoomFrame.turns(room.shape(), cells);
+                corners = RoomFrame.corners(cells, top);
+                if (turns.size() == 1) frame = RoomFrame.at(corners, turns.getFirst());
                 candidates.clear();
-            } else {
+            }
+            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, frame);
+            if (!whole) {
                 candidates.addAll(RoomGrid.neighbours(cell));
                 candidates.removeAll(cells);
             }
@@ -54,16 +58,23 @@ final class RoomScan {
             return x + 6 * z;
         }
 
-        /** One corner of the roof is blue, the others never are. */
+        /** The corners of the roof where the blue clay may be. */
+        List<Vec3> clay() { return turns.stream().map(turn -> corners.get(turn / 90)).toList(); }
+
+        /**
+         * One corner of the roof is blue, the others never are. In a room of several cells the last corner left is it,
+         * as the others are often too far away to read. Not in a single cell: Fairy has no clay at all.
+         */
         void probe(Vec3 p, boolean blue) {
             checked.add(p);
-            if (blue) {
-                info = new RoomInfo(room.name(), room.type(), room.shape(), cells, RoomFrame.at(corners, corners.indexOf(p) * 90));
+            var left = clay().stream().filter(corner -> !checked.contains(corner)).toList();
+            if (!blue && (left.size() != 1 || room.size() == 1)) {
+                if (!left.isEmpty()) return;
+                rounds++;
+                failed = true;
                 return;
             }
-            if (checked.size() < 4) return;
-            rounds++;
-            failed = true;
+            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, RoomFrame.at(corners, corners.indexOf(blue ? p : left.getFirst()) * 90));
         }
 
         /** Coming back to the room looks at the corners again. */
@@ -137,7 +148,7 @@ final class RoomScan {
                 if (!cores.containsKey(n) && request(tick, feet, n)) return;
             }
         } else {
-            for (var p : current.corners) {
+            for (var p : current.clay()) {
                 if (!current.checked.contains(p) && offer(new Request(p, -1, tick), feet)) return;
             }
         }

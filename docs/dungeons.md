@@ -3408,10 +3408,14 @@ derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
 Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
 additional segments of that same room. Other results are discarded.
 
-A room of several cells shows its rotation by its shape, as soon as its cells are known: a long room is 0 along x and 90 along z,
-a 2x2 is always 0 (three cells are enough), and an L follows from the missing cell. This needs no look at the roof, which is
-often more than the 40 blocks away that a read may reach. A 1x1 room has blue terracotta in exactly one roof corner: single-block
-reads look at the corners until one is blue. Missing reads wait for you to move closer. Without a hit it looks again when you
+The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it, as Skyblocker
+(`Room.getPossibleDirections`), Odin and IllegalMap read it: an L has one way, shown by the missing cell, and needs no look. A long
+room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells are enough to know the fourth). An earlier
+version took 0 for every 2x2 and one way for every long room; no reference does, and it would have turned marks and ways the wrong
+way round in such rooms. Single-block reads look at the possible corners until one is blue. A read reaches 40 blocks, so under a
+high roof only the corner you are near is read: in a room of several cells the last corner left counts as blue, so one end of a
+long room is enough and three corners of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the
+rotation is known the room has its name but no marks and no way. Missing reads wait for you to move closer. Without a hit it looks again when you
 come back, up to eight times. You are in the room everywhere below its roof. Only Supertall's roof (159) is above the
 column that is read. Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
 Degrees run clockwise from northwest (0) through northeast (90), southeast (180) and
@@ -3429,7 +3433,7 @@ baseline. Boss entry releases all reads and clears the run.
 Record full F1+ and F4+ runs with `/sbu record`. Check cell edges, doors, roof heights,
 the Block{id} hash format, leading air and gold, bedrock padding, unknown cores and
 catalogue counts. Check blue clay position and height in each shape, especially Fairy,
-Entrance, Blood and Trap. Check the rotation of a 1x4 and an L, which comes from the shape alone.
+Entrance, Blood and Trap. Check the rotation of an L, which comes from the shape alone, and how soon a 1x4 and a 2x2 find their corner: nothing was played live.
 Exact matching can miss a room after a single column block changes.
 
 ## Dungeon map (dungeons.map, #954)
