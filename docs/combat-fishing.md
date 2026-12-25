@@ -4729,9 +4729,11 @@ before this version has been, we just did not see it. Barrier Street, the Rift G
 showed us on which side of their gates the sidebar names them.
 We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
 
-Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
+Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), a Silkwire Stick with 2 Larva Silk (the four "Between"
+souls), a Horsezooka
 (Behind a Living Wall, Walk of Fame), 20 Muted Bark (Tough Bark) or a second player (Two Plates, 2 Players Soul). Without it the guide
-leads to the others first, and such a soul gets a dim mark within 48 blocks that says `needs Larva Silk`. The order of the zones and
+leads to the others first, and such a soul gets a dim mark within 48 blocks that says what is missing, such as
+`needs Silkwire Stick and 2 Larva Silk`. The order of the zones and
 the items are from the [Rift guide](game/guides/rift.md).
 
 **And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later

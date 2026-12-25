@@ -771,7 +771,8 @@ profile, so the whole box is valued, not only the open page. It never clicks, se
   minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
   rarity or a name in `keep_names`.
 - Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
-  hover card per shard (level, to next, to max, surplus, prices); slot marks for ready and surplus
+  hover card per shard (level, to next, to max, surplus, prices, and the Hunting level a shard above yours needs, which then does
+  not count as ready and gives no alert); slot marks for ready and surplus
   shards with the surplus count. The card refreshes slot marks at once when a setting changes.
 
 ### Values and rules

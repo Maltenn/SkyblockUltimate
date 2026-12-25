@@ -87,6 +87,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         if (s.locked()) lines.add(Ui.chip("Locked", Tone.NEUTRAL));
         lines.add(Ui.row("Owned", number(s.owned()) + pending));
         if (!s.maxed()) {
+            if (row.hunting() > 0) lines.add(Ui.row("Needs", "Hunting " + row.hunting(), Tone.WARNING));
             s.need().ifPresent(n -> lines.add(Ui.row("To next level", number(n), row.ready() ? Tone.SUCCESS : Tone.NEUTRAL)));
             s.toMax().ifPresent(n -> lines.add(Ui.row("To max", number(n))));
         }

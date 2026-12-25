@@ -248,7 +248,7 @@ class KeptMenusTest {
             assertEquals(fresh.encode(), kept.encode());
             if (step % 7 != 0 && step % 50 != 49) assertEquals(labels, kept.encode());
             var amounts = new HashMap<String, Long>();
-            fresh.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true)).rows()
+            fresh.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true, -1)).rows()
                     .forEach(row -> amounts.put(row.shard().id(), row.amount()));
             assertEquals(amounts, kept.amounts());
             before = kept;
