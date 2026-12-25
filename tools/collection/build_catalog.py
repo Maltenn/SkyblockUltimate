@@ -44,7 +44,7 @@ GROUPS = [
     ("Slayers", "tarantula", "Tarantula Broodfather", r"TARANTULA_BROODFATHER_\d_BOSS",
      kc(SLAYER, "boss", "Tarantula Broodfather|Conjoined Brood"), {"slayer": "Tarantula Broodfather|Conjoined Brood"}),
     ("Slayers", "sven", "Sven Packmaster", r"SVEN_PACKMASTER_\d_BOSS",
-     kc(SLAYER, "boss", "Sven Packmaster"), {"slayer": "Sven Packmaster"}),
+     kc(SLAYER, "boss", "Sven Packmaster|Packmaster Soul"), {"slayer": "Sven Packmaster|Packmaster Soul"}),
     ("Slayers", "voidgloom", "Voidgloom Seraph", r"VOIDGLOOM_SERAPH_\d_BOSS",
      kc(SLAYER, "boss", "Voidgloom Seraph"), {"slayer": "Voidgloom Seraph"}),
     ("Slayers", "inferno", "Inferno Demonlord", r"INFERNO_DEMONLORD_\d_BOSS",

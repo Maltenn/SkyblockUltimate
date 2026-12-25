@@ -54,6 +54,12 @@ class ChatFilterCountsTest {
             assertTrue(filter.decide(line).hide());
             assertTrue(filter.decide("Alex: " + line).keeps());
         }
+        settings.set(ChatFilters.BURROWS_ON, true);
+        for (String line : FilterPatterns.BURROWS.examples()) {
+            assertTrue(filter.decide(line).hide(), line);
+            assertTrue(filter.decide("Alex: " + line).keeps());
+        }
+        assertTrue(filter.decide("RARE DROP! You dug out a Minos Relic!").keeps());
         harness.ticks(20);
         assertEquals(5L, harness.session().values().get(Id.of("chat_filter.hidden_spade")).orElseThrow());
         assertEquals(List.of(), harness.errors());

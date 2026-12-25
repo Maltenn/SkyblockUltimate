@@ -46,10 +46,11 @@ public enum Rarity {
         });
     }
 
-    /** {@code "VERY SPECIAL"} or {@code "very_special"} to the rarity. */
+    /** {@code "VERY SPECIAL"} or {@code "very_special"} to the rarity. Hypixel's item list says SUPREME for divine. */
     public static Optional<Rarity> parse(String text) {
         try {
-            return Optional.of(valueOf(text.strip().toUpperCase(Locale.ROOT).replace(' ', '_')));
+            String name = text.strip().toUpperCase(Locale.ROOT).replace(' ', '_');
+            return Optional.of(name.equals("SUPREME") ? DIVINE : valueOf(name));
         } catch (IllegalArgumentException e) {
             return Optional.empty();
         }

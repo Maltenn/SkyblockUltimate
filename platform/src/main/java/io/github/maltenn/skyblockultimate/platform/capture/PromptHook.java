@@ -4,12 +4,15 @@ import io.github.maltenn.skyblockultimate.core.command.PromptClicks;
 import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +26,12 @@ public final class PromptHook {
     private static CommandOfferRegistry offers;
     private static boolean offersFailed;
     private static boolean seen, failed;
+    /** The latest choices that answer with a click packet, by the text {@link PromptClicks#custom} gives them. */
+    private static final Map<String, ClickEvent.Custom> CUSTOM = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, ClickEvent.Custom> eldest) { return size() > 16; }
+    };
+    private static long customs;
 
     private PromptHook() {}
 
@@ -44,7 +53,7 @@ public final class PromptHook {
             var texts = new ArrayList<String>();
             var commands = new ArrayList<String>();
             message.<Boolean>visitUnbounded((style, text) -> {
-                String command = style.getClickEvent() instanceof ClickEvent.RunCommand run ? run.command() : null;
+                String command = command(style.getClickEvent());
                 ChatFilterHook.splitLegacy(style, text, texts, new ArrayList<>());
                 while (commands.size() < texts.size()) commands.add(command);
                 return Optional.empty();
@@ -57,8 +66,39 @@ public final class PromptHook {
         }
     }
 
-    /** Every packet the client sends. Only a command matters: a click in chat answers the prompt too. */
+    private static String command(ClickEvent event) {
+        if (event instanceof ClickEvent.Custom custom) {
+            return named(custom).orElseGet(() -> {
+                String name = PromptClicks.custom(++customs);
+                CUSTOM.put(name, custom);
+                return name;
+            });
+        }
+        if (!(event instanceof ClickEvent.RunCommand run)) return null;
+        // Only this class hands out such a text.
+        return run.command().startsWith(PromptClicks.custom(0).split(" ")[0]) ? null : run.command();
+    }
+
+    private static Optional<String> named(ClickEvent.Custom event) {
+        return CUSTOM.entrySet().stream().filter(e -> e.getValue().equals(event)).map(Map.Entry::getKey).findFirst();
+    }
+
+    /** What a choice sends when it is not a command; {@code command} comes without its slash. */
+    public static Optional<ClickEvent.Custom> custom(String command) {
+        return Optional.ofNullable(CUSTOM.get("/" + command));
+    }
+
+    /** Every packet the client sends. Only an answer matters: a click in chat answers the prompt too. */
     public static void sent(Packet<?> packet) {
+        if (packet instanceof ServerboundCustomClickActionPacket click && Minecraft.getInstance().isSameThread()) {
+            if (prompts == null || failed) return;
+            try {
+                named(new ClickEvent.Custom(click.id(), click.payload())).ifPresent(name -> prompts.left(name.substring(1)));
+            } catch (RuntimeException | LinkageError e) {
+                fail(e);
+            }
+            return;
+        }
         if (!(packet instanceof ServerboundChatCommandPacket command)
                 || !Minecraft.getInstance().isSameThread()) return;
         if (offers != null && !offersFailed) {

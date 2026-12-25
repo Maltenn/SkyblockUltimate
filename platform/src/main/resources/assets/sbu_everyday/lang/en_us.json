@@ -275,7 +275,7 @@
   "skyblockultimate.setting.everyday.chat_filter.route_small_notices": "Where small notices go",
   "skyblockultimate.choice.everyday.chat_filter.route_small_notices.toast": "Corner pop-up",
   "skyblockultimate.setting.everyday.chat_filter.burrows": "Hide burrow messages",
-  "skyblockultimate.setting.everyday.chat_filter.burrows.desc": "Hide dug burrows, finished chains, coins and Griffin Feathers. Mobs and rare drops stay.",
+  "skyblockultimate.setting.everyday.chat_filter.burrows.desc": "Hide dug burrows, finished chains, coins, Griffin Feathers, Mythos Fragments and mobs that went back to their burrow.",
   "skyblockultimate.setting.everyday.chat_filter.burrows.words": "diana griffin burrow chain feather coins mythological",
   "skyblockultimate.setting.everyday.chat_filter.route_burrows": "Where burrow messages go",
   "skyblockultimate.choice.everyday.chat_filter.route_burrows.toast": "Corner pop-up",

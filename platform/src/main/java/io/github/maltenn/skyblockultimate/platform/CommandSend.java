@@ -9,6 +9,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import org.slf4j.Logger;
 
 /** The sole delivery point for physical command keys and menu clicks. Never queues. */
@@ -35,6 +37,15 @@ public final class CommandSend {
 
     public boolean send(String command, String source, String suffix) {
         return send(command, source, suffix, false);
+    }
+
+    /** Answers a question of the server that is no command, as a click on it in chat does. One packet, same gate. */
+    public boolean click(ClickEvent.Custom event, String source) {
+        var player = Minecraft.getInstance().player;
+        if (!onHypixel.getAsBoolean() || player == null || !gate.allow(System.currentTimeMillis())) return false;
+        player.connection.send(new ServerboundCustomClickActionPacket(event.id(), event.payload()));
+        log.info("{} answered {}", source, event.id());
+        return true;
     }
 
     /** @param confirmed whether the player was already asked about this one */

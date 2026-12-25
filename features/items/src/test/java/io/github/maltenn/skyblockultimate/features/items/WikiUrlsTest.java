@@ -25,6 +25,10 @@ class WikiUrlsTest {
         var old = WikiUrls.build("official", "", "", TARGET);
         assertEquals("https://hypixelskyblock.minecraft.wiki/w/Aspect_of_the_End", old.page().uri().toString());
         assertEquals("https://hypixelskyblock.minecraft.wiki/index.php?search=My+Sword", old.search().uri().toString());
+        var book = new WikiTitles.WikiTarget("Looting Enchantment", "Enchanted Book", "Looting");
+        assertEquals("https://hypixelskyblock.minecraft.wiki/w/Looting",
+                WikiUrls.build("official", "", "", book).page().uri().toString());
+        assertEquals(BASE + "Looting_Enchantment", WikiUrls.build("fandom", "", "", book).page().uri().toString());
         var custom = WikiUrls.build("custom", "https://x.org/{title}?q={query}", "https://x.org/?s={query}", TARGET);
         assertEquals("https://x.org/Aspect_of_the_End?q=My+Sword", custom.page().uri().toString());
         assertEquals("https://x.org/?s=My+Sword", custom.search().uri().toString());

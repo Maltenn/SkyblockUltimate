@@ -742,6 +742,8 @@
   "skyblockultimate.setting.items.protect_use.min_value": "Guard from, coins",
   "skyblockultimate.setting.items.protect_use.unknown": "Guard items without a price",
   "skyblockultimate.setting.items.protect_use.min_rarity": "Without a price, guard from",
+  "skyblockultimate.setting.items.protect_use.evolving": "Guard items that still grow",
+  "skyblockultimate.setting.items.protect_use.evolving.desc": "Discrite, Dark Cacao Truffle and others that evolve while you carry them.",
   "skyblockultimate.setting.items.protect_use.allow": "Never guard",
   "skyblockultimate.setting.items.protect_use.allow.desc": "Names or item ids with commas between.",
   "skyblockultimate.setting.items.protect_use.protect": "Always guard",

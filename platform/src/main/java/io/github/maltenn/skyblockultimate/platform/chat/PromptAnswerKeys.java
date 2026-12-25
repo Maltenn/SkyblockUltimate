@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys.Answer;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.platform.CommandSend;
+import io.github.maltenn.skyblockultimate.core.command.PromptClicks;
+import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.client.KeyMapping;
@@ -49,11 +51,17 @@ public final class PromptAnswerKeys {
         // Named before a question comes, so its title knows at once whether a key can answer it.
         prompts.tick(seen, active ? name(yes) : "", active ? name(no) : "");
         if (accept == decline || !seen || !active) return;
-        switch (prompts.press(accept ? Answer.YES : Answer.NO, command -> sender.send(command, "Prompt key", ""))) {
+        switch (prompts.press(accept ? Answer.YES : Answer.NO, command -> answer(command))) {
             case WAIT -> alerts.line("Too fast, press again", 2);
             // The card itself shows what the next press does.
             case SENT, LOOK, AGAIN, NOTHING -> { }
         }
+    }
+
+    private boolean answer(String command) {
+        if (!PromptClicks.isCustom(command)) return sender.send(command, "Prompt key", "");
+        // One that is forgotten by now sends nothing: its stand-in is no command the server knows.
+        return PromptHook.custom(command).map(click -> sender.click(click, "Prompt key")).orElse(false);
     }
 
     private static String name(SinglePress key) {

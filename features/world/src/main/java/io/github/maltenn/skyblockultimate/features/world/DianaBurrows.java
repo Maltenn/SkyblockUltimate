@@ -605,10 +605,10 @@ public final class DianaBurrows implements Feature {
         mob.set(mobs);
         treasure.set(treasures);
         if (!guesses.isEmpty()) {
-            var stops = new ArrayList<Burrow>(all.size() + guesses.size());
-            stops.addAll(all);
-            stops.addAll(guesses);
-            all = stops;
+            var both = new ArrayList<Burrow>(all.size() + guesses.size());
+            both.addAll(all);
+            both.addAll(guesses);
+            all = both;
         }
         chains.prune(all, now);
         if (chains.active() == 0) count.clear();
@@ -617,13 +617,14 @@ public final class DianaBurrows implements Feature {
         expiry = null;
         if (!needed && chains.active() > 0)
             expiry = context.scheduler().after((int) Math.max(1, (chains.nextExpiry() - now + 49) / 50), this::refresh);
+        List<Burrow> stops = all;
         List<Burrow> order = List.of();
         if (player == null || all.isEmpty()) {
             route.reset();
             clearRoute();
         } else {
             for (int i = 0; i < all.size(); i++) {
-                var step = chains.stepAt(all.get(i));
+                var step = chains.stepAt(all.get(i), stops);
                 ends[i] = step != null && step.end();
             }
             var plan = route.plan(all, ends, guesser.radius(), player, landings, rules,
@@ -634,7 +635,7 @@ public final class DianaBurrows implements Feature {
             if (order.size() > max) order = order.subList(0, max);
         }
         Arrays.fill(routeSteps, null);
-        for (int i = 0; i < order.size(); i++) routeSteps[i] = chains.stepAt(order.get(i));
+        for (int i = 0; i < order.size(); i++) routeSteps[i] = chains.stepAt(order.get(i), stops);
         publishStep(routeSteps[0]);
         if (order.isEmpty()) {
             next.clear();
@@ -647,7 +648,7 @@ public final class DianaBurrows implements Feature {
         if (held && settings.get(OPEN_FACES) && !all.isEmpty() && !rare()) {
             var markers = order;
             faces.refresh(all, player, guesser.radius(), b -> {
-                var step = chains.stepAt(b);
+                var step = chains.stepAt(b, stops);
                 return colour(b.kind(), step != null && step.end());
             }, () -> draw(markers, player));
         } else faces.clear();

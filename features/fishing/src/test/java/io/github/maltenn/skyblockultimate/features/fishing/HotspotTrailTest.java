@@ -42,6 +42,17 @@ class HotspotTrailTest {
     }
 
     @Test
+    void repeatedFlamesDoNotBendTheCurve() {
+        var trail = new HotspotTrail();
+        trail.start(ORIGIN, 0);
+        for (int i = 0; i < 15; i++) {
+            trail.flame(sample(TARGET, 0, 0, i), 1, i * 40L);
+            if (i >= 2) trail.flame(sample(TARGET, 0, 0, i - 2), 1, i * 40L + 1);
+        }
+        assertTrue(TARGET.distanceTo(trail.finish()) < 3);
+    }
+
+    @Test
     void constraints() {
         var trail = new HotspotTrail();
         for (int n = 2; n <= 3; n++) {

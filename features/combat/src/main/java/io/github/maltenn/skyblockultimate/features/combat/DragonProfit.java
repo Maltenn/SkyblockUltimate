@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -67,6 +68,7 @@ public final class DragonProfit implements Feature {
     private Values values;
     private Settings settings;
     private InstantSource clock;
+    private Recipes recipes;
     private final AreaTab areaTab = new AreaTab();
     private Prices prices;
     private Triggers triggers;
@@ -92,6 +94,7 @@ public final class DragonProfit implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
+        recipes = context.service(Recipes.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("dragon_profit"));
@@ -290,14 +293,9 @@ public final class DragonProfit implements Feature {
     private void sacks(ChatReceived event) {
         if (fight == null || fight.down == null || !event.text().startsWith("[Sacks]") || !inEnd()
                 || event.hover().isEmpty() || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
-        var pattern = state.compiled(SackPatterns.ROW);
-        for (String part : event.hover()) for (String line : part.lines().toList()) {
-            var row = pattern.matcher(line);
-            if (!row.matches() || !row.group("delta").startsWith("+")) continue;
-            String name = row.group("item").strip();
-            long count = Long.parseLong(row.group("delta").replace(",", ""));
-            prices.idForName(name).ifPresent(id -> gain(id, id, name, count, "sack"));
-        }
+        SackGains.read(event.hover(), state.compiled(SackPatterns.ROW), prices::idForName, recipes).added()
+                .forEach((name, count) ->
+                        prices.idForName(name).ifPresent(id -> gain(id, id, name, count, "sack")));
     }
 
     private void gain(String id, String key, String name, long count, String source) {

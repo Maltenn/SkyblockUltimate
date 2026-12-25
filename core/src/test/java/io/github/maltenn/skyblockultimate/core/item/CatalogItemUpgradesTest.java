@@ -129,6 +129,7 @@ class CatalogItemUpgradesTest {
                    "rift_transferrable":true,"can_recombobulate":true},
                   {"id":"B","material":"STONE","category":"ACCESSORY","can_recombobulate":false},
                   {"id":"C","material":"STONE","category":"HATCESSORY","tier":"SUPREME"},
+                  {"id":"E","material":"STONE","category":"HATCESSORY","tier":"NOT_A_TIER"},
                   {"id":"D","material":"STONE"}]}
                 """.getBytes(StandardCharsets.UTF_8));
         var service = new CatalogItemUpgrades(() -> catalog);
@@ -140,7 +141,9 @@ class CatalogItemUpgradesTest {
         var b = service.facts("B").orElseThrow();
         assertTrue(b.tier().isEmpty());
         assertEquals(false, b.recombobulatable().orElseThrow());
-        assertTrue(service.facts("C").orElseThrow().tier().isEmpty());
+        // Hypixel's list still has the old word for divine.
+        assertEquals("DIVINE", service.facts("C").orElseThrow().tier().orElseThrow().name());
+        assertTrue(service.facts("E").orElseThrow().tier().isEmpty());
         assertTrue(service.facts("D").isEmpty());
     }
 

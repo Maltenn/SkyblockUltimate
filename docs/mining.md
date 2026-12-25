@@ -1193,8 +1193,9 @@ multiplier on strength. Derived entries extrapolate the ore rule.
 | Ender Node | `purple_terracotta` in The End | 500 | 5 | 60× | data |
 | Sulphur | `sponge` in Crimson Isle | 500 | 8 | 60× | data |
 | Obsidian | `obsidian` in mines or The End | 500 | 4 | 60× | unverified |
-| Ores | Coal and nether quartz / iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
+| Ores | Coal and nether quartz / copper, iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
 | Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines; all but iron and quartz also in the Hollows, gold in mineshafts too | 600 | 3 | 60× | data |
+| Pure Copper, Iron, Gold | `raw_copper_block`, `raw_iron_block`, `raw_gold_block` in Gold Mine, Deep Caverns or Dwarven Mines (blocks: Skyblocker; strength and power estimated) | 600 | 2 / 3 / 3 | 60× | unverified |
 | Gray Mithril | `gray_wool`, `cyan_terracotta` in Dwarven Mines or mineshafts (rock in the Hollows) | 500 | 4 | 60× derived | data |
 | Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | data |
 | Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | data |

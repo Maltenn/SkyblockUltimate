@@ -10,6 +10,8 @@ import java.util.List;
 /** One route stop, independent of the source that predicted it. */
 final class SpadeGuess {
     static final String ID = "guess";
+    /** Source of the idea: Skysoft DianaSpadeGuess.kt, whose guesses are all rough. */
+    private static final double ROUGH = 50;
     final String source;
     final ArrowChain chain;
     final Burrow stop;
@@ -80,7 +82,12 @@ final class SpadeGuess {
     void matched() { consecutive++; }
 
     String confirm(List<Burrow> known) {
-        for (Burrow b : known) if (b.centre().distanceTo(stop.centre()) <= 3) return "found";
+        for (Burrow b : known) {
+            double distance = b.centre().distanceTo(stop.centre());
+            if (distance <= 3 + radius) return "found";
+            // A rough guess is often further off than its circle: the burrow that turns up on the way is the one it meant.
+            if (radius > 0 && b.first() > stop.first() && distance <= ROUGH) return "found";
+        }
         return null;
     }
 

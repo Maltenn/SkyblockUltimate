@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -222,6 +224,27 @@ class GhostsTest {
         chat(summary, rows);
         assertEquals(2, tracker.session("sack_Enchanted Coal"));
         assertEquals(0, tracker.session("sack_Volta"));
+    }
+
+    /** A sack that compacts reports the raw items in, the raw items out and what they became. */
+    @Test
+    void compactedSacksCountOnce() {
+        game.prices().name("COAL", "Coal").name("ENCHANTED_COAL", "Enchanted Coal").name("ENCHANTED_COAL_BLOCK", "Enchanted Coal Block");
+        chat("[Sacks] +170 items. (Last 30s.)", "+170 Coal (Mining Sack)\n+3 Enchanted Coal (Mining Sack)",
+                "-320 Coal (Mining Sack)");
+        assertEquals(170, tracker.session("sack_Coal"));
+        assertEquals(1, tracker.session("sack_Enchanted Coal"));
+    }
+
+    /** Every island change starts the features again, so a listener that stays adds up for the whole evening. */
+    @Test
+    void collectedAuctionsHaveNoListenerLeftOnceTheFeaturesStop() {
+        assertTrue(game.chat().listening().contains(AuctionPatterns.COLLECTED));
+        for (String id : List.of("combat.ghosts", "combat.slayer_profit")) {
+            settings.set(Setting.toggle(id + ".enabled", true), false);
+        }
+        game.kernel().features().refresh();
+        assertFalse(game.chat().listening().contains(AuctionPatterns.COLLECTED));
     }
 
     @Test

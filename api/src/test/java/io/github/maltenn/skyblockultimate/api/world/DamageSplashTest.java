@@ -30,6 +30,18 @@ class DamageSplashTest {
     }
 
     @Test
+    void splashesShortenedByOtherMods() {
+        var spaced = DamageSplash.parse("✧ 3,7M ✧").orElseThrow();
+        assertEquals(3_700_000, spaced.amount());
+        assertEquals("✧", spaced.close());
+        assertEquals(3_700_000, DamageSplash.parse("✧3,7M✧").orElseThrow().amount());
+        assertEquals(3_750_000, DamageSplash.parse("3,750M").orElseThrow().amount());
+        assertEquals(12_340_000_000L, DamageSplash.parse("✯ 12,34B ✯☄").orElseThrow().amount());
+        assertEquals(1_234_500, DamageSplash.parse("1,234.5k").orElseThrow().amount());
+        for (String text : List.of("12 ❤", " 12", "✧ ✧", "3,7", "✧ 3 7 ✧")) assertTrue(DamageSplash.parse(text).isEmpty(), text);
+    }
+
+    @Test
     void strictFramesAndSources() {
         assertEquals(12345, DamageSplash.parse("12,345").orElseThrow().amount());
         assertFalse(DamageSplash.parse("987").orElseThrow().crit());

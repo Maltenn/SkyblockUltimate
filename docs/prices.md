@@ -216,7 +216,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
-| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
+| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
@@ -832,7 +832,8 @@ By default, **Page** and **Search** appear together in local chat with the URLs 
 Choose `open=confirm` for Minecraft's confirmation screen for Page alone. A browser always
 requires a click. Repeat requests for the same title within one second are ignored.
 
-Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
+An enchanted book opens the page of its enchantment by the name in the game (Looting, not `looting_new`); the old
+official wiki has it without the word Enchantment. Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
 falling back to the display name. Search uses the display name cleaned of formatting,
 matching reforge, stars, counts and progress. Navigation and filler slots are ignored.
 Election entries point to Mayor and bonus events drop the Bonus prefix.
@@ -2796,6 +2797,7 @@ separated by spaces or commas, and full names separated by commas. Changes apply
 | --- | --- | --- |
 | `allow` | empty | Always allow these items, even when locked or listed in `protect`. |
 | `protect` | empty | Guard these items even without a hint and at any price, including unknown. |
+| `evolving` | true | Guard what still grows while you carry it, at any price: New Bottle of Jyrre, Dark Cacao Truffle, Discrite, Moby-Duck, Rosewater Flask, Not Very Moldy Bread (ids: Skyblocker). The grown form is another item. |
 | `min_value` | 1,000,000 | Guard at or above this unit value. Zero guards every priced consumable. |
 | `unknown` | true | Apply the rarity fallback when the price is missing. |
 | `min_rarity` | legendary | For unknown prices, guard at or above rare, epic, legendary or mythic. Missing rarity or `off` qualifies at any rarity. |
@@ -2810,8 +2812,8 @@ Run `/sbu record` with a Booster Cookie, God Potion, Travel Scroll and a player-
 in the hotbar. Check all four hints on held items beyond recipe views and verify that
 `/sbu status` shows “Item use guard: registered”. Test air and block clicks for no consumption
 or cooldown on the first press, no confirmation while held and successful use on a fresh
-second press. Check that NPC dialogue still opens. Record time-growing bottles and truffles
-to see whether they carry a hint. Without one they need the `protect` list.
+second press. Check that NPC dialogue still opens. Items that still grow are
+known by id and need no hint.
 
 This release leaves out left-click snacks (which need an attack hook), entity right-clicks,
 a data-repository list of unhinted consumables, per-item confirmation once per session and slot marks.

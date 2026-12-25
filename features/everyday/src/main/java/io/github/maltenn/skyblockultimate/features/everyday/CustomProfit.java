@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.text.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -75,7 +76,7 @@ public final class CustomProfit implements Feature {
     private ValuePublisher<Panel> card;
     private ValuePublisher<Boolean> recent;
     private long ready;
-    private final MenuCoins menuCoins = new MenuCoins();
+    private FoundCoins found;
     private ShardDesk shards;
     private long craftedAt = Long.MIN_VALUE;
     /** What supercrafts made (above 0) and used up (below 0) that no sack report showed yet. */
@@ -87,6 +88,7 @@ public final class CustomProfit implements Feature {
     @Override public void activate(FeatureContext ctx) {
         context = ctx;
         clock = ctx.service(InstantSource.class);
+        found = FoundCoins.of(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         prices = ctx.service(Prices.class);
@@ -170,10 +172,7 @@ public final class CustomProfit implements Feature {
         }));
         listeners.add(context.on(ChatReceived.class, this::sacks));
         listeners.add(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUPERCRAFTED, this::supercraft));
-        listeners.add(context.on(PurseChanged.class, e -> purse(e.difference())));
-        listeners.add(context.on(MenuChanged.class, e -> {
-            menuCoins.menu(e.menu().isPresent(), clock.millis());
-        }));
+        listeners.add(context.on(PurseChanged.class, e -> purse(found.in(e))));
         listeners.add(context.on(PricesUpdated.class, e -> reprice()));
         listeners.add(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         listeners.add(values.observe(SkyblockValues.SERVER, ignored -> travel()));
@@ -251,10 +250,9 @@ public final class CustomProfit implements Feature {
     }
 
     /** Coins from mobs, bounties and the like. What a menu paid out is a sale, not what the place gave. */
-    private void purse(long difference) {
-        long now = clock.millis();
-        if (now < ready || !menuCoins.found(difference, now)) return;
-        for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.coins(difference);
+    private void purse(long coins) {
+        if (coins <= 0 || clock.millis() < ready) return;
+        for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.coins(coins);
         publishChanges();
     }
 
