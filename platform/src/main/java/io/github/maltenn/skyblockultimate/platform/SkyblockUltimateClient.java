@@ -71,6 +71,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
 import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.chat.CommandOfferKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
@@ -254,6 +255,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
     private PromptAnswerKeys promptAnswers;
+    private CommandOfferKeys commandOffers;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -458,7 +460,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
-        PromptHook.install(services.promptKeys());
+        commandOffers = new CommandOfferKeys(keyCategory, services.commandOffers(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock(),
+                card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
+        PromptHook.install(services.promptKeys(), services.commandOffers());
         services.setPlayerPosition(new ClientPosition());
         services.setFooting(new ClientFooting());
         visibleBlocks = new ClientVisibleBlocks();
@@ -867,6 +872,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
         safely("prompt answers", () -> promptAnswers.tick(client));
+        safely("command offers", () -> commandOffers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
 
@@ -1119,6 +1125,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     boolean radialRegistered() { return radial.registered(); }
     boolean promptKeysRegistered() { return promptAnswers != null && promptAnswers.registered(); }
+    boolean commandOffersRegistered() { return commandOffers != null && commandOffers.registered(); }
     boolean shareRegistered() { return shareOffer != null && shareOffer.registered(); }
 
     CommandKeys commandKeys() {

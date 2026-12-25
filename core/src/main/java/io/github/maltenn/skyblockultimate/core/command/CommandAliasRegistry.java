@@ -48,7 +48,7 @@ public final class CommandAliasRegistry implements CommandAliases {
         for (var entry : List.copyOf(providers)) {
             try {
                 var answer = entry.provider.replace(name, rest);
-                if (answer.isPresent()) return validate(answer.get());
+                if (answer.isPresent()) return validate(entry.owner, name, rest, answer.get());
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 failed(entry, e);
                 return Optional.empty();
@@ -58,12 +58,12 @@ public final class CommandAliasRegistry implements CommandAliases {
     }
 
     // Recheck risk here too, since settings can come from outside the command editor.
-    private static Optional<String> validate(String raw) {
+    private static Optional<String> validate(Id owner, String name, String rest, String raw) {
         String text = raw.startsWith("/") ? raw.substring(1) : raw;
         if (text.isBlank() || text.length() > 256 || text.stripLeading().startsWith("/")
                 || text.contains(";") || text.contains("&&") || text.indexOf('§') >= 0
                 || text.chars().anyMatch(c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029)
-                || KeyShare.risk(text).isPresent()) return Optional.empty();
+                || KeyShare.risk(text).isPresent() && !PartyShort.allows(owner, name, rest, text)) return Optional.empty();
         return Optional.of(text);
     }
 

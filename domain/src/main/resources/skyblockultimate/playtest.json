@@ -1463,6 +1463,34 @@
           "optional": true
         },
         {
+          "id": "party_commands",
+          "title": "Party invites and short commands",
+          "where": "Hub, with a friend",
+          "todo": [
+            "Bind Accept the party invite and Send a command again",
+            "Get invited, wait for the card, press the key",
+            "Get invited again, type /p accept and look at the names",
+            "Get the party handed over, then type /rpt",
+            "Type /pk and a space, then /pt alone",
+            "Type /is right after a warp",
+            "Open /f list and /g list, then type /f remove"
+          ],
+          "judge": [
+            "The card names the inviter and counts down",
+            "One press joins, and the card goes",
+            "Short commands reach Hypixel, /pt alone shows playtime",
+            "Too early shows the wait, one press then sends it",
+            "Party, friend and guild names fit the command"
+          ],
+          "features": ["hud-party"],
+          "enable": [
+            "everyday.party_commands",
+            "everyday.party_invite",
+            "everyday.command_retry"
+          ],
+          "optional": true
+        },
+        {
           "id": "player_tags",
           "title": "Player tags",
           "where": "Hub, with a friend",

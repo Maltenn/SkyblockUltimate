@@ -146,6 +146,8 @@ public final class CardIcons {
             Map.entry("everyday.fire_sale", new Icon("minecraft:blaze_powder", 0xFF9F43)),
             Map.entry("everyday.mayor", new Icon("minecraft:jungle_sign", 0x7AA7FF)),
             Map.entry("everyday.party", new Icon("minecraft:player_head", 0xFF8EE0)),
+            Map.entry("everyday.party_invite", new Icon("minecraft:paper", 0xFF8EE0)),
+            Map.entry("everyday.command_retry", new Icon("minecraft:clock", 0x7AA7FF)),
             Map.entry("everyday.pet", new Icon("minecraft:bone", 0xFFB547)),
             Map.entry("everyday.pickup_log", new Icon("minecraft:hopper", 0xC9CDEA)),
             Map.entry("everyday.queue", new Icon("minecraft:oak_door", 0x7AA7FF)),

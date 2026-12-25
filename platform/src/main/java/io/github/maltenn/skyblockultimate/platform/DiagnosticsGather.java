@@ -188,6 +188,7 @@ final class DiagnosticsGather {
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);
+        flag(result, "Accept and Send again keys", mod::commandOffersRegistered);
         detail(result, "Prompt commands", () -> io.github.maltenn.skyblockultimate.platform.capture.PromptHook.seen()
                 ? "server lines read" : "no server line yet");
         read("render limits", () -> result.add(new HookLine("Render limits",

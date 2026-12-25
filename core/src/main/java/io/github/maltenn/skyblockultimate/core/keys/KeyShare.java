@@ -76,6 +76,11 @@ public final class KeyShare {
             case "coopadd" -> "invites someone to your co-op";
             case "trade", "gift", "give" -> "can give items away";
             case "msg", "w", "tell", "r", "reply", "pc", "gc", "oc", "ac", "cc" -> "sends a chat message";
+            // Our short party commands (PartyShort). A bare /pt is Hypixel's playtime.
+            case "pk" -> second.isEmpty() ? null : "removes a member";
+            case "pt" -> second.isEmpty() ? null : "hands over leadership";
+            case "rpt" -> "hands over leadership";
+            case "pd" -> "disbands the group";
             case "chat" -> second.isEmpty() ? null : "sends a chat message";
             case "party", "p", "guild", "g" -> switch (second) {
                 case "chat" -> "sends a chat message";

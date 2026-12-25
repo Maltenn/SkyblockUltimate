@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
@@ -85,7 +86,9 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
+import io.github.maltenn.skyblockultimate.api.command.CommandOffers;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
+import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
@@ -201,6 +204,7 @@ public final class StandardServices {
     private final RadialRegistry radialMenus;
     private final ShareRegistry shareOffers;
     private final PromptRegistry promptKeys;
+    private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
     private final RecipeRegistry recipes;
@@ -538,6 +542,17 @@ public final class StandardServices {
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
+        commandOffers = new CommandOfferRegistry(kernel.clientThread(), errors, clock, values.publish(CommandOffers.KEYS));
+        services.register(CommandOffers.class, commandOffers);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> commandOffers.worldChanged());
+        // A warp is a new connection, which posts no ServerChanged. Only the moment nothing is known counts:
+        // on arrival the features have started already, and what they offered then is about this server.
+        kernel.events().subscribe(OWNER, GameContextChanged.class, EventPriority.NORMAL, change -> {
+            if (change.current().onHypixel()) return;
+            shareOffers.worldChanged();
+            promptKeys.worldChanged();
+            commandOffers.worldChanged();
+        });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
@@ -751,6 +766,7 @@ public final class StandardServices {
     public RadialRegistry radialMenus() { return radialMenus; }
     public ShareRegistry shareOffers() { return shareOffers; }
     public PromptRegistry promptKeys() { return promptKeys; }
+    public CommandOfferRegistry commandOffers() { return commandOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
 

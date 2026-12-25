@@ -108,6 +108,12 @@ election > everyday.mayor
 party list > everyday.party
 party members > everyday.party
 loot share range > everyday.party
+kick from party command > everyday.party_commands
+rpt > everyday.party_commands
+accept party invite > everyday.party_invite
+join party with a key > everyday.party_invite
+send command again > everyday.command_retry
+command cooldown > everyday.command_retry
 pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log

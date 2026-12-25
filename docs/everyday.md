@@ -1039,8 +1039,11 @@ local matches, with duplicates removed. Other commands, including `/sbu`, keep t
 | `/viewstash` | `item` and `material`. The one with something in it comes first, with the amount from the last chat reminder. |
 | `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
 | `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
-| `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
-| `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Party and guild subcommands, player names for invites, party management and friend adds. |
+| `/msg`, `/w`, `/tell`, `/message`, `/boop`, `/boo`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel`, `/ah` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
+| `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Each command's own subcommands, and after one [the names that fit it](#names-that-fit-the-command). |
+| `/pk`, `/pp`, `/pt` | Party members, for the [short party commands](#short-party-commands-everydayparty_commands). |
+| `/joininstance`, `/joindungeon`, `/joinkuudra` | Every floor and Kuudra tier. Type `f7`, `m7`, `t5` or `infernal`, Tab fills in `master_catacombs_floor_seven`. |
+| `/show`, `/showitem`, `/showoff` | `item`, `pet` and each piece of armor and equipment. |
 
 Exact matches and full prefixes come first, followed by word starts in order, substrings and
 letters in sequence. Frequent and recent choices break ties. Item and Bazaar data come from
@@ -1057,6 +1060,28 @@ per profile, including recipient names, never DM bodies. Weight halves weekly. T
 local results and accepts 10–200. If the optional hook fails, vanilla chat remains available.
 Check the command suggestions hook in `/sbu status`.
 
+### Names that fit the command
+
+| After | Names |
+| --- | --- |
+| `/p kick`, `transfer`, `promote`, `demote` | Your party only, once it is known |
+| `/p accept` | Whoever invited you comes first, the newest at the top |
+| `/p invite`, or `/p` and a letter | Everyone but your party |
+| `/f remove`, `best`, `nickname` | Your friends |
+| `/f accept`, `deny` | Players who asked |
+| `/f add` | Everyone but your friends |
+| `/g kick`, `promote`, `demote`, `setrank`, `transfer`, `member`, `mute`, `unmute` | Your guild. Mutes also offer `everyone` |
+| `/g invite` | Everyone but your guild |
+
+The party comes from the [party roster](#party-roster-565-everydayparty) and invites from [party
+invites](#party-invites-everydayparty_invite). Friends are learned from `/f list`, page by page, and from chat
+when you add or remove one. Guild members are learned from `/g list`. We never send these commands. While nothing is
+known, all names seen so far are offered. Friend and guild names are stored in `completions.json` with
+`learn` on, a player who left your guild stays until the file is deleted, and requests are kept until the game closes.
+
+RNG meter commands have no suggestions: their list of ids is only in another mod's own web service. The Catacombs
+entrance is missing for the same reason: no mod we read names its id.
+
 For `/viewstash`, stash reminders are read even when they are not folded, and the reading survives a
 warp. An overflow notice has no total, so it shows `something waiting`. Opening the stash menu or
 sending `/pickupstash` clears the amounts until the next reminder. The `items` switch covers this row.
@@ -1065,6 +1090,7 @@ sending `/pickupstash` clears the amounts until the next reminder. The `items` s
 to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
 `/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
 Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+Check `/f list` and `/g list` teach the names, and which of the subcommands Hypixel already suggests by itself.
 For `/viewstash`, check both words and that opening the stash
 clears the amount (menu title `View Stash`).
 Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
@@ -2152,7 +2178,7 @@ keys bound, answer each kind once by key. If a choice shows no key, its click is
 not one of the three commands, or it is a custom click packet, which Skyblocker
 handles and we leave to the mouse. Requeue commands are unknown, so requeue has no key.
 
-Marking the chat line itself is not done. Party, trade and duel invites stay separate. Calm chat already keeps them.
+Marking the chat line itself is not done. Party invites have [their own card](#party-invites-everydayparty_invite); trade and duel invites stay separate. Calm chat already keeps them.
 
 ## Timers (#497)
 
@@ -2599,7 +2625,67 @@ Use `/sbu record` with three players across login, a join, a leave, a transfer, 
 
 ### Not in this run
 
-This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, party commands, kick or transfer clicks, party chat sharing and world outlines.
+This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, kick or transfer clicks, party chat sharing and world outlines.
+
+## Short party commands (`everyday.party_commands`)
+
+| Type | Sends |
+| --- | --- |
+| `/pk <player>` | `/party kick <player>` |
+| `/pp <player>` | `/party promote <player>` |
+| `/pt <player>` | `/party transfer <player>` |
+| `/rpt` | `/party transfer` to whoever gave you the party |
+| `/pw` | `/party warp` |
+| `/pko` | `/party kickoffline` |
+| `/pd` | `/party disband` |
+
+Tab completes the names of your party. `/pt` alone stays Hypixel's playtime. One typed command leaves as one
+command: a reason after `/pk` would need a second message, so `/pk Steve too slow` is left as typed. Put `rpt` on a
+[command key](customization.md#command-keys) to hand the party back with one press.
+
+`/rpt` remembers who transferred the party last, also across warps, until that player leaves or the party ends.
+With nobody to give it back to, a small line says so. Rules can read the name as `party.previous_leader`.
+
+As with the [short warp commands](#short-warp-commands-everydaywarp_alias), a name the server or another mod has is
+theirs. Every other alias is still refused when it would kick, transfer or disband. Only this feature may do that, only for these four
+names, and only with exactly the player you typed (`PartyShort` in `core`). A shared key set or wheel with one of these is skipped on import.
+
+## Party invites (`everyday.party_invite`)
+
+A small card names who invited you and counts down. Several invites each keep their own time, the newest on top. It
+says **Same party again** when that player disbanded a party less than a minute before. The card goes when the
+invite expires or you join a party, and it survives a warp.
+
+- **Accept with a key.** Bind **Accept the party invite** in Controls (it starts unbound). One press joins the player at the
+  top of the card. The card must have shown that name for 0.4 s with no screen open, and a held key counts once.
+- **`/p accept` without a name** takes the newest invite, unless Hypixel lists `/p` as its own command. Then use Tab: the newest inviter is the first name.
+  An invite less than a second old is named in a small line instead, so nobody is joined by a line that came in while you typed.
+- Nothing is ever accepted by itself. `sound` (off) plays a ping.
+
+Values: `party_invite.from`, `party_invite.names` and `party_invite.seconds_left`. The trigger `party_invite.received`
+carries `player` and `again`.
+
+## Command too early (`everyday.command_retry`)
+
+Right after a warp, Hypixel answers some commands with "You may only use this command after 4s on the server!" A
+small card then shows the command and how long that still is, counted from when you arrived. Bind **Send a command again that
+was too early** in Controls, and one press sends it once more as soon as it is allowed. A press before that does
+nothing and is not kept for later. Without a key the card only shows the wait.
+
+It never sends by itself. The key keeps the command for 10 s after it is allowed. A warp, or typing it yourself, ends it.
+A bare `/p accept` or `/rpt` is not offered: who it is about could have changed.
+Values: `command_retry.command` and `command_retry.seconds_left`.
+
+### For add-on authors: CommandOffers
+
+Both keys go through the experimental `api.command.CommandOffers`. A feature can offer only a player's name to accept,
+or the command that was sent last. It cannot supply a command and cannot send. `CommandOfferRegistry` in `core`
+decides, `CommandOfferKeys` in `platform` reads the keys and hands one command to `CommandSend`.
+
+### Not verified yet
+
+The texts come from SkyHanni and Skyblocker, not from our own recordings. Check an invite, one that expires, a reparty
+and `/is` right after a warp. Check that Hypixel does not list `/pk`, `/pp`, `/pt`, `/pw`, `/pko`, `/pd` or `/rpt` as its own.
 
 ## Quick navigation (#577, `everyday.quicknav`)
 
@@ -2973,7 +3059,7 @@ command-tree check) and `everyday.warp_alias_last` (absent until first use).
 ### Not done yet
 
 No special Garden handling for `/home`, `/barn` or `/tp <plot>`, locked-requirement hint,
-argument substitution, editor screen or data-repository updates. Command keys cover
+argument substitution (only the [short party commands](#short-party-commands-everydayparty_commands) take a name), editor screen or data-repository updates. Command keys cover
 key shortcuts. Chat and game events cannot trigger a send.
 
 ## Century Raffle (`everyday.raffle`)

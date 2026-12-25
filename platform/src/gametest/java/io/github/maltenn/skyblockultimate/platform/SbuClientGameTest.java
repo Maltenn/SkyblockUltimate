@@ -779,6 +779,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudFixGameTest(context, world, mod, this::check).run();
             ScreenshotGameTest.run(context, mod, this::check);
             new PromptKeyGameTest(context, world, mod, this::check).run();
+            new CommandOfferGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new StorageGameTest(context, world, mod, this::check).run();
             new WardrobeGameTest(context, world, mod, this::check).run();
@@ -2971,6 +2972,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             enterAlias(context, "/crypt");
             check("one warp for /crypt " + sent, sent.equals(List.of("warp crypt")));
+            sent.clear();
+            enterAlias(context, "/pk Steve");
+            enterAlias(context, "/pt Steve");
+            enterAlias(context, "/pt");
+            check("party short commands, and /pt alone stays Hypixel's " + sent,
+                    sent.equals(List.of("party kick Steve", "party transfer Steve", "pt")));
             enterAlias(context, "/sbu alias add zz warp garden");
             sent.clear();
             enterAlias(context, "/zz");

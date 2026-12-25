@@ -454,6 +454,8 @@ Design consequences:
    feature only offers, `ShareRegistry` in `core` decides what is current and still allowed, and only
    the key handler in `platform` hands it to `CommandSend`. The player sees the line, its channel and
    the key on screen before a press can send it.
+   Accepting a party invite and repeating a refused command work the same way (`api.command.CommandOffers`): the
+   feature names a player, or the command that was already sent, and never supplies one.
 3. **Nothing hidden is revealed.** Capture does not expose invisible entities or data the vanilla
    client would not show, unless Hypixel itself sends it for display.
 4. **Every feature carries a rules rating** in its metadata (`safe`, `grey`, with a reason). `grey`

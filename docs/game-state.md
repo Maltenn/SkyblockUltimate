@@ -534,6 +534,14 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |
 | `autocomplete.stored` | observed | SkyHanni SackApi.kt · `Stored: 1,024/20,160` |
 | `autocomplete.control` | unverified | no reference · `Go Back`, `Not Added` |
+| `autocomplete.friend_added` | observed | SkyHanni FriendApi.kt · `You are now friends with [MVP+] Throwpo` |
+| `autocomplete.friend_removed` | observed | SkyHanni FriendApi.kt · `You removed [MVP+] Throwpo from your friends list!` |
+| `autocomplete.friend_request` | observed | Skysoft ChatTabMessageRouter.kt (wording only) · `Friend request from [VIP] Name` |
+| `autocomplete.friend_page` | observed | SkyHanni FriendApi.kt (reads the page by the word `Friends`) · the rest of our example is made up |
+| `autocomplete.friend_name` | observed | SkyHanni FriendApi.kt, hover text · `Click here to view Throwpo's profile` |
+| `autocomplete.guild_list` | observed | SkyHanni GuildApi.kt · `Guild Name: Sky Players` |
+| `autocomplete.guild_row` | observed | SkyHanni GuildApi.kt (names split at `●`) · `[MVP+] Throwpo ●  Alex ●` |
+| `autocomplete.guild_name` | observed | SkyHanni GuildApi.kt · `[MVP+] Throwpo` |
 | `menu.hub_selector` | verified | testkit recordings/live · `SkyBlock Hub Selector` |
 | `menu.hub_selector` case variant | observed | SkyHanni HubSelectorCapacityHighlight.kt · `Skyblock Hub Selector` |
 | `hub.selector.players` | observed | SkyHanni HubSelectorCapacityHighlight.kt · `Players: 54/60`, `Players: 60/60` |
@@ -3311,6 +3319,11 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.list_header` | observed | SkyHanni PartyApi.kt (members.start) · `Party Members (2)` |
 | `chat.party.list_row` | observed | SkyHanni PartyApi.kt (members.list.withkind) · `Party Members: [MVP+] Throwpo ●` |
 | `chat.party.name_in_list` | observed | SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list) · `[VIP] FungalBeatle550` |
+
+| `chat.party.invited` | observed | SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java · `[MVP+] STPREAPER has invited you to join their party!` |
+| `chat.party.invite_expired` | observed | SkyHanni AcceptLastPartyInvite.kt · `The party invite from [MVP+] OE07 has expired.` |
+| `chat.party.disbanded_by` | observed | Skyblocker AcceptRepartyTest.java · `[VIP+] KoloiYolo has disbanded the party!` |
+| `chat.command.too_early` | observed | SkyHanni PreventEarlyCommands.kt · `You may only use this command after 4s on the server!` |
 
 ## Ready to fish (#568)
 

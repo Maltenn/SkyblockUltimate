@@ -31,6 +31,8 @@
   "key.skyblockultimate.share": "Share what the Share card shows",
   "key.skyblockultimate.prompt_yes": "Answer Yes (to the Confirm card)",
   "key.skyblockultimate.prompt_no": "Answer No (to the Confirm card)",
+  "key.skyblockultimate.accept_invite": "Accept the party invite on the card",
+  "key.skyblockultimate.send_again": "Send a command again that was too early",
   "key.skyblockultimate.share_catch": "Share last catch (opens chat)",
   "key.skyblockultimate.share_spot": "Share fishing spot (opens chat)",
   "key.skyblockultimate.share_hollows": "Share Hollows location (opens chat)",

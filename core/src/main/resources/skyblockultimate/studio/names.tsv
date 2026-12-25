@@ -2402,6 +2402,7 @@ party.in_range	Members near you
 party.leader	Party leader
 party.members	Names of the members
 party.out_of_range	Members far away
+party.previous_leader	Leader before the last transfer
 party.role	Your party role
 party.you_lead	You are the party leader
 performance.armor_players	Players with hidden armour

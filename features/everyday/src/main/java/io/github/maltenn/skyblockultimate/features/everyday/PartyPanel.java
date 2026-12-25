@@ -57,6 +57,7 @@ public final class PartyPanel implements Feature {
                 PartyPatterns.LIST_ROW);
         observed.accept("SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list)",
                 PartyPatterns.NAME_IN_LIST);
+        PartyInvitePatterns.register(observed);
     }
 
     private ValuePublisher<Boolean> inParty;
