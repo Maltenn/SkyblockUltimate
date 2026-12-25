@@ -448,7 +448,7 @@ class StudioPageTest {
         root.focus(page.control("wait"));
         assertTrue(page.label().startsWith("Rules, drop, Wait, Seconds between two runs, 0"), page.label());
         root.focus(page.control("texttitle"));
-        assertTrue(page.label().contains("Big text"), page.label());
+        assertTrue(page.label().contains("Big message"), page.label());
         assertTrue(page.label().contains("The whole line"), page.label());
         assertFalse(page.label().contains("{"), page.label());
         key(Key.DOWN);

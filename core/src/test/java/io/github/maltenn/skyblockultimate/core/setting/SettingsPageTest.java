@@ -785,4 +785,120 @@ class SettingsPageTest {
             assertEquals(1, opened.get());
         }
     }
+
+    private static List<String> painted(UiRoot root) {
+        RecordingPainter painter = new RecordingPainter();
+        root.render(painter);
+        return painter.calls;
+    }
+
+    private static boolean says(UiRoot root, String text) {
+        return painted(root).stream().anyMatch(c -> c.contains(text));
+    }
+
+    @Test
+    void changedSettingsAreListedAndGoBack() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        assertFalse(root.focusOrder().contains(page.changedButton()), "nothing to list yet");
+        page.search("changed");
+        assertTrue(says(root, "Nothing changed"));
+        page.search("");
+        store.set(PEST_AT, 6L);
+        store.set(Setting.toggle("mining.f3.enabled", true), false);
+        page.root().relayout();
+        root.layout();
+        assertTrue(root.focusOrder().contains(page.changedButton()));
+        click(root, page.changedButton());
+        assertEquals("changed", page.query());
+        assertEquals(List.of("garden", "garden.pests.enabled", "garden.pests.alert_at", "mining", "mining.f3.enabled"),
+                page.rows().stream().map(r -> r.setting() == null ? r.module() : r.setting().id().value()).toList());
+        // Other words a player may use for it.
+        for (String asked : List.of("what did i change", "changed settings", "modified")) {
+            page.search(asked);
+            assertEquals(5, page.rows().size(), asked);
+        }
+    }
+
+    @Test
+    void aFeatureGoesBackToDefaultAsOneStep() {
+        store.set(PEST_AT, 6L);
+        store.set(PEST_ALERT, false);
+        store.set(CROPS, "wheat");
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
+        UiRoot root = open(page, 480, 270);
+        Component contest = page.featureRow("garden.contest");
+        root.layout();
+        // The player's own text is never thrown away from outside: a click there opens the feature.
+        click(root, contest.children().getFirst().bounds().x() - 10, contest.children().getFirst().bounds().centerY());
+        assertEquals("wheat", store.get(CROPS));
+        Component pests = page.featureRow("garden.pests");
+        root.layout();
+        Rect toggle = pests.children().getFirst().bounds();
+        root.pointerMove(new PointerEvent(toggle.x() - 10, toggle.centerY(), -1, 0));
+        assertTrue(says(root, "Put 2 changes back"));
+        click(root, toggle.x() - 10, toggle.centerY());
+        assertEquals(4L, store.get(PEST_AT));
+        assertTrue(store.get(PEST_ALERT));
+        page.undo();
+        assertEquals(6L, store.get(PEST_AT));
+        assertFalse(store.get(PEST_ALERT));
+        assertFalse(page.canUndo());
+    }
+
+    @Test
+    void deletePutsTheFocusedSettingBack() {
+        store.set(PEST_ALERT, false);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden.pests");
+        UiRoot root = open(page, 480, 270);
+        control(page, "Alert").requestFocus();
+        root.key(key(Key.DELETE));
+        assertTrue(store.get(PEST_ALERT));
+    }
+
+    @Test
+    void theFeatureSaysWhyItsSettingsAreGrey() {
+        store.set(Setting.toggle("garden.pests.enabled", true), false);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden.pests");
+        UiRoot root = open(page, 480, 270);
+        assertTrue(says(root, "Off. Turn it on"));
+        store.set(Setting.toggle("garden.pests.enabled", true), true);
+        page.root().relayout();
+        assertTrue(says(root, "Pests alive and the next spray"));
+    }
+
+    @Test
+    void aTypedNumberSaysWhatFits() {
+        Setting<Long> coins = Setting.wholeNumber("shop.sale.coins", 500, 100, 5000);
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("shop"), Set.of(), List.of(feature("shop.sale", coins)))),
+                (key, fallback) -> fallback);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "shop");
+        UiRoot root = open(page, 480, 270);
+        assertTrue(says(root, "100 to 5,000"));
+        TextField field = (TextField) control(page, "Coins");
+        field.requestFocus();
+        root.typed('0');
+        assertEquals(5000L, store.get(coins));
+        root.typed('0');
+        assertEquals(5000L, store.get(coins), "50000 does not fit");
+        assertTrue(says(root, "Not set: type a number, 100 to 5,000"));
+        root.focus(null);
+        assertEquals("5000", field.state().text(), "the field shows the number that counts");
+    }
+
+    @Test
+    void theHudEditorIsOneClickAway() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        AtomicInteger opened = new AtomicInteger();
+        page.setHudEditor(opened::incrementAndGet);
+        UiRoot root = open(page, 480, 270);
+        click(root, page.hudButton());
+        assertEquals(1, opened.get());
+        page.search("move hud");
+        root.layout();
+        assertTrue(root.focusOrder().contains(page.hudButton()));
+        page.search("pests");
+        root.layout();
+        assertFalse(root.focusOrder().contains(page.hudButton()));
+    }
 }
