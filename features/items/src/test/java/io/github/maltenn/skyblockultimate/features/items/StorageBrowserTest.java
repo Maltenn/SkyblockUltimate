@@ -130,6 +130,7 @@ class StorageBrowserTest {
         close();
         command("");
         var vault = page("Personal Vault");
+        assertEquals("1 page · 0 free", all().summary().split(" · 1 never")[0]);
         assertEquals(List.of(0, 20), vault.items().stream().map(ItemPages.Item::place).toList());
         assertEquals("Opens at the Banker", vault.closed());
         assertTrue(screen.command(vault.slot()).isEmpty());

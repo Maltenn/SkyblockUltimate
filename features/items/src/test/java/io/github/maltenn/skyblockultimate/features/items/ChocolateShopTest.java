@@ -145,6 +145,8 @@ class ChocolateShopTest {
         var shop = menu("Chocolate Shop", bar, cheap, loss, unknown, big);
         panel(shop);
         assertEquals(List.of("4.2k coins per M chocolate · best"), lines(bar));
+        assertEquals(lines(bar), game.services().tooltips().iconLines(bar.lore(), false).stream()
+                .map(TooltipLine::text).toList(), "a button without a SkyBlock id");
         assertTrue(lines(cheap).getFirst().endsWith("18% of best"));
         assertTrue(lines(loss).containsAll(List.of("Loses 1.2M coins on resale", "Uses 60% of your chocolate")));
         assertTrue(lines(unknown).contains("No resale value"));
@@ -160,6 +162,7 @@ class ChocolateShopTest {
         assertTrue(mark(shop, 0).isEmpty());
         settings.set(TOOLTIP, false);
         assertTrue(lines(loss).isEmpty());
+        assertTrue(game.services().tooltips().iconLines(bar.lore(), false).isEmpty());
     }
 
     @Test

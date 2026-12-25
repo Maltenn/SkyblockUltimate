@@ -17,7 +17,7 @@ import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.items.FactoryRank.*;
 
 @RegisterFeature(id = "items.chocolate_factory")
-public final class ChocolateFactory implements Feature {
+public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_factory";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 10);
@@ -79,8 +79,9 @@ public final class ChocolateFactory implements Feature {
     private final Set<Integer> prestiges = new HashSet<>();
     private Element panel = Element.EMPTY;
     private Map<Integer, Optional<SlotDecoration>> marks = Map.of();
-    private record Tips(List<String> lore, List<TooltipLine> normal, List<TooltipLine> details) {}
-    private final Map<String, Tips> tips = new HashMap<>();
+    private record Tips(List<TooltipLine> normal, List<TooltipLine> details) {}
+    /** By the button's own lore: these buttons need not carry a SkyBlock id, and then only the lore reaches us. */
+    private final Map<List<String>, Tips> tips = new HashMap<>();
 
     @Override public void activate(FeatureContext context) {
         owner = context.featureId();
@@ -110,7 +111,7 @@ public final class ChocolateFactory implements Feature {
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).orElse(Element.EMPTY)).preview(CARD, FactoryCards.preview()).build()));
-        context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).addWithShift(owner, this));
         panels = context.service(MenuPanels.class).add(owner, this::panel);
         context.own(() -> {
             close();
@@ -283,14 +284,18 @@ public final class ChocolateFactory implements Feature {
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {
             var lines = FactoryCards.tooltip(r, item.slot(), false);
-            if (!lines.isEmpty()) tips.put(item.name(), new Tips(item.lore(), lines, FactoryCards.tooltip(r, item.slot(), true)));
+            if (!lines.isEmpty()) tips.put(item.lore(), new Tips(lines, FactoryCards.tooltip(r, item.slot(), true)));
         }
     }
 
-    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        var tip = tips.get(item.name());
-        if (tip == null || !tip.lore().equals(item.lore())) return List.of();
-        return shift ? tip.details() : tip.normal();
+    @Override public List<TooltipLine> lines(SkyblockItem item, boolean shift) {
+        return iconLines(item.lore(), shift);
+    }
+
+    @Override public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
+        if (tips.isEmpty()) return List.of();
+        var tip = tips.get(lore);
+        return tip == null ? List.of() : shift ? tip.details() : tip.normal();
     }
 
     private void updateMarks(Map<Integer, Optional<SlotDecoration>> next) {

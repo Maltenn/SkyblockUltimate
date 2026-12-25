@@ -206,7 +206,7 @@ final class StorageMenu implements ClientMenus.Model {
         if (words.isBlank()) {
             store.pages().forEach(page -> pages.add(page(page, Optional.empty())));
             summary = pages.isEmpty() ? "Nothing seen yet" : StoragePanel.pages(pages.size()) + " · "
-                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " free";
+                    + store.free() + " free";
         } else {
             var found = finder.find(words.strip(), places);
             var elsewhere = places.find(words.strip());
@@ -449,7 +449,7 @@ final class StorageMenu implements ClientMenus.Model {
             everyPage();
         } else {
             about(List.of("§7" + StoragePanel.pages(store.pages().size()) + " · "
-                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " slots free"));
+                    + store.free() + " slots free"));
         }
     }
 
