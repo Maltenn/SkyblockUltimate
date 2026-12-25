@@ -48,6 +48,8 @@ public final class RoomMarks implements Feature {
         boolean ended;
     }
 
+    /** The reach of a hand from the eyes. */
+    private static final double BESIDE = 4.5;
     /** The action bar still shows the room before this long. */
     private static final long SETTLE_MS = 1500;
     private static final KeptRun<Run> RUN = new KeptRun<>();
@@ -160,6 +162,7 @@ public final class RoomMarks implements Feature {
                 SecretChime.USED, "lever_used", SecretChime.OPENED, "lever_opened")
                 .forEach((pattern, kind) -> context.own(chat.on(context.featureId(), pattern, _ -> {
                     if (listening) accept(signals.line(kind, time.millis()));
+                    if (listening && kind.equals("searched")) searched();
                 })));
         context.own(chat.on(context.featureId(), DungeonCallouts.DEATH, m -> {
             if (m.group("text").startsWith("You ")) recorder.died();
@@ -412,7 +415,8 @@ public final class RoomMarks implements Feature {
     private void pass(Vec3 feet) {
         RoomGoal here = null;
         for (var goal : open) {
-            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1, 0)) > 3) continue;
+            // As far as the way goes: it ends where the secret can be clicked.
+            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1.62, 0)) > BESIDE) continue;
             here = goal;
             break;
         }
@@ -470,6 +474,17 @@ public final class RoomMarks implements Feature {
         }
         if (event.block().equals("minecraft:redstone_block")) placeKey(event.position());
         accept(signals.click(event.block(), event.position(), time.millis()));
+    }
+
+    /** A teammate emptied the chest that was just clicked: its mark and the way to it are done, and nothing is learned. */
+    private void searched() {
+        if (clicked == null || room == null || room.frame() == null || time.millis() - clickedAt > SecretSignals.CONFIRM_MS) return;
+        Vec3 local = room.frame().toRelative(clicked);
+        var ours = ours("chest", local);
+        boolean done = book.learn(room.name(), "chest", local, run.taken, false).isPresent();
+        done |= book.take(room.name(), "chest", local, run.taken);
+        if (ours != null) done |= run.taken.add(ours.spot());
+        if (done) refresh();
     }
 
     /** Counts only for the player who took the key. */

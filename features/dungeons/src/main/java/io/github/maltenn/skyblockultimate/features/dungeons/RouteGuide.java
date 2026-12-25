@@ -63,12 +63,13 @@ final class RouteGuide {
         for (int i = at + 1; i < points.size(); i++) {
             Vec3 to = points.get(i).add(0, LIFT, 0);
             if (way.onFoot(i)) {
-                // Only the stretch the player is on changes with every step.
-                List<Shape> part = i == at + 1 ? null : parts.get(i);
+                // Dashes stay where they are in the world: the stretch the player is on only loses what lies behind.
+                List<Shape> part = parts.get(i);
                 if (part == null) {
-                    ground(from, to, color, part = new ArrayList<>());
-                    if (i > at + 1) parts.set(i, part);
+                    ground(points.get(i - 1).add(0, LIFT, 0), to, color, part = new ArrayList<>());
+                    parts.set(i, part);
                 }
+                if (i == at + 1) part = ahead(part, from, to, color);
                 for (int k = 0; k < part.size() && (way.walked() || out.size() < DASHES); k++) out.add(part.get(k));
             } else {
                 out.add(new Shape.Line(from, to, faint(color), false));
@@ -98,6 +99,17 @@ final class RouteGuide {
             double open = OPEN / 2 / Math.max(length, OPEN * 2);
             out.add(new Shape.Line(between(from, to, i / (double) parts + open), between(from, to, (i + 1) / (double) parts - open), color, false));
         }
+    }
+
+    private static List<Shape> ahead(List<Shape> part, Vec3 from, Vec3 to, int color) {
+        double left = from.distanceTo(to);
+        var rest = new ArrayList<Shape>();
+        for (var shape : part) {
+            var line = (Shape.Line) shape;
+            if (line.to().distanceTo(to) >= left) continue;
+            rest.add(line.from().distanceTo(to) > left ? new Shape.Line(from, line.to(), color, false) : line);
+        }
+        return rest;
     }
 
     private static Vec3 between(Vec3 a, Vec3 b, double t) {

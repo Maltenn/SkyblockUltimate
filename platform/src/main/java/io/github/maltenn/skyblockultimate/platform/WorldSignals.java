@@ -268,9 +268,11 @@ public final class WorldSignals implements Particles {
         return BlockHookApplied.class.isAssignableFrom(ClientLevel.class);
     }
 
+    boolean changesHeard() { return !changesFailed && blockHookApplied(); }
+
     BlockChanges blockChanges() {
         return new BlockChanges() {
-            public boolean available() { return !changesFailed && blockHookApplied(); }
+            public boolean available() { return changesHeard(); }
 
             public Subscription watch(Set<String> ids) {
                 return WorldSignals.watch(blocks, ids);

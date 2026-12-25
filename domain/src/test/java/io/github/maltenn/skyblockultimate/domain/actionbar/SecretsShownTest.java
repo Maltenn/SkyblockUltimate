@@ -34,4 +34,25 @@ class SecretsShownTest {
         assertEquals(List.of(new SecretsShown(6, 10), new SecretsShown(7, 10)), seen);
         assertEquals(2484L, values.get(SkyblockValues.HEALTH).orElseThrow());
     }
+
+    @Test
+    void aCountOneSpaceFromAStatHidesNeither() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var patterns = new PatternCatalog();
+        ActionBarState.register(patterns);
+        for (String text : new String[] {"2484/2484❤     562/516✎ Mana 7/10 Secrets", "2484/2484❤ 7/10 Secrets 562/516✎ Mana",
+                "2,484/2,484\uE010     7/10 Secrets 562/516\uE003"}) {
+            var values = new ValueRegistry(thread);
+            new ActionBarState(patterns, new PublishedValues(values),
+                    new SimpleEventBus(thread, (owner, during, error) -> { throw new AssertionError(error); })).accept(text);
+            assertEquals(562L, values.get(SkyblockValues.MANA).orElseThrow(), text);
+            assertEquals(2484L, values.get(SkyblockValues.HEALTH).orElseThrow(), text);
+            assertEquals(7L, values.get(SkyblockValues.ROOM_SECRETS_FOUND).orElseThrow(), text);
+            var stats = ActionBarState.stats(patterns, text);
+            assertEquals(562, stats.mana(), text);
+            assertEquals(2484, stats.health(), text);
+            for (var span : stats.spans()) assertEquals(-1, text.substring(span.start(), span.end()).indexOf("Secrets"), text);
+        }
+    }
 }

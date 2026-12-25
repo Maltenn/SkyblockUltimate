@@ -403,6 +403,37 @@ class RoomMarksTest {
         assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
     }
 
+    @Test void aChestSomeoneElseSearchedIsDone() {
+        keyRoom.run();
+        settings.set(RoomMarks.BUILT_IN, true);
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        var frame = values.get(DungeonRooms.INFO).orElseThrow().frame();
+        // Redstone Crypt has chests at 9 69 3 and 29 70 15.
+        Vec3 chest = frame.toWorld(new Vec3(9, 69 - 90, 3));
+        feet = chest.add(1.5, 0, .5);
+        game.ticks(4);
+        assertEquals(chest.add(.5, 1.6, .5), lead().position());
+        assertEquals(3L, values.get(RoomMarks.LEFT).orElseThrow());
+        click("chest", chest);
+        game.accept(DungeonsTest.chat(PersonalSecrets.SEARCHED.examples().getFirst()));
+        game.ticks(4);
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
+        assertNotEquals(chest.add(.5, 1.6, .5), lead().position(), "the line leads on at once");
+        assertFalse(values.get(RoomMarks.PLACES).orElseThrow().open().containsKey(chest));
+        now += 2000;
+        game.ticks(10);
+        assertTrue(learned.isEmpty() && taken.isEmpty(), "not the player's find");
+        assertEquals("", settings.get(RoomMarks.SAVED));
+        // A chest that says so long after the click is another one.
+        Vec3 other = frame.toWorld(new Vec3(29, 70 - 90, 15));
+        click("chest", other);
+        now += 400;
+        game.ticks(10);
+        assertEquals(1L, values.get(RoomMarks.LEFT).orElseThrow(), "their own find still counts");
+    }
+
     @Test void theWayOfOneRunLeadsOnTheNextInAnyRotation() {
         settings.set(RoomMarks.ROUTE, true);
         visit(0);
@@ -522,6 +553,22 @@ class RoomMarksTest {
         rotate(0, 0);
         think(60);
         assertEquals("1/2 Item", numbered().text(), "nor after a rejoin");
+    }
+
+    @Test void theWaitAlsoRunsWhereTheWayEnds() {
+        blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        // Four blocks from the Wither Essence at 6 69 22: in reach of a hand, and there the line stops.
+        feet = RoomBlocks.at(6.5, 70, 18.8);
+        visit(0);
+        rotate(0, 0);
+        think(60);
+        assertEquals("1/2 Essence", numbered().text());
+        now += 2000;
+        bar("2484/2484❤     1/2 Secrets");
+        think(100);
+        assertEquals("1/2 Item", numbered().text(), "a teammate took it, and nothing is left to click");
     }
 
     @Test void withoutTheActionBarTheWaitIsLonger() {

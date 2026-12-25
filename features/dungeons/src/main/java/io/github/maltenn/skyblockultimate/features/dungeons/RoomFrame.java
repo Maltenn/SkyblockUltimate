@@ -25,10 +25,11 @@ public record RoomFrame(int x, int top, int z, int degrees) {
     }
 
     /**
-     * Rooms of several cells need no look at the clay: a square always lies the same way, a long room has two ways,
-     * and an L shows its own by the missing cell. Null for cells that do not fit the shape.
+     * The ways a room of this shape can lie on these cells, in degrees. An L has one, shown by the missing cell. A long room
+     * has two and a square four, and only the blue clay tells which: Skyblocker, Odin and IllegalMap all look for it at
+     * every corner. Empty for cells that do not fit the shape.
      */
-    static RoomFrame of(String shape, Set<Integer> cells, int top) {
+    static List<Integer> turns(String shape, Set<Integer> cells) {
         int west = 6, east = 0, north = 6, south = 0;
         for (int cell : cells) {
             west = Math.min(west, cell % 6);
@@ -36,21 +37,18 @@ public record RoomFrame(int x, int top, int z, int degrees) {
             north = Math.min(north, cell / 6);
             south = Math.max(south, cell / 6);
         }
-        int wide = east - west + 1, deep = south - north + 1, degrees;
-        if (shape.equals("2x2") || shape.equals("L")) {
-            if (wide != 2 || deep != 2) return null;
-            if (shape.equals("2x2")) degrees = 0;
-            else {
-                var around = List.of(north * 6 + west, north * 6 + east, south * 6 + east, south * 6 + west);
-                int missing = 0;
-                while (cells.contains(around.get(missing))) if (++missing == 4) return null;
-                degrees = (missing + 3) % 4 * 90;
-            }
-        } else {
-            if (cells.size() != wide * deep || wide > 1 && deep > 1) return null;
-            degrees = wide > 1 ? 0 : 90;
+        int wide = east - west + 1, deep = south - north + 1;
+        if (shape.equals("L")) {
+            if (wide != 2 || deep != 2) return List.of();
+            var around = List.of(north * 6 + west, north * 6 + east, south * 6 + east, south * 6 + west);
+            int missing = 0;
+            while (cells.contains(around.get(missing))) if (++missing == 4) return List.of();
+            return List.of((missing + 3) % 4 * 90);
         }
-        return at(corners(cells, top), degrees);
+        if (cells.size() != wide * deep) return List.of();
+        if (wide == deep) return wide <= 2 ? List.of(0, 90, 180, 270) : List.of();
+        if (wide > 1 && deep > 1) return List.of();
+        return wide > 1 ? List.of(0, 180) : List.of(90, 270);
     }
 
     public Vec3 toRelative(Vec3 world) {

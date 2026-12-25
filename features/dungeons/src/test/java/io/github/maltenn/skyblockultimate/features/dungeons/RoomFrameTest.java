@@ -27,16 +27,19 @@ class RoomFrameTest {
         }
     }
 
-    @Test void severalCellsShowTheirOwnRotation() {
-        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("1x3", Set.of(0, 1, 2), 90));
-        assertEquals(new RoomFrame(-170, 90, -200, 90), RoomFrame.of("1x3", Set.of(0, 6, 12), 90));
-        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("2x2", Set.of(0, 1, 6, 7), 90));
-        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("L", Set.of(0, 6, 7), 90));
-        assertEquals(new RoomFrame(-138, 90, -200, 90), RoomFrame.of("L", Set.of(0, 1, 6), 90));
-        assertEquals(new RoomFrame(-138, 90, -138, 180), RoomFrame.of("L", Set.of(0, 1, 7), 90));
-        assertEquals(new RoomFrame(-200, 90, -138, 270), RoomFrame.of("L", Set.of(1, 6, 7), 90));
-        assertNull(RoomFrame.of("L", Set.of(0, 1, 2), 90));
-        assertNull(RoomFrame.of("1x3", Set.of(0, 1, 6), 90));
+    @Test void theShapeNarrowsTheRotationAndOnlyAnLShowsIt() {
+        // As Skyblocker's Room.getPossibleDirections: two for a long room, four for a square, one for an L.
+        assertEquals(List.of(0, 180), RoomFrame.turns("1x3", Set.of(0, 1, 2)));
+        assertEquals(List.of(90, 270), RoomFrame.turns("1x3", Set.of(0, 6, 12)));
+        assertEquals(List.of(0, 90, 180, 270), RoomFrame.turns("2x2", Set.of(0, 1, 6, 7)));
+        assertEquals(List.of(0, 90, 180, 270), RoomFrame.turns("1x1", Set.of(8)));
+        assertEquals(List.of(0), RoomFrame.turns("L", Set.of(0, 6, 7)));
+        assertEquals(List.of(90), RoomFrame.turns("L", Set.of(0, 1, 6)));
+        assertEquals(List.of(180), RoomFrame.turns("L", Set.of(0, 1, 7)));
+        assertEquals(List.of(270), RoomFrame.turns("L", Set.of(1, 6, 7)));
+        assertEquals(new RoomFrame(-138, 90, -138, 180), RoomFrame.at(RoomFrame.corners(Set.of(0, 1, 7), 90), 180));
+        assertEquals(List.of(), RoomFrame.turns("L", Set.of(0, 1, 2)));
+        assertEquals(List.of(), RoomFrame.turns("1x3", Set.of(0, 1, 6)));
     }
 
     @Test

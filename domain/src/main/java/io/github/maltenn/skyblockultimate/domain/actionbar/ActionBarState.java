@@ -195,6 +195,7 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.ROOM_SECRETS_FOUND, count.group("found"));
                 setNumber(SkyblockValues.ROOM_SECRETS_TOTAL, count.group("total"));
                 events.post(new SecretsShown(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total"))));
+                plain = blank(plain, count);
             }
         }
         for (String segment : segments(plain)) {
@@ -398,6 +399,10 @@ public final class ActionBarState {
         long overflow = -1;
         long defense = -1;
         List<Span> spans = new java.util.ArrayList<>();
+        if (plain.contains(" Secrets")) {
+            Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
+            if (count.find()) plain = blank(plain, count);
+        }
         int i = 0;
         int n = plain.length();
         while (i < n) {
@@ -438,6 +443,11 @@ public final class ActionBarState {
             return Stats.NONE;
         }
         return new Stats(health, maxHealth, mana, maxMana, overflow, defense, List.copyOf(spans));
+    }
+
+    /** How far the count stands from the stat beside it is not known: with one space only, that stat would not be read. */
+    private static String blank(String plain, Matcher count) {
+        return plain.substring(0, count.start()) + " ".repeat(count.end() - count.start()) + plain.substring(count.end());
     }
 
     private static Matcher matchIn(PatternCatalog patterns, TextPattern pattern, String text) {

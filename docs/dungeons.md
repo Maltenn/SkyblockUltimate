@@ -1199,7 +1199,7 @@ only that block counts as left. A key is never learned as Wither Essence, and on
 
 When the **action bar** shows all secrets of the room as found (`6/6 Secrets`), the marks, the line and the count left are done,
 whoever found them. The count is used only if its total fits the room, and not in the first 1.5 seconds after a door, when it
-may still be the last room's. Which chest a teammate opened is not known, so while some are open its mark stays.
+may still be the last room's. Which chest a teammate opened is not known until you click it, so while some are open its mark stays.
 
 ### The way from secret to secret
 
@@ -1208,8 +1208,10 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
 - **Around walls from the first visit.** The mod reads the blocks of the room you stand in, and of no other: where one can
   stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
   A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
-  From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, up to
-  five in a crowded 2x2. Until then a faint line gives the direction. A wall that opens is noticed and the ways are worked out again.
+  From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, two and a
+  half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dashes keep their place in the world while you walk along them. Until then a faint line gives the direction, which turns to another secret
+  when you walk towards that one; it stays so for the whole visit if the blocks cannot be read. A wall that opens is noticed and the ways are worked out again. Should the hook for changed blocks be missing
+  (`/sbu status`), the room is read again every five seconds instead.
 - **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
   one points on from there. It does not know which wall breaks or which lever opens it.
 - **Your own ways.** While `learn` is on, the mod remembers how you went from a door to a secret and from secret to secret, and
@@ -1223,9 +1225,11 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
   is a guess from the distance. A secret nobody can reach now comes last. The goal only changes for a clearly better one.
 - **Levers** are marked but are no goal, as nobody knows what they open. One exception: no way leads to a secret, and each time
   you went there you came from a lever that is still up. Then the line leads to that lever first.
-- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret without
+- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret (in reach of a
+  hand, which is where the line ends) without
   taking it lead on to the next; the wait begins anew with every find. Its mark stays. While the action bar says that nobody else
-  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. Which secret the teammate
+  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. A chest that answers
+  `This chest has already been searched!` to your click is done at once: its mark goes and the line leads on. Which secret the teammate
   took is a guess: the one you stood beside may still be there.
 - **Nothing to lead to** (no secret known, all taken, a green room): the blocks of the room are not read.
 
@@ -1239,7 +1243,7 @@ search over the blocks and a body pushed along each line (`RoomWalkFuzzTest`), 4
 ground change in the middle of a search (`RoomWaysFuzzTest`), and 1,000 random visits for the ways you walk (`RoomRouteTest`).
 
 The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
-leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found or the room turns green.
+leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found, the room turns green, or you click the emptied chest.
 
 | After `/sbu room route` | Result |
 | --- | --- |
@@ -3408,10 +3412,14 @@ derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
 Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
 additional segments of that same room. Other results are discarded.
 
-A room of several cells shows its rotation by its shape, as soon as its cells are known: a long room is 0 along x and 90 along z,
-a 2x2 is always 0 (three cells are enough), and an L follows from the missing cell. This needs no look at the roof, which is
-often more than the 40 blocks away that a read may reach. A 1x1 room has blue terracotta in exactly one roof corner: single-block
-reads look at the corners until one is blue. Missing reads wait for you to move closer. Without a hit it looks again when you
+The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it, as Skyblocker
+(`Room.getPossibleDirections`), Odin and IllegalMap read it: an L has one way, shown by the missing cell, and needs no look. A long
+room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells are enough to know the fourth). An earlier
+version took 0 for every 2x2 and one way for every long room; no reference does, and it would have turned marks and ways the wrong
+way round in such rooms. Single-block reads look at the possible corners until one is blue. A read reaches 40 blocks, so under a
+high roof only the corner you are near is read: in a room of several cells the last corner left counts as blue, so one end of a
+long room is enough and three corners of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the
+rotation is known the room has its name but no marks and no way. Missing reads wait for you to move closer. Without a hit it looks again when you
 come back, up to eight times. You are in the room everywhere below its roof. Only Supertall's roof (159) is above the
 column that is read. Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
 Degrees run clockwise from northwest (0) through northeast (90), southeast (180) and
@@ -3429,7 +3437,7 @@ baseline. Boss entry releases all reads and clears the run.
 Record full F1+ and F4+ runs with `/sbu record`. Check cell edges, doors, roof heights,
 the Block{id} hash format, leading air and gold, bedrock padding, unknown cores and
 catalogue counts. Check blue clay position and height in each shape, especially Fairy,
-Entrance, Blood and Trap. Check the rotation of a 1x4 and an L, which comes from the shape alone.
+Entrance, Blood and Trap. Check the rotation of an L, which comes from the shape alone, and how soon a 1x4 and a 2x2 find their corner: nothing was played live.
 Exact matching can miss a room after a single column block changes.
 
 ## Dungeon map (dungeons.map, #954)

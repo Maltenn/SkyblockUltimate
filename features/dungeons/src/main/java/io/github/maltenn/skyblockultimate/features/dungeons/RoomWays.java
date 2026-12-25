@@ -63,14 +63,14 @@ final class RoomWays {
     private RoomInfo room;
     private Vec3 min, max;
     private boolean[] columns;
-    private Sheet sheet, next;
+    private Sheet sheet, next, laid;
     private List<RoomGoal> goals = List.of();
     private List<RoomRoute> known = List.of();
     private List<Walked> walked = List.of();
     private RoomWay way;
     private int calls, begun, lost;
     private boolean stale, settled;
-    private Vec3 feet;
+    private Vec3 feet, chosen;
 
     RoomWays(GroundBlocks blocks) { this.blocks = blocks; }
 
@@ -78,7 +78,7 @@ final class RoomWays {
         ground.close();
         ground = GroundBlocks.Ground.NONE;
         room = null;
-        sheet = next = null;
+        sheet = next = laid = null;
         goals = List.of();
         known = List.of();
         walked = List.of();
@@ -134,13 +134,21 @@ final class RoomWays {
         if (still && !stale) return way;
         // The place closest to a goal nobody can reach depends on where the player is.
         if (way != null && !way.arrives()) settled = false;
-        boolean off = way != null && !way.points().isEmpty() && calls - lost >= REST / 2
-                && way.nearest(feet, 0, way.points().size()).off() > (way.walked() ? RoomWay.ON + 1 : 2.5);
+        // A mere direction has no way to leave: it is looked at again every few blocks, so that it turns to what is near.
+        boolean off = way != null && calls - lost >= REST / 2 && (way.points().isEmpty() ? feet.distanceTo(chosen) > 4
+                : way.nearest(feet, 0, way.points().size()).off() > (way.walked() ? RoomWay.ON + 1 : 2.5));
         if (!stale && !off) return way;
         if (off) lost = calls;
         stale = settled = false;
         var goal = choose(feet);
-        way = goal == null ? null : to(goal, feet);
+        var found = goal == null ? null : to(goal, feet);
+        // Worked out on the same ground for the same secret, and the player is on it: the corners stay where they are.
+        boolean same = found != null && way != null && !off && laid == sheet && found.goal().equals(way.goal())
+                && found.arrives() && way.arrives() && !found.walked() && !way.walked()
+                && way.nearest(feet, 0, way.points().size()).off() <= 1;
+        if (!same) way = found;
+        laid = sheet;
+        chosen = feet;
         return way;
     }
 
