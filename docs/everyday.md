@@ -2771,6 +2771,9 @@ After `/sbu todo`, use these commands.
   `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
   `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
+  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section or the line over the
+  hotbar instead: `/sbu todo chat boss sidebar: Boss slain`. Such text stays on screen, so it counts once, when it
+  appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
   `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
   visits there with the chat lines that tick them. `share` gives a clickable copy
@@ -2778,13 +2781,14 @@ After `/sbu todo`, use these commands.
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
   and overflow.
   It also reads the to-do shares of SkyHanni and NotEnoughUpdates (`SH:CUSTOMTODO/`, `NEU:CUSTOMTODO/`). Their patterns
-  become plain words with `*`, and no pattern of theirs is ever run. A task that watches the tab list, the action
-  bar or the sidebar, or that resets on a schedule we do not have, is refused with the reason.
+  become plain words with `*`, and no pattern of theirs is ever run. Tasks that watch the tab list, the action
+  bar or the sidebar come along with `tab:`, `bar:` or `sidebar:` in front. A task that resets on a schedule we
+  do not have is refused with the reason.
 
 Rules can read `todos.open`, `todos.done`, `todos.total`, the first open label `todos.next`
 and the soonest finished task reset `todos.next_reset_seconds`. The last two are absent when
-inapplicable. Each increment fires `todos.done` with `id`, `label`, `source` (manual, trigger or
-chat), `progress`, `count`, `finished` and `open`. Undo and expiry fire `todos.undone` and
+inapplicable. Each increment fires `todos.done` with `id`, `label`, `source` (manual, trigger,
+chat, sidebar, tab or bar), `progress`, `count`, `finished` and `open`. Undo and expiry fire `todos.undone` and
 `todos.reopened` with `id` and `label`. Finishing the last visible task fires `todos.all_done`
 with `total`. The manual input `everyday.todo_mark` takes `id` and `done`.
 
@@ -3010,9 +3014,11 @@ On the Private Island, `/jerry` stays untouched.
 Each name sends `warp` followed by that same name. The list and island exceptions ship
 in `data/everyday/warp_aliases.csv`.
 
-When the server refuses a warp you typed, one line of our own says what it needs:
+When the server refuses a warp you typed, our line takes the place of the server's and says what it needs:
 **Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
 traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
+The server's own "You haven't unlocked this fast travel destination!" is not shown beside it (it still reaches rules
+and the warp suggestions, which mark the warp as locked without a line of their own). Not checked live.
 
 | Island | Names |
 | --- | --- |

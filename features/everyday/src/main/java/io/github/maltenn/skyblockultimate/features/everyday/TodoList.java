@@ -41,7 +41,7 @@ public final class TodoList implements EditList {
             fields.add(new Field("hours", "After", Type.LINE, n + (hours ? "h" : "m"), "12h or 30m"));
         }
         fields.add(new Field("count", "Times", Type.LINE, "" + t.count()));
-        fields.add(new Field("chat", "Chat text", Type.LINE, t.chat(), "Words that tick it, * for anything"));
+        fields.add(new Field("chat", "Text", Type.LINE, t.chat(), "Words in chat. Or sidebar: tab: bar: first"));
         fields.add(new Field("on", "Event", Type.LINE, t.trigger() + (t.field().isEmpty() ? "" : " " + t.field() + "=" + t.value()), "dungeon.run_finished floor=F7"));
         fields.add(new Field("only", "Only on", Type.LINE, String.join(" ", t.islands()), "Every island"));
         return new Entry(t.id(), t.label(), when, true, fields);

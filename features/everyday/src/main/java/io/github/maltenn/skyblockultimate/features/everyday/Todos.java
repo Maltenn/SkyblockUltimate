@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -12,9 +13,12 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ActionBarReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -37,6 +41,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.Optional;
 
 /** The player's checklist with per-task resets, manual or automatic completion and per-profile state.
@@ -71,11 +76,15 @@ public final class Todos implements Feature {
     private ValuePublisher<Long> open, done, total, seconds;
     private ValuePublisher<String> next;
     private ValuePublisher<Card> card;
-    private Subscription listening, chatting, ticking;
+    private Subscription listening, chatting, ticking, sidebar, tab, bar;
     private List<TodoTask> tasks = List.of();
     private final Map<String, TodoState> states = new HashMap<>();
     /** By task, for those chat can tick. */
     private final Map<String, TodoWords> words = new HashMap<>();
+    /** Whether the text was there at the last look, by task and place. Nothing yet: the first look only notes it. */
+    private final Map<String, Boolean> shown = new HashMap<>();
+    private static final long SETTLE_MILLIS = 3_000;
+    private long settled;
     private ZoneId zone;
     private boolean invalidZone;
 
@@ -102,7 +111,12 @@ public final class Todos implements Feature {
         for (Setting<?> key : List.of(TASKS, ZONE, SHOW_DONE, MAX_ROWS, ALERT, ALL_DONE_ALERT, SOUND))
             context.own(settings.onChange(key, ignored -> configure()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            settle();
+            reload();
+        }));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> settle()));
+        settle();
         context.own(triggers.listen(Id.of("everyday.todo_mark"), fields -> {
             if (fields.get("done") instanceof Boolean mark)
                 for (var task : tasks)
@@ -110,7 +124,7 @@ public final class Todos implements Feature {
         }));
         context.own(() -> {
             if (listening != null) listening.close();
-            listening = chatting = ticking = null;
+            listening = chatting = ticking = sidebar = tab = bar = null;
         });
         configure();
     }
@@ -133,7 +147,14 @@ public final class Todos implements Feature {
         words.clear();
         for (var task : tasks) if (!task.chat().isEmpty()) words.put(task.id(), TodoWords.of(task.chat()));
         boolean listen = tasks.stream().anyMatch(t -> !t.trigger().isEmpty());
-        boolean chat = !words.isEmpty();
+        boolean chat = reads(TodoWords.Where.CHAT);
+        shown.clear();
+        sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
+                event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
+        tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
+                event.name(), event.widget().map(w -> w.lines()).orElse(List.of())));
+        bar = listen(bar, reads(TodoWords.Where.BAR), ActionBarReceived.class,
+                event -> seen(TodoWords.Where.BAR, "", List.of(event.text())));
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
         if (!listen && listening != null) {
             listening.close();
@@ -164,8 +185,42 @@ public final class Todos implements Feature {
     private void chat(ChatReceived event) {
         if (event.text().startsWith("[SBU]")) return;
         String line = event.text().toLowerCase(Locale.ROOT);
-        for (var task : tasks)
-            if (words.containsKey(task.id()) && words.get(task.id()).in(line)) mark(task, true, "chat");
+        for (var task : tasks) {
+            var text = words.get(task.id());
+            if (text != null && text.where() == TodoWords.Where.CHAT && text.in(line)) mark(task, true, "chat");
+        }
+    }
+
+    /** After a start or a warp the sidebar and tab list fill in over a moment: what appears then was there before. */
+    private void settle() {
+        shown.clear();
+        settled = time.millis() + SETTLE_MILLIS;
+    }
+
+    private boolean reads(TodoWords.Where where) {
+        return words.values().stream().anyMatch(text -> text.where() == where);
+    }
+
+    private <E extends Event> Subscription listen(Subscription now, boolean wanted, Class<E> type, Consumer<E> handler) {
+        if (wanted) return now != null ? now : context.on(type, handler);
+        if (now != null) now.close();
+        return null;
+    }
+
+    /**
+     * Text that stays on screen counts once, when it appears. What is already there at the first look after a
+     * start or a warp is only noted: it may have counted before.
+     */
+    private void seen(TodoWords.Where where, String part, List<String> lines) {
+        List<String> lower = null;
+        for (var task : tasks) {
+            var text = words.get(task.id());
+            if (text == null || text.where() != where) continue;
+            if (lower == null) lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
+            boolean there = lower.stream().anyMatch(text::in);
+            Boolean before = shown.put(task.id() + "|" + part, there);
+            if (there && before != null && !before && time.millis() >= settled) mark(task, true, where.name().toLowerCase(Locale.ROOT));
+        }
     }
 
     private void reload() {
