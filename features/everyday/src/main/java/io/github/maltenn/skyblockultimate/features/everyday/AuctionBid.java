@@ -64,6 +64,23 @@ final class AuctionBid {
         return matcher.group(group) == null ? 0 : Long.parseLong(matcher.group(group));
     }
 
+    /** What an auction's status line says, for a mark on its slot. Empty while it runs without a word on it. */
+    static java.util.Optional<State> status(MenuItem slot) {
+        for (String raw : slot.lore()) {
+            Matcher result = STATUS.compiled().matcher(raw.strip());
+            if (result.matches()) return java.util.Optional.of(state(result.group("state")));
+        }
+        return java.util.Optional.empty();
+    }
+
+    private static State state(String words) {
+        String text = words.toLowerCase(Locale.ROOT);
+        if (text.endsWith("expired")) return State.EXPIRED;
+        if (text.endsWith("outbid")) return State.OUTBID;
+        if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) return State.LEADING;
+        return State.ENDED;
+    }
+
     /** Ignore controls and unrelated lore. A viewed item alone is never evidence of our bid. */
     boolean read(MenuItem slot, String menu, long now) {
         String bidder = "";
@@ -89,12 +106,7 @@ final class AuctionBid {
                 deadline = now + unit(ends, "d") * 86400 + unit(ends, "h") * 3600
                         + unit(ends, "m") * 60 + unit(ends, "s");
             } else if (result.matches()) {
-                String text = result.group("state").toLowerCase(Locale.ROOT);
-                if (text.endsWith("expired")) status = State.EXPIRED;
-                else if (text.endsWith("outbid")) status = State.OUTBID;
-                else if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) {
-                    status = State.LEADING;
-                } else status = State.ENDED;
+                status = state(result.group("state"));
             }
         }
         if (price == 0 && own == 0 && deadline == 0 && status == null) return false;

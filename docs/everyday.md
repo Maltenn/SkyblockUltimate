@@ -980,6 +980,9 @@ The sound changes to a warning under two minutes. Repeated messages for one item
 within five seconds count once. Further changes during the title cooldown still update
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
 
+`marks` (on) tints auctions by their status line: in Manage Auctions green for sold or ended and red
+for expired, in Your Bids also orange where you are outbid. Not seen in the game yet.
+
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
 can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
 Without a known end they age out after fourteen days. The leading reminder is saved with
