@@ -110,6 +110,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private Theme theme;
     private CardLook cardLook = CardLook.PLAIN;
 
+    /** The seats of one resolve, in drawing order. Empty between them. */
+    private final List<Seat> seats = new ArrayList<>();
     private boolean placementsDirty = true;
     private Set<VanillaElement> keepClear = Set.of();
     private int layoutRevision = -1;
@@ -238,15 +240,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return places;
     }
 
-    /** Where a card's layout entry is kept: its own, or the place it shares. Focus mode shows every card apart. */
-    private Id placeOf(Slot slot) {
-        return focus == null && places().containsKey(slot.widget.place()) ? slot.widget.place() : slot.widget.id();
-    }
-
     /** What is placed under this id: a card, or whose turn it is there. Null when it is no place of its own. */
     private Seat seat(Id id) {
         Slot slot = focus == null && places().containsKey(id) ? fronts.get(id) : slots.get(id);
-        return slot == null || slot.seat == null || !slot.seat.id.equals(id) ? null : slot.seat;
+        return slot == null || !id.equals(slot.seat.id) ? null : slot.seat;
     }
 
     /** Where a card or shared place is placed, also one that shows nothing. Null when it is not there at all. */
@@ -801,15 +798,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.gone = entry.hidden() && !focused(slot) || slot.size.width() == 0 || slot.size.height() == 0;
             slot.show = entry.show() != null ? entry.show() : slot.widget.show();
             slot.placedAwake = awake(slot);
-            slot.seat = null;
+            slot.seat.id = null;
         }
         // Cards that take turns are one card for everything below: the place stands in for whose turn it is.
-        List<Seat> seats = new ArrayList<>(order.size());
+        seats.clear();
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             if (focus != null || !places().containsKey(slot.widget.place())) {
-                slot.seat = new Seat(slot.widget.id(), slot, slot.entry, slot.gone);
-                seats.add(slot.seat);
+                seats.add(slot.seat.of(slot.widget.id(), slot.entry));
                 continue;
             }
             Id place = slot.widget.place();
@@ -818,74 +814,63 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.turnTaken = false;
                 continue;
             }
-            Seat seat = new Seat(place, front, front.entry.withPlacement(entryFor(place, front, context).placement()),
-                    front.gone);
             for (Slot card : places().get(place)) {
                 card.turnTaken = card != slot;
             }
-            front.seat = seat;
-            seats.add(seat);
+            seats.add(front.seat.of(place, front.entry.withPlacement(entryFor(place, front, context).placement())));
         }
         // A card that shows nothing matters only while it fades and as the spot another one is placed against.
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
-            if (!seat.gone || clock != null && presence(seat.slot) > 0) {
+            if (!seat.slot.gone || clock != null && presence(seat.slot) > 0) {
                 while (seat != null && !seat.needed) {
                     seat.needed = true;
                     seat = seat.entry.placement().target() instanceof Placement.Target.Widget(Id above) ? seat(above) : null;
                 }
             }
         }
+        seats.removeIf(seat -> {
+            if (!seat.needed && seat.slot.stretch != 0) {
+                seat.slot.stretch = 0;
+                seat.slot.restretch();
+            }
+            return !seat.needed;
+        });
+        stretchStacks();
+        // Earlier cards keep their spot (CardFlow.settle); shared places make room for all the others.
         Map<Id, Size> sizes = new LinkedHashMap<>();
-        Set<Id> hidden = new HashSet<>();
-        Map<Id, WidgetLayout> entries = new HashMap<>();
-        Map<Id, Slot> at = new LinkedHashMap<>();
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
-            if (!seat.needed) {
-                if (seat.slot.stretch != 0) {
-                    seat.slot.stretch = 0;
-                    seat.slot.restretch();
-                }
-                continue;
-            }
-            at.put(seat.id, seat.slot);
-            entries.put(seat.id, seat.entry);
-            if (seat.gone) {
-                hidden.add(seat.id);
+            if (focus != null || !places().containsKey(seat.id)) {
+                sizes.put(seat.id, seat.slot.size);
             }
         }
-        // Earlier cards keep their spot (CardFlow.settle); shared places make room for all the others.
-        at.forEach((id, slot) -> {
-            if (focus != null || !places().containsKey(id)) {
-                sizes.put(id, slot.size);
-            }
-        });
-        at.forEach((id, slot) -> sizes.putIfAbsent(id, slot.size));
-        stretchStacks(at, hidden, sizes);
         // An idle card keeps its fade but takes no space, so the cards under it move up (round 4).
-        Set<Id> asleep = new HashSet<>(hidden);
-        at.forEach((id, slot) -> {
-            if (!slot.placedAwake) {
-                asleep.add(id);
+        Set<Id> asleep = new HashSet<>();
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            sizes.putIfAbsent(seat.id, seat.slot.size);
+            if (seat.slot.gone || !seat.slot.placedAwake) {
+                asleep.add(seat.id);
             }
-        });
+        }
         Map<VanillaElement, Rect> vanilla = new HashMap<>();
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
-        Map<Id, Rect> rects = PlacementResolver.resolve(id -> entries.get(id).placement(), sizes, asleep, screen, vanilla);
+        Map<Id, Rect> rects = PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla);
         if (focus == null) {
             // Cards still at their default spot make room for each other and for placed ones (round 8).
             Set<Id> free = new HashSet<>();
             Set<Id> loose = new HashSet<>();
-            at.forEach((id, slot) -> {
-                if (alert(slot)) {
-                    loose.add(id);
-                } else if (CardFlow.untouched(entries.get(id).placement(), defaultPlacement(id))) {
-                    free.add(id);
+            for (int i = 0; i < seats.size(); i++) {
+                Seat seat = seats.get(i);
+                if (alert(seat.slot)) {
+                    loose.add(seat.id);
+                } else if (CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
+                    free.add(seat.id);
                 }
-            });
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
+            }
+            CardFlow.settle(rects, List.copyOf(sizes.keySet()), this::placementOf, free, loose,
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(), screen);
         }
         if (focus != null) {
@@ -911,16 +896,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
         }
         for (Slot slot : order) {
-            Id id = placeOf(slot);
-            if (at.get(id) != slot) {
-                slot.visible = false; // another card has its turn here; this one fades where it was
+            if (slot.seat.id == null || !slot.seat.needed) {
+                slot.visible = false; // empty, or another card has its turn here: this one fades where it was
                 continue;
             }
-            Rect clamped = PlacementResolver.clamp(rects.get(id), screen);
-            slot.visible = !hidden.contains(id) && (focus == null || focused(slot) || alert(slot));
+            Rect clamped = PlacementResolver.clamp(rects.get(slot.seat.id), screen);
+            slot.visible = !slot.gone && (focus == null || focused(slot) || alert(slot));
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
-            slot.scale = focused(slot) ? 1 : entries.get(id).placement().scale();
+            slot.scale = focused(slot) ? 1 : slot.seat.entry.placement().scale();
         }
         if (clock == null) {
             for (Slot slot : order) {
@@ -935,21 +919,30 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             boolean split = false;
             Slot above = null;
             for (Slot slot : group) {
-                if (asleep.contains(placeOf(slot))) {
+                if (asleep.contains(slot.seat.id)) {
                     continue;
                 }
                 split |= above != null && (slot.drawX != above.drawX
                         || slot.drawY - (above.drawY + above.size.height() * above.scale) > JOIN_REACH * above.scale);
                 above = slot;
             }
-            if (split) {
-                for (Slot slot : group) {
-                    slot.bare = false;
-                    slot.restretch();
-                }
-            }
             return split;
         });
+        for (int i = 0; i < joined.size(); i++) {
+            List<Slot> group = joined.get(i);
+            for (int j = 0; j < group.size(); j++) {
+                group.get(j).seat.joins = true;
+            }
+        }
+        for (int i = 0; i < order.size(); i++) {
+            Slot slot = order.get(i);
+            if (slot.seat.joins != slot.bare) {
+                slot.bare = slot.seat.joins;
+                slot.restretch();
+            }
+            slot.seat.joins = false;
+        }
+        seats.clear();
     }
 
     /**
@@ -958,64 +951,50 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * straight edge and share a panel; a clearly narrower card keeps its own width and panel (round
      * 11). A stretched card is recorded again; its content is not rebuilt.
      */
-    private void stretchStacks(Map<Id, Slot> at, Set<Id> hidden, Map<Id, Size> sizes) {
-        List<Id> shown = new ArrayList<>();
-        for (Id id : at.keySet()) {
-            if (!hidden.contains(id)) {
-                shown.add(id);
+    private void stretchStacks() {
+        List<Id> shown = new ArrayList<>(seats.size());
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            if (!seat.slot.gone) {
+                seat.root = seat;
+                shown.add(seat.id);
             }
         }
-        Map<Id, Id> tops = CardFlow.stackRoots(shown, this::placementOf);
-        Map<Id, Float> widest = new HashMap<>();
-        Map<Id, Integer> members = new HashMap<>();
-        Map<Id, Id> roots = new HashMap<>();
-        for (Map.Entry<Id, Slot> e : at.entrySet()) {
-            Id id = e.getKey();
-            Slot slot = e.getValue();
-            if (hidden.contains(id)) {
-                continue;
-            }
-            Id root = focus == null ? tops.get(id) : id;
-            roots.put(id, root);
-            widest.merge(root, slot.natural.width(), Math::max);
-            members.merge(root, 1, Integer::sum);
+        if (focus == null) {
+            CardFlow.stackRoots(shown, this::placementOf).forEach((id, root) -> seat(id).root = seat(root));
         }
-        for (Map.Entry<Id, Slot> e : at.entrySet()) {
-            Id id = e.getKey();
-            Slot slot = e.getValue();
-            Id root = roots.get(id);
-            float want = root != null && members.get(root) > 1
-                    ? CardFlow.width(slot.natural.width(), widest.get(root)) : 0;
+        for (int i = 0; i < seats.size(); i++) {
+            Seat root = seats.get(i).root;
+            if (root != null) {
+                float width = seats.get(i).slot.natural.width();
+                root.widest = root.members == 0 ? width : Math.max(root.widest, width);
+                root.members++;
+            }
+        }
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            Slot slot = seat.slot;
+            float want = seat.root != null && seat.root.members > 1
+                    ? CardFlow.width(slot.natural.width(), seat.root.widest) : 0;
             if (want != slot.stretch) {
                 slot.stretch = want;
                 slot.restretch();
-                sizes.put(id, slot.size);
             }
         }
         // Joined stacks: the plain cards of one stack share one panel (round 3).
-        Map<Id, List<Slot>> groups = new LinkedHashMap<>();
-        for (Map.Entry<Id, Slot> e : at.entrySet()) {
-            Slot slot = e.getValue();
-            Id root = roots.get(e.getKey());
-            if (root != null && members.get(root) > 1 && slot.joinable() && slot.stretch == widest.get(root)) {
-                groups.computeIfAbsent(root, r -> new ArrayList<>()).add(slot);
-            }
-        }
         joined.clear();
-        Set<Slot> bare = new HashSet<>();
-        for (List<Slot> group : groups.values()) {
-            if (group.size() > 1) {
-                joined.add(group);
-                bare.addAll(group);
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            Seat root = seat.root;
+            if (root != null && root.members > 1 && seat.slot.joinable() && seat.slot.stretch == root.widest) {
+                if (root.group == null) {
+                    root.group = new ArrayList<>();
+                    joined.add(root.group);
+                }
+                root.group.add(seat.slot);
             }
         }
-        for (Slot slot : order) {
-            boolean want = bare.contains(slot);
-            if (want != slot.bare) {
-                slot.bare = want;
-                slot.restretch();
-            }
-        }
+        joined.removeIf(group -> group.size() < 2);
     }
 
     /** Shared places use the front card for the warning exemption. */
@@ -1209,21 +1188,38 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return slot;
     }
 
-    /** One card, or the cards that take turns at one place, while places are resolved. */
+    /**
+     * One card, or the cards that take turns at one place, while places are resolved. Every card keeps one, since
+     * there are hundreds of cards and most of them show nothing.
+     */
     private static final class Seat {
-        final Id id;
         final Slot slot;
-        final WidgetLayout entry;
-        /** Nothing shows here. */
-        final boolean gone;
+        /** What is placed: the card or the place it shares. Null when it has no place in this resolve. */
+        Id id;
+        WidgetLayout entry;
         /** It shows, or one that shows is placed against it. */
         boolean needed;
+        /** The top card of its stack: itself when it stands alone, null when it does not show. */
+        Seat root;
+        /** Of a root: how many cards its stack has, how wide the widest is and which of them share a panel. */
+        int members;
+        float widest;
+        List<Slot> group;
+        /** It is drawn as part of a joined stack. */
+        boolean joins;
 
-        Seat(Id id, Slot slot, WidgetLayout entry, boolean gone) {
-            this.id = id;
+        Seat(Slot slot) {
             this.slot = slot;
+        }
+
+        Seat of(Id id, WidgetLayout entry) {
+            this.id = id;
             this.entry = entry;
-            this.gone = gone;
+            needed = false;
+            root = null;
+            members = 0;
+            group = null;
+            return this;
         }
     }
 
@@ -1275,7 +1271,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         private boolean entryHeld;
         /** Hidden, or nothing on it: while places are resolved. */
         boolean gone;
-        Seat seat;
+        final Seat seat = new Seat(this);
         /** The place it shares has been handled in this resolve. */
         boolean turnTaken;
         /** It is built for the first time since it was off. */

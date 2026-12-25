@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +70,7 @@ public final class CardFlow {
      */
     public static Map<Id, Id> stackRoots(List<Id> shown, Function<Id, Placement> placements) {
         Map<Id, Id> parent = new HashMap<>();
+        Set<Id> there = new HashSet<>(shown);
         for (Id id : shown) {
             Placement p = placements.apply(id);
             Placement at = p;
@@ -77,7 +79,7 @@ public final class CardFlow {
                     break;
                 }
                 at = placements.apply(above);
-                if (at != null && shown.contains(above)) {
+                if (at != null && there.contains(above)) {
                     if (p.scale() == at.scale()) {
                         parent.put(id, above);
                     }
