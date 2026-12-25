@@ -30,4 +30,26 @@ class MapCardTest {
         assertFalse(card.contains("Trap"));
         assertFalse(card.contains("0 rooms"));
     }
+
+    @Test void aSpecialRoomHasASignOnlyWithSafeColors() {
+        var rooms = new ArrayList<MapRoom>();
+        var tiles = new HashMap<Integer, MapRoom>();
+        for (Kind kind : Kind.values()) {
+            var room = new MapRoom(List.of(kind.ordinal()), kind, State.DISCOVERED, "");
+            rooms.add(room);
+            tiles.put(kind.ordinal(), room);
+        }
+        var grid = new MapDecoder(rooms, tiles, Map.of());
+        var options = new MapCard.Options(10, true, true, true, true, true, true);
+        String off = card(grid, options, false), on = card(grid, options, true);
+        for (String sign : List.of("#", "▲", "★", "♥", "☠")) {
+            assertFalse(off.contains(sign), sign);
+            assertEquals(3, on.split(java.util.regex.Pattern.quote(sign), -1).length, sign + " in the room and in the legend");
+        }
+        assertEquals(off, MapCard.render(new MapCard(grid, new MapMarks(List.of(), false), 0, "", options)).toString());
+    }
+
+    private static String card(MapDecoder grid, MapCard.Options options, boolean symbols) {
+        return MapCard.render(new MapCard(grid, new MapMarks(List.of(), false), 0, "", options, Map.of(), -1, symbols)).toString();
+    }
 }

@@ -30,6 +30,7 @@ final class DojoGuides {
     private Double floor;
     private boolean alternate;
     String line;
+    private List<Shape.Label> words = List.of();
 
     DojoGuides(FeatureContext context) {
         this.context = context;
@@ -56,6 +57,7 @@ final class DojoGuides {
         line = null;
         centre = null;
         floor = null;
+        words = List.of();
         draw(List.of());
     }
 
@@ -103,6 +105,7 @@ final class DojoGuides {
             draw(List.of());
             return;
         }
+        words = List.of();
         draw(switch (test) {
             case Force -> force.shapes(mobs.nearby(), now, settings.get(Dojo.FORCE_LIFE));
             case Discipline -> {
@@ -116,6 +119,7 @@ final class DojoGuides {
                 if (look.isEmpty()) yield List.of();
                 var marks = control.shapes(mobs.bodies(), feet, look.get(), player.aim(48));
                 line = control.line;
+                words = control.words;
                 yield marks;
             }
             case Tenacity -> {
@@ -153,6 +157,6 @@ final class DojoGuides {
     private void draw(List<Shape> next) {
         if (drawn.equals(next)) return;
         drawn = next;
-        handle.set(next);
+        handle.set(next, words);
     }
 }

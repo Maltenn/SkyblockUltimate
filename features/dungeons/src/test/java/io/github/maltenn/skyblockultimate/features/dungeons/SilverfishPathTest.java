@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.SilverfishPat
 import static io.github.maltenn.skyblockultimate.features.dungeons.SilverfishScan.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -94,6 +95,7 @@ class SilverfishPathTest {
         assertEquals(List.of(Map.of("pushes", 2L, "exact", true)), found);
         var original = List.copyOf(shapes());
         assertFalse(original.isEmpty());
+        SafeMarks.words(game, "1");
         for (var shape : original) assertFalse(switch (shape) {
             case Shape.Line l -> l.throughWalls();
             case Shape.Label l -> l.throughWalls();

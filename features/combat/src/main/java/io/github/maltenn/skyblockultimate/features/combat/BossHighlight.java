@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -55,6 +56,7 @@ public final class BossHighlight implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
+        box.meaning(0xFF5555, Tone.DANGER);
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
             Mob mob = ownedBoss(e.mobs());

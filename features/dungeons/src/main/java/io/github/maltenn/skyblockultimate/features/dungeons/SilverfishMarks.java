@@ -24,13 +24,17 @@ final class SilverfishMarks {
         if (view.equals(previous)) return;
         previous = view;
         var shapes = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         var board = view.board;
         var first = view.pushes.getFirst();
         for (int i = 0; i < view.pushes.size() && (i == 0 || view.full); i++) {
             var p = view.pushes.get(i);
             var stop = board.centre(p.to());
             shapes.add(new Shape.Line(board.centre(p.from()), stop, i == 0 ? view.next : view.later, false));
-            if (i == 0) shapes.add(slab(stop, view.next));
+            if (i == 0) {
+                shapes.add(slab(stop, view.next));
+                words.add(new Shape.Label(stop.add(0, .35, 0), "1", view.next, false, false));
+            }
             else shapes.add(new Shape.Label(stop.add(0, .35, 0), Integer.toString(i + 1), view.later, false, false));
         }
         if (view.hit) {
@@ -42,7 +46,7 @@ final class SilverfishMarks {
         var exit = board.centre(view.pushes.getLast().to());
         if (view.pushes.size() > 1) shapes.add(slab(exit, view.next));
         if (!board.certain()) shapes.add(new Shape.Label(exit.add(0, .75, 0), "Not sure", view.next, false, false));
-        handle.set(List.copyOf(shapes));
+        handle.set(shapes, words);
     }
 
     private static Shape slab(Vec3 centre, int color) {

@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.ThreeWeirdos.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -87,6 +89,8 @@ class ThreeWeirdosTest {
         assertEquals(List.of("chat [SBU] Three Weirdos: open Baxter's chest"), game.alerts());
         var shapes = game.services().worldShapes().shapes();
         assertEquals(9, shapes.size());
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         assertEquals(1, shapes.stream().filter(s -> s instanceof Shape.Outline o && o.filled()).count());
         assertEquals(2, shapes.stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Not here")).count());
         assertTrue(DungeonRun.content(values).toString().contains("Weirdos"));

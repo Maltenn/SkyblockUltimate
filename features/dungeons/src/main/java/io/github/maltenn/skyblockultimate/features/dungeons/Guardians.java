@@ -241,6 +241,7 @@ public final class Guardians implements Feature {
 
     private void draw() {
         var shapes = new ArrayList<Shape>(4);
+        var words = new ArrayList<Shape.Label>();
         if (settings.get(LABELS)) board.tags.forEach((kind, tag) -> {
             if (tag.hp() == 0) return;
             var p = tag.position();
@@ -248,16 +249,18 @@ public final class Guardians implements Feature {
             int color = board.ahead.contains(kind) ? 0xFFF7768E : kind == board.low ? 0xFFE0AF68 : 0xFF9ECE6A;
             String text = kind.display + " " + Math.round(board.rows.get(kind).percent()) + "%";
             shapes.add(new Shape.Label(pos, text, color, false, false));
+            if (board.ahead.contains(kind)) words.add(new Shape.Label(pos.add(0, .3, 0), "Hold", color, false, false));
+            else if (kind == board.low) words.add(new Shape.Label(pos.add(0, .3, 0), "Lowest", color, false, false));
         });
-        showLabels(shapes);
+        showLabels(shapes, words);
     }
 
     private static double round(double value) {
         return Math.round(value * 100) / 100.0;
     }
 
-    private void showLabels(List<Shape> next) {
-        if (!next.equals(shown)) labels.set(next);
+    private void showLabels(List<Shape> next, List<Shape.Label> words) {
+        if (!next.equals(shown)) labels.set(next, words);
         shown = next;
     }
 
@@ -310,7 +313,7 @@ public final class Guardians implements Feature {
     private void clearPhase() {
         stopCountdown();
         phase.forEach(out -> out.set(null));
-        showLabels(List.of());
+        showLabels(List.of(), List.of());
     }
 
     private void reset(boolean ended) {

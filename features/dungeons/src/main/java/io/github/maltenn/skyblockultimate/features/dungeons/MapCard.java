@@ -6,9 +6,9 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
 record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options,
-               Map<Integer, String> names, int target) {
+               Map<Integer, String> names, int target, boolean symbols) {
     MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options) {
-        this(grid, marks, own, arrow, options, Map.of(), -1);
+        this(grid, marks, own, arrow, options, Map.of(), -1, false);
     }
 
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks,
@@ -35,6 +35,7 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
             var legend = new ArrayList<Element>();
             for (var kind : kinds) {
                 var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
+                if (model.symbols && !MapPalette.symbol(kind).isEmpty()) name = MapPalette.symbol(kind) + " " + name;
                 legend.add(Element.row(1, bar(4, 4, MapPalette.fill(kind)),
                         Ui.flat(Span.of(name)).withScale(0.65f)));
             }
@@ -98,6 +99,9 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
         var spans = new ArrayList<Span>();
         // Where the player's role goes next.
         if (tile == target) spans.add(Span.of("◆", Tone.ACCENT.text()));
+        if (symbols && tile == room.first() && !MapPalette.symbol(room.kind()).isEmpty()) {
+            spans.add(Span.of(MapPalette.symbol(room.kind())));
+        }
         if (!room.discovered()) spans.add(Span.of("?", Tone.INFO.text()));
         else if (options.checks && tile == room.first()) {
             switch (room.state()) {

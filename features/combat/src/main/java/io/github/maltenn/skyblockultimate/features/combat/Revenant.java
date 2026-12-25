@@ -74,6 +74,8 @@ public final class Revenant implements Feature {
         scheduler = context.scheduler();
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0x7DCFFF, Tone.SUCCESS);
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         seconds = context.own(values.publish(SECONDS));
@@ -248,7 +250,9 @@ public final class Revenant implements Feature {
             String text = "Boom " + display(left, settings.get(LEARN) && timing.learned());
             draw.add(new Shape.Label(boss.position().add(0, height + .6, 0), text, color, false, false));
         }
-        shapes.set(draw);
+        double top = boss.box().map(box -> box.max().y() - boss.position().y()).orElse(2.9);
+        shapes.set(draw, danger && !draw.isEmpty()
+                ? List.of(new Shape.Label(boss.position().add(0, top + .95, 0), "Too close", color, false, false)) : List.of());
     }
 
     private static double round(double n) {

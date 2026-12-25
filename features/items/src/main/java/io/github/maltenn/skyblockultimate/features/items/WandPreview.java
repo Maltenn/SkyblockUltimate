@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.List;
@@ -63,6 +64,7 @@ public final class WandPreview implements Feature {
         world = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
         blocks = context.own(values.publish(BLOCKS));
         block = context.own(values.publish(BLOCK));
         partial = context.own(values.publish(PARTIAL));
@@ -157,11 +159,11 @@ public final class WandPreview implements Feature {
     private void draw() {
         var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane, collect,
                 settings.get(BOXES), settings.get(TEXTURE) ? settings.get(TEXTURE_OPACITY) : 0, settings.get(COUNT), settings.get(OPACITY));
+        boolean shown = !marks.isEmpty();
         if (!marks.equals(drawn)) {
             drawn = marks;
-            shapes.set(marks);
+            shapes.set(marks, collect && shown ? List.of(WandPreviewView.takes(plane)) : List.of());
         }
-        boolean shown = !marks.isEmpty();
         publish(BLOCKS, blocks, shown && !plane.partial() ? (long) plane.cells().size() : null);
         publish(BLOCK, block, shown ? plane.block() : null);
         publish(COVERED, covered, shown && plane.covered() ? Boolean.TRUE : null);

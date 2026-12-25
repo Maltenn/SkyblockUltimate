@@ -112,6 +112,9 @@ public final class MobHealth implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFFF55, Tone.WARNING);
+        shapes.meaning(0xFF5555, Tone.DANGER);
         Values values = context.service(Values.class);
         name = context.own(values.publish(TARGET_NAME));
         level = context.own(values.publish(TARGET_LEVEL));

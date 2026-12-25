@@ -102,6 +102,9 @@ public final class Bloodfiend implements Feature {
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
         phase = context.own(values.publish(PHASE));
         lastHeadTexture = context.own(values.publish(LAST_HEAD_TEXTURE));
         tier = context.own(values.publish(TIER));
@@ -297,9 +300,13 @@ public final class Bloodfiend implements Feature {
 
     private void effects(Mob boss, int level, boolean ready) {
         var draw = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         if (settings.get(OUTLINE)) {
             int color = BossHighlight.color(settings.get(ready ? STEAK_COLOR : OUTLINE_COLOR));
-            boss.box().ifPresent(box -> draw.add(new Shape.Outline(box.grow(.1), color, false, false)));
+            boss.box().ifPresent(box -> {
+                draw.add(new Shape.Outline(box.grow(.1), color, false, false));
+                if (ready) words.add(Shape.Label.over(box, "Steak", color));
+            });
         }
         var heads = mobs.heads();
         String ichor = settings.get(ICHOR_TEXTURES);
@@ -313,7 +320,7 @@ public final class Bloodfiend implements Feature {
             effectsGuessed.set(0L);
             springGuessed.clear();
             effectDistance.clear();
-            shapes.set(draw);
+            shapes.set(draw, words);
             return;
         }
         var byId = new HashMap<Integer, HeadStand>();
@@ -357,7 +364,7 @@ public final class Bloodfiend implements Feature {
         effectsGuessed.set(unknown);
         springGuessed.set(guess);
         effectDistance.set(Math.round(live.skulls().getFirst().distance() * 10) / 10.0);
-        shapes.set(draw);
+        shapes.set(draw, words);
         if (live.spawned()) {
             triggers.fire(Id.of("slayer.vampire_effect"), Map.of("kind", nearest, "count", blood + water + unknown,
                     "guessed", guess));

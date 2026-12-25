@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraSpots.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -189,6 +191,7 @@ class KuudraSpotsTest {
         held.set(PEARL);
         scan();
         assertEquals(List.of("Safe (maybe)"), labels().stream().filter(s -> s.endsWith("(maybe)")).distinct().toList());
+        SafeMarks.check(game, 0x71EFAC, Tone.SUCCESS);
         settings.set(SAFE_SPOTS, false);
         assertTrue(labels().contains("Throw here (maybe)"), "Without that mark the place gets its own");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().equals(Box.block(-140, 78, -90))));

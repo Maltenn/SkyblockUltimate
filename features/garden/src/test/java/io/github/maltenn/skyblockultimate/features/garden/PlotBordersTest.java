@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import static io.github.maltenn.skyblockultimate.features.garden.PlotBorders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -81,6 +83,13 @@ class PlotBordersTest {
         assertEquals("east", values.get(SIDE).orElseThrow());
         assertEquals("Barn", values.get(ACROSS).orElseThrow());
         assertEquals(3, game.services().worldShapes().shapes().size());
+        SafeMarks.check(game, 0xFFAA00, Tone.WARNING);
+        settings.set(BORDERS, "current");
+        settings.set(BUILD_LIMIT, true);
+        game.ticks(4);
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER, "Build limit");
+        settings.set(BORDERS, "edge");
+        settings.set(BUILD_LIMIT, false);
         move(-96, 0);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         move(0, 0);

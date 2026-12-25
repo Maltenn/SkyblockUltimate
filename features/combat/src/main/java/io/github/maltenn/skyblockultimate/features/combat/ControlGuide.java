@@ -26,8 +26,12 @@ final class ControlGuide {
         return near <= reach;
     }
 
+    /** What only the colour says. */
+    List<Shape.Label> words = List.of();
+
     List<Shape> shapes(List<BodySeen> bodies, Vec3 feet, Look look, Optional<Vec3> obstruction) {
         Vec3 eye = feet.add(0, 1.62, 0);
+        words = List.of();
         for (var body : bodies) {
             if (!body.type().equals(DojoTest.TARGET)) continue;
             var top = body.box().max();
@@ -37,6 +41,7 @@ final class ControlGuide {
             if (on) hits++;
             samples++;
             line = "On target " + Math.round(100.0 * hits / samples) + "%";
+            words = on ? List.of(Shape.Label.over(head, "On target", 0xff52eb77)) : List.of();
             return List.of(new Shape.Outline(head, on ? 0xff52eb77 : 0xffaaaaaa, false, false));
         }
         return List.of();

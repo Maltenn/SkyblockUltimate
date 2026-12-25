@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -84,6 +85,7 @@ class MobHealthTest {
         assertEquals(1, bars().size());
         assertEquals(0.25, bar.fill());
         assertEquals("25%", bar.text());
+        SafeMarks.check(game, 0xFFFF55, Tone.WARNING);
         assertEquals(6, bar.position().x());
         assertFalse(bar.marked());
         settings.set(MobHealth.NUMBER, "health");

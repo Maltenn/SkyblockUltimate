@@ -60,9 +60,9 @@ public final class TerminalSameColor extends ColorTerminal<SameColorBoard.Board>
             int move = pane.getValue();
             if (move == 0) {
                 done++;
-                if (dim) marks.put(pane.getKey(), DIM);
+                if (dim) marks.put(pane.getKey(), dim(TerminalMark.DONE));
             } else if (move < 0) {
-                marks.put(pane.getKey(), SlotDecoration.text(-move + (button ? "R" : ""), 0xffb86b));
+                marks.put(pane.getKey(), SlotDecoration.text(-move + (button || words ? "R" : ""), 0xffb86b));
             } else {
                 marks.put(pane.getKey(), new SlotDecoration(Optional.of(Integer.toString(move)),
                         0xffffff, OptionalInt.of(0x283adf86)));

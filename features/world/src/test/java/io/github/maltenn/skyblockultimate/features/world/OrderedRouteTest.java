@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -104,6 +106,8 @@ class OrderedRouteTest {
         assertEquals("walk", hits.getFirst().get("how"));
         assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "route".equals(group.category())));
         assertEquals(2, beams());
+        SafeMarks.check(game, 0x66FF99, Tone.SUCCESS);
+        SafeMarks.check(game, 0xFFD166, Tone.WARNING);
         assertTrue(game.services().worldShapes().shapes().stream()
                 .anyMatch(s -> s instanceof Shape.Label label && label.text().equals("Bank")));
         visit(3, 2);

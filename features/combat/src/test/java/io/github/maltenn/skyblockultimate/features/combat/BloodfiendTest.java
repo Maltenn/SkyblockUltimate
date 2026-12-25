@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.Bloodfiend.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -137,6 +139,7 @@ class BloodfiendTest {
         assertEquals(List.of(Map.of("health", 350L, "max", 1800L)), events.get("steak"));
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline o && o.argb() == 0xFF55FF55 && !o.throughWalls()));
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS, "Steak");
         game.ticks(22);
         read("Me", NORMAL);
         read("Me", ready);

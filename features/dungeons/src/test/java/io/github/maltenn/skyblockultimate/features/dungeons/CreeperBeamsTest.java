@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.CreeperBeams.
 import static io.github.maltenn.skyblockultimate.features.dungeons.CreeperScan.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -108,6 +109,7 @@ class CreeperBeamsTest {
         assertEquals("plan", values.get(STATE).orElseThrow());
         assertEquals(List.of(Map.of("beams", 2L, "exact", true)), found);
         assertEquals(10, shapes().size());
+        SafeMarks.words(game, "Next", "Next");
         assertTrue(shapes().stream().allMatch(s -> switch (s) {
             case Shape.Label l -> !l.throughWalls();
             case Shape.Outline o -> !o.throughWalls();

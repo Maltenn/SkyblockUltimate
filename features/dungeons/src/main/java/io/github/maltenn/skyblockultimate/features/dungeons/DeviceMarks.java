@@ -28,5 +28,11 @@ record DeviceMarks(Vec3 target, Set<Vec3> hits, List<Vec3> left) {
         return out;
     }
 
+    /** Hit blocks are filled and the target is not. The word says which is which. */
+    List<Shape.Label> words(Settings settings) {
+        return target == null ? List.of() : List.of(Shape.Label.over(box(target), "Shoot",
+                PuzzleSupport.color(settings.get(COLOR_TARGET), 0xFF9ECE6A)));
+    }
+
     private static Box box(Vec3 p) { return Box.block((int) p.x(), (int) p.y(), (int) p.z()); }
 }

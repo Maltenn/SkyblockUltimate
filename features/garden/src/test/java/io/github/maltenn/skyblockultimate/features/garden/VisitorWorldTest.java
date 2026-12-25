@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import static io.github.maltenn.skyblockultimate.features.garden.VisitorWorld.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -119,6 +121,7 @@ class VisitorWorldTest {
         assertTrue(hidden(3));
         assertFalse(hidden(6));
         assertEquals(2, game.services().worldShapes().shapes().size());
+        SafeMarks.check(game, 0xFFFF55, Tone.INFO);
         show("Space Helmet", "Missing items!");
         assertEquals(List.of("Waiting", "! Space Helmet !", "New to you"), labels());
         assertEquals("Spaceman: Space Helmet", values.get(RARE).orElseThrow());
@@ -131,6 +134,12 @@ class VisitorWorldTest {
         assertTrue(game.services().menuButtons().buttons(state.menu()).isEmpty());
         show("Space Helmet", "Click to give!");
         assertTrue(labels().contains("Ready"));
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        settings.set(LABELS, false);
+        game.ticks(5);
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS, "Ready");
+        settings.set(LABELS, true);
+        game.ticks(5);
         assertEquals(1L, values.get(READY_COUNT).orElseThrow());
         assertEquals(List.of(Map.of("name", "Spaceman", "item", "Space Helmet", "reason", "list",
                 "value", -1d)), events);

@@ -99,6 +99,8 @@ class SafeColorsTest {
         assertEquals(SafeColors.SUCCESS, SafeColors.mapSlot(0xFF55FF55));
         assertEquals(SafeColors.DANGER, SafeColors.mapSlot(0xFFFF5555));
         assertEquals(0xFFFF55FF, SafeColors.mapSlot(0xFFFF55FF));
+        for (int soon : new int[] {0xFF9E64, 0xFFAA00, 0xFFBA28, 0xFFFF55})
+            assertEquals(SafeColors.WARNING, SafeColors.mapSlot(0xFF000000 | soon));
     }
 
     /** The lists are searched in order: an entry out of order would never be found. */

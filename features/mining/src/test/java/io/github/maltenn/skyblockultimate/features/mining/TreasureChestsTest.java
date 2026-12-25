@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static io.github.maltenn.skyblockultimate.features.mining.TreasureChests.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -104,6 +105,10 @@ class TreasureChestsTest {
         assertEquals(1L, values.get(OPEN).orElseThrow());
         assertEquals(Map.of("x", 2L, "y", 70L, "z", 9L, "guessed", false, "lifetime", 60L), found.getFirst());
         assertEquals(2, shapes().size());
+        SafeMarks.words(game);
+        settings.set(LABEL, false);
+        SafeMarks.words(game, "60s");
+        settings.set(LABEL, true);
         assertTrue(shapes().stream().noneMatch(this::walls));
         assertEquals(2.0, values.get(NEAREST).orElseThrow());
         advance(50);

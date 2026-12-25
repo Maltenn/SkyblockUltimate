@@ -260,7 +260,7 @@ public final class Devices implements Feature {
         var next = bow ? new DeviceMarks(live ? targets.target() : null, Set.copyOf(targets.marks()), List.of())
                 : lamps && !finished ? new DeviceMarks(null, Set.of(), lights.left()) : DeviceMarks.EMPTY;
         if (!next.equals(shown)) {
-            shapes.set(next.shapes(settings));
+            shapes.set(next.shapes(settings), next.words(settings));
             shown = next;
         }
         boolean timed = demand != null && (bow || lamps || targets.started() && !targets.finished());
