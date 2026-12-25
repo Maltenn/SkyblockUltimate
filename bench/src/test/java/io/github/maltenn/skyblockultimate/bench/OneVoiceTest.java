@@ -4,11 +4,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockEvent;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -43,6 +44,7 @@ class OneVoiceTest {
     void start(@TempDir Path folder) {
         var modules = Stream.of(new io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule().modules(),
                 new io.github.maltenn.skyblockultimate.features.combat.GeneratedModule().modules(),
+                new io.github.maltenn.skyblockultimate.features.dungeons.GeneratedModule().modules(),
                 new io.github.maltenn.skyblockultimate.features.garden.GeneratedModule().modules(),
                 new io.github.maltenn.skyblockultimate.features.items.GeneratedModule().modules())
                 .flatMap(List::stream).toArray(ModuleDescriptor[]::new);
@@ -118,6 +120,31 @@ class OneVoiceTest {
         chat(DROP);
         frame();
         assertEquals(1, said("Scythe Blade"), () -> game.alerts() + " " + lines);
+    }
+
+    /** The chat line of a reward chest comes first, then the item in the inventory. */
+    private void claim() {
+        game.warp("mini3A", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Obsidian Chest"), 54));
+        frame();
+        chat("   RARE REWARD! Necron's Handle");
+        game.kernel().events().post(new ItemGained("NECRON_HANDLE", "NECRON_HANDLE", "Necron's Handle", 1));
+        frame();
+        ticks(40);
+    }
+
+    @Test
+    void aRewardOfADungeonChestIsSaidOnce() {
+        claim();
+        assertTrue(game.hud().onScreen(Id.of("everyday.collection_banner")));
+        assertEquals(0, said("Necron's Handle"), () -> game.alerts() + " " + lines);
+    }
+
+    @Test
+    void aRewardWithoutABannerGetsItsNotice() {
+        settings.set(CollectionLog.BANNER, "off");
+        claim();
+        assertEquals(1, said("Necron's Handle"), () -> game.alerts() + " " + lines);
     }
 
     private void maxPet() {

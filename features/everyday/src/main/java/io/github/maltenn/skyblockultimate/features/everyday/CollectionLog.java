@@ -289,7 +289,7 @@ public final class CollectionLog implements Feature {
                 source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
                 slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size());
         String mode = settings.get(BANNER);
-        if (mode.equals("all") || mode.equals("new") && result.first()) show(name, card);
+        if (mode.equals("all") || mode.equals("new") && result.first()) show(card, name, slot.item().name());
         if (result.first()) {
             String spec = settings.get(SOUND);
             SoundChoice.parse(spec.isBlank() ? SOUND.defaultValue() : spec).ifPresent(alerts::play);
@@ -362,11 +362,13 @@ public final class CollectionLog implements Feature {
         unseen.clear();
     }
 
-    private void show(String name, CollectionBanner card) {
-        String news = OneVoice.drop(name);
-        voice.promise(news);
-        if (visible) voice.tell(news);
-        else unseen.add(news);
+    private void show(CollectionBanner card, String... names) {
+        for (String name : names) {
+            String news = OneVoice.drop(name);
+            voice.promise(news);
+            if (visible) voice.tell(news);
+            else unseen.add(news);
+        }
         queue.addLast(card);
         while (queue.size() > 5) queue.removeFirst();
         if (shown == null) next();

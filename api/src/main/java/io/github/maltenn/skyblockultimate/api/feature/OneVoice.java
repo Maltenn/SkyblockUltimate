@@ -95,7 +95,12 @@ public final class OneVoice {
 
     /** Shows an alert one tick later, unless another feature has told the news by then or keeps its promise. */
     public void unlessTold(Scheduler scheduler, String news, Runnable alert) {
-        scheduler.after(1, () -> {
+        unlessTold(scheduler, news, 1, alert);
+    }
+
+    /** The same after {@code ticks}, for news the other feature reads from somewhere else, such as the inventory. */
+    public void unlessTold(Scheduler scheduler, String news, int ticks, Runnable alert) {
+        scheduler.after(ticks, () -> {
             if (told(news)) return;
             if (!promised(news)) {
                 alert.run();
