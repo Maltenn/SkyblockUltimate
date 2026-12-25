@@ -5231,7 +5231,8 @@
             "Dig the blue tile each time until the end",
             "Close and reopen the menu halfway, if it lets you",
             "On a second dig, waste charges on corners",
-            "Turn on No tooltip on dirt, hover dirt and dug tiles"
+            "Turn on No tooltip on dirt, hover dirt and dug tiles",
+            "Turn on Avoid the fossil for one dig, note how much of it came out"
           ],
           "judge": [
             "One blue tile, never one already dug",

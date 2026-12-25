@@ -1566,8 +1566,12 @@ fewest digs still needed, and the chance to finish. `Not possible` replaces that
 longer do it, and the marks go away. Nothing shows before `Start Excavator` or after the last tile. It reads and
 marks only, every click is yours.
 
-**Settings** under `mining.fossil_solver.`: `panel` (on) for the card, `shade` (off) for a faint tint on other
-tiles at least three quarters as likely as the marked one. `hide_dirt` (off) removes the tooltip of undug tiles
+**Avoid the fossil** (`avoid`, off) is for those who dig for the treasures between and for Fossil Essence. The blue tile is then the
+least likely to be fossil, and the card shows that chance as `Fossil here` instead of the digs needed and the chance to finish.
+Worked through for all 204 ways with 18 charges: 84 digs never touch the fossil, the other 120 touch one tile of it.
+
+**Settings** under `mining.fossil_solver.`: `avoid` as above, `panel` (on) for the card, `shade` (off) for a faint tint on other
+tiles at least three quarters as likely as the marked one, or as safe as it when avoiding. `hide_dirt` (off) removes the tooltip of undug tiles
 during a dig, `hide_tiles` (off) that of every tile: dirt, fossil and empty. The card then also shows the progress,
 so nothing the tooltip told is lost. With the card off, or while it says `No known fossil fits`, the tooltips stay,
 because only they tell the charges then. The start screen, the finished board and your own inventory keep theirs.
