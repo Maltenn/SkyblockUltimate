@@ -87,6 +87,18 @@ public final class ChatFilters implements Feature {
     public static final Category BLANK_LINES = category("blank_lines", false, FilterPatterns.BLANK_LINES);
     public static final Category ADS = category("ads", false, FilterPatterns.ADS);
 
+    public static final Category SLAYER_QUESTS = category("slayer_quests", false, FilterPatterns.SLAYER_QUESTS);
+    public static final Category ORDER_SETUP = category("order_setup", false, FilterPatterns.ORDER_SETUP);
+    public static final Category GIFTS = category("gifts", false, GiftPatterns.REWARD, GiftPatterns.STARS, GiftPatterns.UNIQUE,
+            GiftPatterns.REFUNDED, GiftPatterns.WRONG);
+    public static final Category NPC_TIPS = category("npc_tips", false, FilterPatterns.NPC_TIPS);
+    public static final Category BLOCKED_ACTIONS = category("blocked_actions", false, FilterPatterns.BLOCKED_ACTIONS);
+    public static final Category SNOW_CANNON = category("snow_cannon", false, FilterPatterns.SNOW_CANNON);
+    public static final Category PICKAXE_ABILITY = category("pickaxe_ability", false, FilterPatterns.PICKAXE_ABILITY);
+    public static final Category SMALL_NOTICES = category("small_notices", false, FilterPatterns.SMALL_NOTICES);
+    public static final Category BURROWS = category("burrows", false, FilterPatterns.BURROWS);
+    public static final Category CHEAP_DROPS = category("cheap_drops", false, ChatAlerts.RARE_DROP, FilterPatterns.RARE_CROP);
+
     public static final Category CHEST_NOTICES = category("chest_notices", false,
             FilterPatterns.UNCOVERED, FilterPatterns.PICKED, FilterPatterns.LOOTED);
     public static final Category TOOL_WARNINGS = category("tool_warnings", false, FilterPatterns.POWER);
@@ -96,34 +108,12 @@ public final class ChatFilters implements Feature {
     public static final Category SPADE = category("spade", false, Set.of("hub"), Set.of(), FilterPatterns.SPADE);
     public static final Category RADIO = category("radio", false, FilterPatterns.RADIO);
 
-    public static final Category SLAYER_QUESTS = category("slayer_quests", false, FilterPatterns.SLAYER_QUESTS);
-    public static final Category ORDER_SETUP = category("order_setup", false, FilterPatterns.ORDER_SETUP);
-    public static final Category GIFTS = category("gifts", false, GiftPatterns.REWARD, GiftPatterns.STARS, GiftPatterns.UNIQUE,
-            GiftPatterns.REFUNDED, GiftPatterns.WRONG);
-    public static final Category EVENT_LEVELS = category("event_levels", false, FilterPatterns.EVENT_LEVELS);
-    public static final Category FACTORY = category("factory", false, FilterPatterns.FACTORY);
-    public static final Category EGGS = category("eggs", false, FilterPatterns.EGGS);
-    public static final Category SACRIFICES = category("sacrifices", false, FilterPatterns.SACRIFICES);
-    public static final Category PARKOUR = category("parkour", false, FilterPatterns.PARKOUR);
-    public static final Category REWARD_REMINDERS = category("reward_reminders", false, FilterPatterns.REWARD_REMINDERS);
-    public static final Category TREES = category("trees", false, FilterPatterns.TREES);
-    public static final Category HUNTING = category("hunting", false, FilterPatterns.HUNTING);
-    public static final Category NPC_TIPS = category("npc_tips", false, FilterPatterns.NPC_TIPS);
-    public static final Category HOTF_BUFFS = category("forest_perks", false, FilterPatterns.HOTF_BUFFS);
-    public static final Category BLOCKED_ACTIONS = category("blocked_actions", false, FilterPatterns.BLOCKED_ACTIONS);
-    public static final Category SNOW_CANNON = category("snow_cannon", false, FilterPatterns.SNOW_CANNON);
-    public static final Category PICKAXE_ABILITY = category("pickaxe_ability", false, FilterPatterns.PICKAXE_ABILITY);
-    public static final Category SMALL_NOTICES = category("small_notices", false, FilterPatterns.SMALL_NOTICES);
-    public static final Category BURROWS = category("burrows", false, FilterPatterns.BURROWS);
-    public static final Category CHEAP_DROPS = category("cheap_drops", false, ChatAlerts.RARE_DROP, FilterPatterns.RARE_CROP);
-
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
+            SLAYER_QUESTS, ORDER_SETUP, GIFTS, NPC_TIPS, BLOCKED_ACTIONS, SNOW_CANNON, PICKAXE_ABILITY, SMALL_NOTICES,
+            BURROWS, CHEAP_DROPS,
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
-            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO,
-            SLAYER_QUESTS, ORDER_SETUP, GIFTS, EVENT_LEVELS, FACTORY, EGGS, SACRIFICES, PARKOUR, 
-            REWARD_REMINDERS, TREES, HUNTING, NPC_TIPS, HOTF_BUFFS, BLOCKED_ACTIONS, 
-            SNOW_CANNON, PICKAXE_ABILITY, SMALL_NOTICES, BURROWS, CHEAP_DROPS);
+            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -171,29 +161,10 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_DUNGEON_NOISE = DUNGEON_NOISE.route();
     public static final Setting<String> ROUTE_ACHIEVEMENTS = ACHIEVEMENTS.route();
     public static final Setting<String> ROUTE_BLANK_LINES = BLANK_LINES.route();
-    public static final Setting<Boolean> CHEST_NOTICES_ON = CHEST_NOTICES.setting();
-    public static final Setting<Boolean> TOOL_WARNINGS_ON = TOOL_WARNINGS.setting();
-    public static final Setting<String> ROUTE_CHEST_NOTICES = CHEST_NOTICES.route();
-    public static final Setting<String> ROUTE_TOOL_WARNINGS = TOOL_WARNINGS.route();
-    public static final Setting<Boolean> METAL_ON = METAL.setting();
-    public static final Setting<Boolean> SPADE_ON = SPADE.setting();
-    public static final Setting<String> ROUTE_METAL = METAL.route();
-    public static final Setting<String> ROUTE_SPADE = SPADE.route();
-    public static final Setting<Boolean> RADIO_ON = RADIO.setting();
-    public static final Setting<String> ROUTE_RADIO = RADIO.route();
     public static final Setting<Boolean> SLAYER_QUESTS_ON = SLAYER_QUESTS.setting();
     public static final Setting<Boolean> ORDER_SETUP_ON = ORDER_SETUP.setting();
     public static final Setting<Boolean> GIFTS_ON = GIFTS.setting();
-    public static final Setting<Boolean> EVENT_LEVELS_ON = EVENT_LEVELS.setting();
-    public static final Setting<Boolean> FACTORY_ON = FACTORY.setting();
-    public static final Setting<Boolean> EGGS_ON = EGGS.setting();
-    public static final Setting<Boolean> SACRIFICES_ON = SACRIFICES.setting();
-    public static final Setting<Boolean> PARKOUR_ON = PARKOUR.setting();
-    public static final Setting<Boolean> REWARD_REMINDERS_ON = REWARD_REMINDERS.setting();
-    public static final Setting<Boolean> TREES_ON = TREES.setting();
-    public static final Setting<Boolean> HUNTING_ON = HUNTING.setting();
     public static final Setting<Boolean> NPC_TIPS_ON = NPC_TIPS.setting();
-    public static final Setting<Boolean> HOTF_BUFFS_ON = HOTF_BUFFS.setting();
     public static final Setting<Boolean> BLOCKED_ACTIONS_ON = BLOCKED_ACTIONS.setting();
     public static final Setting<Boolean> SNOW_CANNON_ON = SNOW_CANNON.setting();
     public static final Setting<Boolean> PICKAXE_ABILITY_ON = PICKAXE_ABILITY.setting();
@@ -206,22 +177,23 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_SLAYER_QUESTS = SLAYER_QUESTS.route();
     public static final Setting<String> ROUTE_ORDER_SETUP = ORDER_SETUP.route();
     public static final Setting<String> ROUTE_GIFTS = GIFTS.route();
-    public static final Setting<String> ROUTE_EVENT_LEVELS = EVENT_LEVELS.route();
-    public static final Setting<String> ROUTE_FACTORY = FACTORY.route();
-    public static final Setting<String> ROUTE_EGGS = EGGS.route();
-    public static final Setting<String> ROUTE_SACRIFICES = SACRIFICES.route();
-    public static final Setting<String> ROUTE_PARKOUR = PARKOUR.route();
-    public static final Setting<String> ROUTE_REWARD_REMINDERS = REWARD_REMINDERS.route();
-    public static final Setting<String> ROUTE_TREES = TREES.route();
-    public static final Setting<String> ROUTE_HUNTING = HUNTING.route();
     public static final Setting<String> ROUTE_NPC_TIPS = NPC_TIPS.route();
-    public static final Setting<String> ROUTE_HOTF_BUFFS = HOTF_BUFFS.route();
     public static final Setting<String> ROUTE_BLOCKED_ACTIONS = BLOCKED_ACTIONS.route();
     public static final Setting<String> ROUTE_SNOW_CANNON = SNOW_CANNON.route();
     public static final Setting<String> ROUTE_PICKAXE_ABILITY = PICKAXE_ABILITY.route();
     public static final Setting<String> ROUTE_SMALL_NOTICES = SMALL_NOTICES.route();
     public static final Setting<String> ROUTE_BURROWS = BURROWS.route();
     public static final Setting<String> ROUTE_CHEAP_DROPS = CHEAP_DROPS.route();
+    public static final Setting<Boolean> CHEST_NOTICES_ON = CHEST_NOTICES.setting();
+    public static final Setting<Boolean> TOOL_WARNINGS_ON = TOOL_WARNINGS.setting();
+    public static final Setting<String> ROUTE_CHEST_NOTICES = CHEST_NOTICES.route();
+    public static final Setting<String> ROUTE_TOOL_WARNINGS = TOOL_WARNINGS.route();
+    public static final Setting<Boolean> METAL_ON = METAL.setting();
+    public static final Setting<Boolean> SPADE_ON = SPADE.setting();
+    public static final Setting<String> ROUTE_METAL = METAL.route();
+    public static final Setting<String> ROUTE_SPADE = SPADE.route();
+    public static final Setting<Boolean> RADIO_ON = RADIO.setting();
+    public static final Setting<String> ROUTE_RADIO = RADIO.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =

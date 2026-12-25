@@ -188,33 +188,5 @@
       "Max Chocolate: 100B",
       "Max Chocolate: 60B"
     ]
-  },
-  {
-    "key": "lore.chocolate_factory.barn",
-    "confidence": "OBSERVED",
-    "source": "SkyHanni CFDataLoader.kt barn.amount",
-    "regex": "Your Barn: (?<rabbits>[0-9][0-9,]*)/(?<max>[0-9][0-9,]*) Rabbits",
-    "examples": [
-      "Your Barn: 16/450 Rabbits"
-    ]
-  },
-  {
-    "key": "chat.chocolate_factory.new_rabbit",
-    "confidence": "OBSERVED",
-    "source": "SkyHanni HoppityEggsManager.kt rabbit.found.new",
-    "regex": "NEW RABBIT! .+",
-    "examples": [
-      "NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!",
-      "NEW RABBIT! +0.02x Chocolate per second!"
-    ]
-  },
-  {
-    "key": "chat.chocolate_factory.crushed",
-    "confidence": "OBSERVED",
-    "source": "SkyHanni CFBarnManager.kt rabbit.crushed",
-    "regex": "BARN FULL! .+ got crushed! .+",
-    "examples": [
-      "BARN FULL! Olivette got crushed! +290,241 Chocolate"
-    ]
   }
 ]

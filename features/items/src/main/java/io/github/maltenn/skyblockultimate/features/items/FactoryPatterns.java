@@ -58,12 +58,6 @@ final class FactoryPatterns {
     static final TextPattern PRESTIGE_NEEDS = ALL.get("lore.chocolate_factory.prestige_needs");
     /** Source: live recording 2026-12-14_09-51-05, Skyblocker addPrestigeTimerToLore; VERIFIED */
     static final TextPattern PRESTIGE_STATE = ALL.get("lore.chocolate_factory.prestige_state");
-    /** Source: SkyHanni CFDataLoader.kt barn.amount; OBSERVED */
-    static final TextPattern BARN = ALL.get("lore.chocolate_factory.barn");
-    /** Source: SkyHanni HoppityEggsManager.kt rabbit.found.new; OBSERVED */
-    static final TextPattern NEW_RABBIT = ALL.get("chat.chocolate_factory.new_rabbit");
-    /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
-    static final TextPattern CRUSHED = ALL.get("chat.chocolate_factory.crushed");
     /** Source: live recording 2026-12-14_09-51-05, SkyHanni chocolate.max; VERIFIED */
     static final TextPattern MAX_CHOCOLATE = ALL.get("lore.chocolate_factory.max_chocolate");
 }

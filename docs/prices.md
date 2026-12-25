@@ -1030,12 +1030,6 @@ pet with zero XP makes the fairest comparison. A trained pet may fetch more. Its
 explains the level mix and its panel marks the estimate as rough. Held items and skins
 get separate warnings with names and available values. We add neither to George's offer.
 
-**For Taming 60** (`taming`, on). George's menu names the pets he still wants before he raises your
-Taming cap. They are listed below the offer, owned ones ticked, the rest cheapest first with the total.
-A pet that is cheaper one rarity lower says so in its tooltip: buy that one and let Kat upgrade it. A click
-sends one Auction House search. Ironman, Stranded and Bingo see the list without prices or clicks.
-`items.george_taming_cost` holds the total.
-
 The George panel shows the offered pet first, then carried pets ranked by George minus
 AH net, highest first. Unknown George prices come last. Inventory snapshots pause inside
 menus, so this list reflects the inventory at opening and may still include the offered pet.
@@ -1661,12 +1655,6 @@ Bro, Cousin, Sis, Daddy, Granny, Uncle and Dog add 1 through 7 raw units respect
 verified against all seven recorded levels. Multiply by M. For another employee divide
 current production by level first. Coach adds B times the multiplier step (normally 0.01).
 Tower adds B times its step (normally 0.1) times active hours divided by hours per charge.
-
-**Rabbit Barn.** With a full barn every rabbit you find for the first time is crushed. The panel shows **Barn** in
-amber from three free places and in red when full, until the barn is at its top level. New rabbits in chat count
-along, so a line says "room for 3 more" and "Rabbit Barn full" outside the menu too, once each (`barn_line`, on).
-`items.chocolate_barn_left` holds the free places. Costs of ten levels at once (Shift) are not worked out: the menu
-shows only the next one, and no source with a fitting licence lists them.
 
 Wait times count the current tower boost only until the known timer ends. Without a timer,
 a visible tower part is excluded from future production. Max Chocolate caps the balance.

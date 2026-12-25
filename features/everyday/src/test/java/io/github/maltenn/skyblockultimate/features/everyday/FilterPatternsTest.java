@@ -26,7 +26,7 @@ class FilterPatternsTest {
     @Test
     void keysAreUniqueAndAllNewExamplesMatch() {
         var keys = new HashSet<Id>();
-        assertEquals(46, ChatFilters.CATEGORIES.size());
+        assertEquals(37, ChatFilters.CATEGORIES.size());
         for (var category : ChatFilters.CATEGORIES) {
             for (var pattern : category.patterns()) {
                 if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());

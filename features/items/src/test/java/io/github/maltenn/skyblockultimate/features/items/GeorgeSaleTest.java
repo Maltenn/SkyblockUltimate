@@ -6,17 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
-import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
-import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
@@ -27,7 +22,6 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -144,38 +138,5 @@ class GeorgeSaleTest {
         settings.set(GeorgeSale.ROWS, 3L);
         text = panel(menu("Offer Pets", ""));
         assertTrue(text.indexOf("CAT") > text.indexOf("BAT") && text.contains("unknown"), text);
-    }
-
-    @Test
-    void listsThePetsForTaming() {
-        var egg = new MenuItem(41, "minecraft:ghast_spawn_egg", Optional.empty(), 1, "Pet Collector",
-                List.of("Needed pets:", "  Mythic Enderman", "  Legendary Black Cat", "  Common Bee", "  Rare Frost Wisp"));
-        var contents = new MenuContents(Optional.of(new Menu("unknown", "Offer Pets", Optional.empty(), 54, List.of(egg))),
-                List.of());
-        game.prices().lowestBin("ENDERMAN;5", 9_000_000).lowestBin("ENDERMAN;4", 7_000_000).lowestBin("BLACK_CAT;4", 20_000_000);
-        game.kernel().events().post(new InventorySnapshot(Map.of(0, bee)));
-        String text = panel(contents);
-        assertTrue(text.contains("Taming 60") && text.contains("Common Bee") && text.contains("Owned"), text);
-        assertTrue(text.indexOf("Mythic Enderman") < text.indexOf("Legendary Black Cat"), "cheapest first: " + text);
-        assertTrue(text.contains("None sold"), text);
-        assertEquals(29_000_000L, game.session().values().get(GeorgeSale.TAMING_COST).orElseThrow());
-
-        var wanted = GeorgeWanted.read(contents.menu().orElseThrow(), List.of(), game.prices());
-        var rows = new ArrayList<Element>();
-        var parts = new IdentityHashMap<Element, PanelPart>();
-        wanted.show(rows, parts);
-        var enderman = parts.values().stream().filter(p -> p.tip().orElseThrow().name().equals("Mythic Enderman")).findFirst().orElseThrow();
-        assertEquals("ahs ] Enderman", enderman.click().orElseThrow().command());
-        assertEquals("Legendary costs 7M, then Kat", enderman.tip().orElseThrow().lore().getFirst());
-        // No auctions on Ironman, so no prices and nothing to click.
-        game.prices().valuation(Valuation.NPC);
-        var alone = GeorgeWanted.read(contents.menu().orElseThrow(), List.of(), game.prices());
-        parts.clear();
-        alone.show(new ArrayList<>(), parts);
-        assertTrue(parts.isEmpty());
-        assertEquals(0, alone.cost());
-        game.prices().valuation(Valuation.MARKET);
-        settings.set(GeorgeSale.TAMING, false);
-        assertFalse(panel(contents).contains("Taming 60"));
     }
 }
