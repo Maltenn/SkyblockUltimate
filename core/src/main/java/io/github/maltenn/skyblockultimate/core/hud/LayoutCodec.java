@@ -181,6 +181,9 @@ public final class LayoutCodec {
         o.addProperty("x", p.offsetX());
         o.addProperty("y", p.offsetY());
         o.addProperty("scale", p.scale());
+        if (entry.atDefault()) {
+            o.addProperty("default", true);
+        }
         if (entry.hidden()) {
             o.addProperty("hidden", true);
         }
@@ -245,7 +248,8 @@ public final class LayoutCodec {
         }
         Show show = o.has("show") ? Show.valueOf(o.get("show").getAsString().toUpperCase(Locale.ROOT)) : null;
         return new WidgetLayout(p, o.has("hidden") && o.get("hidden").getAsBoolean(),
-                o.has("locked") && o.get("locked").getAsBoolean(), style, show);
+                o.has("locked") && o.get("locked").getAsBoolean(), style, show,
+                o.has("default") && o.get("default").getAsBoolean());
     }
 
     private static Anchor anchor(JsonObject o, String field) {

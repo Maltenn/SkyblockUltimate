@@ -955,9 +955,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** Shared places use the front card for the warning exemption. */
     private WidgetLayout entryFor(Id id, Slot owner, Id context) {
         if (!held || alert(owner) || owner.alert) {
-            return layout.effective(id, context).orElseGet(() -> defaultLayout(id));
+            return layout.effective(id, context).map(e -> e.at(() -> defaultPlacement(id))).orElseGet(() -> defaultLayout(id));
         }
-        return layout.effectiveHeld(id, context, replaceHeld).orElseGet(() -> {
+        return layout.effectiveHeld(id, context, replaceHeld).map(e -> e.at(() -> defaultPlacement(id))).orElseGet(() -> {
             WidgetLayout fallback = defaultLayout(id);
             return replaceHeld ? fallback.withHidden(true) : fallback;
         });
@@ -1056,11 +1056,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         WidgetLayout own = defaultLayout(slot(widget).widget);
         // A place whose own card is away: where that card starts, not where the one with the turn would.
         return slots.containsKey(widget) || !known.containsKey(widget) ? own
-                : own.withPlacement(known.get(widget).layout().placement());
+                : WidgetLayout.byDefault(known.get(widget).layout().placement()).withHidden(own.hidden());
     }
 
     private WidgetLayout defaultLayout(HudWidget widget) {
-        return WidgetLayout.of(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
+        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
     }
 
     @Override

@@ -37,6 +37,10 @@ final class FakeCatalog implements WidgetCatalog {
         return key;
     }
 
+    void moveDefault(Id id, Placement placement) {
+        defaults.put(id, placement);
+    }
+
     void forget(Id id) {
         ids.remove(id);
         sizes.remove(id);

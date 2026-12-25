@@ -22,7 +22,7 @@ public interface WidgetCatalog {
      * player adds in the editor (density first).
      */
     default WidgetLayout defaultLayout(Id widget) {
-        return WidgetLayout.of(defaultPlacement(widget));
+        return WidgetLayout.byDefault(defaultPlacement(widget));
     }
 
     /** When the widget shows unless the player picked otherwise. */

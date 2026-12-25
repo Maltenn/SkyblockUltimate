@@ -238,12 +238,13 @@ public final class HudEditor {
     public WidgetLayout entry(Id widget) {
         if (HeldLayer.is(scope)) {
             boolean replace = catalog.heldReplaces();
-            return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).orElseGet(() -> {
+            return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).map(e -> e.at(() -> catalog.defaultPlacement(widget))).orElseGet(() -> {
                 WidgetLayout fallback = catalog.defaultLayout(widget);
                 return replace ? fallback.withHidden(true) : fallback;
             });
         }
-        return layout.effective(widget, scope).orElseGet(() -> catalog.defaultLayout(widget));
+        return layout.effective(widget, scope).map(e -> e.at(() -> catalog.defaultPlacement(widget)))
+                .orElseGet(() -> catalog.defaultLayout(widget));
     }
 
     /** Where the player put a card that is not here now, if anywhere. */

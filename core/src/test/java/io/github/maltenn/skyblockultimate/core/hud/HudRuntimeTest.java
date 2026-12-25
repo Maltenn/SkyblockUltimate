@@ -790,4 +790,18 @@ class HudRuntimeTest {
         return HudWidget.builder(id.value()).placement(at).show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
                 .content(v -> Element.text("Card"));
     }
+
+    /** Shown or hidden is all the player chose: a later version may give the card another place. */
+    @Test
+    void aSwitchedCardFollowsItsDefaultPlace() {
+        Id id = Id.of("test.moved");
+        var old = hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 8, 8)).hiddenByDefault().build());
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(id).x());
+        old.close();
+        hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 90, 40)).hiddenByDefault().build());
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(id).x());
+    }
 }
