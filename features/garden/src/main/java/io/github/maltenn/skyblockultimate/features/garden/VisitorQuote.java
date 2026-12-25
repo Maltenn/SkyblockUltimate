@@ -142,9 +142,9 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         }
         if (offer.brass() > 0) {
             exchange.ifPresent(best -> rows.add(Ui.row("Brass for " + best.item(),
-                    String.format(Locale.US, "%,.2f coins each", best.rate()))));
+                    each(best.rate()))));
             cost.ifPresent(paid -> rows.add(Ui.row("Brass from this visitor",
-                    String.format(Locale.US, "%,.2f coins each", paid / offer.brass()))));
+                    each(paid / offer.brass()))));
         }
         profit.ifPresent(net -> rows.add(Ui.row(npc ? "Profit at NPC prices" : "Profit",
                 (net < 0 ? "−" : "+") + GardenHud.compact(Math.round(Math.abs(net))),
@@ -157,6 +157,11 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         String label = item.name() + (item.count() > 1 ? String.format(Locale.US, " ×%,d", item.count()) : "");
         String marker = item.missing() ? "Missing · " : "";
         return Ui.row(marker + label, coins(line.value()), rare || item.missing() ? Tone.WARNING : Tone.NEUTRAL);
+    }
+
+    /** Fractions of a coin only where they count. */
+    static String each(double coins) {
+        return (coins < 100 ? String.format(Locale.US, "%.2f", coins) : GardenHud.compact(Math.round(coins))) + " coins each";
     }
 
     private static String coins(OptionalDouble value) {

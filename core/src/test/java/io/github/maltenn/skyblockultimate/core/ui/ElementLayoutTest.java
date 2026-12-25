@@ -233,6 +233,30 @@ class ElementLayoutTest {
     }
 
     @Test
+    void buttonsWithoutRoomGoOnBelowTheFirst() {
+        var cells = new java.util.ArrayList<Element>();
+        cells.add(new Element.ItemIcon("minecraft:chest", 12));
+        for (int i = 1; i <= 9; i++) {
+            cells.add(new Element.Box(new Element.Stack(List.of(new Element.Spacer(12, 12),
+                    Element.text(Integer.toString(i))), Anchor.CENTER), BoxStyle.NONE));
+        }
+        Element row = new Element.Flow(true, cells, 1, Align.CENTER);
+        ElementLayout narrow = layout.forNarrowPanels();
+        LayoutNode node = narrow.layout(row, Constraints.loose(80, 1000));
+        assertEquals(2, node.children().size());
+        assertTrue(node.width() <= 80);
+        assertEquals(13, node.children().get(1).childX()[1], 0.01, "under the first button");
+        for (float width : new float[] {40, 80, 100, 130}) {
+            DrawList list = new DrawList();
+            narrow.paint(narrow.layout(row, Constraints.loose(width, 1000)), 0, 0, Themes.VANILLA, list);
+            TextCanvas canvas = new TextCanvas(40, 30);
+            list.replay(canvas);
+            for (int i = 1; i <= 9; i++) assertTrue(canvas.toString().contains("" + i), i + " at " + width);
+        }
+        assertEquals(1 + 9, narrow.layout(row, Constraints.loose(200, 1000)).children().size(), "one line with room");
+    }
+
+    @Test
     void aBadgeWithoutRoomLeavesTheWordsBesideIt() {
         Element line = Element.row(Ui.ROW_GAP, Ui.chip("Shared", Tone.SUCCESS), Element.text("Enchanted Diamond"));
         LayoutNode node = layout.forNarrowPanels().layout(line, Constraints.loose(60, 1000));

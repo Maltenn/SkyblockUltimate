@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -234,9 +235,17 @@ final class CritiqueSheets {
             }
             return mod.kernel().services().get(WorldShapes.class).add(shapes);
         });
+        // This world is no SkyBlock server, and the picture is of the marks alone.
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        WorldShapeRenderer.drawAnywhere = true;
+        context.runOnClient(client -> client.gui.hud.toggle());
         context.waitTicks(6);
         shot("marks");
-        context.runOnClient(client -> handle.close());
+        context.runOnClient(client -> {
+            client.gui.hud.toggle();
+            handle.close();
+        });
+        WorldShapeRenderer.drawAnywhere = anywhere;
         server.runCommand("kill @e[tag=crit]");
         context.waitTicks(3);
     }
