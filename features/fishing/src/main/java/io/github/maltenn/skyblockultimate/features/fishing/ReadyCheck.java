@@ -46,7 +46,7 @@ public final class ReadyCheck implements Feature {
     public static final Setting<Boolean> WRONG_TOOL = Setting.toggle(PREFIX + "wrong_tool", true);
     public static final Setting<Long> TOOL_TENTHS = Setting.wholeNumber(PREFIX + "tool_tenths", 20, 5, 100);
     public static final Setting<Long> IDLE_MINUTES = Setting.wholeNumber(PREFIX + "idle_minutes", 10, 1, 120);
-    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false);
     public static final Setting<String> SOUND = Setting.choice(PREFIX + "sound", "none",
             "warning", "ping", "bell", "none");
 

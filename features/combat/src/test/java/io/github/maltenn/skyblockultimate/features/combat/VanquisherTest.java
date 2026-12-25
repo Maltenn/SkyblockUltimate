@@ -271,6 +271,7 @@ class VanquisherTest {
 
     @Test
     void oneKeyShares() {
+        settings.set(Vanquisher.CHAT, true);
         var shares = game.services().shareOffers();
         shares.setKey("G");
         game.accept(new Facts.PartyInfo(true, List.of()));

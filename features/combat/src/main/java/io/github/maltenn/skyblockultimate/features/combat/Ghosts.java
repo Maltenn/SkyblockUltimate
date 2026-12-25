@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -84,6 +86,8 @@ public final class Ghosts implements Feature {
     private Prices prices;
     private Triggers triggers;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private InstantSource clock;
     private Runnable refresh;
     private boolean inMist;
@@ -100,6 +104,8 @@ public final class Ghosts implements Feature {
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
         refresh = publishers(context);
         context.scheduler().every(20, refresh);
@@ -281,7 +287,8 @@ public final class Ghosts implements Feature {
         if (each.orElse(0) >= settings.get(ALERT_VALUE)) {
             String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble()))
                     + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "no price";
-            alerts.line(item + " " + price + (sorrow ? " · after " + streak + " kills" : ""), 4);
+            String text = item + " " + price + (sorrow ? " · after " + streak + " kills" : "");
+            voice.unlessTold(scheduler, OneVoice.drop(item), () -> alerts.line(text, 4));
         }
     }
 

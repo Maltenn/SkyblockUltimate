@@ -49,8 +49,9 @@ class AirAlertTest {
     @AfterEach
     void healthy() {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
-        // Every warning is a title and one bell.
-        assertEquals(2 * events.size(), game.alerts().size(), game.alerts().toString());
+        // Every warning is a title and, unless switched off, one bell.
+        int each = game.kernel().services().get(Settings.class).get(AirAlert.SOUND) ? 2 : 1;
+        assertEquals(each * events.size(), game.alerts().size(), game.alerts().toString());
     }
 
     private void tick(int air, boolean underwater) {
@@ -163,6 +164,13 @@ class AirAlertTest {
         fall(99, 60);
         assertNotSame(Element.EMPTY, AirAlert.line(values));
         assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void withoutTheBell() {
+        game.kernel().services().get(Settings.class).set(AirAlert.SOUND, false);
+        fall(200, 80);
+        assertEquals(List.of("title Air 4s"), game.alerts());
     }
 
     @Test

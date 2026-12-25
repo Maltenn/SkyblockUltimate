@@ -41,6 +41,7 @@ class DianaCreaturesTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), all ? module : only);
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(STREAK_LINE, true);
         tracker = game.kernel().services().get(Trackers.class).tracker(TRACKER);
         game.services().triggers().listen(DUG, digs::add);
         game.services().triggers().listen(STREAK, streaks::add);

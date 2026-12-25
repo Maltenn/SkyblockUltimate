@@ -128,6 +128,7 @@ class PetPanelTest {
         chat("Autopet equipped your [Lvl 100] Rabbit! VIEW RULE");
         tab(100, "Ghoul", "MAX LEVEL");
         assertEquals(List.of(100), levels);
+        game.ticks(20);
         assertEquals(List.of("sound PING", "chat [SBU] Rabbit reached max level. Switch pets to keep earning XP."),
                 game.alerts());
         assertTrue(values.get(PetPanel.ETA).isEmpty());

@@ -434,7 +434,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside or inside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.in_xp_bar`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
-| [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.air_alert`, `.air_alert_seconds`, `.air_sound`, `.vitality_alert_percent` |
+| [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.vitality_alert_percent` |
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, estimated melee share, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other`, `.alert_end`, `.lootshare`, `.lootshare_alert` and `.lootshare_percent` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
@@ -941,8 +941,8 @@ gross sales once, even if you collect the coins later.
 [Low air](combat-fishing.md#low-air) publishes `fishing.air_seconds` (whole seconds while
 measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carries `seconds`
 once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats uses the
-estimate when available unless `everyday.extra_stats.measured_air` is off. Its fixed
-warning and `extra_stats.low_air` trigger only run when Low air is disabled.
+estimate when available unless `everyday.extra_stats.measured_air` is off. Its
+`extra_stats.low_air` trigger (3 seconds left) only runs when Low air is disabled.
 
 [In water](everyday.md#in-water-everydayin_water) publishes `player.in_water` (boolean) on every SkyBlock island and
 profile type while `everyday.in_water.enabled` is on. It changes when you step in or out. Use it as a condition,

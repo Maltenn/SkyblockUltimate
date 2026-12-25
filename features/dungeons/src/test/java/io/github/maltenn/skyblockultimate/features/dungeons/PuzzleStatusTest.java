@@ -68,12 +68,15 @@ class PuzzleStatusTest {
         sacks.set(stock(3, true, System.currentTimeMillis()));
         assertEquals(3L, values.get(DRAFTS).orElseThrow());
         String fail = PuzzlePatterns.LOST.examples().getFirst();
+        var lines = Lines.of(game);
         game.accept(DungeonsTest.chat("Party > Bob: " + fail));
         assertTrue(drafts.isEmpty());
         game.accept(DungeonsTest.chat(fail));
         game.accept(DungeonsTest.chat(fail));
         assertEquals(List.of(Map.of("puzzle", "Tic Tac Toe", "player", "Webhead1104", "where", "sacks")), drafts);
         assertTrue(game.alerts().stream().anyMatch(s -> s.contains("Tic Tac Toe failed · Architect's First Draft in your sacks (3)")));
+        game.ticks(2);
+        assertFalse(lines.contains("Puzzle failed"), "the First Draft line says it");
         game.kernel().events().post(new InventorySnapshot(Map.of(1, item(DungeonStock.DRAFT))));
         assertEquals(1L, values.get(DRAFTS).orElseThrow());
         game.accept(DungeonsTest.chat(PuzzlePatterns.QUIZ_LOST.examples().getFirst()));

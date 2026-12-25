@@ -4,10 +4,12 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -110,6 +112,8 @@ public final class ChatAlerts implements Feature {
     private Prices prices;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private InstantSource clock;
     private DropBook book;
@@ -128,6 +132,8 @@ public final class ChatAlerts implements Feature {
     public void activate(FeatureContext context) {
         ChatPatterns chat = context.service(ChatPatterns.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
@@ -250,7 +256,14 @@ public final class ChatAlerts implements Feature {
         boolean pet = line.rarity().equals("pet");
         if (listed(NEVER, item) || !(listed(ALWAYS, item) || shouldShow(line.kind(), settings.get(DROP_LEVEL))
                 || pet && settings.get(PETS))) return;
-        alerts.notice("minecraft:nether_star", DropTemplate.fill(text(settings, TITLE_TEXT), fields), 3);
+        String words = text(settings, TITLE_TEXT), news = OneVoice.drop(item);
+        Runnable notice = () -> {
+            alerts.notice("minecraft:nether_star", DropTemplate.fill(words, fields), 3);
+            voice.tell(news);
+        };
+        // The Collection log may be about to show this drop. What the player asked for by name or in own words stays.
+        if (listed(ALWAYS, item) || !words.equals(TITLE_TEXT.defaultValue())) notice.run();
+        else voice.unlessPromised(scheduler, news, notice);
         alerts.sound(ORDER.indexOf(line.kind()) >= 3 ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }

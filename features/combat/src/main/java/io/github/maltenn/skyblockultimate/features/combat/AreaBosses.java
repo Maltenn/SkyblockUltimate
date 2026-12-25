@@ -4,12 +4,14 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -140,6 +142,8 @@ public final class AreaBosses implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private final List<Consumer<Instant>> publishers = new ArrayList<>();
 
     @Override
@@ -150,6 +154,8 @@ public final class AreaBosses implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         publish(context, BROOD_STAGE, now -> clock.broodStage());
         var earliest = context.own(values.publish(EARLIEST));
         var latest = context.own(values.publish(LATEST));
@@ -280,7 +286,12 @@ public final class AreaBosses implements Feature {
         String name = boss.equals(BossClock.PROTECTOR) ? "End Stone Protector" : boss;
         String text = name + (soon ? " soon" : " spawned");
         if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
-        else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) alerts.line(text, 4);
+        else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) {
+            // The End Stone Protector's own line also says where.
+            if (soon && boss.equals(BossClock.PROTECTOR)) {
+                voice.unlessTold(scheduler, OneVoice.PROTECTOR_SOON, () -> alerts.line(text, 4));
+            } else alerts.line(text, 4);
+        }
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
             alerts.chat(name + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawns soon"));

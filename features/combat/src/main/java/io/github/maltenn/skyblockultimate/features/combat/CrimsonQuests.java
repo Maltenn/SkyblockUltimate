@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
@@ -77,6 +78,7 @@ public final class CrimsonQuests implements Feature {
     private Settings settings;
     private Tracker tracker;
     private Alerts alerts;
+    private OneVoice voice;
     private Triggers triggers;
     private Scheduler scheduler;
     private Subscription timer;
@@ -97,6 +99,7 @@ public final class CrimsonQuests implements Feature {
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
@@ -327,7 +330,9 @@ public final class CrimsonQuests implements Feature {
             } else if (ready && settings.get(LEAD)) lead.ready(book);
             triggers.fire(Id.of(ready ? "combat.crimson_quest_ready" : "combat.crimson_quest_claimed"),
                     Map.of("category", q.category().name().toLowerCase(Locale.ROOT), "name", q.name(), "faction", faction()));
-            if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
+            boolean told = q.category() == FactionQuest.Category.Dojo
+                    && voice.told(OneVoice.DOJO_QUEST, Duration.ofMinutes(1));
+            if (ready && !told && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
         }
     }
 

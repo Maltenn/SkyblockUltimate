@@ -20,7 +20,6 @@ import java.util.*;
 public final class Breaker implements Feature {
     private static final String ID = "dungeons.breaker";
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
-    public static final Setting<Boolean> SLOT = Setting.toggle(ID + ".slot", true);
     public static final Setting<Boolean> SLOT_EVERYWHERE = Setting.toggle(ID + ".slot_everywhere", false);
     public static final Setting<Boolean> SHOW_FULL = Setting.toggle(ID + ".show_full", false);
     public static final Setting<Boolean> EMPTY_LINE = Setting.toggle(ID + ".empty_line", false);
@@ -179,7 +178,7 @@ public final class Breaker implements Feature {
         }
 
         private Optional<SlotDecoration> decorate(SkyblockItem item) {
-            if (!item.id().equals("DUNGEONBREAKER") || !settings.get(SLOT) || !settings.get(ENABLED)
+            if (!item.id().equals("DUNGEONBREAKER") || !settings.get(ENABLED)
                     || (!settings.get(SLOT_EVERYWHERE)
                     && !Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon"))) {
                 return Optional.empty();

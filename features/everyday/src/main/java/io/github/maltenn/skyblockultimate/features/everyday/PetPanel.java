@@ -4,10 +4,12 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -45,6 +47,8 @@ public final class PetPanel implements Feature {
     private InstantSource clock;
     private PetHistory history;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private String profile;
     private boolean identifiedById;
@@ -65,6 +69,8 @@ public final class PetPanel implements Feature {
         history = context.service(PetHistory.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         name = context.own(values.publish(NAME));
         level = context.own(values.publish(LEVEL));
@@ -161,7 +167,11 @@ public final class PetPanel implements Feature {
             triggers.fire(UP, fields);
             if (!old.max() && active.max()) {
                 triggers.fire(CAPPED, fields);
-                alerts.chat(active.name() + " reached max level. Switch pets to keep earning XP.");
+                // The pet's tab line and its chat line come a moment apart. Pet leveling profit says what it sells for.
+                String text = active.name() + " reached max level. Switch pets to keep earning XP.";
+                scheduler.after(20, () -> {
+                    if (!voice.told(OneVoice.PET_MAXED)) alerts.chat(text);
+                });
             }
         }
     }

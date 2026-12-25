@@ -493,8 +493,8 @@ public final class Honeyhives implements Feature {
         tracker.setLabel("last_remind", Long.toString(now));
         if (watch == null) alerts.chat("Honeyhives ready in Torrhus Canyon (/warp torrhus)");
         else {
-            if (first) alerts.line("Honeyhive ready · " + count, 3);
             if (finished && size >= 2) alerts.notice("minecraft:honey_bottle", "Honeyhives ready", 2);
+            else if (first) alerts.line("Honeyhive ready · " + count, 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }

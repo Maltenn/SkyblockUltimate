@@ -37,7 +37,7 @@ public final class DianaCreatures implements Feature {
     public static final Setting<Boolean> SINCE_TIME = Setting.toggle(PREFIX + "since_time", true);
     public static final Setting<Double> WARN_FACTOR = Setting.number(PREFIX + "warn_factor", 2, 0, 10);
     public static final Setting<Boolean> GATE = Setting.toggle(PREFIX + "gate_by_griffin", true).more();
-    public static final Setting<Boolean> STREAK_LINE = Setting.toggle(PREFIX + "streak_line", true);
+    public static final Setting<Boolean> STREAK_LINE = Setting.toggle(PREFIX + "streak_line", false);
     public static final Setting<Boolean> COCOONS = Setting.toggle(PREFIX + "cocoons", true).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
 

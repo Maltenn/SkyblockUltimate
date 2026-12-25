@@ -8,12 +8,14 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
@@ -80,6 +82,8 @@ public final class CorpseProfit implements Feature {
     private Settings settings;
     private Prices prices;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private ValuePublisher<Long> profit, rate, total, corpses, lastProfit, powder;
     private ValuePublisher<String> last, keys, top, keyRow;
@@ -90,6 +94,8 @@ public final class CorpseProfit implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_corpse"));
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         settings.get(CHAT);
@@ -171,7 +177,8 @@ public final class CorpseProfit implements Feature {
             triggers.fire(Id.of("mining.corpse_valuable"), Map.of("item", reward.name(), "count", reward.count(),
                     "value", reward.value(), "type", type));
             if (settings.get(VALUABLE_ALERT)) {
-                alerts.notice("minecraft:armor_stand", reward.name() + "!", 3);
+                voice.unlessPromised(scheduler, OneVoice.drop(reward.name()),
+                        () -> alerts.notice("minecraft:armor_stand", reward.name() + "!", 3));
                 alerts.sound(Alerts.Sound.RARE);
             }
         }
