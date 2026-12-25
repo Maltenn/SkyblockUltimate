@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
@@ -132,5 +134,64 @@ class RecordingGuideTest {
 
     private static GameText text(String plain) {
         return new GameText(plain, plain);
+    }
+
+    @Test
+    void tabNamesCountWithAndWithoutTheirValue() {
+        catalog.unverified(TextPattern.of("tab.test.name", "Pet", "Pet"), TextPattern.of("tab.test.line", "Farming 54: 100%", "Farming 54: 100%"));
+        RecordingGuide guide = new RecordingGuide(catalog, List.of());
+        assertFalse(guide.accept(new Facts.Chat(text("Pet"), false), ignored -> {}), "chat does not tick the tab list");
+        assertTrue(guide.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(text(""), text("Pet: None"), text(" Farming 54: 100%"))), ignored -> {}));
+        assertTrue(item(guide, "tab.test.name").done());
+        assertTrue(item(guide, "tab.test.line").done());
+    }
+
+    @Test
+    void factoryLoreCountsOnlyInTheFactory() {
+        catalog.unverified(TextPattern.of("lore.chocolate_factory.produces", ".*Chocolate per second!",
+                "and produce +460 Chocolate per second!"));
+        RecordingGuide guide = new RecordingGuide(catalog, List.of());
+        var page = new Facts.MenuContents(3, List.of(slot(10, "Rabbit", "and produce +460 Chocolate per second!")));
+        assertFalse(guide.accept(page, ignored -> {}), "no menu was opened");
+        guide.accept(new Facts.MenuOpened(3, text("Chest"), 54), ignored -> {});
+        assertFalse(guide.accept(page, ignored -> {}));
+        guide.accept(new Facts.MenuOpened(4, text("Chocolate Factory"), 54), ignored -> {});
+        assertFalse(guide.accept(page, ignored -> {}), "a late page of the menu before");
+        guide.accept(new Facts.MenuClosed(4), ignored -> {});
+        assertFalse(guide.accept(new Facts.MenuContents(4, page.items()), ignored -> {}));
+        guide.accept(new Facts.MenuOpened(3, text("Chocolate Factory"), 54), ignored -> {});
+        assertTrue(guide.accept(page, ignored -> {}));
+        assertTrue(item(guide, "lore.chocolate_factory.produces").done());
+    }
+
+    @Test
+    void aCityProjectTicksEachPartOnce() {
+        PatternCatalog projects = new PatternCatalog();
+        projects.unverified(CityProjectPatterns.PROJECT, CityProjectPatterns.OPEN, CityProjectPatterns.READY, CityProjectPatterns.COMPLETE,
+                CityProjectPatterns.AGAIN, CityProjectPatterns.TIME, CityProjectPatterns.SOON, CityProjectPatterns.HEADER,
+                CityProjectPatterns.COST, CityProjectPatterns.BITS);
+        RecordingGuide guide = new RecordingGuide(projects, List.of());
+        List<String> ticked = new ArrayList<>();
+        var marker = slot(4, "Project", "City Project");
+        assertFalse(guide.accept(new Facts.MenuContents(1, List.of(slot(4, "Project"), slot(11, "Contribute this component!"))),
+                item -> ticked.add(item.key().value())), "not a project without its marker");
+        var page = new Facts.MenuContents(1, List.of(marker, slot(10, "Coal", "Cost: 5,000 Bits"), slot(11, "Contribute this component!",
+                "Donation Cost:", "8x Enchanted Pork", "", "10x Glacite Jewel", "Click to contribute!")));
+        assertTrue(guide.accept(page, item -> ticked.add(item.key().value())));
+        assertEquals(List.of("fame.projects.project", "fame.projects.open", "fame.projects.ready", "fame.projects.cost_header",
+                "fame.projects.material"), ticked, "a cost counts only on an open part");
+        assertFalse(guide.accept(page, item -> ticked.add(item.key().value())));
+        ticked.clear();
+        assertTrue(guide.accept(new Facts.MenuContents(1, List.of(marker, slot(10, "Coal", "Contribute again: Soon!"),
+                slot(12, "Contribute this component!", "Cost: 5,000 Bits", "Contribute again: 1d 3h"),
+                slot(13, "Done", "Project is released!"))), item -> ticked.add(item.key().value())));
+        assertEquals(List.of("fame.projects.contribute", "fame.projects.soon", "fame.projects.bits", "fame.projects.time",
+                "fame.projects.completed"), ticked);
+        assertTrue(guide.remaining().isEmpty());
+    }
+
+    private static SlotItem slot(int index, String name, String... lore) {
+        return new SlotItem(index, "minecraft:coal", null, 1, text(name), List.of(lore).stream().map(RecordingGuideTest::text).toList());
     }
 }

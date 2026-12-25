@@ -533,4 +533,216 @@ class HudEditorTest {
         assertFalse(editor.selection().contains(notices));
         editor.resetAll();
     }
+
+    @Test
+    void aligningPutsCardsOnTheSharedEdgeOrMiddle() {
+        editor.select(purse, bits, timer); // the selection reaches from 10 to 390 and from 10 to 110
+        editor.align(HudEditor.Edge.RIGHT);
+        for (Id id : List.of(purse, bits, timer)) assertEquals(390, editor.rects().get(id).right(), 0.01, id.value());
+        editor.undo();
+        editor.align(HudEditor.Edge.CENTER_X);
+        for (Id id : List.of(purse, bits, timer)) assertEquals(200, editor.rects().get(id).centerX(), 0.01, id.value());
+        editor.undo();
+        editor.select(purse, timer);
+        editor.align(HudEditor.Edge.BOTTOM);
+        for (Id id : List.of(purse, timer)) assertEquals(30, editor.rects().get(id).bottom(), 0.01, id.value());
+        editor.undo();
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse), "one undo step");
+        editor.select(purse);
+        editor.align(HudEditor.Edge.CENTER_Y);
+        assertEquals(new Rect(10, 145, 60, 10), editor.rects().get(purse), "a card alone goes to the screen's middle");
+    }
+
+    @Test
+    void cardsAreSpacedEvenlyFromTopToBottom() {
+        editor.select(purse);
+        editor.nudge(100, 0);
+        editor.select(timer);
+        editor.nudge(0, 25);
+        editor.select(purse, bits);
+        editor.distribute(false);
+        assertEquals(new Rect(10, 100, 40, 10), editor.rects().get(bits), "two cards have nothing to space");
+        editor.select(purse, bits, timer); // 10 to 20, 35 to 55, 100 to 110
+        editor.distribute(false);
+        Rect t = editor.rects().get(timer);
+        assertEquals(20 + 30, t.y(), 0.01);
+        assertEquals(340, t.x(), 0.01, "sideways nothing moves");
+        assertEquals(10, editor.rects().get(purse).y(), 0.01);
+        assertEquals(100, editor.rects().get(bits).y(), 0.01);
+    }
+
+    @Test
+    void theKeysMoveScaleAndRedo() {
+        editor.select(bits);
+        editor.key(new KeyEvent(Key.UP, Modifiers.NONE));
+        editor.key(new KeyEvent(Key.DOWN, Modifiers.SHIFT));
+        assertEquals(109, editor.rects().get(bits).y());
+        editor.key(new KeyEvent(Key.PLUS, Modifiers.NONE));
+        assertEquals(40 * (1 + HudEditor.SCALE_STEP), editor.rects().get(bits).width(), 0.01);
+        editor.key(new KeyEvent(Key.MINUS, Modifiers.NONE));
+        assertEquals(40, editor.rects().get(bits).width(), 0.01);
+        editor.key(new KeyEvent(Key.Z, Modifiers.CTRL));
+        editor.key(new KeyEvent(Key.Z, Modifiers.CTRL));
+        assertEquals(40, editor.rects().get(bits).width(), 0.01);
+        editor.key(new KeyEvent(Key.Y, Modifiers.CTRL));
+        assertEquals(40 * (1 + HudEditor.SCALE_STEP), editor.rects().get(bits).width(), 0.01);
+        for (Key letter : List.of(Key.A, Key.Y, Key.Z)) {
+            assertFalse(editor.key(new KeyEvent(letter, Modifiers.NONE)), letter + " alone is not the editor's");
+        }
+        assertEquals(Set.of(bits), editor.selection());
+        editor.key(new KeyEvent(Key.ESCAPE, Modifiers.NONE));
+        assertTrue(editor.selection().isEmpty());
+        editor.key(new KeyEvent(Key.LEFT, Modifiers.NONE));
+        assertEquals(10, editor.rects().get(bits).x(), "nothing is selected, nothing moves");
+    }
+
+    @Test
+    void aSecondCtrlClickLetsACardGo() {
+        editor.select(purse, bits);
+        editor.pointerDown(at(20, 15, Modifiers.CTRL));
+        editor.pointerMove(at(120, 115, Modifiers.CTRL));
+        editor.pointerUp(at(120, 115, Modifiers.CTRL));
+        assertEquals(Set.of(bits), editor.selection());
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse), "that press drags nothing");
+        // A ctrl box adds to what is selected; a plain one starts over.
+        editor.pointerDown(at(330, 5, Modifiers.CTRL));
+        editor.pointerMove(at(395, 40, Modifiers.CTRL));
+        editor.pointerUp(at(395, 40, Modifiers.CTRL));
+        assertEquals(Set.of(bits, timer), editor.selection());
+        editor.pointerDown(at(200, 200));
+        editor.pointerUp(at(200, 200));
+        assertTrue(editor.selection().isEmpty());
+    }
+
+    @Test
+    void everyCornerKeepsTheOppositeOneInPlace() {
+        editor.select(timer); // 340,10 50 x 20
+        drag(340, 30, 290, 50, Modifiers.ALT);
+        assertEquals(new Rect(290, 10, 100, 40), editor.rects().get(timer));
+        editor.undo();
+        drag(340, 10, 315, 0, Modifiers.ALT);
+        assertEquals(new Rect(315, 0, 75, 30), editor.rects().get(timer));
+        editor.undo();
+        editor.toggleLocked();
+        drag(340, 30, 290, 50, Modifiers.ALT);
+        assertEquals(new Rect(340, 10, 50, 20), editor.rects().get(timer), "a locked card keeps its size");
+    }
+
+    @Test
+    void movesLandOnTheGridWhereNothingSnaps() {
+        editor.setGrid(25);
+        drag(20, 105, 133, 171, Modifiers.ALT); // 10,100 to 123,166
+        assertEquals(new Rect(125, 175, 40, 10), editor.rects().get(bits));
+    }
+
+    @Test
+    void withoutSnappingACardStaysWhereItIsDropped() {
+        editor.setSnapping(false);
+        drag(15, 105, 16, 26, Modifiers.NONE); // a pixel off the edge of the purse
+        assertInstanceOf(Placement.Target.Screen.class, layout.at(null, bits).orElseThrow().placement().target());
+        assertEquals(11, editor.rects().get(bits).x());
+    }
+
+    @Test
+    void onlyWhileActiveIsSwitchedForAllAndBackToWhatEachStartsWith() {
+        editor.select(purse, bits);
+        editor.toggleShow();
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE, editor.show(purse));
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE, editor.show(bits));
+        editor.select(bits);
+        editor.toggleShow();
+        assertNull(editor.entry(bits).show(), "what it starts with is no choice of the player");
+        editor.select(purse, bits);
+        editor.toggleShow();
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS, editor.show(purse), "a mixed selection first gets one state");
+    }
+
+    /** Its page and its row show the picked card, so the switch there is that card's. */
+    @Test
+    void onlyWhileActiveBelongsToThePickedCardOfASharedPlace() {
+        catalog.places.put(bits, purse);
+        editor.select(bits);
+        editor.toggleShow();
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE, editor.show(bits));
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS, editor.show(purse), "the card beside it is left alone");
+        editor.toggleShow();
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS, editor.show(bits));
+    }
+
+    @Test
+    void resettingASharedPlaceBringsBackAllItsCards() {
+        catalog.places.put(bits, purse);
+        editor.select(purse);
+        editor.toggleHidden();
+        editor.resetSelected();
+        assertFalse(editor.entry(purse).hidden() || editor.entry(bits).hidden());
+        assertTrue(layout.base().isEmpty());
+        editor.undo();
+        assertTrue(editor.off(purse));
+    }
+
+    private List<String> canvas() {
+        DrawList out = new DrawList();
+        HudEditorView.paint(editor, Themes.MODERN, out, new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        out.replay(painter);
+        return painter.calls;
+    }
+
+    private long guides() {
+        String colour = String.format(java.util.Locale.ROOT, "#%08X",
+                Themes.MODERN.color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.GUIDE));
+        return canvas().stream().filter(c -> c.startsWith("fill ") && c.endsWith(colour)).count();
+    }
+
+    @Test
+    void theCanvasSaysWhereADraggedCardIsAndWhatItLinesUpWith() {
+        editor.select(bits);
+        assertTrue(canvas().stream().noneMatch(c -> c.startsWith("text ")), "no numbers at rest");
+        editor.pointerDown(at(20, 105, Modifiers.ALT));
+        editor.pointerMove(at(120, 155, Modifiers.ALT));
+        assertTrue(canvas().stream().anyMatch(c -> c.startsWith("text 110, 150 ")), canvas().toString());
+        assertEquals(0, guides(), "Alt moves freely");
+        editor.pointerMove(at(21, 26));
+        assertTrue(guides() > 0, "a line where it meets the other card");
+        editor.pointerMove(at(120, 2, Modifiers.ALT));
+        String tag = canvas().stream().filter(c -> c.startsWith("text 110, 0 ")).findFirst().orElseThrow();
+        assertTrue(Float.parseFloat(tag.split(" ")[3].split(",")[1]) > 0, "at the top edge the numbers go below: " + tag);
+        editor.pointerUp(at(120, 2, Modifiers.ALT));
+        assertEquals(0, guides());
+        assertTrue(canvas().stream().noneMatch(c -> c.startsWith("text ")));
+    }
+
+    @Test
+    void theCanvasMarksWhereTheCardInHandCoversAnother() {
+        editor.select(bits);
+        editor.setSnapping(false);
+        editor.nudge(0, -50);
+        editor.select(purse);
+        editor.nudge(20, 45); // purse 30,55 60 x 10 over bits 10,50 40 x 10
+        String tint = String.format(java.util.Locale.ROOT, "#%08X", Themes.MODERN.color(
+                io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.WARNING) & 0xFFFFFF | 0x40000000);
+        assertTrue(canvas().contains("fill 30,55 20x5 " + tint), canvas().toString());
+        editor.select(timer);
+        editor.clearHover();
+        assertTrue(canvas().stream().noneMatch(c -> c.endsWith(tint)), "quiet unless one of the two is in hand");
+    }
+
+    @Test
+    void resettingEverythingIsOneStepAndLeavesOtherPlacesAlone() {
+        Id garden = Id.of("island.garden");
+        Id addon = Id.of("addon.card");
+        layout.put(null, addon, WidgetLayout.of(Placement.screen(Anchor.CENTER, 0, 0)));
+        editor.select(purse, bits);
+        editor.nudge(5, 5);
+        editor.setScope(garden);
+        editor.select(timer);
+        editor.nudge(-5, 5);
+        editor.setScope(null);
+        editor.resetAll();
+        assertEquals(Set.of(addon), layout.base().keySet(), "a card that is not installed now keeps its place");
+        assertTrue(layout.at(garden, timer).isPresent());
+        editor.undo();
+        assertEquals(Set.of(purse, bits, addon), layout.base().keySet());
+    }
 }

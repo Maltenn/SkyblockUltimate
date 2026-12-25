@@ -254,4 +254,24 @@ class ChatChannelTest {
             }
         }
     }
+
+    @Test
+    void everyWarningNamesTheChannel() {
+        game.kernel().settings().set(TITLE, true);
+        select("OFFICER");
+        assertTrue(game.alerts().getLast().contains("You are typing in Officer"), game.alerts().toString());
+        select("New Channel");
+        assertTrue(game.alerts().getLast().contains("Chat channel unknown"), game.alerts().toString());
+        chat(OPEN);
+        advance(270);
+        assertTrue(game.alerts().getLast().contains("DM Alex expires in 30s"), game.alerts().toString());
+        select("PARTY");
+        chat("You left the party.");
+        assertTrue(game.alerts().getLast().contains("Party is gone: you are typing in Party"), game.alerts().toString());
+        assertEquals(Ui.card(Ui.row("Chat", "Party · no party", Tone.WARNING), Ui.hint("/chat a to leave")),
+                card.content().apply(values));
+        assertEquals(4, game.alerts().size());
+        select("ALL");
+        assertEquals(4, game.alerts().size());
+    }
 }

@@ -176,4 +176,51 @@ class CarnivalTest {
         assertTrue(values.get(Carnival.CARD).isEmpty());
         assertFalse(game.session().mobs().wanted());
     }
+
+    private void dig(int x, int z) {
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.world.BlockChanged("minecraft:sand",
+                "minecraft:sandstone", new io.github.maltenn.skyblockultimate.api.world.Vec3(x, 72, z), now.toEpochMilli()));
+    }
+
+    private List<String> labels() {
+        game.ticks(4);
+        return game.services().worldShapes().shapes().stream()
+                .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Label.class::isInstance)
+                .map(s -> ((io.github.maltenn.skyblockultimate.api.world.Shape.Label) s).text()).toList();
+    }
+
+    @Test void fruitCluesStandWhereYouDug() {
+        board("⏣ Carnival");
+        chat("[NPC] Carnival Pirateman: Good luck, matey!");
+        dig(-109, 22);
+        chat("MINES! There are 2 bombs hidden nearby.");
+        assertTrue(labels().contains("2 bombs"), labels().toString());
+        dig(-107, 24);
+        chat("TREASURE! There is an Apple nearby.");
+        dig(-111, 20);
+        chat("ANCHOR! There are no fruits nearby!");
+        for (String text : List.of("2 bombs", "Apple", "none")) assertTrue(labels().contains(text), text + labels());
+        assertEquals(1, labels().stream().filter(t -> t.endsWith("% bomb") || t.contains("% bomb ")).count());
+        game.kernel().settings().set(Carnival.SHOW_FRUIT_LABELS, false);
+        game.kernel().settings().set(Carnival.SHOW_FRUIT_SOLVER, false);
+        assertTrue(labels().isEmpty(), labels().toString());
+    }
+
+    @Test void hiddenPartsReadNothing() {
+        var settings = game.kernel().settings();
+        settings.set(Carnival.SHOW_SHOOTOUT, false);
+        settings.set(Carnival.SHOW_FISH, false);
+        board("⏣ Carnival");
+        chat(START);
+        assertFalse(game.session().mobs().wanted());
+        settings.set(Carnival.SHOW_SHOOTOUT, true);
+        assertTrue(game.session().mobs().wanted());
+        board("⏣ Carnival","Catch a Fish","Catch Streak: 3");
+        assertFalse(game.session().mobs().wanted());
+        settings.set(Carnival.SHOW_GOAL_LINE, false);
+        shooting();
+        chat(DONE);
+        assertTrue(events.contains("carnival.goal_done"));
+        assertTrue(lines.isEmpty());
+    }
 }

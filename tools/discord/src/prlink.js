@@ -59,15 +59,21 @@ export async function checkPr(gh, pr, { claim = true } = {}) {
     }
     if (!claim) continue;
     const names = labelNames(issue);
-    if (!holders.length) await gh.addAssignees(n, [author]);
-    if (!names.includes(LABELS.doing.name)) {
-      await gh.updateIssue(n, { labels: [...names.filter((l) => l !== LABELS.idea.name), LABELS.doing.name] });
-    }
-    if (!holders.length || !names.includes(LABELS.doing.name)) {
-      await gh.comment(n, `🔨 Claimed for @${author} by PR #${pr.number}${links.closes.includes(n) ? ' (closes this on merge)' : ''}.`);
-      messages.push(`Claimed #${n} for @${author}.`);
-    } else {
-      messages.push(`#${n} is @${author}'s and in progress.`);
+    try {
+      if (!holders.length) await gh.addAssignees(n, [author]);
+      if (!names.includes(LABELS.doing.name)) {
+        await gh.updateIssue(n, { labels: [...names.filter((l) => l !== LABELS.idea.name), LABELS.doing.name] });
+      }
+      if (!holders.length || !names.includes(LABELS.doing.name)) {
+        await gh.comment(n, `🔨 Claimed for @${author} by PR #${pr.number}${links.closes.includes(n) ? ' (closes this on merge)' : ''}.`);
+        messages.push(`Claimed #${n} for @${author}.`);
+      } else {
+        messages.push(`#${n} is @${author}'s and in progress.`);
+      }
+    } catch (e) {
+      // A pull request from a fork runs with a read-only token: the link still counts.
+      if (!/ failed: 403 /.test(e.message)) throw e;
+      messages.push(`#${n} is linked. This run may not claim it (a pull request from a fork): a maintainer can.`);
     }
   }
   return { ok, messages };

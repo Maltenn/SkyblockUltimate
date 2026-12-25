@@ -200,7 +200,11 @@ public final class AuctionSearch implements Feature {
                     return;
                 }
                 var match = SEARCH_TITLE.compiled().matcher(menu.title());
-                if (match.matches()) remember(match.group("term"), !menu.title().endsWith("\""));
+                if (match.matches()) {
+                    // Without a sign in between, the player comes back from one of the auctions.
+                    boolean back = event.previous().isPresent() && draft.isBlank();
+                    remember(match.group("term"), !menu.title().endsWith("\""), back);
+                }
                 draft = "";
                 previous = null;
                 offered = null;
@@ -216,7 +220,7 @@ public final class AuctionSearch implements Feature {
         if (!updated.equals(books.get(next))) settings.set(next.recent, updated.formatRecent());
     }
 
-    private void remember(String term, boolean truncated) {
+    private void remember(String term, boolean truncated, boolean back) {
         int limit = settings.get(HISTORY).intValue();
         if (limit == 0) return;
         if (truncated) {
@@ -230,7 +234,7 @@ public final class AuctionSearch implements Feature {
         }
         SearchBook book = books.get(SearchPlace.AUCTION);
         SearchBook updated = book.remember(term, limit);
-        if (updated == book) return;
+        if (updated == book || back && updated.equals(book)) return;
         String query = updated.recent().getFirst();
         if (!updated.equals(book)) settings.set(RECENT, updated.formatRecent());
         last.set(query);

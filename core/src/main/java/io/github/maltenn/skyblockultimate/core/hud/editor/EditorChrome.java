@@ -617,7 +617,7 @@ public final class EditorChrome {
         float nameW = Math.round(measurer.width(name, TextStyle.MEDIUM)) + 2 * PAD;
         float pctW = scaleWidth();
         float divider = 2 * DIVIDER_AIR + 1;
-        boolean allAlways = selected.stream().allMatch(id -> editor.show(id) == Show.ALWAYS);
+        boolean allAlways = selected.stream().allMatch(id -> editor.show(editor.face(id)) == Show.ALWAYS);
         float w = nameW + divider + CONTROL + pctW + CONTROL + divider + 2 * CONTROL + 2 * INSET;
         float h = STRIP_HEIGHT;
         Rect bar = barPlace(editor, work, w, h, width, height);

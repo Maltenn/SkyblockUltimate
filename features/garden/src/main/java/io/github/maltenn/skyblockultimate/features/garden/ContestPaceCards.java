@@ -95,7 +95,7 @@ final class ContestPaceCards {
         return Ui.card(header, groups);
     }
 
-    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history) {
+    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history, boolean fortune) {
         var rows = new ArrayList<Element>();
         for (String crop : book.newestFirst()) {
             Bracket target = ContestPace.target(choice, book.best(crop));
@@ -106,8 +106,11 @@ final class ContestPaceCards {
             long pace = book.pace(crop);
             if (pace > 0) {
                 double minutes = (double) estimate.score() / pace;
-                if (minutes > 20) {
-                    text += " · needs " + Math.ceil(minutes / 2) / 10 + "× pace";
+                if (minutes > ContestPace.MINUTES) {
+                    long had = book.fortune(crop);
+                    long need = fortune ? ContestPace.fortune(estimate.score(), pace, had) : 0;
+                    text += need > had ? String.format(Locale.ROOT, " · needs ~%,d Fortune (+%,d)", need, need - had)
+                            : " · needs " + Math.ceil(minutes / 2) / 10 + "× pace";
                 } else {
                     text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }
@@ -116,6 +119,39 @@ final class ContestPaceCards {
             if (rows.size() == 5) break;
         }
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Medal targets"), rows);
+    }
+
+    /** What each medal takes at the pace and fortune of the player's last farming of a crop, for the contest hover. */
+    record Goals(long pace, long fortune, Map<Bracket, Long> needed) {}
+
+    record Plan(Map<String, Goals> crops) {}
+
+    static Map<String, Goals> goals(ContestMedalBook book, Optional<Boolean> perk, int history) {
+        var all = new HashMap<String, Goals>();
+        for (String crop : book.newestFirst()) {
+            long pace = book.pace(crop), had = book.fortune(crop);
+            var needed = new EnumMap<Bracket, Long>(Bracket.class);
+            book.estimates(crop, perk, history).forEach((bracket, estimate) -> {
+                long need = ContestPace.fortune(estimate.score(), pace, had);
+                if (need > 0) needed.put(bracket, need);
+            });
+            if (!needed.isEmpty()) all.put(crop, new Goals(pace, had, needed));
+        }
+        return Map.copyOf(all);
+    }
+
+    static List<Element> fortuneRows(Goals goals) {
+        var rows = new ArrayList<Element>();
+        rows.add(Ui.hint(String.format(Locale.ROOT, "At your %s/min with %,d Fortune", score(goals.pace), goals.fortune)));
+        for (Bracket b : List.of(Bracket.values()).reversed()) {
+            Long need = goals.needed.get(b);
+            if (need == null) continue;
+            boolean enough = need <= goals.fortune;
+            rows.add(Ui.row(b.title(), enough ? "enough Fortune"
+                    : String.format(Locale.ROOT, "~%,d Fortune (+%,d)", need, need - goals.fortune),
+                    enough ? Tone.SUCCESS : Tone.NEUTRAL));
+        }
+        return rows;
     }
 
     static String reached(ContestPaceState.Crossing crossing, Card card) {

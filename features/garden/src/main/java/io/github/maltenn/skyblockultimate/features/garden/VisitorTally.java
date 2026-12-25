@@ -64,11 +64,23 @@ final class VisitorTally {
     private final Store store;
     private final Map<String, Optional<History>> cache = new HashMap<>();
     private final Deque<Recent> recent = new ArrayDeque<>();
+    private final Set<String> charmed = new TreeSet<>();
 
     VisitorTally(Store store) {
         this.store = store;
         store.label("recent").stream().flatMap(String::lines).map(Recent::decode)
                 .flatMap(Optional::stream).limit(20).forEach(recent::add);
+        store.label("charmed").stream().flatMap(String::lines).map(String::strip)
+                .filter(name -> !name.isEmpty()).limit(500).forEach(charmed::add);
+    }
+
+    /** Visitors whose last offer said that they are charmed. */
+    Set<String> charmed() {
+        return Collections.unmodifiableSet(charmed);
+    }
+
+    void charmed(String name, boolean now) {
+        if (now ? charmed.add(name) : charmed.remove(name)) store.setLabel("charmed", String.join("\n", charmed));
     }
 
     static String key(String name) {

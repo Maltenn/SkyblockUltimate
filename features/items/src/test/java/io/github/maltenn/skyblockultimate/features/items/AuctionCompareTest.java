@@ -266,4 +266,27 @@ class AuctionCompareTest {
         assertTrue(mark(17).isEmpty());
         assertTrue(value("cheap", Long.class).isEmpty());
     }
+
+    private String panel() {
+        var canvas = new TextCanvas(220, 100);
+        game.services().menuPanels().drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void theListingCardSaysFairCheapOrUnknown() {
+        open("BIN Auction View", null, item("Blade", "Buy it now: 1,020 coins"));
+        assertTrue(panel().contains("Fair +2%") && panel().contains("Lowest BIN"), panel());
+        assertTrue(lines().contains("Fair: +2% vs 3d typical"), lines().toString());
+        open("BIN Auction View", null, item("Blade", "Buy it now: 800 coins"));
+        assertTrue(panel().contains("Cheap -20%"), panel());
+        open("BIN Auction View", null, item("Blade", "Buy it now: 500 coins"));
+        assertTrue(panel().contains("Steal -50%"), panel());
+        var odd = ItemReader.read(ItemReader.parseJson("{\"id\":\"NOBODY_SELLS\"}"), "Odd",
+                List.of("Buy it now: 500 coins"), 1).orElseThrow();
+        open("BIN Auction View", null, odd);
+        assertTrue(panel().contains("Unknown") && panel().contains("?"), panel());
+        assertEquals("unknown", value("view", String.class).orElseThrow());
+        assertTrue(warnings.isEmpty() && game.alerts().isEmpty());
+    }
 }

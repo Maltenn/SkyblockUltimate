@@ -49,9 +49,15 @@ public final class MayorPanel implements Feature {
      */
     public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.mayor.soon_minutes", 5, 0, 30);
 
+    /** The minister under the mayor in Calendar and Events. */
+    public static final Setting<Boolean> CALENDAR = Setting.toggle("everyday.mayor.calendar", true);
+
     @Override
     public void activate(FeatureContext context) {
         var session = new Session(context);
+        var settings = context.service(Settings.class);
+        CalendarNotes.add(context, (menu, item) -> settings.get(CALENDAR)
+                ? MinisterNote.lines(menu, item, session.current()) : List.of());
         var state = context.service(SkyblockState.class);
         session.tab = state.tabList().widget("Election");
         session.update();
@@ -164,6 +170,12 @@ public final class MayorPanel implements Feature {
 
         private <T> ValuePublisher<T> publish(String id, Class<T> type) {
             return context.own(context.service(Values.class).publish(ValueKey.of(id, type)));
+        }
+
+        /** The election of the term that runs now, null while unknown or from an older term. */
+        Snapshot current() {
+            int year = Term.at(clock.instant()).year();
+            return election.snapshot().filter(s -> s.year() == year).orElse(null);
         }
 
         void learn(String mayor) {

@@ -1032,4 +1032,62 @@ class StudioPageTest {
         click("Add");
         assertEquals(List.of("y".repeat(64), "y".repeat(62) + " 2"), content.rules().stream().map(CustomContent.Rule::name).toList());
     }
+
+    private List<String> lines() {
+        return content.widgets().getFirst().lines().stream().map(Template::source).toList();
+    }
+
+    @Test
+    void enterGoesDownTheLinesAndTheCrossTakesOneOut() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        click(page.control("line0"));
+        assertNull(page.control("remove0"), "a widget keeps its last line");
+        key(Key.ENTER);
+        type("b");
+        key(Key.ENTER);
+        type("c");
+        click(page.control("line0"));
+        key(Key.ENTER);
+        assertEquals("line1", focusedId(), "to the next line, no new one");
+        assertEquals(List.of("a", "b", "c"), lines());
+        click(page.control("remove1"));
+        assertEquals("line1", focusedId());
+        key(Key.TAB);
+        assertEquals(List.of("a", "c"), lines());
+        click(page.control("remove1"));
+        assertEquals("line0", focusedId());
+        key(Key.TAB);
+        assertEquals(List.of("a"), lines());
+        assertNull(page.control("remove0"));
+    }
+
+    @Test
+    void aRuleIsSwitchedOffAndOnWithoutLosingAnything() {
+        content.putRule(RuleSpec.parse("joins", "chat \"joined\" do sound ping"));
+        open(true);
+        click(page.control("on"));
+        events.post(new ChatReceived("Kim joined"));
+        assertEquals(List.of(), shown);
+        click(page.control("on"));
+        events.post(new ChatReceived("Kim joined"));
+        assertEquals(List.of("sound PING"), shown);
+    }
+
+    @Test
+    void aChatLineIsChangedIntoAnother() {
+        content.putRule(RuleSpec.parse("joins", "chat \"joined\" do sound ping"));
+        open(true);
+        assertNull(page.control("textreplace"));
+        choose("hide", 2);
+        click(page.control("textreplace"));
+        type("Hello ");
+        click(page.control("valuetextreplace"));
+        key(Key.ENTER);
+        assertEquals("", page.message());
+        assertEquals("Hello {message}", content.rules().getFirst().replace().orElseThrow().source());
+        choose("hide", 0);
+        assertTrue(content.rules().getFirst().replace().isEmpty());
+        assertFalse(content.rules().getFirst().hide());
+    }
 }
