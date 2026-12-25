@@ -1540,7 +1540,7 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
   reward supplies the game's attendance total. This timer is separate from star crashes.
 - **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
   enables the row. The sidebar gives the remaining pool and personal deliveries.
-  Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
+  Deliver at least 10 for rewards. Filling him doubles rewards; how much that takes depends on the lobby (100 to 200). The panel shows
   how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 

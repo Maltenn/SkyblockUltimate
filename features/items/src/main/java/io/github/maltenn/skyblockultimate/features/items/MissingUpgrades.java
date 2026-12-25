@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -59,7 +60,7 @@ final class MissingUpgrades {
         boolean weapon = WEAPONS.contains(type);
         boolean armor = ARMOR.contains(type);
         List<Missing> out = new ArrayList<>();
-        if (!item.recombobulated()) out.add(part("Recombobulator", 1, "RECOMBOBULATOR_3000", prices));
+        if (!item.recombobulated() && recombobulates(item, upgrades)) out.add(part("Recombobulator", 1, "RECOMBOBULATOR_3000", prices));
         // Only the line says so: accessories, wands and some gear take none.
         if (item.reforge().isEmpty() && item.lore().stream()
                 .anyMatch(line -> ReforgePatterns.CAN_REFORGE.compiled().matcher(line.strip()).matches())) {
@@ -90,6 +91,11 @@ final class MissingUpgrades {
         return out;
     }
 
+    /** Hypixel's item list names those that never take one, such as the Book of Progression and the Voter's Badges. */
+    private static boolean recombobulates(SkyblockItem item, ItemUpgrades upgrades) {
+        return upgrades == null || upgrades.facts(item.id()).flatMap(CatalogFacts::recombobulatable).orElse(true);
+    }
+
     private static void extra(SkyblockItem item, Extra extra, Prices prices, List<Missing> out) {
         for (var row : UpgradeTable.load().rows()) {
             if (!row.label().equals(extra.label())) continue;
@@ -110,7 +116,10 @@ final class MissingUpgrades {
             return;
         }
         if (item.stars() >= levels.size()) return;
-        boolean master = item.stars() >= upgrades.starCosts(item.id()).size();
+        int normal = upgrades.starCosts(item.id()).size();
+        boolean master = item.stars() >= normal;
+        // Master stars only count in Master Mode, so they are missing only once the player began to add them.
+        if (master && item.stars() == normal) return;
         out.add(new Missing(count(master ? "master star" : "star", levels.size() - item.stars()),
                 coins(levels.subList(item.stars(), levels.size()), prices)));
     }

@@ -348,6 +348,9 @@ class BingoTest {
             assertTrue(guide.month().matches("[A-Z][a-z]{2} 20\\d\\d"), guide::month);
             assertFalse(guide.how().isBlank());
             assertFalse(guide.how().contains("SkyHanni"), guide::how);
+            // Gone with 0.28 or before: tools/bingo/guide_fixes.py.
+            for (String old : List.of("Mining 12", "Mining Level 12", "Fishing Minion", "fishing minion", "Dirt Bottle", "Sunder", "opper"))
+                assertFalse((guide.was() + guide.how()).contains(old), guide::how);
         }
         assertEquals(List.of("one two", "three"), BingoGuides.wrap("one two three", 7, 9));
         assertEquals(List.of("one two …"), BingoGuides.wrap("one two three", 7, 1));

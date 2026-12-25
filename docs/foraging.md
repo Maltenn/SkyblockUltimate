@@ -1617,7 +1617,7 @@ Levels describe the destination and stay off the card.
 | A Helping Hand | Kelly | Spruce Woods | 128 Spruce Logs | Dark Thicket | III |
 | The Campfire Cult | Ryan | Dark Thicket | Stand in the campfire for Trial of Fire I, then 256 Dark Oak Logs | Savanna Woodland | IV |
 | The Rebuild | Worker Xavier then Melody | Savanna Woodland | 512 Acacia Logs | Jungle Island | V |
-| Mole Problems | Molbert | Jungle Island | Count withheld pending a trap check | Galatea | XII |
+| Mole Problems | Molbert | Jungle Island | 512 Jungle Logs, then three traps to place | Galatea | XII |
 
 Trial of Fire and Trials of Fire both match The Campfire Cult. Xavier also
 matches Worker Xavier. The sidebar objective appears only when it names a
@@ -1669,8 +1669,8 @@ searches wait for an open quest. Shapes change only when their target changes.
 - Capture each objective, arrow and progress line. Check all five wiki amounts.
 - Capture the /quests title, item names, progress lore and SkyBlock Leveling task
   lore beyond line 14. Check when completion appears after a hand-in.
-- Check plain NPC tags and CLICK lines, Xavier versus Melody, and whether Mole
-  Problems asks for 512 Jungle Logs as summarized on the wiki or trap placement.
+- Check plain NPC tags and CLICK lines, Xavier versus Melody, and the objective lines of the traps in Mole
+  Problems after its 512 Jungle Logs (wiki, Molbert and Quests).
 - We assume plain logs only. Verify whether NPCs accept enchanted logs or take logs from sacks.
 
 ### Not in this run

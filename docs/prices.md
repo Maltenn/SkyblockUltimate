@@ -371,17 +371,18 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
 the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
 
-- everything: Recombobulator, and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
+- everything: Recombobulator, unless Hypixel's item list says it never takes one (Book of Progression, Runebook, Voter's
+  Badges and others), and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
   vacuum says so, so none of them is missing one);
 - weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
 - Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
   Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
-- stars, then master stars, and gem slots that are open and empty or still locked, from Hypixel's item list, with the
+- stars, master stars once the item has its first (they only count in Master Mode), and gem slots that are open and empty or still locked, from Hypixel's item list, with the
   cost of the essence, gems and coins.
 
 The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
 books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
-several that exclude each other it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
+several that exclude each other (Luck and Chance are part of Looting since 0.27.3 and never named) it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
 missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
 
 On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
@@ -3757,8 +3758,8 @@ clears the history.
 Record the fields in [game state](game-state.md#evolving-items-and-stacking-progress-615)
 while carrying each item, including Discrite in the Rift. Check Training Weights
 units and span, the refined forms at 300 hours and whether their UUIDs survive.
-Measure server update intervals for all seven stacking counters. Compare Absorb
-and Cultivating above 100k with Skyblocker's different thresholds. Check lagging
+Measure server update intervals for all seven stacking counters. Absorb and Cultivating follow
+the shorter goals of 0.27.1 and spring 2026 (wiki; for Absorb SkyHanni-REPO still has the old ones). Check lagging
 Compact levels and Hecatomb V (20 runs in the shared ladder).
 
 ### Not done yet
@@ -4866,7 +4867,9 @@ by new minion tiers (for minions whose tiers the Crafted Minions menu has shown)
 `@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
 may still be locked. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
-Iron"). Profit then compares with selling the materials that really go in. **Open Hypixel's recipe page** on a recipe runs
+Iron"). Profit then compares with selling the materials that really go in.
+A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
+"Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.
 
 `items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`

@@ -12,20 +12,20 @@ import java.util.stream.Collectors;
 record GuideMenuRead(Map<String, Count> counts, int skipped) {
     record Count(int found, int total) {}
 
-    /** The names Hypixel gave these islands, as in SkyHanni's IslandType. */
+    /** The names Hypixel gave these islands, as in SkyHanni's IslandType, and since 0.28 as the live guide writes them. */
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("Hub", "hub"), Map.entry("The Park", "foraging_1"),
-            Map.entry("The Farming Islands", "farming_1"), Map.entry("Gold Mine", "mining_1"),
+            Map.entry("The Farming Islands", "farming_1"), Map.entry("Golemforge", "mining_1"),
             Map.entry("Deep Caverns", "mining_2"), Map.entry("Dwarven Mines", "mining_3"),
             Map.entry("Spider's Den", "combat_1"), Map.entry("The End", "combat_3"),
             Map.entry("Crimson Isle", "crimson_isle"), Map.entry("Dungeon Hub", "dungeon_hub"),
             Map.entry("Jerry's Workshop", "winter"), Map.entry("The Rift", "rift"),
             Map.entry("Moonglade Marsh", "foraging_2"), Map.entry("Torrhus Canyon", "foraging_3"),
             Map.entry("Crystal Hollows", "crystal_hollows"), Map.entry("Backwater Bayou", "fishing_1"),
-            Map.entry("Critter Safari", "safari"), Map.entry("Lotus Atoll", "lotus_atoll"));
-    /** Other names of the same places. Since 0.28 the live guide writes Golemforge and Safari. */
-    private static final Map<String, String> OTHER_NAMES = Map.of("Golemforge", "mining_1", "Galatea", "foraging_2",
-            "Safari", "safari");
+            Map.entry("Safari", "safari"), Map.entry("Lotus Atoll", "lotus_atoll"));
+    /** Other names of the same places, two of them from before 0.28. */
+    private static final Map<String, String> OTHER_NAMES = Map.of("Gold Mine", "mining_1", "Galatea", "foraging_2",
+            "Critter Safari", "safari");
     private static final Map<String, String> BY_ID = NAMES.entrySet().stream()
             .collect(Collectors.toUnmodifiableMap(entry -> Islands.id(entry.getValue()), Map.Entry::getKey));
 

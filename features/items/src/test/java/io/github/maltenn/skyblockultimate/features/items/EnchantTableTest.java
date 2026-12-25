@@ -21,6 +21,26 @@ class EnchantTableTest {
         assertEquals(Grade.TABLE, EnchantTable.classify("efficiency", 5, "DUNGEON PICKAXE", none));
     }
 
+    /** Cultivating since spring 2026, Absorb since 0.27.1. Both were 300k, 1.5M and 5M in the middle before. */
+    @Test
+    void stackingGoalsOfToday() {
+        var today = List.of(1_000, 5_000, 25_000, 100_000, 250_000, 1_000_000, 2_500_000, 10_000_000, 25_000_000);
+        assertEquals(today, EnchantTable.MILESTONES.get("cultivating"));
+        assertEquals(today, EnchantTable.MILESTONES.get("absorb"));
+        assertEquals(1_000_000, EnchantTable.MILESTONES.get("compact").getLast());
+        EnchantTable.MILESTONES.forEach((id, goals) -> {
+            assertEquals(9, goals.size(), id);
+            assertEquals(goals.stream().sorted().distinct().toList(), goals, id);
+        });
+    }
+
+    /** Taken out of the game: Sunder in 0.24.3, Smelting Touch in 0.28. */
+    @Test
+    void removedEnchantmentsHaveNoLevels() {
+        for (String id : List.of("sunder", "smelting_touch"))
+            assertEquals(Grade.UNKNOWN, EnchantTable.classify(id, 1, "", OptionalInt.empty()), id);
+    }
+
     @Test
     void todaysKeysHaveTheirCaps() {
         var none = OptionalInt.empty();

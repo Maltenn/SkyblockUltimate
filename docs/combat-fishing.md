@@ -3596,7 +3596,7 @@ All keys start with `fishing.barn_timer.` and apply immediately.
   when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
   gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
 - `total_cap` (60, range 0–200) sets the nearby threshold. Zero hides the row and disables
-  its warning. `total_alert` starts off. Both cap defaults are community estimates.
+  its warning. On Galatea the lobby holds 30 (wiki), so 30 is the most there. `total_alert` starts off. Both cap defaults are community estimates.
 - `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
   `despawn_warn_seconds` (30, range 5–120) remaining.
 - `near_cap_alert` and `despawn_alert` start off. All other switches start on. `title` shows two-second titles with a two-second minimum gap.
@@ -7011,13 +7011,13 @@ that differs from the usual one for Diana. Targets come from SBO's `diana.json` 
 in the ranking, because damage and survival are not estimated.
 
 **Not from gear.** Magic Find ➜ Flat Bonuses and Tracking ➜ Flat Bonuses list every source you have. Beside them a card
-says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the Community Shop upgrade,
+says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the free Community Shop upgrade, the Magic Find attribute,
 accessories, Brain Food, Enderman Slayer 9 and the two Carnival perks. The most comes first, with its price when nothing of
 it is there, or the way to get it. Things that only count for a while (Booster Cookie, God Potion, beacon, cake, mayor) are never
 called missing. The page has to be complete: every page of it, without a line such as "And 6 more...", outside the Rift. The
 perks come from Tasks ➜ Event. What was not read is asked for, not called missing. The other panels show one line, such as
 "Not from gear: +22.5 Magic Find left". `sources` turns all of it off, `hide` takes the ids in `diana_sources.csv`. The
-amounts are SBO's (`diana.json`, Apache-2.0) and not checked live, nor how a source is named that we do not own.
+amounts are SBO's (`diana.json`, Apache-2.0), the attribute is ours, and they are not checked live, nor how a source is named that we do not own.
 
 **Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
 (+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).

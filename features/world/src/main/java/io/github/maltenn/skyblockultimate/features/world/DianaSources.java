@@ -32,6 +32,7 @@ final class DianaSources {
 
     static final List<Source> ALL = load();
     static final int ROWS = 8;
+    private static final String ATTRIBUTE = "MAGIC_FIND_ATTRIBUTE";
     private static final String LABEL = "sources1";
     /** Amount by {@link Source#key()}, 0 when the page was read without it. No entry: never read. */
     private final Map<String, Double> have = new TreeMap<>();
@@ -115,7 +116,9 @@ final class DianaSources {
         var parts = new ArrayList<String>();
         for (String stat : List.of("Magic Find", "Tracking")) {
             if (!known(stat)) return "Other sources: open " + stat + " ➜ Flat Bonuses";
-            double left = steps(stat, hide, id -> Optional.empty()).stream().mapToDouble(Step::missing).sum();
+            // The attribute stands in the gear panel's own list already.
+            double left = steps(stat, hide, id -> Optional.empty()).stream()
+                    .filter(s -> !s.source().id().equals(ATTRIBUTE)).mapToDouble(Step::missing).sum();
             if (left > .01) parts.add("+" + DianaGearCard.number(Math.round(left * 10) / 10d) + " " + stat);
         }
         return parts.isEmpty() ? "" : "Not from gear: " + String.join(", ", parts) + " left";

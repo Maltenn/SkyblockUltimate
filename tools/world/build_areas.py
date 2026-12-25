@@ -72,6 +72,9 @@ PLACES = {
 # d4765041f8a1c2bc9b0e817265a3ba722a6cd00b, MIT. And two events under the name a player would type, at the NPC to talk to.
 EXTRA = {"hub": [("npc", "Baker", (-6, 71, -47)), ("place", "New Year Celebration", "Baker"),
                  ("place", "Spooky Festival", "Fear Mongerer")]}
+# One more place of somebody the graphs have once. The second Bartender came to the Combat Settlement in 0.26.1 (wiki, Bartender,
+# read 2026-12-25); the graphs have the one in the Tavern.
+MORE = {"hub": [("npc", "Bartender", (-41, 69, -73))]}
 # What such a place is tagged with: one mob has a place of its own only where it is listed above.
 PLACE_TAGS = {"poi", "rift_eye", "grind_mobs", "crimson_miniboss"}
 # The lift operators are people, whichever tag they got.
@@ -180,6 +183,10 @@ def main(folder, commit):
             if (KINDS.index(kind), text) in here:
                 raise ValueError(f"The graphs have {text} now")
             here[KINDS.index(kind), text] = here[KINDS.index("npc"), at] if isinstance(at, str) else [at]
+        for kind, text, at in MORE.get(island, ()):
+            known = here[KINDS.index(kind), text]
+            if min(math.dist(at, p) for p in known) > SAME[kind]:
+                here[KINDS.index(kind), text] = sorted([*known, at])
         for (kind, text), points in sorted(here.items()):
             if re.search("[,|;]", text):
                 raise ValueError(f"Does not fit our format: {text}")
@@ -194,6 +201,7 @@ def main(folder, commit):
             "foot height: beside an NPC, just inside an area.",
             "Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration",
             "and Spooky Festival are our names for the places of Baker and Fear Mongerer.",
+            "The Bartender at the Combat Settlement is from the wiki.",
             "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
             "the same in every lobby, not the structures."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",

@@ -7,6 +7,7 @@
 # foot height: beside an NPC, just inside an area.
 # Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration
 # and Spooky Festival are our names for the places of Baker and Fear Mongerer.
+# The Bartender at the Combat Settlement is from the wiki.
 # The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is
 # the same in every lobby, not the structures.
 island,kind,name,places
@@ -70,7 +71,7 @@ hub,npc,Auction Master,-39 72 -13
 hub,npc,Baha,113 68 -31
 hub,npc,Baker,-6 71 -47
 hub,npc,Banker,-29 72 -38
-hub,npc,Bartender,-84 74 -134
+hub,npc,Bartender,-84 74 -134;-41 69 -73
 hub,npc,Bea,12 72 -59
 hub,npc,Biblio,7 79 10
 hub,npc,Bingo,2 78 4

@@ -23,7 +23,7 @@ public final class BingoMinions implements Feature {
     static final String HAD = "had";
     /** Their first tier comes from a slayer or a quest, not from materials alone. */
     private static final Set<String> LOCKED = Set.of("REVENANT_GENERATOR", "TARANTULA_GENERATOR", "VOIDLING_GENERATOR",
-            "INFERNO_GENERATOR", "VAMPIRE_GENERATOR");
+            "INFERNO_GENERATOR", "VAMPIRE_GENERATOR", "SVEN_GENERATOR");
 
     private Values values;
     private Settings settings;
