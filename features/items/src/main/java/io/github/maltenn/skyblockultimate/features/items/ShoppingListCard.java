@@ -3,11 +3,18 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
+import java.util.function.Function;
 
 record ShoppingListCard(Element normal, Element details) {
     static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode) {
+        return build(plan, limit, islands, mode, currency -> OptionalLong.empty());
+    }
+
+    /** @param balance how much of a shop currency the player has, by its id */
+    static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode,
+                                  Function<String, OptionalLong> balance) {
         if (plan.leaves().isEmpty() || !allowed(islands, mode)) return null;
-        var rows = rows(plan, limit);
+        var rows = rows(plan, limit, balance);
         if (plan.progress() > 0) rows.add(Ui.meter((float) plan.progress()));
         var details = new ArrayList<Element>();
         plan.errors().forEach(e -> details.add(Ui.hint(e)));
@@ -23,7 +30,10 @@ record ShoppingListCard(Element normal, Element details) {
                     Format.coins(Math.abs(plan.instant() - plan.order()))));
         }
         for (var leaf : plan.leaves()) {
-            if (!plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
+            var shop = leaf.price().shop();
+            if (shop.isPresent()) {
+                if (!shop.get().where().isEmpty()) details.add(Ui.hint(leaf.name() + ": " + shop.get().where()));
+            } else if (!plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
                 details.add(Ui.hint("no price: " + leaf.name()));
             if (!leaf.stock().age().isEmpty()) details.add(Ui.hint(leaf.name() + leaf.stock().suffix()));
         }
@@ -49,13 +59,37 @@ record ShoppingListCard(Element normal, Element details) {
         if (order > 0) rows.add(Ui.row("Buy order", (approximate ? "~" : "") + Format.coins(order)));
     }
 
+    /** The sum of each shop currency, where it says more than the one row that costs it. */
+    private static void currencies(List<Element> rows, ShoppingListPlan plan, Function<String, OptionalLong> balance) {
+        var need = new LinkedHashMap<String, Long>();
+        var names = new HashMap<String, String>();
+        var twice = new HashSet<String>();
+        for (var leaf : plan.leaves()) {
+            leaf.price().shop().ifPresent(shop -> {
+                if (names.put(shop.currency(), shop.name()) != null) twice.add(shop.currency());
+                need.merge(shop.currency(), shop.cost(leaf.units()), ShopOffer::add);
+            });
+        }
+        need.forEach((currency, sum) -> {
+            var have = balance.apply(currency);
+            if (have.isPresent()) rows.add(Ui.row(names.get(currency), count(have.getAsLong()) + "/" + count(sum),
+                    have.getAsLong() >= sum ? Tone.SUCCESS : Tone.NEUTRAL));
+            else if (twice.contains(currency)) rows.add(Ui.row(names.get(currency), count(sum)));
+        });
+    }
+
     static List<Element> rows(ShoppingListPlan plan, int limit) {
+        return rows(plan, limit, currency -> OptionalLong.empty());
+    }
+
+    private static List<Element> rows(ShoppingListPlan plan, int limit, Function<String, OptionalLong> balance) {
         var rows = new ArrayList<Element>();
         for (var leaf : plan.leaves().stream().limit(limit).toList()) {
             String text = (leaf.stock().uncertain() ? "~" : leaf.stock().mark()) + "×" + count(leaf.units());
             double cost = leaf.total(plan.orders());
             if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "~" : "") + Format.coins(cost);
-            String chip = switch (leaf.price().route()) {
+            var shop = leaf.price().shop();
+            String chip = shop.isPresent() ? shop.get().text(leaf.units()) : switch (leaf.price().route()) {
                 case AUCTION -> "AH";
                 case FORGE -> "Forge";
                 case GATHER -> "Gather";
@@ -65,6 +99,7 @@ record ShoppingListCard(Element normal, Element details) {
         }
         if (plan.cost() > 0) rows.add(Ui.row("Total",
                 (plan.orders() && approximate(plan) ? "~" : "") + Format.coins(plan.cost())));
+        currencies(rows, plan, balance);
         if (plan.leaves().size() > limit) rows.add(Ui.hint("+" + (plan.leaves().size() - limit) + " more"));
         return rows;
     }

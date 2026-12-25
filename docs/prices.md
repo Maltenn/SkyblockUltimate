@@ -192,6 +192,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
+| [`items.sack_guard`](#sack-of-sacks-guard-itemssack_guard) | Asks for a second left click before a sack leaves the Sack of Sacks (off by default) | (one switch) |
 | [`items.sack_key`](#sack-key-itemssack_key) | F7 over an item, or with it in hand, takes it from your sacks | `sack_key.amount`, `.hint` |
 | [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
 | [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
@@ -2862,7 +2863,10 @@ Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
 `community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
-`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `toolkit` and `counters`
+(accessories that count: Blood God Crest and Sigil, Runebook, General's Medallion, Pulse Ring, Soulflow Pile, Battery and Supercell,
+Archaeologist's Compass, and Beastmaster Crests as a percentage of the next tier; it goes when the bonus is full. Lines from the live
+recording of 2026-12-14). Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -3396,6 +3400,14 @@ This feature only displays information. Craft plans now check presets. Sign fill
 is still pending. There are no buy commands. The [sack key](#sack-key-itemssack_key),
 the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) and **Can craft now** in the [recipe book](#recipe-book) cover the rest.
 
+## Sack of Sacks guard (items.sack_guard)
+
+In the Sack of Sacks a right click opens a sack and a left click takes it out. With this on, the first left click only says so; the
+same click again within 3 seconds goes through. Right clicks, shift-clicks, number keys and putting a sack in are never held back.
+Off by default: it changes what a click does, and some players take sacks out on purpose. It knows the menu by its exact title and a
+sack by its `Right Click to open!` line, both from the live recording of 2026-12-14; anything else is left alone. It does not know
+whether a sack holds items: the menu does not say. Playtest step `menu_focus`.
+
 ## Buy list (items.shopping_list)
 
 Search settings for **Buy list** and set **What you want to craft** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
@@ -3410,6 +3422,11 @@ the sacks are unknown, so you may need less. The meter tracks reserved units as 
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
+An item no coins buy shows what a shop asks instead, such as Bits, Brass, Motes, North Stars or Purple Candy (`ShopOffer`,
+prices from the shipped recipes, not checked live); the coin total then leaves it out. The sum per currency stands below, with what you
+have when the sidebar or tab list told (Bits, Brass, Motes, North Stars, Gems). Offers that ask for several things, or shops that take
+different currencies, still say Gather. On Ironman, Stranded and Bingo such offers show for every item no shop sells for coins.
+The [crafting helper](#manual-crafting-guide) names the same price for a missing ingredient.
 Orders bid 0.1 above the highest bid. An ≈ marks a fallback to the sell quote plus 0.1
 or the instant price. AH uses clean BIN where available, then lowest BIN. Forge and Gather
 have no price. Missing prices suppress the affected total. NPC valuation on Ironman,

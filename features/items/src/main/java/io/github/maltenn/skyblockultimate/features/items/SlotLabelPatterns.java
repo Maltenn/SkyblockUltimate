@@ -227,6 +227,18 @@ final class SlotLabelPatterns {
                     + "|(?<clock>[0-9]{1,2}):(?<rest>[0-5][0-9]))\\)?(?: (?:left|remaining))?[.!]?",
             "12s", "Brewing... 12s", "Time Left: 1m 5s", "Time Remaining: 0:12", "8.5s remaining", "12 seconds left");
 
+    /**
+     * What an accessory counts. Source: live recording 2026-12-14 (Accessory Bag): Blood God Crest, Runebook,
+     * General's Medallion, Pulse Artifact, Soulflow Battery, Archaeologist's Compass, Stalwart Beastmaster Crest;
+     * VERIFIED. "Counter: None yet!" (same recording) has nothing to show and does not match.
+     */
+    static final TextPattern ACCESSORY_COUNTER = TextPattern.anchored(
+            "item.slot_label.accessory_counter", ": ",
+            "(?:Counter|Charge|Internalized|Relics Found|Kills to next upgrade): (?<count>" + COUNT + ")"
+                    + "(?:/(?<goal>" + COUNT + "))?(?: Thunder|\u2E0E Soulflow)?",
+            "Counter: 184,726", "Counter: 622", "Charge: 150,000 Thunder", "Internalized: 94,664\u2E0E Soulflow",
+            "Relics Found: 11/28", "Kills to next upgrade: 1,512/2,500");
+
     static final List<TextPattern> ALL = List.of(
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
             VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_KILLS, BESTIARY_COMPLETE, UPGRADE_MENU,
@@ -234,5 +246,5 @@ final class SlotLabelPatterns {
             UPGRADE_STATE, DUNGEON_MENU, CLASS_LEVEL, CATACOMBS, LEVEL_SUFFIX,
             BAZAAR_BOOK, CHIP_MENU, CHIP_LEVEL, ESSENCE_MENU, ESSENCE_OWNED, CHOOSE_PET, PET_LEVEL,
             PET_EXCEPTION, BINGO_CARD, BINGO_DONE, BINGO_RANK, TOOLKIT,
-            BREW_IDLE, BREW_TIME);
+            BREW_IDLE, BREW_TIME, ACCESSORY_COUNTER);
 }

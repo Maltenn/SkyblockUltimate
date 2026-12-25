@@ -139,6 +139,9 @@ public final class ShoppingList implements Feature {
             sacks = value.orElse(null);
             dirty = true;
         }));
+        for (var balance : ShopOffer.BALANCES.values()) context.own(values.observe(balance, ignored -> {
+            if (previous != null && previous.shops()) dirty = true;
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         context.scheduler().every(20, this::refresh);
@@ -225,7 +228,8 @@ public final class ShoppingList implements Feature {
         if (plan.progress() > 0) progress.set(plan.progress()); else progress.clear();
         if (plan.leaves().isEmpty()) next.clear(); else next.set(plan.leaves().getFirst().name());
         var view = ShoppingListCard.build(plan, settings.get(ROWS).intValue(), settings.get(ISLANDS),
-                values.get(SkyblockValues.ISLAND).orElse(""));
+                values.get(SkyblockValues.ISLAND).orElse(""),
+                currency -> ShopOffer.balance(values, currency));
         if (view == null) card.clear(); else card.set(view);
         transitions(plan, inputs);
         previous = plan;

@@ -580,6 +580,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
+| `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |
 | `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
 | `autocomplete.lock` | unverified | no reference · `Locked!`, `Click to warp!` |
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |
@@ -2596,6 +2597,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
+| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 184,726`, `Charge: 150,000 Thunder`, `Relics Found: 11/28` |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |

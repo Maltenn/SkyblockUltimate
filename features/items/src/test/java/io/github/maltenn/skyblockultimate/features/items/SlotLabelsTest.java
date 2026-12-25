@@ -196,4 +196,20 @@ class SlotLabelsTest {
         assertTrue(SlotText.decorate(axe, settings).isEmpty());
         assertTrue(SlotText.decorate(stack("AXE", "Goes in the Hunting Toolkit"), settings).isEmpty());
     }
+
+    /** Lines from the live recording of 2026-12-14. */
+    @Test
+    void accessoriesThatCount() {
+        check(COUNTERS, stack("BLOOD_GOD_CREST", "Grants +1 Strength per digit on", "Counter: 184,726"), "185k", WHITE);
+        check(COUNTERS, stack("RUNEBOOK", "Counter: 622"), "622", WHITE);
+        check(COUNTERS, stack("PULSE_RING", "Charge: 150,000 Thunder"), "150k", WHITE);
+        check(COUNTERS, stack("SOULFLOW_BATTERY", "Internalized: 94,664\u2E0E Soulflow"), "95k", AQUA);
+        check(COUNTERS, stack("ARCHAEOLOGIST_COMPASS", "Relics Found: 11/28"), "11", WHITE);
+        check(COUNTERS, stack("BEASTMASTER_CREST_RARE", "Kills to next upgrade: 1,512/2,500"), "60%", WHITE);
+        empty(stack("BLOOD_GOD_SIGIL", "Counter: None yet!"));
+        empty(stack("RUNEBOOK", "Counter: 1,000"));
+        empty(stack("GENERAL_MEDALLION", "Counter: 10,000"));
+        empty(stack("ARCHAEOLOGIST_COMPASS", "Relics Found: 28/28"));
+        empty(stack("SOME_OTHER_ITEM", "Counter: 622"));
+    }
 }

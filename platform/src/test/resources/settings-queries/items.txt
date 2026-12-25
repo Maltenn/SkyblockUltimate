@@ -334,3 +334,6 @@ coins from selling to npc > items.npc_limit
 block zapper preview > items.wand_preview
 which potion effects are turned off > items.menu_state
 completed tasks > items.menu_state
+accidentally remove sack > items.sack_guard
+sack of sacks left click > items.sack_guard
+blood god crest kills on icon > items.slot_text
