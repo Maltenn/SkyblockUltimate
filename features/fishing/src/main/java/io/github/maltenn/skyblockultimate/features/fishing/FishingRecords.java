@@ -241,8 +241,9 @@ public final class FishingRecords implements Feature {
                 "great_white_new_best", e.whiteNewBest(), "source", e.source()));
         if (silent || e.total() == 0 || !settings.get(FESTIVAL_SUMMARY)) return;
         boolean chat = e.source().equals("chat");
-        if (chat) alerts.notice("minecraft:fishing_rod", "Festival · " + e.total() + " sharks", 3);
-        alerts.chat("Festival: " + e.total() + " sharks (" + breakdown(counts) + ")"
+        String sharks = e.total() + (e.total() == 1 ? " shark" : " sharks");
+        if (chat) alerts.notice("minecraft:fishing_rod", "Festival · " + sharks, 3);
+        alerts.chat("Festival: " + sharks + " (" + breakdown(counts) + ")"
                         + (e.newBest() ? " · new best" : " · best " + best),
                 "Sharks " + best + date(book.bestAt(Record.FESTIVAL_SHARKS))
                         + "\nGreat White best " + whiteBest + date(book.bestAt(Record.FESTIVAL_GREAT_WHITES)));

@@ -358,7 +358,7 @@ public final class ActiveEffects implements Feature {
             default -> WARN_OTHER;
         })) return;
         String time = shortTime(e.seconds());
-        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + time, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + (change.ended() ? "ended" : time), 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }
