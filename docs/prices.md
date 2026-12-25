@@ -1769,7 +1769,8 @@ A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built 
 beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
 `aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Raw cost**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
-Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
+Boosters on foraging gear count every tier up to the one installed, since a higher one is an upgrade put on top
+(`booster_tiers`, #1454). Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
 Hold Shift for normal stars with essence and materials, master stars, earlier prestige tiers,
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
@@ -1791,7 +1792,8 @@ tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necr
 scrolls. SkyHanni's SkyBlockItemModifierUtils.kt reads `artOfPeaceApplied`, `bookworm_books`, `jalapeno_count`,
 `wet_book_count`, `levelable_overclocks`, `sack_pss`, `polarvoid`, `wood_singularity_count`,
 `mana_disintegrator_count`, `tuned_transmission` and `farming_for_dummies_count` live.
-Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
+`booster_tiers` (kind to tier) is read by SkyHanni's pull request 6696 and Cariboustonks (`Modifiers.java`); none of our
+recordings holds a boosted axe. Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
 `reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
 Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
 or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's
@@ -1799,7 +1801,7 @@ or at the Blacksmith with the reforge row. The `gemstone_slots` field names come
 Hypixel list was out of reach when this was written.
 
 Outside #462 are craft cost as a base and comparable copies (need an auction job in the data repo),
-free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
+free built-in enchant exceptions (need an item list), attribute shards, pets and their
 items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
 tooltip styling.
 
