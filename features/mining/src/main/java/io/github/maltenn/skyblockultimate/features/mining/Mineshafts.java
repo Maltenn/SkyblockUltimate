@@ -73,8 +73,7 @@ public final class Mineshafts implements Feature {
     public static final Setting<Long> PORTAL_SECONDS = Setting.wholeNumber("mining.mineshaft.portal_seconds", 30, 10, 120);
     public static final Setting<Boolean> PORTAL_ALERT = Setting.toggle("mining.mineshaft.portal_alert", false);
     public static final Setting<Boolean> ENABLE_CAVE_IN = Setting.toggle("mining.mineshaft.cave_in", true);
-    public static final Setting<Long> CAVE_IN_SECONDS = Setting.wholeNumber("mining.mineshaft.cave_in_seconds", 60, 10, 300)
-            .onlyIf(ENABLE_CAVE_IN);
+    public static final Setting<Long> CAVE_IN_SECONDS = Setting.wholeNumber("mining.mineshaft.cave_in_seconds", 60, 10, 300);
     public static final Setting<Long> CAVE_IN_WARN = Setting.wholeNumber("mining.mineshaft.cave_in_warn", 15, 0, 55).onlyIf(ENABLE_CAVE_IN);
     public static final Setting<Boolean> CAVE_IN_ALERT = Setting.toggle("mining.mineshaft.cave_in_alert", false).onlyIf(ENABLE_CAVE_IN);
     public static final Setting<Boolean> CAVE_IN_CHAT = Setting.toggle("mining.mineshaft.cave_in_chat", false).more().onlyIf(ENABLE_CAVE_IN);

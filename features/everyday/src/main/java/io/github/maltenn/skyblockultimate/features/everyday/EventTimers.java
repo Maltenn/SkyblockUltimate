@@ -57,7 +57,7 @@ public final class EventTimers implements Feature {
     public static final Setting<Long> SHOWN = Setting.wholeNumber("everyday.event_timers.shown", 5, 1, 9);
     public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
     public static final Setting<Long> REMIND_SECONDS =
-            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600).onlyIf(REMIND);
+            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
     /**
      * Round 4 (Marc: things appear only when they are happening): the clock card shows from this
      * many minutes before a reminded event starts until this many minutes after; pin it in the

@@ -36,7 +36,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
     private static final String ID = "items.ah_undercut";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SIGN = Setting.toggle(ID + ".sign", true);
-    public static final Setting<Boolean> FEES = Setting.toggle(ID + ".fees", true).onlyIf(PANEL);
+    public static final Setting<Boolean> FEES = Setting.toggle(ID + ".fees", true);
     public static final Setting<String> UNDERCUT = Setting.choice(ID + ".undercut", "round", "round", "one_coin");
     public static final Setting<Long> OUTLIER_PERCENT = Setting.wholeNumber(ID + ".outlier_percent", 25, 5, 90);
 
