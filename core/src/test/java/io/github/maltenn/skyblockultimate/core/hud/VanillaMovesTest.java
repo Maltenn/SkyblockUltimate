@@ -270,6 +270,20 @@ class VanillaMovesTest {
         assertEquals(new Rect(149, H - 59, 182, 59), moved.bottom().getFirst());
     }
 
+    /** 240 wide in a box of 182: at the side of the screen the words would be cut. */
+    @Test
+    void aWideActionBarStaysWholeAtTheSideOfTheScreen() {
+        state = BUSY;
+        open(W, H, 2);
+        Id bar = VanillaMoves.id(VanillaElement.ACTION_BAR);
+        for (Anchor side : List.of(Anchor.TOP_LEFT, Anchor.TOP_RIGHT)) {
+            layout.put(null, bar, WidgetLayout.of(new Placement(Placement.Target.SCREEN, side, side, 0, 20, 1)));
+            Rect text = now().places().get(VanillaElement.ACTION_BAR);
+            assertEquals(side == Anchor.TOP_LEFT ? 0 : W - 240, text.x());
+            assertEquals(240, text.width());
+        }
+    }
+
     @Test
     void partsSelectedTogetherMoveTogether() {
         editor.toggleCard(HOTBAR);
