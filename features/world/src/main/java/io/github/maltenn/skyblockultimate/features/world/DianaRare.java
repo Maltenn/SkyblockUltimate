@@ -87,7 +87,7 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
     public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
-    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", false);
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", false).more();
     public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true);
     /** SBO only knows lines with its mark, Skysoft only the line without. */
     public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off").more();

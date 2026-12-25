@@ -70,7 +70,7 @@
   "skyblockultimate.setting.world.diana_burrows.guess_color": "Guess color",
   "skyblockultimate.setting.world.diana_burrows.arrow": "Read the arrow after a dig",
   "skyblockultimate.setting.world.diana_burrows.arrow_others": "Outline the other possible blocks",
-  "skyblockultimate.setting.world.diana_burrows.arrow_others.desc": "An arrow can point at several blocks. The likely one is always marked, this adds the rest in grey.",
+  "skyblockultimate.setting.world.diana_burrows.arrow_others.desc": "An arrow can point at several blocks. The likely one is always marked, this adds the rest in gray.",
   "skyblockultimate.setting.world.diana_burrows.arrow_others.words": "sub guesses candidates multiple guess possible",
   "skyblockultimate.setting.world.diana_burrows.particle_hint": "Say when spade particles are off",
   "skyblockultimate.setting.world.diana_burrows.particle_hint.desc": "One line when three casts leave no trail: Hypixel then sends too few particles to guess from.",

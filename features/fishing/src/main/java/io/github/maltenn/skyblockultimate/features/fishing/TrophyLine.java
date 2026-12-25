@@ -14,12 +14,12 @@ final class TrophyLine {
 
     private TrophyLine() {}
 
-    /** The line keeps its own colours and gets " (#12 · dup)" with the tiers under the mouse. */
+    /** The line keeps its own colours and gets " (#12 · duplicate)" with the tiers under the mouse. */
     static Decision decide(String mode, String line, TrophyTier tier, long after, boolean fresh, String hover) {
         if (mode.equals("off")) return Decision.KEEP;
         if (!fresh && (tier == TrophyTier.BRONZE && !mode.equals("count")
                 || tier == TrophyTier.SILVER && mode.equals("silver"))) return Decision.HIDE;
-        var span = new Span(" (#" + after + (fresh ? " · new)" : " · dup)"), fresh ? GREEN : GREY, false);
+        var span = new Span(" (#" + after + (fresh ? " · new)" : " · duplicate)"), fresh ? GREEN : GREY, false);
         return Decision.insert(List.of(new Insert(line.length(), List.of(span), Optional.of(hover))));
     }
 

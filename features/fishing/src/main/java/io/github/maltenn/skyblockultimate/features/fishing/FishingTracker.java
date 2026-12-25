@@ -311,14 +311,6 @@ public final class FishingTracker implements Feature {
                 .build()));
     }
 
-    /** {@code   12.3s} while the bobber is out, {@code   !!!} on a bite, else nothing. */
-    static String bobber(ValueReader values) {
-        if (values.get(SkyblockValues.BITE).orElse(false)) {
-            return "  !!!";
-        }
-        return values.get(SkyblockValues.BOBBER_TENTHS).map(t -> "  " + t / 10 + "." + t % 10 + "s").orElse("");
-    }
-
     /** Bait in its own row, and all costs together once there is more than bait in them. */
     private static void costs(ValueReader values, List<Element> rows) {
         long spent = values.get(COSTS).orElse(0L);

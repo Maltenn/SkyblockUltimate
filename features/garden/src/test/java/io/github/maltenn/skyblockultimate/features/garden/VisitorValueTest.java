@@ -214,7 +214,7 @@ class VisitorValueTest {
         var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
         var panel = VisitorQuote.price(offer, harness.prices(), false, Optional.empty()).panel(offer, Optional.empty(), false, 0,
                 java.util.OptionalLong.of(125)).toString();
-        assertTrue(panel.contains("3.00 / Brass"), panel);
+        assertTrue(panel.contains("3.00 coins each"), panel);
         assertTrue(panel.contains("~2m"), panel);
     }
 }

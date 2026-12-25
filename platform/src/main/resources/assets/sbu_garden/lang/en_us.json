@@ -342,7 +342,7 @@
   "skyblockultimate.setting.garden.pest_finder.plot_color.desc": "Eight letters and digits: opacity, red, green, blue. FFFF0000 is red.",
   "skyblockultimate.setting.garden.pest_finder.pest_outlines": "Outline pests",
   "skyblockultimate.setting.garden.pest_finder.pest_color": "Pest color",
-  "skyblockultimate.setting.garden.pest_finder.wanted_color": "Colour of the pest you want",
+  "skyblockultimate.setting.garden.pest_finder.wanted_color": "Color of the pest you want",
   "skyblockultimate.setting.garden.pest_finder.wanted_color.desc": "The one that drops your contest crop, or the one your vinyl attracts.",
   "skyblockultimate.setting.garden.pest_finder.pest_color.desc": "Eight letters and digits: opacity, red, green, blue. FFFF0000 is red.",
   "skyblockultimate.setting.garden.pest_finder.guess": "Mark where the vacuum's trail points",

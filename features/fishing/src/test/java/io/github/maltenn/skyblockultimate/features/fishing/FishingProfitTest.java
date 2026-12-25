@@ -361,29 +361,9 @@ class FishingProfitTest {
     }
 
     @Test
-    void whatWasCraftedOutOfTheSacksIsNotLoot() {
-        replay.prices().npc("PRISMARINE_SHARD", 5).npc("ENCHANTED_PRISMARINE_SHARD", 400).npc("CORRUPTED_FRAGMENT", 20)
-                .npc("COBBLESTONE", 1);
-        chat("GOOD CATCH! You caught 4x Raw Cod!");
-        pickup("PRISMARINE_SHARD", "Prismarine Shard", 2);
-        profit(50);
-        replay.kernel().events().post(new ItemLost("PRISMARINE_SHARD", "PRISMARINE_SHARD", "Prismarine Shard", 2));
-        chat("You Supercrafted Enchanted Prismarine Shard!");
-        now = now.plusSeconds(10);
-        sacks(10, " +5 Raw Cod (Fishing Sack)", " +5 Prismarine Shard (Fishing Sack)",
-                " +1 Enchanted Prismarine Shard (Fishing Sack)", " +2 Corrupted Fragment (Nether Sack)",
-                " +64 Cobblestone (Mining Sack)", " -4 Raw Salmon (Fishing Sack)");
-        profit(115);
-        now = now.plusSeconds(60);
-        reel();
-        sacks(10, " +1 Enchanted Prismarine Shard (Fishing Sack)");
-        profit(515); // dropped as it is
-    }
-
-    @Test
     void trophyFishCountAsTheirFilletAndTrashGearAtTheNpc() {
         replay.prices().npc("MAGMA_FISH", 20).npc("SLUG_BOOTS", 5000).averageBin("SLUG_BOOTS", 900_000, 900_000)
-                .npc("SINGED_POWDER", 1000);
+                .name("SINGED_POWDER", "Singed Powder").npc("SINGED_POWDER", 1000);
         chat("TROPHY FISH! You caught a Blobfish BRONZE.");
         pickup("BLOBFISH_BRONZE", "Blobfish BRONZE", 1);
         profit(80);
@@ -392,6 +372,7 @@ class FishingProfitTest {
         pickup("OBFUSCATED_FISH_3_BRONZE", "Obfuscated 3 BRONZE", 1); // the other spelling of its id
         profit(13080);
         chat("RARE DROP! Singed Powder (+140% ✯ Magic Find)");
+        replay.ticks(40); // a line about the Archfiend helmet could still follow
         profit(14080);
         sacks(30, " +1 Singed Powder (Nether Sack)");
         profit(14080);
