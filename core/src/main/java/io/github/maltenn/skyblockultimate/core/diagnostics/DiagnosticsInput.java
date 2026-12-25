@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.diagnostics;
 
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureManager.FeatureHealth;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchEntry;
@@ -27,7 +28,10 @@ public record DiagnosticsInput(Versions versions, List<ModInfo> mods, List<HookL
         }
 
         private static String display(Setting<?> setting, Object value) {
-            if (setting.kind() == Setting.Kind.TEXT) return "<text, " + ((String) value).length() + " chars>";
+            // A color setting keeps whatever was typed before it was one: only a color is sure to be no words.
+            boolean words = setting.kind() == Setting.Kind.TEXT
+                    || setting.kind() == Setting.Kind.COLOR && ColorCode.parse((String) value).isEmpty();
+            if (words) return "<text, " + ((String) value).length() + " chars>";
             return String.valueOf(value);
         }
     }

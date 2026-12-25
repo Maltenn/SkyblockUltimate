@@ -57,7 +57,7 @@ public final class EventTimers implements Feature {
     public static final Setting<Long> SHOWN = Setting.wholeNumber("everyday.event_timers.shown", 5, 1, 9);
     public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
     public static final Setting<Long> REMIND_SECONDS =
-            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600).onlyIf(REMIND);
+            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
     /** Extra times to remind, for all reminded events or per event. See {@link EventLeads}. */
     public static final Setting<String> REMIND_EARLIER =
             Setting.text("everyday.event_timers.remind_earlier", "").more().onlyIf(REMIND);

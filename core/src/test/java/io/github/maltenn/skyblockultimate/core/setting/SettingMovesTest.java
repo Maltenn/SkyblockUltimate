@@ -67,6 +67,19 @@ class SettingMovesTest {
     }
 
     @Test
+    void aNameTagDistanceForCrowdedIslandsStaysOnThem() {
+        String busy = "\"performance.preset\":\"light\",\"performance.preset_busy\":\"custom\",";
+        moves(busy + "\"performance.name_tag_distance\":40", busy + """
+                "performance.distance.enabled":true,
+                "performance.distance.where":"busy","performance.distance.players":0,"performance.distance.mobs":0,
+                "performance.distance.stands":0,"performance.distance.frames":0,"performance.distance.items":0,
+                "performance.distance.name_tags":40,"performance.distance.keep_names":"[lv, slayer"
+                """);
+        String far = busy + "\"performance.distance.enabled\":true,\"performance.distance.where\":\"everywhere\",";
+        moves(far + "\"performance.name_tag_distance\":40", far + "\"performance.name_tag_distance\":40");
+    }
+
+    @Test
     void theStricterNameTagDistanceWins() {
         String on = "\"performance.preset\":\"custom\",\"performance.distance.enabled\":true,";
         String keep = ",\"performance.distance.keep_names\":\"[lv, slayer\"";
@@ -88,11 +101,28 @@ class SettingMovesTest {
     }
 
     @Test
+    void aNameTagDistanceForCrowdedIslandsStaysThere() {
+        String busy = "\"performance.preset\":\"light\",\"performance.preset_busy\":\"custom\"";
+        moves(busy + ",\"performance.name_tag_distance\":40", busy + """
+                ,"performance.distance.enabled":true,"performance.distance.where":"busy","performance.distance.players":0,
+                "performance.distance.mobs":0,"performance.distance.stands":0,"performance.distance.frames":0,
+                "performance.distance.items":0,"performance.distance.name_tags":40,
+                "performance.distance.keep_names":"[lv, slayer"
+                """);
+        String wide = busy + ",\"performance.distance.enabled\":true,\"performance.distance.where\":\"everywhere\"";
+        moves(wide + ",\"performance.name_tag_distance\":40", wide + ",\"performance.name_tag_distance\":40");
+    }
+
+    @Test
     void theOtherMoves() {
         moves("\"dungeons.breaker.slot\":false", "\"dungeons.breaker_slots.enabled\":false");
         moves("\"dungeons.breaker.slot\":true,\"dungeons.breaker_slots.enabled\":false",
                 "\"dungeons.breaker_slots.enabled\":false");
         moves("\"fishing.tracker.trophy_alerts\":false", "\"fishing.trophy_collection.catch_alert\":false");
+        moves("\"fishing.tracker.gold_alerts\":true", "\"fishing.trophy_collection.gold_alert\":true");
+        moves("\"fishing.tracker.gold_alerts\":true,\"fishing.trophy_collection.gold_alert\":false",
+                "\"fishing.trophy_collection.gold_alert\":false");
+        moves("\"fishing.tracker.enabled\":false,\"fishing.tracker.gold_alerts\":true", "\"fishing.tracker.enabled\":false");
         moves("\"items.sack_watch.alert\":\"title\"", "\"items.sack_watch.alert\":\"toast\"");
         moves("\"items.sack_watch.alert\":\"chat\"", "\"items.sack_watch.alert\":\"chat\"");
     }

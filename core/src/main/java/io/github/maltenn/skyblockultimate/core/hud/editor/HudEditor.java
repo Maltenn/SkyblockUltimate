@@ -1239,13 +1239,21 @@ public final class HudEditor {
         return out;
     }
 
-    /** The widgets among {@code ids} whose placement does not follow another of them. */
+    /** The widgets among {@code ids} whose placement does not follow another of them, or a moved part of the game's HUD. */
     private List<Id> rootsOf(List<Id> ids) {
         List<Id> out = new ArrayList<>();
+        Set<VanillaElement> parts = new HashSet<>();
+        for (Id id : ids) {
+            VanillaElement part = catalog.moves(id);
+            // A part that is switched off, or a row of the held layer, leaves the game's part and its cards where they are.
+            if (part != null && !entry(id).hidden() && !HeldLayer.is(scope)) {
+                parts.add(part);
+            }
+        }
         for (Id id : ids) {
             Set<Id> others = new HashSet<>(ids);
             others.remove(id);
-            if (!dependsOnAny(id, others)) {
+            if (!dependsOnAny(id, others) && (catalog.moves(id) != null || !hangsOn(id, parts))) {
                 out.add(id);
             }
         }
