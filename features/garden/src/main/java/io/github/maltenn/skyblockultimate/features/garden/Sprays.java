@@ -141,6 +141,7 @@ public final class Sprays implements Feature {
             int minutes = book.minutes(now);
             book.sprayed(name, material, now, minutes);
             if (name.equals(plot)) lastSpray = "";
+            waitForTab(now);
             ended.clear();
             changed(now);
             triggers.fire(Id.of("garden.spray_applied"), Map.of("plot", name, "material", material, "minutes", minutes));
@@ -148,6 +149,7 @@ public final class Sprays implements Feature {
         context.own(chat.on(context.featureId(), SprayPatterns.WASHED, match -> {
             book.washed();
             lastSpray = "";
+            waitForTab(clock.instant());
             changed(clock.instant());
         }));
         context.own(chat.on(context.featureId(), SprayPatterns.DRANK, match -> {
@@ -156,6 +158,7 @@ public final class Sprays implements Feature {
             Instant now = clock.instant();
             book.drank(factor.equals("4") ? "max" : "regular", now, seconds(match.group("time"), 3600));
             lastRepellent = "";
+            waitForTab(now);
             changed(now);
         }));
         context.scheduler().every(20, () -> {
@@ -166,6 +169,11 @@ public final class Sprays implements Feature {
             }
             tick(now);
         });
+    }
+
+    /** Chat is ahead of the tab list, which would take back what the player just did. */
+    private void waitForTab(Instant now) {
+        if (reread != null) reread = now.plusSeconds(TAB_SECONDS);
     }
 
     private void profile() {

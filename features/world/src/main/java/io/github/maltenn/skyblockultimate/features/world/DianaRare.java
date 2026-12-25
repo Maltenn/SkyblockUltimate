@@ -555,7 +555,7 @@ public final class DianaRare implements Feature {
 
     private Subject subject(Encounter open) {
         if (open != null) return new Subject(open.kind(), open.owner(), open.maxHealth().orElse(-1), null);
-        if (book.pending() != null) return new Subject(book.pending(), Owner.OWN, -1, null);
+        if (book.pending() != null) return new Subject(book.pending(), book.pendingOwner(), -1, null);
         for (var result : book.recent().reversed()) {
             Encounter e = result.encounter();
             if (shown(e) && clock.millis() - result.ended() < 10_000)

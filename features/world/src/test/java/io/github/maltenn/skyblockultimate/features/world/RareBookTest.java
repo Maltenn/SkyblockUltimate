@@ -157,4 +157,21 @@ class RareBookTest {
         book.seen(List.of(mob(2, 1)), here, 6000);
         assertEquals(OTHER, book.get(2).owner());
     }
+
+    /** Killed within its first second, before it was clear whose it is. The kill timer calls it "maybe yours" too. */
+    @Test
+    void whatHatchesFromAnUncertainMobStaysUncertain() {
+        dig();
+        book.seen(List.of(mob(1, 1)), here, 500);
+        assertEquals(MAYBE, book.get(1).owner());
+        book.died(1, 700);
+        assertTrue(book.cocooned(SPHINX, 750));
+        assertEquals(MAYBE, book.pendingOwner());
+        book.seen(List.of(mob(2, 1)), here, 7000);
+        assertEquals(MAYBE, book.get(2).owner());
+        book.tick(here, 8100);
+        assertEquals(MAYBE, book.get(2).owner());
+        assertEquals(0, book.seenOthers());
+        assertFalse(book.pending() != null);
+    }
 }
