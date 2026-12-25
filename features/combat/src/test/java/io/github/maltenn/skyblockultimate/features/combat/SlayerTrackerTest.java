@@ -21,6 +21,16 @@ class SlayerTrackerTest {
         assertEquals(new SlayerTracker.Progress(1_777, 10_000, false), quest.amount().orElseThrow());
     }
 
+    /** Live on 2026-12-17: the game cut "Combat XP" after its X. */
+    @Test
+    void aCutOffLastWordStillGivesProgress() {
+        for (String cut : List.of("Combat X", "Combat", "Comba", "Comb")) {
+            var quest = quest(" (660/6.6k) " + cut);
+            assertEquals("660/6.6k Combat", quest.progress());
+            assertEquals(new SlayerTracker.Progress(660, 6_600, false), quest.amount().orElseThrow());
+        }
+    }
+
     @Test
     void killsAndFullXpLinesStillParse() {
         assertEquals(new SlayerTracker.Progress(722, 1_048, true), quest("722/1,048 Kills").amount().orElseThrow());

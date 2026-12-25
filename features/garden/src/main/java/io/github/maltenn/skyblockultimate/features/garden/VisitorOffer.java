@@ -26,7 +26,7 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
     /** Source: SkyHanni GardenVisitorTooltip.kt; OBSERVED */
     private static final TextPattern REQUIRED = TextPattern.of("garden.visitor.required",
             "(?i)items required:?", "Items Required:", "ITEMS REQUIRED");
-    /** Source: SkyHanni VisitorToolTipParser.kt, VisitorToolTipParserTest.kt; OBSERVED */
+    /** Source: SkyHanni VisitorTooltipParser.kt, VisitorToolTipParserTest.kt; OBSERVED */
     static final TextPattern REWARDS = TextPattern.of("garden.visitor.rewards",
             "(?i)rewards:?", "Rewards:");
     /**
