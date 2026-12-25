@@ -307,7 +307,6 @@ class FishingNetProfitTest {
         gained("RAW_FISH", 5);
         loot(0);
         reel();
-        wait(20);
         chat("You caught x4 Carrot King Shards!");
         loot(1200);
         chat("You caught a Sea Archer Shard!");
