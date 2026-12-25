@@ -140,4 +140,29 @@ class GuardianBoardTest {
             assertNull(board.tenths);
         }
     }
+
+    @Test
+    void namesTheOneLosingHealthFastest() {
+        for (int i = 0; i <= 3; i++) {
+            tags(i * 1000, tag("Healthy", (1000 - i * 10) + "k/1M", 2), tag("Laser", (1000 - i * 60) + "k/1M", 4));
+        }
+        assertEquals(LASER, board.falling);
+        assertEquals(6, board.pace, .01);
+        assertTrue(GuardianCard.fight(board, "both").rows().detail().endsWith("Laser −6%/s"));
+        tags(4000, tag("Healthy", "970k/1M", 2), tag("Laser", "1M", 4));
+        assertEquals(HEALTHY, board.falling, "a revival is no damage");
+        board.update(9000, 10, 15, 30);
+        assertNull(board.falling);
+    }
+
+    @Test
+    void learningTheFullHealthIsNoDamage() {
+        side(0, "- Laser 600k");
+        tags(100, tag("Laser", "600k/1M", 4));
+        tags(1000, tag("Laser", "590k/1M", 4));
+        assertNull(board.falling, "from 100% to 60% only because the maximum is known now");
+        tags(2000, tag("Laser", "580k/1M", 4));
+        assertEquals(LASER, board.falling);
+        assertEquals(1, board.pace, .1);
+    }
 }

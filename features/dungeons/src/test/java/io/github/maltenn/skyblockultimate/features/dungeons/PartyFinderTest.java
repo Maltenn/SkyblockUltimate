@@ -7,6 +7,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.PartyVerdict.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
@@ -315,5 +316,39 @@ class PartyFinderTest {
         assertFalse(own.menu("Catacombs Gate"));
         assertEquals(24, OwnClasses.decode(own.encode()).catacombs());
         assertEquals(-1, OwnClasses.decode("v1:mage:mage=30").catacombs());
+    }
+
+    @Test
+    void aPartyThatIsNotRedProvesTheLevel(@TempDir Path folder) {
+        start(folder);
+        gate();
+        var fits = icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 24");
+        // Only "Requires a Class at Level 25!" is proven. That a level lock starts the same way is assumed.
+        var red = icon(14, "Next's Party", CATA, ARCHER, "Dungeon Level Required: 36", "Requires Catacombs Level 36!");
+        open("Party Finder", fits, icon(14, "Next's Party", CATA, ARCHER, "Dungeon Level Required: 36", "Requires a Class at Level 25!"));
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow(), "a class lock says nothing about Catacombs");
+        open("Party Finder", fits);
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow(), "no red party yet, so nothing is proven");
+        open("Party Finder", fits, red);
+        assertEquals(1L, values.get(PartyFinder.MATCHES).orElseThrow());
+        assertTrue(panel(13).contains("Catacombs 24 ✓"), panel(13));
+        assertTrue(panel(14).contains("Catacombs 36 ✗"), panel(14));
+        open("Party Finder", icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 20"), red);
+        assertTrue(panel(13).contains("Catacombs 20 ✓"), "a lower party takes nothing back");
+        profile(2);
+        gate();
+        open("Party Finder", fits);
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow());
+    }
+
+    @Test
+    void theNextFloorCardSharesItsLevel(@TempDir Path folder) {
+        start(folder);
+        gate();
+        game.kernel().services().get(Settings.class).set(Setting.toggle("dungeons.next_floor.enabled", true), false);
+        game.kernel().features().refresh();
+        values.publish(CataProgress.KEY).set(new CataProgress(30, -1, -1, "", 0, 5, ""));
+        open("Party Finder", icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 24"));
+        assertTrue(panel(13).contains("Catacombs 24 ✓"), panel(13));
     }
 }

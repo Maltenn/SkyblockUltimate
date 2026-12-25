@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /** What a treasure chest names, sorted into the lines of the card and priced one by one. */
 final class ChestLootPrices {
-    static final String PARTS = "Robot parts", EGGS = "Goblin Eggs";
+    static final String PARTS = "Robot parts", EGGS = "Goblin Eggs", STONE = "Enchanted Hard Stone";
 
     private ChestLootPrices() {}
 
@@ -28,6 +28,7 @@ final class ChestLootPrices {
         // Essence is not in Hypixel's item list.
         return switch (name) {
             case "Gold Essence" -> Optional.of("ESSENCE_GOLD");
+            case STONE -> Optional.of("ENCHANTED_HARD_STONE");
             case "Diamond Essence" -> Optional.of("ESSENCE_DIAMOND");
             default -> CorpseLedger.priceId(prices, name);
         };

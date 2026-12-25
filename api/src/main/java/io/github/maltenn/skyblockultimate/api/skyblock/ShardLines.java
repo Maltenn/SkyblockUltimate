@@ -17,6 +17,8 @@ public final class ShardLines {
     private static final String TRAILING = "(?: x(?<count>" + NUMBER + "))?";
     private static final String CREATURE = "[A-Za-z0-9 .’'&-]{1,60}";
 
+    private static final String PLAYER = "[A-Za-z0-9_]{1,16}";
+
     /** Source: SkyHanni AttributeShardsData.kt; OBSERVED */
     public static final TextPattern HUNT = TextPattern.anchored("foraging.shards.hunt", "You caught",
             "(?:LASSO! )?You caught (?:an? )?(?:x(?<count>" + NUMBER + ") )?" + NAME + "s?!",
@@ -38,7 +40,8 @@ public final class ShardLines {
     /** Source: SkyHanni AttributeShardsData.kt, SBO Tracker.kt; OBSERVED */
     public static final TextPattern LOOT_SHARE = TextPattern.anchored("foraging.shards.loot_share", "LOOT SHARE",
             "LOOT SHARE!? You received (?:an?|(?<count>" + NUMBER + ")x?) " + NAME
-                    + "s? (?:for assisting|from) [^!]{1,100}!",
+                    + "s? (?:for assisting (?<helped>" + PLAYER + ")|from (?<from>" + PLAYER + ") catching [^!]{1,80}"
+                    + "|(?:for assisting|from) [^!]{1,100})!",
             "LOOT SHARE! You received 2x Birries Shards for assisting Finch!",
             "LOOT SHARE You received a Dreadwing Shard from Moss catching a Dreadwing!",
             "LOOT SHARE You received a Glacite Walker Shard for assisting Mealoan!",
@@ -122,8 +125,18 @@ public final class ShardLines {
         }
     }
 
+    /** @param by the player whose catch it was, for {@link Source#LOOT_SHARE}. Empty when the line does not say. */
     @Experimental
-    public record Gain(String name, int count, Source source) {}
+    public record Gain(String name, int count, Source source, String by) {
+        public Gain(String name, int count, Source source) {
+            this(name, count, source, "");
+        }
+    }
+
+    private static String group(TextMatch match, String name) {
+        String text = match.result().namedGroups().containsKey(name) ? match.group(name) : null;
+        return text == null ? "" : text;
+    }
 
     /** What a matched line says, or empty when its number makes no sense. */
     public static Optional<Gain> read(Source source, TextMatch match) {
@@ -137,6 +150,6 @@ public final class ShardLines {
         }
         if (count < 1 || count > 10_000) return Optional.empty();
         String name = match.group("name").strip().replaceAll(" +", " ");
-        return Optional.of(new Gain(name, (int) count, source));
+        return Optional.of(new Gain(name, (int) count, source, group(match, "helped") + group(match, "from")));
     }
 }

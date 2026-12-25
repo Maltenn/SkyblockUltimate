@@ -31,6 +31,22 @@ class WorldTest {
     }
 
     @Test
+    void aWordThatCountsDownFollowsWhileItsMarkStays() {
+        var registry = new WorldShapeRegistry(thread);
+        registry.setSafeColors(true);
+        Shape chest = new Shape.Beam(new Vec3(1, 2, 3), 0xFF123456);
+        var nine = new Shape.Label(new Vec3(1, 4, 3), "9s", 0xFF123456, false, false);
+        var eight = new Shape.Label(new Vec3(1, 4, 3), "8s", 0xFF123456, false, false);
+        var mark = registry.add(List.of());
+        mark.set(List.of(chest), List.of(nine));
+        assertEquals(List.of(chest, nine), registry.shapes());
+        mark.set(List.of(chest), List.of(eight));
+        assertEquals(List.of(chest, eight), registry.shapes());
+        mark.set(List.of(chest));
+        assertEquals(List.of(chest), registry.shapes());
+    }
+
+    @Test
     void safeColorsFollowWhatAMarkMeans() {
         WorldShapeRegistry registry = new WorldShapeRegistry(thread);
         Shape good = new Shape.Beam(new Vec3(1, 2, 3), 0x4055FF55), picked = new Shape.Beam(new Vec3(1, 2, 3), 0xFF55FF56);
@@ -45,11 +61,31 @@ class WorldTest {
         assertEquals(List.of(new Shape.Beam(new Vec3(1, 2, 3), 0x4086DCFF), picked,
                 new Shape.Label(word.position(), "Ready", 0xFF86DCFF, false, false), good), registry.shapes(),
                 "only this group's green means good, and a color the player picked stays");
+        var later = new Shape.Label(word.position(), "12s", 0xFFFFFFFF, false, false);
+        mark.set(List.of(good, picked), List.of(later));
+        assertEquals(later, registry.shapes().get(2), "a word that counts down, over a mark that stays");
         mark.set(List.of(picked));
         assertEquals(List.of(picked, good), registry.shapes(), "the words go with their marks");
         registry.setSafeColors(false);
         name.close();
         assertEquals(List.of(picked), registry.shapes());
+    }
+
+    /** A chest's box stays the same for many seconds while the seconds beside it run. */
+    @Test
+    void wordsChangeWhileTheirMarksStay() {
+        WorldShapeRegistry registry = new WorldShapeRegistry(thread);
+        registry.setSafeColors(true);
+        Shape box = new Shape.Beam(new Vec3(1, 2, 3), 0xFFFFFFFF);
+        var nine = new Shape.Label(new Vec3(1, 4, 3), "9s", 0xFFFFFFFF, false, false);
+        var eight = new Shape.Label(new Vec3(1, 4, 3), "8s", 0xFFFFFFFF, false, false);
+        WorldShapes.Handle mark = registry.add(List.of());
+        mark.set(List.of(box), List.of(nine));
+        assertEquals(List.of(box, nine), registry.shapes());
+        mark.set(List.of(box), List.of(eight));
+        assertEquals(List.of(box, eight), registry.shapes());
+        mark.set(List.of(box));
+        assertEquals(List.of(box), registry.shapes());
     }
 
     @Test

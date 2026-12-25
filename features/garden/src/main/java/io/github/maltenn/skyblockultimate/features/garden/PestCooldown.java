@@ -20,6 +20,7 @@ import java.util.Optional;
 public final class PestCooldown implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.pest_cooldown.alert", false);
     public static final Setting<Long> LEAD = Setting.wholeNumber("garden.pest_cooldown.lead_seconds", 10, 0, 60);
+    public static final Setting<Long> REPEAT = Setting.wholeNumber("garden.pest_cooldown.repeat_seconds", 0, 0, 60).more().onlyIf(ALERT);
     public static final ValueKey<Long> READY_IN = ValueKey.of("garden.pest_ready_in", Long.class);
     private static final Id SOON = Id.of("garden.pest_ready_soon");
     private static final long FARMING = 10_000;
@@ -54,6 +55,10 @@ public final class PestCooldown implements Feature {
             if (first[0]) pests.arrived(now);
             first[0] = false;
         });
+        // Looking at the sets is the answer to the warning, and so is a pest.
+        ctx.on(MenuChanged.class, event -> {
+            if (event.opened() && event.menu().get().type().equals("wardrobe")) pests.answered();
+        });
         ctx.on(BlockBroken.class, event -> {
             if (CropBlocks.crop(event.block()).isPresent()) farmUntil = clock.millis() + FARMING;
         });
@@ -66,6 +71,11 @@ public final class PestCooldown implements Feature {
                 if (!settings.get(ALERT)) return;
                 alerts.notice("minecraft:" + GardenHud.PEST_ICON,
                         seconds == 0 ? "Pests can spawn" : "Pests can spawn in " + seconds + "s", 3);
+                alerts.sound(Alerts.Sound.BELL);
+            });
+            if (!settings.get(ALERT)) return;
+            pests.repeat(settings.get(REPEAT), now).ifPresent(seconds -> {
+                alerts.line(seconds == 0 ? "Pests can spawn" : "Pests can spawn in " + seconds + "s", 2);
                 alerts.sound(Alerts.Sound.BELL);
             });
         });

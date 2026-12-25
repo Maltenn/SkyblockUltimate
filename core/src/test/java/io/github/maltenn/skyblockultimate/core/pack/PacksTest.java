@@ -9,8 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.core.custom.CodeText;
@@ -92,6 +94,18 @@ class PacksTest {
 
     private static String code(String json) {
         return CodeText.pack(PackCode.PREFIX, JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    @Test
+    void aColorSettingTakesNothingButAColor() {
+        var shade = Setting.color("garden.pests.shade", "FFAA0000");
+        for (String color : List.of("", "FF55FF55", "55FF55", "#55ff55", "Light blue")) {
+            assertTrue(PackPolicy.fits(shade, new JsonPrimitive(color)), color);
+        }
+        for (String words : List.of("my alt is Steve", "FF55", "red" + " ".repeat(5000))) {
+            assertFalse(PackPolicy.fits(shade, new JsonPrimitive(words)), words);
+        }
+        assertFalse(PackPolicy.fits(shade, new JsonPrimitive(5)));
     }
 
     @Test

@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.features.items.AlertList.Alert;
 import java.time.Duration;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,8 @@ import java.util.StringJoiner;
 public final class PriceAlerts implements Feature, ModCommands.Command {
     private static final String ID = "items.price_alerts";
     public static final Setting<String> LIST = Setting.text(ID + ".list", "");
+    /** Written by the feature itself, see {@link AlertLog}. */
+    public static final Setting<String> LOG = Setting.text(ID + ".log", "").more();
     private static final String HELP = "No alerts yet. Try /sbu alert booster cookie below 9m";
     /** A warp restarts the feature while the price is still there. */
     private static final Told TOLD = new Told(Duration.ofHours(6));
@@ -41,6 +44,7 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
     private Triggers triggers;
     private SkyblockState state;
     private ListEditor editor;
+    private InstantSource clock;
     private Told.News news;
     private List<Alert> list = List.of();
     private final Set<String> met = new HashSet<>();
@@ -53,6 +57,7 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
         editor = context.service(ListEditor.class);
+        clock = context.service(InstantSource.class);
         news = TOLD.open(context);
         met.clear();
         list = AlertList.parse(settings.get(LIST));
@@ -68,19 +73,23 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
     private void check() {
         var keys = new HashSet<String>();
         var reached = new ArrayList<String>();
+        var fired = new ArrayList<AlertLog.Fired>();
         for (Alert alert : list) {
             // With the target: a changed alert is a new one.
-            String key = alert.key() + alert.target();
+            String key = alert.saved();
             keys.add(key);
             var price = AlertList.price(alert.id(), alert.below(), prices);
             if (price.isEmpty() || !(price.getAsDouble() > 0)) continue;
             double now = price.getAsDouble();
             if (alert.met(now)) {
+                // The price is there but the market is too small: wait, and say it when both are there.
+                if (!met.contains(key) && !AlertList.enough(alert, prices)) continue;
                 // Said before this warp: the same news, not a new one. Asked each time, so it stays fresh while the price stays.
                 boolean old = news.again(key);
                 if (!met.add(key) || old) continue;
                 String name = AlertList.name(alert.id(), prices);
                 reached.add(name + " is " + Format.coins(now));
+                fired.add(new AlertLog.Fired(clock.instant().getEpochSecond(), alert.id(), alert.below(), now));
                 triggers.fire(Id.of("items.price_alert"), Map.of("item", name, "item_id", alert.id(),
                         "price", now, "target", alert.target(), "side", alert.below() ? "below" : "above"));
             } else if (alert.left(now)) {
@@ -91,6 +100,8 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         }
         met.retainAll(keys);
         if (reached.isEmpty()) return;
+        fired.addAll(AlertLog.parse(settings.get(LOG)));
+        settings.set(LOG, AlertLog.save(fired));
         var text = new StringJoiner(" · ");
         reached.stream().limit(2).forEach(text::add);
         if (reached.size() > 2) text.add("+" + (reached.size() - 2) + " more");
@@ -100,7 +111,8 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
 
     @Override
     public List<String> suggest(String typed) {
-        return List.of("list", "edit", "remove ", "clear", "booster cookie below 9m");
+        return List.of("list", "edit", "remove ", "clear", "booster cookie below 9m",
+                "enchanted diamond below 1200 volume 50k", "history");
     }
 
     @Override
@@ -112,8 +124,13 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         switch (action) {
             case "", "list" -> { return list(); }
             case "edit" -> {
-                if (!editor.open(new AlertEditList(settings, prices))) throw new IllegalArgumentException("The editor cannot open right now");
+                if (!editor.open(new AlertEditList(settings, prices, clock))) throw new IllegalArgumentException("The editor cannot open right now");
                 return "";
+            }
+            case "history" -> {
+                if (rest.equals("clear")) settings.set(LOG, "");
+                else if (!rest.isEmpty()) throw new IllegalArgumentException("Type /sbu alert history or /sbu alert history clear");
+                return history();
             }
             case "clear" -> {
                 boolean sure = rest.equalsIgnoreCase("confirm");
@@ -141,12 +158,15 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
     private String add(String text) {
         var typed = AlertList.typed(text);
         String id = typed.item().isEmpty() ? open() : AlertList.item(typed.item(), prices);
-        var alert = new Alert(id, typed.below(), typed.target());
+        var alert = AlertList.possible(new Alert(id, typed.below(), typed.target(), typed.traded(), typed.amount()), prices);
         var now = AlertList.price(id, alert.below(), prices);
         settings.set(LIST, AlertList.save(AlertList.with(list, alert)));
         var line = new StringJoiner(" · ");
         line.add("Alert: " + AlertList.name(id, prices) + " " + alert.words());
         line.add(now.isPresent() ? "now " + Format.coins(now.getAsDouble()) : "no price yet");
+        if (!alert.plain()) {
+            AlertList.traded(id, prices).ifPresent(count -> line.add(Format.shortNumber(count) + " traded a day"));
+        }
         AlertList.week(id, alert.below(), prices).ifPresent(line::add);
         return line.toString();
     }
@@ -155,6 +175,15 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
     private String open() {
         return state.menu().flatMap(menu -> BazaarMenus.openProduct(menu, prices))
                 .orElseThrow(() -> new IllegalArgumentException("Say which item: /sbu alert booster cookie below 9m"));
+    }
+
+    private String history() {
+        var log = AlertLog.parse(settings.get(LOG));
+        if (log.isEmpty()) return "No alert has gone off yet";
+        long now = clock.instant().getEpochSecond();
+        var lines = new StringJoiner("\n");
+        for (var fired : log) lines.add(AlertList.name(fired.id(), prices) + " was " + Format.coins(fired.price()) + " · " + fired.ago(now));
+        return lines.toString();
     }
 
     private String list() {

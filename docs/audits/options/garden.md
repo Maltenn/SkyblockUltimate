@@ -35,7 +35,7 @@ Everything is on by default except the Composter card, because each speaks only 
 
 - **Leaderboards** (rank, player ahead, overtake time, rank goals, offline change): need our backend.
 - **Own movement keys while farming:** popular in SkyHanni, a new feature with input handling. Not in parity.md.
-- **Carrolyn helper** (what to fetch for the permanent bonuses): a new feature.
+- ~~**Carrolyn helper** (what to fetch for the permanent bonuses): a new feature.~~ Built: `items.carrolyn`.
 - **No breaking of crops with a wrong item in hand:** our click guard knows no block breaking.
 - **Asking before a visitor is refused or accepted at a loss:** waits for Marc (docs/review-sheet.md).
 - **Visitor and pest chat hiding, average pest spawn time, own pest cooldown, repeated pest warning, contest

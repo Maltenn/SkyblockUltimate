@@ -74,7 +74,7 @@ public final class TabSectionList implements EditList {
         return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
-    /** What is in the list here: as it was drawn last, or before that as the tab list's reader names it. */
+    /** What is in the list here, or before a usual list was read, the sections the tab list's reader names. */
     private List<Section> sections(TabChoice choice) {
         Map<String, Section> out = new LinkedHashMap<>();
         TabSheet.Plan plan = TabListStyle.seen();

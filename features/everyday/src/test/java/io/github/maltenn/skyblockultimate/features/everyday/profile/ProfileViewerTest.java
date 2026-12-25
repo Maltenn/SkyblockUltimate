@@ -368,4 +368,58 @@ class ProfileViewerTest {
         inventory(1);
         assertEquals(300L, values.get(ProfileViewer.WORTH).orElseThrow());
     }
+
+    @Test void pagesFromWhatOtherFeaturesSaved() {
+        identify(ID);
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        trackers.tracker(Id.of("items.museum")).setLabel("museum", """
+                {"seen":{"A":{"status":"DONATED","seenAt":1000,"category":"Weapons","wasMissing":false},
+                "B":{"status":"MISSING","seenAt":1000,"category":"Weapons","wasMissing":false}},"done":120,"total":400,"milestone":7}""");
+        var bestiary = trackers.tracker(Id.of("bestiary"));
+        bestiary.setLabel("index", "crypt_ghoul;wolf;broken");
+        bestiary.setLabel("family.crypt_ghoul", "1;1000;8;1500;true;2000;4000;15;-1;false;false;Hub;Crypt Ghoul");
+        bestiary.setLabel("family.wolf", "1;1000;15;9000;true;-1;4000;15;-1;true;false;Hub;Wolf");
+        bestiary.setLabel("family.broken", "rubbish");
+        trackers.tracker(Id.of("garden_level")).setLabel("total", "v1:12340");
+        trackers.tracker(Id.of("garden_level")).setLabel("level", "11");
+        trackers.tracker(Id.of("garden.milestones")).add("Wheat", 1_000_001);
+        trackers.tracker(Id.of("garden.milestones")).add("Wheat.tier", 21);
+        var minions = trackers.tracker(Id.of("items.minion_helper"));
+        minions.setLabel("crafted", "wheat_minion,clay_minion");
+        minions.setLabel("crafted.wheat_minion", "Wheat Minion\t1023\t2047");
+        minions.setLabel("crafted.clay_minion", "Clay Minion\t2047\t2047");
+        show("");
+        assertEquals(List.of("Donated 120/400", "Milestone 7", "Weapons 1/2"), page(46));
+        assertEquals(List.of("Maxed 1/2", "Hub 1/2"), page(47));
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Crypt Ghoul 8 · 2,500 kills to max")));
+        assertEquals(List.of("Garden level 11", "Wheat milestone 20"), page(51));
+        assertEquals(List.of("Unique crafts 21", "All tiers crafted 1/2", "Wheat Minion 10"), page(52));
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Not crafted: tier 11")));
+        join("Pear");
+        identify(OTHER);
+        show("");
+        assertFalse(model.items().stream().anyMatch(i -> i.slot() == 46));
+        model.click(49, 0);
+        show("Apple");
+        assertEquals(List.of("Donated 120/400", "Milestone 7", "Weapons 1/2"), page(46), "the other profile keeps its page");
+    }
+
+    private List<String> page(int tab) {
+        model.click(tab, 0);
+        return model.items().stream().filter(i -> i.slot() >= 9 && i.slot() < 45).map(MenuItem::name).toList();
+    }
+
+    @Test void savedPagesWaitForTheProfileId() {
+        // Counted before the ID came, so it belongs to no profile yet.
+        var visitors = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(Id.of("garden_visitors"));
+        visitors.add("accepted", 3);
+        show("");
+        if (model != null) model.click(49, 0);
+        identify(ID);
+        values.publish(ValueKey.of("slayer.level.zombie", Long.class)).set(7L);
+        join("Pear");
+        identify(OTHER);
+        show("Apple");
+        assertFalse(model.items().stream().anyMatch(i -> i.slot() == 51), "another profile's visitors");
+    }
 }

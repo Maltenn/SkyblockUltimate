@@ -334,6 +334,30 @@ class VanillaMovesTest {
         assertFalse(editor.attachBelow(HOTBAR, tool));
     }
 
+    /** A card set against a part that is selected with it goes along once, not twice. */
+    @Test
+    void aCardSelectedWithItsPartMovesAsFarAsThePart() {
+        Id tool = cards.add("tool", 50, 10,
+                new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_LEFT, Anchor.BOTTOM_LEFT, 0, -30, 1));
+        open(W, H, 2);
+        editor.toggleCard(HOTBAR);
+        editor.select(tool, HOTBAR);
+        editor.nudge(-60, -30);
+        assertEquals(new Rect(89, 218, 182, 22), now().moves().get(VanillaElement.HOTBAR).to());
+        assertEquals(new Rect(89, 178, 50, 10), editor.rects().get(tool));
+        editor.pointerDown(alt(180, 229));
+        editor.pointerMove(alt(200, 219));
+        editor.pointerMove(alt(220, 209));
+        editor.pointerUp(alt(220, 209));
+        assertEquals(new Rect(129, 198, 182, 22), now().moves().get(VanillaElement.HOTBAR).to());
+        assertEquals(new Rect(129, 158, 50, 10), editor.rects().get(tool));
+        // With the part switched off again it stays, so the card moves by itself.
+        editor.toggleCard(HOTBAR);
+        Rect before = editor.rects().get(tool);
+        editor.nudge(5, 5);
+        assertEquals(before.translate(5, 5), editor.rects().get(tool));
+    }
+
     @Test
     void theScoreboardMovesLikeTheRest() {
         state = BUSY;

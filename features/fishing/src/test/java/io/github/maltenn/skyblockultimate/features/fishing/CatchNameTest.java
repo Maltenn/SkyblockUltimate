@@ -95,4 +95,20 @@ class CatchNameTest {
         assertEquals(Set.of(), replay.services().groundItems().labelled());
         assertEquals(List.of(), replay.services().worldShapes().shapes());
     }
+
+    private static ReeledItem coins(int entity) {
+        return new ReeledItem(entity, io.github.maltenn.skyblockultimate.core.world.CoinHeads.item(
+                "16b90f4fa3ec106bfef21f3b75f541a18e4757674f7d58250fa7e74952f087dc").orElseThrow());
+    }
+
+    @Test
+    void coinsSayHowManyOnceTheChatDoes() {
+        assertEquals(List.of(new Shape.Tag(4, .7, "Coins", 0xFFFFAA00)), reel(coins(4)));
+        replay.accept(new Facts.Chat(io.github.maltenn.skyblockultimate.domain.fact.GameText.of(
+                "\uE025 GOOD CATCH! You caught 36,064 Coins!"), false));
+        assertEquals(List.of(new Shape.Tag(4, .7, "Coins · 36.1k", 0xFFFFAA00)), replay.services().worldShapes().shapes());
+        assertEquals(Set.of(4), replay.services().groundItems().labelled());
+        settings.set(CatchName.SHOW_FROM, 50_000L);
+        assertEquals(List.of(), replay.services().worldShapes().shapes());
+    }
 }

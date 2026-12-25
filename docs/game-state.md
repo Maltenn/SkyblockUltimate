@@ -431,6 +431,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_loot` | observed | `LOOT CHEST COLLECTED!` starts separate structure rewards · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_reward` | observed | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` · SkyHanni PowderMiningChatFilter.kt |
+| `chat.mining.hard_stone` | observed | `COMPACT! You found an Enchanted Hard Stone!` · SkyHanni PowderTracker.kt, Skysoft ProfitDropMessages.kt |
 | `chat.mining.chest_end` | observed | `────────────` closes the current reward block · SkyHanni PowderMiningChatFilter.kt |
 | `area.mining.glacite` | observed | `Glacite Tunnels` and `Great Glacite Lake` (SkyHanni MiningApi.kt) |
 | `area.mining.hollows_zone` | observed | Six whole Crystal Hollows zone names, group `zone` (SkyHanni DiscordLocationKey.kt) |

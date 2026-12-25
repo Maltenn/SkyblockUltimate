@@ -1083,7 +1083,10 @@ to twelve kinds and the profile's total. It shows for three minutes after a ches
 
 - **Only counts are saved, never coins.** The worth follows the prices of now and `prices.valuation`: NPC prices on
   Ironman, Stranded and Bingo. `~` marks a sum that misses items without a price, `?` one with no price at all.
+- **Enchanted Hard Stone** from the compactor of your tool (`COMPACT!`) counts within three minutes of a chest. It is in
+  the loot and its rate, not in the coins per chest.
 - **Gems from chests are in [Gemstone profit](#gemstone-profit-348) too.** Those are two views of the same gems. Never add them.
+- Paused trackers (`/sbu tracker pause`) count no chest. Parts found are remembered all the same.
 - Powder stays with the Powders tracker. A chest whose rewards never came through is not counted.
 - **Robot parts**, `4/6`, once a chest gave one this session: found in chests, carried or in the sacks, minus what Professor
   Robot took. An exact sack count wins over what was found earlier. From four of six on, the missing ones are named. A part

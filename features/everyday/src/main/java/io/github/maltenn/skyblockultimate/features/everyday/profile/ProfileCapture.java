@@ -50,6 +50,12 @@ final class ProfileCapture {
         dirty = true;
     }
 
+    /** Replaces the pages other features saved. They change while those features run, so each opening reads them again. */
+    void saved(Map<String, Row> pages) {
+        dirty |= rows.entrySet().removeIf(e -> SavedPages.PAGES.contains(e.getValue().page()) && !pages.containsKey(e.getKey()));
+        pages.forEach(this::put);
+    }
+
     private static boolean known(Object value) {
         return value != null && !value.toString().isBlank() && !value.equals("Empty")
                 && !value.toString().equals("0") && (!(value instanceof Number n) || n.doubleValue() > 0);

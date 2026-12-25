@@ -154,7 +154,7 @@ One choice to confirm: in Classic, extra tooltip lines (craft cost, pet leveling
 
 ### 7. Options that overlap
 
-Found while reading every setting (#1375). Nothing here is changed yet; each one is a yes or a no.
+Found while reading every setting (#1375, PRs 1425 and 1484). Nothing here is changed yet; each one is a yes or a no.
 
 - One Wardrobe feature instead of Loadouts and Overview?
 - One shopping list instead of Craft plan and Buy list?
@@ -164,7 +164,7 @@ Found while reading every setting (#1375). Nothing here is changed yet; each one
 - One size for all cards in the HUD editor?
 - Color-blind colors as a step in the setup tour?
 - Off at the start: slayer level alert, sound for other players' rare catches, sound of the Diana lobby warning?
-- Ask before `/sbu todo clear`, `/sbu tag clear`, `/sbu alias reset` and `/sbu find forget all`?
+- Ask before `/sbu find forget all` too? The other commands that delete what you typed yourself already ask first.
 - Distances as "blocks" everywhere? Today cards say "m" and settings say "blocks".
 
 **Recommended:** Yes to all but the last. "m" is shorter on a card.

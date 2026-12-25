@@ -32,6 +32,9 @@ final class PartyFinderPatterns {
     static final TextPattern BLOCKED = TextPattern.of("lore.dungeon.pf_blocked",
             "^(?:Requires .+|You don't meet the requirement!|Complete previous floor first!)$",
             "Requires a Class at Level 25!", "You don't meet the requirement!", "Complete previous floor first!");
+    /** A red line about the player's own level, not a class. How it goes on is not known; UNVERIFIED (no reference) */
+    static final TextPattern LEVEL_LOCK = TextPattern.of("lore.dungeon.pf_level_lock",
+            "^Requires (?!.*\\bClass\\b).+$", "Requires Catacombs Level 36!");
     /** Source: SkyHanni DungeonFinderFeatures.kt ineligible; OBSERVED */
     static final TextPattern PREVIOUS = TextPattern.of("lore.dungeon.pf_previous",
             "^Complete previous floor first!$", "Complete previous floor first!");

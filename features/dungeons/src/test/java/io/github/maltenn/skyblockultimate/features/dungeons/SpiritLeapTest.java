@@ -257,4 +257,15 @@ class SpiritLeapTest {
         }
         assertEquals(1, opened.size());
     }
+
+    @Test
+    void tallRowsSayTheSame() {
+        open("Spirit Leap");
+        int flat = panel().length();
+        settings.set(SpiritLeap.TALL, true);
+        assertTrue(panel().contains("Player1Lv 42"), panel());
+        assertEquals(flat, panel().length());
+        settings.set(SpiritLeap.CHIPS, false);
+        assertTrue(panel().contains("Player1Mage 42"), panel());
+    }
 }

@@ -37,6 +37,11 @@ final class OwnClasses {
         return true;
     }
 
+    /** What proves at least this level never takes a higher one back. */
+    boolean provesCatacombs(int level) {
+        return level > catacombs && learnCatacombs(level);
+    }
+
     boolean tab(String self, String line) {
         var skill = ProgressPatterns.SKILL.compiled().matcher(line.strip());
         if (skill.matches()) return learnCatacombs(Integer.parseInt(skill.group("level")));

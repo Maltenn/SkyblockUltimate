@@ -453,6 +453,9 @@ class StorageBrowserTest {
                 "Heroic Aspect of the Void", List.of(), 1).orElseThrow());
         assertEquals("Heroic Aspect of the Void is found by: kit fast", run.run("storage tag Kit, Fast!").text());
         assertEquals("ASPECT_OF_THE_VOID=kit fast", game.kernel().settings().get(StorageBrowser.TAGS));
+        assertTrue(game.services().tooltips().lines(io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(
+                java.util.Map.of("id", "ASPECT_OF_THE_VOID"), "Heroic Aspect of the Void", List.of(), 1).orElseThrow())
+                .stream().anyMatch(line -> line.text().equals("Tags: kit fast")));
         has(card(), "2 found", "2 pages", "Ender Chest 2", "Backpack 4");
         type("kit sharp 7");
         has(card(), "1 found", "Backpack 4");

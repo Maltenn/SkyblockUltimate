@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.pack;
 
 import com.google.gson.JsonPrimitive;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -34,6 +35,8 @@ public final class PackPolicy {
     /** Where a message goes, whether a key sends it without asking, and what stops a wrong click. */
     private static final Pattern GUARD = Pattern.compile("(.*_)?(channel|guard)|guard_.*|share_server|share_others|key_at_once|chat_auto|confirm_warps");
     private static final Pattern COLOR = Pattern.compile("|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8}");
+    /** What the color field on the settings screen takes. */
+    private static final int LONGEST_COLOR = 24;
 
     private PackPolicy() {
     }
@@ -55,6 +58,12 @@ public final class PackPolicy {
 
     /** Whether this value may be stored. A colour setting takes nothing but a colour. */
     static boolean fits(Setting<?> setting, JsonPrimitive value) {
-        return setting.kind() != Setting.Kind.TEXT || value.isString() && COLOR.matcher(value.getAsString()).matches();
+        return switch (setting.kind()) {
+            // Typed freely before colors had a setting of their own, and stored as it was.
+            case COLOR -> value.isString() && value.getAsString().length() <= LONGEST_COLOR
+                    && (value.getAsString().isEmpty() || ColorCode.parse(value.getAsString()).isPresent());
+            case TEXT -> value.isString() && COLOR.matcher(value.getAsString()).matches();
+            case TOGGLE, WHOLE_NUMBER, NUMBER, CHOICE -> true;
+        };
     }
 }
