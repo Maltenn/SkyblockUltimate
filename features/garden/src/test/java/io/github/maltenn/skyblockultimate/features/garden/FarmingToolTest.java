@@ -119,10 +119,12 @@ class FarmingToolTest {
 
     @Test
     void stalledCounterNeverGuessesACropAndClearsOnProgress() {
-        for (int progress = 1000; progress < 1004; progress++) {
+        for (int progress = 1000; progress < 1060; progress++) {
+            assertClear();
             replay.accept(new Facts.Chat(GameText.of("+3 Farming (" + progress + "/50,000)"), true));
             now = now.plusMillis(500);
         }
+        replay.accept(new Facts.Chat(GameText.of("+3 Farming (1060/50,000)"), true));
         assertEquals("wrong", values.get(FarmingTool.STATE).orElseThrow());
         assertEquals("counter", values.get(FarmingTool.SOURCE).orElseThrow());
         assertEquals("Not counting", values.get(FarmingTool.NEEDED).orElseThrow());
