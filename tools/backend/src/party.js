@@ -8,7 +8,7 @@
 // the list everybody sees (many players are children).
 
 import { ACTIVITIES, REPORT_REASONS, TAGS, isActivity, lobby } from './activities.js';
-import { FLAG_SHADOW, requireSession } from './auth.js';
+import { FLAG_BANNED, FLAG_SHADOW, requireSession } from './auth.js';
 import { cleanNote } from './filter.js';
 import { HttpError, json, normalizeUuid, randomHex, readJson } from './http.js';
 import { LISTING_TTL_MS } from './lobby.js';
@@ -172,7 +172,7 @@ export async function create(request, env, activity) {
   };
   const refused = await claimOrRefuse(env, me.uuid, activity, listing.id);
   if (refused) return refused;
-  const shadow = (me.flags & FLAG_SHADOW) !== 0;
+  let shadow = (me.flags & FLAG_SHADOW) !== 0;
   const stub = lobby(env, activity);
   let result;
   try {
@@ -184,6 +184,16 @@ export async function create(request, env, activity) {
   if (result.status !== 201) {
     await unclaim(env, listing.id);
     return answer(result);
+  }
+  // A ban or shadow flag set since the session check went through the lobbies before this listing was there.
+  const flags = await env.DB.prepare('SELECT flags FROM accounts WHERE uuid = ?1').bind(me.uuid).first('flags');
+  if (flags & FLAG_BANNED) {
+    await undo(env, activity, listing.id);
+    throw new HttpError(403, 'banned');
+  }
+  if (flags & FLAG_SHADOW && !shadow) {
+    shadow = true;
+    await stub.shadow(me.uuid, true);
   }
   if (body.voice !== true) return answer(result);
   const withVoice = await addVoice(env, activity, result.body.listing, shadow);
