@@ -235,10 +235,11 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Fishing Festival when the mayor holds it, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
+| [Collection progress](everyday.md#collection-progress-everydaycollections) | Left, time, rate and reward of the next tier while a chosen collection grows | `everyday.collections` with `which`, `panel`; `/sbu collection` |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins`. Bank transfers do not count |
 | [Bank interest](everyday.md#bank-interest) | Time to the next interest, the expected amount and what was paid. Off by default: add it in the editor | `everyday.bank_interest` with `.remind` (off), `.remind_minutes` 10, `.min_purse` 1000000 |
-| Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
+| Skill XP per hour | One line: the skill trained last and its XP per hour; time, XP and actions left to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Item details](prices.md#item-details-itemsdetails) | On by default | `items.details.enabled`, `obtained` (shift, always, off), `drill`, `midas`, `pet_candy`, `egg` |
@@ -725,7 +726,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
-`coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
+`coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`, `skill.xp_left`, `skill.actions_left`.
 
 [Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
 (Long, 0–23) each second even with the card hidden. Set `everyday.event_timers.local_format`

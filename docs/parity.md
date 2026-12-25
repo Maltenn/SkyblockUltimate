@@ -382,6 +382,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-event-timers | Upcoming event countdowns | SH/SB | done | high | S | done | Configurable reminders and event triggers. |
 | hud-coin-rate | Session coins and coins per hour | SH | done | high | S | done | Tracks purse changes separately per profile. |
 | hud-skill-xp | Skill XP rates and level ETA | SH/SB | done | high | S | done | Tracks individual skills from action-bar gains. |
+| collection-progress | Collection amount, rate, time to the next tier and own goals | none | missing | med | M | done | #29. `everyday.collections`, `/sbu collection`. Menu text from our recording, gains need a live check. |
+| level-tasks | SkyBlock XP left per task in one list | none | missing | low | S | done | #29. `everyday.level_tasks`, beside Ways to Level Up. Text from our recording. |
 | hud-stat-bars | Health, mana and defence bars | SB | done | high | S | done | Falls back to vanilla when readings expire. |
 | hud-extra-stats | Speed, oxygen, vitality and absorption bars | SB | done | med | M | done | PR #648 (#637). Card stays away for speed alone (`speed_always`). |
 | hud-scoreboard | Fully customizable scoreboard | SH | partial | high | M | review | Built by hand for #26 (2026-12-24): `everyday.scoreboard_lines`, `/sbu scoreboard edit` (hide, order, own lines), adds the experimental `api.hud.SidebarLines`. It changes the lines before they are drawn and leaves `platform/ui` alone. SkyHanni has since removed its custom scoreboard. Needs a live check. |

@@ -608,6 +608,25 @@
           ]
         },
         {
+          "id": "collections",
+          "title": "Collection progress",
+          "where": "Somewhere you fill an unfinished collection",
+          "todo": [
+            "Open /collection and the page of that collection",
+            "Gather it for two minutes, wait for the sack message",
+            "Open the page again and compare the number",
+            "Open Ways to Level Up in the SkyBlock Leveling menu"
+          ],
+          "judge": [
+            "Left on the card is close to the menu's number",
+            "A compactor or an enchanted drop adds nothing extra",
+            "Both menu panels list the right tiers and tasks"
+          ],
+          "features": ["collection-progress", "level-tasks"],
+          "enable": ["everyday.collections", "everyday.level_tasks"],
+          "optional": true
+        },
+        {
           "id": "custom_profit",
           "title": "My profit",
           "where": "At an ore vein with a Mining Sack",

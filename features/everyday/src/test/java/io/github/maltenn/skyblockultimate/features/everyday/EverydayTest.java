@@ -325,6 +325,8 @@ class EverydayTest {
         assertEquals(Optional.of(5_580L), values.get(SkyblockValues.HEALTH));
         assertEquals(Optional.of(0L), values.get(SkyblockValues.OVERFLOW_MANA));
         assertTrue(values.get(SkillTracker.NEXT_LEVEL).isPresent(), "remaining XP is known from the fraction");
+        assertEquals(Optional.of(48_988L), values.get(SkillTracker.XP_LEFT));
+        assertEquals(Optional.of(3_919L), values.get(SkillTracker.ACTIONS_LEFT));
         String card = plain(SkillTracker.content(values));
         assertTrue(card.startsWith("[minecraft:golden_hoe] Farming "), card);
         assertTrue(card.contains("XP/h 1.5k\nNext level in "), card);

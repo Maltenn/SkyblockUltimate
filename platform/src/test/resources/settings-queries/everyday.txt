@@ -54,6 +54,9 @@ remind me to deposit > everyday.bank_interest
 coins per hour > everyday.coin_tracker
 how much money am i making > everyday.coin_tracker
 collection log > everyday.collection_log
+collection tracker > everyday.collections
+next collection tier > everyday.collections
+collection per hour > everyday.collections
 all my rare drops > everyday.collection_log
 ping > everyday.connection
 tps > everyday.connection
@@ -129,6 +132,8 @@ last lobby > everyday.server_history
 send message with a key > everyday.share
 share to party > everyday.share
 skill xp > everyday.skill_tracker
+skyblock xp left > everyday.level_tasks
+ways to level up > everyday.level_tasks
 xp per hour > everyday.skill_tracker
 farming level time > everyday.skill_tracker
 level instead of xp bar > everyday.skyblock_level_bar
