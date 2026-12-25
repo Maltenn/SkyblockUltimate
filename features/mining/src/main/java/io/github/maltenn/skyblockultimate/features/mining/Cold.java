@@ -37,10 +37,11 @@ public final class Cold implements Feature {
     private static final Id WARNING = Id.of("mining.cold_warning");
     private static final Id RESET = Id.of("mining.cold_reset");
 
-    /** Source: SkyHanni MiningApi.kt; OBSERVED */
+    /** Source: SkyHanni MiningApi.kt; OBSERVED. The chat already has a glyph for the snowflake, and the sidebar
+     * loses glyphs, so a negative number counts without it. */
     static final TextPattern LINE = TextPattern.anchored("sidebar.mining.cold", "Cold",
-            "\\s*Cold\\s*:\\s*-?\\s*(?<level>100|\\d{1,2})\\s*[❄❅]\\s*",
-            "Cold: -1❄", "Cold: -3❄", "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄");
+            "\\s*Cold\\s*:\\s*(?=-|.*[❄❅])-?\\s*(?<level>100|\\d{1,2})\\s*[❄❅\uE000-\uF8FF]?\\s*",
+            "Cold: -1❄", "Cold: -3❄", "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄", "Cold: -15");
     /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern CAMPFIRE = TextPattern.anchored("chat.mining.campfire", "campfire",
             "\\s*The warmth of the campfire reduced your [❄❅\uE006]\\s*Cold to 0!\\s*",

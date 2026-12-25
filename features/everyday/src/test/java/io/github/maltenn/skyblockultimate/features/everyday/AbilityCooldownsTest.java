@@ -114,7 +114,7 @@ class AbilityCooldownsTest {
 
     @Test
     void clicksRequirePlainRightClickNoManaAndEnabledDetection() {
-        click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45", "Cooldown: 3s"));
+        click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45\uE003", "Cooldown: 3s"));
         click(item("Ability: Test SNEAK RIGHT CLICK", "Cooldown: 3s"));
         cast("Instant Transmission", 0);
         var leap = item("Ability: Spirit Leap RIGHT CLICK", "Cooldown: 3s");

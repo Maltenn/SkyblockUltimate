@@ -9,7 +9,7 @@ final class StreamerPatterns {
     // mega is shape only (SkyHanni HypixelData.kt). No recorded example yet.
     private static final String ID = "(?<server>(?:mini|mega|[mM])\\d+[A-Z]*)";
 
-    /** Source: SkyHanni ScoreboardPattern.kt lobbycode, DungeonApi.kt room, Coleweight streamer.js; OBSERVED */
+    /** Source: Recording 2026-12-14_09-51-05, SkyHanni DungeonApi.kt room; VERIFIED */
     static final TextPattern SIDEBAR = TextPattern.of("streamer.sidebar_server",
             "(?<date>[0-9/]+) (?<server>[mM]\\w+)(?: (?<room>-?\\d+,-?\\d+))?",
             "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B", "12/14/26 m115BD",
@@ -17,18 +17,18 @@ final class StreamerPatterns {
     /** Source: SkyHanni ServerRestartTitle.kt; OBSERVED */
     static final TextPattern CLOSING = TextPattern.of("streamer.sidebar_closing",
             "Server closing: (?<time>\\d+:\\d+) ?" + ID, "Server closing: 03:11 m77A");
-    /** Source: SkyHanni TabWidget.kt SERVER, Skyblocker ServerWidget.java; OBSERVED */
+    /** Source: Recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern TAB = TextPattern.of("streamer.tab_server", "Server: " + ID,
             "Server: mini12A", "Server: mini12AB", "Server: mini1A", "Server: mini115BD",
             "Server: mini13DV", "Server: mini18H", "Server: mini4CH");
-    /** Source: SkyHanni ChatFilter.kt, Coleweight markingLobbies.js; OBSERVED */
+    /** Source: Recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern SENDING = TextPattern.of("streamer.chat_sending", "Sending to server " + ID + "\\.\\.\\.",
             "Sending to server mini123A...", "Sending to server mini189AV...", "Sending to server mini70CE...");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern REQUEST = TextPattern.of("streamer.chat_request_join",
             "Request join for (?:Dungeon )?Hub #\\d+(?: \\(" + ID + "\\))?\\.\\.\\.",
             "Request join for Hub #12 (mini123A)...", "Request join for Dungeon Hub #1...");
-    /** Source: SkyHanni ChatFilter.kt and ScoreboardPattern.kt, live 2026-12-14; OBSERVED */
+    /** Source: Recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern TOKEN = TextPattern.of("streamer.server_token", "\\b" + ID + "\\b",
             "mini123A", "mini70CE", "m115BD", "m77A", "m4F");
 
@@ -45,7 +45,7 @@ final class StreamerPatterns {
 
     // ProfileIcons can insert a badge. ChatLayoutPlan can shorten or omit the channel,
     // reorder the name, and strip level brackets before wrapping.
-    private static final String BODY = "(?: [♲Ⓑ☀])?: (?<message>.+)";
+    private static final String BODY = "(?: [♲Ⓑ☀⚒ቾ])?: (?<message>.+)";
     private static final String LAYOUT = "(?!(?:Server|From stash|SB Level): )(?!(?:[^:]*\\[(?:NPC|BOSS)]))"
             + "(?:[A-Za-z0-9_]{1,16}|\\[[^:\\[\\]]+]|[^\\w\\s:])"
             + "(?: (?:[A-Za-z0-9_]{1,16}|\\[[^:\\[\\]]+]|[^\\w\\s:])){0,7}";

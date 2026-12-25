@@ -6,7 +6,7 @@ import java.util.List;
 final class PlayerTagPatterns {
     private PlayerTagPatterns() {}
 
-    /** OBSERVED, SkyHanni MarkedPlayerManager.kt and AdvancedPlayerList.kt. */
+    /** Source: recordings 2026-12-14 to 2026-12-17 (not committed), SkyHanni MarkedPlayerManager.kt and AdvancedPlayerList.kt; VERIFIED */
     static final TextPattern PLAYER = TextPattern.of("tab.player_tags.player",
             "\\[(?:§.|[0-9,])*[0-9](?:§.)*] +(?:\\[\\w+\\+*] +)?(?<name>[A-Za-z0-9_]{1,16})(?: +.*)?",
             "[290] Skirtwearer ꀾ♲", "[14] ColombianoGood Ⓑ", "[441] Throwpo ♲", "[164] CalMWolfs ᛝ♲",

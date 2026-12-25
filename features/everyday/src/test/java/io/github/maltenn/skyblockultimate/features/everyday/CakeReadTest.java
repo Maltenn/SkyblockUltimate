@@ -39,6 +39,7 @@ class CakeReadTest {
         assertEquals("ender:1", CakeRead.place("Ender Chest", "hub"));
         assertEquals("ender:2", CakeRead.place("Ender Chest (2/5)", "hub"));
         assertEquals("backpack:3", CakeRead.place("Jumbo Backpack (Slot #3)", "hub"));
+        assertEquals("backpack:9", CakeRead.place("Small Backpack ✦ (Slot #9)", "hub"));
         assertEquals("chest", CakeRead.place("Chest", "dynamic"));
         assertEquals("chest", CakeRead.place("Large Chest", "private_island"));
         assertNull(CakeRead.place("Chest", "hub"));

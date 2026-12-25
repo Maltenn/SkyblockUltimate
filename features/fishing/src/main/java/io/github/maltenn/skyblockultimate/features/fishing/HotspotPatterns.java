@@ -6,11 +6,12 @@ import java.util.List;
 final class HotspotPatterns {
     private HotspotPatterns() {}
 
-    /** Source: Feesh HotspotNametagLoadedPublisher.kt and Skysoft FishingHotspotDetector.kt; OBSERVED */
+    /** Source: Feesh HotspotNametagLoadedPublisher.kt and Skysoft FishingHotspotDetector.kt; VERIFIED in our recordings */
     static final TextPattern TAG = TextPattern.anchored("fishing.hotspot.tag", "HOTSPOT",
             "^\\s*HOTSPOT\\s*$", "HOTSPOT", " HOTSPOT ");
 
-    /** Source: SkyOcean HotspotAPI.kt HotspotType and Skysoft FishingHotspotDetector.kt; OBSERVED */
+    /** Source: SkyOcean HotspotAPI.kt HotspotType and Skysoft FishingHotspotDetector.kt; VERIFIED in our recordings
+     * for Double Hook and Treasure Chance, OBSERVED for the others */
     static final TextPattern BONUS = TextPattern.anchored("fishing.hotspot.bonus", "+",
             "^\\s*\\+(?<amount>[0-9]+(?:\\.[0-9]+)?)%?\\s?[\uE000-\uF8FF☂α⚓⛃♔]?\\s?"
                     + "(?<stat>Fishing Speed|Sea Creature Chance|Double Hook Chance|Treasure Chance|Trophy(?: Fish)? Chance)\\s*$",

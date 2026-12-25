@@ -30,9 +30,13 @@ import java.util.regex.Matcher;
 /**
  * Groups entities into SkyBlock mobs. Hypixel names a mob with invisible armor stands floating
  * above its body ({@code [Lv90] Zombie 2,000/2,000❤}, and for slayer bosses
- * {@code ☠ Voidgloom Seraph 15M❤} with {@code Spawned by: Player} and a timer). A name tag belongs
- * to the body right under it; a tag with a name pattern but no visible body still makes a mob,
+ * {@code [Lv393] <icon> Voidgloom Seraph II 12M/12M❤} with {@code Player's SLAYER BOSS} and a timer). A name
+ * tag belongs to the body right under it; a tag with a name pattern but no visible body still makes a mob,
  * without a box.
+ *
+ * <p>Live tags carry Hypixel's private-use icons, no {@code ☠} (recordings of 2026-12-14 and 2026-12-17). A boss is
+ * known by its own lines: the owner line, a slayer boss name with its tier, or {@code BOSS} under Arachne. The older
+ * {@code ☠} and {@code ﴾ ﴿} forms still count. {@code SLAYER MINIBOSS} is no boss.
  *
  * <p>See the catalogue for evidence per tag.
  */
@@ -53,13 +57,14 @@ public final class MobReader {
             "(?!﴾ +Livid +7M[❤\\x{e010}] *﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
                     + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
-                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) [IV]+)?"
+                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
                     + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
                     + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
             "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
             "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
-            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "Bloodfiend III 312/1,800❤ ҉",
+            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "[Lv487]  ☠ Packmaster Soul 28.4M/40M❤",
+            "Bloodfiend III 312/1,800❤ ҉",
             "Wither Husk 500M", "[Lv10] ⚓♃ Sea Guardian 4,250/5,000", "﴾ Storm ﴿",
             "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
             "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
@@ -68,7 +73,8 @@ public final class MobReader {
             "[Lv1] Zombie ᛤ 2.1K/3k❤", "[Lv1]  Graveyard Zombie 100/100❤", "[Lv30]  Crypt Ghoul 2,000/2,000❤",
             "[Lv183] ☠ Voidling Fanatic 750k/750k❤", "[Lv1]  Throwpo's Green Jerry 3 Hits", "SHINY PIG",
             "[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯", "[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯✯Ж",
-            "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A");
+            "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A",
+            "[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", "[Lv393] \uE078 Voidgloom Seraph II 30 Hits");
     /**
      * The owner line under a slayer boss or summon. Source: SkyHanni MobFilter.kt ("'s SLAYER BOSS"), feesh
      * DeployablesTimer.kt and Skyblocker SlayerManager.java (the "Spawned by:" stand); OBSERVED
@@ -76,6 +82,9 @@ public final class MobReader {
     public static final TextPattern SPAWNED_BY = TextPattern.of("mob.spawned_by",
             "(?:Spawned by: (?=\\w{1,16}$)|(?=(?<owner>\\w{1,16})'s? SLAYER BOSS$))(?<player>\\w{1,16})(?:'s? SLAYER BOSS)?",
             "Ernor's SLAYER BOSS", "cutelybarks' SLAYER BOSS", "Spawned by: Player", "Spawned by: Some_Name12");
+
+    /** The line under Arachne's name. Source: live recording 2026-12-17; OBSERVED */
+    static final TextPattern BOSS_LINE = TextPattern.of("mob.boss_line", "BOSS", "BOSS");
 
     /** Source: SkyHanni MobFilter.kt jerryPattern after level, icons and hits are removed; OBSERVED */
     public static final TextPattern JERRY_OWNER = TextPattern.of("mob.jerry_owner",
@@ -100,7 +109,7 @@ public final class MobReader {
 
     /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
     private record Label(String spawnedBy, String name, OptionalInt level, OptionalLong health, OptionalLong max,
-            boolean skull, boolean bracket, boolean hasHealth) {
+            boolean boss, boolean bracket, boolean hasHealth) {
         static final Label NONE = new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
                 false, false, false);
 
@@ -114,7 +123,11 @@ public final class MobReader {
         Matcher by = patterns.compiled(SPAWNED_BY).matcher(line);
         if (by.matches()) {
             return new Label(by.group("player"), null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                    false, false, false);
+                    by.group("owner") != null, false, false);
+        }
+        if (patterns.compiled(BOSS_LINE).matcher(line).matches()) {
+            return new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
+                    true, false, false);
         }
         Matcher m = patterns.compiled(NAME).matcher(line);
         if (!m.matches()) {
@@ -124,8 +137,9 @@ public final class MobReader {
         String health = m.group("health");
         return new Label(null, m.group("name").strip(),
                 level == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(level)),
-                number(health), number(m.group("max")), m.group("skull") != null, m.group("bracket") != null,
-                health != null);
+                number(health), number(m.group("max")),
+                m.group("skull") != null || m.group("tier") != null || m.group("bracket") != null,
+                m.group("bracket") != null, health != null);
     }
 
     public MobReader(PatternCatalog patterns) {
@@ -145,6 +159,7 @@ public final class MobReader {
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
+        catalog.observed("live recording 2026-12-17", BOSS_LINE);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
         catalog.observed("Feesh DeployablesTimer.kt, live capture 2026-12-17", DeployablePatterns.OWNER);
@@ -158,7 +173,8 @@ public final class MobReader {
 
     /** Adds available top-line colours to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
-        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME), patterns.compiled(JERRY_OWNER));
+        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
+                patterns.compiled(JERRY_OWNER));
         owners.begin(patterns.compiled(JERRY_OWNER));
         List<SeenEntity> bodies = new ArrayList<>();
         List<SeenEntity> tags = new ArrayList<>();
@@ -303,8 +319,10 @@ public final class MobReader {
         List<String> lines = tags.stream().map(t -> t.name().strip()).toList();
         Optional<String> spawnedBy = Optional.empty();
         Label name = null;
+        boolean boss = false;
         for (String line : lines) {
             Label label = labels.get(line);
+            boss |= label.boss();
             if (label.spawnedBy() != null) {
                 spawnedBy = Optional.of(label.spawnedBy());
             } else if (label.name() != null && (name == null || !name.detailed() && label.detailed())) {
@@ -329,7 +347,7 @@ public final class MobReader {
         }
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
         return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),
-                name.skull() || name.bracket(), spawnedBy, own, lines, feet, box));
+                boss, spawnedBy, own, lines, feet, box));
     }
 
     /** Reads {@code 2,000}, {@code 1.5k}, {@code 15M} or {@code 2B}. */

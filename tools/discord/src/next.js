@@ -2,6 +2,7 @@
 // item labelled for that person, then free items for anyone. Used by tools/todo.mjs (`next`), the
 // Discord board ("Next up") and /next.
 import { LABELS, OWNERS, labelNames, priorityRank } from './github.js';
+import { plain } from './text.js';
 
 export const QUEUE_FILE = 'docs/next.json';
 
@@ -65,7 +66,7 @@ export function formatNext(person, entries, repo) {
 export function discordNext(person, entries, { max = 5 } = {}) {
   if (!entries.length) return `_Nothing queued for ${person.person}._`;
   const shown = entries.slice(0, max).map((e, n) => {
-    const t = e.issue.title.length > 70 ? e.issue.title.slice(0, 67) + '...' : e.issue.title;
+    const t = plain(e.issue.title, 70);
     const tag = e.mine ? ' · 🔨 on it' : e.source === 'anyone' ? ' · anyone' : '';
     return `${n + 1}. [#${e.issue.number}](${e.issue.html_url}) ${t}${tag}${e.step ? `\n   ↳ ${e.step}` : ''}`;
   });

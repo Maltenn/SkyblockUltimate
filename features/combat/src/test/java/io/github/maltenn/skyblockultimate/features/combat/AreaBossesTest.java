@@ -215,7 +215,7 @@ class AreaBossesTest {
         advance(8);
         assertEquals(Ui.card("Bosses", Ui.row("Arachne", "in ~0:12", Tone.WARNING)), AreaBosses.content(values));
         assertEquals("Arachne", values.get(AreaBosses.NEXT).orElseThrow());
-        chat("[BOSS] Arachne: Welcome!");
+        chat("[BOSS] Arachne: A befitting welcome!");
         chat("[BOSS] Arachne: Another line");
         assertEquals(1, spawned.size());
         chat("ARACHNE DOWN!");
@@ -237,6 +237,8 @@ class AreaBossesTest {
     void awakeningLinesKeepTheCountdown() {
         chat("Alex placed an Arachne's Calling! Something is awakening! (4/4)");
         chat("[BOSS] Arachne: Ahhhh...A Calling...");
+        chat("[BOSS] Arachne: So it is time.");
+        chat("[BOSS] Arachne: A line nobody has recorded.");
         chat("[BOSS] Arachne: The Era of Spiders begins now.");
         assertEquals("summoning", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
         assertEquals(20, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
@@ -327,5 +329,28 @@ class AreaBossesTest {
         chat("Alex placed an Arachne Crystal! Something is awakening!");
         assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
         assertEquals(2, soon.size());
+    }
+
+    /** Live the bosses stand under the Area line (recording 2026-12-17). */
+    @Test
+    void bossLinesUnderTheArea() {
+        tab("Area: Spider's Den", " Server: mini1A", " Broodmother: Awakening");
+        assertEquals("awakening", values.get(AreaBosses.BROOD_STAGE).orElseThrow());
+        tab("Area: Spider's Den", " Server: mini1A", " Broodmother: Imminent");
+        assertEquals(1, soon.size());
+        location("combat_3");
+        tab("Area: The End", " Eyes placed: 0/8", " Protector: Agitated");
+        assertEquals("2", values.get(AreaBosses.PROTECTOR_STAGE).orElseThrow());
+        tab("Area: The End", " Eyes placed: 5/8", " Protector: Disturbed");
+        assertEquals("3", values.get(AreaBosses.PROTECTOR_STAGE).orElseThrow());
+        assertEquals(5, values.get(AreaBosses.EYES).orElseThrow());
+        chat("☬ Alex placed a Summoning Eye! (6/8)");
+        tab("Area: The End", " Gems: 5", " Eyes placed: 5/8", " Protector: Resting");
+        assertEquals(6, values.get(AreaBosses.EYES).orElseThrow());
+        assertEquals(Ui.card("Bosses", Ui.row("Dragon", "6/8 eyes", Tone.NEUTRAL)), AreaBosses.content(values));
+        tab("Area: The End", " Dragon spawned!", " Dragon: (Wise)");
+        assertEquals("Wise", values.get(AreaBosses.KIND).orElseThrow());
+        tab("Area: The End", " Egg respawning!");
+        assertEquals("down", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
     }
 }

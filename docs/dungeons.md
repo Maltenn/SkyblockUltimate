@@ -434,7 +434,7 @@ verify the cue order, especially Entrance, Master phases and the last timer upda
 Open every page of Croesus to refresh the count. The tracker stores the latest observation of
 each page per profile, using the title prefix for page numbers. A plain title means page 1 of 1.
 Vesuvius currently shares the same storage estimate. Confirm that assumption in a Kuudra recording.
-Loading screens leave counts alone. A shorter page count removes old pages and `No Treasures!`
+Loading screens leave counts alone. A shorter page count removes old pages and `No treasures!`
 clears an empty menu. Unvisited pages can be missing or stale when runs move.
 
 The 28 inner slots count toward the 60-run limit when their lore identifies a run.
@@ -1113,6 +1113,35 @@ End that has Etherwarp, or hold an Etherwarp Conduit, it becomes a filled block 
 up to 61 blocks away. Blocks in front still hide it. Whether a landing would work is the job of
 `combat.etherwarp`, not of this mark.
 
+### Secrets from the first visit
+
+`built_in` (on) marks 447 places in 119 rooms (chests, essence, items, bats and the levers that open something) as soon as
+the room and its rotation are known. The list (`data/dungeons/secrets.csv`) holds room, kind and position only. It is **not
+checked live and not complete**: 21 rooms have none. A place of your own find replaces the one from the list, and the list is
+never saved, copied or counted as yours. Rooms nobody has entered are not named or marked.
+
+### The way from secret to secret
+
+`route` (on) leads to one secret at a time:
+
+- **Your own best way.** While `learn` is on, the mod remembers how you went through a room. Coming back to a place cuts
+  everything since, so fights and wrong turns drop out. A warp or pearl is kept with the block to land on; a leap to a
+  teammate or a lag jump starts over. The way with more secrets wins, then the clearly shorter one. It fits every rotation.
+- **No way yet, or secrets left over.** The open ones are put in a short order, and a faint line gives the direction to the
+  next. Levers are marked but are no goal. This is a direction, not a path: it does not know the walls.
+
+The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
+leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the room turns green.
+
+| After `/sbu room route` | Result |
+| --- | --- |
+| Nothing | Secrets and length of the way kept here |
+| `copy [all]` | A code (`SBU-RT1:`) with this way, or with all |
+| `import`, `import confirm`, `import cancel` | Look at a code, then take or leave it. A taken one replaces yours for that room |
+| `remove [all]` | Forget it; `all` needs a repeat within ten seconds |
+
+A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps.
+
 ### Settings and learning
 
 `enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
@@ -1133,9 +1162,17 @@ Decorative player heads and Redstone Keys can register as Essence.
 
 ### Not in this run
 
-Bundled secrets (waits for Marc), sharing learned secrets, Odin or Skyblocker imports, an edit mode with
-mouse and keys, sizes as numbers, routes through a room,
-superboom, stonk and pearl spots, room preview, boss room marks and party sync.
+Odin or Skyblocker imports, an edit mode with mouse and keys, sizes as numbers, a path around walls before the first walk,
+superboom and stonk spots, Redstone Keys, room preview, boss room marks and party sync.
+
+## Secret Tracker (`dungeons.secret_tracker`, #1369)
+
+Use the game's Secret Tracker item: its particles give the direction and its chat line the distance, together the place. The
+mark shows through walls, because the item itself just told you. When a secret we know lies within four blocks, the mark sits
+exactly on it and carries its kind. It goes away within three blocks, after two minutes, in the boss fight and on
+"There are no missing secrets near you!". `dungeon.tracked_secret` is the distance.
+
+Chat lines and particles as SkyHanni reads them live. **Needs a recording:** the length of the trail and how far off the mark is.
 
 ## Spirit Leap (`dungeons.leap`, #380)
 
@@ -3238,7 +3275,7 @@ Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
 Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
 The first reading after changing islands stays quiet.
 
-Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
+The recorded lore says two charges come back each second. Use `/sbu record` to capture mining at
 zero, the chat response and the timing of lore updates during mining and refill.
 
 ## Next dungeon

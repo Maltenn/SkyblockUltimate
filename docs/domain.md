@@ -207,7 +207,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `items.essence_shop_owned` | SkyHanni EssenceShopHelper.kt | fixed | Multiword essence types |
 | `items.essence_perk_done` | Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt | fixed | Prefixed UNLOCKED |
 | `items.essence_cost` | Skyblocker EssenceShopPrice.java | fixed | Multiword essence types |
-| `items.essence_tab` | no reference | no reference | Multiword essence types · Record in `hotm` |
+| `items.essence_tab` | SkyHanni CurrencyApi.kt | observed | Multiword essence types · Record in `hotm` |
 | `items.essence_cost_label` | Skyblocker EssenceShopPrice.java | matched | Reference added by module audit · Record in `hotm` |
 | `chat.pet.autopet` | Skyblocker AutopetFilterTest.java | fixed | Grouped levels |
 | `chat.pet.summon` | SkyHanni CurrentPetApi.kt | fixed | Grouped levels |

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -194,12 +195,7 @@ public final class RareRewards implements Feature {
         var bookName = ChestProfitPatterns.BOOK.compiled().matcher(item);
         if (!bookName.matches()) return prices.idForName(item).orElse("");
         int level = Roman.parse(bookName.group("level")).orElse(0);
-        if (level == 0) return "";
-        String name = bookName.group("name").toUpperCase(Locale.ROOT).replace(' ', '_');
-        String key = "ENCHANTMENT_" + name + "_" + level;
-        if (prices.worthOf(key).isPresent()) return key;
-        String ultimate = "ENCHANTMENT_ULTIMATE_" + name + "_" + level;
-        return prices.worthOf(ultimate).isPresent() ? ultimate : key;
+        return level == 0 ? "" : ProductNames.book(bookName.group("name"), level);
     }
 
     private static String ordinal(int count) {

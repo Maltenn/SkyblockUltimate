@@ -137,7 +137,7 @@ public final class ActionBarState {
         if (!patterns.contains(GeckoPatterns.HEADER.key())) {
             patterns.observed("SkyHanni SunGeckoHelper.kt", GeckoPatterns.HEADER,
                     GeckoPatterns.DIVIDER, GeckoPatterns.MENU, GeckoPatterns.MOB);
-            patterns.observed("SkyHanni ScoreboardPattern.kt", GeckoPatterns.DAMAGE);
+            patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt", GeckoPatterns.DAMAGE);
             patterns.unverified(GeckoPatterns.MODIFIER);
         }
     }

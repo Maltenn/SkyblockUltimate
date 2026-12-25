@@ -214,7 +214,7 @@ public final class ItemGuardHook {
                 }
             }
             var patterns = session.patterns();
-            String title = GameTexts.plain(screen.getTitle());
+            String title = GameTexts.title(screen.getTitle());
             var kind = GuardMenus.classify(patterns, session.context().island().orElse(""), title, icons);
             if (kind.isEmpty()) {
                 if (!menuClick) {

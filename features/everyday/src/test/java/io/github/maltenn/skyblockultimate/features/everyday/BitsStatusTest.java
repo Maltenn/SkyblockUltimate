@@ -228,6 +228,15 @@ class BitsStatusTest {
         assertEquals(12000, count());
         assertEquals("Citizen", values.get(BitsStatus.RANK).orElseThrow());
         assertTrue(values.get(BitsStatus.EXACT).orElseThrow());
+        // Live recording 2026-12-14: the menu's own number is 20 % above the table for this rank.
+        menu("Booster Cookie", button(11, "Bits", "Bits Purse: 16,278", "", "Bits Available: 12,000/995,328",
+                "Eligible to farm while you have", "the cookie buff.", "", "Bits Multiplier: 2.592x",
+                "Per Cookie: +12,442 bits available"),
+                button(15, "Fame Rank", "Your rank: Councilor", "Bits Multiplier: 2.592x"));
+        assertEquals(12000, count());
+        assertEquals(12442, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        menu("Booster Cookie", button(2, "Bits", "Bits Available: 12,000"), button(3, "Fame Rank", "Fame Rank: Citizen"));
+        assertEquals(5760, values.get(BitsStatus.PER_COOKIE).orElseThrow());
         menu("Unknown", button(1, "Other"));
         assertEquals(12000, count());
         assertEquals(0, fired("empty"));
