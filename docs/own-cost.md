@@ -886,7 +886,7 @@ three small exceptions are at the end.
 | Kept by the mod in the running client | 27.1 MB | 19.9 MB |
 | Class memory in the bench | 67.6 MB | 63.4 MB |
 | In the Hub, defaults: our HUD per frame / our four busiest ticks | 95,864 / 135,528 B | 29,424 / 37,216 B |
-| 200 marks in the world, per frame | 389,960 B, 8,996 vertices | 144,160 B, 5,872 vertices |
+| 200 marks in the world, per frame | 389,960 B, 8,996 vertices | 112,680 B, 4,548 vertices |
 | 14 new chat lines / tab list of 80 | 406,216 / 116,304 B | 64,768 / 6,120 B |
 | Menu with 54 items, per tick | 790,280 B | 42,944 B |
 | Remembered ground at 8 / 16 / 32 chunks (far terrain) | 24 / 84 / 262 MB | 7 / 23 / 45 MB |
