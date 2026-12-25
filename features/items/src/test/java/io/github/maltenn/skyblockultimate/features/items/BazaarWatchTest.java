@@ -167,7 +167,8 @@ class BazaarWatchTest {
         game.accept(new Facts.MenuClosed(1));
         game.prices().bazaar("SHARD_NESSIE", 8, 5.3).bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 8, 5.4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
-        assertEquals(List.of("Outbid · Nessie Shard · top 5.3", "Outbid · Ultimate Wise V · top 5.4"), lines);
+        assertEquals(List.of("Outbid · Nessie Shard · top 5.3 · +1 more"), lines);
+        assertEquals(2, value(OUTBID));
     }
 
     @Test

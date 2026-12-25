@@ -186,4 +186,26 @@ class CardFlowTest {
             }
         }
     }
+
+    /** Every card of an activity on one screen, as in the editor: in no order do their columns fit. */
+    @Test
+    void aFullScreenOfCardsIsPackedWithoutOverlap() {
+        for (int seed = 0; seed < 40; seed++) {
+            placements.clear();
+            sizes.clear();
+            var random = new java.util.Random(seed);
+            for (int i = 0; i < 20; i++) {
+                Id id = Id.of("card" + i);
+                boolean under = i > 0 && random.nextInt(3) > 0;
+                card(id, 40 + random.nextInt(30), 10 + random.nextInt(15), under ? Placement.below(Id.of("card" + random.nextInt(i)), 4)
+                        : Placement.screen(random.nextBoolean() ? Anchor.TOP_LEFT : Anchor.TOP_RIGHT, 0, 4));
+            }
+            Map<Id, Rect> r = settle(sizes.keySet(), Set.of());
+            for (Id a : r.keySet()) {
+                for (Id b : r.keySet()) {
+                    assertFalse(!a.equals(b) && r.get(a).intersects(r.get(b)), seed + ": " + a + r.get(a) + " " + b + r.get(b));
+                }
+            }
+        }
+    }
 }

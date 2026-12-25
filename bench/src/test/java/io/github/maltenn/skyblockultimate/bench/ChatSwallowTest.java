@@ -75,6 +75,7 @@ class ChatSwallowTest {
                     ChatPatterns.GUILD_INVITE, ChatPatterns.RARE_DROP, ChatPatterns.WARNING, ChatPatterns.PRIVATE_FROM,
                     ChatPatterns.PRIVATE_TO)) {
                 for (String line : pattern.examples()) {
+                    if (line.startsWith("☠ Player")) continue; // another player's death has its own filter
                     now += 1;
                     assertFalse(game.services().chatFilter().decide(line).hide(), island + ": " + line);
                 }

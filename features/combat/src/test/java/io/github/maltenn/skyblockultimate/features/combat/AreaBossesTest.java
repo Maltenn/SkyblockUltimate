@@ -321,7 +321,7 @@ class AreaBossesTest {
         assertEquals(List.of(), spawned);
         chat("Alex placed an Arachne Crystal! Something is awakening!");
         advance(38);
-        chat("[BOSS] Arachne: Welcome!");
+        chat("[BOSS] Arachne: With your sacrifice.");
         assertEquals("alive", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
         chat("Arachne is bored with your feeble attempt!");
         assertCleared();

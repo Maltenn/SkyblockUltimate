@@ -45,7 +45,7 @@ class TypedLinesTest {
             // Action bar, and menu items.
             "chat.rift.gecko_modifier", "effects.partial",
             // PromptLine and ChatCompact refuse a player's line themselves.
-            "chat.prompt.yes_no", "chat.everyday.bestiary_milestone");
+            "chat.prompt.yes_no", "chat.prompt.invite", "chat.everyday.bestiary_milestone");
 
     @Test
     void whatAPlayerTypesIsNotTheGame() throws Exception {

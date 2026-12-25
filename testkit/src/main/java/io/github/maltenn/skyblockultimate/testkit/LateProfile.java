@@ -24,7 +24,7 @@ final class LateProfile {
     private static final int GAP_TICKS = 48;
     private static final int SETTLE_TICKS = 100;
 
-    private static final Pattern SEEN = Pattern.compile("(\\bseen\\W+)\\d+");
+    private static final Pattern SEEN = Pattern.compile("(\\bseen(?:At)?\\W+)\\d+");
     private final ReplayHarness game;
     private final List<Fact> landing;
     private final List<Fact> profile;

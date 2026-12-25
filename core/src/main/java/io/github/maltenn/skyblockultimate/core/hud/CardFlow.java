@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -125,6 +126,56 @@ public final class CardFlow {
         }
         if (covered != null) {
             rects.putAll(first);
+            pack(rects, order, free, loose, fixed, screen);
+        }
+    }
+
+    /**
+     * The last try on a full screen: no stacks and no columns, each free card in a gap, the big ones first. Leaves
+     * {@code rects} alone when that does not get them all clear of each other either.
+     */
+    private static void pack(Map<Id, Rect> rects, List<Id> order, Set<Id> free, Set<Id> loose, List<Rect> fixed, Rect screen) {
+        List<Rect> placed = new ArrayList<>(fixed);
+        List<Id> cards = new ArrayList<>();
+        double area = 0;
+        for (Id id : order) {
+            Rect r = rects.get(id);
+            if (r == null || !solid(r) || loose.contains(id)) {
+                continue;
+            }
+            if (free.contains(id)) {
+                cards.add(id);
+                area += r.width() * r.height();
+            } else {
+                placed.add(PlacementResolver.clamp(r, screen));
+            }
+        }
+        if (area > screen.width() * screen.height()) {
+            return;
+        }
+        // Near its own place first, so the screen looks familiar; filled from the top left when that wastes too much room.
+        for (boolean near : new boolean[] {true, false}) {
+            for (Comparator<Rect> size : List.<Comparator<Rect>>of(Comparator.comparingDouble(r -> r.width() * r.height()),
+                    Comparator.comparingDouble(Rect::height), Comparator.comparingDouble(Rect::width))) {
+                List<Id> big = new ArrayList<>(cards);
+                big.sort(Comparator.comparing(rects::get, size).reversed());
+                Map<Id, Rect> seats = new HashMap<>();
+                List<Rect> taken = new ArrayList<>(placed);
+                for (Id id : big) {
+                    Rect r = rects.get(id);
+                    Rect at = nearestFree(near ? r : r.withPosition(screen.x(), screen.y()), taken, screen);
+                    at = PlacementResolver.clamp(at, screen);
+                    if (firstHit(at, taken) != null) {
+                        break;
+                    }
+                    seats.put(id, at);
+                    taken.add(at);
+                }
+                if (seats.size() == cards.size()) {
+                    rects.putAll(seats);
+                    return;
+                }
+            }
         }
     }
 
@@ -231,13 +282,19 @@ public final class CardFlow {
                 Rect at = start.withPosition(x, y);
                 double away = Math.hypot(x - start.x(), y - start.y());
                 if (away < least && x >= screen.x() && y >= screen.y() && at.right() <= screen.right()
-                        && at.bottom() <= screen.bottom() && firstHit(at, taken) == null) {
+                        && at.bottom() <= screen.bottom() && firstHit(room(at, gap), taken) == null) {
                     best = at;
                     least = away;
                 }
             }
         }
         return best;
+    }
+
+    /** The rectangle with the space it needs around it; the edges of its neighbours may touch that. */
+    private static Rect room(Rect r, float gap) {
+        float by = Math.max(0, gap - 0.01f);
+        return new Rect(r.x() - by, r.y() - by, r.width() + 2 * by, r.height() + 2 * by);
     }
 
     /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */
