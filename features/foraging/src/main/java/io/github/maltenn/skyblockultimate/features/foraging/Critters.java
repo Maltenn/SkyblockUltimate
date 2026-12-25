@@ -83,6 +83,9 @@ public final class Critters implements Feature {
     private final Map<CritterKind, Integer> colors = new EnumMap<>(CritterKind.class);
     private final TextMemo<CritterKind> names = new TextMemo<>(name -> CritterKind.byName(name).orElse(null));
     private CritterSight sight = new CritterSight();
+    private VisibleBlocks blocks;
+    /** Critters whose place is kept already. */
+    private final Set<Integer> placed = new HashSet<>();
     private static final Told TOLD = new Told(java.time.Duration.ofMillis(CritterSight.FORGET_MS));
     private Told.News news;
     private boolean baseline;
@@ -120,6 +123,7 @@ public final class Critters implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);
+        blocks = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
@@ -186,6 +190,7 @@ public final class Critters implements Feature {
         baseline = true;
         followed = null;
         sight = new CritterSight();
+        placed.clear();
         lead.rest();
         alerted.clear();
         subscribe();
@@ -300,11 +305,13 @@ public final class Critters implements Feature {
             }
         }
         var fresh = sight.update(current, now);
+        for (var s : fresh) placed.remove(s.id());
         if (!fresh.isEmpty() && feet.isPresent()) fresh.stream().sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet.get())))
                 .forEach(s -> seen(s, feet.get(), now));
         if (feet.isPresent()) baseline = false;
         if (settings.get(SPOTS) && feet.isPresent()) {
             var visible = sight.visible();
+            for (var s : visible) place(s, feet.get(), now);
             spots.check(island, feet.get(), spot -> visible.stream().anyMatch(s ->
                     s.kind() == spot.kind() && s.position().distanceTo(spot.position()) <= 6), now);
         }
@@ -344,10 +351,16 @@ public final class Critters implements Feature {
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }
-        if (settings.get(SPOTS)) {
-            spots.learn(island, kind, p, now);
-            dirty = true;
-        }
+    }
+
+    /** Critters load behind walls and under ground too. A place counts once its critter has been in sight. */
+    private void place(Sighting s, Vec3 feet, long now) {
+        if (s.kind() == CritterKind.LOTUM || placed.contains(s.id())) return;
+        double middle = s.box().map(b -> (b.max().y() - b.min().y()) / 2).orElse(.5);
+        if (!blocks.clearTo(feet, s.position().add(0, middle, 0))) return;
+        placed.add(s.id());
+        spots.learn(island, s.kind(), s.position(), now);
+        dirty = true;
     }
 
     private void save() {

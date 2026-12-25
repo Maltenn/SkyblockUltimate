@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Short step-by-step guides for new players ({@code /sbu guides}). Nothing shows until one is started. Then a card holds
@@ -73,6 +74,8 @@ public final class Guides implements Feature, ModCommands.Command {
 
     /** Skill levels as the game showed them last. */
     private static final Kept<Map<String, Integer>> SKILLS = new Kept<>(HashMap::new);
+    /** The step shown last. A warp takes the values away, and often it is what ends a step. */
+    private static final Kept<AtomicReference<String>> SHOWN = new Kept<>(AtomicReference::new);
 
     private FeatureContext context;
     private Values values;
@@ -90,6 +93,7 @@ public final class Guides implements Feature, ModCommands.Command {
     private LeadLine line;
     private GuideProgress progress;
     private Map<String, Integer> skills;
+    private AtomicReference<String> shown;
     private ValuePublisher<String> name, step;
     private ValuePublisher<Long> number, total;
     private ValuePublisher<GuideCard> card;
@@ -113,6 +117,7 @@ public final class Guides implements Feature, ModCommands.Command {
         tracker = context.service(Trackers.class).tracker(TRACKER);
         progress = new GuideProgress(GuideCatalog.bundled(), key -> tracker.label(key).orElse(""), this::save);
         skills = SKILLS.open(context);
+        shown = SHOWN.open(context);
         name = context.own(values.publish(NAME));
         step = context.own(values.publish(STEP));
         number = context.own(values.publish(NUMBER));
@@ -135,6 +140,7 @@ public final class Guides implements Feature, ModCommands.Command {
         context.own(values.observe(SkyblockValues.ALPHA, ignored -> show()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             skills = SKILLS.of(values);
+            shown = SHOWN.of(values);
             closeList();
             settle();
         }));
@@ -232,12 +238,12 @@ public final class Guides implements Feature, ModCommands.Command {
             if (timer != null) timer.close();
             timer = null;
             for (var value : List.of(name, step, number, total, card)) value.clear();
+            if (values.get(SkyblockValues.PROFILE_ID).isPresent()) shown.set(null);
             if (list != null) list.render();
             return;
         }
         long at = progress.reached(guide) + 1;
-        boolean fresh = !now.title().equals(values.get(STEP).orElse("")) || !guide.title().equals(values.get(NAME).orElse(""));
-        boolean known = values.get(NAME).isPresent();
+        String key = guide.id() + "/" + now.id(), before = shown.getAndSet(key);
         name.set(guide.title());
         step.set(now.title());
         number.set(at);
@@ -248,7 +254,7 @@ public final class Guides implements Feature, ModCommands.Command {
         walk();
         if (list != null) list.render();
         // A warp shows the same step again. That is no beginning.
-        if (fresh && known) triggers.fire(STEP_BEGAN, Map.of("guide", guide.id(), "step", now.id(), "number", at));
+        if (before != null && !before.equals(key)) triggers.fire(STEP_BEGAN, Map.of("guide", guide.id(), "step", now.id(), "number", at));
     }
 
     private List<Point> places(GuideCatalog.Step now) {

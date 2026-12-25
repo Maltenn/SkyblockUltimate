@@ -87,6 +87,8 @@ class ThreeWeirdosTest {
         assertEquals(List.of("chat [SBU] Three Weirdos: open Baxter's chest"), game.alerts());
         var shapes = game.services().worldShapes().shapes();
         assertEquals(9, shapes.size());
+        assertEquals(6, shapes.stream().filter(s -> s instanceof Shape.Outline o && !o.throughWalls()
+                || s instanceof Shape.Label l && !l.throughWalls()).count(), "walls hide the three people and their words");
         assertEquals(1, shapes.stream().filter(s -> s instanceof Shape.Outline o && o.filled()).count());
         assertEquals(2, shapes.stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Not here")).count());
         assertTrue(DungeonRun.content(values).toString().contains("Weirdos"));

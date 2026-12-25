@@ -253,6 +253,56 @@ class PacksTest {
         assertTrue(read.leftOut().contains("Rule \"New\": " + CodeText.NEWER), read.leftOut()::toString);
     }
 
+    /** A card its feature places goes where the feature puts it, also at the friend's. */
+    @Test
+    void anUnmovedCardStaysUnmoved() {
+        friend.hud.put(null, CARD, WidgetLayout.byDefault(Placement.screen(Anchor.TOP_LEFT, 10, 5)).withHidden(true));
+        me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.HUD));
+        assertTrue(me.hud.at(null, CARD).orElseThrow().atDefault());
+    }
+
+    @Test
+    void undoKeepsWhatWasMadeSince() {
+        me.waypoints.replace("hub", List.of(point("Bank", 50)));
+        me.packs.add(me.packs.plan(ok(code())), ALL);
+        me.waypoints.put("hub", point("Found today", 77));
+        me.custom.putWidget(widget("today", "Today", "x"));
+        me.hud.put(null, Id.of("custom.today"), at(42));
+
+        me.packs.undo();
+        assertEquals(List.of(point("Bank", 50), point("Found today", 77)), me.waypoints.savedOn("hub"));
+        assertEquals(at(42), me.hud.at(null, Id.of("custom.today")).orElseThrow());
+        assertEquals(Set.of(Id.of("custom.today")), me.hud.base().keySet());
+    }
+
+    /** What could not be put back is only in the backup, so that stays. */
+    @Test
+    void aBackupThatDidNotComeBackIsKept() throws Exception {
+        me.custom.putRule(rule("Trade", "my own"));
+        me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.RULES));
+        me.custom.removeRule("Trade");
+        for (int i = 0; i < CustomContent.MAX_RULES; i++) me.custom.putRule(rule("r" + i, "x"));
+
+        assertThrows(IllegalStateException.class, me.packs::undo);
+        assertFalse(me.packs.canUndo(), "older ones can still be undone");
+        try (var files = Files.list(me.backups)) {
+            var left = files.toList();
+            assertEquals(1, left.size(), left::toString);
+            assertTrue(Files.readString(left.getFirst()).contains("my own"));
+        }
+    }
+
+    @Test
+    void aFeatureThatGuardsStaysOn() {
+        me.settings.set(PackHome.GUARD, true);
+        friend.settings.set(PackHome.GUARD, false);
+        var plan = me.packs.plan(ok(code()));
+        assertFalse(plan.values().stream().anyMatch(PackPlan.Value::toggle));
+        assertEquals(List.of("1 setting a pack may not change"), plan.leftOut());
+        me.settings.set(PackHome.GUARD, false);
+        assertTrue(me.packs.plan(ok(code())).values().stream().anyMatch(PackPlan.Value::toggle));
+    }
+
     @Test
     void withoutABackupNothingIsAdded() throws Exception {
         Files.writeString(me.backups, "a file where the folder belongs");
