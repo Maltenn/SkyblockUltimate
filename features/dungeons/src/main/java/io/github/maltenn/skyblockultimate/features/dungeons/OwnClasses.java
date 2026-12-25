@@ -7,6 +7,7 @@ import java.util.Optional;
 final class OwnClasses {
     private final Map<DungeonClass, Integer> levels = new EnumMap<>(DungeonClass.class);
     private DungeonClass selected;
+    private int catacombs = -1;
 
     Optional<DungeonClass> selected() {
         return Optional.ofNullable(selected);
@@ -26,6 +27,16 @@ final class OwnClasses {
         return true;
     }
 
+    int catacombs() {
+        return catacombs;
+    }
+
+    boolean learnCatacombs(int level) {
+        if (level < 0 || level > 50 || level == catacombs) return false;
+        catacombs = level;
+        return true;
+    }
+
     boolean tab(String self, String line) {
         if (self.isEmpty() || !line.contains(self)) return false;
         var member = PartyRoster.MEMBER.compiled().matcher(line.strip());
@@ -38,9 +49,20 @@ final class OwnClasses {
         return DungeonClass.of(role.substring(0, space)).map(cls -> learn(cls, level)).orElse(false);
     }
 
+    /** A level of the Dungeoneering menu. */
+    boolean menu(String name) {
+        var match = PartyFinderPatterns.OWN_LEVEL.compiled().matcher(name.strip());
+        if (!match.matches()) return false;
+        String number = match.group("level");
+        int level = Character.isDigit(number.charAt(0)) ? Integer.parseInt(number) : Roman.parse(number).orElse(-1);
+        return match.group("cata") != null ? learnCatacombs(level)
+                : DungeonClass.of(match.group("cls")).map(cls -> learn(cls, level)).orElse(false);
+    }
+
     String encode() {
         StringBuilder data = new StringBuilder("v1:").append(selected().map(cls -> cls.id).orElse(""));
         levels.forEach((cls, level) -> data.append(':').append(cls.id).append('=').append(level));
+        if (catacombs >= 0) data.append(":cata=").append(catacombs);
         return data.toString();
     }
 
@@ -54,6 +76,7 @@ final class OwnClasses {
             if (pair.length != 2) continue;
             try {
                 int level = Integer.parseInt(pair[1]);
+                if (pair[0].equals("cata")) result.learnCatacombs(level);
                 DungeonClass.of(pair[0]).ifPresent(role -> result.learn(role, level));
             } catch (NumberFormatException ignored) {
                 // Keep other valid observations.

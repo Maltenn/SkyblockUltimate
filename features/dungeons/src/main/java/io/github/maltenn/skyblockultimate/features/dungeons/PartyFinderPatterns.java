@@ -46,6 +46,12 @@ final class PartyFinderPatterns {
     /** Source: SkyHanni DungeonFinderFeatures.kt detect.dungeon.class; OBSERVED */
     static final TextPattern SELECTOR = TextPattern.of("lore.dungeon.class_selector",
             "^View and select a dungeon class\\.$", "View and select a dungeon class.");
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering); OBSERVED */
+    static final TextPattern LEVELS = TextPattern.of("menu.dungeon.dungeoneering", "^Dungeoneering.*$", "Dungeoneering");
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, slot 12 and slots 29 to 33); OBSERVED */
+    static final TextPattern OWN_LEVEL = TextPattern.of("menu.dungeon.own_level",
+            "^(?:(?:The )?(?<cata>Catacombs)|(?<cls>" + CLASSES + ")) (?<level>\\d{1,2}|[IVXL]+)(?: ✯)?$",
+            "Catacombs XXX", "The Catacombs 24", "Mage XX ✯", "Archer 23");
     /** Source: SkyHanni DungeonFinderFeatures.kt get.dungeon.class; OBSERVED */
     static final TextPattern SELECTED = TextPattern.of("lore.dungeon.selected_class",
             "^Currently Selected: (?<cls>" + CLASSES + ")$", "Currently Selected: Mage");

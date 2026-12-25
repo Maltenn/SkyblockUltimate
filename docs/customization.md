@@ -1214,7 +1214,8 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 [Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`
 and `dungeon.chest_best_profit` for a positive winner, `dungeon.chest_second` for a recommended
 second tier, `dungeon.chest_open_profit` while the open cost is known, and the flags
-`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. A minimum can include partial loot.
+`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. `dungeon.croesus_expiring` (`count`, `seconds`) fires
+once before unopened Croesus runs are lost. A minimum can include partial loot.
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.

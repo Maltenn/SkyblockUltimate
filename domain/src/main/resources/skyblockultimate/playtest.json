@@ -7012,7 +7012,9 @@
             "No card in the start room",
             "Blood, puzzles, Simon Says join only while you do them",
             "No second card for the same thing",
-            "Secrets and crypts leave in the boss room"
+            "Secrets and crypts leave in the boss room",
+            "After the run: score, what was lost, time against best",
+            "Card score close to Hypixel's Team Score"
           ],
           "features": [
             "dungeon-score"
@@ -7031,6 +7033,7 @@
             "Open one chest, then go back to the run",
             "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
+            "Record the lore of a run rerolled with a feather",
             "Press Tab and note the Essence widget lines",
             "Claim a chest with a rare item, record the chat lines"
           ],
@@ -7038,6 +7041,8 @@
             "Unopened chests counted right",
             "Best chest and profit look right",
             "Key and Kismet show as costs",
+            "K on a rerolled run still to open",
+            "Reroll turns red only on a chest worth keeping",
             "Rare reward notice once, with chest and value"
           ],
           "features": [
@@ -7080,6 +7085,7 @@
           "title": "Party Finder",
           "todo": [
             "Open the Catacombs Gate once",
+            "Open Dungeoneering in the Skills menu once",
             "Type /pf and pick Catacombs",
             "Hover three parties, one Master Mode"
           ],
@@ -7087,6 +7093,7 @@
             "Floor label right on each head",
             "Green only where your class is missing",
             "Blocked parties dim",
+            "Tick or cross at a Cata minimum is right",
             "Panel levels match the lore",
             "Nothing clicked for you"
           ],

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -53,11 +54,26 @@ final class ChestProfitLedger {
         default String stackKey(Drop drop) { return drop.stack().id(); }
     }
 
+    /** What the price setting means now: NPC prices for a profile that cannot trade, unless a source was chosen. */
+    static boolean npc(Prices prices, String source) {
+        return source.equals("auto") && prices.valuation() == Valuation.NPC;
+    }
+
     static Market market(Prices prices, Options options) {
+        return market(prices, options, false);
+    }
+
+    static Market market(Prices prices, Options options, boolean npc) {
         return new Market() {
             public String resolve(String name) { return prices.idForName(name).orElse(null); }
             public String stackKey(Drop drop) { return prices.priceKey(drop.stack()); }
             public double price(String id) {
+                if (npc) {
+                    // Nobody on such a profile buys a key or a feather, so using one costs no coins.
+                    if (id.equals("DUNGEON_CHEST_KEY") || id.equals("KISMET_FEATHER")) return 0;
+                    double coins = prices.npcSell(id).orElse(0);
+                    return coins > 0 ? coins : -1;
+                }
                 var bazaar = options.buy ? prices.bazaarBuy(id) : prices.bazaarSell(id);
                 if (bazaar.isPresent()) return bazaar.getAsDouble();
                 var bin = prices.lowestBin(id);
@@ -80,6 +96,12 @@ final class ChestProfitLedger {
             return topTier && threshold > 0 && current.complete && !current.chest.rerolled()
                     && !current.chest.opened() && current.profit < threshold;
         }
+    }
+
+    /** Whether a reroll would throw away a good chest: worth this much, or with something on the player's list. */
+    static boolean keep(Result open, long threshold, boolean favorite) {
+        return !open.chest.rerolled() && !open.chest.opened()
+                && (favorite || threshold > 0 && open.knownCost() && open.profit >= threshold);
     }
 
     static Ranking rank(Collection<Chest> chests, Market market, Options options) {

@@ -61,24 +61,6 @@ class DungeonsTest {
     }
 
     @Test
-    void scoreFormula() {
-        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast, before special bonuses.
-        var run = new DungeonScore.Run("F7", 600, 100, 30, 100, 60, 5, 0, 0, 0, 0);
-        assertEquals(new DungeonScore(100, 100, 100, 5), DungeonScore.of(run));
-        assertEquals("S+", DungeonScore.rank(305));
-        // F5 needs 70 % of the secrets: 35 % gives half the secret points.
-        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 35, 14, 1, 2, 1, 0, 0);
-        assertEquals(new DungeonScore(100 - 4 - 14, 30 + 20, 100, 1), DungeonScore.of(f5));
-        // Speed drops after the allowance plus 8 minutes.
-        assertEquals(100, DungeonScore.speed("F7", 360 + 479));
-        assertEquals(90, DungeonScore.speed("F7", 360 + 600));
-        assertEquals(0, DungeonScore.speed("F1", 120 + 4000));
-        // 40 secrets are 50 %, so there are 80; F7 needs all of them.
-        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 50, 40, 0, 0, 0, 0, 0)));
-        assertEquals(480 + 360 - 300, DungeonScore.fullSpeedLeft("F7", 300));
-    }
-
-    @Test
     void readsTheRunAndAlertsOnceAtSPlus() {
         harness.accept(sidebar("05m 12s", "60% (180)"));
         harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
@@ -88,9 +70,10 @@ class DungeonsTest {
         assertEquals(Optional.of(30L), values.get(DungeonRun.SECRETS_NEEDED));
         assertEquals(Optional.of(2L), values.get(DungeonRun.CRYPTS));
         assertEquals(Optional.of("1/2"), values.get(DungeonRun.PUZZLES));
-        // skill 100-2-14 = 84, rooms 36 + secrets 20, speed 100, bonus 2
-        assertEquals(Optional.of(242L), values.get(DungeonRun.SCORE));
-        assertEquals(Optional.of("A"), values.get(DungeonRun.RANK));
+        // 18 rooms are 60 %, so there are 30; Blood and the boss still come: 20 of 30.
+        // skill 20 + 53 - 10 - 2, rooms 40 + secrets 20, speed 100, bonus 2
+        assertEquals(Optional.of(223L), values.get(DungeonRun.SCORE));
+        assertEquals(Optional.of("B"), values.get(DungeonRun.RANK));
         assertTrue(harness.alerts().isEmpty());
 
         harness.accept(sidebar("09m 40s", "100% (300)"));

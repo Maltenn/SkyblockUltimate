@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 
 /** Plain-text menu patterns. A live recording is still needed for both NPCs. */
 final class CroesusLore {
+    /** Source: SkyHanni CroesusChestTracker.kt, a crossed-out line; OBSERVED */
+    static final TextPattern KISMET = pattern("kismet_used", "Kismet Feather", "Kismet Feather");
     /** Source: Odin Croesus.kt; OBSERVED */
     static final TextPattern CATACOMBS = pattern("catacombs", "(?:Master Mode )?The Catacombs",
             "The Catacombs", "Master Mode The Catacombs");
@@ -119,6 +121,8 @@ final class CroesusLore {
                     }
                 }
             }
+            // Source: SkyHanni CroesusChestTracker.kt. A Kuudra run without an opened chest says nothing about chests.
+            if (status == null && tier > 0) status = Status.UNOPENED;
             String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
             return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
         }
