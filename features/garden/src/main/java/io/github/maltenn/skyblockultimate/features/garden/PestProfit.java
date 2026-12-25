@@ -156,7 +156,8 @@ public final class PestProfit implements Feature {
         context.own(chat.on(context.featureId(), PestLootPatterns.LOOT, this::loot));
         context.own(chat.on(context.featureId(), PestLootPatterns.RARE, this::rare));
         context.own(chat.on(context.featureId(), SprayPatterns.SPRAYED, this::spray));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), this::filter));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                new ChatFilter.Kind("Pest loot", () -> settings.set(CHAT, "keep")), this::filter)));
         context.on(PurseChanged.class, this::purse);
         context.on(ItemGained.class, this::gain);
         context.own(values.observe(SkyblockValues.BITS, next -> bits(next.orElse(null))));

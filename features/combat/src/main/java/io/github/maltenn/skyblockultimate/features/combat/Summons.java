@@ -322,7 +322,8 @@ public final class Summons implements Feature {
 
     private void display(FeatureContext context) {
         closeDisplay();
-        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(), Summons::compact);
+        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(),
+                ChatFilter.Filter.named(ChatFilter.Kind.of("Summon messages", settings, COMPACT_CHAT), Summons::compact));
         if (settings.get(SHORT_TAGS)) tags = context.service(NameTagText.class).add(context.featureId(), this::shorten);
     }
 

@@ -3,9 +3,12 @@ package io.github.maltenn.skyblockultimate.api.text;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Decides, as a chat line arrives, whether it is shown as it is, hidden, or shown as other text.
@@ -17,6 +20,15 @@ import java.util.Optional;
 @Experimental
 public interface ChatFilter {
     Subscription add(Id owner, Filter filter);
+
+    /**
+     * Told each line the chat shows as it came, after every filter has let it through. Not told of a
+     * hidden, replaced or folded line. For what the player should hear about, such as a sound.
+     */
+    @Experimental
+    default Subscription onShown(Id owner, Consumer<String> listener) {
+        return () -> {};
+    }
 
     /** Inspect consecutive game messages before single-line filtering. Never buffer their display. */
     default Subscription addFold(Id owner, Folder folder) {
@@ -36,6 +48,54 @@ public interface ChatFilter {
         /** Allows a replacement to fail open when this particular line lacks detail. */
         default Decision decide(String line, List<String> hover) {
             return decide(line);
+        }
+
+        /** What the line that {@link #decide} has just hidden is, so the player can have it back. Asked once per hidden line. */
+        @Experimental
+        default Optional<Kind> kind(String line) {
+            return Optional.empty();
+        }
+
+        /** {@code filter}, for a filter that hides one kind of line. */
+        @Experimental
+        static Filter named(Kind kind, Filter filter) {
+            var known = Optional.of(kind);
+            return new Filter() {
+                @Override
+                public Decision decide(String line) {
+                    return filter.decide(line);
+                }
+
+                @Override
+                public Decision decide(String line, List<String> hover) {
+                    return filter.decide(line, hover);
+                }
+
+                @Override
+                public Optional<Kind> kind(String line) {
+                    return known;
+                }
+            };
+        }
+    }
+
+    /**
+     * A kind of line that a filter hides.
+     *
+     * @param name what the player knows it as, such as "Lobby joins"
+     * @param showAgain changes the settings so that this kind, and nothing else, is shown from now on.
+     *     May run long after the feature stopped, so it must use nothing but settings
+     */
+    @Experimental
+    record Kind(String name, Runnable showAgain) {
+        public Kind {
+            Objects.requireNonNull(name);
+            Objects.requireNonNull(showAgain);
+        }
+
+        /** One switch hides this kind. */
+        public static Kind of(String name, Settings settings, Setting<Boolean> hides) {
+            return new Kind(name, () -> settings.set(hides, false));
         }
     }
 
@@ -94,14 +154,25 @@ public interface ChatFilter {
         }
     }
 
-    enum Effect { BOLD, ITALIC, UNDERLINE, STRIKE, SPOILER, REMOVE }
+    enum Effect { BOLD, ITALIC, UNDERLINE, STRIKE, SPOILER, REMOVE, COLOR }
 
     /** Display-only [start,end) in original offsets. Trim both delimiters and style the interior.
-     * REMOVE drops the whole range. Nested runs combine. Clickable delimiters stay literal. */
-    record Inline(int start, int end, int trim, Effect effect) {
+     * REMOVE drops the whole range. Nested runs combine. Clickable delimiters stay literal.
+     * COLOR draws the range in {@code rgb}, which the other effects do not use. */
+    record Inline(int start, int end, int trim, Effect effect, int rgb) {
+        public Inline(int start, int end, int trim, Effect effect) {
+            this(start, end, trim, effect, -1);
+        }
+
+        @Experimental
+        public static Inline color(int start, int end, int rgb) {
+            return new Inline(start, end, 0, Effect.COLOR, rgb);
+        }
+
         public Inline {
             Objects.requireNonNull(effect);
-            if (start < 0 || trim < 0 || end <= start || trim > (end - start - 1) / 2)
+            if (start < 0 || trim < 0 || end <= start || trim > (end - start - 1) / 2
+                    || rgb < -1 || rgb > 0xFFFFFF || (effect == Effect.COLOR) != (rgb >= 0))
                 throw new IllegalArgumentException("Invalid inline range");
         }
     }

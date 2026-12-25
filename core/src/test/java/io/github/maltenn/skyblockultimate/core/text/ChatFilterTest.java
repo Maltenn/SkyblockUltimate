@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.core.text;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Inline;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Range;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
@@ -103,6 +105,70 @@ class ChatFilterTest {
         filters.add(b, line -> Decision.HIDE);
         assertEquals(Decision.HIDE, filters.decide("abc"));
         assertEquals(List.of(a), errors);
+    }
+
+    @Test
+    void remembersWhatItHidAndTellsWhatIsLeft() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var filters = new ChatFilterRegistry(thread, (owner, where, error) -> errors.add(owner));
+        var shown = new ArrayList<String>();
+        var done = new ArrayList<String>();
+        var a = Id.of("a");
+        var b = Id.of("b");
+        var listening = filters.onShown(b, shown::add);
+        assertFalse(filters.isEmpty());
+        filters.decide("before any filter");
+        filters.add(a, ChatFilter.Filter.named(new ChatFilter.Kind("Noise", () -> done.add("again")),
+                line -> line.startsWith("noise") ? Decision.HIDE : Decision.KEEP));
+        filters.add(b, line -> line.equals("old") ? Decision.replace("new")
+                : line.equals("gone") ? Decision.HIDE : Decision.inline(List.of(Inline.color(0, 1, 0xFF0000))));
+        for (String line : List.of("noise 1", "old", "gone", "hello")) filters.decide(line);
+        assertEquals(List.of("before any filter", "hello"), shown);
+        var hidden = filters.hiddenLines();
+        assertEquals(List.of("gone", "noise 1"), hidden.entries().stream().map(HiddenLines.Entry::text).toList());
+        assertEquals(List.of(b, a), hidden.entries().stream().map(HiddenLines.Entry::owner).toList());
+        assertTrue(hidden.entries().getFirst().kind().isEmpty());
+        var kind = hidden.entries().getLast().kind().orElseThrow();
+        assertEquals("Noise", kind.name());
+        kind.showAgain().run();
+        assertEquals(List.of("again"), done);
+        for (int i = 0; i < 400; i++) filters.decide("noise " + i);
+        filters.decide("noise");
+        assertEquals(HiddenLines.LIMIT, hidden.entries().size());
+        hidden.clear();
+        assertTrue(hidden.entries().isEmpty());
+        listening.close();
+        filters.decide("later");
+        filters.onShown(b, line -> { throw new IllegalStateException(); });
+        filters.decide("later");
+        assertEquals(List.of("before any filter", "hello"), shown);
+        assertEquals(List.of(b), errors);
+    }
+
+    @Test
+    void aFoldedGroupIsHiddenOnlyWithoutALabel() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var filters = new ChatFilterRegistry(thread, (owner, where, error) -> fail(error));
+        filters.addFold(Id.of("a"), (line, sink) -> sink.apply(List.of("one", "two"), "",
+                line.equals("labelled") ? "Sum" : ""));
+        filters.fold("labelled", (preceding, clickable, label) -> true);
+        filters.fold("refused", (preceding, clickable, label) -> false);
+        assertTrue(filters.hiddenLines().entries().isEmpty());
+        filters.fold("three", (preceding, clickable, label) -> true);
+        assertEquals(List.of("three", "two", "one"),
+                filters.hiddenLines().entries().stream().map(HiddenLines.Entry::text).toList());
+    }
+
+    @Test
+    void colourOverlay() {
+        var ink = ChatLayout.overlay(5, List.of(Inline.color(1, 3, 0x12AB34)), i -> false, i -> false);
+        assertEquals(0x12AB34, ink[1].rgb());
+        assertEquals(0x12AB34, ink[2].rgb());
+        assertThrows(IllegalArgumentException.class, () -> new Inline(0, 1, 0, ChatFilter.Effect.COLOR));
+        assertThrows(IllegalArgumentException.class, () -> new Inline(0, 1, 0, ChatFilter.Effect.BOLD, 5));
     }
 
     static Insert insert(int at, String text) {

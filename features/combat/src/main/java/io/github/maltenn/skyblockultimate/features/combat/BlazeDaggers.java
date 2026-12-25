@@ -130,10 +130,11 @@ public final class BlazeDaggers implements Feature {
             triggers.fire(Id.of("slayer.blaze_wrong_hit"), Map.of("attunement", previous,
                     "dagger", held == null ? "" : held.name()));
         }));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Dagger messages", settings, HIDE_CHAT), line ->
                 settings.get(HIDE_CHAT) && (STRIKE.compiled().matcher(line).matches()
                         || REDUCED.compiled().matcher(line).matches())
-                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
     }
 
     /** What one line of a tag says; no need means immune. */
