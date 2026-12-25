@@ -21,6 +21,8 @@ never committed), then a reference mod that reads the same text live. Nothing he
 | Carnival prompts without keys | Each choice is on its own line | [everyday2](everyday2.md) |
 | Mining weight had no XP with Mining maxed | A maxed skill shows only the total | [minefish](minefish.md) |
 
+What could not be proven, most players first, with a walk to settle it: [unproven texts](../../../unproven-text.md).
+
 ## Lessons
 
 - SkyHanni removed `ScoreboardPattern.kt` after 9.8.0. Check sidebar text against the tag `9.8.0`, not the newest version.
