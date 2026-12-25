@@ -85,7 +85,7 @@ class SettingsWordsTest {
         CATALOG = new SettingsCatalog(MODULES, (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
     }
 
-    private static List<ModuleDescriptor> modules() {
+    static List<ModuleDescriptor> modules() {
         List<ModuleDescriptor> out = new ArrayList<>();
         ServiceLoader.load(ModuleProvider.class).forEach(p -> out.addAll(p.modules()));
         // The parts of the mod that live in this project. Their descriptions need no running game.
