@@ -644,13 +644,13 @@ with the line to add when a name has code words, says something twice or is take
 
 - **Give one:** **Copy code**, or **Save file** (it opens `.minecraft/skyblockultimate/packs`). A long code is easier to send as the file.
 - **Take one:** copy the code and press **Paste code** (or type `/sbu pack import`), or drop the file on the screen. You see every
-  change first. Nothing happens until you press **Add**, and you can switch parts off before that.
-- **Undo last** puts back what the last pack replaced, also after a restart. The backups are in
+  change first, with the names of your own waypoints that get replaced or go. Nothing happens until you press **Add**, and you can switch parts off before that.
+- **Undo last** puts back what the last pack replaced, also after a restart. Waypoints and widgets you made since stay. The backups are in
   `.minecraft/config/skyblockultimate/pack-backups` (the newest five). When no backup can be written, nothing is added.
 
 **A pack never holds** anything you wrote outside widgets, rules and waypoints: player tags, notes, to-dos, short commands, the
 command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, who
-a message goes to, or a switch that deletes something. A code made by hand cannot change these either: they are shown as **Left
+a message goes to, the salvage rules, or a switch that deletes something, and it never turns off a feature whose click guard you have on. A code made by hand cannot change these either: they are shown as **Left
 out**. Read your own rules before you share them: a chat text you look for can hold a friend's name.
 
 For developers: `core/pack`. `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds
