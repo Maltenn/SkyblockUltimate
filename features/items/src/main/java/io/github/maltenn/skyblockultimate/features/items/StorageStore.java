@@ -104,6 +104,11 @@ final class StorageStore {
         return ready ? Collections.unmodifiableCollection(pages.values()) : List.of();
     }
 
+    /** Free slots of all pages. The vault's locked slots cannot be told from empty ones, so it is left out. */
+    int free() {
+        return pages().stream().filter(page -> page.id().kind() != Kind.VAULT).mapToInt(StoragePage::free).sum();
+    }
+
     Optional<StoragePage> get(PageId id) {
         return ready ? Optional.ofNullable(pages.get(id)) : Optional.empty();
     }
