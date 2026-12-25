@@ -890,7 +890,7 @@ three small exceptions are at the end.
 | 14 new chat lines / tab list of 80 | 406,216 / 116,304 B | 64,768 / 6,120 B |
 | Menu with 54 items, per tick | 790,280 B | 42,944 B |
 | Remembered ground at 8 / 16 / 32 chunks (far terrain) | 24 / 84 / 262 MB | 7 / 23 / 45 MB |
-| The mod jar | 17.3 MB | 13.1 MB |
+| The mod jar (the second with what else landed that night) | 17.3 MB | 13.5 MB |
 
 The rows are from the lanes, each measured alone; the features that landed on main the same night cost a little on top.
 
