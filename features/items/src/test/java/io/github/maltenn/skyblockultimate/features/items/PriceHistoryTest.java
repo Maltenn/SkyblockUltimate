@@ -71,6 +71,15 @@ class PriceHistoryTest {
     }
 
     @Test
+    void anEmptyHandSaysWhatToType() {
+        post(new ItemKeyPressed("history", Optional.empty(), "", List.of(), Optional.of("Hub Selector")));
+        assertTrue(game.alerts().isEmpty(), "a key on an empty slot stays quiet");
+        post(new ItemKeyPressed("history", Optional.empty(), "", List.of(), Optional.empty()));
+        assertEquals(List.of("chat [SBU] Hold an item or type a name: /sbu history hyperion"), game.alerts());
+        assertTrue(opened.isEmpty());
+    }
+
+    @Test
     void disabled() {
         game.kernel().settings().set(Setting.toggle("items.price_history.enabled", true), false);
         game.kernel().features().refresh();

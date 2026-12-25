@@ -6,10 +6,10 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 
@@ -32,14 +32,8 @@ public final class CompactCatch implements Feature {
         settings.get(SHORTEN);
         settings.get(KEEP_RARE);
         settings.get(HOVER);
-        var game = context.service(SkyblockState.class);
-        var lines = new CatchLines(pattern -> {
-            try {
-                return game.compiled(pattern);
-            } catch (IllegalArgumentException missing) {
-                return pattern.compiled();
-            }
-        });
+        // Not through the catalogue: it does not hold the species, and said so with an exception for each.
+        var lines = new CatchLines(TextPattern::compiled);
         var filter = new CompactFilter(lines, settings, context.service(InstantSource.class),
                 context.service(Alerts.class));
         context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
@@ -54,7 +48,6 @@ public final class CompactCatch implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SeaCreatureSpecies.DOUBLE_HOOK, m -> filter.recorded(m.text())));
         context.own(chat.on(context.featureId(), SeaCreatureSpecies.DOUBLE_HOOK_ALT, m -> filter.recorded(m.text())));
-        SeaCreatureSpecies.PATTERNS.values().forEach(pattern ->
-                context.own(chat.on(context.featureId(), pattern, m -> filter.recordedCatch())));
+        context.own(chat.onAny(context.featureId(), SeaCreatureSpecies.LINES, m -> filter.recordedCatch()));
     }
 }

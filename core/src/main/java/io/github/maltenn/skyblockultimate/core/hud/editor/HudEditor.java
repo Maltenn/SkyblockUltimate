@@ -823,7 +823,8 @@ public final class HudEditor {
 
     /**
      * Arrow keys nudge by 1 (Shift: 10), +/- scale, Delete hides or shows, Ctrl+Z undoes, Ctrl+Y
-     * or Ctrl+Shift+Z redoes, Ctrl+A selects all, Escape cancels a drag or clears the selection.
+     * or Ctrl+Shift+Z redoes, Ctrl+A selects all, Page Up and Page Down go
+     * from card to card, Escape cancels a drag or clears the selection.
      */
     public boolean key(KeyEvent event) {
         float step = event.shift() ? 10 : 1;
@@ -835,6 +836,8 @@ public final class HudEditor {
             case PLUS -> scaleSelected(1 + SCALE_STEP);
             case MINUS -> scaleSelected(1 / (1 + SCALE_STEP));
             case DELETE -> toggleHidden();
+            case PAGE_DOWN -> step(1);
+            case PAGE_UP -> step(-1);
             case ESCAPE -> {
                 if (mode != Mode.NONE) {
                     cancelDrag();
@@ -913,6 +916,17 @@ public final class HudEditor {
                 resolvedRevision = -1;
             }
         }
+    }
+
+    /** Selects the next or previous card on the canvas: the way to a single card without a mouse. */
+    private void step(int by) {
+        cancelDrag();
+        List<Id> cards = widgets().stream().filter(this::onCanvas).toList();
+        if (cards.isEmpty()) {
+            return;
+        }
+        int at = selection.isEmpty() ? -1 : cards.indexOf(selection.iterator().next());
+        select(cards.get(at < 0 ? by > 0 ? 0 : cards.size() - 1 : Math.floorMod(at + by, cards.size())));
     }
 
     public void nudge(float dx, float dy) {

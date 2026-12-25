@@ -124,7 +124,7 @@ class KuudraSplitsTest {
         assertEquals(5, runs.getFirst().get("tier"));
         assertEquals(false, runs.getFirst().get("new_best"));
         assertEquals(0, runs.getFirst().get("phase_bests"));
-        assertEquals("T5 0:05.0 · first", line());
+        assertEquals("Kuudra T5 0:05.0 · first", line());
         assertTrue(card().contains("T5 done"));
         assertTrue(details().contains("ticks"));
         assertTrue(details().contains("2m 51s"));
@@ -156,7 +156,7 @@ class KuudraSplitsTest {
         assertFalse(details().contains("ticks"));
         assertEquals(-1.0, phases.getFirst().get("ticks"));
         assertEquals(-1.0, runs.getFirst().get("lag"));
-        assertEquals("T2 0:09.0 · first", line());
+        assertEquals("Kuudra T2 0:09.0 · first", line());
         cue(START, 0);
         waitFor(1000);
         assertEquals(9.0, values.get(BEST).orElseThrow());
@@ -182,7 +182,7 @@ class KuudraSplitsTest {
         assertTrue(values.get(SPLIT).isEmpty());
         profile(2);
         basic(1000);
-        assertEquals("T2 0:03.0 · first", line());
+        assertEquals("Kuudra T2 0:03.0 · first", line());
         game.services().trackers().flush();
         healthy();
         setup();

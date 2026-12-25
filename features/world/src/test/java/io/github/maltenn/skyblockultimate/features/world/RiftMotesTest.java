@@ -126,7 +126,7 @@ class RiftMotesTest {
         assertEquals(List.of(Map.of("percent", 15.0)), bonuses);
         assertEquals(15.0, get(RiftMotes.BONUS));
         assertEquals(List.of("Motes: 46 (4 × 11.5)", "Learned price · +15% bonus"), lines(drop));
-        assertEquals("Grubber list · +15% bonus", lines(metal).getLast());
+        assertEquals("Price list · +15% bonus", lines(metal).getLast());
         harness.kernel().events().post(new InventorySnapshot(Map.of(0, metal, 32, drop)));
         assertEquals(276L, get(RiftMotes.INVENTORY));
         open("Storage");

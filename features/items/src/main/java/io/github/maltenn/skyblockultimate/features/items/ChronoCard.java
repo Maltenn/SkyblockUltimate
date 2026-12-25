@@ -16,7 +16,7 @@ final class ChronoCard {
         if (board.phase() == ChronoFrame.Phase.WATCH) {
             rows.add(Ui.row("Seen", length + (board.round() > 0 ? "/" + board.round() : "")));
         } else if (!board.trusted()) {
-            rows.add(Ui.hint("Missed a beat, trust your eyes"));
+            rows.add(Ui.hint("Missed a color, use your memory"));
         } else if (follow) {
             start = board.position();
             board.next().ifPresent(color -> rows.add(Ui.row("Next",
@@ -31,8 +31,8 @@ final class ChronoCard {
             }
             rows.add(Element.row(2, icons));
         }
-        if (length > end) rows.add(Ui.hint("+" + (length - end)));
-        rows.add(Ui.row("Goal", (observed ? "" : "~") + goal,
+        if (length > end) rows.add(Ui.hint((length - end) + " more"));
+        rows.add(Ui.row("Goal", (observed ? "" : "about ") + goal,
                 board.round() > goal ? Tone.SUCCESS : Tone.NEUTRAL));
         return Ui.card(Ui.header("Chronomatron", Ui.chip(tier.label(), Tone.ACCENT)), rows);
     }

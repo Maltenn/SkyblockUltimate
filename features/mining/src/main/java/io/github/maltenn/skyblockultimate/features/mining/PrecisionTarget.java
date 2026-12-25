@@ -71,7 +71,7 @@ public final class PrecisionTarget implements Feature {
         current = context.own(values.publish(BLOCK));
         total = context.own(values.publish(SESSION));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Precision")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .hiddenByDefault().show(Show.WHEN_ACTIVE).activity(CARD).rows(2)
                 .placement(Placement.below(Id.of("mining.breakpoints"), 4))
                 .content(r -> r.get(CARD).map(PrecisionCard::render).orElse(Element.EMPTY))

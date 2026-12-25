@@ -36,8 +36,8 @@ final class GuideLineInput {
                 return new Resolution(checked(w.x(), OptionalInt.of(w.y()), w.z(), w.name()), "waypoint");
             }
         }
-        return new Resolution(new Problem(
-                "Use /sbu line <x> [y] <z>, ~ for here, a waypoint name, clipboard or off"), "command");
+        return new Resolution(new Problem("No waypoint called \""
+                + ShareFill.clip(input, 24) + "\" here. Try /sbu line 100 70 -50"), "command");
     }
 
     private static Request command(String input, Optional<Vec3> feet) {
@@ -76,7 +76,7 @@ final class GuideLineInput {
     private static Request checked(int x, OptionalInt y, int z, String name) {
         int limit = CoordinateParser.MAX_HORIZONTAL;
         if (x < -limit || x > limit || z < -limit || z > limit || y.orElse(0) < -64 || y.orElse(0) > 319) {
-            return new Problem("Out of range");
+            return new Problem("Those coordinates are outside the world");
         }
         return new Target(x, y, z, name);
     }

@@ -326,8 +326,8 @@ public final class AbilityAreas implements Feature {
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {
-                rows.add(rows.isEmpty() ? Ui.header("Gyro", Ui.value(label(targets)))
-                        : Ui.row("Gyro", label(targets), Tone.NEUTRAL));
+                rows.add(rows.isEmpty() ? Ui.header("Gyrokinetic Wand", Ui.value(label(targets)))
+                        : Ui.row("Gyrokinetic Wand", label(targets), Tone.NEUTRAL));
             }
             return Ui.card(rows.removeFirst(), rows);
         }

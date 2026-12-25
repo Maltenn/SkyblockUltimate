@@ -117,12 +117,12 @@ class CorpseProfitTest {
         loot("LAPIS", "Onyx Crystal", "Enchanted Book (Ice Cold I)");
         assertEquals(125L, net());
         assertEquals(1, tracker.session("unpriced.Onyx Crystal"));
-        assertTrue(replay.hovers().getFirst().startsWith("Enchanted Book (Ice Cold I)  125\nOnyx Crystal  ?"));
+        assertTrue(replay.hovers().getFirst().startsWith("Enchanted Book (Ice Cold I)  125\nOnyx Crystal  no price"));
         loot("VANGUARD", "Umber Plate");
         assertEquals(225_125L, net());
         assertEquals(1, tracker.session("keys_unpriced.vanguard"));
-        assertEquals("chat [SBU] Vanguard corpse ?", replay.alerts().getLast());
-        assertTrue(replay.hovers().getLast().contains("Skeleton Key ?"));
+        assertEquals("chat [SBU] Vanguard corpse price unknown", replay.alerts().getLast());
+        assertTrue(replay.hovers().getLast().contains("Skeleton Key no price"));
         loot("MYSTERY", "Umber Plate");
         assertEquals(1, tracker.session("corpse_unknown"));
         assertEquals(450_125L, net());
@@ -222,13 +222,13 @@ class CorpseProfitTest {
         assertEquals(187_000L, net(), "booked loot keeps its value");
         loot("UMBER", "Umber Plate x2", "Onyx Crystal");
         assertEquals(187_200L, net());
-        assertEquals("Umber ~+200", values.get(CorpseProfit.LAST).orElseThrow());
-        assertEquals("Umber Plate ×2  200\nOnyx Crystal  ?\nUmber Key used\nNet ~+200", replay.hovers().getLast());
+        assertEquals("Umber +200 or more", values.get(CorpseProfit.LAST).orElseThrow());
+        assertEquals("Umber Plate ×2  200\nOnyx Crystal  no price\nUmber Key used\nNet +200 or more", replay.hovers().getLast());
         assertEquals(0L, looted.getLast().get("key_cost"));
         assertEquals(0, tracker.session("keys_unpriced.umber"));
         String card = MiningTest.plain(CorpseProfit.content(values));
-        assertTrue(card.contains("Profit ~+187k") && card.contains("Umber ×2 ~+187k"), card);
-        assertTrue(card.contains("Key cost −38k") && card.contains("Avg Umber ~+94k"), card);
+        assertTrue(card.contains("Profit +187k or more") && card.contains("Umber ×2 +187k or more"), card);
+        assertTrue(card.contains("Key cost −38k") && card.contains("Avg Umber +94k or more"), card);
         loot("LAPIS", "Umber Plate");
         assertTrue(MiningTest.plain(CorpseProfit.content(values)).contains("Lapis ×1 +100"), "complete, so no mark");
         valuation(Valuation.MARKET);
@@ -245,11 +245,11 @@ class CorpseProfitTest {
         chat(SAVED);
         loot("UMBER", "Frozen Scute");
         loot("UMBER", "Frozen Scute");
-        assertEquals("chat [SBU] Umber corpse ?", replay.alerts().getLast());
+        assertEquals("chat [SBU] Umber corpse price unknown", replay.alerts().getLast());
         assertTrue(valuable.isEmpty());
         assertTrue(replay.alerts().stream().noneMatch(line -> line.startsWith("title") || line.startsWith("sound")));
         String card = MiningTest.plain(CorpseProfit.content(values));
-        assertTrue(card.contains("Profit ?") && card.contains("Umber ×2 ?") && card.contains("Avg Umber ?"), card);
+        assertTrue(card.contains("Profit price unknown") && card.contains("Umber ×2 price unknown") && card.contains("Avg Umber price unknown"), card);
         assertTrue(card.contains("1 used · 1 saved"), card);
         assertFalse(card.contains("+0"), card);
     }

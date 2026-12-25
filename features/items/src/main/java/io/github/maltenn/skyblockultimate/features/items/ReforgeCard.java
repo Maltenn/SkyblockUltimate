@@ -35,7 +35,7 @@ final class ReforgeCard {
     }
 
     private static String details(Option option) {
-        return coins(option.cost()) + (option.reforge().stone().isEmpty() ? " roll" : "")
+        return coins(option.cost()) + (option.reforge().stone().isEmpty() ? " per roll" : "")
                 + " · " + String.join(" · ", option.needs());
     }
 
@@ -72,13 +72,13 @@ final class ReforgeCard {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
         rows.add(Ui.row(item.name(), current.equals("none") ? "" : current));
-        target.ifPresent(row -> rows.add(Ui.row("Target", row.name(), Tone.ACCENT)));
+        target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
             rows.add(Ui.hint("~" + (long) count + " rolls · ~" + Format.shortNumber(count * rollCost)
-                    + " coins · equal odds assumed"));
+                    + " coins on average"));
         }
-        if (rolls > 0) rows.add(Ui.row(rolls + (rolls == 1 ? " roll" : " rolls"), Format.shortNumber(spent) + " spent"));
+        if (rolls > 0) rows.add(Ui.row(rolls + (rolls == 1 ? " roll" : " rolls"), Format.shortNumber(spent) + " coins spent"));
         boolean one = !focus.equals("damage") && !focus.equals("ehp");
         best(rows, options.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one);
         var stoned = options.stream().filter(o -> o.reforge().stone().isPresent()).toList();

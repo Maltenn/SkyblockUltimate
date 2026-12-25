@@ -45,7 +45,7 @@ public final class MagmaBoss implements Feature {
 
         Element card() {
             var rows = new ArrayList<Element>();
-            if (soaked != null && soaked > 0) rows.add(Ui.row("Soaked", soaked + "%"));
+            if (soaked != null && soaked > 0) rows.add(Ui.row("Damage soaked", soaked + "%"));
             if (magmas != null) {
                 rows.add(magmas > 0 ? Ui.row("Kill the magmas", magmas + "%") : Ui.line("Kill the magmas"));
             }

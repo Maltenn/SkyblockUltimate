@@ -256,7 +256,7 @@ public final class RiftVermin implements Feature {
         List<Element> rows = new ArrayList<>();
         for (Kind kind : Kind.values()) {
             Count count = view.counts.get(kind.ordinal());
-            rows.add(Ui.row(kind.display, count.lifetime + (count.session > 0 ? " · +" + count.session + " now" : "")));
+            rows.add(Ui.row(kind.display, count.lifetime + (count.session > 0 ? " · +" + count.session + " this session" : "")));
         }
         if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin)));
         if (view.goal > 0) {
@@ -264,7 +264,7 @@ public final class RiftVermin implements Feature {
             rows.add(Ui.meter(1 - (float) view.left / view.goal, tone));
         }
         if (!view.recent.isEmpty()) rows.add(Ui.row("Last " + view.minutes + " min", view.recent));
-        if (view.sync) rows.add(Ui.hint("Open the Vermin Bin to sync"));
+        if (view.sync) rows.add(Ui.hint("Open the Vermin Bin to read it"));
         return Ui.card(Ui.header("Vermin"), rows);
     }
 }

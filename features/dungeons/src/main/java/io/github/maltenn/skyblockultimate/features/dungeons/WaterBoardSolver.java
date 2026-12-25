@@ -555,7 +555,7 @@ public final class WaterBoardSolver implements Feature {
             return;
         }
         String header = "", instruction = "", end = "";
-        String hint = restart ? "Water off, then a new plan" : corrected ? "Levers re-read" : hintUntil > 0 ? "Re-planned" : "";
+        String hint = restart ? "Water off, then a new plan" : corrected ? "Levers checked again" : hintUntil > 0 ? "New plan" : "";
         var move = current();
         if (plan.finish() < 0) finish.clear();
         else finish.set(plan.finish() / 20.0);
@@ -576,7 +576,7 @@ public final class WaterBoardSolver implements Feature {
                 fire("flip", Map.of("lever", lever, "step", step + 1L));
             }
         }
-        if (!board.exact) header += " ?";
+        if (!board.exact) header += ", not sure";
         if (settings.get(HUD) && (move != null || !end.isEmpty())) card.set(new Card(header, instruction, end, hint));
         else card.clear();
     }

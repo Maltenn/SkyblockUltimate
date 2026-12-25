@@ -22,7 +22,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
         var rows = book.orders.stream().sorted(Comparator.comparingInt((Tracked o) ->
                         o.claimable > 0 ? 0 : o.rank == Rank.BEATEN ? 1 : o.stale(now, stale) ? 2 : 3)
                 .thenComparingLong(o -> o.placedAt)).limit(limit).map(o -> row(o, now, stale, warn)).toList();
-        String hint = book.unsure ? "Check Manage Orders" : book.lastSync < 0 ? "Not read yet · open Manage Orders" : "";
+        String hint = book.unsure ? "Open Manage Orders to update" : book.lastSync < 0 ? "Not read yet · open Manage Orders" : "";
         return new OrderCard(rows, totals.claimable(), totals.coins(), totals.offers(), hint);
     }
 
@@ -35,19 +35,19 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
             state = "Claim";
             tone = Tone.SUCCESS;
         } else if (o.expiring(now, warn)) {
-            state = (o.estimated ? "~" : "") + (o.expiresAt <= now ? "Expired" : "Expires soon");
+            state = o.expiresAt <= now ? o.estimated ? "Probably expired" : "Expired" : "Expires soon";
             tone = Tone.WARNING;
         } else if (o.rank == Rank.BEATEN) {
             state = o.buy ? "Outbid" : "Undercut";
             tone = Tone.WARNING;
         } else if (o.stale(now, stale)) {
-            state = "Stale";
+            state = "No progress";
             tone = Tone.WARNING;
         } else {
-            state = o.full ? "Filled" : o.rank == Rank.TIED ? "Tied" : o.buy ? "Buy" : "Sell";
+            state = o.full ? "Filled" : o.rank == Rank.TIED ? "Tied for best" : o.buy ? "Buy order" : "Sell offer";
             tone = Tone.NEUTRAL;
         }
-        return new Row(o.product, fill + " · " + state + (Double.isNaN(o.price) ? " @ ?" : ""), tone);
+        return new Row(o.product, fill + " · " + state + (Double.isNaN(o.price) ? " · price unknown" : ""), tone);
     }
 
     Element draw() {
@@ -59,7 +59,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
     }
 
     private static Element header(long ready) {
-        return Ui.header("Orders", Ui.chip(ready + " ready", ready > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
+        return Ui.header("Bazaar orders", Ui.chip(ready + " ready", ready > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
     }
 
     static Element panel(OrderBook book, OrderBook.Totals totals, long now) {
@@ -68,9 +68,9 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
         if (totals.open() > 0) rows.add(Ui.row("Open orders", Long.toString(totals.open())));
         if (totals.coins() > 0) rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
         if (totals.offers() > 0) rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
-        if (totals.open() > 0 && now - oldest >= 60_000) rows.add(Ui.row("Oldest", ago(now - oldest)));
-        if (totals.beaten() > 0) rows.add(Ui.row("Orders beaten", Long.toString(totals.beaten()), Tone.WARNING));
-        if (book.unsure) rows.add(Ui.hint("Check Manage Orders"));
+        if (totals.open() > 0 && now - oldest >= 60_000) rows.add(Ui.row("Oldest order", ago(now - oldest)));
+        if (totals.beaten() > 0) rows.add(Ui.row("Outbid or undercut", Long.toString(totals.beaten()), Tone.WARNING));
+        if (book.unsure) rows.add(Ui.hint("Reopen this menu to update"));
         if (rows.isEmpty() && totals.claimable() == 0) return Element.EMPTY;
         return Ui.card(totals.claimable() > 0 ? header(totals.claimable()) : Ui.header("Orders"), rows);
     }

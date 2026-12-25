@@ -113,7 +113,7 @@ class SupercraftMaxTest {
         assertEquals(31, values.get(SHORT).orElseThrow());
         assertFalse(values.get(ESTIMATE).orElseThrow());
         assertEquals("Max 5,559 crafts", tips(false, HAVE).getFirst().text());
-        assertTrue(tips(true, HAVE).getLast().text().contains("177,889 · 32 each · 5,559× ◀"));
+        assertTrue(tips(true, HAVE).getLast().text().contains("177,889 · 32 each · 5,559× · runs out first"));
         assertTrue(tips(false, "Other").isEmpty());
         game.accept(new Facts.MenuContents(1, List.of(recipe(1, HAVE, "Crafting 1 item into your sacks!"))));
         assertEquals(1, events.size());
@@ -131,14 +131,14 @@ class SupercraftMaxTest {
         var menu = open(TITLE, recipe(1, line));
         assertEquals(new TooltipLine("Max 0 · need 20 " + DUST, TooltipLine.RED), tips(false, line).getFirst());
         assertTrue(draw(menu, -1).contains("Next craft"));
-        assertFalse(draw(menu, -1).contains("Cost"));
+        assertFalse(draw(menu, -1).contains("costs"));
         game.prices().bazaar("DUST", 10, 8);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(200, values.get(NEXT_COST).orElseThrow());
-        assertTrue(draw(menu, -1).contains("Cost"));
+        assertTrue(draw(menu, -1).contains("costs"));
         var settings = game.kernel().settings();
         settings.set(COST, false);
-        assertFalse(draw(menu, -1).contains("Cost"));
+        assertFalse(draw(menu, -1).contains("costs"));
         assertTrue(values.get(NEXT_COST).isEmpty());
         settings.set(SHIFT_DETAILS, false);
         assertEquals(1, tips(true, line).size());
@@ -170,7 +170,7 @@ class SupercraftMaxTest {
         assertTrue(values.get(ESTIMATE).orElseThrow());
         assertEquals("Max ~2 crafts · 8 items · recipe locked", tips(false, lock).getFirst().text());
         String panel = draw(menu, -1);
-        for (String label : List.of("Items", "Next craft", "Cost", "Sacks", "locked")) {
+        for (String label : List.of("Items made", "Next craft", "costs", "Sacks", "locked")) {
             assertTrue(panel.contains(label), panel);
         }
         assertFalse(panel.contains("Limit"), "the one missing item is named once");

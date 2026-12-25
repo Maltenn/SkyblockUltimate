@@ -249,13 +249,13 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
 
     private Element panel(OptionalDouble price) {
         var rows = new ArrayList<Element>();
-        if (reading.perCraft() > 1) plan.maxItems().ifPresent(n -> rows.add(Ui.row("Items", number(n))));
+        if (reading.perCraft() > 1) plan.maxItems().ifPresent(n -> rows.add(Ui.row("Items made", number(n))));
         plan.limit().ifPresent(i -> {
             // One missing item is the limit itself, and the next row names it.
-            if (plan.shortForNext().size() != 1) rows.add(Ui.row("Limit", i.name()));
-            rows.add(Ui.row("Next craft", "+" + missing()));
+            if (plan.shortForNext().size() != 1) rows.add(Ui.row("Runs out", i.name()));
+            rows.add(Ui.row("Next craft", "needs " + missing()));
         });
-        price.ifPresent(n -> rows.add(Ui.row("Cost", Format.coins(n))));
+        price.ifPresent(n -> rows.add(Ui.row("Next craft costs", Format.coins(n))));
         if (plan.maxCrafts().isEmpty()) uncounted().ifPresent(name -> rows.add(Ui.hint(name + " not counted")));
         else if (plan.estimate()) rows.add(Ui.hint(oldest < 0 ? "Sacks not read" : "Sacks read " + SackCard.age(oldest) + " ago"));
         if (reading.locked()) rows.add(Ui.hint("Recipe locked"));
@@ -291,11 +291,11 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
         for (var d : plan.details()) {
             if (shift.size() == 10) break;
             Ingredient i = d.ingredient();
-            String have = i.have().isPresent() ? number(i.have().getAsLong()) : "?";
-            String crafts = d.crafts().isPresent() ? number(d.crafts().getAsLong()) : "?";
+            String have = i.have().isPresent() ? number(i.have().getAsLong()) : "unknown";
+            String crafts = d.crafts().isPresent() ? number(d.crafts().getAsLong()) + "×" : "unknown";
             shift.add(new TooltipLine(i.name() + "  " + (i.source() == Source.ESTIMATE ? "~" : "") + have
-                    + " · " + number(i.perCraft()) + " each · " + crafts + "×"
-                    + (plan.limit().filter(i::equals).isPresent() ? " ◀" : ""), TooltipLine.GRAY));
+                    + " · " + number(i.perCraft()) + " each · " + crafts
+                    + (plan.limit().filter(i::equals).isPresent() ? " · runs out first" : ""), TooltipLine.GRAY));
         }
         return new Tips(normal, List.copyOf(shift));
     }

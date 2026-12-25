@@ -35,7 +35,7 @@ final class GiftCard {
         long gross = values.get(Gifts.COINS).orElse(0L) + values.get(Gifts.ITEM_VALUE).orElse(0L);
         if (rewards > 0) rows.add(Ui.row("Rewards", rewards + (gross == 0 ? "" : " · +" + compact(gross) + " coins")));
         values.get(Gifts.REWARDS_SANTA).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Santa rewards", Long.toString(n))));
-        values.get(Gifts.UNPRICED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint(n + " unpriced")));
+        values.get(Gifts.UNPRICED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint(n + " without a price")));
         values.get(Gifts.XP).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint("+" + compact(n) + " XP")));
         values.get(Gifts.NORTH_STARS).filter(n -> n > 0).ifPresent(n ->
                 rows.add(Ui.hint("+" + n + (n == 1 ? " North Star" : " North Stars"))));

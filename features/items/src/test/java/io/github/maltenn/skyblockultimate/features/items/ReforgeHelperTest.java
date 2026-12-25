@@ -133,7 +133,7 @@ class ReforgeHelperTest {
     @Test void warningAndHex() {
         open("Reforge Item");
         var card = show(sword("fabled"), false);
-        assertTrue(card.contains("rolling replaces Fabled"), card);
+        assertTrue(card.contains("Rolling replaces the stone reforge Fabled"), card);
         assertTrue(marked(22));
         show(sword("fabled"), false);
         assertEquals(1, Collections.frequency(events, "reforge.stone_overwrite"));

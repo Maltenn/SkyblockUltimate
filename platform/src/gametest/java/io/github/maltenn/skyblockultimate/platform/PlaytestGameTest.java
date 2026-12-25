@@ -212,7 +212,7 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         CommandsGameTest.answers(context, "playtest stop");
         check.accept("a recording that ran before goes on", client(() -> mod.recorder().isRecording()));
         context.runOnClient(c -> mod.recorder().stop());
-        says("guide reset", "progress cleared");
+        says("guide reset", "Recording guide starts over");
         check.accept("cleared is cleared", client(() -> mod.guide().guide().remaining().size() == mod.guide().guide().total()));
     }
 

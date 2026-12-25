@@ -61,7 +61,7 @@ final class ExperimentCard {
         if (tier != SuperpairsTier.UNKNOWN && dry.best(tier) > 0) {
             rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " dry · longest " + dry.best(tier)));
         }
-        if (unclaimed > 0) rows.add(Ui.row("Unclaimed", Long.toString(unclaimed)));
+        if (unclaimed > 0) rows.add(Ui.row("Rewards not claimed", Long.toString(unclaimed)));
         return Ui.card("Rewards", rows.toArray(Element[]::new));
     }
 

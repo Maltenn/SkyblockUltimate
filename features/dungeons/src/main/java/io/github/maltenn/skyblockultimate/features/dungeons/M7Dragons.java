@@ -78,7 +78,7 @@ public final class M7Dragons implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         book = new DragonBook(context.service(Trackers.class).tracker(context.featureId()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dragons")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("M7 dragons")
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(DragonCard::render).orElse(Element.EMPTY))

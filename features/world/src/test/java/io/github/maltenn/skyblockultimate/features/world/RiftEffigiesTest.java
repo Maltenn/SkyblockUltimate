@@ -42,7 +42,10 @@ class RiftEffigiesTest {
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.services().setOutput(new ClientOutput() {
-            @Override public void chat(String text) { fail(text); }
+            @Override public void chat(String text) {
+                // The settings check after each test pastes nonsense into the imports, and they answer.
+                if (!text.contains("in that text")) fail(text);
+            }
             @Override public void sound(Alerts.Sound sound) { sounds.add(sound); }
         });
         values.observe(ValueKey.of("sbu.alert.line", String.class), text -> text.ifPresent(lines::add));
@@ -82,7 +85,7 @@ class RiftEffigiesTest {
         var shapes = game.services().worldShapes().shapes();
         assertEquals(12, shapes.size());
         for (var shape : shapes) {
-            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" ?") && !label.throughWalls());
+            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" not seen") && !label.throughWalls());
             else assertFalse(((Shape.Outline) shape).throughWalls());
         }
         assertTrue(lines.isEmpty());
@@ -215,7 +218,7 @@ class RiftEffigiesTest {
         assertEquals("Effigies  0/6 standing | #1  Back in 1m 5s" + rest, card());
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(66);
-        assertEquals("Effigies  0/6 standing | #1  Back?" + rest, card());
+        assertEquals("Effigies  0/6 standing | #1  May be back" + rest, card());
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Dreadfarm"))));
         assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
         location("mini2B", RiftTime.ISLAND);

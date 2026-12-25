@@ -35,7 +35,7 @@ final class MotesDisplay {
         if (stack && count > 1) amount = full.format(unit * count) + " (" + count + " × " + amount + ")";
         TooltipLine line = new TooltipLine("Motes: " + amount, PINK);
         if (!shift) return List.of(line);
-        String source = listed ? "Grubber list" : "Learned price";
+        String source = listed ? "Price list" : "Learned price";
         return List.of(line, new TooltipLine(source + " · " + bonus(percent), TooltipLine.GRAY));
     }
 

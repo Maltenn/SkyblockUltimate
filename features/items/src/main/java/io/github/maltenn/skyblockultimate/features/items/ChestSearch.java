@@ -77,8 +77,10 @@ final class ChestSearch {
             lines.append(page.storage().equals("backpack") ? "\nBackpack " : "\nEnder Chest ")
                     .append(page.number()).append(" · ×").append(count).append(" · ").append(age(page.readMillis()));
         }
-        String text = total == 0 ? "No match in " + chests.size() + " chests, " + pages.size() + " storage pages."
-                : "Total " + total + lines;
+        String text = total == 0 && chests.isEmpty() && pages.isEmpty() ? "No chests seen yet. Open your island chests and storage once."
+                : total == 0 ? "Not found in " + chests.size() + (chests.size() == 1 ? " chest" : " chests") + " and "
+                        + pages.size() + (pages.size() == 1 ? " storage page." : " storage pages.")
+                : total + " found" + lines;
         return new Result(text, feet == null ? List.of() : hits.stream().limit(MOST).toList());
     }
 }

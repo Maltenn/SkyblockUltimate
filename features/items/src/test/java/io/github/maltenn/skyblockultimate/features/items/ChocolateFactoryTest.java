@@ -78,7 +78,7 @@ class ChocolateFactoryTest {
     @Test void panelMarksAndTooltip() {
         var m = factory(14, 1500);
         show(m);
-        assertTrue(panel(m).contains("Upgrades"));
+        assertTrue(panel(m).contains("Best upgrades"));
         var employee = m.items().get(1);
         assertEquals("#1", mark(m, employee).orElseThrow().text().orElseThrow());
         var icon = ChocolateReadTest.icon(employee.name(), employee.lore().toArray(String[]::new));
@@ -89,14 +89,14 @@ class ChocolateFactoryTest {
         assertTrue(values.get(CARD).isPresent());
         var other = new Menu(Menu.UNKNOWN, "Elsewhere", Optional.empty(), 54, m.items());
         show(other);
-        assertFalse(panel(other).contains("Upgrades"));
+        assertFalse(panel(other).contains("Best upgrades"));
         assertTrue(mark(other, employee).isEmpty());
         assertTrue(game.services().tooltips().lines(icon, true).isEmpty());
     }
 
     @Test void recordedMaxedFactoryIsQuiet() {
         var m = FactoryReadTest.live(game);
-        assertFalse(panel(m).contains("Upgrades"));
+        assertFalse(panel(m).contains("Best upgrades"));
         assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
         assertTrue(values.get(CARD).isEmpty());
         assertEquals(4.424, values.get(MULTIPLIER).orElseThrow());
@@ -181,7 +181,7 @@ class ChocolateFactoryTest {
         game.kernel().settings().set(SLOT_MARKS, false);
         assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
         game.kernel().settings().set(PANEL, false);
-        assertFalse(panel(m).contains("Upgrades"));
+        assertFalse(panel(m).contains("Best upgrades"));
         game.kernel().settings().set(NOTIFY, false);
         show(null);
         advance(2);

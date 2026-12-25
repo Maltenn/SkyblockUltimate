@@ -183,7 +183,7 @@ public final class TradeValue implements Feature {
         if (change.side() == THEM && change.valueDelta() < 0 && -change.valueDelta() >= settings.get(MIN)
                 && settings.get(ALERT) && (lastAlert == null || !change.at().isBefore(lastAlert.plusSeconds(3)))) {
             lastAlert = change.at();
-            alerts.title("Trade changed: " + Format.coins(change.valueDelta()), 1.5);
+            alerts.title("Their offer dropped by " + Format.coins(-change.valueDelta()), 1.5);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -238,7 +238,7 @@ public final class TradeValue implements Feature {
                     .ifPresent(e -> {
                         double difference = e.deviation(prices);
                         rows.add(Ui.chip("BIN " + Format.shortNumber(Math.abs(difference))
-                                + (difference < 0 ? "% under" : "% over") + " 3-day avg", Tone.WARNING));
+                                + (difference < 0 ? "% below" : "% above") + " 3-day average", Tone.WARNING));
                         rows.add(Ui.hint(e.name()));
                     });
         }
@@ -259,7 +259,7 @@ public final class TradeValue implements Feature {
             }
         }
         if ((bazaar && prices.bazaarUpdated().isEmpty()) || (bin && prices.lowestBinUpdated().isEmpty())) {
-            return Optional.of("Prices missing update time");
+            return Optional.of("Prices may be out of date");
         }
         Instant oldest = bazaar ? prices.bazaarUpdated().orElseThrow() : now;
         if (bin && prices.lowestBinUpdated().orElseThrow().isBefore(oldest)) oldest = prices.lowestBinUpdated().orElseThrow();

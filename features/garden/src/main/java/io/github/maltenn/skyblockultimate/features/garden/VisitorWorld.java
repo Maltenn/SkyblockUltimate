@@ -291,7 +291,7 @@ public final class VisitorWorld implements Feature {
                 y += .25;
             }
             if (entry.firstOffer && first) {
-                output.add(new Shape.Label(mark.top().add(0, y, 0), "First offer", 0xff55ffff, false, false));
+                output.add(new Shape.Label(mark.top().add(0, y, 0), "New to you", 0xff55ffff, false, false));
             }
         }
         shapes.set(List.copyOf(output));

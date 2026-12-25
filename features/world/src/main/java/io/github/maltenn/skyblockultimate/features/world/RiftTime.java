@@ -235,8 +235,8 @@ public final class RiftTime implements Feature {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.meter(reader.get(PERCENT).orElse(0.0).floatValue() / 100f, tone));
         switch (reader.get(STATE).orElse("")) {
-            case "paused" -> rows.add(Ui.hint("Paused"));
-            case "stale" -> rows.add(Ui.hint("No reading"));
+            case "paused" -> rows.add(Ui.hint("Time stands still"));
+            case "stale" -> rows.add(Ui.hint("Cannot read the time"));
             case "slow" -> {
                 if (settings.get(REAL_TIME)) reader.get(REAL_SECONDS).filter(real -> real - left >= 10)
                         .ifPresent(real -> rows.add(Ui.row("Real time", RiftClock.format(real))));

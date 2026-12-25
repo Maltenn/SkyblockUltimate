@@ -67,7 +67,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     Element panel(boolean known, int top, long missingMatter, long missingFuel, Double hourly, Double profit) {
         List<Element> rows = new ArrayList<>();
         if (!known) {
-            rows.add(Ui.hint("Open Composter Upgrades for your levels"));
+            rows.add(Ui.hint("Open Composter Upgrades"));
         }
         if (hourly != null) {
             Tone tone = hourly < 0 ? Tone.DANGER : Tone.SUCCESS;

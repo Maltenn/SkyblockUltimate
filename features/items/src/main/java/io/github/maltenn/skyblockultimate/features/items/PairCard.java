@@ -34,7 +34,7 @@ final class PairCard {
         }
         var ready = board.matchReady();
         if (ready.isPresent()) return "Partner known: letter " + board.letter(ready.get().slot());
-        if (shortBudget) return "Clicks for " + clicks / 2 + " of " + board.knownPairs() + " known pairs";
+        if (shortBudget) return "Enough clicks for " + clicks / 2 + " of " + board.knownPairs() + " known pairs";
         if (board.phase() == PairBoard.Phase.FIRST && board.knownPairs() > 0) return "Match two equal letters";
         return board.unseen() > 0 ? "Turn an unseen card" : "Check the remembered cards";
     }

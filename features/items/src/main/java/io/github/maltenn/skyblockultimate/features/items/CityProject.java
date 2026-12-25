@@ -194,7 +194,7 @@ public final class CityProject implements Feature {
         if (settings.get(REMINDER) && busy()) return;
         deadline.pending = false;
         tracker.removeLabel("due");
-        if (settings.get(REMINDER)) alerts.line("City Project ready • Elizabeth at the Community Center", 4);
+        if (settings.get(REMINDER)) alerts.line("City Project ready · Elizabeth at the Community Center", 4);
     }
 
     private boolean busy() {

@@ -44,7 +44,7 @@ final class StackCard {
         // The normal HUD keeps two lines: Ferocity, or the next loss (a warning goes first) once stacks drop.
         if (set != null) rows.add(Ui.row("Next loss in", v.tenths() / 10 + "." + v.tenths() % 10 + "s",
                 v.decaying() ? Tone.WARNING : Tone.NEUTRAL));
-        if (set != null) rows.add(Ui.row("Peak", v.peak() + " stacks · " + v.held() + "s at max"));
+        if (set != null) rows.add(Ui.row("Peak", v.peak() + " stacks · full for " + v.held() + "s"));
         return Ui.card(header, rows);
     }
 }

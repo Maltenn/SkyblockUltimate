@@ -177,7 +177,7 @@ public final class DeskPests implements Feature {
             for (var plot : read.tabOnly()) rows.add(Ui.row("Plot " + DeskPestRead.label(plot), "Not on this page", Tone.WARNING));
             if (read.mismatch()) rows.add(Ui.hint("The tab list differs, reopen to refresh"));
         }
-        values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Cooldown", value, Tone.NEUTRAL)));
+        values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Pest cooldown", value, Tone.NEUTRAL)));
         return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.WARNING)), rows);
     }
 }

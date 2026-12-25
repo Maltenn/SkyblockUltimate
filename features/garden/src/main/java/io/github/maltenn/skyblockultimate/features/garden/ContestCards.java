@@ -22,7 +22,7 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
         return Ui.card(Ui.row("Claim", card.claim(), Tone.SUCCESS),
                 card.medals().isEmpty() ? Element.EMPTY : Ui.row("Medals", card.medals()),
                 card.last().isEmpty() ? Element.EMPTY : Ui.row("Last", card.last()),
-                !card.seen().isEmpty() ? Ui.row("Seen", card.seen()) : card.tickets() > 0
+                !card.seen().isEmpty() ? Ui.row("List read", card.seen()) : card.tickets() > 0
                         ? Ui.row("Claimed", compact(card.tickets()) + " tickets") : Element.EMPTY);
     }
 
@@ -48,7 +48,7 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
         if (tally.claimedMedals() > 0) claimed.add(compact(tally.claimedMedals()) + " medals");
         if (tally.bits() > 0) claimed.add(compact(tally.bits()) + " Bits");
         if (claimed.length() > 0) rows.add(Ui.row("Claimed", claimed.toString()));
-        if (tally.likely() > 0) rows.add(Ui.row("Likely", "+" + tally.likely() + " since last look"));
+        if (tally.likely() > 0) rows.add(Ui.row("Probably", "+" + tally.likely() + " since last look"));
         if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(tally.count() == 0 ? Ui.header("Contests")
                 : Ui.header("Contests", Ui.chip(tally.count() + " to claim", Tone.SUCCESS)), rows);
@@ -61,7 +61,7 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
         rows.add(Ui.row("When", LOCAL.format(start).replace('\u202f', ' ').replace('\u00a0', ' ')));
         if (e.score().isPresent()) rows.add(Ui.row("Score", score(e.score().getAsLong()) + " crops"));
         int next = e.bracket().map(Enum::ordinal).orElse(Bracket.values().length) - 1;
-        if (next < 0) rows.add(Ui.row("Next", "Top bracket"));
+        if (next < 0) rows.add(Ui.row("Next", "Highest medal reached"));
         else if (e.score().isPresent()) {
             var target = Bracket.values()[next];
             var required = e.thresholds().get(target);

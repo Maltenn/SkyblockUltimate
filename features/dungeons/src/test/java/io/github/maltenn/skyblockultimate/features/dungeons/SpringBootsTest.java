@@ -160,7 +160,7 @@ class SpringBootsTest {
         chat(ENTRY);
         charge(1);
         assertTrue(game.alerts().isEmpty());
-        assertTrue(SpringCard.content(values).toString().contains("Crystals"));
+        assertTrue(SpringCard.content(values).toString().contains("For the crystals"));
         play(EAT);
         charge(6);
         assertEquals(List.of("title Boots ready"), game.alerts());

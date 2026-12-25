@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class BazaarOrdersTest {
@@ -17,18 +18,17 @@ class BazaarOrdersTest {
 
     @Test
     void tintsAndText() {
-        check(item("BUY", "Filled: 1.5k/1.5k (100%)"), 6, BazaarOrders.FILLED_TINT, "Filled: ready to claim");
-        check(item("BUY", "Filled: 1.2k/1.5k (80%)"), 6, BazaarOrders.OUTBID_TINT, "Outbid: best buy order 6");
-        check(item("SELL", ""), 4, BazaarOrders.OUTBID_TINT, "Undercut: best sell offer 4");
-        check(item("BUY", ""), 5, 0, "Still the best price");
+        check(item("BUY", "Filled: 1.5k/1.5k (100%)"), 6, BazaarOrders.FILLED, "Filled: ready to claim");
+        check(item("BUY", "Filled: 1.2k/1.5k (80%)"), 6, BazaarOrders.OUTBID, "Outbid: best buy order 6");
+        check(item("SELL", ""), 4, BazaarOrders.OUTBID, "Undercut: best sell offer 4");
+        check(item("BUY", ""), 5, Optional.empty(), "Still the best price");
     }
 
-    private void check(SkyblockItem item, double best, int tint, String text) {
+    private void check(SkyblockItem item, double best, Optional<SlotDecoration> mark, String text) {
         var prices = new FixedPrices().bazaar("WHEAT", best, best);
         var order = OrderLore.read(item).orElseThrow();
         var decoration = BazaarOrders.tint(item, order, prices);
-        if (tint == 0) assertTrue(decoration.isEmpty());
-        else assertEquals(SlotDecoration.highlight(tint), decoration.orElseThrow());
+        assertEquals(mark, decoration);
         assertEquals(text, BazaarOrders.lines(item, order, prices).getFirst().text());
     }
 }

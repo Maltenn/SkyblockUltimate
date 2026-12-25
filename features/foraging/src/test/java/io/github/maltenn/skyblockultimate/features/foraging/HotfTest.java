@@ -201,6 +201,7 @@ class HotfTest {
         assertEquals("4", overlays.iconDecoration(HEART, List.of("Token of the Forest: 4"), current).orElseThrow().text().orElseThrow());
         assertTrue(overlays.iconDecoration("New", List.of("Level 10"), current).orElseThrow().highlight().isPresent());
         assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), current).orElseThrow().highlight().isPresent());
+        assertEquals("off", overlays.iconDecoration("New", List.of("DISABLED"), current).orElseThrow().text().orElseThrow());
         assertTrue(overlays.iconDecoration("New", List.of("LOCKED"), current).isEmpty());
         harness.kernel().services().get(Settings.class).set(Hotf.DISABLED_HIGHLIGHT, false);
         // The slot registry refreshes cached answers once a second.

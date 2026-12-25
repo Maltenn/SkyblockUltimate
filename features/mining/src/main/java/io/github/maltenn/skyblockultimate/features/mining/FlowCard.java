@@ -10,7 +10,7 @@ record FlowCard(long blocks, long bonus, long tenths, long best, long warning, b
         if (blocks == 0) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         Tone time = tenths <= 10 ? Tone.DANGER : tenths <= warning * 10 ? Tone.WARNING : Tone.NEUTRAL;
-        rows.add(Ui.row("~+" + bonus + " Mining Speed", tenths / 10 + "." + tenths % 10 + "s left", time));
+        rows.add(Ui.row("About +" + bonus + " Mining Speed", tenths / 10 + "." + tenths % 10 + "s left", time));
         if (record) rows.add(Ui.chip("New best", Tone.SUCCESS));
         if (details) {
             rows.add(Ui.meter(blocks / 200f));

@@ -50,7 +50,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             if (!exact || inventory == null) {
                 uncertain = true;
                 unread = true;
-                rows.add(Ui.line("Up to ×" + need));
+                rows.add(Ui.line("Need up to " + need));
                 continue;
             }
             missing += need;
@@ -63,37 +63,37 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             if (cost > 0 && Double.isFinite(cost)) {
                 total += cost;
                 String sum = Format.shortNumber(cost);
-                if (Long.toString(need).length() + sum.length() <= 13) rows.add(Ui.row("×" + need, sum));
+                if (Long.toString(need).length() + sum.length() <= 9) rows.add(Ui.row("Need " + need, sum));
                 else {
-                    rows.add(Ui.line("×" + need));
+                    rows.add(Ui.line("Need " + need));
                     rows.add(Ui.row("Cost", sum));
                 }
             } else {
                 unknownPrice = true;
-                rows.add(Ui.line("×" + need));
+                rows.add(Ui.line("Need " + need));
             }
             // ShoppingList subtracts inventory and sacks itself.
             if (id != null) targets.put(id, entry.getValue());
         }
-        if (ready > 0) rows.add(Ui.hint(ready + " ready"));
+        if (ready > 0) rows.add(Ui.hint(ready + (ready == 1 ? " material" : " materials") + " ready"));
         // One hint says why the total is only a minimum.
-        if (!rows.isEmpty() && uncertain) rows.add(Ui.hint(unread ? "Sacks not read" : "List incomplete"));
+        if (!rows.isEmpty() && uncertain) rows.add(Ui.hint(unread ? "Open your sacks" : "Some not read"));
         if (total > 0) rows.add(Ui.row("Total", Format.shortNumber(total) + (uncertain || unknownPrice ? "+" : "")));
         else if (unknownPrice) rows.add(Ui.hint("No prices"));
+        if (total > 0) rows.add(Ui.hint(switch (source) {
+            case "order" -> "Buy order prices";
+            case "bin" -> "Lowest BIN prices";
+            default -> "Instant buy prices";
+        }));
         String before = settings.get(ShoppingList.ITEMS);
         String after = identified && settings.get(Setting.toggle("items.shopping_list.enabled", true))
                 ? append(before, targets, prices) : before;
         Element button = null;
         if (!before.equals(after)) {
-            button = Ui.header("+ Shopping list");
+            button = Ui.header("+ Buy list");
             rows.add(button);
         }
-        String title = missing == 0 ? "City Project" : switch (source) {
-            case "order" -> "Buy order";
-            case "bin" -> "Lowest BIN";
-            default -> "Instant buy";
-        };
-        return new CityProjectPanel(rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(title), rows),
+        return new CityProjectPanel(rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("City Project"), rows),
                 uncertain || rows.isEmpty() ? null : missing, expires, button, before, after);
     }
 

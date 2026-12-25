@@ -110,7 +110,7 @@ class BazaarFlipTest {
         assertEquals(List.of(Map.of("item", "Coal", "amount", 5L, "cost", 50.0, "kind", "offer",
                 "profit", 49.0, "revenue", 99.0, "percent", 98.0, "tax", 1.0,
                 "tax_known", true, "exact", true)), sold);
-        assertEquals(List.of("Flip · Coal · +49 (98%)"), lines);
+        assertEquals(List.of("Flip profit · Coal · +49 (98%)"), lines);
         assertTrue(get(CARD).draw().toString().contains("~1.25%"));
         settings.set(SALE_LINE, false);
         claim();

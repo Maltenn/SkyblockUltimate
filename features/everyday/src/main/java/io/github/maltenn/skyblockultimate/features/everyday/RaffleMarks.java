@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import java.util.Optional;
+import java.util.OptionalInt;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,8 @@ import java.util.Map;
 
 final class RaffleMarks {
     private static final SlotDecoration OPEN = SlotDecoration.highlight(0x60F7768E);
-    private static final SlotDecoration FINISHED = SlotDecoration.highlight(0x403adf86);
+    private static final SlotDecoration FINISHED = new SlotDecoration(Optional.of("✔"), 0x55FF88,
+            OptionalInt.of(0x403adf86));
 
     static Map<Integer, SlotDecoration> build(List<RaffleRead.Slot> slots, boolean tasks, boolean prizes, boolean done) {
         var marks = new HashMap<Integer, SlotDecoration>();

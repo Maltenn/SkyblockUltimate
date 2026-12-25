@@ -307,7 +307,7 @@ public final class TooltipStyle {
         overflow = Math.max(0, item.bodyHeight - bodyView);
         scrollTarget = Math.min(scrollTarget, overflow);
         scroll += (scrollTarget - scroll) * Math.clamp(elapsed / 60f, 0.05f, 1);
-        if (Math.abs(scrollTarget - scroll) < 0.5f) {
+        if (Math.abs(scrollTarget - scroll) < 0.5f || VanillaStyle.host().clock().reducedMotion()) {
             scroll = scrollTarget;
         }
         int[] at = place(graphics, slot, mouseX, mouseY, width, height);

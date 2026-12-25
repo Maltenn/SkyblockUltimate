@@ -118,7 +118,7 @@ class FusionTest {
         box();
         confirm();
         String view = draw(-1, false);
-        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit", "Repeats")) {
+        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit from all 7")) {
             assertTrue(view.contains(part), view);
         }
         assertEquals(1, reads.size());
@@ -143,7 +143,7 @@ class FusionTest {
         assertEquals(4, values.get(SHARDS_SESSION).orElseThrow());
         assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
         assertTrue(mark(21).isEmpty());
-        assertTrue(draw(-1, false).contains("1 not learned yet"));
+        assertTrue(draw(-1, false).contains("1 with no known fusion cost yet"));
         confirm();
         assertTrue(draw(-1, false).contains("5 of 27"));
         chat("FUSION! You obtained a Dreadwing Shard!");

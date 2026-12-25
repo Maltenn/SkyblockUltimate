@@ -126,7 +126,7 @@ class BazaarWatchTest {
         refresh(5.3);
         assertEquals(2, events.size());
         assertEquals(1, lines.size(), lines.toString());
-        assertTrue(lines.getFirst().endsWith(" · top 5.3 · +1 more"), lines.toString());
+        assertTrue(lines.getFirst().endsWith(" · best price now 5.3 · +1 more"), lines.toString());
     }
 
     @Test
@@ -135,7 +135,7 @@ class BazaarWatchTest {
         menu(false);
         refresh(5.3);
         refresh(5.4);
-        assertEquals(List.of("Outbid · Wheat · top 5.3"), lines);
+        assertEquals(List.of("Outbid · Wheat · best price now 5.3"), lines);
         assertEquals(List.of("items.bazaar_order_outbid"), events);
         assertEquals(Map.of("item", "Wheat", "side", "buy", "best", 5.3, "price", 5.0), fields.getFirst());
         refresh(5);
@@ -167,7 +167,7 @@ class BazaarWatchTest {
         game.accept(new Facts.MenuClosed(1));
         game.prices().bazaar("SHARD_NESSIE", 8, 5.3).bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 8, 5.4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
-        assertEquals(List.of("Outbid · Nessie Shard · top 5.3 · +1 more"), lines);
+        assertEquals(List.of("Outbid · Nessie Shard · best price now 5.3 · +1 more"), lines);
         assertEquals(2, value(OUTBID));
     }
 
@@ -198,7 +198,7 @@ class BazaarWatchTest {
         lines.clear();
         start();
         profile(1);
-        assertEquals(List.of("Orders ready · 1"), lines);
+        assertEquals(List.of("1 Bazaar order ready to claim"), lines);
         game.ticks(100);
         profile(2);
         profile(1);

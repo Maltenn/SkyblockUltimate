@@ -22,8 +22,9 @@ record CakeMarks(Map<Integer, SlotDecoration> marks, Set<Integer> missing, boole
             boolean have = owned.years().contains(year);
             if (!have) missing.add(year);
             if (have ? highlightOwned : highlightMissing) {
-                marks.put(item.slot(), new SlotDecoration(Optional.of(Integer.toString(year)), 0xFFFFFF,
-                        OptionalInt.of(have ? 0x60F7768E : 0x403adf86)));
+                var mark = new SlotDecoration(Optional.of(Integer.toString(year)), 0xFFFFFF,
+                        OptionalInt.of(have ? 0x60F7768E : 0x403adf86));
+                marks.put(item.slot(), have ? mark.withCorner("✔", 0xFFFFFF) : mark);
             }
         }
         return new CakeMarks(Map.copyOf(marks), Set.copyOf(missing), found);
@@ -47,7 +48,7 @@ record CakeMarks(Map<Integer, SlotDecoration> marks, Set<Integer> missing, boole
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Owned", book.owned().size() + "/" + newest));
         if (missing.size() > 0) rows.add(Ui.row("Missing", missing.ranges(4)));
-        if (elsewhere > 0) rows.add(Ui.row("Elsewhere", Integer.toString(elsewhere)));
+        if (elsewhere > 0) rows.add(Ui.row("Not in the bag", Integer.toString(elsewhere)));
         return Ui.card(Ui.header("New Year Cakes"), rows);
     }
 }

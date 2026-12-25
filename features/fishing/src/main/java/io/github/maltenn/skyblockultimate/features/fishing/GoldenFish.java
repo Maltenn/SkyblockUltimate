@@ -418,7 +418,7 @@ public final class GoldenFish implements Feature {
         Element value;
         if (c.phase == State.SPAWNED || c.phase == State.WEAK) {
             value = Ui.value(c.phase == State.WEAK ? "Reel in" : "Up!", Tone.SUCCESS);
-            if (c.phase == State.SPAWNED) rows.add(Ui.row("Hooks", Long.toString(c.hooks)));
+            if (c.phase == State.SPAWNED) rows.add(Ui.row("Hooks", c.hooks + "/" + HOOKS_NEEDED));
             rows.add(Ui.row("Leaves in", format(c.leaves), c.leaves <= c.danger ? Tone.DANGER : Tone.NEUTRAL));
         } else {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
@@ -440,7 +440,7 @@ public final class GoldenFish implements Feature {
         }
         if (c.previous >= 0) {
             rows.add(Ui.row("Last wait", format(c.previous)));
-            rows.add(Ui.row("Avg wait (" + c.samples + ")", format(c.average)));
+            rows.add(Ui.row("Avg of " + c.samples + (c.samples == 1 ? " wait" : " waits"), format(c.average)));
         }
         if (c.caught > 0) rows.add(Ui.row("Caught", Long.toString(c.caught)));
         if (c.saving > 0) rows.add(Ui.row("Gold Bait saves", format(c.saving)));

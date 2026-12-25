@@ -94,7 +94,7 @@ class ToolCheckTest {
         for (int i = 0; i < 3; i++) check.farmingXp(NOW);
         assertEquals("idle", state().status());
         check.farmingXp(NOW);
-        assertEquals(new ToolCheck.State("wrong", "", "", "Wheat", "Not counting", "counter"), state());
+        assertEquals(new ToolCheck.State("wrong", "", "", "Wheat", "Crops not counting", "counter"), state());
         check.block("minecraft:wheat", NOW);
         assertEquals("ok", check.state(NOW, 1, true).status());
         for (int i = 0; i < 4; i++) check.farmingXp(NOW);

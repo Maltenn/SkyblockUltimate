@@ -119,7 +119,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
     }
 
     static String price(OptionalDouble unit, long count) {
-        return unit.isPresent() ? Format.coins(unit.getAsDouble() * count) : "?";
+        return unit.isPresent() ? Format.coins(unit.getAsDouble() * count) : "no price";
     }
 
     /** The Bazaar search for this essence, as the player would type it. */
@@ -147,11 +147,11 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         List<Element> rows = new ArrayList<>();
         if (owned != null) rows.add(Ui.row("Owned", Essence.number(owned)));
         if (perks.isEmpty()) {
-            if (!partial) rows.add(Ui.row("All tiers", "Bought", Tone.SUCCESS));
+            if (!partial) rows.add(Ui.row("All levels", "Bought", Tone.SUCCESS));
             return Ui.card(Essence.name(type) + " Essence", rows.toArray(Element[]::new));
         }
-        rows.add(total("Next tiers", needed, false, owned));
-        if (allTiers) rows.add(total("All tiers", all, partial, owned));
+        rows.add(total("Next levels", needed, false, owned));
+        if (allTiers) rows.add(total("All levels", all, partial, owned));
         long next = missing(needed, owned);
         long rest = allTiers ? missing(all, owned) : next;
         if (market && rest > 0 && (prices.bazaarBuy(product()).isPresent() || prices.bazaarSell(product()).isPresent())) {
@@ -183,8 +183,8 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         String cost = price(unit, rest) + (more ? "+" : "");
         var row = Ui.row(label, next > 0 && next < rest ? price(unit, next) + " \u00b7 all " + cost : cost);
         List<String> tip = new ArrayList<>();
-        if (next > 0) tip.add("Next tiers: " + Essence.number(next));
-        if (rest > next) tip.add("All tiers: " + Essence.number(rest) + (more ? "+" : ""));
+        if (next > 0) tip.add("Next levels: " + Essence.number(next));
+        if (rest > next) tip.add("All levels: " + Essence.number(rest) + (more ? "+" : ""));
         parts.put(row, new PanelPart(Optional.of(new ItemTip(product(), Essence.name(type) + " Essence", tip)),
                 Optional.of(search())));
         return row;
@@ -194,7 +194,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
     static Optional<List<String>> toMax(Perk perk, Long owned, OptionalDouble unit, boolean market) {
         if (!perk.known() || perk.next() == perk.max()) return Optional.empty();
         List<String> lines = new ArrayList<>();
-        lines.add("To max (" + (perk.max() - perk.next() + 1) + " tiers): " + Essence.number(perk.toMax())
+        lines.add("To max (" + (perk.max() - perk.next() + 1) + " levels): " + Essence.number(perk.toMax())
                 + (market && unit.isPresent() ? " \u00b7 " + price(unit, perk.toMax()) : ""));
         if (owned != null) {
             long missing = missing(perk.toMax(), owned);

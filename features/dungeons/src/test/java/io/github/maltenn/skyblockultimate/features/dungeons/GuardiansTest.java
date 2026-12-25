@@ -163,7 +163,7 @@ class GuardiansTest {
         settings.set(LABELS, true);
         assertEquals(4, game.services().worldShapes().shapes().size());
         values.publish(HudWidget.EXPANDED).set(true);
-        card("Spread 59% · Revives 0", "Healthy 680k · Reinforced 710k", "Laser 120k · Chaos 700k");
+        card("59% apart · 0 revived", "Healthy 680k · Reinforced 710k", "Laser 120k · Chaos 700k");
         settings.set(NUMBERS, "health");
         card("2.2M HP", "Healthy 680k · Reinforced 710k", "Laser 120k · Chaos 700k");
         settings.set(NUMBERS, "percent");
@@ -189,7 +189,7 @@ class GuardiansTest {
         card("Revive in 6.2s");
         now = 10000;
         game.ticks(2);
-        card("Late");
+        card("Too late");
         four(150, 130, 800, 100);
         card("Laser revived");
         value("guardians_revives", 1L);
@@ -244,7 +244,7 @@ class GuardiansTest {
         tags("Rogue Guardian 500k❤");
         value("guardians_health", 1700000L);
         values.publish(HudWidget.EXPANDED).set(true);
-        card("2 from sidebar", "Healthy – · Reinforced –", "Laser 100% · Chaos 100%");
+        card("2 read from the sidebar", "Healthy – · Reinforced –", "Laser 100% · Chaos 100%");
         tags("Laser Guardian 350k❤");
         value("guardian_laser_percent", 50.0);
         tags();
@@ -307,7 +307,7 @@ class GuardiansTest {
             String text = canvas.toString();
             assertTrue(text.contains(chip), text);
             for (String line : lines) assertTrue(text.contains(line), text);
-            assertEquals(expanded, text.contains("Spread"), text);
+            assertEquals(expanded, text.contains("% apart"), text);
             assertEquals(expanded, text.contains("Healthy 1M"), text);
             assertFalse(text.contains("more"), text);
         }

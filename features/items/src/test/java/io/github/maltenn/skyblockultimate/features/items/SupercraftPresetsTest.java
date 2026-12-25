@@ -108,21 +108,21 @@ class SupercraftPresetsTest {
         profile(1);
         var saves = listen("recipe_saved");
         recipe(HAVE);
-        assertFalse(panel().contains("Presets"));
+        assertFalse(panel().contains("Craft amounts"));
         game.accept(new Facts.MenuClosed(1));
         recipe(HAVE);
         assertEquals(1, saves.size());
         assertEquals(1, values.get(SAVED_RECIPES).orElseThrow());
         settings.set(AMOUNTS, "2, 64");
-        assertTrue(panel().contains("Presets"), panel());
+        assertTrue(panel().contains("Craft amounts"), panel());
         settings.set(TARGETS, "SCYTHE:5; Unknown");
         var text = panel();
         assertTrue(text.contains("Max 3") && text.contains("Next craft"), text);
-        assertTrue(text.contains("Plan") && text.contains("5 · 5 crafts") && text.contains("Short 8"), text);
+        assertTrue(text.contains("Craft plan") && text.contains("5 · 5 crafts") && text.contains("Short 8"), text);
         assertTrue(text.contains("Ready") && text.contains("Short 244 Ice"), text);
         settings.set(SupercraftMax.PANEL, false);
         text = panel();
-        assertTrue(text.contains("Plan") && !text.contains("Max") && !text.contains("Limit") && !text.contains("Next craft"), text);
+        assertTrue(text.contains("Craft plan") && !text.contains("Max") && !text.contains("Runs out") && !text.contains("Next craft"), text);
         assertEquals(1, values.get(COUNT).orElseThrow());
         assertEquals(8, values.get(MISSING_ITEMS).orElseThrow());
         assertEquals(SCYTHE, values.get(NEXT_TARGET).orElseThrow());
@@ -132,7 +132,7 @@ class SupercraftPresetsTest {
         settings.set(TOOLTIP, false);
         assertFalse(game.services().tooltips().lines(ice).contains(tip));
         settings.set(PANEL, false);
-        assertFalse(panel().contains("Plan"));
+        assertFalse(panel().contains("Craft plan"));
         settings.set(HUD_ROWS, 1L);
         assertEquals(1, values.get(CARD).orElseThrow().rows().size());
         assertEquals(List.of("Short 2 items", "Ready ×14", "Locked · Ice X 70.8%", "Enchanted Cocoa Beans ×2.1k", "1.4M"),

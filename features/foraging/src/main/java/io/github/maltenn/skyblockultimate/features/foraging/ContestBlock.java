@@ -16,7 +16,7 @@ final class ContestBlock {
         String summary(String sister, long bestSeen) {
             int rank = RANKS.indexOf(bracket);
             long change = points - (personalBest ? previous : bestSeen);
-            String delta = personalBest ? " · PB +" + change : bestSeen > 0 && change <= 0 ? " · " + change + " vs best seen" : "";
+            String delta = personalBest ? " · personal best, +" + change : bestSeen > 0 && change <= 0 ? " · " + change + " to your best" : "";
             String rewards = rank < 0 ? "" : " · " + (10 + rank * 5) + " coupons + "
                     + (10 + rank * 10 + (sister.equals("Miria") ? 10 : 0)) + " Forest Essence";
             return sister + "'s Contest · " + points + " points · " + bracket + delta + rewards + " · Claim at " + place;
@@ -113,7 +113,7 @@ final class ContestBlock {
         } else if (line.startsWith("PERSONAL BEST")) {
             var collection = COLLECTION.compiled().matcher(line);
             if (collection.matches()) {
-                detail = collection.group("wood") + " PB · " + collection.group("logs") + " logs (+"
+                detail = collection.group("wood") + " personal best · " + collection.group("logs") + " logs (+"
                         + collection.group("delta") + ")";
                 next = Next.SWEEP_UP;
             }

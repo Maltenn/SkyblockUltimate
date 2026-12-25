@@ -25,11 +25,11 @@ final class ReorderCard {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Item", order.product()));
         rows.add(Ui.row("Amount", AmountPlan.number(order.amount())));
-        if (price.isPresent()) rows.add(Ui.row("Unit price", decimal(price.getAsDouble())));
+        if (price.isPresent()) rows.add(Ui.row("Price each", decimal(price.getAsDouble())));
         if (market.isPresent()) rows.add(Ui.row(order.buy() ? "Top order" : "Lowest offer", market(market.getAsDouble()),
                 order.beaten(market) ? Tone.WARNING : Tone.NEUTRAL));
         if (price.isPresent()) rows.add(Ui.row("Total", Format.coins(price.getAsDouble() * order.amount())));
         if (hint) rows.add(Ui.hint("Tab in the sign fills it"));
-        return Ui.card(Ui.header(null, "Cancelled", Ui.chip(order.buy() ? "Buy" : "Sell", Tone.NEUTRAL)), rows);
+        return Ui.card(Ui.header(null, "Canceled order", Ui.chip(order.buy() ? "Buy" : "Sell", Tone.NEUTRAL)), rows);
     }
 }

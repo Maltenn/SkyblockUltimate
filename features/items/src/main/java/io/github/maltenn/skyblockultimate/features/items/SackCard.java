@@ -42,11 +42,11 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         body.add(Ui.row("Stored", card.stored));
         body.addAll(card.rows);
         body.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + " coins")), body);
+        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + (card.coins.startsWith("no") ? "" : " coins"))), body);
     }
 
     static String coins(SackBook.Totals totals) {
-        if (totals.value() == 0 && totals.unpriced() > 0) return "?";
+        if (totals.value() == 0 && totals.unpriced() > 0) return "no price";
         return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
     }
 
@@ -84,21 +84,21 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
     }
 
     private static String percent(double fill) {
-        return fill < 0 ? "?" : Math.round(fill * 100) + "%";
+        return Math.round(fill * 100) + "%";
     }
 
     private static String fill(SackBook.Entry e) {
-        return (e.approx() ? "~" : "") + percent(e.fill());
+        return e.fill() < 0 ? "" : (e.approx() ? "~" : "") + percent(e.fill()) + " full · ";
     }
 
     static TooltipLine tooltip(SackBook book, SackBook.Entry e) {
-        return new TooltipLine("In sacks: " + amount(book, e) + (e.capacity().isPresent() ? " (" + fill(e) + ")" : ""),
+        return new TooltipLine("In sacks: " + amount(book, e) + (e.capacity().isPresent() ? " (" + (e.approx() ? "~" : "") + percent(e.fill()) + " full)" : ""),
                 TooltipLine.GRAY);
     }
 
     static Completion completion(SackBook book, SackBook.Entry e, String sack) {
         boolean empty = e.amount() == 0;
-        String tip = amount(book, e) + " · " + fill(e) + " · " + sack;
+        String tip = amount(book, e) + " · " + fill(e) + sack;
         return new Completion(e.name(), Optional.of(tip), empty ? -1 : 2, empty);
     }
 
@@ -106,7 +106,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         return items.stream().limit(limit).map(e -> {
             String price = prices.containsKey(e.key()) ? Format.coins(prices.get(e.key())) : "";
             return Ui.itemRow(e.id().orElse("minecraft:chest"), e.name() + " " + times(book, e),
-                    joined(e.fill() < 0 ? "" : fill(e) + " full", price));
+                    joined(e.fill() < 0 ? "" : (e.approx() ? "~" : "") + percent(e.fill()) + " full", price));
         }).toList();
     }
 
@@ -134,11 +134,11 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         List<Element> body = new ArrayList<>();
         for (var group : groups) {
             var t = group.totals();
-            body.add(Ui.row(group.sack().name(), joined(t.fill() < 0 ? "" : percent(t.fill()), worth(t, "")),
+            body.add(Ui.row(group.sack().name(), joined(t.fill() < 0 ? "" : percent(t.fill()) + " full", worth(t, "")),
                     t.full() > 0 ? Tone.DANGER : Tone.NEUTRAL));
         }
-        for (String name : unread) body.add(Ui.hint(name + " · not read"));
-        if (missing > 0) body.add(Ui.hint(missing + " changes unknown · reopen sacks"));
+        for (String name : unread) body.add(Ui.hint(name + " · open it once"));
+        if (missing > 0) body.add(Ui.hint(missing + (missing == 1 ? " change" : " changes") + " missed · open your sacks again"));
         if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
         return Ui.card(Ui.header("Sacks", Ui.value(worth(total, source))), body);
     }

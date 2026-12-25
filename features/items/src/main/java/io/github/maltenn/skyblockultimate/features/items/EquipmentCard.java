@@ -20,7 +20,7 @@ final class EquipmentCard {
             if (slot.state() != WornSlot.State.UNKNOWN) oldest = Math.min(oldest, slot.seenMillis());
             String label = kind.label(slot.typeWord());
             Element row = switch (slot.state()) {
-                case UNKNOWN -> Ui.row(label, "Not seen", Tone.NEUTRAL);
+                case UNKNOWN -> Ui.row(label, "Not read", Tone.NEUTRAL);
                 case EMPTY -> Ui.row(label, "Empty", Tone.NEUTRAL);
                 case WORN -> Ui.itemRow(slot.skyblockId().orElseThrow(), label, slot.name());
             };
@@ -31,8 +31,8 @@ final class EquipmentCard {
         long age = now - oldest;
         Tone tone = age > staleHours * 3_600_000 ? Tone.WARNING : Tone.NEUTRAL;
         long minutes = age / 60_000;
-        String text = minutes < 1 ? "now" : minutes < 60 ? minutes + "m"
-                : minutes < 1440 ? minutes / 60 + "h" : minutes / 1440 + "d";
+        String text = minutes < 1 ? "now" : minutes < 60 ? minutes + "m ago"
+                : minutes < 1440 ? minutes / 60 + "h ago" : minutes / 1440 + "d ago";
         return Ui.card(Ui.header(null, title, Ui.chip(text, tone)), rows);
     }
 }

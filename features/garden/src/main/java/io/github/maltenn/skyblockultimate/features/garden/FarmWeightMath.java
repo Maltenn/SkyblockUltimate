@@ -42,7 +42,7 @@ record FarmWeightMath(BigDecimal total, BigDecimal crops, BigDecimal bonus,
             readings.put(id, crop);
             if (crop.state() == MISSING) {
                 hints.add("Open Collections › Farming Collections");
-                if (crop.seenAt() > 0) hints.add("Co-op own share unknown");
+                if (crop.seenAt() > 0) hints.add("Your share of the co-op total is not known");
             }
             String pest = table.pests().get(id);
             var deduction = BigDecimal.ZERO;

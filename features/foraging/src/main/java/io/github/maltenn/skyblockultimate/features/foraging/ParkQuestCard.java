@@ -17,7 +17,7 @@ record ParkQuestCard(ParkQuestChain quest, List<String> done, Long have, boolean
     Element render(boolean details) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Talk to", quest.npc() + " · " + quest.area()));
-        if (quest.index() == 4) rows.add(Ui.hint("Stand in the campfire first · Trial of Fire I"));
+        if (quest.index() == 4) rows.add(Ui.hint("First stand in the campfire for Trial of Fire I"));
         if (quest.asks().isPresent()) {
             var live = objective.filter(o -> o.disagrees(quest));
             Long count = live.map(ParkQuestRead::have).orElse(have);

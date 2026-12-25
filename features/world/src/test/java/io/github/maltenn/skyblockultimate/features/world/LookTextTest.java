@@ -22,8 +22,8 @@ class LookTextTest {
     @Test
     void skipsInvalidOrTruncatedTokens() {
         String bad = "oops=4 opacity=x beam=yes label_size=NaN box=filled";
-        assertEquals(List.of("oops=4 (unknown key)", "opacity=x (not a number)",
-                "beam=yes (one of keep, off)", "label_size=NaN (not a number)"), LookText.problems(bad));
+        assertEquals(List.of("oops=4 (no such setting)", "opacity=x (it needs a number)",
+                "beam=yes (it can be keep, off)", "label_size=NaN (it needs a number)"), LookText.problems(bad));
         assertEquals("filled", LookText.apply(MarkerLook.KEEP, bad).box());
         String text = "beam=off" + " ".repeat(183) + "opacity=10 box=filled";
         assertEquals("beam=off", LookText.describe(LookText.apply(MarkerLook.KEEP, text)));

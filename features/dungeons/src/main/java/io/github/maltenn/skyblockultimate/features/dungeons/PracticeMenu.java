@@ -67,7 +67,7 @@ final class PracticeMenu implements ClientMenus.Model {
             lore.add("Best " + duration(history.best()));
             lore.add("Median " + duration(history.median()));
             lore.add("Last " + duration(book.last(id)));
-            if (book.clicks(id) != null) lore.add("Clicks " + book.clicks(id));
+            if (book.clicks(id) != null) lore.add("Clicks " + book.clicks(id).replace("/", ", fewest possible "));
         }
         return new MenuItem(slot, "minecraft:" + icon, Optional.empty(), 1, label, lore);
     }

@@ -106,7 +106,7 @@ class TuningTest {
         values.publish(ValueKey.of("accessory.tuning_stale", Boolean.class)).set(true);
         assertTrue(values.get(STALE).orElseThrow());
         assertTrue(values.get(UNSPENT).isEmpty());
-        assertTrue(draw(-1).contains("Auto-assigned"));
+        assertTrue(draw(-1).contains("Points changed"));
         open(stats(strength(35)));
         assertFalse(values.get(STALE).orElseThrow());
     }
@@ -114,10 +114,10 @@ class TuningTest {
     @Test void cardsAndSettings() {
         open(stats(strength(34), summary(3), load(13), item(14, "Load", "You are loading:", "Health: unknown")));
         String text = draw(-1);
-        assertTrue(text.contains("Strength") && text.contains("34 pts · +68"), text);
+        assertTrue(text.contains("Strength") && text.contains("34 points · +68"), text);
         assertTrue(text.contains("3 unspent") && text.contains("sneak adds 10"), text);
         assertTrue(draw(13).contains("34 → 0"));
-        assertTrue(draw(14).contains("Amounts unknown"));
+        assertTrue(draw(14).contains("Points not shown here"));
         assertFalse(draw(10).contains("Template"));
         game.kernel().settings().set(PANEL, false);
         game.kernel().settings().set(HOVER, false);

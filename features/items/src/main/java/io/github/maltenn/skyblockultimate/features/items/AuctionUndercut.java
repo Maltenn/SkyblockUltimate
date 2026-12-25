@@ -191,7 +191,7 @@ public final class AuctionUndercut implements Feature {
         if (settings.get(FEES)) {
             rows.add(Ui.row("You keep", Format.coins(q.net()), Tone.SUCCESS));
             rows.add(Ui.row("Fee to list", Format.coins(q.fee())));
-            rows.add(Ui.hint("Duration fee extra"));
+            rows.add(Ui.hint("Duration fee not included"));
         }
         if (q.step()) {
             rows.add(Ui.hint("Lower fee here, you keep more"));
@@ -208,7 +208,7 @@ public final class AuctionUndercut implements Feature {
             if (estimate.isPresent() && estimate.getAsDouble() * item.count() > q.lowest()) {
                 rows.add(Ui.row("Est. value", Format.coins(estimate.getAsDouble() * item.count())));
             }
-            rows.add(Ui.hint("Upgrades not priced in"));
+            rows.add(Ui.hint("Upgrades not counted"));
         }
         if (settings.get(SIGN)) {
             rows.add(Ui.hint("Tab in the price sign fills it in"));

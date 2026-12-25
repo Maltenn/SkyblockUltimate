@@ -55,7 +55,7 @@ class CalculatorTest {
     @Test
     void applyOnceAndClearOnDisable() {
         var hint = chat("=2.5m/4").orElseThrow();
-        assertEquals(new Hint("= 625,000 (625k) · Enter", Tone.SUCCESS, Optional.of("625000")), hint);
+        assertEquals(new Hint("= 625,000 (625k) · Enter fills it in", Tone.SUCCESS, Optional.of("625000")), hint);
         var values = game.session().values();
         assertTrue(values.get(Calculator.LAST).isEmpty());
         assertTrue(events.isEmpty());
@@ -76,7 +76,7 @@ class CalculatorTest {
         assertTrue(chat("hello 2 3").isEmpty());
         assertTrue(chat("2.5m/4").isEmpty());
         var failure = chat("=1/0").orElseThrow();
-        assertEquals(new Hint("? division by zero at 1", Tone.WARNING, Optional.empty()), failure);
+        assertEquals(new Hint("Cannot work it out: nothing can be divided by 0, letter 1", Tone.WARNING, Optional.empty()), failure);
         settings.set(Calculator.CHAT_AUTO, true);
         assertTrue(chat("/bz 3s").isEmpty());
         assertTrue(chat("hello 2 3").isEmpty());
@@ -97,7 +97,7 @@ class CalculatorTest {
         assertTrue(chat("=2k").isEmpty());
         settings.set(Calculator.CHAT_REPLACE, "equation");
         var hint = chat("!!10k").orElseThrow();
-        assertEquals("= 10,000 · Enter", hint.label());
+        assertEquals("= 10,000 · Enter fills it in", hint.label());
         assertEquals(Optional.of("10k = 10,000"), hint.replacement());
         settings.set(Calculator.CHAT_PREFIX, "long");
         settings.set(Calculator.CHAT_REPLACE, "off");

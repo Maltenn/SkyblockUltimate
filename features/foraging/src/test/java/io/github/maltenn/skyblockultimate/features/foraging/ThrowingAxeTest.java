@@ -117,7 +117,7 @@ class ThrowingAxeTest {
         assertTrue(boxes().stream().noneMatch(b -> b.filled() || b.throughWalls()));
         var label = assertInstanceOf(Shape.Label.class, game.services().worldShapes().shapes().getLast());
         assertFalse(label.throughWalls());
-        assertEquals("~6", label.text());
+        assertEquals("About 6 logs", label.text());
         int reads = world.reads;
         assertTrue(reads > 0 && reads <= 8);
         look = new Look(.2f, 0);

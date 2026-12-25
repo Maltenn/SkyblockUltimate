@@ -242,7 +242,7 @@ public final class KuudraSplits implements Feature {
                 "total", run.marks[i] / 1000.0, "best", pb / 1000.0,
                 "delta", comparable ? (duration - pb) / 1000.0 : 0.0, "new_best", comparable && duration < pb));
         if (settings.get(LINES) && (i + 1 < run.marks.length || !settings.get(SUMMARY))) {
-            alerts.line(duration == 0 ? label + " –" : String.format(Locale.ROOT, "%s %.2fs · %s",
+            alerts.line(duration == 0 ? label + ": time not known" : String.format(Locale.ROOT, "%s %.2fs · %s",
                     label, duration / 1000.0, pb == 0 ? "first" : difference(duration, pb, true) + "s vs best"), 3);
         }
     }

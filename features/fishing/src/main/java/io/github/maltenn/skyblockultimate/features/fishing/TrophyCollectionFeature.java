@@ -263,7 +263,7 @@ public final class TrophyCollectionFeature implements Feature {
         String mode = settings.get(CATCH_LINE);
         if (mode.equals("off")) return Decision.KEEP;
         if (mode.equals("compact") && !fresh && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (fresh ? " · new)" : " · dup)"));
+        return Decision.replace(line + " (#" + after + (fresh ? " · new)" : " · duplicate)"));
     }
 
     private void caught(TextMatch match) {
@@ -479,7 +479,7 @@ public final class TrophyCollectionFeature implements Feature {
             v.get(ODGER_RANK).filter(key -> !key.equals(next)).ifPresent(key ->
                     rows.add(Ui.row("Odger · " + TrophyMenus.title(key), v.get(ODGER_PROGRESS).orElse(0L)
                             + (key.equals("novice") ? "/15" : "/18"), Tone.WARNING)));
-            rows.add(Ui.chip("Check Odger", Tone.WARNING));
+            rows.add(Ui.chip("Odger counts differently", Tone.WARNING));
         }
         return Ui.card(Ui.header("Trophy Fish", Ui.value(v.get(CELLS).orElse(0L) + "/72 tiers")), rows);
     }

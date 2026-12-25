@@ -480,7 +480,7 @@ public final class ParkQuests implements Feature {
         if (spot.isPresent()) return new Goal(giver, remembered(spot.get()), spot.get().position(), false);
         if (empty.contains(giver)) return null;
         return ParkGivers.find(giver, island).map(place -> new Goal(giver,
-                new Marker(place.feet().add(0, 2, 0), giver + "?", true), place.feet(), true)).orElse(null);
+                new Marker(place.feet().add(0, 2, 0), giver + " (should be here)", true), place.feet(), true)).orElse(null);
     }
 
     /** Whether the player has now stood at a bundled place long enough to know that the NPC is not there. */

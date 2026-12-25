@@ -79,7 +79,7 @@ class AwayBookTest {
         book.location(70_000, false, true);
         var stays = book.take();
         assertEquals(List.of(new Stay(LIMBO, 60, 1), new Stay(KICKED, 70, 1)), stays);
-        assertEquals("Kicked for 1m 10s", line(stays, 20, 30));
+        assertEquals("Kicked out for 1m 10s", line(stays, 20, 30));
     }
 
     @Test void aggregateAndCompareIndividualRecords() {
@@ -87,7 +87,7 @@ class AwayBookTest {
         assertEquals("", line(stays, 0, 725));
         assertEquals("In Limbo 12m 4s · 3 times this session", line(stays, 424, 724));
         assertEquals("In Limbo 2h 5m · longest yet", line(List.of(new Stay(LIMBO, 7501, 2)), 50, 30));
-        assertEquals("Kicked for 1m 10s · 2 times this session",
+        assertEquals("Kicked out for 1m 10s · 2 times this session",
                 line(List.of(new Stay(KICKED, 25, 1), new Stay(KICKED, 45, 2)), 0, 30));
         assertEquals("5s", duration(5));
         assertEquals("1h", duration(3600));

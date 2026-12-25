@@ -46,7 +46,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         if (cost >= 0) fields.put("cost", cost);
         if (value > 0) fields.put("value", value);
         if (cost > 0) lore.add("Cost " + Format.coins(cost));
-        if (value > 0) lore.add("Sells " + Format.coins(value));
+        if (value > 0) lore.add("Sells for " + Format.coins(value));
         if (cost >= 0 && value > 0) {
             double net = npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
                     ? value : CraftCost.sale(prices, BazaarTax.points(values), out.key(), Math.toIntExact(out.count()));
@@ -68,7 +68,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
             boolean funded = recipe.coins() <= values.get(SkyblockValues.PURSE).orElse(0L);
             fields.put("craftable", missing == 0 && funded);
             if (missing > 0) lore.add("Missing: " + missing + (missing == 1 ? " item" : " items"));
-            if (!funded) lore.add("Check purse");
+            if (!funded) lore.add("Not enough coins");
             if (missing == 0 && funded) lore.add("Can make now");
         }
         return Map.copyOf(fields);

@@ -86,9 +86,9 @@ class TerracottaTest {
         read(3);
         var labels = marks();
         assertEquals(List.of(
-                new Shape.Label(new Vec3(-632.5, 60.2, 76.5), "R1", 0xFF7AA2F7, false, false),
-                new Shape.Label(new Vec3(-633.5, 60.2, 75.5), "L1", 0xFFFFFFFF, false, false),
-                new Shape.Label(new Vec3(-639.5, 60.2, 75.5), "R2", 0xFF7AA2F7, false, false)), labels);
+                new Shape.Label(new Vec3(-632.5, 60.2, 76.5), "Right ×1", 0xFF7AA2F7, false, false),
+                new Shape.Label(new Vec3(-633.5, 60.2, 75.5), "Left ×1", 0xFFFFFFFF, false, false),
+                new Shape.Label(new Vec3(-639.5, 60.2, 75.5), "Right ×2", 0xFF7AA2F7, false, false)), labels);
         assertTrue(values.get(AVAILABLE).orElseThrow());
         assertEquals(3L, values.get(LEFT).orElseThrow());
         assertEquals(4L, values.get(CLICKS).orElseThrow());
@@ -122,7 +122,7 @@ class TerracottaTest {
         missing = -1;
         read(3);
         game.kernel().settings().set(REVERSE, true);
-        assertEquals(List.of("L1", "R1", "R2"), marks().stream().map(s -> ((Shape.Label) s).text()).toList());
+        assertEquals(List.of("Left ×1", "Right ×1", "Right ×2"), marks().stream().map(s -> ((Shape.Label) s).text()).toList());
         game.kernel().settings().set(LABELS, false);
         read(1);
         assertTrue(marks().isEmpty());
