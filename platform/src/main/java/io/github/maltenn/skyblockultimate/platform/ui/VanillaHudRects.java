@@ -58,6 +58,9 @@ public final class VanillaHudRects {
     private List<Rect> reserved = List.of();
     private int actionBarWidth;
     private int actionBarTicks;
+    /** The widest boss bar name the game itself draws now, 0 while we draw the bars (the name is inside them). */
+    private int bossNameWidth;
+    private int bossNameShown;
     private int titleWidth;
     private int subtitleWidth;
     private int titleTicks;
@@ -111,6 +114,13 @@ public final class VanillaHudRects {
             out = new EnumMap<>(out);
             out.put(VanillaElement.SIDEBAR, board);
         }
+        bossNameShown = bossNameWidth;
+        Rect bars = out.get(VanillaElement.BOSS_BAR);
+        if (state.bossBars() > 0 && bars != null && bossNameWidth > bars.width()) {
+            // The game centres a bar's name over it, and Hypixel's event names are wider than the bar.
+            out = new EnumMap<>(out);
+            out.put(VanillaElement.BOSS_BAR, new Rect(guiWidth / 2f - bossNameWidth / 2f, bars.y(), bossNameWidth, bars.height()));
+        }
         List<Rect> keep = new ArrayList<>();
         keep.add(VanillaLayout.bottomZone(guiWidth, guiHeight));
         if (sidebar) {
@@ -162,7 +172,7 @@ public final class VanillaHudRects {
         }
         boolean moved = width >= 0 && (next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)
                 && !Objects.equals(SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
-        if (moved || !next.equals(state)) {
+        if (moved || bossNameWidth != bossNameShown || !next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
         }
@@ -199,7 +209,17 @@ public final class VanillaHudRects {
         int chatWidth = (int) Math.floor(options.chatWidth().get() * 280 + 40);
         int chatHeight = (int) Math.floor(options.chatHeightUnfocused().get() * 160 + 20);
         double chatScale = options.chatScale().get();
-        int bossBars = bossOverlay instanceof BossHealthOverlayAccessor bosses ? bosses.sbu$events().size() : 0;
+        int bossBars = 0;
+        int bossName = 0;
+        if (bossOverlay instanceof BossHealthOverlayAccessor bosses) {
+            bossBars = bosses.sbu$events().size();
+            if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
+                for (var event : bosses.sbu$events().values()) {
+                    bossName = Math.max(bossName, client.font.width(event.getName()));
+                }
+            }
+        }
+        bossNameWidth = bossName;
 
         int sidebarLines = 0;
         int sidebarWidth = 0;
