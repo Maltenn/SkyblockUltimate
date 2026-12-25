@@ -28,6 +28,7 @@ green sparkles on the ground > foraging.floor_drops
 where are floor drops on the safari > foraging.floor_drops
 fusion machine profit > foraging.fusion
 shard fusion > foraging.fusion
+what to fuse > foraging.fusion
 honeyhive timer > foraging.honeyhive
 beehive refill > foraging.honeyhive
 honeycomb > foraging.honeyhive
