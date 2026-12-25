@@ -8613,6 +8613,52 @@ records the 0.28 change. The bait reader now publishes Epic and Legendary Bait f
 the former Dark and Light IDs. Their effects changed too, so only the literal old
 names can prompt a swap. The default stays silent for the current names.
 
+## Fade common creatures (`fishing.quiet_common`)
+
+Off by default. While you hold a rod, a crowd of common sea creatures is drawn see-through, with
+armor, held items and mounts, so the rare one among them stands out. Names, hitboxes and clicks stay.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `opacity` | 30 | Percent, 15 to 90. The game drops fainter pixels, so 15 is the lowest that still shows. |
+| `up_to` | `epic` | Highest rarity that fades. A species marked rare in the catalogue never does. |
+| `crowd` | 3 | How many it takes to start. It stops below half of that, so a kill does not make it flicker. |
+| `with_weapon` | off | Keeps them faded for 30 seconds after the rod is put away. |
+
+These stay solid: the creature you left-click and whatever stands within 1.5 blocks of that spot, and
+everything within 5 blocks when you lose health (within 20 blocks when no common creature is that
+close, for archers, witches and guardians). Both last five seconds. The game does not say who hit you, so an
+archer that shoots while another creature stands next to you can stay faded. Bosses, summoned mobs,
+unknown names and real players never fade. Nothing fades in dungeons or Kuudra, and a warp starts over.
+
+Built on the experimental `BodyFades` service. `BodyFadeHook` marks the body as the world is prepared
+and changes material and alpha of each part as it is handed to the renderer. A part without a plain
+texture stays solid, enchantment shine is left out. `/sbu status` diagnostics list it as "See-through mobs".
+
+### Not verified yet
+
+- How each species looks at 30 percent, overlapping see-through bodies and water behind them.
+- Shader packs, and creatures built from block displays (they stay solid).
+
+## Name over your catch (`fishing.catch_name`)
+
+Off by default. The item you reel in carries its name and amount in its rarity colour, such as
+`3x Raw Salmon`, and its worth from `value_from` coins up (10,000), such as
+`2x Enchanted Cod · 16k`. Worth follows `prices.valuation`. `show_from` hides cheaper catches (0 shows all);
+an item without a known price always shows. A single bait is the one you used, so it gets no name.
+
+The game does not say whose an item is. The experimental `ReeledItems` service takes an item that appeared
+within three blocks of your own hook, from 5 ticks before to 20 ticks after it was reeled in, unless it
+flies away from you. The name ends with the item or after five seconds. `Shape.Tag` draws it where the
+item is in each frame, never through blocks.
+
+Coins and other items without SkyBlock data get no name: the chat line already says how many coins.
+
+### Not verified yet
+
+- The order and distance in which Hypixel sends the item and removes the hook.
+- Two players reeling in at the same spot in the same second.
+
 ## Quiet fishing sounds (`fishing.mute`)
 
 Turn on `fishing.mute.enabled` to filter local playback. It starts off. Each group

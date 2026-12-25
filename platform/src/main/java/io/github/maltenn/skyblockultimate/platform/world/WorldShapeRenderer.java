@@ -277,6 +277,7 @@ public final class WorldShapeRenderer {
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
@@ -421,6 +422,7 @@ public final class WorldShapeRenderer {
                 onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
                         : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
@@ -454,6 +456,16 @@ public final class WorldShapeRenderer {
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }
+    }
+
+    /** Over where the entity is drawn in this frame. */
+    private void tag(Shape.Tag tag, Vec3 camera, Facing facing) {
+        var client = Minecraft.getInstance();
+        var entity = client.level == null ? null : client.level.getEntity(tag.entityId());
+        if (entity == null || entity.isRemoved() || entity.isInvisible()) return;
+        Vec3 at = entity.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        draw(new Shape.Label(new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y + tag.up(), at.z),
+                tag.text(), tag.argb(), false, false), camera, facing);
     }
 
     private static double distance(Vec3 camera, double x, double y, double z) {

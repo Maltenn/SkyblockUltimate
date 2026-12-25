@@ -82,6 +82,19 @@ public sealed interface Shape {
     }
 
     /**
+     * Text over a moving entity, at the place it is drawn at in each frame, so it does not lag behind. Nothing is
+     * drawn when the entity is gone or invisible, and blocks in front always hide it.
+     * @param entityId an id the platform reported, such as {@link ReeledItem#id()}
+     * @param up blocks above its feet
+     */
+    @Experimental
+    record Tag(int entityId, double up, String text, int argb) implements Shape {
+        public Tag {
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /**
      * A small bar that always faces the player, in the mod's own look, with an optional short text at
      * its right end. For a mob in plain sight: blocks in front always hide it.
      * @param fill how much of it is full, 0 to 1

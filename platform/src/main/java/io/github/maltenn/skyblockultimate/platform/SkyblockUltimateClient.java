@@ -102,6 +102,7 @@ import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
+import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
@@ -141,6 +142,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import io.github.maltenn.skyblockultimate.platform.world.ReeledItemWatch;
 import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
@@ -228,6 +230,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
     private ClientVisibleBlocks visibleBlocks;
+    private ReeledItemWatch reeledItems;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -470,6 +473,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setFooting(new ClientFooting());
         visibleBlocks = new ClientVisibleBlocks();
         services.setVisibleBlocks(visibleBlocks);
+        reeledItems = new ReeledItemWatch(services.reeledItems(), itemHooks.bridge()::read);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock(),
                 id -> session.mobs().attacked(id));
@@ -812,6 +816,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
+            BodyFadeHook.tick(client, services.bodyFades(), session.context().onSkyblock());
+            if (reeledItems != null) reeledItems.tick(client, session.context().onSkyblock());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
             HeldStillHook.tick(services.heldItems(), session.context().onSkyblock());
             SmoothSwapHook.tick(client, session.context().onSkyblock());

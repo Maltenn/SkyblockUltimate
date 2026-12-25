@@ -4824,6 +4824,31 @@
           "optional": true
         },
         {
+          "id": "fish_view",
+          "title": "Crowd and catch",
+          "where": "Hub barn or any crowded fishing spot",
+          "todo": [
+            "Fish up five common creatures, keep the rod out",
+            "Hit one, then let one hit you",
+            "Reel in a few items next to other players"
+          ],
+          "judge": [
+            "Whole bodies fade, armor and mounts too",
+            "The one fighting you turns solid, names stay",
+            "Rare creatures stay solid",
+            "The name follows your catch, never theirs"
+          ],
+          "features": [
+            "fish-highlight",
+            "fish-catches"
+          ],
+          "enable": [
+            "fishing.quiet_common",
+            "fishing.catch_name"
+          ],
+          "optional": true
+        },
+        {
           "id": "fishing_cues",
           "title": "Slugfish, party and spot",
           "where": "Crimson Isle lava, with a friend",

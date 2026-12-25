@@ -99,6 +99,7 @@ class RiftMetalTest {
             case Shape.GhostHead ignored -> false;
             case Shape.Slide s -> false;
             case Shape.Bar s -> false;
+            case Shape.Tag ignored -> false;
         });
         return shapes;
     }

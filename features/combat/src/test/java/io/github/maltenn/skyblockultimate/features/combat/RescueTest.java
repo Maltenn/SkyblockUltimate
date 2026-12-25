@@ -199,6 +199,7 @@ class RescueTest {
                 case Shape.GhostHead ignored -> false;
                 case Shape.Slide ignored -> false;
                 case Shape.Bar ignored -> false;
+                case Shape.Tag ignored -> false;
             });
         }
         settings.set(AHEAD, 0L);

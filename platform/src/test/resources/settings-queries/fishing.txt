@@ -92,3 +92,7 @@ day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
 ironman fishing profit > fishing.tracker
+hide common sea creatures > fishing.quiet_common
+transparent mobs barn fishing > fishing.quiet_common
+what did i catch > fishing.catch_name
+fished item name > fishing.catch_name

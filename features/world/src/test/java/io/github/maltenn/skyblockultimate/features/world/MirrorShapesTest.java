@@ -56,6 +56,7 @@ class MirrorShapesTest {
             case Shape.GhostHead ignored -> false;
             case Shape.Slide ignored -> false;
             case Shape.Bar ignored -> false;
+            case Shape.Tag ignored -> false;
         });
         assertEquals(2, MirrorShapes.start(way, style).size());
         assertEquals(2, MirrorShapes.active(way, walker, new MirrorShapes.Style(1, 2, 0, true, true)).size());
