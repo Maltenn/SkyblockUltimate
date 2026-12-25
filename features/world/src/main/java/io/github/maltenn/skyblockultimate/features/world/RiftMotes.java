@@ -189,7 +189,7 @@ public final class RiftMotes implements Feature {
         priceInventory();
         if (panel != null) panel.close();
         panel = settings.get(MENU_PANEL) ? context.service(MenuPanels.class).add(context.featureId(),
-                contents -> display.panel(contents, pricer, prices, settings.get(MENU_ROWS).intValue())) : null;
+                contents -> display.panel(contents, pricer, settings.get(MENU_ROWS).intValue())) : null;
     }
 
     private void priceInventory() {

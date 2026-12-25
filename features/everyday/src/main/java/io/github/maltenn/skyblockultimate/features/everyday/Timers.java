@@ -169,7 +169,9 @@ public final class Timers implements Feature {
     private String command(String text) {
         TimerInput input = TimerInput.parse(text, names());
         if (input.action() == TimerInput.Action.LIST) {
-            return String.join(" · ", slots.stream().map(Slot::status).toList());
+            String list = String.join(" · ", slots.stream().map(Slot::status).toList());
+            return slots.stream().anyMatch(s -> s.clock.state() == RUNNING || s.clock.state() == PAUSED) ? list
+                    : list + " · start one with /sbu timer 4m";
         }
         Slot slot = pick(input);
         return switch (input.action()) {
@@ -204,10 +206,10 @@ public final class Timers implements Feature {
             return !busy && (input.seconds() == TimerInput.NONE || slot.clock.mode() == COUNTDOWN);
         }).toList();
         if (starts && fitting.isEmpty()) {
-            throw new IllegalArgumentException(input.seconds() == TimerInput.NONE ? "All timers are running"
+            throw new IllegalArgumentException(input.seconds() == TimerInput.NONE ? "All timers are running. Stop one: /sbu timer finish a"
                     : "No free countdown. Name one: /sbu timer start a " + TimerFormat.compact(input.seconds()));
         }
-        if (!starts && fitting.isEmpty()) throw new IllegalArgumentException("No timer is running");
+        if (!starts && fitting.isEmpty()) throw new IllegalArgumentException("No timer is running. Start one: /sbu timer 5m");
         if (!starts && fitting.size() > 1) throw new IllegalArgumentException("Which timer? Add a, b, c or its name");
         return fitting.getFirst();
     }
@@ -389,8 +391,8 @@ public final class Timers implements Feature {
             stop = parse(to);
             startText = matchText(settings.get(spec.startChat));
             stopText = matchText(settings.get(spec.stopChat));
-            invalid = !from.isEmpty() && start == null ? "start_on: unknown name"
-                    : !to.isEmpty() && stop == null ? "stop_on: unknown name" : "";
+            invalid = !from.isEmpty() && start == null ? "No event is called \"" + from + "\""
+                    : !to.isEmpty() && stop == null ? "No event is called \"" + to + "\"" : "";
             render(time.millis());
         }
 

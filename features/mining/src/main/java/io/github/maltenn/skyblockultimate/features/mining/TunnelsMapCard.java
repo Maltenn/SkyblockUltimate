@@ -22,8 +22,8 @@ final class TunnelsMapCard {
             for (var gem : m.gems()) details.add(Ui.row(gem.name(), gem.text()));
             if (m.landmark() != null) details.add(Ui.row(m.landmark().name(), m.landmark().text()));
             if (m.full()) details.add(Ui.row("Map", "Full"));
-            else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " cells"));
-            if (m.ground() > 0) details.add(Ui.row("Faint", "Not walked"));
+            else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " squares"));
+            if (m.ground() > 0) details.add(Ui.row("Faint squares", "Not walked"));
             if (!details.isEmpty()) rows.add(Element.row(0, Element.column(0, details)));
         } else if (m.full()) {
             rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "Full")))));

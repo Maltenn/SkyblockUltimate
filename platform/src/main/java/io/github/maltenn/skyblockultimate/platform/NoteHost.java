@@ -177,10 +177,11 @@ final class NoteHost {
     }
 
     private String cardName(String id) {
+        Id card = Id.of(id);
         try {
-            return Words.of(mod.hud().runtime().name(Id.of(id)));
+            return Words.card(mod.hud().runtime().name(card), card);
         } catch (IllegalArgumentException gone) {
-            return id; // its feature was switched off since
+            return Words.card(id, card); // its feature was switched off since
         }
     }
 

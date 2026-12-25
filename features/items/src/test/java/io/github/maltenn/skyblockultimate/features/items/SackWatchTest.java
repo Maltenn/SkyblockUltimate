@@ -192,7 +192,7 @@ class SackWatchTest {
         game.ticks(1);
         assertEquals("+7 Iron · +4 Coal · +3 Gold · +1 more", values.get(LAST).orElseThrow());
         assertEquals(1, game.hovers().size());
-        assertTrue(game.hovers().getFirst().contains("Tin · +2 session · 2+ stored"));
+        assertTrue(game.hovers().getFirst().contains("Tin · +2 this session · 2+ stored"));
         now += 30000;
         move("+4");
         game.ticks(1);

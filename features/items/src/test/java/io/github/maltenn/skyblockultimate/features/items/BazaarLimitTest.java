@@ -186,7 +186,7 @@ class BazaarLimitTest {
         settings.set(LIMIT, 1L);
         buy("800M");
         buy("1");
-        assertEquals(List.of("Bazaar limit 80% · 200M left"), lines);
+        assertEquals(List.of("Bazaar limit 80% used · 200M left"), lines);
         assertEquals(Map.of("percent", 80.0, "left", 200000000L), crossings.getFirst());
         buy("200M");
         buy("1");

@@ -33,7 +33,7 @@ final class ShareFill {
         String note, preview;
         String name = "";
         if (kind.equals("here")) {
-            if (feet.isEmpty()) return new Problem("Position unavailable");
+            if (feet.isEmpty()) return new Problem("Position unknown, try again");
             Vec3 point = feet.get();
             x = (int) Math.floor(point.x());
             y = (int) Math.floor(point.y());
@@ -41,17 +41,17 @@ final class ShareFill {
             note = query.isEmpty() && areaNote ? plain(area) : query;
             preview = "Here · " + x + " " + y + " " + z + (note.isEmpty() ? "" : " · " + note);
         } else {
-            if (saved.isEmpty()) return new Problem("No saved waypoints here · /sbu waypoint add");
+            if (saved.isEmpty()) return new Problem("No waypoints here. Save one with /sbu waypoint add");
             Waypoint selected;
             if (query.isEmpty()) {
-                if (feet.isEmpty()) return new Problem("Position unavailable");
+                if (feet.isEmpty()) return new Problem("Position unknown, try again");
                 selected = saved.stream().min(Comparator.comparingDouble(w -> distance(feet.get(), w))).orElseThrow();
             } else {
                 selected = saved.stream().filter(w -> w.name().equalsIgnoreCase(query)).findFirst().orElse(null);
                 if (selected == null) {
                     var hits = saved.stream().filter(w -> w.name().regionMatches(true, 0, query, 0, query.length())).toList();
                     if (hits.isEmpty()) return new Problem("No waypoint \"" + query + "\" here");
-                    if (hits.size() > 1) return new Problem(hits.size() + " waypoints start with \"" + query + "\"");
+                    if (hits.size() > 1) return new Problem(hits.size() + " waypoints start with \"" + query + "\", type more");
                     selected = hits.getFirst();
                 }
             }
@@ -66,8 +66,8 @@ final class ShareFill {
                 + (note.isEmpty() ? "" : " | " + note);
         String input = match.input();
         var line = new ShareToken.Match(input, match.channel(), match.start(), input.length()).apply(fill);
-        if (line.isEmpty()) return new Problem("Too long for chat");
-        String suffix = " · Enter fills · " + match.channel() + (match.channel().equals("all chat") ? " (public)" : "");
+        if (line.isEmpty()) return new Problem("Message too long, shorten it");
+        String suffix = " · Enter fills it in · " + match.channel() + (match.channel().equals("all chat") ? " (public)" : "");
         return new Ok(line.get(), clip(plain(preview), 80 - suffix.length()) + suffix, kind, match.channel(), x, y, z, name);
     }
 

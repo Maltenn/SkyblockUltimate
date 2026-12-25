@@ -199,7 +199,7 @@ public final class FossilProfit implements Feature {
         });
         refresh();
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.fossil_profit").hiddenByDefault()
-                .name("Excavator").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
+                .name("hud.mining.fossil_profit").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
                 .content(FossilProfit::content).activity(PROFIT, DIGS)
                 .preview(PROFIT, 1_200_000L).preview(PROFIT_PER_HOUR, 3_100_000L).preview(DIGS, 12L)
                 .preview(EMPTY_DIGS, 2L).preview(PROFIT_PER_DIG, 100_000L).preview(CHARGES, "14/18")
@@ -254,8 +254,8 @@ public final class FossilProfit implements Feature {
         pending = Optional.empty();
         entry.recordTo(tracker);
         long used = entry.usage().map(ChargeTrace.Usage::used).orElse(-1L);
-        charges.set(entry.usage().map(u -> u.used() + "/" + u.max()).orElse("?"));
-        String summary = entry.net() + " · " + (used < 0 ? "?" : used) + (used == 1 ? " charge" : " charges");
+        charges.set(entry.usage().map(u -> u.used() + "/" + u.max()).orElse("not seen"));
+        String summary = entry.net() + (used < 0 ? "" : " · " + used + (used == 1 ? " charge" : " charges"));
         last.set(summary);
         lastProfit.set(entry.profit());
         publish();
@@ -337,7 +337,7 @@ public final class FossilProfit implements Feature {
         boolean unpricedScrap = missing.contains("Suspicious Scrap");
         // Free scrap, or a profile that cannot buy any, has no cost to show.
         if (unpricedScrap || values.get(COST).filter(coins -> coins == 0).isEmpty()) {
-            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? " +?" : "")));
+            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? ", some unknown" : "")));
         }
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
@@ -346,6 +346,6 @@ public final class FossilProfit implements Feature {
         values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
-        return Ui.card(Ui.header("Excavator"), rows);
+        return Ui.card(Ui.header("hud.mining.fossil_profit"), rows);
     }
 }

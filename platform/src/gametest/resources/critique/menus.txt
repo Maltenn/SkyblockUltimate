@@ -1641,7 +1641,7 @@ tab:  Sam
 |  §9Space Helmet
 |  §9Flowering Bouquet
 |
-| §cMissing items to accept!
+| §cMissing items!
 33 red_terracotta: §cRefuse Offer
 | §7Visitor will leave the Garden.
 == visitor-ready | Jacob | island=garden once

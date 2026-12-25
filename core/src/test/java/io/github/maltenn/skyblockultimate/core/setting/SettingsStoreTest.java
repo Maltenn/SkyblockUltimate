@@ -134,6 +134,42 @@ class SettingsStoreTest {
     }
 
     @Test
+    void listenersOfOneSettingKeepTheirOrderWhoeverLeaves() {
+        List<String> heard = new ArrayList<>();
+        List<Subscription> all = new ArrayList<>();
+        for (String name : List.of("a", "b", "c", "d")) {
+            all.add(store.onChange(SECONDS, v -> heard.add(name + v)));
+        }
+        all.get(1).close();
+        all.get(1).close();
+        store.set(SECONDS, 60L);
+        assertEquals(List.of("a60", "c60", "d60"), heard);
+        all.get(3).close();
+        all.get(0).close();
+        heard.clear();
+        all.add(store.onChange(SECONDS, v -> heard.add("e" + v)));
+        store.set(SECONDS, 61L);
+        assertEquals(List.of("c61", "e61"), heard);
+        all.forEach(Subscription::close);
+        store.set(SECONDS, 62L);
+        assertEquals(List.of("c61", "e61"), heard);
+    }
+
+    @Test
+    void aChangeReachesThoseWhoListenedWhenItCame() {
+        List<String> heard = new ArrayList<>();
+        List<Subscription> later = new ArrayList<>();
+        store.onChange(SECONDS, v -> {
+            heard.add("first");
+            later.getFirst().close();
+            store.onChange(SECONDS, w -> heard.add("added"));
+        });
+        later.add(store.onChange(SECONDS, v -> heard.add("leaving")));
+        store.set(SECONDS, 60L);
+        assertEquals(List.of("first", "leaving"), heard);
+    }
+
+    @Test
     void overridesWinButAreNeverSaved() {
         int[] saves = {0};
         store.onUserChange(() -> saves[0]++);
@@ -159,5 +195,33 @@ class SettingsStoreTest {
         toggles.unkill(feature);
         store.set(toggles.toggleOf(feature), false);
         assertFalse(toggles.isEnabled(feature));
+    }
+
+    @Test
+    void aStoredValueOfTheWrongTypeOrSizeIsTheDefault() {
+        for (String odd : List.of("null", "[]", "{}", "\"60\"", "true", "60.5", "1e999", "-1e999", "1e99999", "18446744073709551676", "1e19", "4")) {
+            store.loadJson("{\"_version\":1,\"garden.timer.seconds\":" + odd + "}");
+            assertEquals(30L, store.get(SECONDS), odd);
+            assertTrue(store.toJson().contains("garden.timer.seconds"), "and stays in the file");
+        }
+        for (String odd : List.of("null", "\"1\"", "false", "1e999", "1e99999", "\"NaN\"", "-1")) {
+            store.loadJson("{\"_version\":1,\"garden.timer.scale\":" + odd + ",\"garden.timer.sound\":1,\"garden.timer.style\":3}");
+            assertEquals(1.0, store.get(SCALE), odd);
+            assertTrue(store.get(SOUND));
+            assertEquals("compact", store.get(STYLE));
+        }
+        store.loadJson("{\"_version\":1,\"garden.timer.seconds\":6e1}");
+        assertEquals(60L, store.get(SECONDS));
+    }
+
+    @Test
+    void onlyAFileThatSaysItsVersionIsOurs() {
+        for (String odd : List.of("", "null", "[]", "7", "{", "{}", "{\"_version\":null}", "{\"_version\":\"1\"}",
+                "{\"_version\":[1]}", "{\"_version\":2}", "{\"_version\":1}x")) {
+            assertFalse(SettingsStore.isReadable(odd), odd);
+        }
+        store.set(SECONDS, 60L);
+        assertThrows(IllegalArgumentException.class, () -> store.loadJson("{\"_version\":2}"));
+        assertEquals(60L, store.get(SECONDS), "a refused file changes nothing");
     }
 }

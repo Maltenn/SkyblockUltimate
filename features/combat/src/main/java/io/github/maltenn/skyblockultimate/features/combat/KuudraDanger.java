@@ -217,8 +217,8 @@ public final class KuudraDanger implements Feature {
         warnedLevel = current;
         if (rising || now - lastTitle >= 1000) {
             lastTitle = now;
-            String word = current >= 5 ? "Move!" : current >= 3 ? "Incoming" : "Watch";
-            alerts.title("Danger " + current + " " + word, 1);
+            String word = current >= 5 ? "Floor breaks · move!" : current >= 3 ? "Floor cracking" : "Floor cracks";
+            alerts.title(word + " " + current + "/6", 1);
         }
         if (rising) {
             sound();
@@ -311,7 +311,7 @@ public final class KuudraDanger implements Feature {
             next.add(new Shape.Outline(box.grow(.1), color, false, false));
             Vec3 center = box.center();
             Vec3 top = new Vec3(center.x(), box.max().y() + .5, center.z());
-            next.add(new Shape.Label(top, "Dropship " + Math.round(ship.distance()) + " m", color, false, false));
+            next.add(new Shape.Label(top, "Dropship · " + Math.round(ship.distance()) + " m", color, false, false));
         }
         replace(next);
     }
@@ -327,7 +327,7 @@ public final class KuudraDanger implements Feature {
         if (!reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
         long level = reader.get(LEVEL).orElse(0L);
         var ship = reader.get(DROPSHIP_DISTANCE);
-        String status = level > 0 ? "Level " + level : ship.isPresent() ? "Dropship"
+        String status = level > 0 ? "Floor " + level + "/6" : ship.isPresent() ? "Dropship"
                 : reader.get(CLOSE).orElse(false) ? "Kuudra" : "Safe";
         Tone tone = level >= 5 ? Tone.DANGER : status.equals("Safe") ? Tone.SUCCESS : Tone.WARNING;
         var rows = new ArrayList<Element>();

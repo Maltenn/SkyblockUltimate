@@ -12,7 +12,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
 
     static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M · 53%",
             new Call("Hold Laser", Tone.WARNING),
-            new Rows(cells("68%", "71%", "12%", "70%"), "Spread 59% · Revives 0",
+            new Rows(cells("68%", "71%", "12%", "70%"), "59% apart · 0 revived",
                     cells("820k", "850k", "140k", "700k"), null), null);
 
     private static List<Cell> cells(String... values) {
@@ -29,7 +29,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         String total = board.rows.isEmpty() ? "–" : amount(board.total, numbers);
         String detail = "Spread " + Math.round(board.spread()) + "% · Revives " + board.revives;
         long sidebar = board.rows.values().stream().filter(GuardianBoard.Reading::sidebar).count();
-        String hint = board.tags.size() == 4 ? null : sidebar + " from sidebar";
+        String hint = board.tags.size() == 4 ? null : sidebar + " read from the sidebar";
         var rows = new Rows(row(board, hp), detail,
                 both && hint == null ? row(board, true) : null, hint);
         return new GuardianCard("Guardians", total, call(board), rows, null);
@@ -39,7 +39,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         if (board.revived != null) return new Call(board.revived.display + " revived", Tone.DANGER);
         if (board.tenths != null)
             return new Call("Revive in " + board.tenths / 10 + "." + board.tenths % 10 + "s", Tone.DANGER);
-        if (board.late) return new Call("Late", Tone.DANGER);
+        if (board.late) return new Call("Too late", Tone.DANGER);
         if (!board.ahead.isEmpty()) return new Call("Hold " + board.low.display, Tone.WARNING);
         return board.ready ? new Call("Kill now", Tone.SUCCESS) : null;
     }

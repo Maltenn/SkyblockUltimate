@@ -205,23 +205,23 @@ class NucleusProfitTest {
         valuation(Valuation.NPC);
         replay.kernel().events().post(new ItemGained("BOOK", "ENCHANTMENT_FORTUNE_4", "Enchanted Book", 1));
         assertEquals(400000L, values.get(NucleusProfit.PROFIT).orElseThrow(), "the rest keeps its market value");
-        assertEquals("~+400k", values.get(NucleusProfit.LAST).orElseThrow());
+        assertEquals("+400k or more", values.get(NucleusProfit.LAST).orElseThrow());
         replay.prices().npc("PICK", 5000);
         loot("Pickonimbus 2000");
         assertEquals(405000L, values.get(NucleusProfit.PROFIT).orElseThrow());
         assertEquals("+5k", values.get(NucleusProfit.LAST).orElseThrow());
         String card = MiningTest.plain(NucleusProfit.content(values));
-        assertTrue(card.contains("Profit ~+405k") && card.contains("Avg all time ~+"), card);
+        assertTrue(card.contains("Profit +405k or more") && card.contains("Avg all time +"), card);
     }
 
     @Test
     void aRunWithoutNpcPricesIsUnknownNotZero() {
         valuation(Valuation.NPC);
         loot("Pickonimbus 2000");
-        assertTrue(replay.alerts().contains("chat [SBU] Nucleus run ?"), replay.alerts().toString());
-        assertTrue(replay.hovers().getLast().endsWith("Net ?\nAverage ? over 1 run"), replay.hovers().toString());
+        assertTrue(replay.alerts().contains("chat [SBU] Nucleus run price unknown"), replay.alerts().toString());
+        assertTrue(replay.hovers().getLast().endsWith("Net price unknown\nAverage price unknown over 1 run"), replay.hovers().toString());
         String card = MiningTest.plain(NucleusProfit.content(values));
-        assertTrue(card.contains("Profit ?") && !card.contains("Cost") && !card.contains("Best run"), card);
+        assertTrue(card.contains("Profit price unknown") && !card.contains("Cost") && !card.contains("Best run"), card);
         replay.warp("mini2", "crystal_hollows", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals(0, tracker.total("cost"));
     }

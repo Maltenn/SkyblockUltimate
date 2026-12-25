@@ -18,7 +18,7 @@ final class EssenceCosts {
 
     record Quote(double coins, boolean unknown) {
         String display() {
-            return unknown && coins == 0 ? "?" : Format.coins(coins) + (unknown ? "+" : "");
+            return unknown && coins == 0 ? "no price" : Format.coins(coins) + (unknown ? "+" : "");
         }
     }
 

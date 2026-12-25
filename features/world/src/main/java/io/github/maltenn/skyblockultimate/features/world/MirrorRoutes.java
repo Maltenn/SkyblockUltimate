@@ -128,7 +128,7 @@ public final class MirrorRoutes implements Feature {
         best = context.own(values.publish(BEST_SECONDS));
         total = context.own(values.publish(DONE_TOTAL));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.mirror_routes").name("Mirrorverse")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.mirror_routes").name("Mirrorverse parkours")
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 80)).show(Show.WHEN_ACTIVE)
                 .activity(STOP, FALLS).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))

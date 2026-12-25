@@ -37,8 +37,8 @@ class GuardianCardTest {
                 assertEquals("Guardians 4M · 100% " + call, text(lines.getFirst()));
                 assertEquals("Healthy  100%  · Reinforced  100% Laser  100%  · Chaos  100%", text(lines.get(1)));
                 if (expanded) {
-                    assertEquals("Spread 0% · Revives 0", text(lines.get(2)));
-                    assertEquals("4 from sidebar", text(lines.get(3)));
+                    assertEquals("0% apart · 0 revived", text(lines.get(2)));
+                    assertEquals("4 read from the sidebar", text(lines.get(3)));
                 }
                 assertFalse(text(panel).contains("more"));
                 assertTrue(Float.isFinite(panel.width()) && panel.width() <= 320, "width " + panel.width());

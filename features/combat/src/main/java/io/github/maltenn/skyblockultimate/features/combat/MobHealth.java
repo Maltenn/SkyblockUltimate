@@ -138,7 +138,7 @@ public final class MobHealth implements Feature {
             picker.died(event.id());
         });
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.health")
-                .name("Target").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.BOSS_BAR),
+                .name("Target health").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.BOSS_BAR),
                         Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 6, 1f))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(TARGET_NAME).isPresent())
                 .content(MobHealth::content).activity(TARGET_HEALTH, TARGET_NAME)
@@ -397,7 +397,7 @@ public final class MobHealth implements Feature {
     static Element content(ValueReader values) {
         var name = values.get(TARGET_NAME);
         if (name.isEmpty()) {
-            return Ui.hint("Hit a mob that survives a hit");
+            return Ui.hint("Hit a mob to see its health");
         }
         String title = values.get(TARGET_LEVEL).map(n -> "Lv" + n + " ").orElse("") + name.get();
         double pct = values.get(TARGET_PERCENT).orElse(0.0);

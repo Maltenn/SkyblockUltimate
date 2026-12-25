@@ -19,7 +19,7 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
     }
 
     static String estimate(long millis) {
-        return "~" + Math.ceilDiv(millis, 60_000L) + "m";
+        return "about " + Math.ceilDiv(millis, 60_000L) + "m";
     }
 
     private static String duration(VolcanoBook.Reading reading) {

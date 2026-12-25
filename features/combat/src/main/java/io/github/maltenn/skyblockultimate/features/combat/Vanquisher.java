@@ -350,7 +350,7 @@ public final class Vanquisher implements Feature {
                         if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. "
                                 + offers.key().map(key -> "Press " + key + " to share it, or type ").orElse("Type ")
                                 + share.token() + " in chat" + (offers.key().isPresent() ? "." : " to share it."),
-                                "Enter fills coordinates locally. Review and send it yourself.");
+                                "Enter puts your coordinates into the message. Enter again sends it.");
                         else alerts.chat("Your Vanquisher spawned.");
                     }
                 } else if (settings.get(NEARBY_ALERT)) {
@@ -400,11 +400,11 @@ public final class Vanquisher implements Feature {
         if (target == null) return Optional.of(new Hint("No Vanquisher seen", Tone.WARNING, Optional.empty()));
         var mob = target.tracked();
         var filled = match.apply(ShareText.fill(mob.position(), server()));
-        if (filled.isEmpty()) return Optional.of(new Hint("Vanquisher · message too long", Tone.WARNING, filled));
+        if (filled.isEmpty()) return Optional.of(new Hint("Message too long to add the Vanquisher", Tone.WARNING, filled));
         pending = new Offer(filled.get(), owner(mob), channel);
         String description = target.approximate() ? "approx." : owner(mob);
         String label = "Vanquisher (" + description + ") " + range(metres(mob.position()))
-                + " · Enter fills · " + channel;
+                + " · Enter adds it · " + channel;
         return Optional.of(new Hint(label, Tone.SUCCESS, filled));
     }
 
@@ -428,7 +428,7 @@ public final class Vanquisher implements Feature {
             if (tracked == null || mob.box().isEmpty()) continue;
             boolean own = tracked.owner() == Owner.YOURS;
             String label = settings.get(LABELS)
-                    ? ((own ? "Your Vanquisher " : "Vanquisher ") + hp(tracked)).stripTrailing() : "";
+                    ? (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip()) : "";
             Vec3 p = mob.position();
             marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
                     own ? color(settings.get(COLOR)) : 0xFFBB9AF7, settings.get(OUTLINE), label));
@@ -470,7 +470,7 @@ public final class Vanquisher implements Feature {
         var rows = new ArrayList<Row>();
         if (settings.get(HUD)) {
             if (mob != null && mob.owner() == Owner.YOURS) {
-                String prefix = target.approximate() ? "Approx." : hp(mob);
+                String prefix = target.approximate() ? "About here" : hp(mob);
                 rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.SUCCESS));
             } else if (mob != null) {
                 rows.add(new Row("Nearby", range(d), Tone.NEUTRAL));

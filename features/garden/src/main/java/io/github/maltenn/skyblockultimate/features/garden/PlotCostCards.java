@@ -25,8 +25,8 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         String title = "Plot " + entry.name();
         if (!entry.name().equals(entry.number())) title += " [" + entry.number() + "]";
         Element chip = switch (entry.status()) {
-            case LOCKED_LEVEL -> Ui.chip("Level missing", Tone.WARNING);
-            case LOCKED_COMPOST -> Ui.chip("Need Compost", Tone.ACCENT);
+            case LOCKED_LEVEL -> Ui.chip("Garden level too low", Tone.WARNING);
+            case LOCKED_COMPOST -> Ui.chip("Compost missing", Tone.ACCENT);
             case READY -> Ui.chip("Ready", Tone.SUCCESS);
             default -> Element.EMPTY;
         };
@@ -34,7 +34,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         entry.cost().ifPresentOrElse(cost -> {
             lines.add(Ui.row("Cost", display(cost)));
             if (cost.compost().isPresent()) {
-                if (cost.item().equals("Compost Bundle")) lines.add(Ui.row("Equivalent", units(cost)));
+                if (cost.item().equals("Compost Bundle")) lines.add(Ui.row("That is", units(cost)));
                 prices(lines, pricing.quote(cost));
             }
         }, () -> lines.add(Ui.hint("Cost unknown")));
@@ -43,7 +43,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         if (entry.level().isPresent()) {
             lines.add(Ui.header(level, entry.levelMet() ? Ui.chip("Met", Tone.SUCCESS)
                     : Ui.chip("Missing", Tone.WARNING)));
-        } else lines.add(Ui.hint(level + " · unconfirmed"));
+        } else lines.add(Ui.hint(level + " · from our own table"));
         lines.add(Ui.hint("+3 Farming Fortune, +5 SkyBlock XP"));
         int position = sheet.owned(group) + 1;
         String suffix = switch (position) {
@@ -63,11 +63,11 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         double made = quote.made().orElse(Double.NaN);
         String label = quote.source().equals("BIN") ? "Auction" : "Bazaar";
         lines.add(Ui.header(label, Ui.chip(quote.source(), Tone.ACCENT)));
-        lines.add(Ui.row(market < made ? "Buy · cheaper" : "Buy", coins(quote.coins()),
+        lines.add(Ui.row("Buy", coins(quote.coins()),
                 market < made ? Tone.SUCCESS : Tone.NEUTRAL));
         if (quote.fallback()) lines.add(Ui.hint("Bundle priced as 160 Compost"));
         if (quote.made().isPresent()) {
-            lines.add(Ui.row(made < market ? "Composter · cheaper" : "Composter", coins(quote.made()),
+            lines.add(Ui.row("Composter", coins(quote.made()),
                     made < market ? Tone.SUCCESS : Tone.NEUTRAL));
         }
     }
@@ -77,17 +77,17 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         int owned = 24 - left;
         List<Element> lines = new ArrayList<>();
         lines.add(Ui.meter(owned / 24f));
-        lines.add(Ui.row("Farming Fortune", "+" + owned * 3 + " · +" + left * 3 + " left"));
-        plan.next().ifPresent(next -> lines.add(Ui.row("Next · " + next.group(),
-                next.compost() + " Compost · " + coins(next.coins()))));
+        lines.add(Ui.row("Farming Fortune", "+" + owned * 3 + " of +" + 24 * 3));
+        plan.next().ifPresent(next -> lines.add(Ui.row("Next plot",
+                grouped(next.compost()) + " Compost · " + coins(next.coins()))));
         if (left > 0) {
             lines.add(Ui.row("All remaining", plan.remaining().isPresent()
-                    ? plan.remaining().getAsLong() + " Compost" : "Unknown"));
-            lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Market" : "Bazaar", coins(plan.coins())));
+                    ? grouped(plan.remaining().getAsLong()) + " Compost" : "Unknown"));
+            if (plan.coins().isPresent()) lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Buying it all" : "Bazaar", coins(plan.coins())));
             if (plan.made().isPresent()) lines.add(Ui.row("Composter", coins(plan.made())));
         }
-        if (plan.estimated()) lines.add(Ui.hint("Costs differ from our table: totals estimated"));
-        return Ui.card(Ui.header("Plots", Ui.chip(owned + " of 24 unlocked", Tone.ACCENT)), lines);
+        if (plan.estimated()) lines.add(Ui.hint("Prices changed, totals are estimates"));
+        return Ui.card(Ui.header("Plots", Ui.value(owned + "/24 unlocked")), lines);
     }
 
     Optional<SlotDecoration> mark(Entry entry) {
@@ -127,12 +127,14 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
     }
 
     private static String display(Cost cost) {
-        return cost.amount() + " " + cost.item() + (cost.amount() > 1 && cost.item().equals("Compost Bundle") ? "s" : "");
+        return grouped(cost.amount()) + " " + cost.item() + (cost.amount() > 1 && cost.item().equals("Compost Bundle") ? "s" : "");
     }
 
-    private static String units(Cost cost) { return cost.compost().getAsLong() + " Compost"; }
+    private static String units(Cost cost) { return grouped(cost.compost().getAsLong()) + " Compost"; }
+
+    private static String grouped(long amount) { return String.format(java.util.Locale.ROOT, "%,d", amount); }
 
     private static String coins(OptionalDouble amount) {
-        return amount.isPresent() ? GardenHud.compact(Math.round(amount.getAsDouble())) + " coins" : "Unpriced";
+        return amount.isPresent() ? GardenHud.compact(Math.round(amount.getAsDouble())) + " coins" : "No price";
     }
 }

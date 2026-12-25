@@ -13,13 +13,14 @@ record DianaMagicCard(boolean profile, boolean disabled, List<Row> rows) {
     }
 
     Element render(boolean expanded) {
-        var header = Ui.header("Magic Find", Ui.chip(profile ? "profile" : "this term", Tone.ACCENT));
-        if (disabled) return Ui.card(header, List.of(Ui.hint("Rare drops is off")));
+        var header = Ui.header("Magic Find", Ui.chip(profile ? "all time" : "this event", Tone.ACCENT));
+        if (disabled) return Ui.card(header, List.of(Ui.hint("Turn on Rare drops and restarts")));
         var body = new ArrayList<Element>();
         for (Row row : rows) {
             var s = row.stats;
-            String reading = s.samples() == 0 ? (s.order() == 0 ? "none yet" : "no reading")
+            String reading = s.samples() == 0 ? (s.order() == 0 ? "none yet" : "unknown")
                     : s.samples() == 1 ? Long.toString(s.last()) : "last " + s.last() + " · best " + s.best();
+            if (row.highlight) reading += " · new best";
             body.add(Ui.row(row.reward.title, reading, row.highlight ? Tone.SUCCESS : Tone.NEUTRAL));
             if (!expanded || s.order() == 0) continue;
             String average = s.samples() == 0 ? "" : "avg " + Math.round((double) s.sum() / s.samples()) + " · ";

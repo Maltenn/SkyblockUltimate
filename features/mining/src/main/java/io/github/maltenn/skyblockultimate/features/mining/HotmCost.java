@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -34,6 +35,8 @@ public final class HotmCost implements Feature {
     public static final ValueKey<String> REFUND = ValueKey.of("mining.hotm_refund", String.class);
     public static final ValueKey<String> CHEAPEST = ValueKey.of("mining.hotm_cheapest", String.class);
     public static final ValueKey<String> MISMATCH = ValueKey.of("mining.hotm_cost_mismatch", String.class);
+
+    private static final Map<Powder.Type, String[]> PERKS = perks();
 
     private final Map<Powder.Type, ValuePublisher<Long>> spent = new EnumMap<>(Powder.Type.class);
     private final Map<Powder.Type, ValuePublisher<Long>> remaining = new EnumMap<>(Powder.Type.class);
@@ -68,8 +71,11 @@ public final class HotmCost implements Feature {
         // ItemReader requires a SkyBlock id, which plain menu icons lack.
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 contents.menu().filter(m -> "heart_of_the_mountain".equals(m.type()))
-                        .map(m -> panel(m, values, plans, settings.get(LEVELS).intValue(), settings.get(TOOLTIP), perkRows))
+                        .map(m -> panel(m, values, plans, perkRows))
                         .orElse(Element.EMPTY)));
+        context.own(context.service(MenuPanels.class).addHover(context.featureId(), (menu, item, shift) ->
+                settings.get(TOOLTIP) && "heart_of_the_mountain".equals(menu.type())
+                        ? hover(item, values, plans, settings.get(LEVELS).intValue()) : Element.EMPTY));
     }
 
     private void update(Values values) {
@@ -114,13 +120,10 @@ public final class HotmCost implements Feature {
     // Don't present a partial page as a whole-tree balance.
     private static Optional<Long> total(Map<String, Plan> plans, Powder.Type type, boolean future,
                                         boolean includeCore) {
-        for (var entry : HotmCosts.RULES.entrySet()) {
-            if (entry.getKey().equals(HotmCosts.CORE) ? includeCore : entry.getValue().powder().equals(type.label())) {
-                Plan plan = plans.get(entry.getKey());
-                if (plan == null || !plan.known()) {
-                    return Optional.empty();
-                }
-            }
+        if (includeCore && !known(plans, HotmCosts.CORE)) return Optional.empty();
+        String[] names = PERKS.get(type);
+        for (String name : names) {
+            if (!known(plans, name)) return Optional.empty();
         }
         long sum = 0;
         for (Plan plan : plans.values()) {
@@ -130,6 +133,22 @@ public final class HotmCost implements Feature {
             }
         }
         return Optional.of(sum);
+    }
+
+    private static boolean known(Map<String, Plan> plans, String name) {
+        Plan plan = plans.get(name);
+        return plan != null && plan.known();
+    }
+
+    /** The perks bought with each powder, without the core. The rules never change, so neither do these. */
+    private static Map<Powder.Type, String[]> perks() {
+        Map<Powder.Type, String[]> perks = new EnumMap<>(Powder.Type.class);
+        for (Powder.Type type : Powder.Type.values()) {
+            perks.put(type, HotmCosts.RULES.entrySet().stream()
+                    .filter(e -> !e.getKey().equals(HotmCosts.CORE) && e.getValue().powder().equals(type.label()))
+                    .map(Map.Entry::getKey).sorted().toArray(String[]::new));
+        }
+        return perks;
     }
 
     private void publishRefund(Values values) {
@@ -146,94 +165,84 @@ public final class HotmCost implements Feature {
         return parts;
     }
 
-    /**
-     * The rows of each perk, kept while its plan is the same. They also follow both settings and, for "Afford",
-     * every balance: one that changes makes all rows again.
-     */
+    /** The row of each perk, kept while its plan is the same. */
     private static final class PerkRows {
         /** More than the tree has perks. */
         private static final int LIMIT = 256;
 
-        private record Known(Plan plan, List<Element> rows) {}
+        private record Known(Plan plan, Element row) {}
 
         private final Map<String, Known> known = new HashMap<>();
-        private Map<String, Long> balances = Map.of();
-        private int levels;
-        private boolean details;
 
-        private void basis(Map<String, Long> balances, int levels, boolean details) {
-            if (levels == this.levels && details == this.details && balances.equals(this.balances)) return;
-            known.clear();
-            this.balances = balances;
-            this.levels = levels;
-            this.details = details;
-        }
-
-        private List<Element> of(String name, Plan plan, String currency) {
+        private Element of(String name, Plan plan, String currency) {
             Known before = known.get(name);
-            if (before != null && before.plan == plan) return before.rows;
+            if (before != null && before.plan == plan) return before.row;
             if (known.size() >= LIMIT) known.clear();
-            List<Element> rows = new ArrayList<>(3);
-            String max = plan.known() ? amounts(plan.remaining(), currency) : "?";
-            rows.add(Ui.row(name, plan.next() == null ? "Maxed" : format(plan.next().amount()) + " · " + max + " to max"));
-            if (details && plan.known()) {
-                rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + " (" + plan.percent() + ")"));
-                int count = Math.min(levels, plan.remaining().size());
-                if (count > 0) {
-                    rows.add(Ui.row("Next " + count, amounts(plan.remaining().subList(0, count), currency)
-                            + " · afford " + plan.affordable(balances)));
-                }
-            }
-            known.put(name, new Known(plan, rows));
-            return rows;
+            String next = MiningTab.compact(plan.next().amount());
+            Element row = Ui.row(name, plan.known() ? next + " · " + amounts(plan.remaining(), currency) + " to max" : next);
+            known.put(name, new Known(plan, row));
+            return row;
         }
     }
 
-    static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, int levels, boolean details) {
-        return panel(menu, values, plans, levels, details, new PerkRows());
-    }
-
-    private static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, int levels, boolean details,
-                                 PerkRows perkRows) {
+    private static Map<String, Long> balances(ValueReader values) {
         Map<String, Long> balances = new LinkedHashMap<>();
         values.get(Hotm.TOKENS).ifPresent(n -> balances.put(HotmCosts.TOKEN, n));
         for (Powder.Type type : Powder.Type.values()) {
             values.get(type.amount()).ifPresent(n -> balances.put(type.currency(), n));
         }
-        perkRows.basis(balances, levels, details);
+        return balances;
+    }
+
+    static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans) {
+        return panel(menu, values, plans, new PerkRows());
+    }
+
+    private static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, PerkRows perkRows) {
+        Map<String, Long> balances = balances(values);
         Map<String, List<Element>> groups = new LinkedHashMap<>();
         for (var item : menu.items()) {
             Plan plan = plans.get(HotmCosts.key(item.name().strip()));
-            if (plan == null) {
-                continue;
-            }
-            if (!plan.known() && plan.next() == null) {
-                if (details && HotmCosts.RULES.containsKey(plan.name())) {
-                    groups.computeIfAbsent("Unknown", key -> new ArrayList<>()).add(Ui.row(item.name(), "?"));
-                }
-                continue;
-            }
-            if (plan.next() == null && !details) {
-                continue;
-            }
-            String currency = plan.next() == null ? "Maxed" : plan.next().currency();
-            groups.computeIfAbsent(currency, key -> new ArrayList<>())
-                    .addAll(perkRows.of(item.name(), plan, currency));
+            if (plan == null || plan.next() == null) continue;
+            String currency = plan.next().currency();
+            groups.computeIfAbsent(currency, key -> new ArrayList<>()).add(perkRows.of(item.name(), plan, currency));
         }
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
-        if (rows.isEmpty() && !groups.isEmpty()) rows.add(Ui.row("Pin", "/sbu perk <name>"));
-        if (details && menu.item("Reset Heart of the Mountain").isPresent()) {
-            rows.add(Ui.row("Reset refund", "Core excluded"));
-            refundParts(values, plans).forEach((label, amount) -> rows.add(Ui.row(label, amount)));
-        }
+        boolean pinned = !rows.isEmpty();
         groups.forEach((currency, costs) -> {
             Long have = balances.get(currency);
-            boolean priced = !currency.equals("Maxed") && !currency.equals("Unknown");
-            rows.add(Ui.row(currency, priced ? "Have " + (have == null ? "?" : format(have)) : ""));
+            rows.add(have == null ? Ui.header(currency) : Ui.header(currency, Ui.value("Have " + MiningTab.compact(have))));
             rows.addAll(costs);
         });
+        if (!pinned && !groups.isEmpty()) rows.add(Ui.hint("/sbu perk <name> pins a goal"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next level"), rows);
+    }
+
+    /** What the panel has no room for, beside the perk the pointer rests on. */
+    static Element hover(MenuItem item, ValueReader values, Map<String, Plan> plans, int levels) {
+        List<Element> rows = new ArrayList<>();
+        if (item.name().strip().equals("Reset Heart of the Mountain")) {
+            refundParts(values, plans).forEach((label, amount) -> {
+                if (!amount.equals("?")) rows.add(Ui.row(label, amount));
+            });
+            if (rows.isEmpty()) return Element.EMPTY;
+            rows.add(Ui.hint("The Core stays"));
+            return Ui.card(Ui.header("Reset gives back"), rows);
+        }
+        Plan plan = plans.get(HotmCosts.key(item.name().strip()));
+        if (plan == null || !plan.known()) return Element.EMPTY;
+        String currency = plan.next() == null ? "" : plan.next().currency();
+        int count = Math.min(levels, plan.remaining().size());
+        if (count > 0) {
+            rows.add(Ui.row("Next " + count + (count == 1 ? " level" : " levels"),
+                    amounts(plan.remaining().subList(0, count), currency)));
+            String afford = plan.affordable(balances(values));
+            if (!afford.equals("?")) rows.add(Ui.row("You can afford", afford + (afford.equals("1") ? " level" : " levels")));
+        }
+        String percent = plan.percent();
+        rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + (percent.equals("?") ? "" : " · " + percent)));
+        return Ui.card(Ui.header(item.name().strip()), rows);
     }
 
     private static String amounts(List<Cost> steps, String currency) {
@@ -247,10 +256,10 @@ public final class HotmCost implements Feature {
             return "0";
         }
         if (sums.size() == 1 && sums.containsKey(currency)) {
-            return format(sums.get(currency));
+            return MiningTab.compact(sums.get(currency));
         }
         var text = new StringJoiner(" + ");
-        sums.forEach((name, sum) -> text.add(format(sum) + " " + name.split(" ")[0]));
+        sums.forEach((name, sum) -> text.add(MiningTab.compact(sum) + " " + name.split(" ")[0]));
         return text.toString();
     }
 

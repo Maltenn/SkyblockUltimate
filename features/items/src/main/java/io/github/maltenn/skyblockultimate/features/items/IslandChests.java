@@ -218,9 +218,9 @@ public final class IslandChests implements Feature {
     private String command(String input) {
         String query = input.strip();
         clearMarks();
-        if (query.equalsIgnoreCase("clear")) return "Chest marks cleared.";
-        if (query.isEmpty()) return "Use /sbu find <item words>, clear or forget all.";
-        if (profile == null) return "Waiting for your SkyBlock profile.";
+        if (query.equalsIgnoreCase("clear")) return "Chest outlines removed.";
+        if (query.isEmpty()) return "Type what you look for: /sbu find diamond. Remove the outlines: /sbu find clear";
+        if (profile == null) return "Your SkyBlock profile is not known yet. Try again in a moment.";
         if (query.equalsIgnoreCase("forget all")) {
             stop();
             book = new ChestBook();
@@ -236,7 +236,7 @@ public final class IslandChests implements Feature {
         String text = result.text() + (settings.get(VIEW) ? "\nEvery place: /sbu storage " + query : "");
         if (!book.acknowledgeTrim()) return text;
         tracker.setLabel(LABEL, book.label());
-        return text + "\nChest history reached its limit. Older entries were removed.";
+        return text + "\nToo many chests to remember, so the oldest were forgotten.";
     }
 
     private void mark(List<ChestSearch.Hit> hits) {

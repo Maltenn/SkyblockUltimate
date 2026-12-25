@@ -32,6 +32,8 @@ public enum BoardLook {
     /** {@link #HEADER} over {@link #RECEIPT}'s rows. */
     HEADER_RECEIPT;
 
+    private final String id = name().toLowerCase(Locale.ROOT);
+
     /** How far each value has risen into its place, 0 to 1 (1 for one that did not just change). */
     @FunctionalInterface
     public interface Rise {
@@ -74,7 +76,7 @@ public enum BoardLook {
 
     /** The name the setting stores. */
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return id;
     }
 
     /** The width this board needs, before any easing. */

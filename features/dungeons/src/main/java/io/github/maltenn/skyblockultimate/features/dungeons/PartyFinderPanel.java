@@ -22,7 +22,7 @@ final class PartyFinderPanel {
                     Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
         }
         if (verdict.copies() > 0) {
-            rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display, Tone.WARNING));
+            rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display + " with you", Tone.WARNING));
         }
         if (!verdict.missing().isEmpty() && !party.members().isEmpty()) {
             rows.add(Ui.chip("Missing " + verdict.missing().stream()
@@ -34,7 +34,7 @@ final class PartyFinderPanel {
             requirements.add("Class " + party.classMinimum() + check);
         }
         if (party.dungeonMinimum() > 0) {
-            requirements.add("Cata " + party.dungeonMinimum() + (own.catacombs() < 0 ? ""
+            requirements.add("Catacombs " + party.dungeonMinimum() + (own.catacombs() < 0 ? ""
                     : own.catacombs() >= party.dungeonMinimum() ? " ✓" : " ✗"));
         }
         if (requirements.length() > 0) rows.add(Ui.line(requirements.toString()));
@@ -45,7 +45,7 @@ final class PartyFinderPanel {
         if (!gear.isEmpty()) rows.add(Ui.chip(gear, Tone.WARNING));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
-        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.NEUTRAL));
+        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Fixed group", Tone.NEUTRAL));
         // The leader is one of the rows, so the title is the floor; a listing without its members keeps the name.
         boolean listed = party.members().stream().anyMatch(member -> member.player().equalsIgnoreCase(party.leader()));
         return Ui.card(listed ? Ui.header(party.floor(), Ui.value(party.members().size() + "/5"))

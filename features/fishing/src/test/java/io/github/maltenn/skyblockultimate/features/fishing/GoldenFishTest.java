@@ -78,6 +78,14 @@ class GoldenFishTest {
     }
 
     @Test
+    void beforeTheFirstCastItSaysWhatToDo() {
+        game.kernel().settings().set(GoldenFish.HUD, "always");
+        game.ticks(20);
+        String card = GoldenFish.content(values).toString();
+        assertTrue(card.contains("Not started") && card.contains("Cast into lava to start"), card);
+    }
+
+    @Test
     void fullCycle() {
         cast("lava");
         assertEquals("waiting", get("state"));

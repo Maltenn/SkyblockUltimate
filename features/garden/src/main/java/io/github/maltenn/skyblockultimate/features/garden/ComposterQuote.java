@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -26,7 +27,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
 
         String gap(long missing) {
             long left = missing % units;
-            return left == 0 ? "" : left + " short, +1 overfills " + (units - left);
+            return left == 0 ? "" : "One more wastes " + String.format(Locale.ROOT, "%,d", units - left);
         }
     }
 
@@ -66,14 +67,12 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     Element panel(boolean known, int top, long missingMatter, long missingFuel, Double hourly, Double profit) {
         List<Element> rows = new ArrayList<>();
         if (!known) {
-            rows.add(Ui.hint("Base levels · open Composter Upgrades"));
+            rows.add(Ui.hint("Open Composter Upgrades"));
         }
         if (hourly != null) {
             Tone tone = hourly < 0 ? Tone.DANGER : Tone.SUCCESS;
             rows.add(Ui.row("Profit/h", signed(hourly), tone));
             rows.add(Ui.row("Per compost", signed(profit), tone));
-        } else {
-            rows.add(Ui.row("Profit/h", "Missing price", Tone.WARNING));
         }
         section(rows, "Matter", matter, missingMatter, top);
         section(rows, "Fuel", fuel, missingFuel, top);
@@ -81,18 +80,18 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     }
 
     private static void section(List<Element> rows, String kind, List<Input> inputs, long missing, int top) {
-        rows.add(Ui.row(kind, inputs.isEmpty() ? "No prices" : "Coins/1k"));
+        rows.add(inputs.isEmpty() ? Ui.row(kind, "No prices") : Ui.header(kind, Ui.value("Coins per 1k")));
         for (int i = 0; i < Math.min(top, inputs.size()); i++) {
             Input item = inputs.get(i);
             String label = item.name();
-            String value = String.format(Locale.ROOT, "%,.2f", item.perThousand());
+            String value = ShortNumber.of(item.perThousand());
             if (missing >= 0) {
                 label += " ×" + missing / item.units();
-                value += " · " + GardenHud.compact(Math.round(item.fillCost(missing))) + " total";
+                value += " · " + GardenHud.compact(Math.round(item.fillCost(missing))) + " to fill";
             }
-            rows.add(Ui.row(label, value, i == 0 ? Tone.ACCENT : Tone.NEUTRAL));
-            if (missing >= 0 && !item.gap(missing).isEmpty()) {
-                rows.add(Ui.row("", item.gap(missing)));
+            rows.add(Ui.row(label, value));
+            if (i == 0 && missing >= 0 && !item.gap(missing).isEmpty()) {
+                rows.add(Ui.hint(item.gap(missing)));
             }
         }
     }

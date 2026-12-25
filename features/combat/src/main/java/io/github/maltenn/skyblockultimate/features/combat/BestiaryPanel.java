@@ -28,7 +28,7 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
                 Double rate = rates.get(f.key());
                 if (rate != null) value += " · " + mark(f) + eta(left.getAsLong(), rate);
             }
-            rows.add(Ui.row(name, mark(f) + value, here.contains(f.key()) ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(name, mark(f) + value, Tone.NEUTRAL));
         }
         if (page.kind() == BestiaryPage.Kind.FAMILIES && !here.isEmpty()) {
             int done = 0;
@@ -45,8 +45,6 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
             rows.add(Ui.row("Here", done + "/" + here.size() + " complete"
                     + (known == 0 ? "" : " · " + mark + number(sum) + " left to the next tiers")));
         }
-        // docs/game/skills-collections-progression.md, Bestiary. Health is disputed.
-        rows.add(Ui.line("Next tier: +1 milestone, +1 SkyBlock XP"));
         milestone.ifPresent(n -> {
             int distance = 10 - n % 10;
             rows.add(Ui.line(distance + (distance == 1 ? " more tier" : " more tiers")

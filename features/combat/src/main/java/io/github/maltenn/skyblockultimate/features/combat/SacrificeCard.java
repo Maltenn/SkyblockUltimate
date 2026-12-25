@@ -30,7 +30,7 @@ record SacrificeCard(Element content, Element details) {
         var last = book.lastNet();
         var result = Ui.row(book.last(), book.lastEssence() + " essence" + coins(last, show),
                 show && last.orElse(0) < 0 ? Tone.DANGER : Tone.NEUTRAL);
-        var missing = show && !book.missing().isEmpty() ? Ui.row("Unpriced", book.missing()) : Element.EMPTY;
+        var missing = show && !book.missing().isEmpty() ? Ui.row("No price", book.missing()) : Element.EMPTY;
         var details = new ArrayList<Element>();
         details.add(result);
         details.add(missing);
@@ -49,16 +49,16 @@ record SacrificeCard(Element content, Element details) {
             rows.add(total);
             rows.add(profit);
             if (show && book.read("unpriced_essence", current) > 0)
-                rows.add(Ui.row("Unpriced", "Dragon Essence"));
+                rows.add(Ui.row("No price", "Dragon Essence"));
             for (var item : book.top(current)) {
                 String text = summary(item, show);
-                if (show && item.net().isEmpty()) text += " · unpriced";
+                if (show && item.net().isEmpty()) text += " · no price";
                 rows.add(Ui.row(item.name(), text));
             }
             for (String name : book.names("loot")) {
                 long amount = Math.round(book.read("loot:" + name, current));
                 if (amount > 0) rows.add(Ui.row(name, "×" + amount
-                        + (show && book.read("unpriced:" + name, current) > 0 ? " · unpriced" : "")));
+                        + (show && book.read("unpriced:" + name, current) > 0 ? " · no price" : "")));
             }
             details.add(Element.column(Ui.ROW_GAP, rows));
         }

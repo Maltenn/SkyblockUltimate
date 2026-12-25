@@ -182,8 +182,8 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
 
     private String summary(SlayerLevels line, SlayerLevelState state) {
         if (state.maxed()) return "Max";
-        if (state.toNext() < 0) return "Open for XP";
-        String label = SlayerTracker.shortNumber(state.toNext()) + " to " + (state.level() + 1);
+        if (state.toNext() < 0) return "LVL " + state.level();
+        String label = SlayerTracker.shortNumber(state.toNext()) + " XP to " + (state.level() + 1);
         Tier tier = best(line);
         return tier == null ? label : label + " · ×" + SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier))
                 + " Tier " + tier.roman();
@@ -193,13 +193,19 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         if (!settings.get(SlayerLevel.PANEL)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         if (menu.type().equals("slayer")) {
+            boolean unread = false;
             for (var line : SlayerLevels.values()) {
                 var state = feature.state(line);
                 String label = line.boss.substring(0, line.boss.indexOf(' '));
-                if (state == null) rows.add(Ui.hint(label + " · Open a boss to read its XP"));
-                else rows.add(Ui.row(label + " " + state.level(), summary(line, state),
-                        state.maxed() ? Tone.SUCCESS : Tone.NEUTRAL));
+                if (state == null) unread = true;
+                else {
+                    boolean levelOnly = !state.maxed() && state.toNext() < 0;
+                    unread |= levelOnly;
+                    rows.add(Ui.row(levelOnly ? label : label + " " + state.level(), summary(line, state),
+                            state.maxed() ? Tone.SUCCESS : Tone.NEUTRAL));
+                }
             }
+            if (unread) rows.add(Ui.hint("Open a boss to read its XP"));
             return Ui.card(Ui.header("Slayer levels"), rows);
         }
         var line = boss(menu);
@@ -209,8 +215,8 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         String label = "LVL " + state.level();
         if (state.maxed()) return Ui.card(line.boss, Ui.row(label, "Max", Tone.SUCCESS));
         if (state.toNext() < 0) return Ui.card(line.boss, Ui.hint(label));
-        rows.add(Ui.row(label, String.format(java.util.Locale.ROOT, "%,d XP to %d", state.toNext(), state.level() + 1)));
-        if (state.xp() >= 0) rows.add(Ui.meter((float) line.percentInLevel(state.xp()) / 100f, Tone.ACCENT));
+        rows.add(Ui.row(label, String.format(java.util.Locale.ROOT, "%,d XP to LVL %d", state.toNext(), state.level() + 1)));
+        if (state.xp() >= 0) rows.add(Ui.meter((float) line.percentInLevel(state.xp()) / 100f));
         Tier best = best(line);
         boolean half = values.get(SlayerLevel.SLASHED).orElse(false);
         for (int i = 1; i <= line.maxTier(); i++) {
@@ -219,10 +225,10 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
             long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
             long cost = count * tier.cost() / (half ? 2 : 1);
             long time = feature.seconds(count);
-            rows.add(Ui.row("Tier " + tier.roman(), "×" + count + " · " + SlayerTracker.shortNumber(cost)
+            rows.add(Ui.row("Tier " + tier.roman(), "×" + SlayerTracker.grouped(count) + " · " + SlayerTracker.shortNumber(cost) + " " + line.unit()
                     + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.SUCCESS : Tone.NEUTRAL));
         }
-        return Ui.card(Ui.header(line.boss, Ui.value(line.unit())), rows);
+        return Ui.card(Ui.header(line.boss), rows);
     }
 
     @Override

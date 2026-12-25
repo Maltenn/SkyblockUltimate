@@ -25,13 +25,12 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
     static Element panel(LogbookBook.Totals t) {
         boolean complete = t.pagesRead() == t.pages();
         var chip = complete ? Ui.chip("All pages", Tone.SUCCESS)
-                : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.WARNING);
+                : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.NEUTRAL);
         String rate = complete && t.visited() > 0 ? " · " + Math.round(t.accepted() * 100d / t.visited()) + "%" : "";
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Visited", number(t.visited())));
         rows.add(Ui.row("Accepted", number(t.accepted()) + rate));
-        rows.add(Ui.row("Not accepted", number(t.open())));
-        rows.add(Ui.row("Never accepted", number(t.never().size())));
+        if (!t.never().isEmpty()) rows.add(Ui.row("Never accepted", number(t.never().size())));
         t.never().stream().limit(3).forEach(name -> rows.add(Ui.hint(name)));
         // Nothing about charming for the many players who never did it.
         if (t.charmed() > 0) rows.add(Ui.row("Charmed", number(t.charmed()) + " of " + number(t.entries())));

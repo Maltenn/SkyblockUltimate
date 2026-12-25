@@ -23,8 +23,11 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -157,6 +160,14 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
             default -> { return super.keyPressed(event); }
         }
         return true;
+    }
+
+    @Override protected void updateNarrationState(NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, getTitle());
+        if (hover >= 0) {
+            output.add(NarratedElementType.HINT, slices.get(hover).label()
+                    + (enabled[hover] ? "" : ", " + Words.of("skyblockultimate.narration.disabled")));
+        }
     }
 
     @Override public void tick() {

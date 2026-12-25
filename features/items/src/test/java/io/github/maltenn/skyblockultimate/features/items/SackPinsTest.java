@@ -223,7 +223,7 @@ class SackPinsTest {
         assertTrue(SackPins.content(values).toString().contains("Pick items"));
         settings.set(ITEMS, "Coal,Unknown:bad");
         assertEquals(1L, values.get(UNRESOLVED).orElseThrow());
-        assertTrue(SackPins.content(values).toString().contains("1 pin not understood"));
+        assertTrue(SackPins.content(values).toString().contains("1 entry not read"));
         assertEquals(16.0, values.get(VALUE).orElseThrow());
         game.prices().bazaar("COAL", 6, 5);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
@@ -247,7 +247,7 @@ class SackPinsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("?"));
+        assertTrue(SackPins.content(values).toString().contains("no price"));
         settings.set(PRICE, "insta_sell");
         assertEquals(16, values.get(VALUE).orElseThrow());
     }

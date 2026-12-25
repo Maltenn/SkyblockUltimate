@@ -146,6 +146,17 @@ public final class MenuSkin {
         return now == Mode.MENU || now == Mode.CONTAINER ? menuFont(font) : font;
     }
 
+    /**
+     * The font of a line we write ourselves beside a sign or over the chat field (a calculator
+     * answer, a price offer): ours wherever the words around it are ours.
+     */
+    public static Font hintFont(Font font) {
+        if (VanillaSkin.currentScreen() instanceof ChatScreen) {
+            return ChatStyle.smooth() ? menuFont(font) : font;
+        }
+        return font == Minecraft.getInstance().font && mode() != Mode.NONE ? menuFont(font) : font;
+    }
+
     /** The font a toast is drawn in. */
     public static Font toastFont(Font font) {
         return VanillaSkin.enabled(null) ? menuFont(font) : font;

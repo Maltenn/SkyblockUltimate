@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
@@ -48,7 +49,7 @@ public final class PriceSign {
                         int next = (last[0] + 1) % count;
                         String counter = count > 1 ? " " + (next + 1) + "/" + count : "";
                         String label = answers.get(next).label() + (copyOnly ? " · Tab copies" : " · Tab");
-                        graphics.centeredText(client.font, label + counter,
+                        graphics.centeredText(MenuSkin.hintFont(client.font), label + counter,
                                 width / 2, Math.max(2, top - 24), color.getAsInt());
                     }
                 });

@@ -121,7 +121,7 @@ class BlazeOrderTest {
         assertEquals(4, shapes().size());
         assertEquals(2, shapes().stream().filter(Shape.Outline.class::isInstance).count());
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Line));
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Next ?")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Next?")));
         for (Shape shape : shapes()) {
             assertFalse(switch (shape) {
                 case Shape.Outline o -> o.throughWalls() || o.filled();
@@ -156,7 +156,7 @@ class BlazeOrderTest {
         scan(64, 0, 1, 2, 3);
         assertEquals("unknown", values.get(DIRECTION).orElseThrow());
         assertTrue(values.get(NEXT_HEALTH).isEmpty());
-        row("Order ?", Tone.WARNING);
+        row("Order not known", Tone.WARNING);
         assertEquals(List.of("Lowest?", "Highest?"), shapes().stream().filter(Shape.Label.class::isInstance)
                 .map(s -> ((Shape.Label) s).text()).toList());
         scan(64, 1, 2, 3);
@@ -290,7 +290,7 @@ class BlazeOrderTest {
         scan(64, 0, 1, 2, 3);
         scan(64, 1, 2, 3);
         assertEquals("multi_arrow", values.get(WARNING).orElseThrow());
-        assertEquals(List.of("title Multi-arrow bow: can fail Blaze"), game.alerts());
+        assertEquals(List.of("title Use a bow with one arrow"), game.alerts());
         var changes = listen("direction");
         sidebar(1);
         game.ticks(61);

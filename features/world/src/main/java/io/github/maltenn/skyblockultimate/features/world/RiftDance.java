@@ -356,8 +356,8 @@ public final class RiftDance implements Feature {
             case "learning" -> Tone.WARNING;
             default -> Tone.ACCENT;
         };
-        String progress = (active || status.equals("done") ? dance.index() : 0) + "/"
-                + (learn && dance.size() > 0 ? dance.size() : "?");
+        String progress = (active || status.equals("done") ? dance.index() : 0)
+                + (learn && dance.size() > 0 ? "/" + dance.size() : "");
         var view = new Card(progress, prompt, remaining, hints,
                 Character.toUpperCase(status.charAt(0)) + status.substring(1), now < flashUntil ? Tone.SUCCESS : tone);
         if (values.get(CARD).filter(view::equals).isEmpty()) card.set(view);

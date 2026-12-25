@@ -200,6 +200,41 @@ class SettingsWordsTest {
         none(problems);
     }
 
+    /** What the word list of docs/settings-search.md rules out, with what to write instead. */
+    private static final Map<String, String> NOT_IN_A_NAME = Map.of(
+            "\\((%|ms|sec|seconds|min|minutes|hours|days|blocks|coins|slots|times)\\)$", "a unit follows a comma: \", seconds\"",
+            " in (seconds|minutes|hours|days|blocks|coins|percent)$", "a unit follows a comma: \", blocks\"",
+            "\\(.*\\b0\\b.*\\)$", "what 0 does belongs in the description",
+            "^(Don.?t|Do not|No|Disable|Suppress) ", "a switch says what happens when it is on",
+            "(?i)\\b(pop-?ups?|toasts?|banners?|rows? on the)\\b", "say small notice, big message or line");
+    private static final java.util.regex.Pattern BRITISH = java.util.regex.Pattern.compile("(?i)\\b\\w*(colour|armour|favourite"
+            + "|cancelled|behaviour|neighbour|travelling|labelled|catalogue|optimis|minimis|recognis|organis|defence)\\w*"
+            + "|\\b(grey|centre|centred|maths|metres?)\\b");
+    /** Keys an area still has to fix. Take a line out with its fix, never add one. */
+    private static final Path STILL_WRONG = Path.of("src/test/resources/settings-words-todo.txt");
+
+    @Test
+    void namesFollowTheWordList() throws IOException {
+        Set<String> later = new HashSet<>(Files.readAllLines(STILL_WRONG));
+        List<String> problems = new ArrayList<>();
+        new TreeMap<>(TEXT).forEach((key, text) -> {
+            if (later.contains(key) || key.endsWith(".words") || key.endsWith(".same_words")) {
+                return; // What players type is free.
+            }
+            if (BRITISH.matcher(text).find()) {
+                problems.add(key + ": American spelling (" + text + ")");
+            }
+            if ((key.startsWith(PREFIX + "feature.") || key.startsWith(PREFIX + "setting")) && !key.endsWith(".desc")) {
+                NOT_IN_A_NAME.forEach((wrong, instead) -> {
+                    if (java.util.regex.Pattern.compile(wrong).matcher(text).find()) {
+                        problems.add(key + ": " + instead + " (" + text + ")");
+                    }
+                });
+            }
+        });
+        none(problems);
+    }
+
     @Test
     void noWordsAreLeftOver() {
         assertEquals(List.of(), TWICE, "the same key in two files");

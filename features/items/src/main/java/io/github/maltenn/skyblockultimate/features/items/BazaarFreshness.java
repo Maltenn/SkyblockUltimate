@@ -18,15 +18,17 @@ record BazaarFreshness(Long minutes, Long seconds, Display display) {
         String row = "";
         Tone rowTone = Tone.NEUTRAL;
         if (refresh != null) {
-            row = "Now";
+            row = "now";
             if (!refresh.downloading()) {
                 // Round up so a fraction of a second left is still waiting.
                 seconds = Math.max(0, -Duration.between(refresh.next(), now).getSeconds());
                 if (seconds > 0) {
                     row = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
                     if (refresh.failed()) {
-                        row = "Retry " + row;
+                        row = "retry in " + row;
                         rowTone = Tone.WARNING;
+                    } else {
+                        row = "in " + row;
                     }
                 }
             }

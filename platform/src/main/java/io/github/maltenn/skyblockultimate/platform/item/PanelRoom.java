@@ -6,11 +6,14 @@ import static io.github.maltenn.skyblockultimate.platform.item.PanelSpot.MARGIN;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import java.util.List;
 
 /** Side columns available to standing panels, independent of the moving item tooltip. */
-record PanelRoom(Rect frame, int width, int height, Rect left, Rect right) {
+record PanelRoom(Rect frame, int width, int height, Rect left, Rect right) implements MenuPanelRegistry.Room {
     static final int MIN_WIDTH = 60;
+    /** A strip lower than this, under the hovered slot's card, holds no panel. */
+    static final int MIN_HEIGHT = 60;
 
     static PanelRoom measure(Rect frame, int width, int height, MenuButtonsLayout rail, Rect search, Rect hover) {
         // Keep the old home, including its extra gap outside a side list.
@@ -39,8 +42,24 @@ record PanelRoom(Rect frame, int width, int height, Rect left, Rect right) {
         return top >= bottom ? Rect.EMPTY : new Rect(start, top, Math.max(0, end - start), bottom - top);
     }
 
-    float maxWidth() {
+    @Override
+    public float maxWidth() {
         return Math.max(left.width(), right.width());
+    }
+
+    @Override
+    public float maxHeight(float naturalWidth) {
+        return side(naturalWidth).height();
+    }
+
+    /** The side panels of that width take: the right one when they fit there or it is the wider one. */
+    Rect side(float naturalWidth) {
+        return naturalWidth <= right.width() || right.width() >= left.width() ? right : left;
+    }
+
+    /** The side the hovered slot's card takes: the left one when it fits there or it is the wider one. */
+    Rect hoverSide(float naturalWidth) {
+        return naturalWidth <= left.width() || left.width() >= right.width() ? left : right;
     }
 
     /** Keep the old tooltip solver and pointer hold, but only accept safe results. */
@@ -49,8 +68,9 @@ record PanelRoom(Rect frame, int width, int height, Rect left, Rect right) {
         float w = size.width();
         float h = size.height();
         if (maxWidth() < MIN_WIDTH || w <= 0 || w > maxWidth()) return null;
-        boolean useRight = naturalWidth <= right.width() || right.width() >= left.width();
-        Rect side = useRight ? right : left;
+        Rect side = side(naturalWidth);
+        if (h > side.height() && side.height() < MIN_HEIGHT) return null;
+        boolean useRight = side == right;
         float x = useRight ? side.x() : side.right() - w;
         Rect home = new Rect(x, Math.max(MARGIN, homeY), w, h);
         if (last != null && last.width() == w && last.height() == h && last.contains(mouseX, mouseY)

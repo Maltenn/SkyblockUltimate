@@ -210,14 +210,21 @@ public final class ParticleFilter implements Feature {
     static Element content(ValueReader v) {
         List<Element> rows = new ArrayList<>();
         String share = v.get(SHARE_DROPPED).map(n -> " · " + n + "% of all").orElse("");
-        rows.add(Ui.row("Dropped", v.get(DROPPED_PER_SECOND).orElse(0L) + "/s" + share));
-        v.get(BLOCK_EFFECTS_PER_SECOND).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Block effects", n + "/s")));
-        v.get(PROTECTED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Kept", n + " watched types")));
-        if (!v.get(AVAILABLE).orElse(false)) rows.add(Ui.row("Not working", "/sbu status", Tone.WARNING));
+        rows.add(Ui.row("Hidden", v.get(DROPPED_PER_SECOND).orElse(0L) + " a second" + share));
+        v.get(BLOCK_EFFECTS_PER_SECOND).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Block effects hidden", n + " a second")));
+        v.get(PROTECTED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Kept", n + " kinds for helpers")));
+        if (!v.get(AVAILABLE).orElse(false)) rows.add(Ui.row("Not working", "See /sbu status", Tone.WARNING));
         if (!v.get(BLOCK_HOOK).orElse(false) && v.get(NEEDS_BLOCK).orElse(false)) {
-            rows.add(Ui.row("Blocks not working", "/sbu status", Tone.WARNING));
+            rows.add(Ui.row("Blocks not working", "See /sbu status", Tone.WARNING));
         }
-        Tone tone = v.get(IN_STORM).orElse(false) ? Tone.WARNING : Tone.INFO;
-        return Ui.card(Ui.header("Particles", Ui.chip(v.get(PROFILE).orElse("other"), tone)), rows);
+        boolean storm = v.get(IN_STORM).orElse(false);
+        Tone tone = storm ? Tone.WARNING : Tone.INFO;
+        String place = switch (v.get(PROFILE).orElse("other")) {
+            case "busy" -> "Crowded island";
+            case "combat" -> "Combat island";
+            case "garden" -> "Garden";
+            default -> "Other island";
+        };
+        return Ui.card(Ui.header("Particles", Ui.chip(place + (storm ? " · many particles" : ""), tone)), rows);
     }
 }

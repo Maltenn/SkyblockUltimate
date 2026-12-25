@@ -53,6 +53,6 @@ record PearlCard(double distance, String pitch, String aim, String turn, long te
             }
             rows.add(Ui.row("Flight time", time));
         }
-        return Ui.card(Ui.header("Pearl", Ui.value(distance + " m", tone)), rows);
+        return Ui.card(Ui.header("Pearl", Ui.value((tone == Tone.SUCCESS ? "Throw now · " : "") + distance + " m", tone)), rows);
     }
 }

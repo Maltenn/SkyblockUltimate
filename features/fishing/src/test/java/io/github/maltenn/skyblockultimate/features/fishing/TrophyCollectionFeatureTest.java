@@ -83,7 +83,7 @@ class TrophyCollectionFeatureTest {
         var duplicate = listen("duplicate");
         var filter = game.services().chatFilter();
         assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
-        assertEquals(LINE + " (#2 · dup)", filter.decide(LINE).replacement().orElseThrow());
+        assertEquals(LINE + " (#2 · duplicate)", filter.decide(LINE).replacement().orElseThrow());
         chat(LINE);
         assertEquals(1L, values.get(CELLS).orElseThrow());
         assertEquals(true, first.getFirst().get("new_fish"));
@@ -339,7 +339,7 @@ class TrophyCollectionFeatureTest {
         assertEquals(4L, values.get(SELL_HELD).orElseThrow());
         assertEquals(5L, values.get(DUPLICATES_HELD).orElseThrow());
         assertEquals(values.get(FILLET_MAGMAFISH).orElseThrow() * 10, values.get(FILLET_COINS).orElseThrow());
-        assertTrue(panel().contains("4 to sell on AH"));
+        assertTrue(panel().contains("4 to auction"));
         baitIsKept();
     }
 

@@ -556,8 +556,9 @@ public final class PestFinder implements Feature {
             for (Mob mob : pests) {
                 Box box = mob.box().orElseGet(() -> Box.around(mob.position(), 0.8, 0.8)).grow(0.1);
                 output.add(new Shape.Outline(box, color, false, false));
-                Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.4, box.center().z());
-                output.add(new Shape.Label(top, mob.name(), color, false, false));
+                Vec3 top = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
+                // Its name already stands over it, so only how far, and above that name.
+                output.add(new Shape.Label(top, "", color, false, true));
             }
         }
         if (guess != null) {

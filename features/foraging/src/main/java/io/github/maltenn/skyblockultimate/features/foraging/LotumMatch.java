@@ -27,7 +27,7 @@ final class LotumMatch {
         for (Mob mob : mobs) {
             // MobReader already stripped the level and health and joined the body.
             if (mob.box().isEmpty() || !names.get(mob.name()) || !usedBodies.add(mob.id())) continue;
-            found.add(new Sighting(mob.id(), CritterKind.LOTUM, mob.position(), mob.box()));
+            found.add(new Sighting(mob.id(), CritterKind.LOTUM, mob.position(), mob.box(), true));
             // Mob exposes the joined lines but not their ids. Reserve the closest matching stand.
             NameTag joined = null;
             double best = REACH;
@@ -60,7 +60,7 @@ final class LotumMatch {
             BodySeen frog = pair.frog();
             if (usedTags.contains(pair.tag().id()) || !usedBodies.add(frog.id())) continue;
             usedTags.add(pair.tag().id());
-            found.add(new Sighting(frog.id(), CritterKind.LOTUM, frog.position(), Optional.of(frog.box())));
+            found.add(new Sighting(frog.id(), CritterKind.LOTUM, frog.position(), Optional.of(frog.box()), true));
         }
         return found;
     }

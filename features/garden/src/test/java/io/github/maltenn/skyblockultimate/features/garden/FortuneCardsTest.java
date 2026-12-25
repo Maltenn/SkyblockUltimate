@@ -24,7 +24,7 @@ class FortuneCardsTest {
                     new Breakdown(List.of(new Row("Other", -12)), -12), List.of());
             String text = hud(card, true, true).toString();
             assertTrue(text.contains("Pests") && text.contains("−15%"));
-            assertEquals(source == Source.MENU, text.contains("85 effective"));
+            assertEquals(source == Source.MENU, text.contains("counts as 85"));
             assertEquals(source == Source.MENU, text.contains("2h"));
             assertTrue(text.contains("Gear changed since the menu"));
         }
@@ -37,6 +37,6 @@ class FortuneCardsTest {
         assertTrue(panel.indexOf("Potato") < panel.indexOf("Wheat"));
         assertTrue(panel.indexOf("Wheat") < panel.indexOf("Sunflower"));
         assertTrue(panel.contains(Ui.row("Wheat", "564", Tone.ACCENT).toString()));
-        assertTrue(panel.contains("From this menu"));
+        assertTrue(panel.contains("Farming Fortune"));
     }
 }

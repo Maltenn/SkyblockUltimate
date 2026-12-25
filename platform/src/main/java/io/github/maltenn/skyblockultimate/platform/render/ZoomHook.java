@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.core.render.ZoomMotion;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
@@ -85,7 +86,7 @@ public final class ZoomHook {
     public static float fov(float vanilla) {
         try {
             if (active()) {
-                double level = registry.frame(System.nanoTime());
+                double level = registry.frame(System.nanoTime(), HudHost.calm());
                 scale = registry.sensitivity();
                 smoothing = registry.cinematic();
                 return ZoomMotion.fov(vanilla, level);

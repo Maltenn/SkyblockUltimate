@@ -41,7 +41,7 @@ final class FortuneCards {
         rows.add(Ui.itemRow(card.icon, "Fortune", Span.of(Long.toString(Math.round(card.total.value())), Tone.NEUTRAL.text()),
                 Span.of(old, ThemeTokens.HUD_LABEL)));
         if (card.penalty > 0) {
-            String effective = menu ? " · " + number(card.total.effective(card.penalty)) + " effective" : "";
+            String effective = menu ? " · counts as " + number(card.total.effective(card.penalty)) : "";
             rows.add(Ui.row("Pests", "−" + card.penalty + "%" + effective, Tone.WARNING));
         }
         if (expanded) details(rows, card, 3);
@@ -58,7 +58,7 @@ final class FortuneCards {
         for (var option : card.advice) {
             String cost = option.cost();
             if (option.coins().isPresent()) {
-                cost = price(option.per()) + "/FF" + (cost.isEmpty() ? "" : " · " + cost);
+                cost = price(option.per()) + " per Fortune" + (cost.isEmpty() ? "" : " · " + cost);
             }
             rows.add(Ui.row((first ? "Next · " : "") + option.step(), cost));
             first = false;
@@ -70,7 +70,6 @@ final class FortuneCards {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row(crop, number(card.total.value())));
         details(rows, card, Integer.MAX_VALUE);
-        rows.add(Ui.hint("From this menu"));
         return Ui.card(Element.EMPTY, rows);
     }
 
@@ -88,7 +87,6 @@ final class FortuneCards {
             rows.add(Ui.row(entry.getKey(), number(entry.getValue()),
                     entry.getKey().equals(current) ? Tone.ACCENT : Tone.NEUTRAL));
         }
-        rows.add(Ui.hint("From this menu"));
-        return Ui.card(Element.EMPTY, rows);
+        return Ui.card(Ui.header("Farming Fortune"), rows);
     }
 }

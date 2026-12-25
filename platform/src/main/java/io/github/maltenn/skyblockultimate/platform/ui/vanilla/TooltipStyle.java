@@ -307,7 +307,7 @@ public final class TooltipStyle {
         overflow = Math.max(0, item.bodyHeight - bodyView);
         scrollTarget = Math.min(scrollTarget, overflow);
         scroll += (scrollTarget - scroll) * Math.clamp(elapsed / 60f, 0.05f, 1);
-        if (Math.abs(scrollTarget - scroll) < 0.5f) {
+        if (Math.abs(scrollTarget - scroll) < 0.5f || VanillaStyle.host().clock().reducedMotion()) {
             scroll = scrollTarget;
         }
         int[] at = place(graphics, slot, mouseX, mouseY, width, height);
@@ -510,7 +510,7 @@ public final class TooltipStyle {
 
     /** Classic: the game's own tooltip box, cut corners and the purple line inside the edge. */
     static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
-        int fill = 0xF0100010;
+        int fill = 0xFF100010; // solid: the text of a card under it would mix with ours
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
         painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);
@@ -530,7 +530,7 @@ public final class TooltipStyle {
      * bar or band.
      */
     private static void pixelFrame(MinecraftPainter painter, Theme theme, int x, int y, int w, int h, int rarityColor) {
-        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xEB);
+        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFF);
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
         painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);

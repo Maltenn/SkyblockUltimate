@@ -178,6 +178,6 @@ public final class LookDisplay implements Feature {
         String axis = String.format(Locale.ROOT, "%+." + decimals + "f", axisDegrees).replace('-', '−');
         // No title: the card shows two lines, and both angles are what it is for.
         return Ui.card(Element.EMPTY, List.of(
-                Ui.itemRow("compass", "Yaw", heading.replace('-', '−') + "° · " + direction), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p.replace('-', '−') + "°").orElse("")), Ui.row("Off axis", axis + "°")));
+                Ui.itemRow("compass", "Yaw", heading.replace('-', '−') + "° · " + direction), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p.replace('-', '−') + "°").orElse("")), Ui.row("Off straight by", axis + "°")));
     }
 }

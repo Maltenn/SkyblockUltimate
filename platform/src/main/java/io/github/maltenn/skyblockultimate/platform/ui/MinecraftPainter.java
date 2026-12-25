@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -254,16 +253,17 @@ public final class MinecraftPainter implements Painter {
             pose.scale(scale);
         }
         if (UiFonts.gameBold(style)) {
-            Component component = Component.literal(text).withStyle(ChatFormatting.BOLD);
+            Component component = UiFonts.gameText(text, true);
             if (outline) {
                 outline(component, argb, 1);
             }
             graphics.text(font, component, 0, 0, argb, dropped);
         } else {
+            Component component = UiFonts.gameText(text, false);
             if (outline) {
-                outline(Component.literal(text), argb, 1);
+                outline(component, argb, 1);
             }
-            graphics.text(font, text, 0, 0, argb, dropped);
+            graphics.text(font, component, 0, 0, argb, dropped);
         }
         pose.popMatrix();
     }
@@ -339,11 +339,16 @@ public final class MinecraftPainter implements Painter {
             pose.popMatrix();
         }
         if (over.outline()) {
-            for (float[] step : RING) {
-                pose.pushMatrix();
-                pose.translate(step[0] * px, step[1] * px);
-                graphics.text(font, text, 0, 0, alpha << 24 | OUTLINE_COLOR & 0x00FFFFFF, false);
-                pose.popMatrix();
+            TextCopies.begin();
+            try {
+                for (float[] step : RING) {
+                    pose.pushMatrix();
+                    pose.translate(step[0] * px, step[1] * px);
+                    graphics.text(font, text, 0, 0, alpha << 24 | OUTLINE_COLOR & 0x00FFFFFF, false);
+                    pose.popMatrix();
+                }
+            } finally {
+                TextCopies.end();
             }
         }
     }
@@ -353,12 +358,17 @@ public final class MinecraftPainter implements Painter {
     private void outline(Component text, int argb, float offset) {
         int color = (argb & 0xFF000000) | (OUTLINE_COLOR & 0x00FFFFFF);
         Matrix3x2fStack pose = graphics.pose();
-        float[][] steps = {{-offset, 0}, {offset, 0}, {0, -offset}, {0, offset}};
-        for (float[] step : steps) {
-            pose.pushMatrix();
-            pose.translate(step[0], step[1]);
-            graphics.text(font, text, 0, 0, color, false);
-            pose.popMatrix();
+        TextCopies.begin();
+        try {
+            for (int i = 0; i < 4; i++) {
+                float[] step = RING[i];
+                pose.pushMatrix();
+                pose.translate(step[0] * offset, step[1] * offset);
+                graphics.text(font, text, 0, 0, color, false);
+                pose.popMatrix();
+            }
+        } finally {
+            TextCopies.end();
         }
     }
 

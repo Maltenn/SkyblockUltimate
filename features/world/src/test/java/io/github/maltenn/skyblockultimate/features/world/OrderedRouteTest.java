@@ -181,7 +181,7 @@ class OrderedRouteTest {
     @Test
     void typedRouteCommands() {
         assertEquals("Routes here: gem", type(""));
-        assertEquals("No route is active. /sbu route use <name>", type("next"));
+        assertEquals("No route is running. Start one with /sbu route use gem", type("next"));
         visit(1, 10);
         assertEquals("gem: stop 2 of 4", type(""));
         int before = hits.size();
@@ -191,11 +191,11 @@ class OrderedRouteTest {
         assertEquals("gem: stop 2 of 4", type("back"));
         assertEquals("gem: stop 4 of 4", type("skip 2"));
         assertEquals("gem: stop 2 of 4", type("jump 2"));
-        assertEquals("No stop 9 or later", type("jump 9"));
+        assertEquals("This route has no stop 9 or later", type("jump 9"));
         assertEquals(0, values.get(OrderedRoute.SKIPPED).orElseThrow());
         assertEquals("Routes end at the last stop", type("loop"));
         type("jump 4");
-        assertEquals("The route ends there", type("next"));
+        assertEquals("The route has no more stops that way", type("next"));
     }
 
     @Test
@@ -221,14 +221,14 @@ class OrderedRouteTest {
         assertTrue(points.append("hub", original));
         points.put("hub", new Waypoint("BLUE  Ore SHORT#99", 5, 5, 5, -1));
         var before = points.savedOn("hub");
-        assertEquals("Blue ore short 2: 48.28 to 40.00, 8.28 blocks saved", type("optimize blue ore"));
+        assertEquals("Saved Blue ore short 2: 48.28 to 40.00 blocks, 8.28 shorter", type("optimize blue ore"));
         var after = points.savedOn("hub");
         assertEquals(before, after.subList(0, before.size()));
         assertEquals(new Waypoint("Blue ore short 2 2", 10, 0, 0, 3, Waypoint.Mark.OUTLINE),
                 after.get(before.size() + 1));
         assertTrue(type("optimize Blue ore short 2").contains("Nothing saved"));
         assertEquals(after, points.savedOn("hub"));
-        assertEquals("Blue ore check: 4 to 2 stops", type("structure Blue ore 2"));
+        assertEquals("Saved Blue ore check: 4 to 2 stops", type("structure Blue ore 2"));
         assertTrue(points.savedOn("hub").contains(new Waypoint("Blue ore check 2", 5, 0, 5, 3, Waypoint.Mark.OUTLINE)));
         String profile = "00000000-0000-0000-0000-000000000001";
         game.warp("mini2B", "mining_3", "Apple", profile);
@@ -265,11 +265,11 @@ class OrderedRouteTest {
         settings.set(OrderedRoute.HEIGHT_WEIGHT, 2.5);
         var sizes = new ArrayList<Integer>();
         points.onChange(() -> sizes.add(points.savedOn("hub").size()));
-        assertEquals("Tall short: 2495.00 to 5.00, 2490.00 weighted blocks saved", type("optimize Tall"));
+        assertEquals("Saved Tall short: 2495.00 to 5.00 blocks with climbing counted, 2490.00 shorter", type("optimize Tall"));
         assertEquals(List.of(2003), sizes);
         assertEquals(999, RouteBook.find(RouteBook.from(points.savedOn("hub")), "Tall short")
                 .orElseThrow().stops().size());
-        assertTrue(type("optimize Tall short").contains("Search limit"));
+        assertTrue(type("optimize Tall short").contains("Found no shorter loop in time"));
         assertEquals(1, sizes.size());
     }
 
@@ -280,7 +280,7 @@ class OrderedRouteTest {
             fill.add(new Waypoint("bank" + i, i, 0, 0, -1));
         assertTrue(points.append("hub", fill));
         var before = points.savedOn("hub");
-        assertTrue(type("structure gem 2").contains("Not enough waypoint space"));
+        assertTrue(type("structure gem 2").contains("more would pass the limit of " + OrderedRoute.COPY_LIMIT));
         assertFalse(points.append("hub", List.of(new Waypoint("fresh", 1, 2, 3, -1),
                 new Waypoint("BANK", 1, 2, 3, -1))));
         assertEquals(before, points.savedOn("hub"));

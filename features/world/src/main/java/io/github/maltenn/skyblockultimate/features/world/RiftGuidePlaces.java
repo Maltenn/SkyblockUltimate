@@ -82,7 +82,7 @@ final class RiftGuidePlaces {
         }
         if (rows.isEmpty()) return Element.EMPTY;
         rows.add(Ui.hint("Click for the way"));
-        return Ui.card(Ui.header("Open here"), rows);
+        return Ui.card(Ui.header("Still to do"), rows);
     }
 
     /** Once a page: nobody walks while a menu is open. */

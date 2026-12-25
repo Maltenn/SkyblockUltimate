@@ -92,7 +92,7 @@ class RecipeBookModelTest {
         assertEquals(2, slot(10).count());
         assertEquals("GEM", slot(30).skyblockId().orElseThrow());
         assertEquals("Page 1/2", slot(49).name());
-        assertEquals(List.of("Cost 300", "Sells 400", "Profit 95", "Missing: 3 items"), slot(40).lore());
+        assertEquals(List.of("Cost 300", "Sells for 400", "Profit 95", "Missing: 3 items"), slot(40).lore());
         assertEquals(95.0, viewed.getFirst().get("profit"));
         assertEquals(0, details.missing(Map.of("GEM", 3L), Map.of("GEM", 3L)));
         game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
@@ -103,7 +103,7 @@ class RecipeBookModelTest {
         assertTrue(slot(40).lore().contains("Can make now"));
         menu.click(53, 0);
         assertEquals("Page 2/2", slot(49).name());
-        assertTrue(slot(40).lore().containsAll(List.of("6h", "Cost ?")));
+        assertTrue(slot(40).lore().containsAll(List.of("6h", "Cost unknown")));
         assertFalse(viewed.getLast().containsKey("profit"));
         menu.click(45, 0);
         assertEquals("Craft", slot(40).name());
@@ -115,7 +115,7 @@ class RecipeBookModelTest {
         menu.click(53, 0);
         assertEquals("Page 2/2", slot(49).name());
         menu.click(0, 0);
-        assertEquals(List.of("Sells ?", "Can make now"), slot(40).lore());
+        assertEquals(List.of("No selling price", "Can make now"), slot(40).lore());
         menu.click(51, 0);
         assertEquals("Page 2/2", slot(49).name());
         menu.click(47, 0);
@@ -140,7 +140,7 @@ class RecipeBookModelTest {
         assertTrue(slot(zealot).lore().containsAll(List.of("2.5%", "About 1 in 40", "The End")), slot(zealot).lore().toString());
         menu.click(zealot, 0);
         assertEquals("Mob drops", menu.title());
-        assertTrue(slot(find("Ender Pearl")).lore().contains("~20 per kill"), slot(find("Ender Pearl")).lore().toString());
+        assertTrue(slot(find("Ender Pearl")).lore().contains("~20 coins per kill"), slot(find("Ender Pearl")).lore().toString());
         assertEquals("Zealot", slot(48).name());
         assertEquals("minecraft:enderman_spawn_egg", slot(48).itemId(), "the mob it looks like");
         menu.click(51, 0);
@@ -158,7 +158,7 @@ class RecipeBookModelTest {
         assertEquals("Kind: All", slot(47).name());
         open("@drop anvil");
         assertEquals("Trade", slot(0).lore().getFirst());
-        assertTrue(RecipeBookCommand.run("@drop uses:gem").error().contains("alone"));
+        assertTrue(RecipeBookCommand.run("@drop uses:gem").error().contains("without another filter"));
         assertTrue(RecipeBook.suggestions(recipes, game.prices(), "zealot b").contains("Zealot Bruiser"));
         assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@drop zealot b").contains("@drop Zealot Bruiser"));
         assertFalse(RecipeBook.suggestions(recipes, game.prices(), "@craft zealot").contains("Zealot"));
@@ -204,7 +204,7 @@ class RecipeBookModelTest {
     @Test void katAndListRoundTrip() {
         settings.set(ShoppingList.ITEMS, "GEM:2");
         open("FROG;1");
-        assertTrue(slot(40).lore().containsAll(List.of("500 coins", "6h", "Sells ?")));
+        assertTrue(slot(40).lore().containsAll(List.of("500 coins", "6h", "No selling price")));
         menu.click(47, 0);
         assertEquals(List.of(new ShoppingListBook.Goal("GEM", 2), new ShoppingListBook.Goal("FROG;1", 1)),
                 ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), "", game.prices(), recipes).goals());
@@ -231,7 +231,7 @@ class RecipeBookModelTest {
         assertTrue(slot(40).lore().contains("Cost 270.3"));
         game.prices().valuation(Valuation.NPC).npc("GEM", 5).npc("BLADE", 15);
         open("blade");
-        assertTrue(slot(40).lore().containsAll(List.of("NPC prices", "Cost 15", "Sells 15")));
+        assertTrue(slot(40).lore().containsAll(List.of("NPC prices", "Cost 15", "Sells for 15")));
         assertFalse(slot(40).lore().contains("Profit 0"));
     }
 

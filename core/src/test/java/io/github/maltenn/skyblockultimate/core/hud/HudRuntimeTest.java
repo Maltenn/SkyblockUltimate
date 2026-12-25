@@ -751,6 +751,79 @@ class HudRuntimeTest {
     }
 
     @Test
+    void aSwitchedOffCardIsNotBuiltUntilItCanBeSeen() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        var purse = values.publish(PURSE);
+        purse.set(1L);
+        Id id = Id.of("test.off");
+        hud.add(HudWidget.builder(id.value()).hiddenByDefault()
+                .content(v -> Element.text("Purse " + v.get(PURSE).orElse(0L))).build());
+        run(hud, clock, space, 20_000);
+        long builds = hud.builds();
+        for (long i = 2; i < 10; i++) {
+            purse.set(i);
+            run(hud, clock, space, 200);
+        }
+        assertEquals(builds, hud.builds());
+        assertTrue(hud.drawnRects().isEmpty());
+
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        run(hud, clock, space, 500);
+        assertEquals("Purse 9", hud.text(id));
+        assertTrue(hud.drawnRects().containsKey(id), "its value changed a moment ago");
+        run(hud, clock, space, 12_000);
+        assertTrue(hud.drawnRects().isEmpty(), "and it goes idle like any card");
+
+        layout.put(null, id, hud.defaultLayout(id));
+        run(hud, clock, space, 500);
+        purse.set(50L);
+        run(hud, clock, space, 12_000);
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        run(hud, clock, space, 500);
+        assertTrue(hud.drawnRects().isEmpty(), "switching it on is not a change of its values");
+        assertEquals("Purse 50", hud.text(id));
+    }
+
+    @Test
+    void aValueThatChangesNothingOnTheCardKeepsItsDrawing() {
+        int[] measured = {0};
+        var fixed = new FixedWidthMeasurer();
+        var measurer = new io.github.maltenn.skyblockultimate.core.ui.TextMeasurer() {
+            @Override
+            public float width(String text, io.github.maltenn.skyblockultimate.core.ui.TextStyle style) {
+                measured[0]++;
+                return fixed.width(text, style);
+            }
+
+            @Override
+            public float lineHeight() {
+                return fixed.lineHeight();
+            }
+        };
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        hud = new HudRuntime(values, layout, measurer, Themes.VANILLA, (owner, during, error) -> errors.add(during), thread);
+        var purse = values.publish(PURSE);
+        purse.set(1_000L);
+        hud.add(HudWidget.builder("test.rounded")
+                .content(v -> Element.text("Purse " + v.get(PURSE).orElse(0L) / 1000 + "k")).build());
+        frame(null);
+        int once = measured[0];
+        purse.set(1_500L);
+        frame(null);
+        assertEquals(once, measured[0]);
+        hud.setTheme(Themes.MODERN); // a new look draws the same words again
+        frame(null);
+        assertTrue(measured[0] > once);
+        once = measured[0];
+        purse.set(2_000L);
+        frame(null);
+        assertTrue(measured[0] > once);
+        assertEquals("Purse 2k", hud.text(Id.of("test.rounded")));
+    }
+
+    @Test
     void focusStacksOnlyTheFocusedCardsInOneColumnWithEveryLine() {
         io.github.maltenn.skyblockultimate.api.ui.Element[] rows = new io.github.maltenn.skyblockultimate.api.ui.Element[6];
         for (int i = 0; i < rows.length; i++) {
@@ -826,6 +899,76 @@ class HudRuntimeTest {
         purse.set(4L);
         run(moving, clock, space, 300);
         assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
+    }
+
+    /** Cards that show nothing are left out of the arranging: what is placed against them must not notice. */
+    @Test
+    void anEmptyCardStillHoldsTheSpotOfTheCardsPlacedAgainstIt() {
+        Id top = Id.of("test.top");
+        Id low = Id.of("test.low");
+        hud.add(HudWidget.builder(top.value()).placement(Placement.screen(Anchor.TOP_LEFT, 60, 80))
+                .content(v -> v.get(PURSE).<Element>map(p -> Element.text("Top")).orElse(Element.EMPTY)).build());
+        hud.add(HudWidget.builder("test.between").placement(Placement.below(top, 3))
+                .content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder(low.value()).placement(Placement.below(Id.of("test.between"), 3))
+                .content(v -> Element.text("Low")).build());
+        hud.add(HudWidget.builder("test.alone").placement(Placement.screen(Anchor.TOP_LEFT, 60, 80))
+                .content(v -> Element.EMPTY).build());
+        frame(null);
+        assertEquals(83, hud.drawnRects().get(low).y(), "its own gap, not that of the empty one");
+        assertEquals(60, hud.drawnRects().get(low).x());
+        values.publish(PURSE).set(1L);
+        frame(null);
+        var above = hud.drawnRects().get(top);
+        assertEquals(above.bottom() + 3, hud.drawnRects().get(low).y());
+    }
+
+    @Test
+    void anEmptyCardInFocusTakesNoRoom() {
+        Id shown = Id.of("test.shown");
+        hud.add(HudWidget.builder("test.empty").content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder(shown.value()).content(v -> Element.text("Shown")).build());
+        hud.setFocus(List.of(shown));
+        frame(null);
+        var alone = hud.drawnRects().get(shown);
+        hud.setFocus(List.of(Id.of("test.empty"), shown));
+        frame(null);
+        assertEquals(alone, hud.drawnRects().get(shown));
+    }
+
+    @Test
+    void aSharedPlaceMakesRoomForACardOfItsOwn() {
+        Id place = Id.of("test.place");
+        Id other = Id.of("test.other");
+        Placement corner = Placement.screen(Anchor.TOP_LEFT, 4, 4);
+        hud.add(HudWidget.builder(place.value()).placement(corner).content(v -> Element.EMPTY).build());
+        hud.add(HudWidget.builder("test.turn").placement(corner).takesTurns(place.value(), 10)
+                .content(v -> Element.text("Turn")).build());
+        hud.add(HudWidget.builder(other.value()).placement(corner).content(v -> Element.text("Other")).build());
+        frame(null);
+        assertEquals(4, hud.drawnRects().get(other).y());
+        assertTrue(hud.drawnRects().get(Id.of("test.turn")).y() > 4);
+    }
+
+    /** A card that is off is not built until the held layer asks, and its warning decides which entry counts. */
+    @Test
+    void aCardThatIsOffAndWarnsDoesNotFlashUpWithTheHeldLayer() {
+        hud = withClock(new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock());
+        Id id = Id.of("test.warns");
+        List<Boolean> seen = new ArrayList<>();
+        hud.add(HudWidget.builder(id.value()).content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.row(
+                "Level", "1", v.get(PURSE).isPresent() ? io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING
+                        : io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL)).build(), seen::add);
+        WidgetLayout entry = hud.defaultLayout(id);
+        layout.put(null, id, entry.withHidden(true));
+        layout.put(HeldLayer.GLOBAL, id, entry);
+        frame(null);
+        values.publish(PURSE).set(1L);
+        frame(null);
+        hud.setHeld(true, false);
+        frame(null);
+        frame(null);
+        assertEquals(List.of(), seen);
     }
 
     /** Defaults hang on other cards, also on ones of an island the player is not on or that are switched off. */

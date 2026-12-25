@@ -67,7 +67,7 @@ final class ZoneLines {
             if (labels && shapes.size() < 96) {
                 Vec3 point = b.nearest(p.u, p.v);
                 shapes.add(new Shape.Label(point.add(0, 1.6, 0), b.zone().label + (b.estimate() ? ", about here" : ""),
-                        p.step * 56 << 24 | LABEL, false, false));
+                        Math.min(255, p.step * 85) << 24 | LABEL, false, false));
             }
             for (double u = Math.ceil(u0 / 4) * 4; u <= u1 && shapes.size() < 96; u += 4) {
                 double from = v0, to = v1;

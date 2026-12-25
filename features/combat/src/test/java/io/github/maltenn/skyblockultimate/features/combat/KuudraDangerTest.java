@@ -89,7 +89,7 @@ class KuudraDangerTest {
     void immediateChangesWarnOncePerRiseAndClear() {
         source();
         change("stone", GREEN);
-        assertEquals(List.of("title Danger 1 Watch", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title Floor cracks 1/6", "sound WARNING"), game.alerts());
         assertEquals(1L, values.get(LEVEL).orElseThrow());
         assertEquals(1L, values.get(TILE_COUNT).orElseThrow());
         assertEquals(List.of(new Shape.Outline(new Box(new Vec3(-1, 64, 0), new Vec3(0, 64.05, 1)),
@@ -98,11 +98,11 @@ class KuudraDangerTest {
         change(GREEN, RED);
         now = 1099;
         scan();
-        assertEquals(List.of("title Danger 1 Watch", "sound WARNING", "title Danger 6 Move!", "sound WARNING"),
+        assertEquals(List.of("title Floor cracks 1/6", "sound WARNING", "title Floor breaks · move! 6/6", "sound WARNING"),
                 game.alerts());
         assertEquals(2, fired.size());
         assertEquals(Map.of("kind", "floor", "level", 6L, "distance", -1.0, "phase", "arrival"), fired.getLast());
-        assertTrue(content(values).toString().contains("Level 6"));
+        assertTrue(content(values).toString().contains("Cracks 6/6"));
         assertEquals(0xFFFF687A, ((Shape.Outline) shapes().getFirst()).argb());
         settings.set(COLOR_HIGH, "123456");
         assertEquals(0xFF123456, ((Shape.Outline) shapes().getFirst()).argb());
@@ -127,10 +127,10 @@ class KuudraDangerTest {
         game.ticks(20);
         now = 999;
         scan();
-        assertEquals(1, Collections.frequency(game.alerts(), "title Danger 6 Move!"));
+        assertEquals(1, Collections.frequency(game.alerts(), "title Floor breaks · move! 6/6"));
         now = 1000;
         scan();
-        assertEquals(2, Collections.frequency(game.alerts(), "title Danger 6 Move!"));
+        assertEquals(2, Collections.frequency(game.alerts(), "title Floor breaks · move! 6/6"));
         assertEquals(1, Collections.frequency(game.alerts(), "sound WARNING"));
         assertEquals(1, fired.size());
         var supplies = Setting.toggle("combat.kuudra_supplies.enabled", true);
@@ -149,14 +149,14 @@ class KuudraDangerTest {
     @Test
     void fallbackRequiresOptInAndReplacesScan() {
         scan();
-        assertTrue(content(values).toString().contains("Floor reading unavailable"));
+        assertTrue(content(values).toString().contains("Cannot read the floor right now"));
         assertEquals(false, values.get(FLOOR_AVAILABLE).orElseThrow());
         assertTrue(values.get(LEVEL).isEmpty());
         settings.set(FLOOR_SCAN, true);
         assertTrue(game.session().mobs().watchedBlocks().containsAll(DangerFloor.IDS));
         scan(new SeenEntity(1, SeenEntity.BLOCK, RED, 0, 63, 0, 0, 0));
         assertEquals(6L, values.get(LEVEL).orElseThrow());
-        assertFalse(content(values).toString().contains("Floor reading unavailable"));
+        assertFalse(content(values).toString().contains("Cannot read the floor right now"));
         scan();
         assertEquals(0L, values.get(LEVEL).orElseThrow());
         settings.set(FLOOR_SCAN, false);
@@ -176,7 +176,7 @@ class KuudraDangerTest {
         assertEquals(1L, values.get(REPEATS).orElseThrow());
         assertEquals(5.0, values.get(DROPSHIP_DISTANCE).orElseThrow());
         assertEquals(List.of(new Shape.Outline(Box.around(new Vec3(3, 72, 4), 2, 3).grow(.1),
-                0xFFFF9E64, false, false), new Shape.Label(new Vec3(3, 75.5, 4), "Dropship 5 m",
+                0xFFFF9E64, false, false), new Shape.Label(new Vec3(3, 75.5, 4), "Dropship · 5 m",
                 0xFFFF9E64, false, false)), shapes());
         scan();
         now = 2999;
@@ -227,7 +227,7 @@ class KuudraDangerTest {
         settings.set(Setting.toggle("combat.kuudra_health.enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(values.get(BOSS_GAP).isEmpty());
-        assertTrue(content(values).toString().contains("Kuudra reading needs Kuudra health"));
+        assertTrue(content(values).toString().contains("Turn on Kuudra health"));
         assertTrue(game.session().mobs().watchedBodies().isEmpty());
     }
 

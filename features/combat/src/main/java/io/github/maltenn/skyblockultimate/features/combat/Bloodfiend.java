@@ -263,7 +263,7 @@ public final class Bloodfiend implements Feature {
                 boolean ice = BloodfiendRead.holdsIce(inventory);
                 triggers.fire(Id.of("slayer.vampire_twinclaws"), Map.of("seconds", e.seconds().orElse(-1), "ice", ice));
                 if (settings.get(TWINCLAWS_TITLE) && now >= nextTwin) {
-                    alerts.title(ice ? "Twinclaws · Ice" : "Twinclaws", 1.5);
+                    alerts.title(ice ? "Twinclaws · use Holy Ice" : "Twinclaws", 1.5);
                     sound(Alerts.Sound.WARNING);
                     nextTwin = now + 3000;
                 }
@@ -288,7 +288,7 @@ public final class Bloodfiend implements Feature {
             case BloodfiendFight.SteakReady e -> {
                 triggers.fire(Id.of("slayer.vampire_steak"), Map.of("health", e.health(), "max", e.max()));
                 if (settings.get(STEAK_TITLE)) {
-                    alerts.title("Steak!", 1);
+                    alerts.title("Use the steak!", 1);
                     sound(Alerts.Sound.PING);
                 }
             }
@@ -374,7 +374,7 @@ public final class Bloodfiend implements Feature {
             var safe = values.get(MANIA_SAFE);
             Tone tone = safe.map(on -> on ? Tone.SUCCESS : Tone.DANGER).orElse(Tone.WARNING);
             String time = seconds.map(s -> s + "s left").orElse("");
-            String ring = safe.map(on -> on ? "on ring" : "off ring").orElse("");
+            String ring = safe.map(on -> on ? "on green" : "off green").orElse("");
             String text = time + (seconds.isPresent() && safe.isPresent() ? " · " : "") + ring;
             rows.add(Ui.row("Mania", text.isEmpty() ? "Active" : text, tone));
             seconds.ifPresent(left -> rows.add(Ui.meter((float) (left / values.get(MANIA_LENGTH).orElse(24.0)), tone)));

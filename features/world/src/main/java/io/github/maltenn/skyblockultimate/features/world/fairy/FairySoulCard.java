@@ -49,7 +49,7 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
         return new FairySoulCard(island, progress, unlisted, distance, overall, unlistedOverall, details);
     }
 
-    private static String missing(int souls) { return souls + " not on our list"; }
+    private static String missing(int souls) { return souls + " in places we do not know"; }
 
     static HudWidget widget() {
         return HudWidget.builder("world.fairy_souls").name("Fairy Souls").show(Show.WHEN_ACTIVE)

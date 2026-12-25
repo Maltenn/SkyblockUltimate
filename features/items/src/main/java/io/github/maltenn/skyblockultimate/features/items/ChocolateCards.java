@@ -88,7 +88,7 @@ final class ChocolateCards {
     static List<TooltipLine> tooltip(Row row, Ranking ranking, Optional<Estimate> wallet, long warn) {
         var lines = new ArrayList<TooltipLine>();
         row.rate().ifPresent(rate -> {
-            String text = shortNumber(rate) + " coins per M chocolate";
+            String text = shortNumber(rate) + " coins per million chocolate";
             var best = ranking.best();
             if (best.isEmpty()) lines.add(new TooltipLine(text, TooltipLine.AQUA));
             else if (best.get().equals(row)) lines.add(new TooltipLine(text + " · best", TooltipLine.GREEN));
@@ -103,7 +103,7 @@ final class ChocolateCards {
         if (row.value().isEmpty()) lines.add(new TooltipLine("No resale value", TooltipLine.GRAY));
         share(row, wallet, warn).ifPresent(s -> lines.add(new TooltipLine("Uses " + s, TooltipLine.YELLOW)));
         wallet.filter(w -> w.rate().orElse(0) > 0 && row.buys(w) == 0).ifPresent(w ->
-                lines.add(new TooltipLine("Affordable in " + row.affordability(w), TooltipLine.GRAY)));
+                lines.add(new TooltipLine("Affordable " + row.affordability(w), TooltipLine.GRAY)));
         return lines;
     }
 }

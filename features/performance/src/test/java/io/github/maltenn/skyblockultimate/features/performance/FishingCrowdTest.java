@@ -67,9 +67,9 @@ class FishingCrowdTest {
         step(Stats.NONE);
         step(Stats.NONE);
         assertEquals(CrowdLimits.watching(), registry.current());
-        assertEquals(Ui.card(Ui.header("Fishing focus", Ui.chip("off", Tone.INFO)), List.of(
-                Ui.row("Hooks", "0 of 0 hidden"), Ui.row("Particles", "0/s dropped"),
-                Ui.row("Not working", "/sbu status", Tone.WARNING))), FishingCrowd.content(values));
+        assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting for a crowd", Tone.INFO)), List.of(
+                Ui.row("Bobbers", "0 of 0 hidden"), Ui.row("Particles", "0 hidden a second"),
+                Ui.row("Not working", "See /sbu status", Tone.WARNING))), FishingCrowd.content(values));
         values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
         settings.set(FishingCrowd.KEEP_PLAYERS, "Alex");
         for (int i = 0; i < 3; i++) {
@@ -96,8 +96,8 @@ class FishingCrowdTest {
             on.set(100 + change);
             gain.set(change);
             String comparison = "100 → " + (100 + change) + " · " + (change < 0 ? "−" : "+") + Math.abs(change) + "%";
-            assertEquals(Ui.card(Ui.header("Fishing focus", Ui.chip("off", Tone.INFO)), List.of(
-                    Ui.row("Hooks", "0 of 0 hidden"), Ui.row("Particles", "0/s dropped"),
+            assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting for a crowd", Tone.INFO)), List.of(
+                    Ui.row("Bobbers", "0 of 0 hidden"), Ui.row("Particles", "0 hidden a second"),
                     Ui.row("FPS", comparison, change < 0 ? Tone.WARNING : Tone.NEUTRAL))), FishingCrowd.content(values));
         }
     }
@@ -124,9 +124,9 @@ class FishingCrowdTest {
         }
         assertFalse(settings.get(FishingCrowd.MEASURE));
         assertEquals(30L, values.get(FishingCrowd.FPS_GAIN).orElseThrow());
-        var card = Ui.card(Ui.header("Fishing focus", Ui.chip("crowded", Tone.INFO)), List.of(
-                Ui.row("Hooks", "12 of 14 hidden"), Ui.row("Particles", "380/s dropped"),
-                Ui.row("Sounds", "41 thinned"), Ui.row("FPS", "71 → 92 · +30%", Tone.SUCCESS)));
+        var card = Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Crowd", Tone.INFO)), List.of(
+                Ui.row("Bobbers", "12 of 14 hidden"), Ui.row("Particles", "380 hidden a second"),
+                Ui.row("Splash sounds", "41 muted"), Ui.row("FPS", "71 → 92 · +30%", Tone.SUCCESS)));
         assertEquals(card, FishingCrowd.content(values));
         assertEquals(card, FishingCrowd.content(FishingCrowd.widget().previewReader()));
         step(new Stats(0, 0, 0, 65000, 41, 60, true));

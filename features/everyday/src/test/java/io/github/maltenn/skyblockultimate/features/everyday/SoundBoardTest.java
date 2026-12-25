@@ -82,12 +82,12 @@ class SoundBoardTest {
         settings.set(SoundBoard.VOLUME, 60L);
         game.warp("mini2", "garden", "Apple", id);
         game.ticks(20);
-        assertEquals(1, game.said().stream().filter(line -> line.contains("Skipped 1 sound routes")).count(),
+        assertEquals(1, game.said().stream().filter(line -> line.contains("Not used: the sound for broken.")).count(),
                 game.said().toString());
         settings.set(SoundBoard.ROUTES, "broken; worse");
-        assertEquals(1, game.said().stream().filter(line -> line.contains("Skipped 2 sound routes")).count());
+        assertEquals(1, game.said().stream().filter(line -> line.contains("Not used: the sound for broken, worse.")).count());
         settings.set(SoundBoard.ROUTES, "");
         settings.set(SoundBoard.ROUTES, "broken");
-        assertEquals(2, game.said().stream().filter(line -> line.contains("Skipped 1 sound routes")).count());
+        assertEquals(2, game.said().stream().filter(line -> line.contains("Not used: the sound for broken.")).count());
     }
 }

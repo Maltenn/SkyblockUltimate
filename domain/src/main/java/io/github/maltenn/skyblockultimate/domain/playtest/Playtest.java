@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Where the player is in the playtest route. A run covers one area or the whole route; it starts
@@ -13,21 +14,29 @@ import java.util.Set;
  * done are kept between sessions ({@link #done()}).
  */
 public final class Playtest {
-    private final PlaytestScript script;
+    private Supplier<PlaytestScript> source;
+    /** Null until the player asks for it: the route is half a megabyte that few players ever read. */
+    private PlaytestScript script;
     private final Set<String> done = new LinkedHashSet<>();
     private List<PlaytestScript.Step> queue = List.of();
     private String scope = "";
     private int index;
     private boolean running;
 
-    public Playtest(PlaytestScript script, Collection<String> alreadyDone) {
-        this.script = script;
-        Set<String> known = new LinkedHashSet<>();
-        script.steps().forEach(s -> known.add(s.id()));
-        alreadyDone.stream().filter(known::contains).forEach(done::add);
+    public Playtest(Supplier<PlaytestScript> source, Collection<String> alreadyDone) {
+        this.source = source;
+        done.addAll(alreadyDone);
     }
 
+    /** The route, read the first time it is asked for. Steps it does not know are then no longer done. */
     public PlaytestScript script() {
+        if (script == null) {
+            script = source.get();
+            source = null;
+            Set<String> known = new LinkedHashSet<>();
+            script.steps().forEach(s -> known.add(s.id()));
+            done.retainAll(known);
+        }
         return script;
     }
 
@@ -39,10 +48,10 @@ public final class Playtest {
     public boolean start(String areaId, boolean optional) {
         List<PlaytestScript.Step> steps;
         if (areaId == null || areaId.isBlank()) {
-            steps = script.route();
+            steps = script().route();
             scope = "";
         } else {
-            Optional<PlaytestScript.Area> area = script.area(areaId);
+            Optional<PlaytestScript.Area> area = script().area(areaId);
             if (area.isEmpty()) {
                 return false;
             }
@@ -128,11 +137,13 @@ public final class Playtest {
     }
 
     public boolean isDone(String stepId) {
+        script();
         return done.contains(stepId);
     }
 
     /** Step ids done so far, to save between sessions. */
     public List<String> done() {
+        script();
         return new ArrayList<>(done);
     }
 

@@ -227,7 +227,7 @@ public final class EnchantedClock implements Feature {
         }
         for (String name : news) triggers.fire(Id.of("everyday.clock_ready"), Map.of("boost", name));
         if (!news.isEmpty() && settings.get(ALERT)) {
-            alerts.line("Clock ready · " + String.join(", ", news), 3);
+            alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -314,7 +314,8 @@ public final class EnchantedClock implements Feature {
                     default -> date.format(LATER);
                 };
             }
-            lines.add(Ui.line(name + " · " + status));
+            lines.add(Ui.row(name, status, c.ready(now) ? Tone.SUCCESS
+                    : c.state() == ClockCharge.State.PROBLEM ? Tone.WARNING : Tone.NEUTRAL));
         });
         return lines.isEmpty() ? Element.EMPTY : Ui.card(Element.column(Ui.ROW_GAP, lines));
     }

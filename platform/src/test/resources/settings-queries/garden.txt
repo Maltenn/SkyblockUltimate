@@ -116,6 +116,31 @@ hoe xp > garden.tool_level
 overclocker 3000 needed > garden.tool_level
 tool exp capsule > garden.tool_level
 ironman farming profit > garden.farming
+garden panel > garden.hud
+hide the garden card > garden.hud
+farming income > garden.farming
+coins from wheat > garden.farming
+composter needs fuel > garden.composter
+my composter stopped > garden.composter
+is making compost worth it > garden.composter_cost
+what angle for melons > garden.farm_guide
+how fast should i walk > garden.farm_guide
+back to the start of my farm > garden.farm_start
+moonflower speed > garden.farm_guide
+pest cooldown > garden.pests
+how many pests do i have > garden.pests
+sparkling trail from vacuum > garden.pest_finder
+outline pests > garden.pest_finder
+pest coins per hour > garden.pest_profit
+what drops from pests > garden.pest_profit
+best spray for my crop > garden.sprays
+plot not sprayed > garden.sprays
+brass shop > garden.shops
+visitor wants something i can craft > garden.visitor_stock
+should i accept this visitor > garden.visitor_value
+visitor rewards worth > garden.visitor_value
+when does the next visitor come > garden.visitors
+medal needed per minute > garden.contest_medals
 warn before pests spawn > garden.pest_cooldown
 pest cooldown ready > garden.pest_cooldown
 warn before crop milestone > garden.milestone_alert

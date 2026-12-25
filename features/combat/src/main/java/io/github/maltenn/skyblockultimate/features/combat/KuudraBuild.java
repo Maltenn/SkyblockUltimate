@@ -362,7 +362,7 @@ public final class KuudraBuild implements Feature {
             header = Ui.header("Ballista", Ui.value(prefix + n + "% built", tone));
             rows.add(HealthLabel.meter(n / 100.0, tone));
         } else {
-            rows.add(Ui.hint("Build reading needs the ballista in range"));
+            rows.add(Ui.hint("Go closer to read the progress"));
         }
         rows.add(Ui.row("Done in", reader.get(ETA).map(v -> v + "s").orElse("–")));
         rows.add(Ui.row("Piles left", reader.get(PILES_TOTAL)
@@ -386,10 +386,10 @@ public final class KuudraBuild implements Feature {
     }
 
     private static Element freshRow(String text, boolean own) {
-        if (!own) return Ui.row("Fresh", text);
+        if (!own) return Ui.row("Fresh Tools", text);
         int split = text.indexOf(" · ");
-        if (split < 0) return Ui.row("Fresh", text, Tone.SUCCESS);
-        return Ui.row("Fresh",
+        if (split < 0) return Ui.row("Fresh Tools", text, Tone.SUCCESS);
+        return Ui.row("Fresh Tools",
                 io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(0, split), Tone.SUCCESS.text()),
                 io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(split), Tone.NEUTRAL.text()));
     }

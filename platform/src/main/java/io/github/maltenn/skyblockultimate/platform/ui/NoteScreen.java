@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -194,7 +193,7 @@ public final class NoteScreen extends Screen {
 
     @Override
     protected void updateNarrationState(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, getTitle());
+        Narration.screen(this, "", root.focused(), output);
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {

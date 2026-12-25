@@ -114,7 +114,7 @@ class PartyPanelTest {
         move(34);
         move(12);
         move(34);
-        assertEquals(List.of("chat [SBU] Sam left lootshare range · 34 m"), game.alerts());
+        assertEquals(List.of("chat [SBU] Sam is too far for loot share · 34 m"), game.alerts());
     }
 
     @Test void chatAndGate() {

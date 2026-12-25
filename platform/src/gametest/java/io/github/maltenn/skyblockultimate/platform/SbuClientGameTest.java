@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
 import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
+import io.github.maltenn.skyblockultimate.platform.net.CosmeticsCacheGameTest;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -194,6 +195,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             crowdOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.marks")) {
+            marksOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.setup")) {
             setupOnly(context, mod);
             return;
@@ -262,7 +267,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
                 new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
                 new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
+                new Section("cosmetics_cache", 15, () -> new CosmeticsCacheGameTest(context, this::check).run()),
+                new Section("playtest", 15, () -> new PlaytestGameTest(context, mod, this::check).run()),
+                new Section("sounds_hook", 10, () -> new SoundsHookGameTest(context, world, mod, this::check).run()),
+                new Section("render_limits", 20, () -> new RenderLimitsGameTest(context, world, mod, this::check).run()),
                 new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
+                new Section("collection_log", 80, () -> new CollectionLogGameTest(context, mod, this::check).run()),
+                new Section("commands", 20, () -> new CommandsGameTest(context, mod, this::check).run()),
+                new Section("hud_share", 60, () -> new HudShareGameTest(context, mod, this::check).run()),
+                new Section("block_sight", 3, () -> new BlockSightGameTest(context, world, mod, this::check).run()),
                 new Section("walked_path", 40, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
                 new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
                 new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
@@ -301,6 +314,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("settings", 56, () -> settings(context, mod)),
                 new Section("game_ui", 36, () -> gameUi(context, world)),
                 new Section("chat", 15, () -> chat(context, world)),
+                new Section("chat_copy", 11, () -> new ChatCopyGameTest(context, world, mod, this::check).run()),
                 new Section("chat_history", 3, () -> chatHistory(context, world)),
                 new Section("npc_dialogue", 157, () -> npcDialogue(context, world)),
                 new Section("looks", 103, () -> looks(context, world, mod)),
@@ -308,7 +322,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
                 new Section("armor_color", 1, () -> armorColor(context, mod)),
                 new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
-                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()));
+                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()),
+                new Section("entity_capture", 25, () -> new EntityCaptureGameTest(context, world, mod, this::check).run()),
+                new Section("item_card_parts", 12, () -> new ItemCardPartsGameTest(context, world, mod, this::check).run()),
+                new Section("notices_privacy", 45, () -> new NoticesGameTest(context, world, mod, this::check).run()),
+                new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()));
     }
 
     /** One section on a fresh scene. A section that stops half-way is a failure, and the others still run. */
@@ -657,10 +675,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * from before Hypixel's resource pack drew it, because the test has no such pack;
      * {@link #scoreboardScenes} also feeds the glyph the server sends now.
      */
-    private static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
+    static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
             " §710:40pm §e☀", " §7⏣ §bVillage", "   ", "§fPurse: §68,412,906", "§fBits: §b14,250", "    ",
             "§fObjective", "§eTalk to the Elder", "     ", "§ewww.hypixel.net");
-    private static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
+    static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
             " §74:30am §b☽", " §7\ue067 §cGraveyard", "   ", "§fPurse: §623,056,953 §e(+5)", "§fBits: §b16,278", "    ",
             "§fSlayer Quest", "§5Revenant Horror V", " §7(§e1,777§7/§c10k§7) Combat XP", "     ", "§ewww.hypixel.net");
     static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
@@ -896,10 +914,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
     private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        if ("cost".equals(System.getProperty("sbu.gametest.terrain.part"))) {
+            terrainCost(context, mod);
+            return;
+        }
         FarTerrainGameTest.wakeBobby(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTerrain=cost}: what far terrain costs, on ordinary terrain. */
+    private void terrainCost(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var worlds = context.worldBuilder().adjustSettings(settings -> {
+            settings.setWorldType(settings.getNormalPresetList().getFirst());
+            settings.setSeed("1374");
+        });
+        try (TestSingleplayerContext world = worlds.create()) {
+            context.waitTicks(60);
+            new FarTerrainCostTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -912,6 +950,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new CrowdGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuMarks}: only what our marks and an ordinary world cost (docs/own-cost.md). */
+    private void marksOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new MarksGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -1036,6 +1086,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     private static final boolean COST = Boolean.getBoolean("sbu.gametest.cost");
@@ -1043,6 +1096,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The website's picture, or with {@code -PsbuCost} what a frame of it costs. */
     private void shot(ClientGameTestContext context, String look, String scene) {
         if (COST) {
+            if (scene.equals("hud")) {
+                check("rectangles lie where they were drawn, " + look, context.computeOnClient(
+                        client -> UiCost.rectangles(client, mod().hud().painter())));
+            }
             UiCost.measure(context, look + " " + scene, report);
         }
         context.takeScreenshot("sbu-website-" + look + "-" + scene);
@@ -1106,7 +1163,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the scoreboard takes the player's lines: " + SidebarStyle.report(), !SidebarStyle.report().contains("Sowdust")
                 && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Copper: 4,432"));
         boardShots(context, "own-lines");
-        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset"));
+        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset confirm"));
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");
@@ -2302,11 +2359,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return e.onCanvas(dungeon) && !e.onCanvas(blood) && e.turns(dungeon).size() > 8;
         }));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood room");
         check("a part picked in the list shows on the card", context.computeOnClient(client ->
                 blood.equals(editorScreen(client).editor().face(dungeon))));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card-part");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood room");
         check("a part's switch turns off only that part", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
             boolean only = e.entry(blood).hidden() && !e.off(dungeon);

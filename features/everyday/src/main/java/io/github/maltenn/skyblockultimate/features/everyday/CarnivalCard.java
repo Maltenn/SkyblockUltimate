@@ -16,21 +16,21 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
             switch (run.game) {
                 case FRUIT -> {
                     if (board.digs > 0) rows.add(Ui.row("Digs",board.digs + "/15 · next ×" + board.multiplier()
-                            + (board.previous() == FruitBoard.Fruit.Coconut ? " protected" : "")));
+                            + (board.previous() == FruitBoard.Fruit.Coconut ? ", bombs are safe" : "")));
                     if (advice != null && advice.pick() >= 0) {
-                        rows.add(Ui.row(advice.mode(),"~" + advice.expected() + " points"
-                                + (advice.low() ? " · low confidence" : "")));
+                        rows.add(Ui.row("Use " + advice.mode(),"~" + advice.expected() + " points"
+                                + (advice.low() ? " · a guess" : "")));
                     }
                     if (!run.fruits.isEmpty()) {
                         String observed = board.unique() + "/" + FruitBoard.Fruit.values().length;
                         // The sidebar's denominator is unconfirmed. Never use it to change the deck.
                         rows.add(Ui.row("Fruits",run.fruits + (observed.equals(run.fruits) || board.unique() == 0
-                                ? "" : " · " + board.unique() + " unique dug")));
+                                ? "" : " · " + board.unique() + " kinds dug")));
                     }
                 }
                 case FISH -> {
                     if (run.streak > 0) rows.add(Ui.row("Streak",format(run.streak)));
-                    if (fish.count() > 0) rows.add(Ui.row("Yellow",format(fish.count())));
+                    if (fish.count() > 0) rows.add(Ui.row("Yellow Fish seen",format(fish.count())));
                 }
                 case SHOOT -> {
                     boolean accuracy = !run.accuracy.isEmpty() && Double.parseDouble(run.accuracy) > 0;
@@ -56,7 +56,7 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
             if (run.game == CarnivalGame.FRUIT && run.playing()) {
                 for (var f : FruitBoard.Fruit.values()) {
                     int left = f.count-board.count(f,false);
-                    if (left > 0) rows.add(Ui.row(f.name(),left + " unseen"));
+                    if (left > 0) rows.add(Ui.row(f.name(),left + " not dug up"));
                 }
             }
         }

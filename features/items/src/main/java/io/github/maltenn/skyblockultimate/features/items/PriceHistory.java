@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -25,13 +26,19 @@ public final class PriceHistory implements Feature {
         var settings = context.service(Settings.class);
         var prices = context.service(Prices.class);
         var links = context.service(Links.class);
+        var alerts = context.service(Alerts.class);
         var clock = context.service(InstantSource.class);
         var triggers = context.service(Triggers.class);
         var recent = new HashMap<URI, Long>();
         context.on(ItemKeyPressed.class, event -> {
             if (!event.action().equals("history")) return;
             var result = HistoryUrls.resolve(event, event.item().map(prices::priceKey).orElse(""));
-            if (result.isEmpty()) return;
+            if (result.isEmpty()) {
+                if (event.menuTitle().isEmpty() && event.item().isEmpty()) {
+                    alerts.chat("Hold an item or type a name: /sbu history hyperion");
+                }
+                return;
+            }
             var target = result.get();
             var link = target.link();
             long now = clock.millis();

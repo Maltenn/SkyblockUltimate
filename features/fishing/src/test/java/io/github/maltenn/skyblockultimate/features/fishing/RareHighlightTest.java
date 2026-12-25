@@ -130,7 +130,7 @@ class RareHighlightTest {
         assertEquals(1, seen.size());
         assertEquals(false, seen.getFirst().get("own"));
         assertEquals(0x7FFFAA00, ((Shape.Outline) shapes().getFirst()).argb());
-        assertTrue(((Shape.Label) shapes().getLast()).text().endsWith("· other"));
+        assertTrue(((Shape.Label) shapes().getLast()).text().endsWith("· other player"));
         assertTrue(values.get(RareHighlight.DESPAWN_SECONDS).isEmpty());
         game.kernel().settings().set(RareHighlight.OTHERS, false);
         assertTrue(shapes().isEmpty());

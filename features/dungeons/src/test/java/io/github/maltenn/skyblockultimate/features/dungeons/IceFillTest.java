@@ -159,7 +159,7 @@ class IceFillTest {
         assertTrue(shapes().isEmpty());
         scan(0, 65, 4, floor(5, false, Set.of(), Set.of()));
         assertFalse(values.get(OBSTACLES_READ).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().hint().contains("obstacles not seen"));
+        assertTrue(values.get(CARD).orElseThrow().hint().contains("room not fully seen"));
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("?")));
         assertEquals(24, lines().size());
     }

@@ -136,7 +136,7 @@ final class TimiteClock {
     String cue(Ore target, long left) {
         if (position == null) return "";
         if (at(target)) return target == Ore.TIMITE ? "Stop · Timite" : "Stop · Obsolite";
-        if (stage == Ore.OBSOLITE) return "Obsolite · needs Chrono";
-        return left == 0 ? "Evolving" : seconds(left);
+        if (stage == Ore.OBSOLITE) return "Obsolite · needs Chrono Pickaxe";
+        return left == 0 ? "Any moment" : seconds(left);
     }
 }

@@ -48,7 +48,7 @@ final class BlazeMarks {
                 shapes.add(new Shape.Outline(box.grow(0.1), i == 0 ? GREEN : WHITE, false, false));
                 if (i == 0) {
                     first = box;
-                    String label = view.tie() ? "Tie" : view.guess() ? "Next ?" : "Next";
+                    String label = view.tie() ? "Next, same health" : view.guess() ? "Next?" : "Next";
                     shapes.add(new Shape.Label(above, label, GREEN, false, false));
                     above = above.add(0, 0.35, 0);
                 } else if (first != null) {

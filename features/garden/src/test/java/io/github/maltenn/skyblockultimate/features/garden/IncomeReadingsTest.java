@@ -280,7 +280,7 @@ class IncomeReadingsTest {
         assertEquals(List.of("Burrowing Spores"), values.get(SPLIT).orElseThrow().missing());
         values.publish(HudWidget.EXPANDED).set(true);
         var text = GardenHud.content(values).toString();
-        assertTrue(text.contains("~") && text.contains("Burrowing Spores") && text.contains("Unpriced"));
+        assertTrue(text.contains("~") && text.contains("Burrowing Spores") && text.contains("No price"));
         assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
     }
 

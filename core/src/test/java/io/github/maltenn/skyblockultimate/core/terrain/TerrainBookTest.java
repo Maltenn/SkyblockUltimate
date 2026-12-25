@@ -48,6 +48,25 @@ class TerrainBookTest {
     }
 
     @Test
+    void sameGroundNeedsNoNewFileButDoesNotGrowOld() throws IOException {
+        long day = 24L * 60 * 60 * 1000;
+        var book = new TerrainBook(NOW);
+        var first = book.put(chunk(0, 0, NOW, 1));
+        bytes(book);
+        assertSame(first.data(), book.put(chunk(0, 0, NOW + 1000, 1)).data());
+        assertEquals(NOW + 1000, book.get(0, 0).seen());
+        assertFalse(book.dirty());
+        var next = later(book, NOW + day / 2);
+        next.put(chunk(0, 0, NOW + day / 2, 1));
+        assertFalse(next.dirty());
+        next.put(chunk(0, 0, NOW + 2 * day, 1));
+        assertTrue(next.dirty());
+        bytes(next);
+        next.put(chunk(0, 0, NOW + 2 * day, 2));
+        assertTrue(next.dirty());
+    }
+
+    @Test
     void whatIsSeenNowBeatsTheFile() throws IOException {
         var book = new TerrainBook(NOW);
         book.put(chunk(0, 0, NOW, 1));
@@ -145,6 +164,6 @@ class TerrainBookTest {
     void nearestFirst() {
         var book = new TerrainBook(0);
         for (int x : new int[] {9, -2, 4, 0}) book.put(chunk(x, 0, 1, 1));
-        assertEquals(java.util.List.of(0, -2, 4), book.around(0, 0, 5).stream().map(TerrainBook.Chunk::x).toList());
+        assertEquals(java.util.List.of(0, -2, 4), book.around(0, 0, 5, (x, z) -> true).stream().map(TerrainBook.Chunk::x).toList());
     }
 }

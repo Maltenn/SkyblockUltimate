@@ -154,7 +154,7 @@ public final class ExpShare implements Feature {
         if (!contents.equals(lastPanel)) {
             if (!read(menu, contents.items())) {
                 return settings.get(PANEL) && menu.item(30).isPresent() && menu.item(31).isPresent()
-                        && menu.item(32).isPresent() ? Ui.card(Ui.value("Unreadable slot"))
+                        && menu.item(32).isPresent() ? Ui.card(Ui.value("A pet here cannot be read"))
                         : Element.EMPTY;
             }
             lastPanel = contents;

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish.Request;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
@@ -27,7 +28,7 @@ public final class ItemFlourishHook {
             if (failed) return;
             queue.report(true);
             var player = client.player;
-            if (request.isEmpty() || !skyblock || player == null || client.level == null
+            if (request.isEmpty() || HudHost.calm() || !skyblock || player == null || client.level == null
                     || player.itemActivation().isActive()) return;
             var effect = request.get();
             if (effect.item()) {
