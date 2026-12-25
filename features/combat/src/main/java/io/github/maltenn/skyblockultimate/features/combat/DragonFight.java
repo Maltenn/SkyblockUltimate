@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 final class DragonFight {
+    /** One row of the damage list, rounded to {@code step}. */
+    record Shown(double damage, double step) {
+        /** The player's own row can be rounded up, which makes nobody better. */
+        boolean above(double exact) { return damage - step / 2 > exact; }
+    }
+
     record Entry(String id, String name, long count, long coins, String source, boolean unpriced) {}
 
     final DragonKind kind;
@@ -45,13 +51,13 @@ final class DragonFight {
      *
      * @param listed the shown damages from the first place down
      */
-    boolean ranks(List<Double> listed) {
+    boolean ranks(List<Shown> listed) {
         if (listed.isEmpty() || damage <= 0) return false;
         int above = 0;
-        for (double other : listed) if (other > damage) above++;
+        for (Shown other : listed) if (other.above(damage)) above++;
         boolean below = above >= Math.max(3, listed.size());
         long rank = above + 1;
-        double leader = Math.max(damage, listed.getFirst());
+        double leader = above == 0 ? damage : listed.getFirst().damage();
         if (rank == livePlace && below == outside && leader == liveTop) return false;
         livePlace = rank;
         outside = below;

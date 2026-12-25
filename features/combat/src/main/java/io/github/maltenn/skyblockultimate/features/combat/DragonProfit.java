@@ -73,7 +73,7 @@ public final class DragonProfit implements Feature {
     private DragonFight fight;
     private DragonFight recent;
     private Instant hide;
-    private List<Double> damages = List.of();
+    private List<DragonFight.Shown> damages = List.of();
     private ValuePublisher<DragonCards.Card> card;
     private ValuePublisher<Boolean> showing;
     private ValuePublisher<Double> damage;
@@ -197,7 +197,7 @@ public final class DragonProfit implements Feature {
     }
 
     private void ranks(List<String> lines) {
-        var listed = new ArrayList<Double>();
+        var listed = new ArrayList<DragonFight.Shown>();
         for (String line : lines) {
             var match = LineMatcher.once(EndFightPatterns.TAB_DAMAGE, line);
             if (match == null) continue;
@@ -207,7 +207,9 @@ public final class DragonProfit implements Feature {
                 case "b" -> 1e9;
                 default -> 1;
             };
-            listed.add(parse(match.group("damage")) * unit);
+            String damage = match.group("damage");
+            int decimals = damage.indexOf('.') < 0 ? 0 : damage.length() - damage.indexOf('.') - 1;
+            listed.add(new DragonFight.Shown(parse(damage) * unit, unit / Math.pow(10, decimals)));
         }
         if (!listed.isEmpty()) damages = listed;
         if (fight.ranks(damages)) refresh();
