@@ -252,11 +252,8 @@ public final class Timers implements Feature {
             if (slot.spec.letter.equals(fields.get("slot")) || chain.contains(slot)) continue;
             boolean stop = id.equals(slot.stop);
             // A stop or a start says more than a lap, so it wins when both are the same event.
-            if (!stop && id.equals(slot.split) && (slot.clock.state() == RUNNING || !id.equals(slot.start))) {
-                context.scheduler().after(1, () -> slot.lap("trigger"));
-                continue;
-            }
-            if (stop || id.equals(slot.start)) {
+            boolean lap = !stop && id.equals(slot.split) && (slot.clock.state() == RUNNING || !id.equals(slot.start));
+            if (stop || lap || id.equals(slot.start)) {
                 List<Slot> path = new ArrayList<>(chain);
                 if (path.isEmpty() && id.value().startsWith("timers.")) {
                     for (Slot origin : slots) {
@@ -267,7 +264,8 @@ public final class Timers implements Feature {
                 context.scheduler().after(1, () -> {
                     chain = path;
                     try {
-                        slot.automatic(stop, "trigger");
+                        if (lap) slot.lap("trigger");
+                        else slot.automatic(stop, "trigger");
                     } finally {
                         chain = List.of();
                     }

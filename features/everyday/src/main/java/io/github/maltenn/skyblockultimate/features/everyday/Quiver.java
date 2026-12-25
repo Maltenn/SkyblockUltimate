@@ -133,6 +133,7 @@ public final class Quiver implements Feature {
         context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> check(true)));
         context.own(triggers.listen(Id.of("kuudra.run_done"), fields -> check(true)));
         context.own(settings.onChange(SLOT, on -> mark()));
+        context.own(settings.onChange(WARN, limit -> mark()));
         context.own(context.service(SlotOverlays.class).addPlayerSlots(context.featureId(), (slot, item, surface) ->
                 slot == ARROW_SLOT && item.isPresent() && item.get().attribute("quiver_arrow").isPresent() ? mark : Optional.empty()));
         context.scheduler().every(20, this::updateRate);

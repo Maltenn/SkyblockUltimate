@@ -94,7 +94,8 @@ public final class ProfileViewer implements Feature {
         EQUIPMENT.forEach(k -> ids.add("items.equipment_" + k));
         for (String k : List.of("zombie", "spider", "wolf", "enderman", "blaze", "vampire")) ids.add("slayer.level." + k);
         for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) ids.add("dungeons.class_level_" + k);
-        var netOnly = List.of("items.storage_stock", "items.storage_base_value", "items.museum_value", "wardrobe.slot");
+        var netOnly = List.of("items.storage_stock", "items.storage_base_value", "items.museum_value", "wardrobe.slot",
+                "items.essence_owned", "foraging.box_value");
         ids.addAll(netOnly);
         values.get(SkyblockValues.PROFILE).ifPresent(this::select);
         for (String id : ids) {

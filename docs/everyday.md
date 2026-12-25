@@ -128,8 +128,9 @@ and sellable portion. Nothing is uploaded or requested.
   names lack binding data, so their estimate falls under sellable.
   Unpriced items contribute no estimate. Upgrades enter only through the equipped
   wardrobe estimate when fewer than four armor pieces have prices.
-- Personal vault, minions and their storage, essence, quiver, fishing, potion and candy
-  bags, toolkits and Rift inventory remain uncounted.
+- The Personal Vault counts as a place of its own. The quiver and the fishing, bait and potion bags count once you
+  have opened them, essence from its balances, and the shards in your Hunting Box at what `/sbu` last valued it.
+- Placed minions and their storage, the candy bag, toolkits and Rift inventory remain uncounted.
 
 Search settings under `everyday.profile`. `networth` defaults on. `networth_price` defaults
 to `auto` (normal valuation). `instant_sell` tries Bazaar sell, BIN then NPC. `sell_order`
@@ -654,8 +655,8 @@ the reading is old. Open Your Bags to refresh it. Power selection chat updates t
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
 accessory MP and potential recombination gain. Both switches start on. `slots` (off) writes the MP on each
-accessory in the Accessory Bag and the auction menus. Hegemony doubles MP and
-Rift Prism gives 11. Other items use their displayed rarity.
+accessory in the Accessory Bag and the auction menus. Hegemony doubles MP,
+Rift Prism gives 11, and an Abicase adds half your Abiphone contacts once you have opened the phone. Other items use their displayed rarity.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
 `read_age_hours`, `tuning_points`, `tuning` (largest allocations first), `tuning_stale`,
@@ -698,7 +699,9 @@ estimate are excluded from learning.
 Under `everyday.bits`, set `warn_at` from 0 to 20,000 (default 500, zero disables the low
 warning). It resets above 150% of the limit. Empty resets on refill. The switches
 `empty_alert`, `drain_alert`, `no_cookie_alert` and `cookie_tooltip` default on. The tooltip
-projects the whole stack's pool change and extra buff days. Simultaneous warnings share one
+projects the whole stack's pool change and extra buff days. The line for an empty pool ends in **[Bazaar]**, which
+opens the Booster Cookie's page; the [Help key](#help-key) does the same. It is offered only while the Cookie Buff
+runs, because `/bz` needs it. Simultaneous warnings share one
 title and one sound. Drain and waiting warn once per profile per session.
 
 Rules can read `bits.available`, `bits.available_exact`, `bits.per_hour`, `bits.hours_left`,
@@ -723,9 +726,9 @@ Only the balance counts. A payout hidden until the next warp baseline gets no an
 
 ## Local time
 
-Add **Local time** in `/sbu hud` to see your PC clock in SkyBlock, even between events.
-Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and turn on
-`local_seconds` for seconds. The clock follows system time zone changes on its next tick.
+Add **Local time** in `/sbu hud` to see your PC clock, on SkyBlock, in the lobby and in any other world.
+Under `everyday.local_time`, choose `format` (24h by default or 12h) and turn on
+`seconds` for seconds. The clock follows system time zone changes on its next tick.
 
 ## Event timers and long events (#1341)
 
@@ -1200,8 +1203,10 @@ We assume lore includes visible reductions. A server correction with a known sta
 confirmed repeat in the final half-second can reveal a different duration. We learn differences
 greater than 10% from lore. An earlier repeat is ignored as potential spam, and a late reuse
 cannot distinguish cooldown from time spent waiting. Dungeon observations use separate
-`dungeon/` names so Mage reductions do not replace outside lore. We do not calculate Mage
-or Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
+`dungeon/` names so Mage reductions do not replace outside lore. As the Mage of a dungeon run the
+timer starts shorter at once: 25 % plus half your class level, with the level part doubled for the only
+Mage (`dungeon.team_mage_reduction`, needs the Teammates feature). Wither Impact, Speed Boost and Soulcry keep
+their time. The server's own message still corrects it. We do not calculate Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
 Leaving SkyBlock drops running timers.
 
 **Chicken Head.** `You laid an egg!` starts an `Egg` row of five seconds (the hat's lore) with
@@ -1845,8 +1850,12 @@ maximum 1 billion). Each carries `item_id`, `item`, `count`, `value` and `source
 can appear until matched. Corrections adjust live rows and session totals even when
 the original row has expired. They cannot retract triggers already fired.
 
-Outside #358 are hunting-box shards, purse changes (CoinTracker handles coins),
-individual pickups during screens, draggable columns and merging with `items.sack_changes`.
+**Shards and coins.** `shards` (on) lists shards that go straight to the Hunting Box, read from the chat line that names
+them; one that also turns up in the inventory counts once, and sending shards to the box is no loss. `coins` (on) adds one
+row for coins from mobs, which leaves out what a menu paid. Coins count toward the session at once, but they only join a
+list that items have opened, so a purse that ticks up all the time does not keep the card on screen.
+
+Outside #358 are individual pickups during screens, draggable columns and merging with `items.sack_changes`.
 
 ### Not verified yet
 
@@ -1915,7 +1924,10 @@ out of the session, down to zero. With only raw listed, you keep the raw gains.
 A Supercraft is not a find: what it made and used up is taken out of the sack reports of the next
 minute.
 
-**Not done yet.** Direct Hunting Box deposits and drops that only show in chat.
+Shards that go straight to the Hunting Box count from the chat line that names them, once. Moving shards between
+inventory, Bazaar and box counts nothing.
+
+**Not done yet.** A drop that lands neither in the inventory, the sacks nor the Hunting Box.
 
 **Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
 Record a warp, a personal compactor and one Supercraft into the sacks. Check the delay across travel, whether
@@ -2691,20 +2703,25 @@ After `/sbu todo`, use these commands.
   or `clear`. IDs take 1–24 lowercase letters, digits or underscores. Labels take 1–40 characters.
 - `done <id>` adds one completion up to `count <id> <n>` (1–100, default 1). `undo <id>`
   removes one. A finished task ignores further completions until it reopens.
+- `reset <id> minutes <n>` waits 1–1440 minutes, for short ones such as a 25 minute cooldown.
 - `reset <id> once` keeps progress indefinitely. `reset <id> daily [hour]` starts a fresh
   day at local hour 0–23 (default midnight), including daylight saving changes.
   `reset <id> hours <n>` waits 1–168 hours from the final completion.
 - `only <id> [islands...]` limits display and totals to Mod API island IDs. Omit them to clear.
 - `on <id> <trigger> [field=value]` listens for a typed event from an active feature.
   For example, `/sbu todo on runs dungeon.run_finished floor=F7` counts just that floor.
-  `chat <id> <text>` looks for at least three literal characters anywhere in a line, ignoring
-  `[SBU]` lines. Both field values and chat ignore case. Each replaces the other. `off <id>`
+  `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
+  `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
-  and `template routine` adds manual minion and Bazaar checks. `share` gives a clickable copy
+  `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
+  visits there with the chat lines that tick them. `share` gives a clickable copy
   link for definitions only. `import clipboard` or `import <string>` reads a validated
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
-  and overflow. Chat matches are literal even in imported tasks.
+  and overflow.
+  It also reads the to-do shares of SkyHanni and NotEnoughUpdates (`SH:CUSTOMTODO/`, `NEU:CUSTOMTODO/`). Their patterns
+  become plain words with `*`, and no pattern of theirs is ever run. A task that watches the tab list, the action
+  bar or the sidebar, or that resets on a schedule we do not have, is refused with the reason.
 
 Rules can read `todos.open`, `todos.done`, `todos.total`, the first open label `todos.next`
 and the soonest finished task reset `todos.next_reset_seconds`. The last two are absent when
@@ -2933,7 +2950,11 @@ On the Private Island, `/jerry` stays untouched.
 ### Bundled names by destination
 
 Each name sends `warp` followed by that same name. The list and island exceptions ship
-in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server response.
+in `data/everyday/warp_aliases.csv`.
+
+When the server refuses a warp you typed, one line of our own says what it needs:
+**Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
+traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
 
 | Island | Names |
 | --- | --- |
@@ -2979,7 +3000,7 @@ Use `remove zz` to delete a personal entry and reveal any bundled entry. Use `re
 to clear personal entries and the off list. With chat autocomplete active, Tab offers
 up to eight matching names, shortest first, with the command each sends.
 
-Under `everyday.warp_alias`, `enabled`, `built_in` and `hint` default on. The first use
+Under `everyday.warp_alias`, `enabled`, `built_in`, `hint` and `locked` default on. The first use
 of each name per game session shows a three-second line like `/crypt → /warp crypt`.
 The editor stores personal entries in `custom` and space-separated disabled names in `off`.
 Changes apply immediately.
@@ -3232,12 +3253,12 @@ and in the vanilla theme during the live playtest.
 
 ## Help key
 
-Some features offer one small errand: take an item out of your sacks, or call Maddox. The chat line then ends in a button such as
+Some features offer one small errand: take an item out of your sacks, open a product at the Bazaar, or call Maddox. The chat line then ends in a button such as
 **[Fetch 8]**, and one click does it. Or bind **Do what is offered** under Controls (unbound by default) and press it: the newest offer
 goes out. One press or click sends at most one command, through the same limit as the command keys, and each offer is done once.
 Nothing is ever sent by itself.
 
-For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Call`), never a command.
+For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Bazaar`, `Call`), never a command.
 An offer lasts at most ten minutes, a press within 0.4 s of a new offer does nothing, and a button does only its own offer.
 `help.next` holds what the key would do and `help.sent` fires after it. Used by
 [Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
@@ -3379,6 +3400,8 @@ An island inherits held cards from everywhere unless you edit them for that isla
 Open `/sbu hud`, select a tab section and press **H** to pin it. Drag it into place.
 Press **E** before editing for this island only. Use **G** to edit the held layer
 and put Commissions and Powders there to see them only while holding your HUD layer key.
+To have the same cards on other islands, select them and press **W** for every island, or **Ctrl+C**, warp, press
+**E** and **Ctrl+V** for one more.
 The feature is on by default and every card starts hidden. It reads your current tab
 without opening it or changing your Hypixel settings.
 

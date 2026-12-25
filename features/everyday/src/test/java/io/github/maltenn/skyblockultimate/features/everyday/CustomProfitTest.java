@@ -112,6 +112,21 @@ class CustomProfitTest {
         assertEquals(0, coins("total"));
     }
 
+    @Test void shardsCountFromChat() {
+        game.prices().name("SHARD_BIRRIES", "Birries Shard").npc("SHARD_BIRRIES", 100);
+        run("new Mine");
+        run("add Mine Birries Shard");
+        game.accept(new Facts.Chat(GameText.of("CHARM! You charmed the Birries and received 3 Birries Shards!"), false));
+        now = now.plusMillis(600);
+        game.ticks(20);
+        assertEquals(3, items("mine"));
+        game.accept(new Facts.Chat(GameText.of("FUSION! You obtained Birries Shard x2!"), false));
+        game.accept(new Facts.Chat(GameText.of("You sent 2 Birries Shards to your Hunting Box."), false));
+        now = now.plusMillis(600);
+        game.ticks(20);
+        assertEquals(3, items("mine"), "fused and moved shards are not found");
+    }
+
     @Test void transfersMenuAndRebound() {
         make("Mine");
         post(new InventoryShifted(Map.of("COAL", 50)));

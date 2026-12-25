@@ -82,6 +82,9 @@ class PlayerListsTest {
         list.set(id, "hours", "12");
         assertEquals("12 hours after it is done", entry(list, id).detail());
         refused(list, id, "hours", "200", "1-168");
+        list.set(id, "hours", "30 m");
+        assertEquals("30 minutes after it is done", entry(list, id).detail());
+        list.set(id, "hours", "12h");
         refused(list, id, "count", "many", "whole number");
         refused(list, id, "label", "", "name");
         list.set(id, "reset", "once");

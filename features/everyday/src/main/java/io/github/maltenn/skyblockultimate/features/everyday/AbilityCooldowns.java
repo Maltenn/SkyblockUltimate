@@ -57,6 +57,10 @@ public final class AbilityCooldowns implements Feature {
     private static final ValueKey<Long> PICK_LEFT = ValueKey.of("mining.ability_left", Long.class);
     private static final ValueKey<Card> CARD = ValueKey.of("cooldowns.card", Card.class);
 
+    /** Percent, from the teammates of a dungeon run. */
+    private static final ValueKey<Long> MAGE = ValueKey.of("dungeon.team_mage_reduction", Long.class);
+    /** A Mage waits as long as anyone for these. Source: SkyHanni ItemAbility.kt */
+    private static final java.util.Set<String> NOT_REDUCED = java.util.Set.of("Wither Impact", "Speed Boost", "Soulcry");
     private static final String CHICKEN_HEAD = "CHICKEN_HEAD";
     private static final String EGG = "Egg";
     /** From the hat's lore, which names no ability that {@link AbilityLore} could read. */
@@ -163,12 +167,14 @@ public final class AbilityCooldowns implements Feature {
     }
 
     private void use(SkyblockItem item, AbilityLore.Ability ability, CooldownBook.Source source) {
-        begin(ability.name(), now -> book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source));
+        begin(ability.name(), now -> book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source,
+                !NOT_REDUCED.contains(ability.name())));
     }
 
     private void begin(String ability, LongFunction<Entry> start) {
         long now = clock.millis();
         book.dungeon(values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon"));
+        book.mage(values.get(MAGE).orElse(0L));
         Entry previous = book.current(ability);
         if (previous != null && previous.readyMillis() <= now) {
             // Settle a cycle that ended between scheduler ticks before replacing it.
@@ -187,6 +193,7 @@ public final class AbilityCooldowns implements Feature {
     private void correct(SkyblockItem item, double seconds) {
         long now = clock.millis();
         book.dungeon(values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon"));
+        book.mage(values.get(MAGE).orElse(0L));
         var cooling = book.active(now).stream().filter(e -> e.itemId().equals(item.id())).toList();
         String name;
         if (cooling.size() == 1) name = cooling.getFirst().ability();

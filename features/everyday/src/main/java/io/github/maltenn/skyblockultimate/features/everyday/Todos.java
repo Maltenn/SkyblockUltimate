@@ -74,6 +74,8 @@ public final class Todos implements Feature {
     private Subscription listening, chatting, ticking;
     private List<TodoTask> tasks = List.of();
     private final Map<String, TodoState> states = new HashMap<>();
+    /** By task, for those chat can tick. */
+    private final Map<String, TodoWords> words = new HashMap<>();
     private ZoneId zone;
     private boolean invalidZone;
 
@@ -128,8 +130,10 @@ public final class Todos implements Feature {
             zone = ZoneId.of(DEFAULT_ZONE);
             invalidZone = true;
         }
+        words.clear();
+        for (var task : tasks) if (!task.chat().isEmpty()) words.put(task.id(), TodoWords.of(task.chat()));
         boolean listen = tasks.stream().anyMatch(t -> !t.trigger().isEmpty());
-        boolean chat = tasks.stream().anyMatch(t -> !t.chat().isEmpty());
+        boolean chat = !words.isEmpty();
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
         if (!listen && listening != null) {
             listening.close();
@@ -161,7 +165,7 @@ public final class Todos implements Feature {
         if (event.text().startsWith("[SBU]")) return;
         String line = event.text().toLowerCase(Locale.ROOT);
         for (var task : tasks)
-            if (!task.chat().isEmpty() && line.contains(task.chat().toLowerCase(Locale.ROOT))) mark(task, true, "chat");
+            if (words.containsKey(task.id()) && words.get(task.id()).in(line)) mark(task, true, "chat");
     }
 
     private void reload() {

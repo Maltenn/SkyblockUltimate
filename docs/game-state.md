@@ -944,6 +944,7 @@ power wording appears and whether dungeon accessories count double in these menu
 | `menu.magical_power.tuning_points` | unverified · `Tuning Points: 126` on Stats Tuning |
 | `menu.magical_power.unassigned` | observed · `Unassigned Points: 3!!` on a separate line · Skyblocker StatsTuningAdder.java |
 | `menu.magical_power.stat_points` | observed · `Stat has: 34 points` or `Stat has: 1 point` on a stat · SkyHanni StatsTuning.kt |
+| `menu.magical_power.abiphone_contacts` | observed · `Your contacts: 52/60` in the Abiphone menu · SkyHanni MagicalPowerDisplay.kt |
 | `chat.magical_power.selected` | observed · `You selected the Bloody power for your Accessory Bag!` with optional word `power` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.set` | observed · `Your selected power was set to Bloody!` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.auto_tuned` | observed · `Your Tuning Points were auto-assigned as convenience!` · SkyHanni MaxwellApi.kt |
@@ -1797,7 +1798,7 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 ## Shards (#384)
 
 The [Shards card](foraging.md#shards-384) matches whole plain chat lines independently of
-lasso and fishing. The `name` group omits the shard suffix. Where a quantity can appear,
+lasso and fishing. The patterns live in `api.skyblock.ShardLines`; the Pickup log and My profit read the same ones. The `name` group omits the shard suffix. Where a quantity can appear,
 `count` holds just the digits and separators. A missing quantity means one.
 
 | Key | Confidence | Example and checks |
@@ -3899,6 +3900,7 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | --- | --- | --- |
 | `chat.winter.reindrake` | OBSERVED | SkyHanni WinterApi.kt, Feesh ReindrakeSummonedPublisher.kt · `WOAH! [VIP] Georeek summoned a Reindrake from the depths!` |
 | `chat.winter.reindrake_caught` | OBSERVED | Skyblocker SeaCreature.java · `A Reindrake forms from the depths.` |
+| `everyday.warp_alias.refused` | OBSERVED | SkyHanni BurrowWarpHelper.kt, ForagingTutorialQuest.kt · `You haven't unlocked this fast travel destination!` |
 | `chat.season_locked` | OBSERVED | SkyHanni SeasonLockedChat.kt · `Jerry's Workshop is only available during the season of Late Winter!` |
 | `tab.winter.closes_in` | OBSERVED label | SkyHanni TabWidget.kt, Feesh JerryWorkshopTracker.kt · `Island closes in: 1h` (sample time only) |
 | `sidebar.winter.event_start` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Event Start: 2:38` |
@@ -4129,6 +4131,7 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 
 | Pattern | Confidence | Source and examples |
 | --- | --- | --- |
+| `everyday.networth.bag` | OBSERVED (names), UNVERIFIED (page numbers) | SkyHanni HideNotClickableItemsFeature.kt, Feesh BaitUtils.kt · `Fishing Bag`, `Bait Bag`, `Potion Bag`, `(1/2) Potion Bag` |
 | `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
 
 ### Diana gear

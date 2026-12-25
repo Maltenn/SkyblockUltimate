@@ -61,6 +61,19 @@ public interface HelpOffers {
         }
     }
 
+    /** Opens a product's page at the Bazaar, by its plain name. The player still buys it there. */
+    @Experimental
+    record Bazaar(String product) implements Errand {
+        public Bazaar {
+            Objects.requireNonNull(product);
+        }
+
+        @Override
+        public String button() {
+            return "Bazaar";
+        }
+    }
+
     /** Calls a contact on the player's phone. */
     @Experimental
     record Call(Contact contact) implements Errand {

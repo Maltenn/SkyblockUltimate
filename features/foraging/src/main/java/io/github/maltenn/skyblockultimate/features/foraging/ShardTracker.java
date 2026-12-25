@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -20,8 +21,8 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Gain;
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Gain;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Source;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.EnumMap;

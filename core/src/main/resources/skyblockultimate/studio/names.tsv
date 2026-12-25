@@ -749,6 +749,7 @@ dungeon.team_low	Teammates with low health
 dungeon.team_lowest	Teammate with the lowest health
 dungeon.team_lowest_percent	Lowest health in %
 dungeon.team_missing_classes	Classes the team does not have
+dungeon.team_mage_reduction	Cooldown a Mage saves
 dungeon.team_my_class	Your class
 dungeon.team_size	Players in the team
 dungeon.teleport_distance	Distance to the right pad in blocks

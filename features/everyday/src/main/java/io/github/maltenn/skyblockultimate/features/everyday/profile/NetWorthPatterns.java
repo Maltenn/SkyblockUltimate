@@ -8,6 +8,15 @@ final class NetWorthPatterns {
     static final TextPattern SOULBOUND = TextPattern.anchored("everyday.networth.soulbound",
             "Soulbound", "[*] (?:Co-op )?Soulbound [*]", "* Soulbound *", "* Co-op Soulbound *");
 
+    /**
+     * The bags without a menu type of their own. Source: SkyHanni HideNotClickableItemsFeature.kt (Potion Bag),
+     * Feesh BaitUtils.kt (Fishing Bag, Bait Bag); OBSERVED. Page numbers as on the other bags; UNVERIFIED.
+     */
+    static final TextPattern BAG = TextPattern.of("everyday.networth.bag",
+            "(?:\\((?<page>\\d{1,2})/(?<count>\\d{1,2})\\) )?(?<bag>Fishing Bag|Bait Bag|Potion Bag)"
+                    + "(?: \\((?<lastpage>\\d{1,2})/(?<lastcount>\\d{1,2})\\))?",
+            "Fishing Bag", "Bait Bag", "Potion Bag", "(1/2) Potion Bag", "Fishing Bag (2/2)");
+
     static boolean bound(SkyblockItem item) {
         if (item.attributes().containsKey("donated_museum")) return true;
         var expression = SOULBOUND.compiled();

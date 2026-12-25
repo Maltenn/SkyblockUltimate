@@ -12,9 +12,9 @@ final class PickupBook {
     private static final int MAX_PENDING = 256, MAX_KEYS = 4096;
     /**
      * {@code COMPACTED}: what a sack's own compaction removed (#506), counted in the totals but
-     * never shown as a row and never matched against inventory moves.
+     * never shown as a row and never matched against inventory moves. {@code COINS}: from the purse.
      */
-    enum Source { INVENTORY, SACK, SHIFT, COMPACTED }
+    enum Source { INVENTORY, SACK, SHIFT, COMPACTED, COINS }
     record Change(String key, String id, String name, long delta, Source source, double price) {}
     record Result(long remaining, long gainedDelta, double valueDelta) {}
     record Row(String id, String name, long amount, double value, boolean sack, double perMinute) {}
@@ -147,7 +147,8 @@ final class PickupBook {
             row.amount += left;
             row.value += value;
             row.last = now;
-            row.sack |= c.source() == Source.SACK;
+            // Shards sit in the Hunting Box, not in a sack.
+            row.sack |= c.source() == Source.SACK && !c.key().startsWith("SHARD_");
             visible.put(sign, row);
             if (visible.size() > MAX_KEYS) visible.pollFirstEntry();
             if (c.source() == Source.INVENTORY) remember(new Pending(now, c, row, left));

@@ -38,6 +38,8 @@ public final class TodoCommand {
                 if (tasks == null) throw new IllegalArgumentException("Unknown template");
                 var result = book.appendAll(tasks);
                 reply = "Added " + result.added() + ", skipped " + result.skipped();
+                if (op.equals("import") && TodoImport.is(id) && result.added() == 1)
+                    reply = "Added " + tasks.getFirst().label() + ". /sbu todo edit changes it";
             }
             case "share" -> { return new Result("Click to copy to-do list", null, book.share(), null, false); }
             case "clear" -> book = new TodoBook("");
@@ -61,7 +63,7 @@ public final class TodoCommand {
 
     static TodoTask edit(TodoTask task, String op, String text) {
         String reset = task.reset(), trigger = task.trigger(), field = task.field(), value = task.value(), chat = task.chat();
-        int hour = task.hour(), hours = task.hours();
+        int hour = task.hour(), hours = task.hours(), minutes = task.minutes();
         if (text.isEmpty() && !op.equals("only") && !op.equals("off"))
             throw new IllegalArgumentException("Missing " + op + " argument");
         String[] parts = text.split("\\s+", 2);
@@ -70,6 +72,7 @@ public final class TodoCommand {
             if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Use once");
             hour = reset.equals("daily") && parts.length == 2 ? number(parts[1]) : 0;
             hours = reset.equals("hours") && parts.length == 2 ? number(parts[1]) : 0;
+            minutes = reset.equals("minutes") && parts.length == 2 ? number(parts[1]) : 0;
         }
         if (op.equals("on") || op.equals("off") || op.equals("chat")) {
             trigger = op.equals("on") ? parts[0] : "";
@@ -84,6 +87,6 @@ public final class TodoCommand {
         }
         var islands = op.equals("only") ? (text.isEmpty() ? List.<String>of() : List.of(text.split("\\s+"))) : task.islands();
         return new TodoTask(task.id(), op.equals("label") ? text : task.label(), reset, hour, hours,
-                op.equals("count") ? number(text) : task.count(), trigger, field, value, chat, islands);
+                op.equals("count") ? number(text) : task.count(), trigger, field, value, chat, islands, minutes);
     }
 }

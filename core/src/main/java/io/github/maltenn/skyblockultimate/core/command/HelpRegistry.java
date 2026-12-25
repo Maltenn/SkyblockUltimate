@@ -21,6 +21,8 @@ public final class HelpRegistry implements HelpOffers {
     static final long GLANCE_MILLIS = 400;
     private static final Pattern ITEM = Pattern.compile("[A-Z0-9_]{2,64}(?::[0-9]{1,2})?");
 
+    private static final Pattern PRODUCT = Pattern.compile("[A-Za-z][A-Za-z0-9' -]{1,39}");
+
     public enum Result { SENT, WAIT, NOTHING }
 
     /** A chat line with its button. The number names the offer to {@link #click}. */
@@ -135,6 +137,8 @@ public final class HelpRegistry implements HelpOffers {
     static String command(Errand errand) {
         return switch (errand) {
             case Fetch fetch -> "gfs " + fetch.itemId() + " " + fetch.count();
+            // Source: SkyHanni HypixelCommands.kt (bazaar).
+            case Bazaar bazaar -> "bz " + bazaar.product();
             // The contact's name on the server (Skyblocker CallMaddox.java).
             case Call call -> switch (call.contact()) {
                 case MADDOX -> "call slayer";
@@ -143,7 +147,11 @@ public final class HelpRegistry implements HelpOffers {
     }
 
     private static boolean sendable(Errand errand) {
-        return !(errand instanceof Fetch fetch) || fetch.count() <= 9_999_999 && ITEM.matcher(fetch.itemId()).matches();
+        return switch (errand) {
+            case Fetch fetch -> fetch.count() <= 9_999_999 && ITEM.matcher(fetch.itemId()).matches();
+            case Bazaar bazaar -> PRODUCT.matcher(bazaar.product()).matches();
+            case Call ignored -> true;
+        };
     }
 
     private static boolean sameThing(Errand a, Errand b) {

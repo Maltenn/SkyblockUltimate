@@ -27,7 +27,8 @@ final class PlayerLists {
     /** By the setting each is saved in. */
     private static final Map<String, Function<Settings, EditList>> LISTS = Map.of(
             VanillaStyle.SCOREBOARD_LINES.id().value(),
-            settings -> new BoardLinesList(settings, VanillaStyle.SCOREBOARD_LINES, SidebarStyle::seen),
+            PlayerLists::board,
+            VanillaStyle.SCOREBOARD_ADDED.id().value(), PlayerLists::board,
             Todos.TASKS.id().value(), TodoList::new,
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
@@ -35,6 +36,10 @@ final class PlayerLists {
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
     private PlayerLists() {}
+
+    private static EditList board(Settings settings) {
+        return new BoardLinesList(settings, VanillaStyle.SCOREBOARD_LINES, VanillaStyle.SCOREBOARD_ADDED, SidebarStyle::seen);
+    }
 
     static Optional<EditList> of(String setting, Settings settings) {
         return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(settings));

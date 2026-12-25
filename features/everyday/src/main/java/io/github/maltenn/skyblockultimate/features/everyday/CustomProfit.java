@@ -32,8 +32,6 @@ public final class CustomProfit implements Feature {
     static final ValueKey<Panel> CARD = ValueKey.of(ID + ".card", Panel.class);
     private static final ValueKey<Boolean> RECENT = ValueKey.of(ID + ".recent", Boolean.class);
     private static final long RECENT_MS = 180_000;
-    /** A sale can reach the sidebar after its menu closed. */
-    private static final long MENU_MS = 3_000;
     /** A supercraft shows up in the next sack report, at most this much later. */
     private static final long CRAFT_MS = 60_000;
 
@@ -76,8 +74,8 @@ public final class CustomProfit implements Feature {
     private ValuePublisher<Panel> card;
     private ValuePublisher<Boolean> recent;
     private long ready;
-    private boolean menuOpen;
-    private long menuClosed = -MENU_MS;
+    private final MenuCoins menuCoins = new MenuCoins();
+    private ShardDesk shards;
     private long craftedAt = Long.MIN_VALUE;
     /** What supercrafts made (above 0) and used up (below 0) that no sack report showed yet. */
     private final Map<String, Long> crafted = new HashMap<>();
@@ -150,7 +148,12 @@ public final class CustomProfit implements Feature {
     }
 
     private void listen() {
-        listeners.add(context.on(ItemGained.class, e -> queue(e.priceKey(), e.name(), e.count())));
+        shards = new ShardDesk(clock);
+        shards.listen(context.service(ChatPatterns.class), context.featureId(), listeners::add);
+        listeners.add(context.on(ItemGained.class, e -> {
+            shards.inventory(e.priceKey(), e.count());
+            queue(e.priceKey(), e.name(), e.count());
+        }));
         listeners.add(context.on(ItemLost.class, e -> queue(e.priceKey(), e.name(), -e.count())));
         listeners.add(context.on(InventoryShifted.class, e -> {
             flush();
@@ -163,8 +166,7 @@ public final class CustomProfit implements Feature {
         listeners.add(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUPERCRAFTED, this::supercraft));
         listeners.add(context.on(PurseChanged.class, e -> purse(e.difference())));
         listeners.add(context.on(MenuChanged.class, e -> {
-            menuOpen = e.menu().isPresent();
-            menuClosed = clock.millis();
+            menuCoins.menu(e.menu().isPresent(), clock.millis());
         }));
         listeners.add(context.on(PricesUpdated.class, e -> reprice()));
         listeners.add(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
@@ -179,6 +181,7 @@ public final class CustomProfit implements Feature {
         }));
         // Reuse one scheduled task. The scoped scheduler retains every one-shot handle until travel.
         listeners.add(context.scheduler().every(1, this::flush));
+        listeners.add(context.scheduler().every(10, this::boxed));
         listeners.add(context.scheduler().every(20, this::refresh));
     }
 
@@ -217,6 +220,19 @@ public final class CustomProfit implements Feature {
         if (clock.millis() >= ready) inventory.add(new Move(key, name, count));
     }
 
+    /** Shards that went into the Hunting Box. */
+    private void boxed() {
+        var found = shards.take();
+        if (found.isEmpty()) return;
+        flush();
+        for (var shard : found) {
+            var move = new Move(shard.key(), shard.name(), shard.count());
+            if (shard.sent()) move(move, PickupBook.Source.SACK, null, 0, false);
+            else move(move, PickupBook.Source.SACK, null, 0);
+        }
+        publishChanges();
+    }
+
     private void flush() {
         if (inventory.isEmpty()) return;
         for (Move move : inventory) {
@@ -230,7 +246,7 @@ public final class CustomProfit implements Feature {
     /** Coins from mobs, bounties and the like. What a menu paid out is a sale, not what the place gave. */
     private void purse(long difference) {
         long now = clock.millis();
-        if (difference <= 0 || now < ready || menuOpen || now - menuClosed < MENU_MS) return;
+        if (now < ready || !menuCoins.found(difference, now)) return;
         for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.count(COINS, difference);
         publishChanges();
     }
@@ -316,13 +332,18 @@ public final class CustomProfit implements Feature {
     }
 
     private void move(Move move, PickupBook.Source source, String product, long seconds) {
+        move(move, source, product, seconds, true);
+    }
+
+    /** @param counts false for a move that can only undo a loss seen before it */
+    private void move(Move move, PickupBook.Source source, String product, long seconds, boolean counts) {
         var targets = index.get(move.key());
         if (targets == null) return;
         long now = clock.millis();
         for (Account a : targets) {
             if (product != null && !a.spec.items().containsKey(product)) continue;
             a.roll();
-            boolean credit = a.here || source == PickupBook.Source.SACK && a.basket.inWindow(now, seconds);
+            boolean credit = counts && (a.here || source == PickupBook.Source.SACK && a.basket.inWindow(now, seconds));
             long delta = a.basket.apply(a.tracker, now, move, source, credit, product != null);
             if (delta == 0) continue;
             a.active();

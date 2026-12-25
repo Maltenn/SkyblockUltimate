@@ -6,6 +6,7 @@ final class NetWorth {
     enum Category {
         ARMOR("Armor"), EQUIPMENT("Equipment"), INVENTORY("Inventory"), WARDROBE("Wardrobe"),
         ACCESSORIES("Accessory bag"), PETS("Pets"), SACKS("Sacks"), STORAGE("Storage"),
+        QUIVER("Quiver"), FISHING_BAG("Fishing bag"), POTION_BAG("Potion bag"), ESSENCE("Essence"), SHARDS("Hunting Box"),
         MUSEUM("Museum"), PURSE("Purse"), BANK("Bank");
 
         final String label;

@@ -111,6 +111,7 @@ class TeammatesTest {
         assertEquals("berserk,healer", values.get(MISSING_CLASSES).orElseThrow());
         assertTrue(card().contains("Missing: Berserk, Healer"), card());
         assertTrue(card().contains("Doubled: Mage ×2"));
+        assertEquals(45L, values.get(MAGE_REDUCTION).orElseThrow(), "two Mages, level 40");
         assertTrue(card().contains("Sun"));
         assertTrue(card().contains("Ult ready"));
         settings.set(SHOW_SELF, false);

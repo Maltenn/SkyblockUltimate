@@ -329,7 +329,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
-| Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
+| Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint`, `.locked` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
@@ -572,6 +572,12 @@ order; until you do, the server's order stays. A line you never chose about alwa
 the server puts it after. Lines without a word of their own, such as event timers, go by **Other lines**.
 It is saved in `appearance.game_ui.scoreboard_lines`. The game's own scoreboard is not changed.
 
+**New** adds up to twelve lines of your own that the server does not send. Pick a ready-made one (Bank, Magical Power,
+Mithril, Gemstone or Glacite Powder, Cold, Party, Mayor, Pet, Arrows, Dark Auction, Ping and others) or write one with any
+value in braces, as in a widget: `{skyblock.bank:short}`. It moves and switches off like the rest. A line of yours is left
+out while its value is unknown or zero, and while the server sends a line of the same name. Saved in
+`appearance.game_ui.scoreboard_added`.
+
 ### Build your own widgets and rules
 
 `/sbu widget edit`, `/sbu rule edit` or **Widgets & rules** in the settings (under Everyday) opens one screen for
@@ -728,8 +734,8 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
 
 [Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
-(Long, 0–23) each second even with the card hidden. Set `everyday.event_timers.local_format`
-to `24h` (default) or `12h` and `everyday.event_timers.local_seconds` to show seconds (default off).
+(Long, 0–23) each second even with the card hidden, also outside SkyBlock. Set `everyday.local_time.format`
+to `24h` (default) or `12h` and `everyday.local_time.seconds` to show seconds (default off).
 For a late-night reminder, try
 `/sbu rule add late trigger event.started if clock.local_hour >= 23 do chat "Late start for {name}"`.
 
@@ -1267,7 +1273,7 @@ The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
 [Teammates](dungeons.md#teammates-dungeonsteammates-392) supplies `dungeon.team_size`,
 `dungeon.team_alive`, `dungeon.team_dead`, `dungeon.team_low`, `dungeon.team_lowest`,
 `dungeon.team_lowest_percent`, `dungeon.team_deaths`, `dungeon.team_missing_classes`,
-`dungeon.team_my_class` and the HUD view `dungeon.team_card`. Rules can use
+`dungeon.team_my_class`, `dungeon.team_mage_reduction` (percent off a Mage's cooldowns, for you as Mage) and the HUD view `dungeon.team_card`. Rules can use
 `dungeon.teammate_low` (`player`, `class`, `health`, `percent`), `dungeon.teammate_died`
 (`player`, `class`, `deaths`, `seconds`, `self`) and `dungeon.teammate_revived`
 (`player`, `class`, `by`, `dead_seconds`, `self`).

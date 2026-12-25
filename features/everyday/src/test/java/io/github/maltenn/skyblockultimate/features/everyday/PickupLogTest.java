@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -60,6 +61,63 @@ class PickupLogTest {
     private void sack(String amount) {
         post(new ChatReceived("[Sacks] " + amount + " items. (Last 30s.)",
                 List.of(amount + " Coal (Mining Sack)")));
+    }
+
+    private void say(String line) {
+        replay.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void half() {
+        now = now.plusMillis(600);
+        replay.ticks(20);
+    }
+
+    @Test void shardsForTheHuntingBox() {
+        replay.prices().name("SHARD_BIRRIES", "Birries Shard").npc("SHARD_BIRRIES", 100);
+        settings.set(PickupLog.SESSION, false);
+        say("LASSO! You caught x2 Birries Shards!");
+        half();
+        assertEquals(2L, values.get(PickupLog.LAST_COUNT).orElseThrow());
+        assertEquals("hunting_box", fields.getLast().get("source"));
+        assertEquals(200, values.get(PickupLog.TOTAL).orElseThrow());
+        assertFalse(PickupDisplay.content(values).toString().contains("(sack)"));
+        // One that reached the inventory as well counts once, and sending it on is neither a gain nor a loss.
+        post(new ItemGained("ATTRIBUTE_SHARD", "SHARD_BIRRIES", "Birries Shard", 1));
+        say("You caught a Birries Shard!");
+        half();
+        assertEquals(3, values.get(PickupLog.ITEMS).orElseThrow());
+        now = now.plusSeconds(20);
+        post(new ItemLost("ATTRIBUTE_SHARD", "SHARD_BIRRIES", "Birries Shard", 1));
+        say("You sent a Birries Shard to your Hunting Box.");
+        half();
+        assertEquals(3, values.get(PickupLog.ITEMS).orElseThrow());
+        settings.set(PickupLog.SHARDS, false);
+        say("You caught a Birries Shard!");
+        half();
+        assertEquals(3, values.get(PickupLog.ITEMS).orElseThrow());
+    }
+
+    @Test void coinsFromMobsAreALineOfTheirOwn() {
+        settings.set(PickupLog.SESSION, false);
+        post(new PurseChanged(1000, 1500));
+        post(new PurseChanged(1500, 2500));
+        post(new PurseChanged(2500, 500));
+        half();
+        assertTrue(values.get(PickupLog.PANEL).isEmpty(), "coins do not open the card");
+        post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
+        half();
+        assertTrue(PickupDisplay.content(values).toString().contains("+1.5k"), PickupDisplay.content(values).toString());
+        assertEquals(1500, values.get(PickupLog.TOTAL).orElseThrow());
+        assertEquals(1, values.get(PickupLog.ITEMS).orElseThrow());
+        assertEquals(List.of("pickup.item"), fired, "the dirt");
+        now = now.plusSeconds(20);
+        post(new PurseChanged(500, 600));
+        half();
+        assertFalse(PickupDisplay.content(values).toString().contains("+100"));
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Shop"), 54));
+        post(new PurseChanged(500, 9000));
+        half();
+        assertEquals(1600, values.get(PickupLog.TOTAL).orElseThrow());
     }
 
     @Test void valuesTriggersAndCard() {

@@ -105,6 +105,7 @@ pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log
 what did i just pick up > everyday.pickup_log
+shards in the item log > everyday.pickup_log
 profile viewer > everyday.profile
 networth > everyday.profile
 pv > everyday.profile
@@ -206,3 +207,5 @@ am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
 profit today > everyday.custom_profit
 hide my hand when zooming > everyday.zoom
+real time clock > everyday.local_time
+locked warp > everyday.warp_alias

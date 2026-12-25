@@ -1,11 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
-import static io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source.*;
+import static io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Source.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Gain;
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Gain;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Source;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

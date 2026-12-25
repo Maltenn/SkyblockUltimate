@@ -17,6 +17,9 @@ final class PickupDisplay {
         }
     }
 
+    /** The picture of the coins, which are no item. */
+    static final String COINS = "gold_nugget";
+
     static Panel preview() {
         return new Panel(List.of(
                 new PickupBook.Row("ENCHANTED_DIAMOND", "Enchanted Diamond", 160, 230400, true, 0),
@@ -59,7 +62,8 @@ final class PickupDisplay {
     private static Element line(PickupBook.Row row, boolean npc) {
         String name = row.name() + (row.sack() ? " (sack)" : "");
         String text = Format.signed(row.amount());
-        if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
+        if (row.id().equals(COINS)) text = "+" + Format.shortNumber(row.amount());
+        else if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
         else if (npc) text += " · ?";
         if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
         Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;

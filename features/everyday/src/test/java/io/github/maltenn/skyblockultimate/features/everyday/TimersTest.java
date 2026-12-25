@@ -451,6 +451,22 @@ class TimersTest {
     }
 
     @Test
+    void twoTimersThatLapEachOtherStopThere() {
+        settings.set(A_LAP_ON, "timers.lap");
+        settings.set(B_LAP_ON, "timers.lap");
+        settings.set(B_MODE, "stopwatch");
+        type("start a");
+        type("start b");
+        advance(5);
+        type("lap a");
+        for (int i = 0; i < 20; i++) {
+            advance(1);
+            game.ticks(2);
+        }
+        assertEquals(List.of("a", "b"), fields.stream().filter(f -> f.containsKey("total_tenths")).map(f -> f.get("slot")).toList());
+    }
+
+    @Test
     void lapsSurviveAWarp() {
         type("start a");
         advance(10);
