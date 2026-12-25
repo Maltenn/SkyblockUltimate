@@ -239,6 +239,10 @@ Read the last one before picking up anything the other side started.
   `-PsbuWindow`, `-PsbuLanguage`). The build stops on `String.format` without `Locale.ROOT` and on `.formatted(...)`.
   A new kind of card beside menus also goes into `MenuExtras.around`, so JEI, REI and Reliable Recipe Viewer keep off it.
 
+- **Game test in parts (#1383, 2026-12-25):** every pull request with code runs the full client game test on GitHub in five parts, about 8 minutes;
+  in the cloud `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh [sections]`. All of it must be green, no failure is expected anywhere any more.
+  How to run one section and write a steady check: [testing.md](docs/testing.md#the-game-test).
+
 - **Bug hunt (#985, 2026-12-22):** every module and the engine read for bugs, about 160 fixes; reports in
   [docs/audits/2026-12-22/](docs/audits/2026-12-22/README.md). Its lesson for every feature: **a warp is a restart.** Hypixel opens a new
   connection on each island change, so fields are gone and "warned once" flags forget. Keep such state in the `Tracker` or in

@@ -56,4 +56,33 @@ class MobStateAreaTest {
         assertEquals(34, state.areaRequests().size());
         need.close();
     }
+
+    @Test
+    void impossibleAreasAreNotAskedForAndNothingIsShownWithoutTheHook() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var state = new MobState(new MobReader(catalog),
+                new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var p = new Vec3(0, 64, 0);
+        for (var end : List.of(p.add(-1, 0, 0), p.add(0, .5, 0), p.add(0, 0, Double.NaN), p.add(1e12, 0, 0),
+                p.add(1023, 1023, 1023))) {
+            state.watchArea(p, end).close();
+            state.watchArea(p, end);
+        }
+        for (var corner : List.of(p.add(0, .5, 0), p.add(0, 0, .5), new Vec3(0, Integer.MAX_VALUE, 0))) state.watchColumn(corner);
+        assertTrue(state.areaRequests().isEmpty());
+        state.watchArea(p, p);
+        var read = new BlockArea(p, 1, 1, 1, List.of("minecraft:stone"));
+        var facts = new Facts.Entities("A", 0, 0, 0, List.of(AreaFact.encode(read)));
+        state.accept(facts);
+        assertEquals(List.of(read), state.areas());
+        state.areasAvailable(false);
+        assertTrue(state.areas().isEmpty());
+        state.accept(facts);
+        assertTrue(state.areas().isEmpty());
+        need.close();
+    }
 }

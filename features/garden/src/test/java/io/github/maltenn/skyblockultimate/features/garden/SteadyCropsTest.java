@@ -65,4 +65,45 @@ class SteadyCropsTest {
         assertEquals(List.of(), game.alerts());
         assertEquals(List.of(), game.errors());
     }
+
+    @Test
+    void choicesMadeElsewhereWaitForTheGarden(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var blocks = game.services().steadyBlocks();
+        var settings = game.kernel().settings();
+        var values = game.kernel().services().get(Values.class);
+        settings.set(Setting.toggle("garden.steady_crops.enabled", false), true);
+        game.kernel().features().refresh();
+        for (String island : List.of("dynamic", "hub", "farming_1")) {
+            game.warp("mini1A", island, "Apple", "abc");
+            settings.set(CENTER, false);
+            settings.set(CENTER, true);
+            assertSame(Rule.NONE, blocks.current(), island);
+            assertTrue(values.get(ACTIVE).isEmpty(), island);
+        }
+        settings.set(VARIANTS, false);
+        game.warp("mini2B", "garden", "Apple", "abc");
+        assertEquals(SteadyCropPlan.rule("garden", true, false), blocks.current());
+        // Another Garden server restarts the feature: still one rule, and the same one.
+        game.warp("mini3C", "garden", "Apple", "abc");
+        assertEquals(SteadyCropPlan.rule("garden", true, false), blocks.current());
+        assertEquals(1, blocks.handles());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void saysSoWhenTheHookStopsWorking(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(Setting.toggle("garden.steady_crops.enabled", false), true);
+        game.services().steadyBlocks().report(true);
+        game.warp("mini1A", "garden", "Apple", "abc");
+        assertTrue(values.get(AVAILABLE).orElseThrow());
+        game.services().steadyBlocks().report(false);
+        game.ticks(20);
+        assertFalse(values.get(AVAILABLE).orElseThrow());
+        assertEquals(List.of(), game.errors());
+    }
 }

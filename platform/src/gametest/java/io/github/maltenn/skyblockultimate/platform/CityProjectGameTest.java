@@ -43,7 +43,7 @@ record CityProjectGameTest(ClientGameTestContext context, TestSingleplayerContex
             context.getInput().setCursorPos(pos[0], pos[1]);
             context.waitTicks(8);
             check.accept("City Project leaves tooltip clear", context.computeOnClient(c -> {
-                var tip = TooltipStyle.lastShown(200);
+                var tip = TooltipStyle.lastShown(Pace.recent(200));
                 var card = mod.menuExtras().panelBounds().orElseThrow();
                 return tip != null && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
             }));
