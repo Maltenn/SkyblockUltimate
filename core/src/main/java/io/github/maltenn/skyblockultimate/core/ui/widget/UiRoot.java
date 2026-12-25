@@ -359,6 +359,14 @@ public final class UiRoot {
         return false;
     }
 
+    /**
+     * Whether a key that is still down must not count again: a held Enter would run on from the button that opened a
+     * question into the button that answers it. Space repeats while something is typed.
+     */
+    public boolean heldPress(Key key) {
+        return key == Key.ENTER || key == Key.SPACE && focused instanceof Button;
+    }
+
     /** A typed character: the focused component first, then its parents, then the page. */
     public boolean typed(int codePoint) {
         Component start = focused != null ? focused : holder.content;

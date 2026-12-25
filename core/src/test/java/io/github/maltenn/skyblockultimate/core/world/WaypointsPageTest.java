@@ -262,6 +262,21 @@ class WaypointsPageTest {
         assertTrue(page.label().startsWith("Waypoints, Bank"));
     }
 
+    /** Enter on Import opens the question with its own Import in use: only a new press may answer it. */
+    @Test
+    void aHeldKeyAnswersNoQuestion() {
+        clipboard.set("9 9 9 Bank");
+        root.focus(named("Import"));
+        root.key(new KeyEvent(Key.ENTER, 0));
+        assertEquals("Import", root.focused().label());
+        assertTrue(root.heldPress(Key.ENTER));
+        assertTrue(root.heldPress(Key.SPACE));
+        root.key(new KeyEvent(Key.ESCAPE, 0));
+        root.focus(named("Name"));
+        assertFalse(root.heldPress(Key.SPACE), "typing repeats");
+        assertFalse(root.heldPress(Key.LEFT));
+    }
+
     @Test
     void aWrongPasteSaysWhy() {
         click(named("Import"));
