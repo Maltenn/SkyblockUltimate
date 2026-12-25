@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.sack_pins")
 public final class SackPins implements Feature {
@@ -272,15 +273,22 @@ public final class SackPins implements Feature {
         text.set(names.toString());
         render(rows, off ? "" : (partial && total == 0 ? "?" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
         if (deltas.isEmpty()) return;
+        List<News> news = new ArrayList<>();
         for (var row : rows) {
             if (row.filled() || row.entry().isEmpty()) continue;
             var e = row.entry().get();
             Long delta = deltas.get(e.key());
-            if (delta != null) moved(row.pin(), e, delta);
+            if (delta != null) moved(row.pin(), e, delta, news);
         }
+        // One message can move several pins, and there is one line above the action bar.
+        if (news.size() == 1) alerts.line(news.getFirst().what() + " · " + news.getFirst().stock(), 3);
+        else if (!news.isEmpty()) alerts.line(news.stream().limit(3).map(News::what).collect(Collectors.joining(" · "))
+                + (news.size() > 3 ? " · +" + (news.size() - 3) + " more" : ""), 3);
     }
 
-    private void moved(PinList.Pin pin, SackBook.Entry e, long delta) {
+    private record News(String what, String stock) {}
+
+    private void moved(PinList.Pin pin, SackBook.Entry e, long delta, List<News> news) {
         String id = e.id().orElse("");
         long n = e.amount(), previous = n - delta;
         long goal = pin.goal().orElse(-1), mark = pin.low().orElse(-1);
@@ -291,12 +299,12 @@ public final class SackPins implements Feature {
         String stock = certain ? SackCard.number(n) : amount(e);
         if (previous < goal && n >= goal) {
             triggers.fire(Id.of("items.sack_pin_goal"), Map.of("item", e.name(), "item_id", id, "amount", n, "goal", goal));
-            if (settings.get(GOAL_ALERT)) alerts.line(e.name() + " goal reached · " + stock, 3);
+            if (settings.get(GOAL_ALERT)) news.add(new News(e.name() + " goal reached", stock));
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         if (previous >= mark && n < mark) {
             triggers.fire(Id.of("items.sack_pin_low"), Map.of("item", e.name(), "item_id", id, "amount", n, "low", mark));
-            if (settings.get(LOW_ALERT)) alerts.line(e.name() + " low · " + stock + " left", 3);
+            if (settings.get(LOW_ALERT)) news.add(new News(e.name() + " low", stock + " left"));
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }
