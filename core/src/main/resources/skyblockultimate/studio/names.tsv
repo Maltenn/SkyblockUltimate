@@ -3076,6 +3076,7 @@ world.rift_guide_total	All objectives
 world.rift_last_change	Last seconds gained or lost
 world.rift_lost_session	Rift time lost this session in seconds
 world.rift_max_seconds	Most Rift time
+world.rift_hearts_visible	Splatter hearts in sight
 world.rift_orb_nearest	Distance to the nearest orb in blocks
 world.rift_orbs_visible	Orbs in sight
 world.rift_percent	Rift time left in %

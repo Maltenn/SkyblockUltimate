@@ -17,7 +17,10 @@ final class ChestPatterns {
     /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern END = TextPattern.of("chat.mining.chest_end",
             "\\s*[-=─━–—▬|]{10,}\\s*", "────────────────", "▬".repeat(64));
-    static final List<TextPattern> ALL = List.of(FOUND, OPENED, LOOT, REWARD, END);
+    /** Source: SkyHanni PowderTracker.kt compactor, Skysoft ProfitDropMessages.kt; OBSERVED */
+    static final TextPattern COMPACT = TextPattern.anchored("chat.mining.hard_stone", "COMPACT!",
+            " *COMPACT! You found an? Enchanted Hard Stone! *", "COMPACT! You found an Enchanted Hard Stone!");
+    static final List<TextPattern> ALL = List.of(FOUND, OPENED, LOOT, REWARD, END, COMPACT);
 
     private ChestPatterns() {}
 }

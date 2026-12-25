@@ -32,7 +32,8 @@ class ShardLinesTest {
     }
 
     private static void check(Source source, String text, String name, int count) {
-        assertEquals(new Gain(name, count, source), read(source, text).orElseThrow());
+        var gain = read(source, text).orElseThrow();
+        assertEquals(new Gain(name, count, source), new Gain(gain.name(), gain.count(), gain.source()));
     }
 
     @Test void quantitiesAndNames() {
@@ -50,6 +51,14 @@ class ShardLinesTest {
         check(FUSION, "FUSION! You obtained Water Snake Shard x2! NEW!", "Water Snake", 2);
         assertTrue(read(HUNT, "You caught x0 Birries Shards!").isEmpty());
         assertTrue(read(HUNT, "You caught x10,001 Birries Shards!").isEmpty());
+    }
+
+    @Test void lootShareNamesWhoCaughtIt() {
+        assertEquals("Finch", read(LOOT_SHARE, "LOOT SHARE! You received 2x Birries Shards for assisting Finch!").orElseThrow().by());
+        assertEquals("VirulentNyx", read(LOOT_SHARE,
+                "LOOT SHARE! You received an Areita Shard from VirulentNyx catching an Areita!").orElseThrow().by());
+        assertEquals("", read(LOOT_SHARE, "LOOT SHARE You received a Birries Shard from a friend of yours!").orElseThrow().by());
+        assertEquals("", read(HUNT, "You caught an Inkling Shard!").orElseThrow().by());
     }
 
     @Test void unrelated() {

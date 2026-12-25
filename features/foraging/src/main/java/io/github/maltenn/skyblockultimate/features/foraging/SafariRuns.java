@@ -123,7 +123,8 @@ public final class SafariRuns implements Feature, ModCommands.Command {
         if (values.get(SkyblockValues.ISLAND).map(Islands::id).filter("safari"::equals).isEmpty()) return;
         look();
         if (now.visit == null || !(fields.get("value") instanceof Long value)) return;
-        now.visit = now.visit.caught(String.valueOf(fields.get("name")), mine, value);
+        now.visit = now.visit.caught(String.valueOf(fields.get("name")), mine, value,
+                String.valueOf(fields.getOrDefault("by", "")));
         tracker.setLabel("open", now.server + "|" + now.visit.encode());
         show();
     }

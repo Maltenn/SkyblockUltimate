@@ -5080,6 +5080,15 @@ balance pattern is verified, including fractions. The [Motes patterns](game-stat
 cover bare Grubber prices and orb pickups with or without time recovery. Only balance changes
 count toward earnings, so a pickup message alone cannot inflate the total.
 
+## Splatter hearts (`world.rift_hearts`)
+
+On by default in Stillgore Château and the Oubliette. A red box marks each heart a Splatter leaves, within `range`
+(24 blocks, 8–32), the nearest eight, only with a clear line to it. It goes as soon as the heart stops sending
+particles (300 ms). `world.rift_hearts_visible` counts them. Nothing is read anywhere else.
+
+The signal is SkyHanni's: a heart particle packet with count 3 and speed 0. Not checked live: other hearts with the same
+packet, and the height of the box.
+
 ## Motes orbs (`world.rift_orbs`)
 
 On by default in the Rift. A purple box and distance label follow a flying orb.
@@ -5783,7 +5792,9 @@ change. Auto aims for Timite unless your inventory contains a Chrono Pickaxe.
 Passing Timite with that target shows the Chrono requirement.
 
 Only an evolution the client saw starts an expiry clock, even for another
-player's ore. A pane already evolved on arrival has unknown age. Each stage
+player's ore, up to 48 blocks away, so an ore you walk back to still has its time. While you hold
+a mining tool, a pane within 8 blocks that you can see and that was evolved before you came gets
+the most it can have left, such as `<5s`. It teaches the mod nothing, and never starts anew. Each stage
 starts its own clock. The last seconds show a label and outline, both
 occluded by walls. Nothing controls the gun or sends messages.
 
@@ -5817,9 +5828,10 @@ Under `world.timite_`, values are `active`, `youngite`, `timite`, `obsolite`,
 and `obsolite_ms`. Triggers are `evolved` (to, ms, learned), `mined`
 (ore, count, session) and `highlite` (craftable).
 
-Cost is one three-ID watch, no scans and at most 32 nearest marks.
+Cost is one three-ID watch and at most 64 marks. A mining tool in hand adds one look at the panes within
+8 blocks a second, for ores that were evolved before.
 One task runs every two ticks during a hold or every second with marks.
-Otherwise only a pending card timeout can wake the feature.
+With no tool in hand and no marks only a pending card timeout can wake the feature.
 
 **Not verified yet**
 
@@ -5830,8 +5842,8 @@ for evolution, expiry, wrong tools or Rift time from Timite.
 
 **Not done yet**
 
-No Rift-time estimate, reset command, whole-Rift card, sacks, scan for
-pre-existing ores or automatic stop.
+Sacks and automatic stop. Rift time is the card right above, and `/sbu tracker reset` starts a new session.
+The session stands still while the trackers are paused.
 
 ## Punchcard and Craft Room (`world.rift_crafting`)
 
@@ -8725,7 +8737,8 @@ for all levels. Single books also match their shown enchant name. Set `max_value
 from 0 to 100,000,000 coins. Zero disables the price rule.
 
 `menus` and `inventory` start on, `hotbar` off. `level` keeps the aqua Roman numeral
-on marked single-enchant books. `tooltip` explains the mark and shows the price when
+on marked single-enchant books. `while_fishing` (off) shows marks and hints only with the line out and for five
+minutes after it. `tooltip` explains the mark and shows the price when
 known. Both start on. Locked items keep their lock indicator.
 
 `fishing.junk_books` counts marked books in player slots 0–35, including stacks.
@@ -9335,7 +9348,9 @@ within three blocks of your own hook, from 5 ticks before to 20 ticks after it w
 flies away from you. The name ends with the item or after five seconds. `Shape.Tag` draws it where the
 item is in each frame, never through blocks.
 
-Coins and other items without SkyBlock data get no name: the chat line already says how many coins.
+Coins come up as a head without SkyBlock data. The mod knows five skins (SkyHanni-REPO, MIT) and writes `Coins`,
+or `Coins · 36.1k` once the `GOOD CATCH!` line says how many. `show_from` hides smaller amounts. Other items without
+SkyBlock data get no name.
 
 ### Not verified yet
 

@@ -118,7 +118,7 @@ final class TimiteDisplay {
             Vec3 b = mark.position();
             int color = mark.ore() == Ore.TIMITE ? 0xFF5A7BFF : 0xFFB04FE0;
             list.add(new Shape.Outline(Box.block((int) b.x(), (int) b.y(), (int) b.z()), color, false, false));
-            if (!b.equals(p)) list.add(new Shape.Label(b.add(.5, 1.25, .5), mark.seconds() + "s", color, false, false));
+            if (!b.equals(p)) list.add(new Shape.Label(b.add(.5, 1.25, .5), mark.text(), color, false, false));
         }
         shapes.set(List.copyOf(list));
     }

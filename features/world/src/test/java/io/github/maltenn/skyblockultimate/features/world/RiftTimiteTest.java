@@ -239,4 +239,40 @@ class RiftTimiteTest {
         game.kernel().events().post(new ItemGained("TIMITE", "TIMITE", "", 3));
         assertEquals(3L, values.get(TIMITE).orElseThrow());
     }
+
+    @Test
+    void oresAgedBeforeYouCameAreMarkedWhenYouHoldTheTool() {
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            public boolean available() { return true; }
+            public List<VisibleBlock> near(Set<String> ids, int radius) {
+                assertEquals(AGED, ids);
+                return List.of(new VisibleBlock(TIMITE_BLOCK, p, 0, 0));
+            }
+        });
+        area("Continuum");
+        game.ticks(20);
+        now += 26_000;
+        game.ticks(20);
+        assertTrue(shapes().isEmpty());
+        held.set(new SkyblockItem("EON_PICKAXE", Optional.empty(), "Eon Pickaxe", List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()));
+        game.ticks(20);
+        assertTrue(shapes().isEmpty());
+        now += 26_000;
+        game.ticks(20);
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("<5s")), shapes().toString());
+    }
+
+    @Test
+    void pausedTrackersCountNothing() {
+        area("Continuum");
+        game.prices().motes("TIMITE", 100);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).setPaused(true);
+        mine(TIMITE_BLOCK, "TIMITE", 1);
+        assertTrue(values.get(TIMITE).isEmpty());
+        assertTrue(values.get(MOTES).isEmpty());
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).setPaused(false);
+        mine(TIMITE_BLOCK, "TIMITE", 2);
+        assertEquals(2L, values.get(TIMITE).orElseThrow());
+    }
 }

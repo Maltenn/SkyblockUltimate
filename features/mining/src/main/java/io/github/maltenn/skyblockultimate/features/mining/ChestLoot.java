@@ -110,6 +110,7 @@ public final class ChestLoot implements Feature {
         for (var pattern : List.of(ChestPatterns.OPENED, ChestPatterns.LOOT, ChestPatterns.REWARD, ChestPatterns.END)) {
             context.own(chat.on(context.featureId(), pattern, line -> reader.accept(line, clock.millis()).ifPresent(this::record)));
         }
+        context.own(chat.on(context.featureId(), ChestPatterns.COMPACT, ignored -> stone()));
         context.own(chat.on(context.featureId(), NucleusPatterns.PROFESSOR, line -> {
             parts.professor(line);
             parts();
@@ -156,15 +157,28 @@ public final class ChestLoot implements Feature {
         }
         // An opening whose rewards never came through is not a chest worth nothing.
         if (reward.items().isEmpty() && reward.powder().isEmpty()) return;
-        tracker.add(CHESTS_COUNTER, 1);
+        if (!tracker.count(CHESTS_COUNTER, 1)) {
+            reward.items().forEach(parts::found);
+            parts();
+            return;
+        }
         var names = names();
         boolean grown = false;
         for (var item : reward.items().entrySet()) {
-            tracker.add(COUNT + item.getKey(), item.getValue());
+            tracker.count(COUNT + item.getKey(), item.getValue());
             parts.found(item.getKey(), item.getValue());
             grown |= names.add(item.getKey());
         }
         if (grown) tracker.setLabel(NAMES, String.join("\n", names));
+        until = clock.millis() + RECENT_MILLIS;
+        publish();
+    }
+
+    /** The stone between two chests, made smaller by the tool. Only a player who opens chests gets it on this card. */
+    private void stone() {
+        if (clock.millis() >= until || !tracker.count(COUNT + ChestLootPrices.STONE, 1)) return;
+        var names = names();
+        if (names.add(ChestLootPrices.STONE)) tracker.setLabel(NAMES, String.join("\n", names));
         until = clock.millis() + RECENT_MILLIS;
         publish();
     }
@@ -177,7 +191,7 @@ public final class ChestLoot implements Feature {
     }
 
     private void publish() {
-        double worth = 0, hourly = 0, all = 0;
+        double worth = 0, hourly = 0, all = 0, mined = 0;
         boolean partial = false, totalPartial = false;
         var groups = new HashMap<String, double[]>();
         for (String name : names()) {
@@ -187,6 +201,7 @@ public final class ChestLoot implements Feature {
             totalPartial |= unit <= 0 && ever > 0;
             if (count <= 0) continue;
             worth += count * unit;
+            if (name.equals(ChestLootPrices.STONE)) mined = count * unit;
             hourly += tracker.perHour(COUNT + name) * unit;
             partial |= unit <= 0;
             var sum = groups.computeIfAbsent(ChestLootPrices.group(name), ignored -> new double[3]);
@@ -203,7 +218,7 @@ public final class ChestLoot implements Feature {
         chestsTotal.set((long) tracker.total(CHESTS_COUNTER));
         coins.set(Math.round(worth));
         perHour.set(Math.round(hourly));
-        if (opened > 0) perChest.set(Math.round(worth / opened));
+        if (opened > 0) perChest.set(Math.round((worth - mined) / opened));
         else perChest.clear();
         total.set(Math.round(all));
         recent.set(clock.millis() < until);

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 class JunkBooksTest {
+    private Instant now = Instant.EPOCH;
     private ReplayHarness game;
     private Settings settings;
     private final List<Map<String, Object>> events = new ArrayList<>();
@@ -32,7 +33,7 @@ class JunkBooksTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("fishing.junk_books"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only);
+        game = ReplayHarness.withServices(folder, () -> now, only);
         settings = game.kernel().settings();
         settings.set(MAX_VALUE, 20_000L);
         game.prices().bazaar("ENCHANTMENT_FRAIL_6", 4000, 3200)
@@ -184,5 +185,26 @@ class JunkBooksTest {
         carry(valuable);
         assertEquals(1L, game.session().values().get(COUNT).orElseThrow());
         assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void marksOnlyAroundFishingWhenAsked() {
+        var slots = game.services().slotOverlays();
+        var item = Optional.of(listed);
+        settings.set(FISHING, true);
+        assertTrue(slots.decoration(listed, Optional.empty()).isEmpty());
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isEmpty());
+        assertTrue(game.services().tooltips().lines(listed).isEmpty());
+        carry(listed);
+        assertEquals(1L, game.session().values().get(COUNT).orElseThrow());
+        var bobber = game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BOBBER_TENTHS);
+        bobber.set(10L);
+        assertTrue(slots.decoration(listed, Optional.empty()).isPresent());
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isPresent());
+        bobber.clear();
+        assertTrue(slots.decoration(listed, Optional.empty()).isPresent());
+        now = Instant.EPOCH.plusSeconds(301);
+        game.ticks(20);
+        assertTrue(slots.decoration(listed, Optional.empty()).isEmpty());
     }
 }

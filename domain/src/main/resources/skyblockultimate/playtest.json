@@ -5591,7 +5591,8 @@
             "Whole bodies fade, armor and mounts too",
             "The one fighting you turns solid, names stay",
             "Rare creatures stay solid",
-            "The name follows your catch, never theirs"
+            "The name follows your catch, never theirs",
+            "Coins say Coins, with the amount from chat"
           ],
           "features": [
             "fish-quiet-common",
@@ -6348,6 +6349,7 @@
           "judge": [
             "Chests counts each treasure chest once",
             "Item counts match the chat",
+            "COMPACT! lines count as Enchanted Hard Stone",
             "Structure chest is not counted",
             "Robot parts match your bag and sacks"
           ],
@@ -7775,6 +7777,7 @@
             "Each nest goes once searched; none marked unseen",
             "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
+            "In a group: /sbu safari names who caught what",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
             "The line to the next place can be walked",
@@ -11064,18 +11067,22 @@
           "todo": [
             "Walk past all six effigy marks",
             "Look at the card before you walk near one",
-            "Break one that stands"
+            "Break one that stands",
+            "Kill a Splatter and look at its hearts"
           ],
           "judge": [
             "Each mark sits at the foot of its effigy",
             "Numbers match the order of the sidebar symbols",
-            "Card tells all six; red sidebar symbols are broken ones"
+            "Card tells all six; red sidebar symbols are broken ones",
+            "Each heart in sight has a red box that goes with it"
           ],
           "features": [
-            "rift-effigy"
+            "rift-effigy",
+            "rift-splatter"
           ],
           "enable": [
-            "world.rift_effigies"
+            "world.rift_effigies",
+            "world.rift_hearts"
           ]
         },
         {
@@ -11165,6 +11172,7 @@
           "judge": [
             "Countdown matches the change, Stop on time",
             "Expiry label only in the last seconds",
+            "An ore aged before you came: gone before <5s ends",
             "Card counts ores and Motes, no card on arrival",
             "Note the Obsolite block id",
             "Note the Highlite recipe amounts",
