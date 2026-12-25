@@ -173,9 +173,11 @@ Found while reading every setting (#1375, PRs 1425 and 1484). Nothing here is ch
 
 *Marc · 5 min*
 
-Your idea of a browser for other players' setups, with a Featured tab for creators. Plan and clickable mockup are ready, nothing is built.
+Your idea of a browser for other players' setups, with a Featured tab for creators. Featured is built (`/sbu pack featured`) with three samples of ours. Community is a plan.
 
-**Recommended:** Build Featured now, it needs no server. Community opens with the online service at the beta.
+**Your part:** say what to change, and which creators to ask first (Lucas?). With Lucas: should Community get a report button (plan, section 8)?
+
+**Recommended:** Community opens with the online service at the beta.
 
 Links: [Mockup](https://claude.ai/artifact/FNyCQVQp58ogz91ScrNbVX), [plan](design/pack-browser/README.md), [#1507](https://github.com/Maltenn/SkyblockUltimate/issues/1507)
 

@@ -365,4 +365,139 @@ class PacksTest {
         assertTrue(plan.hud().orElseThrow().at(null, Id.of("custom.widget1")).isEmpty());
         assertTrue(plan.open(Part.RULES));
     }
+
+    // Exactly like theirs, and trying one ------------------------------------------------------
+
+    @Test
+    void exactlyLikeTheirsSetsTheRestBackToDefault() {
+        friend.settings.reset(PESTS);
+        friend.settings.reset(COLOR);
+        friend.settings.set(PackHome.AT, 6L);
+        me.settings.set(PackHome.TITLE, true);
+        me.settings.set(PackHome.COLOR, "FF112233");
+        me.settings.set(PackHome.NAMES, "Notch");
+        me.settings.set(PackHome.ONLINE, true);
+        var read = ok(code());
+        assertEquals(1, me.packs.plan(read).values().size());
+        var plan = me.packs.plan(read, true);
+        assertEquals("Changes 3, 2 of them back to default", plan.note(Part.SETTINGS));
+        me.packs.add(plan, Set.of(Part.SETTINGS));
+        assertEquals(6L, me.settings.own(PackHome.AT));
+        assertEquals(false, me.settings.own(PackHome.TITLE));
+        assertEquals("FF55FF55", me.settings.own(PackHome.COLOR));
+        // Never a pack's business, so not this either.
+        assertEquals("Notch", me.settings.own(PackHome.NAMES));
+        assertEquals(true, me.settings.own(PackHome.ONLINE));
+        me.packs.undo();
+        assertEquals(true, me.settings.own(PackHome.TITLE));
+        assertEquals("FF112233", me.settings.own(PackHome.COLOR));
+        assertEquals(4L, me.settings.own(PackHome.AT));
+    }
+
+    @Test
+    void aGuardedFeatureStaysOnAlsoThen() {
+        friend.settings.set(PackHome.AT, 6L);
+        friend.settings.set(PackHome.PESTS, false);
+        me.settings.set(PackHome.GUARD, true);
+        me.packs.add(me.packs.plan(ok(code()), true), Set.of(Part.SETTINGS));
+        assertEquals(true, me.settings.own(PackHome.PESTS));
+        assertEquals(true, me.settings.own(PackHome.GUARD));
+    }
+
+    /** Everything a pack can change, as text. */
+    private String state() {
+        return me.settings.toJson() + me.look + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(me.hud)
+                + me.custom.widgets() + me.custom.rules() + me.waypoints.all();
+    }
+
+    private void full() {
+        friend.settings.set(PackHome.AT, 6L);
+        friend.look = "SBU1-theirs";
+        friend.waypoints.replace("hub", List.of(new Waypoint("Bank", 1, 2, 3, -1)));
+        me.waypoints.replace("hub", List.of(new Waypoint("Bank", 7, 7, 7, -1), new Waypoint("Mine", 5, 5, 5, -1)));
+        me.settings.set(PackHome.AT, 2L);
+    }
+
+    @Test
+    void tryingComparesKeepsAndGoesBack() {
+        full();
+        String mine = state();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        assertTrue(me.packs.trying().isPresent());
+        // Changed while trying: comes back with theirs.
+        me.settings.set(PackHome.AT, 7L);
+        String theirs = state();
+        assertFalse(theirs.equals(mine));
+        me.packs.compare(true);
+        assertTrue(me.packs.comparing());
+        assertEquals(mine, state());
+        me.packs.compare(false);
+        assertEquals(theirs, state());
+        me.packs.keepTried();
+        assertTrue(me.packs.trying().isEmpty());
+        assertEquals(theirs, state());
+        me.packs.undo();
+        assertEquals(mine, state());
+        assertTrue(me.packs.trying().isEmpty());
+    }
+
+    @Test
+    void goingBackWhileLookingAtYourOwn() {
+        full();
+        String mine = state();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        me.packs.compare(true);
+        me.packs.undo();
+        assertFalse(me.packs.comparing());
+        me.packs.compare(false);
+        assertEquals(mine, state());
+        assertFalse(me.packs.canUndo());
+    }
+
+    @Test
+    void keepingWhileLookingAtYourOwnKeepsTheirs() {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        String theirs = state();
+        me.packs.compare(true);
+        me.packs.keepTried();
+        assertEquals(theirs, state());
+    }
+
+    @Test
+    void tryingOutlivesARestart() {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), pack("2026-12-20"));
+        var again = new PackHome(me.backups.getParent());
+        assertEquals("Farming day", again.packs.trying().orElseThrow().name());
+        again.packs.keepTried();
+        assertTrue(new PackHome(me.backups.getParent()).packs.trying().isEmpty());
+        assertTrue(again.packs.canUndo());
+    }
+
+    private FeaturedPack pack(String updated) {
+        return new FeaturedPack("farming_day", "Farming day", "Somebody", "Farming", false, false, java.time.LocalDate.parse(updated),
+                io.github.maltenn.skyblockultimate.core.data.VersionRange.ALL, ok(code()));
+    }
+
+    @Test
+    void aFeaturedPackSaysWhenItChanged() {
+        full();
+        var old = pack("2026-12-20");
+        var next = pack("2026-12-24");
+        assertFalse(me.packs.updated(next));
+        var plan = me.packs.plan(old.content());
+        me.packs.tryOut(plan, plan.open(), old);
+        assertFalse(me.packs.updated(next));
+        me.packs.keepTried();
+        assertTrue(me.packs.updated(next));
+        assertFalse(me.packs.updated(old));
+        assertTrue(new PackHome(me.backups.getParent()).packs.updated(next));
+        me.packs.undo();
+        assertFalse(me.packs.updated(next));
+    }
 }

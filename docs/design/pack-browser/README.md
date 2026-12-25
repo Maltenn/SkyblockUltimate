@@ -1,11 +1,11 @@
 # Pack browser: use a creator's setup, share your own
 
-**Status:** proposal, 2026-12-25 (Marc: "What if we had a built in preset browser so people could upload their configs for others
-to use? Maybe even a featured tab for partnered creators"). Nothing is built (issue #1507). [Clickable mockup](https://claude.ai/artifact/FNyCQVQp58ogz91ScrNbVX), source in `mock/` (`node docs/design/pack-browser/mock/build.mjs <out.html>`).
+**Status:** step 1, Featured, is built (2026-12-25) and shows three sample packs of ours until creators send theirs. Community is a plan. (Marc: "What if we had a built in preset browser so people could upload their configs for others
+to use? Maybe even a featured tab for partnered creators". Issue #1507.) [Clickable mockup](https://claude.ai/artifact/FNyCQVQp58ogz91ScrNbVX), source in `mock/` (`node docs/design/pack-browser/mock/build.mjs <out.html>`).
 
 ## 1. In short
 
-- One screen in the mod with three tabs: **Featured** (creators we work with), **Community** (anyone) and **Mine**.
+- One screen in the mod with three parts: **Featured** (creators we work with), **Community** (anyone) and **Mine**.
 - It shares **packs**, not look codes. `/sbu pack` ([customization.md](../../customization.md#your-whole-setup-as-one-pack)) already carries
   settings, look, HUD places, widgets, rules and waypoints, shows every change first and has Undo. A look code
   (`SBU1-`, [style-builder.md](../../style-builder.md) section 9) holds the look alone, too little for "what I see in the video".
@@ -13,7 +13,7 @@ to use? Maybe even a featured tab for partnered creators"). Nothing is built (is
 
 | Step | What | Needs |
 | --- | --- | --- |
-| 1 | Featured tab, `/sbu pack <name>`, Try it, "Exactly like theirs" | Creators who send a pack. No server, no sign-in |
+| 1, built | Featured, `/sbu pack <name>`, Try it, "Exactly like theirs" | Creators who send a pack. No server, no sign-in |
 | 2 | Community tab and Share | The backend public (address, privacy notice, first real sign-in test), report button |
 | 3 | Featured in the launcher, a page for each creator on the website | Step 1, website live |
 
@@ -83,6 +83,8 @@ comparing with one key, and a word that can be said aloud in a video.
 
 ## 7. Build order
 
+Steps 1 to 3 are built, except that the pictures show the look alone, without the cards in their places.
+
 1. `core/pack`: "Exactly like theirs", with tests that no protected setting moves. Try, Keep and Go back on top of the backups.
 2. Data set `packs` with schema, reader and a check that every pack in it still reads with the current mod.
 3. The screen: Featured and Mine, then `/sbu pack <name>`. Pictures through the painter of the styles screen, HUD places added.
@@ -91,6 +93,9 @@ comparing with one key, and a word that can be said aloud in a video.
 
 ## 8. For Marc
 
-1. Is this the right shape, and should step 1 be built now?
-2. Which creators first? Lucas is the natural first pack.
+1. Is this the right shape? Featured is built with it, and easy to change.
+2. Which creators first? A real name or setup goes in only once that person has sent it. Lucas is the natural first one.
 3. Community opens with the rest of the online service, so with the beta. Nothing is published before.
+4. **For Marc and Lucas, open: a report button in Community?** On 2026-12-19 you decided against general moderation, so only what players do inside
+   our client gets a report path. A shared pack has a public title and name. Section 5 assumes that this counts; if not, Community starts
+   without reports, and we take a pack down by hand.

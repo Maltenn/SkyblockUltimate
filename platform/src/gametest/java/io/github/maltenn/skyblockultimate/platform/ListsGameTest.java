@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.pack.Pack;
 import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -18,9 +19,12 @@ import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.FeaturedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.TryScreen;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -88,6 +92,7 @@ final class ListsGameTest {
             recent();
             refusal();
             pack();
+            featured();
             fromTheSettings();
             check.accept("the lists send nothing " + sent, sent.stream().allMatch(c -> c.startsWith("sbu ")));
         } finally {
@@ -191,6 +196,79 @@ final class ListsGameTest {
         check.accept("and changes nothing", client(() -> mod.kernel().settings().toJson()).equals(before));
         context.runOnClient(c -> c.keyboardHandler.setClipboard(clipboard));
         context.setScreen(() -> null);
+    }
+
+    /** A featured setup from its tile to the game and back: looked at, tried, compared, taken back, kept and undone. */
+    private void featured() {
+        String before = setup();
+        command("pack featured");
+        context.waitTicks(12);
+        check.accept("/sbu pack featured opens", client(() -> screen() instanceof FeaturedScreen f && f.packs().size() >= 3));
+        context.takeScreenshot("sbu-pack-featured-4");
+        scale(2);
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-pack-featured-2");
+        Rect tile = client(() -> screen() instanceof FeaturedScreen f ? f.tileRect(1) : Rect.EMPTY);
+        press(tile.x() + 10, tile.y() + 10);
+        check.accept("a tile shows what it changes", client(() -> screen() instanceof PackScreen pack && pack.page().asking()
+                && pack.page().label().startsWith("Dungeon run") && pack.page().facts().stream().noneMatch(l -> l.startsWith("Left out"))
+                && pack.page().facts().stream().anyMatch(l -> l.contains("Terminal sounds"))));
+        context.takeScreenshot("sbu-pack-featured-one-2");
+        check.accept("which changes nothing yet", setup().equals(before));
+        control("Try it");
+        check.accept("trying puts it on", client(() -> screen() instanceof TryScreen) && !setup().equals(before));
+        context.takeScreenshot("sbu-pack-try-2");
+        String theirs = setup();
+        Rect hold = client(() -> ((TryScreen) screen()).page().first().bounds());
+        double at = client(() -> (double) Minecraft.getInstance().getWindow().getGuiScale());
+        context.getInput().setCursorPos((hold.x() + 5) * at, (hold.y() + 5) * at);
+        context.waitTicks(2);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        check.accept("held, it shows yours", setup().equals(before));
+        context.takeScreenshot("sbu-pack-try-yours-2");
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        check.accept("let go, theirs again", setup().equals(theirs));
+        type(InputConstants.KEY_ESCAPE);
+        check.accept("Escape leaves it on", client(() -> screen() == null) && setup().equals(theirs));
+        command("pack");
+        context.waitTicks(5);
+        check.accept("/sbu pack asks again", client(() -> screen() instanceof TryScreen));
+        control("Go back");
+        check.accept("going back is as before", client(() -> screen() == null) && setup().equals(before));
+        command("pack quiet_screen");
+        context.waitTicks(5);
+        control("Try it");
+        context.takeScreenshot("sbu-pack-try-quiet-2");
+        control("Keep it");
+        check.accept("kept", client(() -> screen() == null) && !setup().equals(before));
+        command("pack");
+        context.waitTicks(5);
+        control("Undo last");
+        check.accept("and undone", setup().equals(before));
+        type(InputConstants.KEY_ESCAPE);
+        scale(4);
+    }
+
+    /** Everything a pack can change, as the player has it: a default that is written down is still the default. */
+    private String setup() {
+        return client(() -> PackCode.write(mod.packDesk(() -> null).packs().make().pack()));
+    }
+
+    /** Clicks a control of the open page. */
+    private void control(String label) {
+        Rect at = client(() -> ((PageScreen<?>) screen()).page().children().stream().filter(c -> c.label().equals(label)).findFirst()
+                .orElseThrow(() -> new AssertionError(label)).bounds());
+        press(at.x() + 5, at.y() + 5);
+    }
+
+    private void press(double x, double y) {
+        double scale = client(() -> (double) Minecraft.getInstance().getWindow().getGuiScale());
+        context.getInput().setCursorPos(x * scale, y * scale);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
     }
 
     /** An alert that is gone from the screen stands in the list with its feature's switch. */

@@ -126,6 +126,19 @@ public final class PackCode {
         }
     }
 
+    /** What a pack holds that lies open as JSON, as in the live data. Never throws, and changes nothing. */
+    public static Read of(JsonObject pack) {
+        try {
+            JsonObject root = pack.deepCopy();
+            if (!root.has("format")) root.addProperty("format", 1);
+            return decode(root);
+        } catch (IllegalArgumentException wrong) {
+            return new Read.Failed(wrong.getMessage() == null ? CodeText.DAMAGED : wrong.getMessage());
+        } catch (RuntimeException | StackOverflowError wrong) {
+            return new Read.Failed(CodeText.DAMAGED);
+        }
+    }
+
     private static Read decode(JsonObject root) {
         JsonElement format = root.get("format");
         if (format == null) return new Read.Failed(CodeText.DAMAGED);

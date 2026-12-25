@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,28 +31,46 @@ import org.slf4j.LoggerFactory;
 public final class PackScreen extends PageScreen<PackPage> {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
 
-    /** @param folder where pack files are saved */
-    public PackScreen(HudHost host, Packs packs, Path folder, Supplier<Screen> back) {
-        this(host, packs, new Bridge(host.kernel().settings(), folder), back);
+    PackScreen(PackDesk desk) {
+        this(desk, new Bridge(desk));
     }
 
-    private PackScreen(HudHost host, Packs packs, Bridge files, Supplier<Screen> back) {
-        super("Pack", host, new PackPage(packs, StudioScreen.names(), files), back);
+    private PackScreen(PackDesk desk, Bridge files) {
+        super("Pack", desk.host(), new PackPage(desk.packs(), StudioScreen.names(), files), desk.back());
         files.screen = this;
     }
 
     /** What packs are made of in this game. */
     public static Packs packs(Kernel kernel, HudHost host, CustomContent custom, WaypointStore waypoints, Path config) {
-        var catalog = new SettingsCatalog(kernel.modules(), (key, fallback) -> {
-            String full = "skyblockultimate." + key;
-            String text = Words.of(full);
-            return text.equals(full) ? fallback : text;
-        });
-        return new Packs(kernel.settings(), () -> catalog, host.layout(), custom, waypoints, new Worn(kernel.settings()),
+        return new Packs(kernel.settings(), new Catalog(kernel), host.layout(), custom, waypoints, new Worn(kernel.settings()),
                 config.resolve("pack-backups"), () -> {
                     kernel.features().refresh();
                     host.save();
                 }, problem -> LOG.warn("Skyblock Ultimate: {}", problem));
+    }
+
+    /** The settings by the names a player knows. They are made before the game has read its language, so not before they are asked for. */
+    private static final class Catalog implements Supplier<SettingsCatalog> {
+        private final Kernel kernel;
+        private Language language;
+        private SettingsCatalog catalog;
+
+        Catalog(Kernel kernel) {
+            this.kernel = kernel;
+        }
+
+        @Override
+        public SettingsCatalog get() {
+            if (catalog == null || language != Language.getInstance()) {
+                language = Language.getInstance();
+                catalog = new SettingsCatalog(kernel.modules(), (key, fallback) -> {
+                    String full = "skyblockultimate." + key;
+                    String text = Words.of(full);
+                    return text.equals(full) ? fallback : text;
+                });
+            }
+            return catalog;
+        }
     }
 
     /** The same screen with what a code holds, asking whether to add it. */
@@ -108,13 +126,25 @@ public final class PackScreen extends PageScreen<PackPage> {
     }
 
     private static final class Bridge implements PackPage.Host {
+        private final PackDesk desk;
         private final SettingsStore settings;
         private final Path folder;
         private PackScreen screen;
 
-        Bridge(SettingsStore settings, Path folder) {
-            this.settings = settings;
-            this.folder = folder;
+        Bridge(PackDesk desk) {
+            this.desk = desk;
+            settings = desk.host().kernel().settings();
+            folder = desk.folder();
+        }
+
+        @Override
+        public void browse() {
+            desk.open(desk.browse());
+        }
+
+        @Override
+        public void tried() {
+            desk.open(new TryScreen(desk));
         }
 
         @Override
@@ -139,7 +169,7 @@ public final class PackScreen extends PageScreen<PackPage> {
 
         @Override
         public String look(String code) {
-            return new Worn(settings).name(code).map(name -> name + " with its colours, cards and menus").orElse("");
+            return new Worn(settings).name(code).map(name -> name + " with its colors, cards and menus").orElse("");
         }
 
         @Override

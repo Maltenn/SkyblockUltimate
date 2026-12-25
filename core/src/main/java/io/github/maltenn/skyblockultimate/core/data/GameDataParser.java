@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
+import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.core.update.SemVer;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -43,11 +45,16 @@ public final class GameDataParser {
             "notices", Set.of(1),
             "menus", Set.of(1),
             "releases", Set.of(1),
-            "ways", Set.of(1));
+            "ways", Set.of(1),
+            "packs", Set.of(1));
 
     /** Entries of one data set, all files together: the limits of the data repository's schemas. */
     private static final Map<String, Integer> MOST = Map.of("islands", 500, "patterns", 5000, "killswitch", 2000,
-            "notices", 50, "menus", 500, "releases", 100, "ways", 200);
+            "notices", 50, "menus", 500, "releases", 100, "ways", 200,
+            "packs", 40);
+    /** The most text one featured pack may hold: 40 of them have to fit into a release. */
+    static final int MAX_PACK = 64 * 1024;
+    private static final Pattern PACK_ID = Pattern.compile("[a-z][a-z0-9_]{1,31}");
 
     private static final Pattern MINECRAFT = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){1,2}");
     private static final Pattern URL = Pattern.compile("(?i)://|\\bwww\\.|\\b[a-z0-9-]+\\.[a-z]{2,}\\b");
@@ -97,13 +104,15 @@ public final class GameDataParser {
                 : read("releases", "releases", byDataset, problems, GameDataParser::release, previous.releases());
         List<WayFix> ways = !byDataset.containsKey("ways") ? List.of()
                 : read("ways", "ways", byDataset, problems, GameDataParser::way, previous.ways());
+        List<FeaturedPack> packs = !byDataset.containsKey("packs") ? List.of()
+                : read("packs", "packs", byDataset, problems, GameDataParser::pack, previous.packs());
 
         String islandProblem = checkIslands(islands);
         if (islandProblem != null) {
             problems.put("islands", islandProblem);
             islands = previous.islands();
         }
-        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, releases, ways, problems);
+        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, releases, ways, packs, problems);
     }
 
     private static <T> List<T> read(String dataset, String field,
@@ -161,6 +170,7 @@ public final class GameDataParser {
             case Notice n -> n.id().value();
             case MenuLayout m -> m.type();
             case WayFix w -> w.id().value();
+            case FeaturedPack p -> p.id();
             case ModRelease r -> r.version().toString();
             default -> null;
         };
@@ -282,6 +292,39 @@ public final class GameDataParser {
         }
         if (lines.size() > 40) throw new IllegalArgumentException("more than 40 changes");
         return lines;
+    }
+
+    private static FeaturedPack pack(JsonObject o) {
+        String id = string(o, "id");
+        if (!PACK_ID.matcher(id).matches() || FeaturedPack.WORDS.contains(id)) {
+            throw new IllegalArgumentException("bad pack id '" + id + "'");
+        }
+        JsonObject held = o.getAsJsonObject("pack");
+        if (held == null || held.toString().length() > MAX_PACK) {
+            throw new IllegalArgumentException(id + ": no pack, or more than " + MAX_PACK + " characters");
+        }
+        if (!(PackCode.of(held) instanceof PackCode.Read.Ok content)) {
+            throw new IllegalArgumentException(id + ": " + ((PackCode.Read.Failed) PackCode.of(held)).why());
+        }
+        return new FeaturedPack(id, words(o, "name", 32), words(o, "by", 24), words(o, "activity", 24), flag(o, "partner"),
+                flag(o, "sample"), date(string(o, "updated")), versions(o), content);
+    }
+
+    /** A few words for a tile: no link, no colour. */
+    private static String words(JsonObject o, String field, int most) {
+        String value = string(o, field);
+        checkText(field, value, most);
+        if (URL.matcher(value).find()) {
+            throw new IllegalArgumentException("'" + field + "' contains a link");
+        }
+        return value;
+    }
+
+    private static boolean flag(JsonObject o, String field) {
+        if (o.has(field) && !(o.get(field).isJsonPrimitive() && o.getAsJsonPrimitive(field).isBoolean())) {
+            throw new IllegalArgumentException(field + " must be a boolean");
+        }
+        return o.has(field) && o.get(field).getAsBoolean();
     }
 
     private static MenuLayout menu(JsonObject o) {

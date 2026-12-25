@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.pack.Pack;
 import io.github.maltenn.skyblockultimate.core.pack.Pack.Part;
 import io.github.maltenn.skyblockultimate.core.pack.PackCode;
@@ -30,8 +31,8 @@ import java.util.Set;
 
 /**
  * One pack of the player's setup ({@code /sbu pack}): left the parts to take or leave, right what they hold.
- * First it makes the player's own pack. With a friend's code it shows what that would change, and adds it only
- * when Add is pressed.
+ * First it makes the player's own pack. With a friend's code or a featured pack it shows what that would change, and
+ * changes it only when Try it or Add is pressed.
  */
 public final class PackPage extends Component implements CloseButton.Host {
     static final float MAX_W = 460, MAX_H = 250, PAD = 8, ROW = 13, STEP = 20, LABEL = 74, BUTTON_H = 18;
@@ -42,6 +43,12 @@ public final class PackPage extends Component implements CloseButton.Host {
 
         /** What a style code looks like, by name. */
         String look(String code);
+
+        /** Opens the setups people have shared with us. */
+        void browse();
+
+        /** The player tries a pack: the screen makes room for the game. */
+        void tried();
 
         void close();
     }
@@ -60,12 +67,18 @@ public final class PackPage extends Component implements CloseButton.Host {
     private final Button undo = adopt(new Button("Undo last", this::undo));
     private final CloseButton close = adopt(new CloseButton());
     private final Button add = adopt(new Button("Add", this::add));
-    private final Button back = adopt(new Button("Back", () -> make("")));
+    private final Button back = adopt(new Button("Back", this::back));
+    private final Button tryIt = adopt(new Button("Try it", this::tryIt));
+    private final Button browse = adopt(new Button("Featured", () -> host().browse()));
+    private final Toggle exact = adopt(new Toggle("Exactly like theirs", false, on -> replan()));
     private List<Toggle> toggles = List.of();
     private final Set<Part> chosen = EnumSet.noneOf(Part.class);
     private Packs.Made made;
     /** A friend's pack, or null while the player's own is shown. */
     private PackPlan plan;
+    private PackCode.Read.Ok read;
+    /** Which featured pack it is, or null for a friend's code. */
+    private FeaturedPack featured;
     private String message = "";
     private List<Line> lines = List.of();
     private Rect sheet = Rect.EMPTY;
@@ -80,8 +93,14 @@ public final class PackPage extends Component implements CloseButton.Host {
         make("");
     }
 
+    private Host host() {
+        return host;
+    }
+
     private void make(String done) {
         plan = null;
+        read = null;
+        featured = null;
         made = packs.make();
         undo.setEnabled(packs.canUndo());
         choose();
@@ -118,6 +137,7 @@ public final class PackPage extends Component implements CloseButton.Host {
         copy.setEnabled(any);
         save.setEnabled(any);
         add.setEnabled(any);
+        tryIt.setEnabled(any);
         wrapped = -1;
         relayout();
     }
@@ -127,12 +147,55 @@ public final class PackPage extends Component implements CloseButton.Host {
         switch (PackCode.read(text)) {
             case PackCode.Read.Failed(String why) -> say(why);
             case PackCode.Read.Ok ok -> {
-                plan = packs.plan(ok);
-                choose();
-                message = !chosen.isEmpty() ? "" : same() ? "You have all of this already" : "Nothing in this pack can be added here";
-                // Nothing is added by a key that was meant for something else.
-                focus(back);
+                featured = null;
+                // A friend's code gives something to the player's setup; it does not take its place.
+                look(ok, false);
             }
+        }
+    }
+
+    /** Shows what a featured pack would change. */
+    public void show(FeaturedPack pack) {
+        featured = pack;
+        look(pack.content(), true);
+    }
+
+    private void look(PackCode.Read.Ok ok, boolean like) {
+        read = ok;
+        exact.setOn(like && ok.pack().has(Part.SETTINGS));
+        exact.setEnabled(ok.pack().has(Part.SETTINGS));
+        plan = packs.plan(ok, exact.isOn());
+        choose();
+        message = !chosen.isEmpty() ? "" : same() ? "You have all of this already" : "Nothing in this pack can be added here";
+        // Nothing is added by a key that was meant for something else.
+        focus(back);
+    }
+
+    /** The other way of adding it. Parts the player left out stay out. */
+    private void replan() {
+        var out = EnumSet.noneOf(Part.class);
+        for (Part part : Part.values()) if (plan.open(part) && !chosen.contains(part)) out.add(part);
+        plan = packs.plan(read, exact.isOn());
+        choose();
+        for (Part part : out) {
+            chosen.remove(part);
+            toggles.get(part.ordinal()).setOn(false);
+        }
+        message = "";
+        show();
+    }
+
+    private void back() {
+        if (featured != null) host.browse();
+        else make("");
+    }
+
+    private void tryIt() {
+        try {
+            packs.tryOut(plan, chosen, featured);
+            host.tried();
+        } catch (IllegalStateException no) {
+            say(no.getMessage());
         }
     }
 
@@ -174,7 +237,8 @@ public final class PackPage extends Component implements CloseButton.Host {
 
     private void add() {
         try {
-            packs.add(plan, chosen);
+            if (featured != null) packs.add(plan, chosen, featured);
+            else packs.add(plan, chosen);
             make("Added. Undo last takes it back");
         } catch (IllegalStateException no) {
             say(no.getMessage());
@@ -235,15 +299,15 @@ public final class PackPage extends Component implements CloseButton.Host {
     }
 
     private String title() {
-        return plan == null ? "Your pack" : "Add this pack?";
+        return plan == null ? "Your pack" : featured == null ? "Add this pack?" : featured.name();
     }
 
     @Override
     public List<Component> children() {
         var all = new ArrayList<Component>(toggles);
         all.add(rows);
-        if (plan == null) all.addAll(List.of(undo, paste, save, copy));
-        else all.addAll(List.of(back, add));
+        if (plan == null) all.addAll(List.of(browse, undo, paste, save, copy));
+        else all.addAll(List.of(exact, back, add, tryIt));
         all.add(close);
         return all;
     }
@@ -273,10 +337,15 @@ public final class PackPage extends Component implements CloseButton.Host {
                 right -= bw + 4;
             }
             float uw = Math.round(undo.measure(ctx, Constraints.UNBOUNDED).width());
+            float fw = Math.round(browse.measure(ctx, Constraints.UNBOUNDED).width());
+            browse.setBounds(Form.rect(close.bounds().x() - 4 - fw, sheet.y() + 6, fw, BUTTON_H), ctx);
             undo.setBounds(Form.rect(left, foot, uw, BUTTON_H), ctx);
         } else {
-            back.setBounds(Form.rect(right - 48, foot, 48, BUTTON_H), ctx);
-            add.setBounds(Form.rect(right - 48 - 4 - 48, foot, 48, BUTTON_H), ctx);
+            for (Button button : List.of(tryIt, add, back)) {
+                button.setBounds(Form.rect(right - 46, foot, 46, BUTTON_H), ctx);
+                right -= 50;
+            }
+            exact.setBounds(Form.rect(left, foot + 2, right - left, 14), ctx);
         }
         wrap(ctx, rows.bounds().width() - LABEL - 8 - 12);
     }
@@ -307,7 +376,7 @@ public final class PackPage extends Component implements CloseButton.Host {
     @Override
     public boolean onKey(KeyEvent event) {
         if (event.key() == Key.ESCAPE && plan != null) {
-            make("");
+            back();
             return true;
         }
         return false;
@@ -321,8 +390,8 @@ public final class PackPage extends Component implements CloseButton.Host {
         float x = sheet.x() + PAD, width = sheet.width() - 2 * PAD;
         Picker.text(out, ctx, title(), x, sheet.y() + 9, width - CloseButton.SIZE, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
         String hint = !message.isEmpty() ? message : plan == null ? "Pick what to share, or paste a friend's code"
-                : "Nothing changes until you press Add. What it replaces is kept";
-        Picker.text(out, ctx, hint, x, sheet.y() + 24, width, TextStyle.CAPTION, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
+                : (featured != null ? featured.line() + ". " : "") + "Nothing changes until you press Try it or Add";
+        Picker.text(out, ctx, hint, x, sheet.y() + 25, width, TextStyle.CAPTION, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
         Rect list = rows.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, list.x(), list.y(), list.width(), list.height(), Surfaces.round(theme, 2),
                 theme.color(ThemeTokens.SURFACE_SUNKEN));

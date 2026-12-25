@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.pack.PackPolicy;
+import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,5 +76,20 @@ class PackPolicyTest {
             if (PackPolicy.travels(setting) && LOOK_TWICE.matcher(id.substring(id.lastIndexOf('.') + 1)).matches() && !FINE.contains(id)) open.add(id);
         }
         assertEquals(List.of(), open);
+    }
+
+    /** The samples of the Featured page change something here, and nothing in them is unknown or kept out. */
+    @Test
+    void theSamplesFitThisVersion() {
+        assertFalse(FeaturedPack.samples().isEmpty());
+        for (FeaturedPack pack : FeaturedPack.samples()) {
+            assertEquals(List.of(), pack.content().leftOut(), pack.id());
+            pack.content().pack().settings().forEach((id, value) -> {
+                assertTrue(travels(id), id);
+                Setting<?> setting = ALL.stream().filter(s -> s.id().value().equals(id)).findFirst().orElseThrow();
+                Object to = LookPreset.decode(setting, value).orElseThrow(() -> new AssertionError(id + " is not " + value));
+                assertFalse(setting.defaultValue().equals(to), id + " is " + value + " anyway");
+            });
+        }
     }
 }

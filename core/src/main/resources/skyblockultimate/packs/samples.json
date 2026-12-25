@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "farming_day",
+      "name": "Farming day",
+      "activity": "Farming",
+      "by": "Skyblock Ultimate",
+      "sample": true,
+      "updated": "2026-12-25",
+      "pack": {
+        "settings": {
+          "garden.quiet.enabled": true,
+          "garden.steady_crops.enabled": true,
+          "garden.fever_fx.enabled": true,
+          "garden.bps.low_alert": 10,
+          "performance.particles.enabled": true,
+          "everyday.chat_repeat.enabled": true
+        },
+        "look": "SBU1-UkgKJQVQYSi44IWSJlvkxP4",
+        "hud": {
+          "base": {
+            "garden.bps": {
+              "target": "screen",
+              "at": "top_left",
+              "self": "top_left",
+              "x": 6,
+              "y": 60,
+              "scale": 1.0
+            },
+            "garden.best_crop": {
+              "target": "widget:garden.bps",
+              "at": "bottom_left",
+              "self": "top_left",
+              "x": 0,
+              "y": 4,
+              "scale": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dungeon_run",
+      "name": "Dungeon run",
+      "activity": "Dungeons",
+      "by": "Skyblock Ultimate",
+      "sample": true,
+      "updated": "2026-12-25",
+      "pack": {
+        "settings": {
+          "dungeons.term_sounds.enabled": true,
+          "dungeons.save_animation.enabled": true,
+          "performance.dead.enabled": true,
+          "performance.clutter.enabled": true,
+          "performance.drop_outline.enabled": true
+        },
+        "look": "SBU1-UgED4Qxw4QC44N3N2GacEEI",
+        "hud": {
+          "base": {
+            "dungeons.score": {
+              "target": "screen",
+              "at": "top_left",
+              "self": "top_left",
+              "x": 6,
+              "y": 60,
+              "scale": 1.0
+            },
+            "dungeons.splits": {
+              "target": "widget:dungeons.score",
+              "at": "bottom_left",
+              "self": "top_left",
+              "x": 0,
+              "y": 4,
+              "scale": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "quiet_screen",
+      "name": "Quiet screen",
+      "activity": "Everyday",
+      "by": "Skyblock Ultimate",
+      "sample": true,
+      "updated": "2026-12-25",
+      "pack": {
+        "settings": {
+          "performance.particles.enabled": true,
+          "performance.fire.enabled": true,
+          "performance.status_icons.enabled": true,
+          "performance.dead.enabled": true,
+          "everyday.chat_repeat.enabled": true,
+          "items.inventory_tidy.enabled": true
+        },
+        "look": "SBU1-UpAJAytwAUi5oKWSgKZEj4Y"
+      }
+    }
+  ]
+}

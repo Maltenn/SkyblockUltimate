@@ -59,6 +59,7 @@ public final class Packs {
     /** Backups kept; each undo uses up the newest. */
     static final int KEEP = 5;
     private static final Pattern BACKUP = Pattern.compile("before-([0-9]{1,19})\\.json");
+    private static final String TAKEN = "featured.json";
     private static final int MAX_BACKUP = 16 * 1024 * 1024;
 
     /** The mod's whole look, which has a code of its own. */
@@ -147,11 +148,21 @@ public final class Packs {
 
     /** What this pack would change here. Changes nothing. */
     public PackPlan plan(PackCode.Read.Ok read) {
+        return plan(read, false);
+    }
+
+    /**
+     * What this pack would change here. Changes nothing.
+     *
+     * @param exact also sets back to default what the player changed and the pack does not name, so that it looks as
+     *     it does at its maker's. What no pack may change stays also then.
+     */
+    public PackPlan plan(PackCode.Read.Ok read, boolean exact) {
         Pack pack = read.pack();
         var notes = new EnumMap<Part, String>(Part.class);
         var open = EnumSet.noneOf(Part.class);
         var left = new ArrayList<>(read.leftOut());
-        var values = values(pack, notes, left);
+        var values = values(pack, exact, notes, left);
         if (!values.isEmpty()) open.add(Part.SETTINGS);
         Optional<String> style = pack.look().filter(code -> {
             Optional<String> name = look.name(code);
@@ -181,7 +192,7 @@ public final class Packs {
         return new PackPlan(values, style, layout, widgets, rules, places, moves, notes, open, left);
     }
 
-    private List<Value> values(Pack pack, Map<Part, String> notes, List<String> left) {
+    private List<Value> values(Pack pack, boolean exact, Map<Part, String> notes, List<String> left) {
         if (pack.settings().isEmpty()) return List.of();
         var known = known();
         var all = new HashSet<String>();
@@ -192,9 +203,16 @@ public final class Packs {
             all.add(id);
             if (PackPolicy.guards(row.setting()) && Boolean.TRUE.equals(settings.own(row.setting()))) guarded.add(id);
         }
+        var wanted = new LinkedHashMap<>(pack.settings());
+        if (exact) {
+            known.forEach((id, here) -> {
+                Setting<?> setting = here.row().setting();
+                if (!settings.own(setting).equals(setting.defaultValue())) wanted.putIfAbsent(id, json(setting.defaultValue()));
+            });
+        }
         var out = new ArrayList<Value>();
-        int kept = 0, unknown = 0;
-        for (var entry : pack.settings().entrySet()) {
+        int kept = 0, unknown = 0, reset = 0;
+        for (var entry : wanted.entrySet()) {
             Known here = known.get(entry.getKey());
             if (here == null) {
                 if (all.contains(entry.getKey())) kept++;
@@ -214,11 +232,13 @@ public final class Packs {
                 kept++;
                 continue;
             }
+            if (!pack.settings().containsKey(entry.getKey())) reset++;
             out.add(new Value(setting, here.feature(), here.row().label(), toggle, from, to));
         }
         if (kept > 0) left.add(PackCode.count(kept, "setting") + " a pack may not change");
         if (unknown > 0) left.add(PackCode.count(unknown, "setting") + " this version does not know");
-        notes.put(Part.SETTINGS, out.isEmpty() ? "Same as yours" : "Changes " + out.size() + ". Your others stay");
+        notes.put(Part.SETTINGS, out.isEmpty() ? "Same as yours" : !exact ? "Changes " + out.size() + ". Your others stay"
+                : "Changes " + out.size() + (reset == 0 ? "" : ", " + reset + " of them back to default"));
         return out;
     }
 
@@ -355,10 +375,44 @@ public final class Packs {
      * @throws IllegalStateException when nothing was changed, with one short line for the player
      */
     public void add(PackPlan plan, Set<Part> parts) {
+        add(plan, parts, From.FRIEND, false);
+    }
+
+    /**
+     * Where a pack came from.
+     *
+     * @param id of a featured pack, or empty
+     * @param updated the day of that version, or empty
+     */
+    public record From(String name, String id, String updated) {
+        static final From FRIEND = new From("this pack", "", "");
+    }
+
+    /** Adds a featured pack for good. */
+    public void add(PackPlan plan, Set<Part> parts, FeaturedPack pack) {
+        add(plan, parts, pack.from(), false);
+    }
+
+    /**
+     * Adds these parts to look at. It stays that way, also after a restart, until {@link #keepTried} or {@link #undo}.
+     *
+     * @param pack null for a friend's code
+     */
+    public void tryOut(PackPlan plan, Set<Part> parts, FeaturedPack pack) {
+        add(plan, parts, pack == null ? From.FRIEND : pack.from(), true);
+    }
+
+    private void add(PackPlan plan, Set<Part> parts, From from, boolean trying) {
         var chosen = EnumSet.noneOf(Part.class);
         for (Part part : parts) if (plan.open(part)) chosen.add(part);
         if (chosen.isEmpty()) throw new IllegalStateException("Nothing to add");
         JsonObject before = backup(plan, chosen);
+        JsonObject origin = new JsonObject();
+        origin.addProperty("name", from.name());
+        origin.addProperty("id", from.id());
+        origin.addProperty("updated", from.updated());
+        before.add("from", origin);
+        if (trying) before.addProperty("trying", true);
         Path file = keep(before);
         try {
             if (chosen.contains(Part.WIDGETS)) plan.widgets().forEach(w -> custom.putWidget(w.widget()));
@@ -376,8 +430,178 @@ public final class Packs {
             drop(file);
             throw new IllegalStateException("It could not be added. Nothing changed");
         } finally {
+            newest = null;
             changed.run();
         }
+        if (!trying) remember(from, true);
+    }
+
+    // Trying one -------------------------------------------------------------------------------
+
+    /** The newest backup as it was read, or null when it was not looked at since the last change. */
+    private Newest newest;
+    /** The setup with the pack in it, while the player looks at their own. */
+    private JsonObject theirs;
+
+    private record Newest(Path file, JsonObject before) {
+    }
+
+    /** The pack the player is trying and has not decided on. */
+    public Optional<From> trying() {
+        return tried().map(n -> from(n.before()));
+    }
+
+    private Optional<Newest> tried() {
+        if (newest == null) {
+            var all = backups();
+            newest = new Newest(null, new JsonObject());
+            if (!all.isEmpty()) {
+                try {
+                    newest = new Newest(all.getFirst(), readBackup(all.getFirst()));
+                } catch (IOException | RuntimeException e) {
+                    problems.accept("A backup could not be read: " + e);
+                }
+            }
+        }
+        return Optional.of(newest).filter(n -> n.before().has("trying"));
+    }
+
+    private static From from(JsonObject before) {
+        try {
+            JsonObject o = before.getAsJsonObject("from");
+            return new From(o.get("name").getAsString(), o.get("id").getAsString(), o.get("updated").getAsString());
+        } catch (RuntimeException none) {
+            return From.FRIEND;
+        }
+    }
+
+    /**
+     * Shows the player's own setup in place of the one they are trying, or theirs again. Nothing is decided by it, and
+     * what they changed while trying comes back with theirs.
+     */
+    public void compare(boolean mine) {
+        if (mine == (theirs != null)) return;
+        if (mine) {
+            var tried = tried();
+            if (tried.isEmpty()) return;
+            theirs = now(tried.get().before());
+            restore(tried.get().before());
+        } else {
+            JsonObject back = theirs;
+            theirs = null;
+            restore(back);
+        }
+        changed.run();
+    }
+
+    /** Whether the player's own setup is shown while they are trying one. */
+    public boolean comparing() {
+        return theirs != null;
+    }
+
+    /** What stands now where this backup would put something back, in the same form. */
+    private JsonObject now(JsonObject before) {
+        JsonObject out = new JsonObject();
+        if (before.has("settings")) {
+            JsonObject values = new JsonObject();
+            var known = known();
+            for (String id : before.getAsJsonObject("settings").keySet()) {
+                if (!known.containsKey(id)) continue;
+                Setting<?> setting = known.get(id).row().setting();
+                Object own = settings.own(setting);
+                values.add(id, own.equals(setting.defaultValue()) ? JsonNull.INSTANCE : json(own));
+            }
+            out.add("settings", values);
+        }
+        if (before.has("look")) out.addProperty("look", look.code());
+        if (before.has("hud")) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
+        if (before.has("widgets")) out.add("widgets", widgetsNow(before.getAsJsonObject("widgets").keySet()));
+        if (before.has("rules")) out.add("rules", rulesNow(before.getAsJsonObject("rules").keySet()));
+        if (before.has("places")) {
+            var lists = new LinkedHashMap<String, List<Waypoint>>();
+            before.getAsJsonObject("places").keySet().forEach(island -> lists.put(island, waypoints.savedOn(island)));
+            out.add("places", PackCode.places(lists));
+        }
+        return out;
+    }
+
+    private JsonObject widgetsNow(Iterable<String> ids) {
+        JsonObject out = new JsonObject();
+        for (String id : ids) {
+            out.add(id, custom.widgets().stream().filter(m -> m.id().equals(id)).findFirst()
+                    .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
+        }
+        return out;
+    }
+
+    private JsonObject rulesNow(Iterable<String> names) {
+        JsonObject out = new JsonObject();
+        for (String name : names) {
+            out.add(name, custom.rules().stream().filter(m -> m.name().equals(name)).findFirst()
+                    .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
+        }
+        return out;
+    }
+
+    /**
+     * Keeps what the player is trying. Undo still takes it back.
+     *
+     * @throws IllegalStateException when that could not be saved, with one short line for the player
+     */
+    public void keepTried() {
+        compare(false);
+        var tried = tried();
+        if (tried.isEmpty()) return;
+        JsonObject before = tried.get().before().deepCopy();
+        before.remove("trying");
+        try {
+            AtomicFiles.write(tried.get().file(), before.toString().getBytes(UTF_8));
+        } catch (IOException e) {
+            problems.accept("Keeping a pack could not be saved: " + e);
+            throw new IllegalStateException("That could not be saved. Try again");
+        }
+        newest = null;
+        remember(from(before), true);
+    }
+
+    // Featured packs in use --------------------------------------------------------------------
+
+    /** Which version of each featured pack the player took, by id. */
+    private Map<String, String> taken;
+
+    private Map<String, String> taken() {
+        if (taken == null) {
+            taken = new LinkedHashMap<>();
+            Path file = folder.resolve(TAKEN);
+            if (Files.exists(file)) {
+                try {
+                    readBackup(file).entrySet().forEach(e -> taken.put(e.getKey(), e.getValue().getAsString()));
+                } catch (IOException | RuntimeException e) {
+                    problems.accept("The featured packs in use could not be read: " + e);
+                }
+            }
+        }
+        return taken;
+    }
+
+    private void remember(From from, boolean uses) {
+        if (from.id().isEmpty()) return;
+        if (uses) taken().put(from.id(), from.updated());
+        else if (taken().remove(from.id()) == null) return;
+        JsonObject out = new JsonObject();
+        taken().forEach(out::addProperty);
+        try {
+            Files.createDirectories(folder);
+            AtomicFiles.write(folder.resolve(TAKEN), out.toString().getBytes(UTF_8));
+        } catch (IOException e) {
+            problems.accept("The featured packs in use could not be saved: " + e);
+        }
+    }
+
+    /** Whether the maker changed this pack since the player took it. It never changes by itself. */
+    public boolean updated(FeaturedPack pack) {
+        String had = taken().get(pack.id());
+        return had != null && had.compareTo(pack.updated().toString()) < 0;
     }
 
     @SuppressWarnings("unchecked")
@@ -397,22 +621,8 @@ public final class Packs {
         }
         if (parts.contains(Part.LOOK)) out.addProperty("look", look.code());
         if (parts.contains(Part.HUD)) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
-        if (parts.contains(Part.WIDGETS)) {
-            JsonObject old = new JsonObject();
-            for (Placed w : plan.widgets()) {
-                old.add(w.widget().id(), custom.widgets().stream().filter(m -> m.id().equals(w.widget().id())).findFirst()
-                        .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
-            }
-            out.add("widgets", old);
-        }
-        if (parts.contains(Part.RULES)) {
-            JsonObject old = new JsonObject();
-            for (Ruled r : plan.rules()) {
-                old.add(r.rule().name(), custom.rules().stream().filter(m -> m.name().equals(r.rule().name())).findFirst()
-                        .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
-            }
-            out.add("rules", old);
-        }
+        if (parts.contains(Part.WIDGETS)) out.add("widgets", widgetsNow(plan.widgets().stream().map(w -> w.widget().id()).toList()));
+        if (parts.contains(Part.RULES)) out.add("rules", rulesNow(plan.rules().stream().map(r -> r.rule().name()).toList()));
         if (parts.contains(Part.PLACES)) {
             var old = new LinkedHashMap<String, List<Waypoint>>();
             plan.places().keySet().forEach(island -> old.put(island, waypoints.savedOn(island)));
@@ -456,18 +666,25 @@ public final class Packs {
         Path file = all.getFirst();
         JsonObject before;
         try {
-            if (Files.size(file) > MAX_BACKUP) throw new IOException("too large");
-            before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            before = readBackup(file);
         } catch (IOException | RuntimeException e) {
             problems.accept("A backup could not be read: " + e);
             throw new IllegalStateException("The backup cannot be read: " + file.getFileName());
         }
+        theirs = null;
         boolean whole = restore(before);
         // What did not come back is only in that file.
         if (whole) drop(file);
         else aside(file);
+        newest = null;
+        remember(from(before), false);
         changed.run();
         if (!whole) throw new IllegalStateException("Not all of it came back. The backup stays in " + folder.getFileName());
+    }
+
+    private static JsonObject readBackup(Path file) throws IOException {
+        if (Files.size(file) > MAX_BACKUP) throw new IOException("too large");
+        return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }
 
     /** Keeps a backup that could not be used, out of the way of the older ones. */
