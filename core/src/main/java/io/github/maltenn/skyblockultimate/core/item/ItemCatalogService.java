@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Keeps the {@link ItemCatalog} current: the cached copy at start, then Hypixel's keyless item
@@ -104,9 +105,9 @@ public final class ItemCatalogService {
     void loadCache() {
         Path file = cacheDir.resolve(CACHE);
         try {
-            Optional<byte[]> cached = AtomicFiles.read(file, ItemCatalogService::parses);
-            if (cached.isPresent()) {
-                install(ItemCatalog.parse(cached.get()));
+            var parsed = new AtomicReference<ItemCatalog>();
+            if (AtomicFiles.read(file, content -> parses(content, parsed)).isPresent()) {
+                install(parsed.get());
                 Instant written = Files.getLastModifiedTime(file).toInstant();
                 Instant now = clock.instant();
                 Instant due = written.isAfter(now) ? now : written.plus(interval); // a clock set back: age unknown
@@ -115,7 +116,7 @@ public final class ItemCatalogService {
                 return;
             }
             lastResult = "no cached copy";
-        } catch (IOException | DataFormatException e) {
+        } catch (IOException e) {
             lastResult = "cache unreadable: " + e.getMessage();
         }
         nextRefresh = clock.instant();
@@ -155,9 +156,10 @@ public final class ItemCatalogService {
         revision++;
     }
 
-    private static boolean parses(byte[] content) {
+    private static boolean parses(byte[] content, AtomicReference<ItemCatalog> parsed) {
         try {
-            return ItemCatalog.parse(content).size() > 0;
+            parsed.set(ItemCatalog.parse(content));
+            return parsed.get().size() > 0;
         } catch (DataFormatException e) {
             return false;
         }
