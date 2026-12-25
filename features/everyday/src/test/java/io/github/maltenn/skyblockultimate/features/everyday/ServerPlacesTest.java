@@ -8,6 +8,8 @@ class ServerPlacesTest {
         assertEquals("The End", ServerPlaces.name("combat_3"));
         assertEquals("The End", ServerPlaces.name("the_end"));
         assertEquals("Spider's Den", ServerPlaces.name("combat_1"));
+        assertEquals("Golemforge", ServerPlaces.name("mining_1"));
+        assertEquals("Golemforge", ServerPlaces.name("gold_mine"));
         assertEquals("Next Island", ServerPlaces.name("next_island"));
         assertFalse(ServerPlaces.skip("next_island"));
         assertFalse(ServerPlaces.skip("dungeon_hub"));

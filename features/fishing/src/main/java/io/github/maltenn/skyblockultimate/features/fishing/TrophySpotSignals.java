@@ -10,7 +10,7 @@ final class TrophySpotSignals {
     static final String ORE = "minecraft:sponge";
     static final int REACH = 4;
 
-    // SkyHanni DiscordLocationKey.kt and GeyserFishing.kt, Skysoft SkyBlockLocationCatalog.kt.
+    /** Source: SkyHanni DiscordLocationKey.kt and GeyserFishing.kt, Skysoft SkyBlockLocationCatalog.kt; OBSERVED */
     static final TextPattern VOLCANO = TextPattern.of("area.fishing.blazing_volcano",
             "^Blazing Volcano$", "Blazing Volcano");
 

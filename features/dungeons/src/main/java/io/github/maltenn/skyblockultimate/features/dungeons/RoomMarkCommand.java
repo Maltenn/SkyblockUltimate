@@ -15,7 +15,8 @@ import java.util.stream.Stream;
 final class RoomMarkCommand implements ModCommands.Command {
     private static final List<String> WORDS = List.of("add", "warp", "set", "edit", "remove", "pack", "clear mine", "clear mine all",
             "clear learned", "clear learned all", "clear imported", "clear imported all",
-            "copy", "copy all", "import", "import confirm", "import cancel");
+            "copy", "copy all", "import", "import confirm", "import cancel", "route", "route copy", "route copy all", "route import",
+            "route import confirm", "route import cancel", "route remove", "route remove all");
     private static final List<String> PACK_WORDS = List.of("use", "move", "on", "off", "copy", "remove");
     private static final List<String> LOOKS = Stream.of(RoomMarkLook.COLORS.keySet().stream(), RoomMarkLook.SHAPES.stream(),
             RoomMarkLook.SIZES.stream(), Stream.of("note", RoomMark.WARP, "chest", "essence", "lever", "item", "bat", "plain"))
@@ -29,12 +30,13 @@ final class RoomMarkCommand implements ModCommands.Command {
     private final Runnable save;
     private final ListEditor editor;
     private final Function<String, EditList> list;
+    private final RoomRoutes routes;
     private List<RoomMark> preview;
     private long expires, repeatUntil;
     private String repeat;
 
     RoomMarkCommand(RoomMarkBook book, Supplier<RoomInfo> current, PlayerPosition player, ClipboardText clipboard,
-                    InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list) {
+                    InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list, RoomRoutes routes) {
         this.book = book;
         this.current = current;
         this.player = player;
@@ -43,6 +45,7 @@ final class RoomMarkCommand implements ModCommands.Command {
         this.save = save;
         this.editor = editor;
         this.list = list;
+        this.routes = routes;
     }
 
     @Override public List<String> suggest(String typed) {
@@ -65,6 +68,9 @@ final class RoomMarkCommand implements ModCommands.Command {
             case "pack" -> {
                 return pack(rest);
             }
+            case "route" -> {
+                return routes.run(rest);
+            }
             case "edit" -> {
                 return edit(rest);
             }
@@ -85,7 +91,7 @@ final class RoomMarkCommand implements ModCommands.Command {
             }
             default -> { }
         }
-        if (!WORDS.contains(input)) throw new IllegalArgumentException("Use add, warp, set, edit, remove, pack, clear, copy or import");
+        if (!WORDS.contains(input)) throw new IllegalArgumentException("Use add, warp, set, edit, remove, pack, clear, copy, import or route");
         if (word.equals("remove")) {
             var mark = nearest(m -> true, "No mark nearby");
             book.remove(mark);

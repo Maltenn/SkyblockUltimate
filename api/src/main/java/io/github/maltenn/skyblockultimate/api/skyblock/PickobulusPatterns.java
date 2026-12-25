@@ -12,8 +12,8 @@ public final class PickobulusPatterns {
             "Your Pickobulus didn't", "Your Pickobulus didn't destroy any blocks!",
             "Your Pickobulus didn't destroy any blocks!");
 
-    /** Source: Skyblocker utils/ItemAbility.java and ItemUtilsTest.java; OBSERVED. */
+    /** Source: Skyblocker utils/ItemAbility.java and ItemUtilsTest.java, live recording 2026-12-17; OBSERVED. */
     public static final TextPattern HEADER = TextPattern.of("item.mining.ability_header",
             "(?:[⦾\\p{Co}] *)?(?:Pickaxe )?Ability: +(?<name>.+?)(?: {1,2}(?:SNEAK )?(?:LEFT|RIGHT) CLICK)?",
-            "Ability: Mining Speed Boost  RIGHT CLICK", "Ability: Wither Impact  RIGHT CLICK");
+            "Ability: Mining Speed Boost  RIGHT CLICK", "Ability: Wither Impact  RIGHT CLICK", "⦾ Ability: Pickobulus RIGHT CLICK");
 }
