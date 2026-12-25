@@ -101,6 +101,11 @@ public final class SlayerProfit implements Feature {
     public static final Setting<Boolean> BREAKDOWN =
             Setting.toggle("combat.slayer_profit.breakdown", true);
 
+    public static final Setting<Boolean> GROUND_LABELS =
+            Setting.toggle("combat.slayer_profit.ground_labels", true);
+    public static final Setting<Long> GROUND_MIN =
+            Setting.wholeNumber("combat.slayer_profit.ground_min", 50_000, 0, 1_000_000_000L).more();
+
     /** Source: SkyHanni SlayerProfitTracker.kt; OBSERVED */
     public static final TextPattern BANK = TextPattern.anchored("chat.combat.slayer_autoslayer_bank",
             "from your bank", "\\s*(?:Took (?=\\S+ coins from)|(?=\\S+ coins were))(?<coins>" + SlayerTracker.NUMBER
@@ -208,6 +213,7 @@ public final class SlayerProfit implements Feature {
         context.own(chat.on(context.featureId(), DROP, this::chatDrop));
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, this::purse);
+        new GroundLabels(context, settings, prices, () -> !values.get(SlayerTracker.BOSS).orElse("").isEmpty());
         context.scheduler().every(20, () -> {
             sync();
             publish();

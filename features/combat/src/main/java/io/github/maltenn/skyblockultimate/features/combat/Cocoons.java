@@ -27,6 +27,7 @@ public final class Cocoons implements Feature {
     public static final Setting<Boolean> SLAYER_TITLE = Setting.toggle(PREFIX + "slayer_title", false);
     public static final Setting<Boolean> SLAYER_SOUND = Setting.toggle(PREFIX + "slayer_sound", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
+    public static final Setting<Boolean> SLAYER_ONLY = Setting.toggle(PREFIX + "slayer_only", false);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<String> WARN_NAMES = Setting.text(PREFIX + "warn_names", "");
     public static final Setting<String> COCOON_TEXTURES = Setting.text(PREFIX + "cocoon_textures", "");
@@ -48,6 +49,7 @@ public final class Cocoons implements Feature {
     private List<CocoonWatch.Cocoon> live = List.of();
     private Set<String> textures;
     private Settings settings;
+    private Values values;
     private InstantSource clock;
     private Mobs mobs;
     private Alerts alerts;
@@ -77,7 +79,7 @@ public final class Cocoons implements Feature {
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         count = context.own(values.publish(COUNT));
         hatch = context.own(values.publish(HATCH_SECONDS));
         texture = context.own(values.publish(TEXTURE));
@@ -96,6 +98,7 @@ public final class Cocoons implements Feature {
         context.own(settings.onChange(DEFAULT_HATCH, ignored -> estimate()));
         context.own(settings.onChange(HUD, ignored -> redraw()));
         context.own(settings.onChange(LABELS, ignored -> redraw()));
+        context.own(settings.onChange(SLAYER_ONLY, ignored -> redraw()));
         context.on(GameContextChanged.class, e -> reset(e.current().island().orElse("")));
         context.on(MobsUpdated.class, this::read);
         context.scheduler().every(20, this::refresh);
@@ -190,6 +193,13 @@ public final class Cocoons implements Feature {
         refresh();
     }
 
+    /** In a quest: the boss, its minibosses and whatever has no name yet. */
+    static boolean wanted(String name, String quest) {
+        if (quest == null || name.equals("Mob")) return true;
+        var target = MinibossRoster.quest(quest).orElse(null);
+        return SlayerLevels.fromBoss(name) != null || target == null || MinibossRoster.isMiniboss(name, target);
+    }
+
     private void redraw() {
         painted = -1;
         refresh();
@@ -216,8 +226,11 @@ public final class Cocoons implements Feature {
         painted = stamp;
         List<Shape> labels = new ArrayList<>();
         List<Element> rows = new ArrayList<>();
-        for (int i = 0; i < live.size(); i++) {
-            var c = live.get(i);
+        var quest = settings.get(SLAYER_ONLY) ? values.get(SlayerTracker.BOSS).orElse(null) : null;
+        int near = 0;
+        for (var c : live) {
+            if (!wanted(c.name(), quest)) continue;
+            int i = near++;
             double left = estimate - (now - c.firstSeenMillis()) / 1000.0;
             String time = left <= 0 ? "hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
             Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
@@ -233,7 +246,7 @@ public final class Cocoons implements Feature {
         shapes.set(labels);
         if (recent) rows.add(Ui.row("Last", last));
         if (settings.get(HUD) && !rows.isEmpty()) {
-            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(live.size() + " near", Tone.ACCENT)), rows));
+            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(near + " near", Tone.ACCENT)), rows));
         } else card.clear();
     }
 

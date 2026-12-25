@@ -173,4 +173,24 @@ class BlazeDaggersTest {
         chat(STRIKE);
         assertEquals(0L, values.get(BlazeDaggers.WRONG_HITS).orElseThrow());
     }
+
+    @Test
+    void demonsWearTheColourOfTheirShield() {
+        long[] ashen = {0};
+        Runnable count = () -> ashen[0] = harness.services().worldShapes().shapes().stream()
+                .filter(s -> s instanceof io.github.maltenn.skyblockultimate.api.world.Shape.Outline box
+                        && box.argb() == DaggerAdvice.Attunement.ASHEN.color() && !box.throughWalls()).count();
+        mobs("Me", "SPIRIT ♨6", "ASHEN ♨8");
+        count.run();
+        assertEquals(0, ashen[0], "no fight in the sidebar");
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
+                GameText.of("Inferno Demonlord IV"), GameText.of(SlayerTracker.SLAY))));
+        mobs("Me", "SPIRIT ♨6", "ASHEN ♨8");
+        count.run();
+        assertEquals(1, ashen[0]);
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        mobs("Me", "SPIRIT ♨6", "ASHEN ♨8");
+        count.run();
+        assertEquals(0, ashen[0]);
+    }
 }

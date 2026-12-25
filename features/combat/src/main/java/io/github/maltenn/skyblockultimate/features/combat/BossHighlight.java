@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -12,10 +13,14 @@ import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.Matcher;
 
 /**
@@ -40,11 +45,20 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
+    /** A line from the crosshair. Blocks in front hide it, so it never tells where a hidden boss is. */
+    public static final Setting<Boolean> LINE = Setting.toggle("combat.boss_highlight.line", false);
+    public static final Setting<Long> FRENZY = Setting.wholeNumber("combat.boss_highlight.frenzy", 5, 0, 50);
+    /** Bloodfrenzy stacks of your Packmaster Soul, the Tier V Wolf boss. */
+    public static final ValueKey<Long> FRENZY_STACKS = ValueKey.of("slayer.bloodfrenzy", Long.class);
+    static final int POSSESSED = 0xFFFF7DE9;
+
+    private Settings settings;
+    private boolean warned;
 
     @Override
     public void activate(FeatureContext context) {
         Mobs mobs = context.service(Mobs.class);
-        Settings settings = context.service(Settings.class);
+        settings = context.service(Settings.class);
         Values values = context.service(Values.class);
         ValuePublisher<Long> health = context.own(values.publish(HEALTH));
         ValuePublisher<Long> maxHealth = context.own(values.publish(MAX_HEALTH));
@@ -55,6 +69,9 @@ public final class BossHighlight implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
+        ValuePublisher<Long> frenzy = context.own(values.publish(FRENZY_STACKS));
+        Alerts alerts = context.service(Alerts.class);
+        warned = false;
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
             Mob mob = ownedBoss(e.mobs());
@@ -65,6 +82,8 @@ public final class BossHighlight implements Feature {
                 phase.clear();
                 dps.clear();
                 ttk.clear();
+                frenzy.clear();
+                warned = false;
                 rate.reset();
                 box.set(List.of());
                 return;
@@ -82,14 +101,44 @@ public final class BossHighlight implements Feature {
             }
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
             FightPatterns.timer(mob.lines()).ifPresentOrElse(timer::set, timer::clear);
-            phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
-            if (settings.get(BOX) && mob.box().isPresent()) {
-                // Never through walls: the highlight shows only what you can already see.
-                box.set(List.of(new Shape.Outline(mob.box().get().grow(0.1), color(settings.get(COLOR)), false, false)));
-            } else {
-                box.set(List.of());
-            }
+            boolean soul = mob.name().equals(WolfFight.NAME);
+            var wolf = soul ? WolfFight.read(mob.lines()) : WolfFight.State.NONE;
+            phase(mob.lines()).or(() -> Optional.of(wolf.state()).filter(s -> !s.isEmpty()))
+                    .ifPresentOrElse(phase::set, phase::clear);
+            if (soul) frenzy.set(wolf.stacks());
+            else frenzy.clear();
+            long limit = settings.get(FRENZY);
+            boolean high = limit > 0 && wolf.stacks() >= limit;
+            if (high && !warned) alerts.line("Right-click! " + wolf.stacks() + " Bloodfrenzy", 3);
+            warned = high;
+            box.set(shapes(mob, soul && WolfFight.possessing(mob)));
         });
+    }
+
+    /** Never through walls: the marks show only what you can already see. */
+    private List<Shape> shapes(Mob mob, boolean possessing) {
+        var body = mob.box().orElse(null);
+        if (body == null) return List.of();
+        int color = possessing ? POSSESSED : shieldColor(mob.lines()).orElseGet(() -> color(settings.get(COLOR)));
+        var shapes = new ArrayList<Shape>(3);
+        if (settings.get(BOX)) {
+            shapes.add(new Shape.Outline(body.grow(0.1), color, false, false));
+            if (possessing) {
+                shapes.add(new Shape.Label(new Vec3(body.center().x(), body.max().y() + 1.6, body.center().z()),
+                        "Boss is in here", color, false, false));
+            }
+        }
+        if (settings.get(LINE)) shapes.add(new Shape.Lead(body.center(), color));
+        return shapes;
+    }
+
+    /** The colour of the Hellion Shield a Blaze boss or demon shows, so the box names the dagger mode. */
+    static OptionalInt shieldColor(List<String> lines) {
+        for (String line : lines) {
+            Matcher shield = BlazeDaggers.SHIELD.compiled().matcher(line);
+            if (shield.find()) return OptionalInt.of(Attunement.valueOf(shield.group("attunement")).color());
+        }
+        return OptionalInt.empty();
     }
 
     private static Mob ownedBoss(List<Mob> mobs) {

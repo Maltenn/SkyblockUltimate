@@ -169,3 +169,8 @@ enderman hits > combat.enderman_sounds
 enderman minimum gap > combat.enderman_sounds
 keep in voidgloom fights > combat.enderman_sounds
 party outline colour > combat.player_tags
+golden ghoul > combat.mob_highlight
+bloodfrenzy stacks > combat.boss_highlight
+hide damage splash in fight > combat.damage
+instant transmission preview > combat.etherwarp
+price of drops on the ground > combat.slayer_profit

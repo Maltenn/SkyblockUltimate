@@ -1276,6 +1276,8 @@ Runic uses the §5 tag colour (0xAA00AA) and has no text key.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `mob.combat.corrupted` | observed | Feesh EntityUtils.kt (captured corrupted Squid tag), SkyHanni MobFilter.kt (filter.basic) (audit 2026-12-21) · obfuscated glyph on each side, dropped from the name, trailing glyphs allowed. Playtest `special_mobs`. |
+| `mob.combat.packmaster_chief` | observed | SkyHanni WolfSlayerFeatures.kt (minionNamePattern). The wolves a Packmaster Soul can hide in. |
+| `mob.combat.packmaster_stand` | observed | SkyHanni WolfSlayerFeatures.kt (armor stand line under the Packmaster Soul). |
 | `chat.combat.rune_drop` | observed | SkyHanni ChatFilter.kt matches `VERY RARE DROP!  (◆ End Rune I)`. Runic-mob drops unverified. |
 
 ## Deployables (#261)

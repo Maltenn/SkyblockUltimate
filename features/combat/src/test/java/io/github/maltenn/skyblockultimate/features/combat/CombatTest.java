@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -553,5 +554,112 @@ class CombatTest {
         harness.prices().npc("SCYTHE_BLADE", 50);
         meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,600/10,000");
         assertEquals(Optional.of("Scythe Blade 50 NPC"), values.get(SlayerRng.DROP));
+    }
+
+    private Facts.Entities wolves(String state) {
+        return new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
+                tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6), tag(22, state, 65.3),
+                tag(23, "Me's SLAYER BOSS", 65.0)));
+    }
+
+    @Test
+    void packmasterSoulSaysOnceWhenBloodfrenzyIsHigh() {
+        harness.accept(wolves("Vulnerable (2s) 4 03:18"));
+        assertEquals(Optional.of(4L), values.get(BossHighlight.FRENZY_STACKS));
+        assertEquals(Optional.of("Vulnerable 2s"), values.get(BossHighlight.PHASE));
+        assertEquals(List.of(), lines);
+        harness.accept(wolves("6 03:17"));
+        harness.accept(wolves("7 03:16"));
+        assertEquals(List.of("Right-click! 6 Bloodfrenzy"), lines);
+        harness.accept(wolves("Protected (80%) 03:15"));
+        assertEquals(Optional.of("Protected 80%"), values.get(BossHighlight.PHASE));
+        harness.accept(wolves("5 03:10"));
+        assertEquals(2, lines.size());
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals(Optional.empty(), values.get(BossHighlight.FRENZY_STACKS));
+    }
+
+    @Test
+    void showsTheWolfTheSoulHidesIn() {
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
+                tag(19, "☠ Warrior Wolf", 65.9), tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6),
+                tag(22, "3 03:18", 65.3), tag(23, "Me's SLAYER BOSS", 65.0))));
+        var shapes = harness.services().worldShapes().shapes();
+        assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label label
+                && label.text().equals("Boss is in here") && !label.throughWalls()), shapes.toString());
+        assertTrue(SlayerTracker.content(values).toString().contains("Bloodfrenzy"));
+    }
+
+    @Test
+    void lineToYourBossOnlyWhenAsked() {
+        harness.accept(bossNear("Me", "2.4M"));
+        assertEquals(1, harness.services().worldShapes().shapes().size());
+        harness.kernel().services().get(Settings.class).set(BossHighlight.LINE, true);
+        harness.accept(bossNear("Me", "2.3M"));
+        assertTrue(harness.services().worldShapes().shapes().stream().anyMatch(Shape.Lead.class::isInstance));
+    }
+
+    @Test
+    void theBoxTakesTheColourOfTheHellionShield() {
+        assertEquals(DaggerAdvice.Attunement.ASHEN.color(),
+                BossHighlight.shieldColor(List.of("Inferno Demonlord 5M❤", "ASHEN \u26688")).orElseThrow());
+        assertTrue(BossHighlight.shieldColor(List.of("Inferno Demonlord 5M❤", "02:41")).isEmpty());
+    }
+
+    @Test
+    void rareRoamersAreOutlinedOnTheirIslandOnly() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(BossHighlight.BOX, false);
+        var ghoul = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2),
+                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, "[Lv50] Golden Ghoul 45k❤", 3, 66, 3, 0, 0),
+                new Facts.SeenEntity(3, Facts.SeenEntity.MOB, null, 6, 64, 6, 0.6, 2),
+                new Facts.SeenEntity(4, Facts.SeenEntity.NAME_TAG, "[Lv30] Crypt Ghoul 2k❤", 6, 66, 6, 0, 0)));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        harness.accept(ghoul);
+        assertEquals(1, harness.services().worldShapes().shapes().size());
+        settings.set(MobHighlight.RARE, false);
+        harness.accept(ghoul);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+        settings.set(MobHighlight.RARE, true);
+        harness.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "combat_3", null));
+        harness.accept(ghoul);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+    }
+
+    @Test
+    void rngLineIsHiddenOnlyWithAChosenDrop() {
+        String line = "   RNG Meter - 9,000 Stored XP";
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        assertFalse(harness.services().chatFilter().decide(line).hide());
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,500/10,000");
+        assertTrue(harness.services().chatFilter().decide(line).hide());
+        harness.kernel().services().get(Settings.class).set(SlayerTracker.RNG_QUIET, false);
+        assertFalse(harness.services().chatFilter().decide(line).hide());
+    }
+
+    @Test
+    void cleanupHidesUnhurtMobsEvenWhereMobTypesWouldRewriteThem() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                "combat.slayer_cleanup.enabled", false), true);
+        settings.set(SlayerCleanup.WHEN, "quest");
+        harness.kernel().features().refresh();
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV", "(100/5,000) Combat XP"));
+        String name = "[Lv1] \uE084 Graveyard Zombie 100/100❤";
+        var zombie = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2),
+                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, name, 3, 66, 3, 0, 0)));
+        var tag = new io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag(2, name, List.of(
+                new io.github.maltenn.skyblockultimate.api.world.NameTagText.Span(name, 1, false)));
+        harness.accept(zombie);
+        var before = harness.services().nameTagText().edit(tag);
+        assertTrue(before.isPresent() && !before.get().hidden(), "mob types writes this one: " + before);
+        settings.set(SlayerCleanup.FULL_NAMES, true);
+        harness.accept(zombie);
+        assertTrue(harness.services().nameTagText().edit(tag).orElseThrow().hidden());
     }
 }

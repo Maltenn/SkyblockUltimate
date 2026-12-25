@@ -431,7 +431,7 @@
   "skyblockultimate.feature.combat.boss_highlight": "Boss highlight",
   "skyblockultimate.feature.combat.boss_highlight.desc": "Draws a box around your own Slayer boss, so you find it in a crowd.",
   "skyblockultimate.feature.combat.mob_highlight": "Mob highlight",
-  "skyblockultimate.feature.combat.mob_highlight.desc": "Outlines every mob whose name is on your list. Never through walls.",
+  "skyblockultimate.feature.combat.mob_highlight.desc": "Outlines rare bosses and every mob on your list. Never through walls.",
   "skyblockultimate.feature.world.block_outline": "Block outline",
   "skyblockultimate.feature.world.block_outline.desc": "Restyles the outline of the block you look at: colour, width, fill and movement.",
   "skyblockultimate.setting.world.block_outline.color": "Outline colour",

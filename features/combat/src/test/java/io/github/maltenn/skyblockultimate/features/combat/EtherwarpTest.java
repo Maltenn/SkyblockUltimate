@@ -135,4 +135,27 @@ class EtherwarpTest {
         assertTrue(shapes().isEmpty());
         assertTrue(game.session().values().get(Etherwarp.METRES).isEmpty());
     }
+
+    @Test
+    void shortJumpShowsItsBlockOnlyWhenAsked() {
+        int[] asked = {0};
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            public boolean available() { return true; }
+            public Optional<Vec3> landing(int range) {
+                asked[0] = range;
+                return Optional.of(new Vec3(5, 63, 5));
+            }
+        });
+        equip(Map.of("id", "ASPECT_OF_THE_END", "tuned_transmission", 3));
+        assertEquals(0, asked[0]);
+        game.kernel().settings().set(Etherwarp.SHORT, true);
+        game.ticks(2);
+        assertEquals(11, asked[0]);
+        assertEquals(1, shapes().size());
+        assertEquals("", state());
+        equip(Map.of("id", "HYPERION"));
+        assertEquals(10, asked[0]);
+        equip(Map.of("id", "DIRT"));
+        assertTrue(shapes().isEmpty());
+    }
 }

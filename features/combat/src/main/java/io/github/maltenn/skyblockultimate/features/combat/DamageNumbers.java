@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.world.DamageSplash;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -23,12 +22,14 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
-import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Edit;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
-import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,9 @@ import java.util.Optional;
 @RegisterFeature(id = "combat.damage")
 public final class DamageNumbers implements Feature {
     private static final String PREFIX = "combat.damage.";
+    /** {@code fight}: near your own Slayer boss and in the Ashfang fight. Counting goes on either way. */
+    public static final Setting<String> HIDE = Setting.choice(PREFIX + "hide", "never", "never", "fight", "always");
+    private static final double FIGHT_RANGE = 12;
     public static final Setting<Boolean> COMPACT = Setting.toggle(PREFIX + "compact", true);
     public static final Setting<Long> DIGITS = Setting.wholeNumber(PREFIX + "digits", 3, 2, 5);
     public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "min", 1000, 0, 1_000_000);
@@ -71,6 +75,7 @@ public final class DamageNumbers implements Feature {
     private DamageLedger ledger;
     private SplashStack stack;
     private boolean identified;
+    private boolean hiding;
     private long record;
     private long pending;
 
@@ -78,6 +83,7 @@ public final class DamageNumbers implements Feature {
     public void activate(FeatureContext context) {
         stack = new SplashStack();
         pending = -1;
+        hiding = false;
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         settings = context.service(Settings.class);
@@ -103,7 +109,7 @@ public final class DamageNumbers implements Feature {
             session.set(ledger.total());
         }
         handle = context.own(context.service(NameTagText.class).add(context.featureId(), this::rewrite));
-        for (Setting<?> setting : List.of(COMPACT, DIGITS, MIN, CRIT_STYLE, MERGE, DPS_RANGE, BIG_HIT)) {
+        for (Setting<?> setting : List.of(HIDE, COMPACT, DIGITS, MIN, CRIT_STYLE, MERGE, DPS_RANGE, BIG_HIT)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (setting == MERGE || setting == MIN) {
                     stack = new SplashStack();
@@ -184,6 +190,11 @@ public final class DamageNumbers implements Feature {
             resetWindow();
             return;
         }
+        boolean hide = hides(player);
+        if (hide != hiding) {
+            hiding = hide;
+            handle.refresh();
+        }
         var now = clock.instant();
         ledger.begin(now);
         boolean merge = settings.get(MERGE);
@@ -225,8 +236,21 @@ public final class DamageNumbers implements Feature {
         }
     }
 
+    private boolean hides(Vec3 player) {
+        return switch (settings.get(HIDE)) {
+            case "always" -> true;
+            case "fight" -> mobs.nearby().stream().anyMatch(mob -> mob.boss()
+                    && (mob.ownedByPlayer() || mob.name().equals("Ashfang"))
+                    && mob.position().distanceTo(player) <= FIGHT_RANGE);
+            default -> false;
+        };
+    }
+
     private Optional<Edit> rewrite(Tag tag) {
         boolean merge = settings.get(MERGE);
+        if (hiding && DamageSplash.parse(tag.plain()).isPresent()) {
+            return Optional.of(Edit.hide());
+        }
         if (!settings.get(COMPACT) && !merge) {
             return Optional.empty();
         }
