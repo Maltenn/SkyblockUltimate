@@ -120,10 +120,10 @@ class ContestCapeTest {
     @Test void storageCountsAlsoWhenReadBeforeTheStart() {
         var entry = new StorageStock.Entry("ZORROS_CAPE", Optional.empty(), "Zorro's Cape", 1, false);
         try (var stock = values.publish(StorageStock.STOCK)) {
-            stock.set(new StorageStock(List.of(new StorageStock.Page("ender_chest", 1, now.toEpochMilli(), List.of(entry)))));
             var enabled = Setting.toggle("garden.contest_cape.enabled", true);
             game.kernel().settings().set(enabled, false);
             game.kernel().features().refresh();
+            stock.set(new StorageStock(List.of(new StorageStock.Page("ender_chest", 1, now.toEpochMilli(), List.of(entry)))));
             game.kernel().settings().set(enabled, true);
             game.kernel().features().refresh();
             cloak.set("Lotus Cloak");
