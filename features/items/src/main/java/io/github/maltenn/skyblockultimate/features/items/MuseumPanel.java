@@ -10,9 +10,15 @@ import java.util.*;
 
 final class MuseumPanel {
     /** Sellers that /sbu area does not know: no button for a way that would lead nowhere. */
-    private static final Set<String> NO_WAY = Set.of("NPC shop", "Duncan", "Golden Dragon Egg", "Jade Dragon",
-            "Joyful Viking", "Master Librarian", "Pig Shop", "SkyMart", "Tomioka", "Trinity", "Tyashoi Alchemist",
-            "Vargul", "Winona", "Zodd");
+    private static final Set<String> NO_WAY = Set.of("NPC shop", "Argofay Threebrother 1", "Argofay Threebrother 2",
+            "Argofay Threebrother 3", "Argofay Trafficker 1", "Argofay Trafficker 2", "Argofay Trafficker 3",
+            "Argofay Trafficker 4", "Chipper McPickaxe", "Duncan", "Golden Dragon Egg", "Jade Dragon",
+            "Joyful Viking", "Master Librarian", "Odawa", "Old Election Box", "Pesthunter Phillip", "Pig Shop", "SkyMart",
+            "Sun Gecko Essence Shop", "Tomioka", "Trinity", "Tyashoi Alchemist", "Vargul", "Winona", "Zodd", "ttemme .rD");
+
+    static boolean leads(String seller) {
+        return !NO_WAY.contains(seller);
+    }
 
     private static String label(String piece, Prices prices) {
         return prices.nameForId(piece).orElse(piece.replace('_', ' '));
@@ -41,7 +47,7 @@ final class MuseumPanel {
         if (row.owned() || row.entry().bound()) return Optional.empty();
         var first = row.lacking().entrySet().iterator().next();
         Way way = first.getValue();
-        if (!way.seller().isEmpty()) return NO_WAY.contains(way.seller()) ? Optional.empty()
+        if (!way.seller().isEmpty()) return !leads(way.seller()) ? Optional.empty()
                 : Optional.of(new MenuButton("museum_seller", "Show the way", "minecraft:compass",
                         "sbu area " + way.seller(), MenuButtons.State.NORMAL, false));
         if (way.craft()) return Optional.of(new MenuButton("museum_recipe", "Show the recipe", "minecraft:crafting_table",

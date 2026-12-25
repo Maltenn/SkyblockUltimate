@@ -82,4 +82,19 @@ class MuseumRankingTest {
         var known = new Row(new MuseumChains.Entry("H", 1, "", false, false, List.of("H")), "H", 1e9, false);
         for (String sort : List.of("xp_per_coin", "cheapest")) assertTrue(order(sort, false, 0).compare(known, row) < 0, sort);
     }
+
+    /** Every shop of the bundled recipes: a button exactly where /sbu area finds the seller. */
+    @Test void theWayIsOfferedOnlyToSellersWithAPlace() throws java.io.IOException {
+        var places = java.nio.file.Files.readAllLines(java.nio.file.Path.of(
+                "../world/src/main/resources/data/world/area_places.csv")).stream()
+                .filter(line -> !line.startsWith("#")).map(line -> line.split(",")[2].toLowerCase(Locale.ROOT)).toList();
+        var shops = java.util.regex.Pattern.compile("\"([^\"]+) \\((?:Rift )?NPC\\)\"").matcher(java.nio.file.Files.readString(
+                java.nio.file.Path.of("../../core/src/main/resources/skyblockultimate/recipes.json")));
+        var sellers = new TreeSet<String>();
+        while (shops.find()) sellers.add(shops.group(1));
+        assertTrue(sellers.size() > 100, sellers.toString());
+        var wrong = sellers.stream().filter(seller -> MuseumPanel.leads(seller)
+                != places.stream().anyMatch(place -> place.contains(seller.toLowerCase(Locale.ROOT)))).toList();
+        assertEquals(List.of(), wrong);
+    }
 }

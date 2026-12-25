@@ -284,6 +284,20 @@ class VanillaMovesTest {
         }
     }
 
+    /** One pixel more than the screen, and it jumped back to where most of its start is cut. */
+    @Test
+    void anActionBarWiderThanTheScreenStandsInItsMiddle() {
+        state = BUSY;
+        open(W, H, 2);
+        Id bar = VanillaMoves.id(VanillaElement.ACTION_BAR);
+        for (Anchor side : List.of(Anchor.TOP_LEFT, Anchor.TOP_RIGHT)) {
+            layout.put(null, bar, WidgetLayout.of(new Placement(Placement.Target.SCREEN, side, side, 0, 20, 2.5f)));
+            Rect text = now().places().get(VanillaElement.ACTION_BAR);
+            assertEquals(600, text.width());
+            assertEquals(W / 2f, text.centerX(), 1);
+        }
+    }
+
     @Test
     void partsSelectedTogetherMoveTogether() {
         editor.toggleCard(HOTBAR);
