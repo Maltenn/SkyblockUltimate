@@ -4003,7 +4003,7 @@ The tower's temporary contribution uses the source in `part` plus Everyday's act
 | `lore.chocolate_factory.produces` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_INCREASE_PATTERN · `Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!` |
 | `lore.chocolate_factory.coach` | verified | Recording 2026-12-14_09-51-05 and Skyblocker MULTIPLIER_INCREASE_PATTERN · `by granting +0.2x Chocolate per second!` |
 | `lore.chocolate_factory.tower_boost` | verified | Recording 2026-12-14_09-51-05 and Skyblocker TIME_TOWER_MULTIPLIER_PATTERN · `When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.` |
-| `lore.chocolate_factory.place` | OBSERVED | SkyHanni CFDataLoader.kt leaderboard.place · `You are #5,139 in all-time Chocolate.` |
+| `lore.chocolate_factory.place` | observed | SkyHanni CFDataLoader.kt leaderboard.place · `You are #5,139 in all-time Chocolate.` |
 | `lore.chocolate_factory.barn` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt barn.amount · `Your Barn: 386/398 Rabbits` |
 | `lore.chocolate_factory.upgrade` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFApi.kt item.lore.upgrade · `UPGRADE ➜ Rabbit Barn CXCI` |
 | `lore.chocolate_factory.next_rate` | unverified | Skyblocker ChocolateFactorySolver.java, no example strings · `+231 Chocolate per second` |
