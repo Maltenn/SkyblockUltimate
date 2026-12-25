@@ -309,7 +309,7 @@ public final class AuctionBrowser implements Feature {
         }
         rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
         if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));
-        return Ui.card(Ui.header(null, "Browser", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
+        return Ui.card(Ui.header(null, "Auction deals", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
     }
 
     private static String remaining(long seconds) {

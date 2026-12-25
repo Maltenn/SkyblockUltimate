@@ -49,7 +49,7 @@ final class TuningCard {
     static Element panel(TuningBook book, ValueReader values, Optional<Long> total, Optional<Long> next) {
         List<Element> rows = new ArrayList<>();
         if (book.stale) {
-            rows.add(Ui.hint("Auto-assigned · reopen Stats Tuning"));
+            rows.add(Ui.hint("Points changed: open Stats Tuning"));
             return Ui.card(header(values), rows);
         }
         for (Stat stat : ranked(book)) {
@@ -96,7 +96,7 @@ final class TuningCard {
 
     static Element content(ValueReader values) {
         if (values.get(SkyblockValues.ISLAND).filter("rift"::equals).isPresent()) return Element.EMPTY;
-        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Auto-assigned · reopen Stats Tuning"));
+        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Points changed: open Stats Tuning"));
         if (values.get(ASSIGNED).isEmpty() && values.get(UNSPENT).isEmpty() && values.get(BONUS).isEmpty()) {
             return Element.EMPTY;
         }

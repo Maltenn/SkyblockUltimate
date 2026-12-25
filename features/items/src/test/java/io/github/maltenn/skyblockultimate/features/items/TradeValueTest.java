@@ -98,7 +98,7 @@ class TradeValueTest {
         assertTrue(overlays.menuSlotDecoration(slot, outside).isEmpty());
         offer(null);
         assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
-        assertTrue(game.alerts().contains("title Trade changed: −12M"));
+        assertTrue(game.alerts().contains("title Their offer dropped by 12M"));
         now = now.plusSeconds(3);
         offer("B");
         offer(null);
