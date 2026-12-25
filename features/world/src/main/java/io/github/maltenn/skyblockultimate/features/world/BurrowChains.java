@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.SpadeCurve.Fit;
@@ -36,7 +37,8 @@ final class BurrowChains {
 
     private final List<Chain> chains = new ArrayList<>();
     private final List<Step> steps = new ArrayList<>();
-    private BiConsumer<Chain, String> failed = (chain, reason) -> {};
+    private static final BiConsumer<Chain, String> NOBODY = (chain, reason) -> {};
+    private BiConsumer<Chain, String> failed = NOBODY;
     private int serial;
     private Chain lastDig;
     private Step spade, arrow;
@@ -44,7 +46,14 @@ final class BurrowChains {
     private int mobChain;
     private long spawned;
 
-    void onFailure(BiConsumer<Chain, String> listener) { failed = listener; }
+    /** Close it with the feature: the chains outlive every session and must not hold one. */
+    Subscription onFailure(BiConsumer<Chain, String> listener) {
+        failed = listener;
+        return () -> {
+            if (failed == listener) failed = NOBODY;
+        };
+    }
+
     int active() { return chains.size(); }
     /** The chain of the last dig, 0 when none is open. */
     int current() { return lastDig == null ? 0 : lastDig.id; }
