@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.TextCopies;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.HashMap;
 import java.util.Map;
@@ -83,7 +84,7 @@ public final class StyledText {
     }
 
     /** {@code text} with every style changed, once for each run of letters. */
-    private static FormattedCharSequence each(FormattedCharSequence text, UnaryOperator<Style> change) {
+    public static FormattedCharSequence each(FormattedCharSequence text, UnaryOperator<Style> change) {
         return sink -> {
             var last = new Run();
             return text.accept((index, style, codepoint) -> {
@@ -299,12 +300,19 @@ public final class StyledText {
         float px = smooth ? 1f / UiFonts.guiScale() : 1;
         if (edge.shadow() && (smooth || edge.outline())) {
             float drop = smooth ? Math.max(px, 0.5f) + (edge.outline() ? px : 0) : 1;
-            copy(graphics, text, x + drop, y + drop, Math.round(alpha * 0.6f) << 24);
+            int argb = Math.round(alpha * 0.6f) << 24;
+            copy(graphics, dark(text, argb), x + drop, y + drop, argb);
         }
         if (edge.outline()) {
             int dark = alpha << 24 | EDGE_RGB;
-            for (float[] step : RING) {
-                copy(graphics, text, x + step[0] * px, y + step[1] * px, dark);
+            FormattedCharSequence copy = dark(text, dark);
+            TextCopies.begin();
+            try {
+                for (float[] step : RING) {
+                    copy(graphics, copy, x + step[0] * px, y + step[1] * px, dark);
+                }
+            } finally {
+                TextCopies.end();
             }
         }
     }
@@ -312,12 +320,15 @@ public final class StyledText {
     private static final int EDGE_RGB = 0x07061A;
     private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
+    private static FormattedCharSequence dark(FormattedCharSequence text, int argb) {
+        return each(text, style -> style.withColor(argb & 0xFFFFFF).withoutShadow());
+    }
+
     private static void copy(net.minecraft.client.gui.GuiGraphicsExtractor graphics, FormattedCharSequence text, float x,
             float y, int argb) {
-        FormattedCharSequence dark = each(text, style -> style.withColor(argb & 0xFFFFFF).withoutShadow());
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
-        graphics.text(net.minecraft.client.Minecraft.getInstance().font, dark, 0, 0, argb, false);
+        graphics.text(net.minecraft.client.Minecraft.getInstance().font, text, 0, 0, argb, false);
         graphics.pose().popMatrix();
     }
 }
