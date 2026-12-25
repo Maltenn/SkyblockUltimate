@@ -139,7 +139,7 @@ class CropFeverTest {
         chat(FarmEventPatterns.DROP.examples().getFirst());
         assertEquals(30720L, drops.getLast().get("value"));
         assertEquals(30720L, values.get(PROFIT).orElseThrow());
-        assertEquals("Rare x2", values.get(DROPS).orElseThrow());
+        assertEquals("Rare ×2", values.get(DROPS).orElseThrow());
         game.kernel().settings().set(ENABLED, false);
         game.kernel().features().refresh();
         assertEquals(30720L, ends.getFirst().get("value"));
