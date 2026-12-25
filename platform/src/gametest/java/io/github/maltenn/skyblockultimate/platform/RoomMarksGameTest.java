@@ -77,7 +77,8 @@ final class RoomMarksGameTest {
                 room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
             });
             context.waitTicks(15);
-            check.accept("room marks draw their own looks " + outlines(), outlines() == 8);
+            check.accept("room marks draw their own looks "
+                    + context.computeOnClient(c -> marks().toString()), outlines() == 8);
             SbuClientGameTest.frameShot(context, "sbu-room-marks");
             hand(true);
             context.getInput().holdKey(options -> options.keyShift);
@@ -114,7 +115,14 @@ final class RoomMarksGameTest {
     }
 
     private long outlines() {
-        return context.computeOnClient(c -> mod.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance).count());
+        return context.computeOnClient(c -> marks().size());
+    }
+
+    /** The outlines in the room; other features may mark something elsewhere. */
+    private List<Shape> marks() {
+        return mod.services().worldShapes().shapes().stream().filter(shape -> shape instanceof Shape.Outline outline
+                && outline.box().min().x() > -215 && outline.box().max().x() < -155
+                && outline.box().min().z() > -215 && outline.box().max().z() < -155).toList();
     }
 
     private void hand(boolean warp) {
