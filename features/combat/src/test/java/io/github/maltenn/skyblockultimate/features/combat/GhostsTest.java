@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -232,6 +234,17 @@ class GhostsTest {
                 "-320 Coal (Mining Sack)");
         assertEquals(170, tracker.session("sack_Coal"));
         assertEquals(1, tracker.session("sack_Enchanted Coal"));
+    }
+
+    /** Every island change starts the features again, so a listener that stays adds up for the whole evening. */
+    @Test
+    void collectedAuctionsHaveNoListenerLeftOnceTheFeaturesStop() {
+        assertTrue(game.chat().listening().contains(AuctionPatterns.COLLECTED));
+        for (String id : List.of("combat.ghosts", "combat.slayer_profit")) {
+            settings.set(Setting.toggle(id + ".enabled", true), false);
+        }
+        game.kernel().features().refresh();
+        assertFalse(game.chat().listening().contains(AuctionPatterns.COLLECTED));
     }
 
     @Test

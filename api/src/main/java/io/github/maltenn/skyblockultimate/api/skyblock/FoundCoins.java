@@ -34,8 +34,8 @@ public final class FoundCoins {
             if (open && !now) sellingUntil = clock.millis() + AFTER_MENU_MS;
             open = now;
         });
-        context.service(ChatPatterns.class).on(context.featureId(), AuctionPatterns.COLLECTED, m ->
-                claims.add(new Claim(m.number("coins"), clock.millis())));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), AuctionPatterns.COLLECTED, m ->
+                claims.add(new Claim(m.number("coins"), clock.millis()))));
     }
 
     /** Create it once, when the feature starts: it listens for as long as the feature runs. */
