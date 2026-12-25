@@ -143,6 +143,13 @@ final class RecipeBookModel implements ClientMenus.Model {
         return List.copyOf(now.keySet());
     }
 
+    /** A list of what can be crafted now may have been made again since, with other rows. */
+    private void relist() {
+        if (page.keys.equals(List.copyOf(now.keySet()))) return;
+        var keys = craftable(page.request);
+        page = new Page(page.request, keys, null, Math.min(page.number, Math.max(0, (keys.size() - 1) / PAGE)), false);
+    }
+
     /** Hypixel's own page of the recipe, where Supercraft is. The platform sends it for the click. */
     @Override public Optional<MenuButtons.MenuButton> command(int slot) {
         return slot == GAME_PAGE && shown != null ? Optional.of(new MenuButtons.MenuButton(
@@ -271,7 +278,10 @@ final class RecipeBookModel implements ClientMenus.Model {
         button(51, "oak_door", "Back", () -> {
             if (!history.isEmpty()) {
                 page = history.pop();
-                if (page.key == null) typed = page.request.query();
+                if (page.key == null) {
+                    typed = page.request.query();
+                    if (page.request.now()) relist();
+                }
                 render();
             } else close.run();
         });

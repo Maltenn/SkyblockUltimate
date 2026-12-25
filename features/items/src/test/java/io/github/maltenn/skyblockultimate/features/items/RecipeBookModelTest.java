@@ -395,4 +395,31 @@ class RecipeBookModelTest {
         menu.click(48, 0);
         assertEquals("Only what is ready", slot(48).name());
     }
+
+    @Test void backToAListMadeWithAnotherReach() {
+        var more = new RecipeRegistry(Runnable::run);
+        more.load(() -> List.of(row("BAR", RecipeKind.FORGE, 0, new RecipeStack("GEM", 4, 0)),
+                row("BLADE", RecipeKind.CRAFTING, 0, new RecipeStack("BAR", 2, 0))));
+        details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
+                match -> false);
+        sacks(9);
+        var request = RecipeBookCommand.run("@now");
+        var index = RecipeBookSearch.index(more, game.prices());
+        menu = new RecipeBookModel(index, request, index.find(request), details, settings,
+                game.services().waypoints(), viewed::add, () -> {}, () -> {}, () -> Instant.EPOCH, () -> {});
+        menu.click(48, 0);
+        menu.click(48, 0);
+        assertEquals(2, listed());
+        menu.click(0, 0);
+        menu.search("");
+        menu.click(46, 0);
+        menu.click(48, 0);
+        assertEquals("Only what is ready", slot(48).name());
+        menu.click(51, 0);
+        menu.click(51, 0);
+        assertEquals("Recipe details", menu.title());
+        menu.click(51, 0);
+        assertEquals("Only what is ready", slot(48).name());
+        assertEquals("Nothing to craft now", slot(22).name());
+    }
 }
