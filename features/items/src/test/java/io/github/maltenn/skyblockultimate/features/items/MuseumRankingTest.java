@@ -44,7 +44,7 @@ class MuseumRankingTest {
         var set = MuseumChainsTest.CHAINS.entries.get("TEST_SET");
         var prices = new FixedPrices().lowestBin("A", 10).lowestBin("B", 10).lowestBin("C", 10);
         var row = row(set, prices, null, Set.of("A", "B", "C"));
-        assertEquals("?", row.cost());
+        assertEquals("", row.cost());
         assertFalse(row.owned(), "one piece is still to find");
         assertEquals("40", row(set, prices.lowestBin("D", 10), null, Set.of()).cost());
         assertTrue(row(set, prices, null, Set.of("A", "B", "C", "D")).owned());

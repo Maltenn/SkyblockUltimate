@@ -324,7 +324,7 @@ class CityProjectTest {
         assertEquals(Optional.of(7L), missing());
         open("Town", MARKER, cooling(11, "23h 59m"), second);
         assertTrue(missing().isEmpty(), "" + missing());
-        assertTrue(draw().contains("Up to 7"), draw());
+        assertTrue(draw().contains("Up to ×7"), draw());
         game.accept(new Facts.MenuClosed(1));
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         open("Town", MARKER, cooling(11, "23h 58m"), second);

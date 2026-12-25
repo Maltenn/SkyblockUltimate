@@ -43,7 +43,7 @@ class RewardPricerTest {
         var read = RewardScreen.fromChat(ExperimentTask.SUPERPAIRS, List.of("Blast Protection VI", "Rock"));
         var quote = pricer.quote(read, SELL, Map.of());
         assertEquals(8, quote.loot());
-        assertEquals("?", ExperimentCard.value(quote.lines().getFirst()));
+        assertEquals("", ExperimentCard.value(quote.lines().getFirst()));
         assertEquals("8+ NPC", ExperimentCard.total(quote));
         assertEquals(150, pricer.quote(read, BUY, Map.of()).loot());
     }

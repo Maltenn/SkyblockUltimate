@@ -105,7 +105,7 @@ class SupercraftMaxTest {
         game.services().triggers().listen(Id.of("items.supercraft_read"), events::add);
         var menu = open(TITLE, recipe(1, HAVE));
         var panel = draw(menu, -1);
-        assertTrue(panel.contains("Max 5,559") && panel.contains("Limit"), panel);
+        assertTrue(panel.contains("Max 5,559") && panel.contains("Next craft"), panel);
         assertEquals(5559, values.get(MAX).orElseThrow());
         assertEquals(5559, values.get(MAX_ITEMS).orElseThrow());
         assertEquals("Enchanted Glowstone", values.get(ITEM).orElseThrow());

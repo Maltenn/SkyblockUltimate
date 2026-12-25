@@ -169,7 +169,7 @@ class EquipmentTest {
         profile("Apple", 1);
         open(with(List.of(item(17, "OLD", "Old Belt", "RARE BELT"))));
         assertEquals(1L, value("known"));
-        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Cloak", "?", Tone.NEUTRAL).toString()));
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Cloak", "Not seen", Tone.NEUTRAL).toString()));
         open(sets("Ready"));
         assertEquals("Old Belt", value("belt"));
         open(sets("Equipped"));

@@ -21,6 +21,7 @@ final class ExperimentCard {
 
     /** Any note means the count or the kind is a guess. */
     static String value(RewardPricer.Priced line) {
+        if (line.each() == 0) return "";
         return (line.note().isEmpty() ? "" : "~") + number(line.value());
     }
 

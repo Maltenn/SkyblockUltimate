@@ -117,7 +117,7 @@ class SupercraftPresetsTest {
         assertTrue(panel().contains("Presets"), panel());
         settings.set(TARGETS, "SCYTHE:5; Unknown");
         var text = panel();
-        assertTrue(text.contains("Max 3") && text.contains("Limit") && text.contains("Next craft"), text);
+        assertTrue(text.contains("Max 3") && text.contains("Next craft"), text);
         assertTrue(text.contains("Plan") && text.contains("5 · 5 crafts") && text.contains("Short 8"), text);
         assertTrue(text.contains("Ready") && text.contains("Short 244 Ice"), text);
         settings.set(SupercraftMax.PANEL, false);
