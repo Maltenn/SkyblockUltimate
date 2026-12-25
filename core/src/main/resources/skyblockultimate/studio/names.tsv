@@ -1392,7 +1392,9 @@ garden.contest_claimed_bits	Bits claimed
 garden.contest_claimed_medals	Medals claimed
 garden.contest_claimed_tickets	Jacob's Tickets claimed
 garden.contest_crops	Crops of the next contest
+garden.contest_gold_per_contest	Gold medals per contest
 garden.contest_history_count	Contests in your history
+garden.contest_known	Contests you know from the calendar
 garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
@@ -1407,6 +1409,9 @@ garden.contest_now_target	Medal you aim for
 garden.contest_now_target_score	Crops for the medal
 garden.contest_now_to_target	Crops left to the medal
 garden.contest_now_top_percent	Your placement in %
+garden.contest_planned_boosted	Boosted crop of your next contest
+garden.contest_planned_crops	Your crops in the next contest
+garden.contest_planned_in	Seconds until your next contest
 garden.contest_starts_in	Seconds until the next contest
 garden.contest_unclaimed	Rewards to claim
 garden.contest_unclaimed_brackets	Rewards to claim by medal
@@ -1467,6 +1472,7 @@ garden.income_rare_crops	Coins per hour from rare crops
 garden.income_replanting	Coins per hour lost to replanting
 garden.income_seeds	Coins per hour from seeds
 garden.infested_plots	Plots with pests
+garden.kernels	Kernels you have
 garden.lane_blocks_left	Blocks left in this lane
 garden.lane_heading	Direction you farm in
 garden.lane_length	Length of this lane in blocks

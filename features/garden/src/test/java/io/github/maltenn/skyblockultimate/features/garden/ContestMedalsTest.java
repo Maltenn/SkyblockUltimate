@@ -109,6 +109,39 @@ class ContestMedalsTest {
         assertFalse(panel().contains("Medal targets"));
     }
 
+    @Test void fortuneNeededForEachMedal() {
+        settings.set(Setting.toggle("garden.fortune.enabled", true), false);
+        settings.set(Setting.toggle("garden.contest_rewards.enabled", true), true);
+        game.kernel().features().refresh();
+        try (var fortune = values.publish(Fortune.CROPS.get("Wheat"))) {
+            fortune.set(400d);
+            history();
+            farm("Collected 100");
+            now = now.plusSeconds(60);
+            farm("Collected 5,100");
+            // 5,000 a minute with 400 Fortune is 100k in a contest, the target is 123k: (100 + 400) x 1.23 - 100.
+            assertTrue(panel().contains("needs ~515 Fortune (+115)"), panel());
+            assertEquals(515, values.get(ContestMedals.PLAN).orElseThrow().crops().get("Wheat").needed()
+                    .get(ContestRead.Bracket.GOLD));
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            assertTrue(hover(menu).contains("~515 Fortune (+115)"), hover(menu));
+            settings.set(FORTUNE, false);
+            assertTrue(panel().contains("needs 1.3x pace"), panel());
+            assertFalse(hover(menu).contains("Fortune"), hover(menu));
+            settings.set(FORTUNE, true);
+            game.accept(new Facts.MenuClosed(1));
+            assertTrue(values.get(ContestMedals.PLAN).isEmpty());
+        }
+    }
+
+    private String hover(Menu menu) {
+        var panels = game.services().menuPanels();
+        panels.hover(menu, menu.items().getFirst(), false, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(120, 80);
+        panels.hoverDrawList().replay(canvas);
+        return canvas.toString();
+    }
+
     @Test void quietUntilFarmingWithHistoryAndClears() {
         farm("Collected 1");
         assertTrue(values.get(CARD).isEmpty());

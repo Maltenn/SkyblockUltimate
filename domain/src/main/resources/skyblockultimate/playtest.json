@@ -6996,6 +6996,29 @@
           "optional": true
         },
         {
+          "id": "contest_planning",
+          "title": "Contest planning",
+          "where": "Hub: the calendar, Jacob and Anita",
+          "todo": [
+            "Set your crops in Jacob's contest",
+            "Open the calendar, then two of its months",
+            "Hover Extra Farming Fortune at Anita",
+            "Carry Zorro's Cape, open Your Contests",
+            "Wear the cape and open it again",
+            "In a Grand Feast, open the baker's shop"
+          ],
+          "judge": [
+            "Marked days have your crops, boosted is right",
+            "Contest times match the calendar",
+            "Anita's next tier matches her price",
+            "The cape hint is gone once you wear it",
+            "Kernels and their prices match the shop"
+          ],
+          "features": ["farm-contest", "farm-contest-rewards", "farm-shops"],
+          "enable": ["garden.contest", "garden.contest_calendar", "garden.contest_cape", "garden.anita_plan", "garden.shops"],
+          "optional": true
+        },
+        {
           "id": "contest_medals",
           "title": "Contest medal pace",
           "where": "Your Garden during a Jacob's contest",

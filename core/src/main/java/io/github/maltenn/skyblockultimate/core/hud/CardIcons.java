@@ -201,6 +201,7 @@ public final class CardIcons {
             Map.entry("garden.best_crop", new Icon("minecraft:golden_carrot", 0xF0C541)),
             Map.entry("garden.bps", new Icon("minecraft:golden_hoe", 0xF0C541)),
             Map.entry("garden.composter_upgrade", new Icon("minecraft:composter", 0x7BE87B)),
+            Map.entry("garden.contest_calendar", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("garden.contest_rewards", new Icon("minecraft:gold_ingot", 0xFFD65A)),
             Map.entry("garden.contest_medals", new Icon("minecraft:gold_nugget", 0xFFD65A)),
             Map.entry("garden.crop_fever", new Icon("minecraft:glistering_melon_slice", 0xFF7A7A)),

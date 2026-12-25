@@ -29,6 +29,15 @@ final class ShopPatterns {
             "250 Copper", "250 Brass", "1,500 Brass");
     /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED */
     static final TextPattern PESTS = TextPattern.of(KEY + "pests", UNIT + "Pests?", "40 Pests", "1 Pest", "1,500 Pests");
+    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED form, the Kernel examples are built from it */
+    static final TextPattern KERNELS = TextPattern.of(KEY + "kernels", UNIT + "Kernels?", "25 Kernels", "1 Kernel", "1,000 Kernels");
+    /** Source: SkyHanni CurrencyApi.kt kernel.amount; OBSERVED */
+    static final TextPattern OWN_KERNELS = TextPattern.anchored(KEY + "own_kernels", "Your Kernels: ",
+            "Your Kernels: (?<amount>" + NUMBER + ")", "Your Kernels: 12", "Your Kernels: 1,204");
+    /** Source: SkyHanni CurrencyApi.kt kernel.gain; OBSERVED */
+    static final TextPattern KERNEL_GAIN = TextPattern.of("chat.garden.kernel_gain",
+            "\\[NPC] [\\w ]+: Thanks for the donation! I've added a Kernel to your purse\\.",
+            "[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.");
     /** Source: SkyHanni LoreCostUtils.kt, ItemUtilsTest.kt, SkyblockCurrency.kt and SkyOcean IngredientParser.kt; OBSERVED */
     static final TextPattern MEDAL = TextPattern.of(KEY + "medal", MEDALS, "Silver medal x2", "Gold medal", "Gold medal x2");
     /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED */
@@ -45,5 +54,5 @@ final class ShopPatterns {
             "(?<tier>GOLD|SILVER|BRONZE) +medals: +(?<amount>" + NUMBER + ")",
             "GOLD medals: 174", "SILVER medals: 16", "BRONZE medals: 6", "SILVER medals: 1,154");
 
-    static final List<TextPattern> ALL = List.of(ANITA, SKY, PHILLIP, CLICK, BRASS, PESTS, MEDAL, COINS, ITEM, TOTAL);
+    static final List<TextPattern> ALL = List.of(ANITA, SKY, PHILLIP, CLICK, BRASS, PESTS, KERNELS, OWN_KERNELS, KERNEL_GAIN, MEDAL, COINS, ITEM, TOTAL);
 }

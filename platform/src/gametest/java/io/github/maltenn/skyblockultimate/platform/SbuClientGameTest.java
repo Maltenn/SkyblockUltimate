@@ -373,6 +373,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             warpAliases(context, mod);
             huntrapGuard(context, world, mod);
             dnaGuard(context, world, mod);
+            capeGuard(context, world, mod);
             signPrice(context, mod);
             priceHistory(context, world, mod);
             new PracticeGameTest(context, world, mod, this::check).run();
@@ -2719,6 +2720,65 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             if (creative) world.getServer().runCommand("gamemode creative @a");
             context.runOnClient(c -> {
                 settings.clearOverride(guard);
+                settings.clearOverride(enabled);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(5);
+        }
+    }
+
+    private void capeGuard(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var enabled = Setting.toggle("garden.contest_cape.enabled", true);
+        var stop = Setting.toggle("garden.contest_cape.stop", false);
+        var settings = mod.kernel().settings();
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        world.getServer().runCommand("gamemode survival @a");
+        try {
+            context.runOnClient(c -> {
+                settings.override(enabled, true);
+                settings.override(stop, true);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+            });
+            world.getServer().runOnServer(server -> {
+                var contest = new ItemStack(Items.PAPER);
+                contest.set(DataComponents.CUSTOM_NAME, Component.literal("Spring 31st, Year 494"));
+                contest.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                        Component.literal("Wheat Contest"), Component.literal("You placed in the GOLD bracket!"),
+                        Component.literal("Click to claim reward!"))));
+                var chest = new SimpleContainer(54);
+                chest.setItem(10, contest);
+                var owner = server.getPlayerList().getPlayers().getFirst();
+                owner.getInventory().setItem(20, skyblockItem(Items.PAPER, "ZORROS_CAPE", "Zorro's Cape"));
+                owner.closeContainer();
+                owner.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
+                        net.minecraft.world.inventory.MenuType.GENERIC_9x6, id, inventory, chest, 6) {
+                    @Override public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                                                   Player who) {
+                        // Server menu buttons stay put.
+                        if (slot == 10) clicks.incrementAndGet();
+                    }
+                }, Component.literal("Your Contests")));
+            });
+            context.waitTicks(12);
+            clickSlot(context, 10, false);
+            check("claim without the cape stays local", clicks.get() == 0);
+            clickSlot(context, 10, false);
+            check("repeated claim reaches the server once", clicks.get() == 1);
+            context.runOnClient(c -> settings.override(stop, false));
+            clickSlot(context, 10, false);
+            check("claims are never stopped unless chosen", clicks.get() == 2);
+        } finally {
+            world.getServer().runOnServer(server -> {
+                var owner = server.getPlayerList().getPlayers().getFirst();
+                owner.closeContainer();
+                owner.getInventory().setItem(20, ItemStack.EMPTY);
+            });
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> {
+                settings.clearOverride(stop);
                 settings.clearOverride(enabled);
                 mod.session().accept(previous);
             });
