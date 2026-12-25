@@ -755,7 +755,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 `comma` (1,234,567), `int`, `1dp`, `2dp`, `time` (seconds as 12m 40s), `percent`, `upper`,
 `lower`, `yesno` (Yes or No). A missing value shows as `-`.
 
-Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
+Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.personal_bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.traveling_zoo.pet`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`, `skill.xp_left`, `skill.actions_left`.

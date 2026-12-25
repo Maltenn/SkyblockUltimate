@@ -66,6 +66,8 @@ public final class Montezuma implements Feature {
     static final long LASTS = Duration.ofMinutes(30).toMillis();
     /** How far marks shine through walls. */
     private static final int NEAR = 48;
+    /** A detector's count that rose in the hand this shortly before the chat line has that piece already. */
+    private static final long SAME_PIECE = 3000;
     /** Until when this profile is looking for pieces. */
     private static final Kept<AtomicLong> UNTIL = new Kept<>(AtomicLong::new);
 
@@ -87,6 +89,8 @@ public final class Montezuma implements Feature {
     private PieceBook book;
     private AtomicLong until;
     private boolean detector, second;
+    /** When the count rose on a detector that was in the hand already. */
+    private Long rose;
     private Subscription timer;
     private ValuePublisher<Long> found, left;
     private ValuePublisher<Double> distance;
@@ -137,6 +141,7 @@ public final class Montezuma implements Feature {
         lead.clear();
         book = PieceBook.restore(tracker.label("found").orElse(""), tracker.label("count").orElse(""));
         detector = false;
+        rose = null;
         hold(values.get(SkyblockValues.HELD_ITEM));
         refresh();
     }
@@ -152,11 +157,13 @@ public final class Montezuma implements Feature {
             return;
         }
         boolean news = false;
+        int before = book.found();
         for (String text : item.get().lore()) {
             var count = MontezumaPatterns.COUNT.compiled().matcher(text);
             if (count.matches())
                 news |= book.count(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total")));
         }
+        if (!changed && book.found() > before) rose = clock.millis();
         if (changed) look();
         else if (news) save();
     }
@@ -182,8 +189,10 @@ public final class Montezuma implements Feature {
     }
 
     private void find() {
-        boolean before = book.done();
-        var hit = book.find(position.feet());
+        boolean counted = rose != null && clock.millis() - rose <= SAME_PIECE;
+        rose = null;
+        boolean before = book.done() && !counted;
+        var hit = book.find(position.feet(), counted);
         look();
         var triggers = context.service(Triggers.class);
         triggers.fire(PIECE_FOUND, Map.of("index", hit.map(p -> (long) p.index()).orElse(0L),

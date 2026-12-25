@@ -4825,7 +4825,7 @@ zone, the distance and what the place takes ("Break the cracked wall: Horsezooka
 last sign of interest all of it is gone, and with nine pieces it never comes back.
 
 **Which ones you have.** `You found a piece of Montezuma's soul!` and `You have already found this Montezuma soul piece!` tick the place within 16
-blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count. When it knows more than we saw, the card
+blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count, and a piece it counts just before the chat line is counted once. When it knows more than we saw, the card
 says how many are not ticked: click them again, or `/sbu montezuma all` and `none` correct the list. Kept per profile.
 
 **Places.** `data/world/montezuma.csv`, nine places from [VolcAddons](https://github.com/zhenga8533/VolcAddons), commit c4c0cb01, MIT, Copyright (c) 2023
