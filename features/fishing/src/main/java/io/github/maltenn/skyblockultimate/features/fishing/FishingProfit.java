@@ -308,6 +308,12 @@ final class FishingProfit {
         long count = match.group("count") != null ? match.number("count")
                 : match.group("suffix") != null ? match.number("suffix") : 1;
         if (count <= 0 || count > Integer.MAX_VALUE) return;
+        if (!match.text().contains("CATCH!") && name.matches(".+ Shards?")) {
+            // A Pocket Black Hole writes the same line for any mob, without the grade a rod's catch has.
+            String shard = name.endsWith("s") ? name.substring(0, name.length() - 1) : name;
+            if (fished(FISHED)) loot.id(shard).ifPresent(id -> item(id, shard, (int) count, true));
+            return;
+        }
         window();
         if (name.equalsIgnoreCase("Coins")) {
             credit("Coins", (int) count, 1);

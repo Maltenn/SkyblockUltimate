@@ -34,6 +34,10 @@ final class FishingLoot {
             "LOCH_EMPEROR", "SEA_EMPEROR", "SEASHINE", "SEA_SHINE", "FLIPFLOPPER", "FLIP_FLOPPER",
             "STRIDERSURFER", "STRIDER_SURFER");
 
+    /** Items whose name in the inventory and the sack message is not the one in the item list. Source: Feesh FishingProfitDrops.kt. */
+    private static final Map<String, String> RENAMED = Map.of("clay", "CLAY_BALL", "enchanted clay", "ENCHANTED_CLAY_BLOCK",
+            "enchanted jungle wood", "ENCHANTED_JUNGLE_LOG", "wilted rose", "ENDSTONE_ROSE");
+
     private final Prices prices;
     private final ItemUpgrades upgrades;
 
@@ -69,6 +73,8 @@ final class FishingLoot {
     Optional<String> id(String name) {
         var trophy = TrophyInventory.id(name);
         if (trophy.isPresent()) return trophy;
+        String renamed = RENAMED.get(name.strip().toLowerCase(Locale.ROOT));
+        if (renamed != null) return Optional.of(renamed); // "Clay" alone would be the block.
         var known = prices.idForName(name);
         if (known.isPresent()) return known;
         // A stat icon can stand in front of a gemstone.

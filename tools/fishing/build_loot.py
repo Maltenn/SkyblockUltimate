@@ -15,12 +15,20 @@ SKIP = re.compile(r"SKYBLOCK_COIN|ATTRIBUTE_SHARD_.*|KUUDRA_.*TIER_KEY|\w+_IN_A_
 SKIP_CATEGORIES = ("Trophy Fish", "Trophy Frog")
 
 # Ours, not in their list.
-EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND EMPEROR_SKULL HYDRA_HEAD SHREDDER
+EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND
 FISH_BAIT LIGHT_BAIT DARK_BAIT SPIKED_BAIT SPOOKY_BAIT BABY_YETI;1 BABY_YETI;2 FLYING_FISH;0 FLYING_FISH;1
 MEGALODON;0 MEGALODON;1 MEGALODON;2""".split()
 
+# Not in their list either: ids Feesh counts live (constants/FishingProfitDrops.kt).
+EXTRA += """DYE_MIDNIGHT DYE_PERIWINKLE MOB_THE_FISH WORM_THE_FISH BOX_OF_JUNK SEA_BRINE SPECKLED_TEACUP WINTER_WATER_ORB
+TIDAL_RUNE;1 GENERATOR_UPGRADE_STONE_LILY_PAD_12 ENCHANTED_SHARK_FIN ENCHANTED_COOKED_SALMON""".split()
+EXTRA_COMMON = """SULPHUR ENCHANTED_GUNPOWDER GLOWSTONE_DUST REDSTONE ENCHANTED_REDSTONE ENCHANTED_COAL_BLOCK
+ENCHANTED_BONE_BLOCK ENCHANTED_IRON_BLOCK ENCHANTED_RABBIT_HIDE ENCHANTED_SNOW_BLOCK PUMPKIN ENCHANTED_PUMPKIN
+POLISHED_PUMPKIN PUMPKIN_GUTS PET_ITEM_COMBAT_SKILL_BOOST_EPIC PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON FLAWED_AMBER_GEM
+FINE_AMBER_GEM FINE_JADE_GEM FINE_AMETHYST_GEM FINE_SAPPHIRE_GEM""".split()
+
 # What the rod itself brings up all the time.
-FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_FISH|PUFFERFISH|CLOWNFISH|PRISMARINE_\w+|(WET_)?SPONGE"
+FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_(FISH|SALMON)|PUFFERFISH|CLOWNFISH|PRISMARINE_\w+|(WET_)?SPONGE"
                   r"|INK_SACK(:0)?|WATER_LILY)|LILY_PAD|MAGMA_FISH(_\w+)?|LOTUS(_\w+)?|CHUM|\w+_BAIT")
 
 # Drops that are used up or salvaged. Their Auction House listings ask many times what anybody pays.
@@ -64,7 +72,7 @@ def kind(item):
         return "fish"
     if item in GEAR:
         return "gear"
-    return "common" if item in COMMON else "drop"
+    return "common" if item in COMMON or item in EXTRA_COMMON else "drop"
 
 
 def main():
@@ -79,10 +87,10 @@ def main():
         "# From tools/fishing/build_loot.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
         f"# constants/FishingProfitItems.json, commit {sys.argv[2]}, MIT, Copyright (c) 2022 hannibal2,",
         "# text in fishing_places.LICENSE.txt.",
-        "# Changed: our price keys, the kinds, a few items added; without coins, shards, trophy fish, frogs, bottles and Kuudra keys.",
+        "# Changed: our price keys, the kinds, items added; without coins, shards, trophy fish, frogs, bottles and Kuudra keys.",
         "# Not checked in the game by us yet, and there may be more.",
         "key,kind"]
-    lines += [f"{item},{kind(item)}" for item in sorted(items | set(EXTRA))]
+    lines += [f"{item},{kind(item)}" for item in sorted(items | set(EXTRA + EXTRA_COMMON))]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(len(lines) - 7, "items")
 

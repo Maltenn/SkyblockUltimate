@@ -299,6 +299,32 @@ class FishingNetProfitTest {
     }
 
     @Test
+    void blackHoleShardsCountOnlyWhileFishing() {
+        // Feesh ShardsCaughtPublisher.kt has both lines.
+        replay.prices().bazaar("SHARD_SEA_ARCHER", 420, 250).bazaar("SHARD_CARROT_KING", 400, 300);
+        chat("You caught a Sea Archer Shard!");
+        loot(0);
+        gained("RAW_FISH", 5);
+        loot(0);
+        reel();
+        wait(20);
+        chat("You caught x4 Carrot King Shards!");
+        loot(1200);
+        chat("You caught a Sea Archer Shard!");
+        loot(1450);
+    }
+
+    @Test
+    void clayInTheSackIsTheBallNotTheBlock() {
+        replay.prices().name("CLAY", "Clay").npc("CLAY", 900).name("CLAY_BALL", "Clay Ball").npc("CLAY_BALL", 3);
+        reel();
+        sacks(20, "Added items:\n  +4 Clay (Fishing Sack)");
+        loot(12);
+        sacks(20, "Added items:\n  +4 Clay Ball (Fishing Sack)");
+        loot(24);
+    }
+
+    @Test
     void gearCountsAsSalvageOrNpcNeverAsAListing() {
         replay.prices().bazaar("ESSENCE_CRIMSON", 1200, 1100).npc("SLUG_BOOTS", 5000).averageBin("SLUG_BOOTS", 90000, 90000)
                 .npc("TAURUS_HELMET", 50000).averageBin("TAURUS_HELMET", 300000, 300000);

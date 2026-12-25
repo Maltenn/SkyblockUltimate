@@ -119,7 +119,7 @@ behind, one small line says so once per game start, on the Hub, Dungeon Hub or C
 yourself counts as the reminder. Only those menus tell the count, so a reward earned since your last look is unknown.
 
 Settings under `combat.boss_rewards.`: `marks` and `reminder`, both on. `combat.boss_rewards_waiting` holds the
-number for widgets and rules. Not checked live: what a page looks like right after a claim.
+number for widgets and rules. A claim lowers the count on the page at once and the line goes with the last one (recorded).
 
 ### Kuudra overview
 
@@ -3470,9 +3470,9 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   matching zero-health name or a Fishing XP gain outside an existing pickup window.
   These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
   item can slip through. Unlisted drops can be missed.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 336 items from SkyHanni-REPO (MIT, rebuild with
-  `tools/fishing/build_loot.py`), each as `fish`, `drop`, `common` (other activities give it too) or `gear`. Shards count
-  by their catch line at the Bazaar price. Trophy frogs, Kuudra keys and charge bottles do not count.
+- **What counts.** `data/fishing/fishing_loot.csv` lists 366 items, most from SkyHanni-REPO (MIT, rebuild with
+  `tools/fishing/build_loot.py`), some that Feesh counts, each as `fish`, `drop`, `common` (other activities give it too) or `gear`. Shards count
+  by their catch line at the Bazaar price, those of a Pocket Black Hole only within 30 seconds of fishing. Trophy frogs, Kuudra keys and charge bottles do not count.
 - **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
   better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
 - **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
