@@ -49,6 +49,10 @@ or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`pane
 | Panels beside menus (PR #1479, PR #1480) | Long names cut, the value over the name, an empty line above a value without a name, actions that looked like text | Names wrap, a value moves under its name, no empty line, actions are buttons |
 | HUD editor (PR #1479) | The cards list shrank to one row beside the button strip | The list takes the roomier side and keeps its rows |
 | Full HUD (PR #1479) | Cards could overlap when nearly all of one activity were on | A card without a seat goes first in the next try (`CardFlow.pack`) |
+| Spirit Leap in a small window (2026-12-25) | The panel said "3/4 ready" and showed no player: a badge beside a row found no room and the layout left out the whole line | A badge beside a row takes its room first; without any, the badge goes alone (`ElementLayout`) |
+| Moved action bar (2026-12-25) | At the side of the screen its first words were cut, because its text is wider than the box it is moved by | It steps in until it is whole (`VanillaMoves`) |
+| Player list editor (2026-12-25) | "Players / Players"; in Classic, sections changed nothing and nobody said why | "Always on the left"; the title and `/sbu tablist` say that our list is off |
+| Newest cards (2026-12-25) | Coloured values the player never picked (Guides, Montezuma, Presents, Buttons, shard goals, Hollows pass), hyphens as minus signs | Plain values, `−` and `×` |
 
 `GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 
