@@ -192,7 +192,8 @@ final class NarrowRows {
         // Icons and badges first: the words share what they leave. Before a value a badge waits: the number counts more.
         for (int pass = 0; pass < 3; pass++) {
             for (int i = 0; i < nodes.length; i++) {
-                int turn = kids.get(i) instanceof Element.Text ? 1 : right && Ui.isChip(kids.get(i)) ? 2 : 0;
+                int turn = kids.get(i) instanceof Element.Text ? 1
+                        : kids.get(i) instanceof Element.Flex || right && Ui.isChip(kids.get(i)) ? 2 : 0;
                 if (turn != pass) continue;
                 Constraints left = Constraints.loose(Math.max(0, max - used), Float.POSITIVE_INFINITY);
                 LayoutNode node = null;

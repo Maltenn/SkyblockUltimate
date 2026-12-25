@@ -105,6 +105,16 @@ class MenuPanelWidthTest {
         assertTrue(shows("5k roll") && shows("29.2M") && shows("Recombobulator"), paint().toString());
     }
 
+    @Test void aNumberIsNeverCutForABadgeOrANameBesideIt() {
+        panels.add(owner, menu -> Element.row(4, Element.text("Obsidian"), Element.flex(new Element.Spacer(8, 0)),
+                Element.row(4, Ui.chip("Best with key", Tone.ACCENT), Element.text("29.2M"))));
+        panels.add(owner, menu -> Element.row(3, new Element.ItemIcon("STONE", 40),
+                Element.flex(Element.text("Crown of Avarice")), Element.text("1.1M+")));
+        update(100);
+        assertTrue(shows("29.2M") && shows("1.1M+"), paint().toString());
+        assertTrue(paint().stream().noneMatch(s -> s.contains("…")), paint().toString());
+    }
+
     @Test void aSentenceWrapsAndALongValueStaysRight() {
         panels.add(owner, menu -> Ui.hint("Minimums move until the end · each day"));
         panels.add(owner, menu -> Ui.row("Mole", "3,109 Mithril · 6,575 Gem"));

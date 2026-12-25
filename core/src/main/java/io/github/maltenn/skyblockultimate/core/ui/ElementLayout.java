@@ -242,7 +242,10 @@ public final class ElementLayout {
         }
 
         int omitted = 0;
-        for (int i = 0; i < n; i++) {
+        // With too little room a badge waits for the texts beside it: a number counts more.
+        boolean badgesLast = narrow && h && Float.isFinite(maxMain) && n > 1 && Ui.isChip(kids.getFirst());
+        for (int step = 0; step < n; step++) {
+            int i = badgesLast ? (step + 1) % n : step;
             float weight = weight(flow, i, maxMain);
             if (weight > 0) {
                 weights += weight;
