@@ -10,7 +10,8 @@ import java.util.Optional;
  * A SkyBlock item, read from the stack's custom data, name and lore. The reader is lenient: a
  * field the item does not carry is empty or zero, never an error.
  *
- * @param id SkyBlock id, for example {@code HYPERION} or {@code ENCHANTED_BOOK}
+ * @param id SkyBlock id, for example {@code HYPERION} or {@code ENCHANTED_BOOK}; empty for an item
+ *     that somebody shows in chat, of which only the name and lore are known
  * @param uuid the item's unique id, for items that have one
  * @param name display name without colour codes
  * @param lore lore lines without colour codes

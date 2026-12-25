@@ -98,6 +98,9 @@ public final class ItemHooks {
                     || Minecraft.getInstance().gui.screen() instanceof ClientOnlyScreen) return false;
             Menu menu = hooks.state.menu().orElse(null);
             if (menu == null) return false;
+            // The panes between a menu's buttons: an empty box that only covers what is beside it.
+            var words = hooks.bridge.plainOf(slot.getItem());
+            if (words.name().isBlank() && words.lore().stream().allMatch(String::isBlank)) return true;
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem());
             return id.getNamespace().equals("minecraft")
                     && hooks.tooltips.hideMenuTooltip(menu, slot.index, id.getPath());

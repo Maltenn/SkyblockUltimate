@@ -65,6 +65,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
+import io.github.maltenn.skyblockultimate.platform.capture.ShownItemHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
@@ -525,6 +526,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         TextRewriteHook.install(services.textRewrites());
+        ShownItemHook.install(services.tooltips(), () -> session.context().onSkyblock());
         SidebarLinesHook.install(services.sidebarLines(), new io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser(
                 session.patterns()), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();

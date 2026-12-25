@@ -43,6 +43,8 @@ public final class EnchantLore implements Feature {
 
     private final LinkedHashMap<Key, Result> cache = new LinkedHashMap<>(64, 0.75f, true);
     private final Set<String> diagnostics = new HashSet<>();
+    /** The item shown in chat that was read last, as it came and with its enchantments. */
+    private SkyblockItem words, shown;
     private Settings settings;
     private EnchantPrices prices;
     private long revision;
@@ -59,7 +61,7 @@ public final class EnchantLore implements Feature {
         }
         Tooltips tooltips = context.service(Tooltips.class);
         context.own(tooltips.rewriteLore(context.featureId(), (item, shift) ->
-                item.enchantments().isEmpty() ? Optional.empty() : result(item, shift).edit()));
+                lore(item, shift)));
         context.own(tooltips.addWithShift(context.featureId(), (item, shift) ->
                 shift && settings.get(UPGRADE_COST) && !item.enchantments().isEmpty()
                         ? result(item, true).footer() : List.of()));
@@ -70,6 +72,18 @@ public final class EnchantLore implements Feature {
         cost = context.own(values.publish(COST));
         held(values.get(SkyblockValues.HELD_ITEM));
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
+    }
+
+    private Optional<LoreEdit> lore(SkyblockItem item, boolean shift) {
+        // An item somebody shows in chat is only words: no id and no custom data.
+        if (item.id().isEmpty()) {
+            if (item != words) {
+                words = item;
+                shown = ShownEnchants.read(item);
+            }
+            item = shown;
+        }
+        return item.enchantments().isEmpty() ? Optional.empty() : result(item, shift).edit();
     }
 
     private void held(Optional<SkyblockItem> item) {
