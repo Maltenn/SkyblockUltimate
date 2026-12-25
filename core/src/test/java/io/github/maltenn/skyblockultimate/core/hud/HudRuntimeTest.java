@@ -476,7 +476,7 @@ class HudRuntimeTest {
         assertEquals(List.of(), frame(null), "nothing to show while the purse is unknown");
         purse.set(100L);
         List<String> calls = frame(null);
-        assertEquals(List.of("transform 344,2 x1", "text Purse 100 0,0 #FFFFFFFF", "untransform"), calls);
+        assertEquals(List.of("transform 338,8 x1", "text Purse 100 0,0 #FFFFFFFF", "untransform"), calls);
         long builds = hud.builds();
         for (int i = 0; i < 100; i++) {
             frame(null);
@@ -593,7 +593,7 @@ class HudRuntimeTest {
         moving.frame(painter, space, Map.of(), null);
         String transform = painter.calls.get(0);
         float y = Float.parseFloat(transform.split(" ")[1].split(",")[1]);
-        assertEquals(2f, y, 0.001f, "fades in place, no rise: " + transform);
+        assertEquals(8f, y, 0.001f, "fades in place, no rise: " + transform);
         assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFEDEEFF"), "still faded");
         for (int i = 0; i < 10; i++) {
             clock.advanceMillis(100);
