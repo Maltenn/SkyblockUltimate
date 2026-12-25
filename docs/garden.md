@@ -42,7 +42,7 @@ source in use, never `auto`. Without an NPC price a crop or drop shows **No pric
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
-| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
+| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any). `garden.contest.medal` (off) adds the crops whose best medal is below the one you pick, see [Medals](#medals-and-turbo-crop) |
 
 Switching off `garden.pests`, `garden.visitors` or `garden.contest` ends its alerts and its rows on the
 panel. The values stay, as the pest finder, plot map, visitor marks and spray advice read them.
@@ -1270,6 +1270,7 @@ Brass is priced at what the best SkyMart trade for it pays now, otherwise the st
 | `hud` | on | Garden card |
 | `menu_panel` | on | Crop list and hover breakdown |
 | `advice` | on | Upgrade rows and values |
+| `turbo` | on | Warning on a tool whose Turbo-Crop needs a better medal |
 | `prefer` | `auto` | `auto` and `tab` prefer a fresh pair. `menu` prefers saved totals. |
 | `change_step` | 1 | Minimum change for the trigger, 1–100 |
 
@@ -1293,8 +1294,28 @@ Brass is priced at what the best SkyMart trade for it pays now, otherwise the st
 
 First readings after activation, a world change or a profile switch are quiet.
 
+### Medals and Turbo-Crop
+
+Turbo-Crop works up to III without a contest medal in its crop, up to IV with Bronze and fully from Silver
+([guide](game/guides/jacobs-contests.md)). A tool with a higher book says so in its tooltip, on the card and in the
+**Farming Stats** hover: `Turbo-Wheat VII works as III · needs a Silver medal`. The best medals come from **Unique
+Brackets Reached** in Anita's shop, so nothing is said before that menu was open once. Contests read later in **Your
+Contests** can only raise a medal.
+
+The same list feeds `garden.contest.medal`: contests with a crop below the chosen medal count as yours, in the reminder
+and in the calendar, together with `garden.contest.crops`.
+
+### Before a contest
+
+With a chosen crop (by name or by missing medal), the reminder and the Garden card name what can still be done until the
+contest starts, and nothing when all is set (`garden.contest_missing`): a Vacuum Bag at your goal while Phillip's bonus is
+not running, and the matching spray when you stand on a plot without it and carry a Sprayonator. Unknown readings stay
+silent. The tool has its own warning, pests alive may be wanted, and Zorro's Cape only matters when claiming.
+
 ### Not verified yet
 
+- Whether the game counts a medal for Turbo-Crop at the end of a contest or when it is claimed.
+- The two lines before a contest, with the spray line of the tab list and the Vacuum Bag.
 - Compare menu 506.6 and tab 297 on the Garden with identical gear. Which reflects true fortune? Does the tab include the held tool, Pesthunter bonus or pest penalty?
 - Capture the exact tab crop line (` Wheat Fortune: \uE051123`). Only SkyHanni supplied this format.
 - Record the source page behind **Click to view!** on a crop.

@@ -3803,6 +3803,8 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | `tab.garden.crop_fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt · ` Wheat Fortune: \uE051123` |
 | `menu.garden.farming_stats` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Farming Stats` |
 | `menu.garden.fortune_total` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE051 Farming Fortune 506.6` |
+| `menu.garden.unique_brackets` | verified | Garden recording 2026-12-14 · `Unique Brackets Reached` |
+| `menu.garden.crop_brackets` | verified | Garden recording 2026-12-14 · `\u25CF\u25CF\u25CF\u25CC\u25CC Wheat` |
 | `menu.garden.fortune_detail` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Total Fortune: +57.5\uE051` |
 | `menu.garden.crop_upgrade_tier` | OBSERVED | Skyblocker GardenUpgradesAdder.java TIER_PATTERN · `Current Tier: 5/9` |
 | `menu.garden.crop_upgrades` | OBSERVED | SkyHanni CropUpgrades.kt · `Crop Upgrades` |

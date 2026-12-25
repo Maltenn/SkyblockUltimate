@@ -849,6 +849,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-floor-drop | Floor Drop highlights | SS | missing | med | S | done | #625, PR #628; needs recording. Visible blocks only. |
 | forage-queen-ant | Queen Ant spawn title and direction | SS | missing | med | S | done | PR #614. #611, started 2026-12-17 22:50. Promoted 2026-12-17 21:40 to keep 10 queued. On the anthill-destroyed message; visible target. |
 | hunt-lotum | Lotum highlight and line on Lotus Atoll | SS | done | low | S | done | PR #1050 (#1045). In `foraging.critters`. Needs recording (tag, hop ids, catch line). |
+| forage-contest-bonus | Daily contest bonus still open | own | missing | med | S | done | #1490, in `foraging.contest`. Shown only while it is certain. |
 | forage-contest | Starlyn contest results, Fusion Machine and tree sound mutes, coupon tips | SH | done | med | M | done | PR #1144, #1124. `foraging.contest`, `foraging.fusion_quiet`, `foraging.tree_quiet`, coupon tips. Adds `ChatFilter.Decision.compact` and sound levels. Live check pending. |
 | forage-tree-gifts | Tree Gift share and loot | SH/SS | done | high | M | done | PR #1150, #1147. `foraging.tree_gifts`. The chat fold can now carry hovers and up to 24 lines. Helix text UNVERIFIED. Live check pending. |
 | forage-frog-mask | Frog Mask region of the day, one line in the wrong part of the Park | SH | done | med | S | done | PR #1169, #1154. `foraging.frog_mask`. Three of the five region names are assumed. Live check pending. |
@@ -919,6 +920,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-tool-level | Held hoe XP, overclock requirement and overflow capsules | SH | done | med | M | done | PR #1285 (#1284). `garden.tool_level`, card starts hidden. XP table from SkyHanni-REPO (MIT). Needs a live check: how `levelable_exp` behaves when full and at level 50. Later: `levelable_overclocks` could name the next Overclocker before the level fills. |
 | farm-contest-calendar | Contest calendar from the menu | SH | missing | high | M | done | #1391, `garden.contest_calendar`. Each month must be opened once. |
 | farm-contest-fortune | Farming Fortune needed per medal | SH | missing | med | M | done | #1391, in `garden.contest_medals`. |
+| farm-turbo-cap | Turbo-Crop level that has no effect without a medal | own | missing | high | S | done | #1490, in `garden.fortune` (`turbo`). |
+| farm-contest-missing-medal | Contests with crops still missing a medal | own | missing | med | S | done | #1490, `garden.contest.medal`, off by default. |
+| farm-contest-prep | What a contest still needs in its last minutes | own | missing | med | S | done | #1490, in `garden.contest`. Vacuum Bag and spray only. Live check pending. |
 | farm-contest-cape | Zorro's Cape reminder before claiming | SH | missing | med | S | done | #1391, `garden.contest_cape`. Asks once per visit by default (#1470). Needs a recording: Bulk Claim. |
 | farm-anita-plan | What Anita's Extra Farming Fortune still costs | SH | missing | med | S | done | #1391, `garden.anita_plan`. |
 | farm-kernel-value | Kernel shop trades by value | SH | missing | low | S | done | #1391, in `garden.shops`. Needs a recording: the Grand Bakery. |

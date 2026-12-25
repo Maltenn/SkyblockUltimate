@@ -25,11 +25,14 @@ final class FortuneBook {
     private double bestiary;
     private double plot = PLOT_GAIN;
     private Anita anita;
+    /** Best contest medal per crop from Anita's list. */
+    private final Map<String, Integer> brackets = new TreeMap<>();
     private String petName = "";
     private Gear pet = Gear.EMPTY;
 
     FortuneSnapshot menu() { return menu; }
     Anita anita() { return anita; }
+    Map<String, Integer> brackets() { return brackets; }
     /** The Crop Upgrade as last read at the Desk, null when it never was. */
     Upgrade upgrade(String crop) { return tiers.get(canonical(crop)); }
     double plot() { return plot; }
@@ -75,6 +78,10 @@ final class FortuneBook {
                     anita = offer;
                     changed = true;
                 }
+            } else if (shop && FortuneRead.matches(FortunePatterns.BRACKETS, name)) {
+                var read = FortuneRead.brackets(lore);
+                brackets.putAll(read);
+                changed |= !read.isEmpty();
             } else if (pets && (name.equals(activePet) || name.endsWith("] " + activePet))) {
                 pet = gear(lore);
                 petName = activePet;
@@ -204,6 +211,9 @@ final class FortuneBook {
             tracker.replace("tier." + id(crop), tier.tier());
             tracker.replace("tiers." + id(crop), tier.max());
         });
+        var medals = new StringJoiner(",");
+        brackets.forEach((crop, rank) -> medals.add(crop + "=" + rank));
+        if (!brackets.isEmpty()) tracker.setLabel("brackets", medals.toString());
         saveStats(tracker, "pet", pet.stats());
         tracker.setLabel("pet.name", petName);
         tracker.replace("plot", plot);
@@ -246,6 +256,13 @@ final class FortuneBook {
             int max = (int) tracker.total("tiers." + id(crop));
             if (max > 0) book.tiers.put(crop, new Upgrade((int) tracker.total("tier." + id(crop)), max, fortune));
         });
+        for (String row : tracker.label("brackets").orElse("").split(",")) {
+            int split = row.length() - 2;
+            if (split > 0 && row.charAt(split) == '=' && CROPS.contains(row.substring(0, split))) {
+                int rank = Character.digit(row.charAt(split + 1), 10);
+                if (rank >= 0 && rank < CropMedals.NAMES.size()) book.brackets.put(row.substring(0, split), rank);
+            }
+        }
         book.pet = new Gear(loadStats(tracker, "pet"));
         book.petName = tracker.label("pet.name").orElse("");
         if (tracker.total("plot") > 0) book.plot = tracker.total("plot");

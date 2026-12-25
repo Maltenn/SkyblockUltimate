@@ -167,6 +167,16 @@ final class FortuneRead {
         return current < 0 ? null : new Anita(current, gain, medals, tickets);
     }
 
+    /** The best medal per crop, from Anita's list. */
+    static Map<String, Integer> brackets(List<String> lore) {
+        var best = new HashMap<String, Integer>();
+        for (String line : lore) {
+            var row = BRACKET.compiled().matcher(line.strip());
+            if (row.matches()) best.put(canonical(row.group("crop")), row.group("dots").lastIndexOf('\u25CF') + 1);
+        }
+        return best;
+    }
+
     static double reward(List<String> lore, boolean plot) {
         return reward(lore, plot, new LineMatcher(BONUS), new LineMatcher(HEADER));
     }

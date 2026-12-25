@@ -148,6 +148,18 @@ final class FortunePatterns {
             " \uE07F 7 Pests -30% \uE051",
             " \uE07F 8 Pests -50% \uE051");
 
-    static final List<TextPattern> ALL = List.of(TAB, TAB_CHANCE, CROP, STATS, TOTAL, DETAIL, TIER, UPGRADES,
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
+    static final TextPattern BRACKETS = TextPattern.of("menu.garden.unique_brackets",
+            "Unique Brackets Reached",
+            "Unique Brackets Reached");
+
+    /** Bronze to Diamond from the left. Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
+    static final TextPattern BRACKET = TextPattern.of("menu.garden.crop_brackets",
+            "(?<dots>[\u25CF\u25CC]{5}) " + CROP_NAME,
+            "\u25CF\u25CF\u25CF\u25CC\u25CC Wheat",
+            "\u25CC\u25CC\u25CC\u25CC\u25CC Sugar Cane",
+            "\u25CF\u25CF\u25CC\u25CC\u25CC Melon Slice");
+
+    static final List<TextPattern> ALL = List.of(BRACKETS, BRACKET, TAB, TAB_CHANCE, CROP, STATS, TOTAL, DETAIL, TIER, UPGRADES,
             UPGRADE, ANITA, TICKETS, EXTRA, GAIN, BONUS, GARDEN, HEADER, CHANCE, INFESTATION);
 }
