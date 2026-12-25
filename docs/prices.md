@@ -4462,7 +4462,7 @@ also after a restart. It stays quiet while the shop is open. An upgrade first se
 latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden.
 Values are `items.shop_upgrades_next_seconds` and `items.shop_upgrades_ready`, the trigger is
 `items.shop_upgrades_done` (`name`, `kind`). Kept per SkyBlock profile, so an account upgrade is known on the
-profile where the shop was open.
+profile where the shop was open. A claim on any profile ends its reminders.
 
 Text from SkyHanni's UpgradeReminder.kt. **UNVERIFIED:** how `Duration:` writes its time and whether it counts down
 while the upgrade runs (both are handled). Record the account upgrade page idle, running and done.

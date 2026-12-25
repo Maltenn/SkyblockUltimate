@@ -45,6 +45,9 @@ public final class ShopUpgrades implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Long> REPEAT_HOURS = Setting.wholeNumber(ID + ".repeat_hours", 12, 0, 168);
 
+    /** Names of claimed account upgrades: the claim may happen on another profile than the one that waits for it. */
+    static final Setting<String> CLAIMED = Setting.text(ID + ".claimed", "");
+
     private static final ValueKey<Card> CARD = ValueKey.of(ID + "_card", Card.class);
 
     /** {@code rough}: first seen while it ran, so {@code end} is only the latest it can be. */
@@ -129,6 +132,8 @@ public final class ShopUpgrades implements Feature {
         for (String kind : KINDS) {
             tracker.label(kind).map(Upgrade::decode).ifPresent(upgrade -> running.put(kind, upgrade));
         }
+        Upgrade account = running.get("account");
+        if (account != null && claimedNames().contains(account.name)) put("account", null);
         update();
     }
 
@@ -148,11 +153,28 @@ public final class ShopUpgrades implements Feature {
     private void started(String name) {
         Offer offer = offers.get(name);
         if (offer == null || offer.seconds() <= 0) return; // the shop tells the next time it is open
+        known(offer, false);
         put(kind(offer), new Upgrade(name, now() + offer.seconds(), false, 0));
         update();
     }
 
+    /** Remembers an account upgrade as claimed, or forgets that: the shop shows it unclaimed (Alpha, another account). */
+    private void known(Offer offer, boolean claimed) {
+        if (!offer.account()) return;
+        List<String> names = new ArrayList<>(claimedNames());
+        if (claimed ? !names.contains(offer.name()) && names.add(offer.name()) : names.remove(offer.name())) {
+            settings.set(CLAIMED, String.join("\t", names));
+        }
+    }
+
+    private List<String> claimedNames() {
+        String saved = settings.get(CLAIMED);
+        return saved.isEmpty() ? List.of() : List.of(saved.split("\t"));
+    }
+
     private void claimed(String name) {
+        Offer offer = offers.get(name);
+        if (offer != null) known(offer, true);
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
             if (upgrade != null && upgrade.name.equals(name)) put(kind, null);
@@ -174,7 +196,10 @@ public final class ShopUpgrades implements Feature {
         }
         for (String kind : KINDS) {
             Offer offer = active.get(kind);
-            if (offer != null) put(kind, seen(running.get(kind), offer));
+            if (offer != null) {
+                known(offer, false);
+                put(kind, seen(running.get(kind), offer));
+            }
             else if (shown.contains(kind)) put(kind, null); // claimed by a co-op member, or on another computer
         }
         update();
