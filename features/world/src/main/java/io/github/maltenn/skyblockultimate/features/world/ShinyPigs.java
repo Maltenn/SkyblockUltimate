@@ -92,9 +92,17 @@ public final class ShinyPigs implements Feature {
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
                 .preview(CARD, ShinyPigCard.preview()).build()));
         restart();
-        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER)) {
             context.own(values.observe(key, ignored -> restart()));
         }
+        // The id comes seconds after a warp: a pig begun before it stays. A profile switch takes the old id away first.
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) restart();
+            else {
+                life();
+                changed();
+            }
+        }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
             item.filter(ShinyPigs::orb).ifPresent(orb -> pigs.held(orb.count()));
             look();
@@ -158,9 +166,13 @@ public final class ShinyPigs implements Feature {
 
     private void restart() {
         pigs.clear();
-        pigs.life = tracker.label("life").flatMap(SavedNumbers::whole).filter(PigRuns::plausible).orElse(PigRuns.LIFE);
+        life();
         lastLoot = 0;
         changed();
+    }
+
+    private void life() {
+        pigs.life = tracker.label("life").flatMap(SavedNumbers::whole).filter(PigRuns::plausible).orElse(PigRuns.LIFE);
     }
 
     private void changed() {
