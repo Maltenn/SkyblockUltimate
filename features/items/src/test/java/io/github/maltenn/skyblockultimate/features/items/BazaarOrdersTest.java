@@ -31,4 +31,18 @@ class BazaarOrdersTest {
         assertEquals(mark, decoration);
         assertEquals(text, BazaarOrders.lines(item, order, prices).getFirst().text());
     }
+
+    /** The order icon of a book only says ENCHANTED_BOOK, so its name decides the product. */
+    @Test
+    void booksAndShardsGoByTheirName() {
+        var lore = List.of("Order amount: 4x", "Price per unit: 5 coins");
+        var prices = new FixedPrices().bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 9, 6).bazaar("SHARD_SEA_ARCHER", 9, 6);
+        for (var row : List.of(new String[] {"ENCHANTED_BOOK", "BUY Ultimate Wise V"},
+                new String[] {"ATTRIBUTE_SHARD", "BUY Bogged Shard"})) {
+            var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"" + row[0] + "\"}"), row[1], lore, 1).orElseThrow();
+            var order = OrderLore.read(item).orElseThrow();
+            assertEquals(Optional.empty(), order.skyblockId());
+            assertEquals(BazaarOrders.OUTBID, BazaarOrders.tint(item, order, prices), row[1]);
+        }
+    }
 }

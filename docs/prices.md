@@ -904,6 +904,7 @@ cancelled orders (`bz-reorder`), clipboard amounts and typed shortcuts such as `
 Open **Manage Orders** to refresh the book. Each profile keeps its own buy orders and sell
 offers across restarts, including shared co-op orders. A populated list replaces the prior
 reading. Side, product, amount and unit price to the nearest tenth identify each order.
+Books and shards go by their name, because their icons share one item id.
 Identical orders keep their previous order in the list. Age starts at setup when seen in
 chat, otherwise at first sight. Last fill means the last observed increase.
 

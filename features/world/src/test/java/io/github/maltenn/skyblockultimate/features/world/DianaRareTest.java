@@ -535,4 +535,23 @@ class DianaRareTest {
         scan(body(), tag("Manticore"), splash(3, "500k"));
         assertTrue(offers.next().isEmpty());
     }
+
+    @Test
+    void hatchedFromYourOwnCocoon() {
+        dig("Manticore");
+        scan(body(), tag("Manticore"));
+        now = 1100;
+        game.ticks(11);
+        assertEquals("own", values.get(OWNER).orElseThrow());
+        kill();
+        game.accept(new Facts.Chat(GameText.of("CAUGHT! You cocooned a Manticore!"), false, List.of()));
+        assertEquals(1, digs.size());
+        now = 7600;
+        scan(new SeenEntity(11, SeenEntity.MOB, "", 3, 64, 0, .6, 2),
+                new SeenEntity(12, SeenEntity.NAME_TAG, "[Lv90] Manticore 40M/40M\u2764", 3, 66, 0, .5, 1));
+        now = 8700;
+        game.ticks(11);
+        assertEquals("own", values.get(OWNER).orElseThrow());
+        assertEquals(1L, values.get(OWN).orElseThrow());
+    }
 }
