@@ -567,7 +567,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                             Boolean.getBoolean("sbu.data.allowUnsigned")),
                     new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version),
                     SignatureVerifier.fromClasspath());
-            data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.parse(version),
+            data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.installed(version),
                     DataService.DEFAULT_INTERVAL, this::applyDirectives);
             GameData bundled = BundledData.load();
             data.start(bundled);
