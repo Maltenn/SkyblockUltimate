@@ -66,6 +66,8 @@ public final class CrimsonQuests implements Feature {
     /** Where Pomtair stands. The tab list tells of the reputation some seconds later. */
     private static final Vec3 POMTAIR = new Vec3(-569.5, 120, -775.5);
     private static final double BESIDE = 12;
+    /** Seconds after walking away from him in which 50 reputation are still his. Short: a quest at the board gives 50 too. */
+    private static final int LINGER = 10;
 
     private ValuePublisher<String> factionOut;
     private ValuePublisher<Long> reputationOut;
@@ -104,6 +106,8 @@ public final class CrimsonQuests implements Feature {
     private InventorySnapshot inventory;
     private List<String> previousLines;
     private TabList lastTab;
+    /** Seconds left of {@link #LINGER}. */
+    private int lingers;
 
     @Override
     public void activate(FeatureContext context) {
@@ -175,8 +179,20 @@ public final class CrimsonQuests implements Feature {
         context.own(settings.onChange(LEAD, on -> {
             if (!on) lead.end();
         }));
+        context.own(scheduler.every(20, this::beside));
         reload();
         if (isle) tab(state);
+    }
+
+    private boolean atPomtair() {
+        return player.feet().filter(feet -> feet.distanceTo(POMTAIR) <= BESIDE).isPresent();
+    }
+
+    /** Once a second, and only for a Barbarian on the isle whose errand is open. */
+    private void beside() {
+        if (!isle || !book.pomtairLeft()) lingers = 0;
+        else if (atPomtair()) lingers = LINGER;
+        else if (lingers > 0) lingers--;
     }
 
     private void reload() {
@@ -191,6 +207,7 @@ public final class CrimsonQuests implements Feature {
         hollow = location.equals("kuudras_hollow");
         lead.end();
         help.clear();
+        lingers = 0;
         carrying = false;
         active = false;
         questsSeen = false;
@@ -264,9 +281,8 @@ public final class CrimsonQuests implements Feature {
     private void reputation(long old, long count) {
         wake();
         book.today += Math.max(0, count - old);
-        // No recording has his words, but nothing else beside him gives exactly this.
-        if (count - old == FactionQuestBook.POMTAIR && book.pomtairLeft()
-                && player.feet().filter(feet -> feet.distanceTo(POMTAIR) <= BESIDE).isPresent()) book.pomtair = true;
+        // No recording has his words, but nothing else beside him gives exactly this. Who walks on at once is still meant.
+        if (count - old == FactionQuestBook.POMTAIR && book.pomtairLeft() && (lingers > 0 || atPomtair())) book.pomtair = true;
         String title = FactionTitles.title(count);
         if (count > old && !title.equals(FactionTitles.title(old))) {
             triggers.fire(Id.of("combat.crimson_title"), Map.of("title", title, "reputation", count, "faction", faction()));

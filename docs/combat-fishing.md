@@ -1607,7 +1607,8 @@ height comes from the node. For the Magma Boss and the fish the place is the nea
 but none was walked live. Built by `tools/combat/build_places.py`.
 
 **Pomtair** stands in the same list for Barbarians: one Enchanted Bone Meal a day gives 50 reputation. The line goes when the tab list
-shows exactly 50 more while you are within 12 blocks of him, and comes back with the next day's quests. His words are not
+shows exactly 50 more while you are within 12 blocks of him or were in the last 10 seconds (the tab list is late, and you may have
+walked on), and comes back with the next day's quests. The window is short because a quest at the board can give 50 too. His words are not
 recorded, so we do not read them. The duel with Rollim or Kaus is not in the list: it ends after seven wins, and we cannot tell who
 is done with it (there is a to-do template). Suus is left out too: the wikis disagree on 2 or 5 days.
 
