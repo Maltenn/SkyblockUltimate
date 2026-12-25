@@ -47,6 +47,9 @@ public final class TabSectionList implements EditList {
 
     @Override
     public String title() {
+        if (!settings.get(VanillaStyle.TAB_LIST)) {
+            return "Player list sections (our list is off)"; // the game's own list shows all it has
+        }
         String scope = scope();
         return scope.isEmpty() ? "Player list sections" : "Player list sections: " + name(scope) + " only";
     }
@@ -71,13 +74,13 @@ public final class TabSectionList implements EditList {
         return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
-    /** What is in the list here: as it was drawn last, or before that as the tab list's reader names it. */
+    /** What is in the list here, or before a usual list was read, the sections the tab list's reader names. */
     private List<Section> sections(TabChoice choice) {
         Map<String, Section> out = new LinkedHashMap<>();
         TabSheet.Plan plan = TabListStyle.seen();
         if (plan != null) {
             for (TabSheet.Group group : plan.players()) {
-                out.putIfAbsent(TabChoice.key(group), new Section(TabChoice.key(group), group.title(), "Players", false));
+                out.putIfAbsent(TabChoice.key(group), new Section(TabChoice.key(group), group.title(), "Always on the left", false));
             }
             out.putIfAbsent(TabChoice.STRIP, new Section(TabChoice.STRIP, "Top line", "Place, profile and pet", false));
             for (TabSheet.Group group : choice.arranged(plan.groups())) {
@@ -85,7 +88,7 @@ public final class TabSectionList implements EditList {
             }
             return List.copyOf(out.values());
         }
-        out.put("players", new Section("players", "Players", "Players", false));
+        out.put("players", new Section("players", "Players", "Always on the left", false));
         out.put(TabChoice.STRIP, new Section(TabChoice.STRIP, "Top line", "Place, profile and pet", false));
         List<TabSheet.Group> groups = new ArrayList<>();
         for (TabWidget widget : state.tabList().widgets()) {

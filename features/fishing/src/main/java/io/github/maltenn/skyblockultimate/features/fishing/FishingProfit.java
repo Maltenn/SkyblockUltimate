@@ -636,7 +636,7 @@ final class FishingProfit {
         }
         // With a catch of unknown value there may be no loss at all.
         var losing = !counted || tracker.session(UNPRICED) > 0 ? Optional.<FishingCosts.Loss>empty() : costs.loss();
-        losing.ifPresentOrElse(l -> loss.set(l.bait() + " -" + compact(l.coins())), loss::clear);
+        losing.ifPresentOrElse(l -> loss.set(l.bait() + " −" + compact(l.coins())), loss::clear);
         profit.set(Math.round(tracker.session(COINS)));
         rate.set(Math.round(tracker.perHour(COINS)));
         lifetime.set(Math.round(tracker.total(COINS)));

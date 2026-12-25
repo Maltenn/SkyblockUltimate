@@ -44,16 +44,21 @@ final class SettingMoves {
      * Hide players and clutter had its own name tag distance, used with "My own numbers" only. It is now the one of
      * Hide far-away things, which is turned on for it with nothing else hidden. Without that preset it had no effect
      * and waits under its old id. Who already hides far-away things on crowded islands only keeps it that way.
+     * Crowded islands can have the preset to themselves: then the limit is for those only, and waits where the new
+     * one is for every island.
      */
     private void nameTags() {
         String old = "performance.", now = "performance.distance.";
-        if (!"custom".equals(text(old + "preset")) || !on(old + "limits.enabled", true)) return;
+        boolean everywhere = "custom".equals(text(old + "preset"));
+        if (!everywhere && !"custom".equals(text(old + "preset_busy")) || !on(old + "limits.enabled", true)) return;
+        boolean enabled = on(now + "enabled", false);
+        if (!everywhere && enabled && "everywhere".equals(text(now + "where"))) return;
         long distance = number(take(old + "name_tag_distance"));
         if (distance <= 0) return;
         long own = number(saved.get(id(now + "name_tags")));
-        if (!on(now + "enabled", false)) {
+        if (!enabled) {
             put(now + "enabled", new JsonPrimitive(true));
-            put(now + "where", new JsonPrimitive("everywhere"));
+            put(now + "where", new JsonPrimitive(everywhere ? "everywhere" : "busy"));
             for (String kind : new String[] {"players", "mobs", "stands", "frames", "items"}) {
                 put(now + kind, new JsonPrimitive(0));
             }
@@ -74,10 +79,14 @@ final class SettingMoves {
         if (is(take("dungeons.breaker.slot"), false)) put("dungeons.breaker_slots.enabled", new JsonPrimitive(false));
     }
 
-    /** The notice for a new Trophy Fish moved from the Fishing card to Trophy Fish. */
+    /** The notices for Trophy Fish, new ones and every Gold, moved from the Fishing card to Trophy Fish. */
     private void trophyFish() {
         JsonElement alert = take("fishing.tracker.trophy_alerts");
         if (alert != null) saved.putIfAbsent(id("fishing.trophy_collection.catch_alert"), alert);
+        JsonElement gold = take("fishing.tracker.gold_alerts");
+        if (gold != null && on("fishing.tracker.enabled", true)) {
+            saved.putIfAbsent(id("fishing.trophy_collection.gold_alert"), gold);
+        }
     }
 
     /** "Small notice with picture" is what every small notice looks like now. */

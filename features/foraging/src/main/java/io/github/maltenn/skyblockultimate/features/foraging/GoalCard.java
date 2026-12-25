@@ -48,7 +48,7 @@ record GoalCard(GoalPlan plan, String moved) {
         var first = plan.row(moved);
         if (first == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row(first.goal().name(), text(first), first.enough() ? Tone.SUCCESS : Tone.ACCENT));
+        rows.add(Ui.row(first.goal().name(), text(first), first.enough() ? Tone.SUCCESS : Tone.NEUTRAL));
         for (var row : plan.rows()) {
             if (rows.size() >= ROWS) break;
             if (row != first && !row.enough()) rows.add(Ui.row(row.goal().name(), row.count()));
@@ -98,8 +98,7 @@ record GoalCard(GoalPlan plan, String moved) {
         rows.add(Ui.row(row.goal().max() ? "To max" : "Goal", row.known() ? number(row.need()) : "open the Attribute Menu"));
         if (row.enough()) rows.add(Ui.hint(row.goal().max() ? "syphon them in the Hunting Box" : "reached"));
         else if (row.known()) {
-            rows.add(Ui.row("Missing", number(row.missing()) + (row.cost() > 0 ? " · " + number(row.cost()) + " coins" : ""),
-                    Tone.ACCENT));
+            rows.add(Ui.row("Missing", number(row.missing()) + (row.cost() > 0 ? " · " + number(row.cost()) + " coins" : "")));
         }
         if (!row.enough()) {
             var from = ShardCatalog.rows(row.goal().id(), island, 3);

@@ -270,6 +270,20 @@ class VanillaMovesTest {
         assertEquals(new Rect(149, H - 59, 182, 59), moved.bottom().getFirst());
     }
 
+    /** 240 wide in a box of 182: at the side of the screen the words would be cut. */
+    @Test
+    void aWideActionBarStaysWholeAtTheSideOfTheScreen() {
+        state = BUSY;
+        open(W, H, 2);
+        Id bar = VanillaMoves.id(VanillaElement.ACTION_BAR);
+        for (Anchor side : List.of(Anchor.TOP_LEFT, Anchor.TOP_RIGHT)) {
+            layout.put(null, bar, WidgetLayout.of(new Placement(Placement.Target.SCREEN, side, side, 0, 20, 1)));
+            Rect text = now().places().get(VanillaElement.ACTION_BAR);
+            assertEquals(side == Anchor.TOP_LEFT ? 0 : W - 240, text.x());
+            assertEquals(240, text.width());
+        }
+    }
+
     @Test
     void partsSelectedTogetherMoveTogether() {
         editor.toggleCard(HOTBAR);
@@ -318,6 +332,30 @@ class VanillaMovesTest {
         // A card is never set against the part's row, only against the game's element.
         assertFalse(editor.attachBelow(tool, HOTBAR));
         assertFalse(editor.attachBelow(HOTBAR, tool));
+    }
+
+    /** A card set against a part that is selected with it goes along once, not twice. */
+    @Test
+    void aCardSelectedWithItsPartMovesAsFarAsThePart() {
+        Id tool = cards.add("tool", 50, 10,
+                new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_LEFT, Anchor.BOTTOM_LEFT, 0, -30, 1));
+        open(W, H, 2);
+        editor.toggleCard(HOTBAR);
+        editor.select(tool, HOTBAR);
+        editor.nudge(-60, -30);
+        assertEquals(new Rect(89, 218, 182, 22), now().moves().get(VanillaElement.HOTBAR).to());
+        assertEquals(new Rect(89, 178, 50, 10), editor.rects().get(tool));
+        editor.pointerDown(alt(180, 229));
+        editor.pointerMove(alt(200, 219));
+        editor.pointerMove(alt(220, 209));
+        editor.pointerUp(alt(220, 209));
+        assertEquals(new Rect(129, 198, 182, 22), now().moves().get(VanillaElement.HOTBAR).to());
+        assertEquals(new Rect(129, 158, 50, 10), editor.rects().get(tool));
+        // With the part switched off again it stays, so the card moves by itself.
+        editor.toggleCard(HOTBAR);
+        Rect before = editor.rects().get(tool);
+        editor.nudge(5, 5);
+        assertEquals(before.translate(5, 5), editor.rects().get(tool));
     }
 
     @Test

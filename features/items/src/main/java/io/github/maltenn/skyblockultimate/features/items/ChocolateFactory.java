@@ -24,7 +24,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(ID + ".slot_marks", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> RANK_TOWER = Setting.toggle(ID + ".rank_tower", true);
-    public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8).onlyIf(RANK_TOWER);
+    public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
     /** Clicking an upgrade that costs too much asks for one line once it is affordable. */
     public static final Setting<Boolean> GOAL = Setting.toggle(ID + ".goal", true);

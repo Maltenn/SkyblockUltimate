@@ -22,7 +22,7 @@ final class PartyLoot {
             String count = total == 0 ? ready + " reported" : ready + "/" + total;
             // The card is short until it is held open: the last one missing belongs on the row itself.
             rows.add(Ui.row("Party loot", silent.size() == 1 ? count + " · " + silent.getFirst() + "?" : count,
-                    all ? Tone.SUCCESS : Tone.ACCENT));
+                    all ? Tone.SUCCESS : Tone.NEUTRAL));
             if (!silent.isEmpty()) rows.add(Ui.hint("No report: " + String.join(", ", silent)));
         }
     }

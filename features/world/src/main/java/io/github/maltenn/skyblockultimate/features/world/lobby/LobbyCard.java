@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world.lobby;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 
@@ -22,8 +21,8 @@ record LobbyCard(int left, Long nearest, String lobby, int there) {
     }
 
     private Element render() {
-        if (left == 0) return Ui.card("Presents", Ui.row("Next lobby", lobby, Tone.ACCENT), Ui.row("Left there", "" + there));
-        if (nearest == null) return Ui.card("Presents", Ui.row("Left here", "" + left, Tone.ACCENT));
-        return Ui.card("Presents", Ui.row("Left here", "" + left, Tone.ACCENT), Ui.row("Next", nearest + " m"));
+        if (left == 0) return Ui.card("Presents", Ui.row("Next lobby", lobby), Ui.row("Left there", "" + there));
+        if (nearest == null) return Ui.card("Presents", Ui.row("Left here", "" + left));
+        return Ui.card("Presents", Ui.row("Left here", "" + left), Ui.row("Next", nearest + " m"));
     }
 }
