@@ -44,6 +44,14 @@ final class VisitorClock {
         pests += PER_PEST;
     }
 
+    /** Room was made and filled between two looks at the tab list: the queue never seemed to have a free place. */
+    void replaced(long now) {
+        if (!full) return;
+        behind = interval > 0 ? interval : -1;
+        pests = 0;
+        last = now;
+    }
+
     /** @param seconds what the tab list says until the next visitor, -1 when it does not */
     void read(long visitors, long seconds, boolean isFull, long now) {
         if (!isFull && seconds < 0) return; // the line can be missing for a moment
