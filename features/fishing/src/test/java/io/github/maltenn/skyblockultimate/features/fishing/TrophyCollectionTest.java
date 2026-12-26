@@ -81,13 +81,25 @@ class TrophyCollectionTest {
     }
 
     @Test
+    void aDoubleCatchCountsOnceTowardsACertainTier() {
+        assertEquals(new TrophyCollection.Catch(true, true, 2), book.caught("vanille", BRONZE, 2));
+        assertEquals(2, book.total("vanille"));
+        assertEquals(100, book.left("vanille", GOLD));
+        book.sync("vanille", Map.of(BRONZE, 2L));
+        assertEquals(100, book.left("vanille", GOLD), "Odger knows no more about it");
+    }
+
+    @Test
     void odgerAddsWhatWasMissedAndNeverTooMuch() {
         book.sync("vanille", Map.of(BRONZE, 20L));
         assertEquals(81, book.left("vanille", GOLD));
         book.caught("vanille", GOLD);
         book.sync("vanille", Map.of(BRONZE, 30L, GOLD, 1L));
-        assertEquals(10, book.since("vanille", GOLD), "no new Gold, so all ten missed catches came after it");
+        assertEquals(0, book.since("vanille", GOLD), "the ten missed catches may be older than the Gold");
         assertEquals(31, book.since("vanille", DIAMOND));
+        book.sync("vanille", Map.of(BRONZE, 37L, GOLD, 1L));
+        assertEquals(7, book.since("vanille", GOLD), "no Gold since the last reading, so all seven came after it");
+        assertEquals(38, book.since("vanille", DIAMOND));
         book.sync("vanille", Map.of(BRONZE, 60L, GOLD, 2L));
         assertEquals(0, book.since("vanille", GOLD), "a Gold the mod did not see may have been the last catch");
         assertEquals(62, book.since("vanille", DIAMOND));

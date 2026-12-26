@@ -32,25 +32,34 @@ final class TrophyCollection {
     private final Map<String, EnumMap<TrophyTier, Long>> counts = new HashMap<>();
     /** By fish: catches since the last Gold and since the last Diamond, as far as the mod knows. Never too many. */
     private final Map<String, long[]> since = new HashMap<>();
+    /** By fish: whether a Gold or Diamond was caught after Odger's last reading. */
+    private final Map<String, boolean[]> unread = new HashMap<>();
     private boolean keepBait = true;
 
     TrophyCollection() {
         for (Fish fish : TrophyCatalog.all()) {
             counts.put(fish.key(), new EnumMap<>(TrophyTier.class));
             since.put(fish.key(), new long[TrophyPity.TIERS.size()]);
+            unread.put(fish.key(), new boolean[TrophyPity.TIERS.size()]);
         }
     }
 
     Catch caught(String key, TrophyTier tier) {
+        return caught(key, tier, 1);
+    }
+
+    /** {@code fish} from one line. Whether a double catch counts twice towards a certain tier is not known: it counts once. */
+    Catch caught(String key, TrophyTier tier, long fish) {
         boolean first = total(key) == 0;
-        long after = counts.get(key).merge(tier, 1L, Long::sum);
+        long after = counts.get(key).merge(tier, fish, Long::sum);
         for (TrophyTier sure : TrophyPity.TIERS) since(key, sure, sure == tier ? 0 : since(key, sure) + 1);
-        return new Catch(after == 1, first, after);
+        if (TrophyPity.TIERS.contains(tier)) unread(key, tier, true);
+        return new Catch(after == fish, first, after);
     }
 
     /**
-     * What Odger says replaces what was counted. A tier never caught leaves no doubt: every catch counts towards it.
-     * With the tier's own count unchanged, catches the mod missed are added. Else one came unseen, at a time nobody knows.
+     * What Odger says replaces what was counted. Catches the mod missed count towards a tier that was not caught since
+     * his last reading. Else they may be older than its last one, or it came unseen, at a time nobody knows.
      */
     boolean sync(String key, Map<TrophyTier, Long> tiers) {
         long before = total(key);
@@ -58,8 +67,10 @@ final class TrophyCollection {
         boolean changed = load(key, tiers);
         for (TrophyTier tier : TrophyPity.TIERS) {
             long now = count(key, tier);
-            since(key, tier, now == 0 ? total(key) : now != had[TrophyPity.TIERS.indexOf(tier)] ? 0
-                    : Math.max(0, since(key, tier) + total(key) - before));
+            long then = had[TrophyPity.TIERS.indexOf(tier)];
+            if (now != then) since(key, tier, now == 0 ? total(key) : 0);
+            else if (!unread(key, tier)) since(key, tier, since(key, tier) + total(key) - before);
+            unread(key, tier, false);
         }
         return changed;
     }
@@ -93,6 +104,14 @@ final class TrophyCollection {
 
     void since(String key, TrophyTier tier, long catches) {
         since.get(key)[TrophyPity.TIERS.indexOf(tier)] = Math.max(0, catches);
+    }
+
+    boolean unread(String key, TrophyTier tier) {
+        return unread.get(key)[TrophyPity.TIERS.indexOf(tier)];
+    }
+
+    void unread(String key, TrophyTier tier, boolean caught) {
+        unread.get(key)[TrophyPity.TIERS.indexOf(tier)] = caught;
     }
 
     /** Catches of this fish until the tier is certain, at most; 0 when unknown. */

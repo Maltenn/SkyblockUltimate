@@ -141,6 +141,8 @@ public final class TrophyCollectionFeature implements Feature {
     private boolean readThisOpen;
     private boolean firedThisOpen;
     private final Map<String, Long> pending = new HashMap<>();
+    /** Lines on screen whose catch is not in the book yet, by fish. */
+    private final Map<String, Long> pendingLines = new HashMap<>();
     /** What stands under each fish in Odger's list, until a count changes. */
     private final Map<MenuItem, List<MenuLine>> pityLines = new HashMap<>();
 
@@ -234,6 +236,7 @@ public final class TrophyCollectionFeature implements Feature {
         odgerRank.clear();
         readThisOpen = firedThisOpen = false;
         pending.clear();
+        pendingLines.clear();
         lastNew.clear();
         inventory.inventory(new InventorySnapshot(Map.of()));
         boolean seed = tracker.label("seeded").isEmpty();
@@ -260,8 +263,10 @@ public final class TrophyCollectionFeature implements Feature {
             book.load(fish.key(), row);
             for (TrophyTier tier : TrophyPity.TIERS) {
                 // Never caught: every catch counts. Caught at a time nobody knows: 0 is the most we can be sure of.
-                if (unknownSince) book.since(fish.key(), tier, book.has(fish.key(), tier) ? 0 : book.total(fish.key()));
+                boolean has = book.has(fish.key(), tier);
+                if (unknownSince) book.since(fish.key(), tier, has ? 0 : book.total(fish.key()));
                 else book.since(fish.key(), tier, Math.round(tracker.total(tier.since(fish.key()))));
+                book.unread(fish.key(), tier, unknownSince ? has : tracker.total(tier.unread(fish.key())) > 0);
             }
             if (unknownSince) keepSince(fish.key());
         }
@@ -277,6 +282,8 @@ public final class TrophyCollectionFeature implements Feature {
         for (TrophyTier tier : TrophyPity.TIERS) {
             long since = book.since(key, tier);
             if (since != Math.round(tracker.total(tier.since(key)))) tracker.replace(tier.since(key), since);
+            boolean unread = book.unread(key, tier);
+            if (unread != tracker.total(tier.unread(key)) > 0) tracker.replace(tier.unread(key), unread ? 1 : 0);
         }
     }
 
@@ -298,6 +305,7 @@ public final class TrophyCollectionFeature implements Feature {
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
         long count = match.group("count") == null ? 1 : Math.max(1, Long.parseLong(match.group("count")));
         long after = book.count(key, tier) + pending.merge(tier.counter(key), count, Long::sum);
+        pendingLines.merge(key, 1L, Long::sum);
         boolean fresh = after == count;
         Fish kind = fish.get();
         return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, fresh,
@@ -307,9 +315,7 @@ public final class TrophyCollectionFeature implements Feature {
 
     /** What is left after the line on screen, whose catch is not in the book yet. */
     private String pityAfter(String key, TrophyTier caught) {
-        long ahead = 0;
-        for (TrophyTier tier : TrophyTier.values()) ahead += pending.getOrDefault(tier.counter(key), 0L);
-        long coming = ahead;
+        long coming = pendingLines.getOrDefault(key, 0L);
         String both = TrophyPity.both(tier -> TrophyPity.left(TrophyCollection.limit(tier),
                 tier == caught ? 0 : book.since(key, tier) + coming));
         return both.isEmpty() ? "" : "\n" + both + " catches";
@@ -333,12 +339,9 @@ public final class TrophyCollectionFeature implements Feature {
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
         int count = FishingTracker.trophyCount(match);
         pending.computeIfPresent(tier.counter(fish.key()), (key, n) -> n <= count ? null : n - count);
+        pendingLines.computeIfPresent(fish.key(), (key, n) -> n <= 1 ? null : n - 1);
         Rank before = book.rank();
-        var result = book.caught(fish.key(), tier);
-        for (int i = 1; i < count; i++) {
-            var more = book.caught(fish.key(), tier);
-            result = new TrophyCollection.Catch(result.newTier(), result.newFish(), more.countAfter());
-        }
+        var result = book.caught(fish.key(), tier, count);
         tracker.add(tier.counter(fish.key()), count);
         tracker.add("total", count);
         keepSince(fish.key());
@@ -396,8 +399,10 @@ public final class TrophyCollectionFeature implements Feature {
         boolean incomplete = !rows.isEmpty() && book.cells() < 72;
         for (var entry : rows.entrySet()) {
             String key = entry.getKey();
-            if (!book.sync(key, entry.getValue())) continue;
+            boolean differs = book.sync(key, entry.getValue());
+            // Also without a difference: from now on his reading stands behind the count.
             keepSince(key);
+            if (!differs) continue;
             changed++;
             entry.getValue().forEach((tier, n) -> {
                 tracker.replace(tier.counter(key), n);

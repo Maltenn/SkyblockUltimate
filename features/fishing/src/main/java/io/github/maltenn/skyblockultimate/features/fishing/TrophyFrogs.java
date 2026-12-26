@@ -57,6 +57,7 @@ public final class TrophyFrogs implements Feature {
     static final Id TRACKER = Id.of("trophy_frogs");
     private static final String PREFIX = "fishing.trophy_frogs.";
     private static final String UNSEEN = ".unseen";
+    private static final String DOUBLES = ".doubles";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
     public static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", false);
@@ -101,6 +102,8 @@ public final class TrophyFrogs implements Feature {
     private final FrogBook book = new FrogBook();
     private FrogDedupe dedupe;
     private final Map<String, Long> pending = new HashMap<>();
+    /** Lines on screen whose catch is not in the book yet, by frog. */
+    private final Map<String, Long> pendingLines = new HashMap<>();
     private Values values;
     private Tracker tracker;
     private Prices prices;
@@ -171,15 +174,21 @@ public final class TrophyFrogs implements Feature {
     private void restore() {
         readThisOpen = firedThisOpen = false;
         pending.clear();
+        pendingLines.clear();
         dedupe = new FrogDedupe();
         recentUntil = 0;
         lastNew.clear();
+        // Counts from before the mod kept apart what it only saw as an item: any tier may have come that way.
+        boolean unknownItems = tracker.label("unseen").isEmpty();
         for (Frog frog : FrogCatalog.all()) {
             var row = new EnumMap<TrophyTier, Long>(TrophyTier.class);
             for (var tier : TrophyTier.values()) row.put(tier, Math.round(tracker.total(tier.counter(frog.key()))));
             book.sync(frog.key(), row);
             book.unseen(frog.key(), Math.round(tracker.total(frog.key() + UNSEEN)));
+            book.doubles(frog.key(), Math.round(tracker.total(frog.key() + DOUBLES)));
+            if (unknownItems) unseen(frog.key(), Integer.bitCount(book.mask(frog.key())));
         }
+        if (unknownItems) tracker.setLabel("unseen", "v1");
         publish();
     }
 
@@ -198,9 +207,7 @@ public final class TrophyFrogs implements Feature {
         long after = book.count(key, tier) + pending.merge(cell, count(match.group("count")), Long::sum);
         boolean counted = dedupe.alreadyCounted(cell, clock.millis());
         if (counted) after--;
-        long ahead = counted ? -1 : 0;
-        for (var any : TrophyTier.values()) ahead += pending.getOrDefault(any.counter(key), 0L);
-        long coming = ahead;
+        long coming = pendingLines.merge(key, 1L, Long::sum) - (counted ? 1 : 0);
         String sure = TrophyPity.both(t -> t == tier ? 0 : Math.max(0, book.left(frog.get(), t) - coming));
         return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, after == 1,
                 TrophyLine.tiers(frog.get().name(), t -> book.count(key, t), tier, after)
@@ -233,6 +240,11 @@ public final class TrophyFrogs implements Feature {
         } else {
             long caught = count(match.group("count"));
             pending.computeIfPresent(tier.counter(key), (counter, n) -> n <= caught ? null : n - caught);
+            pendingLines.computeIfPresent(key, (name0, n) -> n <= 1 ? null : n - 1);
+            if (caught > 1) {
+                book.doubles(key, book.doubles(key) + caught - 1);
+                tracker.replace(key + DOUBLES, book.doubles(key));
+            }
             boolean fresh = dedupe.catchLine(key, tier, now);
             // "Reality Hopper BRONZE x2!" (Feesh) is two catches in one line. An earlier discovery
             // line or item stands for only one of them.

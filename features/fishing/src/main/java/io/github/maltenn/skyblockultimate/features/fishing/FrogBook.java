@@ -36,13 +36,24 @@ final class FrogBook {
         return unseen.getOrDefault(key, 0L);
     }
 
+    /** By frog: second frogs of double catches. Whether they count towards a certain tier is not known. */
+    private final Map<String, Long> doubles = new HashMap<>();
+
+    void doubles(String key, long frogs) {
+        doubles.put(key, Math.max(0, frogs));
+    }
+
+    long doubles(String key) {
+        return doubles.getOrDefault(key, 0L);
+    }
+
     /**
      * Catches until the tier is certain, at most; 0 when unknown. Only for a tier never caught: that a Gold frog starts
      * the count again, as a Gold fish does, is nowhere written.
      */
     long left(Frog frog, TrophyTier tier) {
         if (has(frog.key(), tier)) return 0;
-        long catches = Arrays.stream(row(frog.key())).sum() - unseen(frog.key());
+        long catches = Arrays.stream(row(frog.key())).sum() - unseen(frog.key()) - doubles(frog.key());
         return TrophyPity.left(limit(frog, tier), Math.max(0, catches));
     }
 

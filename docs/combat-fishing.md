@@ -3871,10 +3871,11 @@ Hypixel's own `/pity` text (Fandom wiki, *RNG Meter/UI/Pity*, 2026-02-24) and on
 - The card also has the last fish you caught, `Vanille: Gold within 37 · Diamond within 412`. The same line stands under
   each fish in Odger's list and under the mouse on the count behind a catch message.
 - **"Within" is the most it can take, never the exact number.** The mod counts what it saw. Catches from before it was
-  installed or from another PC are missing until Odger is read: a tier he shows as never caught counts every catch, an unchanged tier
-  adds the catches missed, and a Gold or Diamond the mod did not see starts at zero.
+  installed or from another PC are missing until Odger is read: a tier he shows as never caught counts every catch, a tier
+  not caught since his last reading adds the catches missed, and a Gold or Diamond the mod did not see starts at zero.
 - A count past the limit contradicts the rule, so nothing is shown for that tier until it is caught.
-- `x2` in a catch line counts as two catches, as it does in the totals. Whether the game's pity does the same is not known.
+- `x2` in a catch line is two in the totals and one here: whether the game's pity counts both is not known. Double catches
+  from before the mod was installed are in Odger's counts as two, so "within" can be too low by those.
 - Kept per profile in the tracker (`<fish>.gold_since`, `<fish>.diamond_since`), so warps and restarts change nothing.
 
 The game's `/pity` menu has the exact numbers. We do not read it: no recording of ours shows it, and the only mods that read it
