@@ -332,3 +332,7 @@ move action bar > everyday.vanilla_hud
 narrator is on > everyday.narrator_check
 12 hour clock > everyday.local_time
 wizard portal owner > everyday.portal_owner
+warp map > everyday.warp_screen
+fast travel screen > everyday.warp_screen
+picture of the islands > everyday.warp_screen
+rare drop animation > everyday.chat_alerts

@@ -2924,6 +2924,12 @@ local line together. Rules still receive every drop.
   drops (default 5) with quantities, values when available, a Shared mark for loot share and ages.
   The title line totals this session's drops and known value.
 
+- `animation` (off by default) shows the dropped item across the screen the way the game shows a totem, for every
+  drop the settings above announce. Never in a dungeon or against Kuudra. While your slayer boss or another boss
+  stands beside you it waits one second, since a drop is told as the boss dies, and stays away if the fight goes on.
+  Another player's slayer boss does not count. It plays no sound of its own. An item whose picture is unknown shows
+  as a nether star.
+
 ### Full names
 
 A pet's rarity is only the colour of its name. The title, the lines and `{name}` say it
@@ -4024,6 +4030,37 @@ refused. `whenIdle` is asked when the player presses the key while nothing waits
 
 Press it once in a real party for each feature, and check that SkyHanni and SBO turn the
 coordinates into a waypoint.
+
+## Warp screen (`everyday.warp_screen`)
+
+`/sbu warps`, or the key **Warp screen** in Controls (unbound), opens the SkyBlock islands as one picture. Each
+island is the button of its own warp, and its other warps stand beside it. One click sends one `/warp` and closes the
+screen. It is a menu, not a map: no players, no mobs, not where you are.
+
+- **Type** and what does not fit fades. The best match is ringed and Enter takes it. Every name a warp answers to
+  counts (`golem`, `gold`), and so does its island. `/sbu warps crypts` opens it with that word typed.
+- **Keyboard:** the arrows walk over the picture, Tab goes through everything, Enter or Space takes a warp. Typing
+  always goes to the search. The narrator reads the name, the island and what is locked.
+- **Locked** warps are gray, and the line at the bottom says what opens them: the Travel Scroll's source, MVP+, or an
+  earlier portal. This is known only after you opened Fast Travel, once per profile and session. Until then nothing is
+  gray and the line says so. A locked warp asks for a second press, since you may have unlocked it meanwhile. If the
+  server refuses, [Short commands](#short-commands-everydaywarp_alias) names the scroll.
+- **Favorites:** right-click a warp (or press + on it, - to undo) to keep it at the top. The last four you used on
+  this screen follow, until you close the game.
+- Warps only Bingo profiles have appear once Fast Travel lists them as open. The Carnival, Jerry's Workshop and the
+  Garden say when they open.
+
+`menu_button` (off) puts a **Warps** button beside the Fast Travel menu, which closes that menu first. `favorites`
+holds the kept names, with spaces between them.
+
+The trigger `everyday.warp_screen_used` carries `warp`. The islands, names and icons are in
+`data/everyday/warp_screen.csv`, kept by hand; `WarpCatalogTest` checks that no warp is missing or on the wrong
+island. The islands are drawn from plain rectangles in the colors of the [scoreboard](#scoreboard-lines-everydayscoreboard_lines)'s islands.
+
+### Not verified yet
+
+- Whether the server still takes every word. They are the words of the short commands.
+- Whether Fast Travel writes the locked line for each island's own warp, not only for the extra ones.
 
 ## Shortcut wheel (`everyday.radial`)
 

@@ -24,6 +24,7 @@ public record IslandLook(String item, int argb) {
             Map.entry("crimson_isle", of("magma_cream", 0xFF9058)),
             Map.entry("kuudras_hollow", of("fire_charge", 0xFF7A4E)),
             Map.entry("backwater_bayou", of("tropical_fish", 0x6FC8E8)),
+            Map.entry("lotus_atoll", of("lily_pad", 0x7FE0C0)),
             Map.entry("jerrys_workshop", of("snowball", 0xCFE8FF)),
             Map.entry("the_rift", of("ender_pearl", 0xD27BFF)),
             Map.entry("dungeon_hub", of("skeleton_skull", 0xB58CFF)),

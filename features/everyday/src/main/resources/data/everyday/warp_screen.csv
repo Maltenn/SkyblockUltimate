@@ -1,0 +1,73 @@
+# The islands and warps of /sbu warps, kept by hand. The words are those of WarpCatalog (WarpCatalogTest compares them).
+# island: row on the picture, id, name, short name. warp: its words, label, name, icon, what to know. The first warp of an island is the island itself.
+# only "bingo" as the last field: shown once Fast Travel lists it as open.
+island|1|crimson_isle|Crimson Isle|Crimson
+warp|isle crimson nether ci|Crimson Isle|Crimson Isle|minecraft:magma_cream|
+warp|smold smoldering smoldering_tomb|Tomb|Smoldering Tomb|minecraft:blaze_powder|
+warp|kuudra skull|Kuudra|Kuudra|minecraft:magma_block|
+warp|wasteland|Wasteland|Blazing Wasteland|minecraft:nether_wart|bingo
+warp|scarleton|Scarleton|Scarleton|minecraft:crimson_fungus|bingo
+warp|dragontail|Dragontail|Dragontail|minecraft:warped_fungus|bingo
+island|1|the_end|The End|The End
+warp|end|The End|The End|minecraft:ender_eye|
+warp|drag dragon dragons|Dragons|Dragon's Nest|minecraft:dragon_egg|
+warp|void sepulture|Void|Void Sepulture|minecraft:ender_pearl|
+island|1|deep_caverns|Deep Caverns|Caverns
+warp|deep|Deep Caverns|Deep Caverns|minecraft:diamond_pickaxe|
+island|1|dwarven_mines|Dwarven Mines|Dwarven
+warp|dwarves mines dmines deeper|Dwarven Mines|Dwarven Mines|minecraft:prismarine_crystals|
+warp|forge|Forge|Forge|minecraft:lava_bucket|
+warp|basecamp base camp glacite tunnel tunnels gt|Camp|Glacite Base Camp|minecraft:packed_ice|
+island|1|crystal_hollows|Crystal Hollows|Hollows
+warp|crystals hollows ch|Crystal Hollows|Crystal Hollows|minecraft:amethyst_shard|
+warp|nucleus cn nuc|Nucleus|Crystal Nucleus|minecraft:beacon|
+island|2|galatea|Galatea|Galatea
+warp|moonglade galatea|Galatea|Galatea, Moonglade Marsh|minecraft:mangrove_propagule|
+warp|murkwater murk loch|Murkwater|Murkwater Loch|minecraft:prismarine_shard|
+warp|restless restless_cave|Restless|Restless Cave|minecraft:soul_lantern|
+island|2|spiders_den|Spider's Den|Spiders
+warp|spider spiders|Spider's Den|Spider's Den|minecraft:cobweb|
+warp|top nest mound|Nest|Top of Nest|minecraft:string|
+warp|arachne sanctuary|Arachne|Arachne's Sanctuary|minecraft:fermented_spider_eye|
+island|2|gold_mine|Golemforge|Golemforge
+warp|golem gold golemforge|Golemforge|Golemforge|minecraft:gold_ingot|
+island|2|farming_islands|The Farming Islands|Farming
+warp|barn farming|Farming Islands|The Barn|minecraft:hay_block|
+warp|desert|Desert|Mushroom Desert|minecraft:cactus|
+warp|trapper trap|Trapper|Trapper's Den|minecraft:lead|
+warp|glowing moby|Glowing|Glowing Mushroom Cave|minecraft:brown_mushroom|
+island|2|dungeon_hub|Dungeon Hub|Dungeons
+warp|dungeon_hub dungeons dhub dh|Dungeon Hub|Dungeon Hub|minecraft:skeleton_skull|
+island|3|torrhus_canyon|Torrhus Canyon|Torrhus
+warp|torrhus canyon torrhus_canyon|Torrhus Canyon|Torrhus Canyon|minecraft:acacia_sapling|
+warp|springs spring|Springs|Torrhus Springs|minecraft:water_bucket|
+warp|safari|Safari|Critter Safari Entrance|minecraft:spyglass|
+island|3|the_park|The Park|The Park
+warp|park trees foraging|The Park|The Park|minecraft:jungle_sapling|
+warp|jungle|Jungle|Jungle|minecraft:jungle_log|
+warp|howl howling_cave|Howling|Howling Cave|minecraft:bone|
+warp|spirit spirit_cave|Spirit|Spirit Cave|minecraft:ghast_tear|
+warp|soul soul_cave|Soul|Soul Cave|minecraft:soul_sand|
+island|3|hub|Hub|Hub
+warp|hub village|Hub|Hub|minecraft:compass|
+warp|museum|Museum|Museum|minecraft:item_frame|
+warp|da|Auction|Dark Auction|minecraft:netherite_ingot|
+warp|castle|Castle|Castle|minecraft:stone_bricks|
+warp|crypt crypts|Crypts|Crypts|minecraft:rotten_flesh|
+warp|wizard_tower wizard wiz tower|Wizard|Wizard Tower|minecraft:brewing_stand|
+warp|elizabeth|Elizabeth|Elizabeth|minecraft:emerald|
+warp|taylor|Taylor|Taylor|minecraft:leather_chestplate|
+warp|stonks|Stonks|Stonks Auction|minecraft:paper|
+warp|carnival|Carnival|Carnival|minecraft:firework_rocket|Only while the Carnival is on
+island|3|backwater_bayou|Backwater Bayou|Bayou
+warp|bayou backwater|Backwater Bayou|Backwater Bayou|minecraft:tropical_fish|
+island|4|lotus_atoll|Lotus Atoll|Atoll
+warp|lotus atoll|Lotus Atoll|Lotus Atoll|minecraft:lily_pad|
+island|4|the_rift|The Rift|The Rift
+warp|rift the_rift|The Rift|The Rift|minecraft:ender_pearl|
+island|4|private_island|Private Island|Island
+warp|home island|Private Island|Private Island|minecraft:grass_block|
+island|4|garden|The Garden|Garden
+warp|garden|The Garden|The Garden|minecraft:wheat|Opens at SkyBlock Level 5
+island|4|jerrys_workshop|Jerry's Workshop|Workshop
+warp|jerry winter workshop|Jerry's Workshop|Jerry's Workshop|minecraft:snowball|Only in late winter
