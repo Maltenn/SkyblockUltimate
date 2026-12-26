@@ -295,6 +295,7 @@ Rusty (-3.5 76 -272.5) sells back what you already earned once. A few prices:
 | 2026-09-01 | 0.27.1 | Log quests accept bigger stacks |
 | 2026-12-08 | 0.28 | Golemforge, Deep Caverns and Fishing Outpost chapters. Lazy Miner to the Hub with a new quest, Smelter Sienna new, quests of the Blacksmith, the Lapis Miner and Rhys gone, Lazy Miner before the Bartender |
 | 2026-12-15 | | Stuck Redstone Miner, Ore Laser, Talisman of Coins and Golemforge Chapter I tasks fixed |
+| Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): first steps to modernize the quest system. No quest is named |
 
 ## For the mod
 

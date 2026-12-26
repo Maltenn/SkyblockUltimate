@@ -317,9 +317,11 @@ Passing within one block of a plate is enough. An Aspect of the Leech gets you o
 | 2025-08-05 | 0.23.3 | **90% is enough** for full XP, Intelligence and Melody's Hair |
 | 2025-09-02 | | Rusty and the Personal Harp accept 90% too |
 | 2026-05-06 | | The SkyBlock Guide menu shows 90% songs as done |
+| Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): work on parts that depend on ping, the Dojo named: lower requirements, or another way to progress |
 
-**Do not wait for a fix for lag.** In June 2026 Hypixel's staff said they look for ways to improve parts that depend on ping, the Dojo among them, but may not find
-good ones. No patch note since then changes the Dojo.
+**With a high ping, the last Dojo belts can wait.** In June 2026 Hypixel's staff only said they look for ways to improve parts that depend on ping. On 2026-12-25 they
+planned it for early 2027, with lower requirements or another way to progress. No numbers or date yet, and no patch has changed the Dojo so far. The White Belt is worth
+taking now in any case *(ours)*.
 
 ## For the mod
 

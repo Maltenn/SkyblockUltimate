@@ -349,6 +349,7 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
 
 | Date | Patch | Change |
 | --- | --- | --- |
+| Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): a Skeleton Slayer, the first fought in an instance of its own and built around ranged damage. No unlock, cost or date yet. |
 | 2026-12-15 | patch | Maddox showed the wrong base chances for boss drops (display only). The Wolfhound set bonus works with dyed or upgraded pieces. |
 | 2026-12-08 | 0.28 | Sven rebuilt: melee only, more health, about three times the XP to spawn, Tier V Packmaster Soul. Wolf level rewards moved, and level VIII now raises the miniboss chance. Batphone recipe moved to Zombie Slayer III. Slayer Fragments. Three Auto-Slayer modes. The slayer RNG meter was switched off for a while after release. |
 | 2026-11-17 | 0.27.3 | Every slayer drop rolls on its own at a flat chance (on alpha since 2026-10-22). The notes say more slayers are planned for next year. |

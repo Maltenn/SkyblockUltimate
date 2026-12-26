@@ -89,7 +89,7 @@ quests need first.
 | Bestiary milestones | [bestiary.md](bestiary.md) | low | current (brackets, rewards, a 17-stop route to milestone 90, all 360 families; open: kills per hour) | 2026-12-25 |
 | Hoppity's Hunt and the Chocolate Factory | [hoppity.md](hoppity.md) | medium | current (factory order, egg odds, pity, best islands, residents, Hitman, what counts for pity, what a prestige costs; open: odds below factory level VI) | 2026-12-26 |
 | Events calendar: what to do at each event | [events-calendar.md](events-calendar.md) | medium | current (dates to Year 537, every event with order, brackets and costs; open: gift pile damage) | 2026-12-25 |
-| Mayors: which perks change what you should do | [mayors.md](mayors.md) | low | current (every mayor perk by perk, ministers, votes, planner to Year 536; update after the count of 2026-12-26) | 2026-12-25 |
+| Mayors: which perks change what you should do | [mayors.md](mayors.md) | low | current (every mayor perk by perk, ministers, votes, planner to Year 536; votes of 2026-12-26 03:27 UTC; update after the count at 19:15 UTC) | 2026-12-26 |
 | Making money at each stage | [making-money.md](making-money.md) | high | current (order by budget, rates by stage with sample size, live NPC prices, death protection; open: tracked rates after 0.28) | 2026-12-25 |
 | Foraging: the Park, Galatea and Heart of the Forest | [foraging.md](foraging.md) | medium | current (Hub to Helix Trees, Sweep, gear, Heart of the Forest path, contests; open: income before the endgame) | 2026-12-25 |
 | Hunting: shards, attributes and fusion | [hunting.md](hunting.md) | medium | current (every shard source, tools, syphon table, fusion chains, attributes by activity, Safari; open: Hunting Fortune formula) | 2026-12-25 |
@@ -110,3 +110,18 @@ quests need first.
 | The Greenhouse: mutations and chips | [greenhouse.md](greenhouse.md) | medium | current (growth, all mutations, first layouts, analyzer, chips, upgrades; profit from one calculator) | 2026-12-25 |
 | Dojo, Melody's Harp and other skill tests | [skill-tests.md](skill-tests.md) | low | current (Dojo, Harp, five races with goals and rewards; open: Dojo ranks below S from mod code only) | 2026-12-25 |
 | Ironman, Stranded and co-op profiles | [profile-types.md](profile-types.md) | medium | current (Ironman order, Stranded, co-op rules, conversion; open: Dark Auction on Ironman) | 2026-12-25 |
+
+### Announced, not in the game yet
+
+From Hypixel's [year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25). Do not write these up as live. When a patch releases one, the organizer
+moves it to the table above as `todo` with the priority here, or sets the named guide to `stale`.
+
+| Topic | Planned for | What is known | Then |
+| --- | --- | --- | --- |
+| Pale Citadel | Q1 2027, the next major update | Only the name; more focus on combat through the year | New guide, high |
+| Skeleton Slayer | Q1 2027 | Fought in an instance, built around ranged damage | [slayers.md](slayers.md) `stale`, high |
+| Dojo and Mirrorverse changes | Q1 2027 | Lower requirements or another way to progress, for players with a high ping | [skill-tests.md](skill-tests.md) and [rift.md](rift.md) `stale`, medium |
+| Quest system, first steps | Q1 2027 | No quest named | [npc-quests.md](npc-quests.md) `stale`, medium |
+| Mobdoku | Q1 2027 | Optional daily puzzle in Torrhus Canyon | New guide or a part of [skill-tests.md](skill-tests.md), low |
+
+A second main fishing island is **not** on the 2027 roadmap, though Hypixel says that may change. Four major updates are planned for the year.

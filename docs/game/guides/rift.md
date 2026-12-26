@@ -403,6 +403,7 @@ Each piece adds 15 seconds of Rift Time. Places from Fandom only:
 | 2026-11-17 | 0.27.3 | Outside necklace rarity follows your charms, Mythic at 8 of 8; own Rift Accessory Bag; Bloodfiend V drops 64 Coven Seals (was 64 to 128); Celadon Dye; the Rift Prism can no longer be consumed at Erihann |
 | 2026-12-08 | 0.28 | No change to charms or souls. The Deep Caverns rework moved Eleanor I's lift |
 | 2026-12-15 | patch | Eleanor's Slippers can be earned again |
+| Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): the Mirrorverse should get easier with a high ping, by lower requirements or another way to progress. No details yet |
 
 ## For the mod
 
