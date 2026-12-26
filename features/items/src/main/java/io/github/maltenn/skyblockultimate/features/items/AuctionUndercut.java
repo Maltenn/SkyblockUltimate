@@ -61,6 +61,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
     private Suggestion suggestion;
     /** The kind of listing being made, also for an item without a price to undercut. */
     private Listing listing;
+    private long timeFee;
     /** The item in the Create BIN Auction menu, from the panel, and that menu as it is now, for the guard. */
     private SkyblockItem listed;
     private Menu shown;
@@ -86,17 +87,20 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         context.own(context.service(TextInputs.class).add(context.featureId(), this::typed));
         context.own(context.service(ModCommands.class).add(context.featureId(), "fee", new ModCommands.Command() {
             @Override public String run(String input) { return ListingFees.command(input); }
-            @Override public List<String> suggest(String typed) { return List.of("12.5m", "12.5m auction", "keep 10m"); }
+            @Override public List<String> suggest(String typed) {
+                return List.of("12.5m", "12.5m auction", "keep 10m", "500k 14d", "12.5m auction 6h", "keep 10m 2d");
+            }
         }));
         context.on(GameContextChanged.class, ignored -> {
             clear();
             forget();
         });
         context.on(MenuChanged.class, change -> {
-            // The same menu comes again with every price typed: the panel is asked only when its items change.
+            // MenuState also posts identical repaints. The panel cache skips them, so keep its values.
+            if (!change.reset() && change.menu().isPresent() && change.menu().equals(change.previous())) return;
             shown = change.menu().filter(menu -> menu.type().equals("create_bin_auction")).orElse(null);
             if (shown == null) listed = null;
-            if (change.menu().isPresent()) {
+            if (change.menu().isPresent() || change.reset()) {
                 clear();
             } else {
                 clearValues();
@@ -118,6 +122,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         clearValues();
         suggestion = null;
         listing = null;
+        timeFee = 0;
         expires = null;
     }
 
@@ -155,10 +160,17 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         if (price < 1000 || price > ListingFees.MAX) return Optional.empty();
         boolean bin = listing == Listing.BIN;
         long best = bin ? ListingFees.best(price) : price;
-        String label = "You keep " + Format.coins(ListingFees.keep(price, bin)) + " · fee to list "
-                + Format.coins(ListingFees.listing(price, bin));
-        return Optional.of(best == price ? new TextInputs.Hint(label, Tone.SUCCESS, Optional.empty())
+        double proceeds = ListingFees.keep(price, bin) - timeFee;
+        String label = "You keep " + amount(proceeds) + " · fee to list "
+                + amount(ListingFees.listing(price, bin) + timeFee);
+        return Optional.of(best == price ? new TextInputs.Hint(label,
+                proceeds < 0 ? Tone.WARNING : Tone.SUCCESS, Optional.empty())
                 : new TextInputs.Hint("You keep more at " + ListingFees.exact(best), Tone.WARNING, Optional.empty()));
+    }
+
+    // A compact 4.9M would hide even a change of several thousand coins.
+    private String amount(double coins) {
+        return timeFee == 0 ? Format.coins(coins) : ListingFees.exact(Math.round(coins));
     }
 
     private Optional<Suggestion> suggest(List<String> lines) {
@@ -188,12 +200,14 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             return Element.EMPTY;
         }
         SkyblockItem item = contents.items().getFirst();
+        var time = contents.menu().flatMap(ListingTime::read);
+        timeFee = time.map(ListingTime::coins).orElse(0L);
         listed = bin ? item : null;
         String key = prices.priceKey(item);
         var unit = prices.lowestBin(key);
         var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
-                settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT));
+                settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT), timeFee);
         String label = bin ? "List for" : "Start at";
         listing = bin ? Listing.BIN : Listing.AUCTION;
         if (q.price() == 0) {
@@ -225,9 +239,14 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         if (q.usual() > 0) rows.add(Ui.row("Usual", Format.coins(q.usual()),
                 warning ? Tone.WARNING : Tone.NEUTRAL));
         if (settings.get(FEES)) {
-            rows.add(Ui.row("You keep", Format.coins(q.net()), Tone.SUCCESS));
-            rows.add(Ui.row("Fee to list", Format.coins(q.fee())));
-            rows.add(Ui.hint("Duration fee not included"));
+            rows.add(Ui.row("You keep", amount(q.net()), q.net() < 0 ? Tone.WARNING : Tone.SUCCESS));
+            rows.add(Ui.row("Fee to list", amount(q.fee())));
+            if (time.isPresent()) {
+                rows.add(Ui.row(ListingTime.label(time.get().hours()), ListingFees.exact(timeFee)));
+                time.get().comparison(q.price()).ifPresent(hint -> rows.add(Ui.hint(hint)));
+            } else {
+                rows.add(Ui.hint("Duration fee not included"));
+            }
         }
         if (q.step()) {
             rows.add(Ui.hint("Lower fee here, you keep more"));

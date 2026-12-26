@@ -590,23 +590,35 @@ the three-day median of hourly lowest BINs. A cheap listing may sell quickly. Th
 still undercuts it. An applied NPC cap takes priority over the market warning. Upgrade estimates
 use the same breakdown as Item Value and never raise the suggestion.
 
-**You keep** estimates proceeds at the suggested price, excluding duration fees. Assumed listing
-rates are 1% below 10M, 2% from 10M through 100M and 2.5% above for BIN, or 5% for classic.
+**You keep** estimates proceeds at the suggested price. Both this and **Fee to list** include
+the flat fee on the Duration clock. The December 17 BIN recording shows 45 coins for 6 hours.
+At 74,000 coins that makes 785 to list and 73,215 kept. The percentage on the price icon is
+separate. If the clock or fee is unreadable, both totals omit it and the panel says
+**Duration fee not included**. A quiet comparison appears when the fee reaches both 1,000
+coins and 2% of the suggested price. This skips small amounts and fees that barely affect
+a large sale. The shorter time is an estimate. The chosen time always uses the menu.
+
+Assumed listing rates are 1% below 10M, 2% from 10M through 100M and 2.5% above for BIN, or 5% for classic.
 Claim tax is 1% above 1M, limited to the excess over 1M. The actual final bid may differ.
 **Fee to list** is what leaves the purse when listing. The rate jumps at 10M and above 100M, so a BIN just
 over a step keeps less than one just below it: 10.1M keeps 9.797M, 9,999,999 keeps 9.8M. `round` mode
 then suggests the last price below the step and says so.
 
 **Your own price:** while the price sign of a listing is open, a typed whole number shows what you keep and
-the fee to list, or the price just below a step that keeps more. This also works for an item without a lowest BIN.
+the fee to list, or the price just below a step that keeps more. The sign uses the last time
+fee read for this listing, even on an item without a lowest BIN.
 Shorthand such as `5m` belongs to the calculator, whose Enter turns it into a number. Anywhere,
 `/sbu fee 12.5m` answers for a BIN, `/sbu fee 12.5m auction` for a classic auction and
-`/sbu fee keep 10m` names the lowest BIN price that keeps 10M. Nothing is sent.
+`/sbu fee keep 10m` names the lowest BIN price that keeps 10M. Without a time these omit duration.
+Add hours or days with `/sbu fee 500k 14d`, `/sbu fee 500k auction 6h` or `/sbu fee keep 10m 2d`.
+The time fee marked `~` is from the [trading guide](game/guides/trading.md). It covers 1, 6, 12,
+24 and 48 hours, then 84 hours through 14 days. Other times, including 3 days, get an unknown
+fee message. Nothing is sent.
 `fees` hides these rows and the sign line when off. The `panel`, `fees` and `sign` switches default on and work independently.
 
 Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items.ah_undercut_net`
-(whole-stack coins when known) and `items.ah_undercut_flag` (`ok`, `low_outlier`, `above_usual`,
-`npc_cap`, `no_data` or `bazaar_item`). They clear on close. Only the sign suggestion lasts
+(whole-stack coins when known, net includes any time fee read even with fee rows hidden) and `items.ah_undercut_flag` (`ok`, `low_outlier`, `above_usual`,
+`npc_cap`, `no_data` or `bazaar_item`). They clear on close. Only the sign suggestion and its listing fee context last
 another 30 seconds, ending early on another menu or context change. During that window any sign
 can show the offer. Check the sign before pressing Tab. Only the player confirms with Done.
 

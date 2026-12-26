@@ -18,6 +18,12 @@ import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -146,6 +152,77 @@ class AuctionUndercutTest {
         assertEquals("You keep 4.7M · fee to list 250k", typed("5000000"));
         now = now.plusSeconds(30);
         assertEquals("", typed("5000000"));
+    }
+
+    @Test
+    void recordedClockPatterns() {
+        var catalog = new PatternCatalog();
+        for (var pattern : List.of(ListingTime.DURATION, ListingTime.FEE)) {
+            catalog.add(pattern, Confidence.VERIFIED, "live recording 2026-12-17");
+            for (String example : pattern.examples()) assertTrue(catalog.match(pattern, example).matches());
+        }
+    }
+
+    private final ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+    private final SkyblockItem gem = ItemReader.read(ItemReader.parseJson("{\"id\":\"GEM\"}"), "Gem",
+            List.of(), 64).orElseThrow();
+
+    private String duration(String time, String fee) {
+        harness.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(13, "minecraft:diamond", "GEM", 64, GameText.of("Gem"), List.of()),
+                new SlotItem(31, "minecraft:gold_ingot", null, 1, GameText.of("Item price: 74,000 coins"),
+                        List.of(GameText.of("Extra fee: +740 coins (1%)"))),
+                new SlotItem(33, "minecraft:clock", null, 1, GameText.of("Duration: " + time),
+                        List.of(GameText.of("How long the item will be up for sale."), GameText.of(""),
+                                GameText.of(fee), GameText.of(""), GameText.of("Click to edit!"))))));
+        var menu = harness.kernel().services().get(SkyblockState.class).menu();
+        var panels = harness.services().menuPanels();
+        panels.update(new MenuContents(menu, List.of(gem)), Themes.MODERN, layout);
+        var canvas = new TextCanvas(100, 50);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void clockLoreAloneRefreshesThePanelAndTheSign() {
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Create BIN Auction"), 54));
+        var values = harness.session().values();
+        String six = duration("6 Hours", "Extra fee: +45 coins");
+        assertTrue(six.contains("6 hours") && six.contains("45") && six.contains("684")
+                && six.contains("63,216") && !six.contains("not included"), six);
+        assertEquals(63_216L, values.get(AuctionUndercut.NET).orElseThrow());
+        duration("6 Hours", "Extra fee: +45 coins"); // identical packet, cached panel
+        assertEquals(63_216L, values.get(AuctionUndercut.NET).orElseThrow());
+        String changed = duration("6 Hours", "Extra fee: +46 coins");
+        assertTrue(changed.contains("63,215"), changed);
+        String longer = duration("14 Days", "Extra fee: +55,200 coins");
+        assertTrue(longer.contains("2 days ~1,200, 14 days 55,200"), longer);
+        assertEquals(8_061L, values.get(AuctionUndercut.NET).orElseThrow());
+        harness.accept(new Facts.MenuClosed(1));
+        assertEquals("You keep 439,800 · fee to list 60,200", typed("500000"));
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Create BIN Auction"), 54));
+        assertEquals("", typed("500000"));
+        for (String fee : List.of("", "Extra fee: +740 coins (1%)", "Extra fee: +4,5 coins", "Extra fee: +0 coins")) {
+            String unknown = duration("6 Hours", fee);
+            assertTrue(unknown.contains("Duration fee not included"), unknown);
+            assertEquals(63_261L, values.get(AuctionUndercut.NET).orElseThrow());
+        }
+        harness.accept(new Facts.MenuClosed(1));
+        assertEquals("You keep 495k · fee to list 5k", typed("500000"));
+    }
+
+    @Test
+    void classicUsesTheMenuEvenWhenThereIsNoTableEntry() {
+        harness.prices().lowestBin("GEM", 100_000);
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Create Auction"), 54));
+        assertFalse(duration("14 Days", "Extra fee: +55200 coins").contains("2 days ~"));
+        assertTrue(duration("1 Hour", "Extra fee: +1 coin").contains("1 hour"));
+        String custom = duration("3 Days 1 Hour", "Extra fee: +4000 coins");
+        assertTrue(custom.contains("3d 1h") && custom.contains("4,000"), custom);
+        harness.accept(new Facts.MenuClosed(1));
+        assertEquals("You keep 471,000 · fee to list 29,000", typed("500000"));
+        harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
+        assertEquals("", typed("500000"));
     }
 
     @Test

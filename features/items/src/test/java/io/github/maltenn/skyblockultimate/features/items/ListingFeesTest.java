@@ -21,6 +21,26 @@ class ListingFeesTest {
     }
 
     @Test
+    void timeEstimatesStaySeparateFromPriceRates() {
+        assertEquals("You keep 439,800 of 500k · fee to list 60,200, to collect 0 · 14 days ~55,200",
+                ListingFees.command("500k 14d"));
+        assertEquals("You keep 474,955 of 500k · fee to list 25,045, to collect 0 · 6 hours ~45",
+                ListingFees.command("500k auction 6H"));
+        assertEquals(ListingFees.command("500k auction 6h"), ListingFees.command("500k 6h auction"));
+        assertEquals("List a BIN for 1,000,000 to keep 988.8k · fee to list 11,200 · 2 days ~1,200",
+                ListingFees.command("keep 988800 2d"));
+        assertTrue(ListingFees.command("10m 1d").endsWith("9,999,999 keeps 9,799,649"));
+        assertTrue(ListingFees.command("keep 500k 3d").startsWith("Unknown fee"));
+        assertTrue(ListingFees.command("500k 83h").startsWith("Unknown fee"));
+        assertTrue(ListingFees.command("500k 84h").endsWith("~4,800"));
+        assertTrue(ListingFees.command("500k 7d").endsWith("~21,600"));
+        for (String wrong : new String[] {"1m 0h", "1m 15d", "1m 1h 2h", "1m 2", "keep 1m auction"}) {
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> ListingFees.command(wrong))
+                    .getMessage().contains("/sbu fee"));
+        }
+    }
+
+    @Test
     void theLowestPriceThatKeepsAnAmount() {
         assertEquals(1_000_000, ListingFees.priceToKeep(990_000));
         assertEquals(9_948_980, ListingFees.priceToKeep(9_750_000));

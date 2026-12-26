@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** What the player keeps of any price they choose, and the price it takes to keep an amount. Duration is extra. */
+/** What the player keeps of any price they choose, and the price it takes to keep an amount. A time adds a flat fee. */
 final class ListingFees {
     static final long MAX = 50_000_000_000L;
     /** The highest BIN prices of the two cheaper listing rates, see {@link AuctionFees#binListing}. */
@@ -62,26 +62,54 @@ final class ListingFees {
                 return value.longValue();
             }
         }
-        throw new IllegalArgumentException("Type a price from 1 to 50b, for example /sbu fee 12.5m");
+        throw usage();
     }
 
-    /** {@code /sbu fee 12.5m}, {@code /sbu fee 12.5m auction} and {@code /sbu fee keep 10m}. */
+    private static IllegalArgumentException usage() {
+        return new IllegalArgumentException("Type a price from 1 to 50b and optional hours or days, "
+                + "like /sbu fee 500k 14d, /sbu fee 5m auction 6h or /sbu fee keep 10m");
+    }
+
     static String command(String input) {
-        String text = input.strip().toLowerCase(Locale.ROOT);
-        if (text.startsWith("keep ")) {
-            long amount = coins(text.substring(5));
-            long price = priceToKeep(amount);
-            if (price > MAX) throw new IllegalArgumentException("No price up to 50B keeps that much");
-            return "List a BIN for " + exact(price) + " to keep " + Format.coins(amount) + " · fee to list "
-                    + Format.coins(listing(price, true));
+        String[] words = input.strip().toLowerCase(Locale.ROOT).split("\\s+");
+        boolean target = words[0].equals("keep");
+        int index = target ? 1 : 0;
+        if (index >= words.length) throw usage();
+        long amount = coins(words[index++]);
+        boolean bin = true;
+        int hours = 0;
+        for (; index < words.length; index++) {
+            String word = words[index];
+            if (word.equals("auction") && bin && !target) {
+                bin = false;
+            } else if (hours == 0 && word.matches("[1-9][0-9]{0,2}[hd]")) {
+                hours = Integer.parseInt(word.substring(0, word.length() - 1)) * (word.endsWith("d") ? 24 : 1);
+                if (hours > 336) throw new IllegalArgumentException("Use 1h to 14d, like /sbu fee 500k 14d");
+            } else {
+                throw usage();
+            }
         }
-        boolean bin = !text.endsWith(" auction");
-        long price = coins(bin ? text : text.substring(0, text.length() - 8));
-        String line = "You keep " + exact(Math.round(keep(price, bin))) + " of " + Format.coins(price)
-                + " · fee to list " + Format.coins(listing(price, bin)) + ", to collect "
-                + Format.coins(AuctionFees.claim(price));
+        long fee = 0;
+        String time = "";
+        if (hours > 0) {
+            var estimate = ListingTime.estimate(hours);
+            if (estimate.isEmpty()) return "Unknown fee for " + ListingTime.label(hours)
+                    + ". Check the time in Create BIN Auction or Create Auction.";
+            fee = estimate.getAsLong();
+            time = " · " + ListingTime.label(hours) + " ~" + exact(fee);
+        }
+        long price = target ? priceToKeep(amount + fee) : amount;
+        if (price > MAX) throw new IllegalArgumentException("No price up to 50B keeps that much. Try /sbu fee keep 10m");
+        double total = listing(price, bin) + fee;
+        String cost = hours == 0 ? Format.coins(total) : exact(Math.round(total));
+        if (target) {
+            return "List a BIN for " + exact(price) + " to keep " + Format.coins(amount) + " · fee to list "
+                    + cost + time;
+        }
+        String line = "You keep " + exact(Math.round(keep(price, bin) - fee)) + " of " + Format.coins(price)
+                + " · fee to list " + cost + ", to collect " + Format.coins(AuctionFees.claim(price)) + time;
         long best = bin ? best(price) : price;
-        return best == price ? line : line + " · " + exact(best) + " keeps " + exact(Math.round(keep(best, true)));
+        return best == price ? line : line + " · " + exact(best) + " keeps " + exact(Math.round(keep(best, true) - fee));
     }
 
     static String exact(long value) {

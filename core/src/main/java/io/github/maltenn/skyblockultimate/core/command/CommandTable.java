@@ -231,7 +231,10 @@ public final class CommandTable {
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")
                     .form("<price> auction", "The same for an auction", "12.5m auction")
-                    .form("keep <coins>", "The price you need", "keep 10m"),
+                    .form("keep <coins>", "The price you need", "keep 10m")
+                    .form("<price> <time>", "Include the estimated fee for hours or days", "500k 14d")
+                    .form("<price> auction <time>", "Include time for an auction", "12.5m auction 6h")
+                    .form("keep <coins> <time>", "The price you need including time", "keep 10m 2d"),
             cmd("mutation", Group.FIND, "How to grow a Greenhouse mutation").also("mutations")
                     .needs("garden.mutations", "in the Garden").same(Map.of("list", ""))
                     .form("", "Which ones you have enough for").form("<mutation>", "What one needs", "Ashwreath"),

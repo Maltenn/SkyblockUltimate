@@ -6,6 +6,15 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.SlotLock;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatFormat;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatMarkdown;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
@@ -87,6 +96,7 @@ final class InputGameTest {
             menuSearch();
             chatCalculator();
             signCalculator();
+            listingSign();
             chatCopy();
             chatMarks(false);
             keepCursor();
@@ -297,8 +307,7 @@ final class InputGameTest {
         context.waitTicks(2);
     }
 
-    /** On Hypixel's number sign, typing 12*3 then Enter writes 36 on the first line. */
-    private void signCalculator() {
+    private void numberSign() {
         context.setScreen(() -> {
             var client = Minecraft.getInstance();
             var sign = new SignBlockEntity(client.player.blockPosition(), Blocks.OAK_SIGN.defaultBlockState());
@@ -309,6 +318,42 @@ final class InputGameTest {
             sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);
             return new SignEditScreen(sign, SignTextSlot.FRONT, false);
         });
+    }
+
+    private void listingSign() {
+        numberSign();
+        try {
+            context.waitTicks(4);
+            context.runOnClient(c -> {
+                var session = mod.session();
+                session.accept(new Facts.MenuOpened(1, GameText.of("Create BIN Auction"), 54));
+                session.accept(new Facts.MenuContents(1, List.of(new SlotItem(33, "minecraft:clock", null, 1,
+                        GameText.of("Duration: 6 Hours"), List.of(GameText.of("Extra fee: +45 coins"))))));
+                var item = ItemReader.read(java.util.Map.of("id", "GEM"), "Gem", List.of(), 1).orElseThrow();
+                var menu = mod.kernel().services().get(SkyblockState.class).menu();
+                mod.services().menuPanels().update(new MenuContents(menu, List.of(item)), Themes.MODERN,
+                        new ElementLayout(new FixedWidthMeasurer()));
+                session.accept(new Facts.MenuClosed(1));
+            });
+            context.getInput().typeChars("74000");
+            context.waitTicks(2);
+            String hint = context.computeOnClient(c -> {
+                if (!(c.gui.screen() instanceof AbstractSignEditScreenAccessor sign)) return "<closed>";
+                var lines = List.of(sign.sbu$messages());
+                return mod.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.SIGN, lines.getFirst(),
+                        lines, 0)).map(TextInputs.Hint::label).orElse("");
+            });
+            check.accept("Price sign includes the clock fee (" + hint + ")",
+                    "You keep 73,215 · fee to list 785".equals(hint));
+        } finally {
+            context.setScreen(() -> null);
+            context.waitTicks(2);
+        }
+    }
+
+    /** On Hypixel's number sign, typing 12*3 then Enter writes 36 on the first line. */
+    private void signCalculator() {
+        numberSign();
         try {
             context.waitTicks(4);
             context.getInput().typeChars("12*3");

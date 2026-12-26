@@ -377,7 +377,7 @@ We already have the order watch, fill estimate, daily Bazaar limit, flips, sell 
 - **Derpy reminder:** one line before his term starts when filled sell offers or sold auctions wait to be claimed, and the four times higher tax in every net figure while he rules.
 - **Trade switched:** when a trade with the same player is reopened within a minute and an item changed, mark the changed slot. That is the most common scam and we can see it.
 - **Digit check:** a warning when a BIN costs many times the lowest BIN, before the player confirms.
-- **Time fee:** the listing price panel says "Duration fee not included". The table above can fill it in when the chosen time is 2 days or less, or 84 hours or more.
+- **Time fee:** the listing price panel uses the Duration clock. The table estimates shorter listings and timed `/sbu fee` answers.
 - **Seal counter:** wins at the Dark Auction toward 1, 3 and 7.
 - **Kat and craft lists:** show net after fees and per day, with days from the item data: SkyCofl's are out of date.
 - **Quest steps** (Lucas's design): first Bazaar order, first BIN, Bazaar Flipper started, first Dark Auction.
