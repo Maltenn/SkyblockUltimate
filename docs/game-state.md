@@ -1923,6 +1923,27 @@ lasso and fishing. The patterns live in `api.skyblock.ShardLines`; the Pickup lo
 | `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
 | `foraging.shards.fusion` | observed | SkyHanni AttributeShardsData.kt. `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
 
+### Safari encounters
+
+For [the encounters on the Safari card](foraging.md#encounters-on-the-safari). The wiki quotes all chat lines too; no recording of ours holds one.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `foraging.safari.candle` | observed | CritterMod EncounterAlerts.java (beginning), wiki (endings). `You used the Soothing Incense to light the candle! You begin to feel uneasy.` The ending tells which candle it was. |
+| `foraging.safari.summoned` | observed | CritterMod EncounterAlerts.java. `Your ritual summoned a Doomspiral into this world. Stay still.` |
+| `foraging.safari.stirs` | observed | Safari Patron ChatFilter.kt. `Something stirs in the Haunted Biome...` |
+| `foraging.safari.enraged` | observed | Safari Patron ChatFilter.kt. `The Doomspiral is enraged and can't be caught right now!` |
+| `foraging.safari.doomspiral_over` | observed | CritterMod, Safari Patron. `The Doomspiral retreats back underground...`, `The darkness in the Haunted Biome fades away...` |
+| `foraging.safari.wumpa_near` | observed | CritterMod, Safari Patron. `You hear the sound of massive footsteps echoing through the Icy Biome... What could it be?` |
+| `foraging.safari.wumpa_awake` | observed | CritterMod, Safari Patron. `The Wumpa has awoken.` |
+| `foraging.safari.wumpa_over` | observed | CritterMod, Safari Patron. `The cave opens up again...` |
+| `foraging.safari.gem` | observed | Safari Patron ObjectivesPanel.kt. `You placed the Lime Gem on its podium!` Also Purple and Orange. |
+| `foraging.safari.chamber` | observed | CritterMod, Safari Patron. `A rumbling sound can be heard, and the door at the back of the chamber opens...` |
+| `foraging.safari.scrappy_hunter` | observed | Safari Patron ScrappyFood.kt, a name tag. `Hunter Luigi`, `[NPC] Hunter Jasper` |
+| `foraging.safari.trade_offer` | observed | CritterMod TraderParser.java, one wording per Hunter. `[NPC] Hunter Billy: I found this really cool Snoozle Shard on the floor around here.` |
+| `foraging.safari.trade_price` | observed | CritterMod TraderParser.java, one wording per Hunter. `[NPC] Hunter Billy: I'll trade it to you in exchange for a Bag of Seeds.` |
+| `foraging.safari.trade_taken` | observed | CritterMod TraderWatch.java, both seen in its logs. `You have been given a Wumpa!`, `You received a Billygoat Shard!` Never a loot share. |
+
 ## Critters (#395)
 
 | Signal | Confidence | Notes |
