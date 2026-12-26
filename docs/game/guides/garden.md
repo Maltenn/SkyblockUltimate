@@ -1,13 +1,14 @@
 # How to level the Garden: levels, visitors, milestones and pests
 
 > **Topic:** Garden: first quests, levels, plots, crop milestones, visitors, pests, Composter · **Area file:** [farming-garden.md](../farming-garden.md) (brought up to 0.28 on 2026-12-25; it keeps the rules and the game text a mod reads) · Related guides: [greenhouse.md](greenhouse.md) (Greenhouse, chips, Sowdust), [jacobs-contests.md](jacobs-contests.md), [skills.md](skills.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The Garden currency is called **Brass** since 0.28; older guides and videos say Copper.
-> **Fact-checked:** 2026-12-25, second reader; compared with its neighbour guides and the area file on 2026-12-25
+> **Checked:** 2026-12-26 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The Garden currency is called **Brass** since 0.28; older guides and videos say Copper.
+> **Fact-checked:** 2026-12-25, second reader; compared with its neighbour guides and the area file on 2026-12-25. Open questions looked at again on 2026-12-26 (pest coins, Brass, live menus).
 > **Sources:**
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/The_Garden) (MCW), whole pages with History, by revision: The Garden 893226, Visitors 895018, Better Advertising 866779, Crop Milestones 699259, Pest 902200, Bonus Pest Chance 880075, Pesthunter Phillip 898061, Pesthunter Pamela 892111, SkyMart 896431, Vacuums 897063, Sprayonator 898455, Juicy Sprayonator 898456, Salty Sprayonator 895011, Tater Armor 893594, Pest Vest 893902, Pest Trap 898047, Composter 901047, Garden Chips 891870, Farming Tools 869448, Farming Fortune 895012, Green Thumb 899458, Bachelor's Rose 891576, Farming quests 897896, SkyBlock Level tasks 891108.
 > - [Fandom](https://hypixel-skyblock.fandom.com/wiki/The_Garden): The Garden 625344 (2026-10-25), Visitors 616470, Crop Milestones 618473, Pest 624628 (2026-05-03).
 > - Patch notes: 0.24 of 2025-12-15 (Fandom 611413); on MCW [0.24.4](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/April_28) (808874), [2026-05-14](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/May_14/Main) (758465), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (822669), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-10-27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_27/1) (864894), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
 > - Data: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) commit cf1cf3a (MIT), milestone and level tables. Our own recordings of 2026-12-14 (0.28).
+> - Read on 2026-12-26 without a revision id: MCW [Mosquito](https://hypixelskyblock.minecraft.wiki/w/Mosquito), [Rat](https://hypixelskyblock.minecraft.wiki/w/Rat), [Field Mouse](https://hypixelskyblock.minecraft.wiki/w/Field_Mouse), [Brass](https://hypixelskyblock.minecraft.wiki/w/Brass), [Farming Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Farming_Guide); player threads on Copper of [March 2023](https://hypixel.net/threads/is-the-visitors-copper-rewards-bugged.5318125/) and [January 2025](https://hypixel.net/threads/garden-visitor-copper.5829956/).
 > - Video: Xentyl, ["The Complete Pest Farming Guide"](https://www.youtube.com/watch?v=wJSRLDrsS1k), 2026-11-21, after the 0.27.3 nerf. Cited as `[v mm:ss]`. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
@@ -200,6 +201,11 @@ X, 95,000 to 190,000 at XV), times a factor for the crop (Wheat 1, Cactus 1.5, P
 rarity. The game turns it into enchanted forms. Requests grow much faster than your Garden XP from them, so the early levels are the
 cheap time to meet many different visitors *(ours)*. Keep a few stacks of each enchanted crop in your sacks.
 
+**How much Brass.** The wiki's formula divides the crops asked for by the crop's own factor, so an expensive crop pays no more Brass. Then the rarity counts
+once more: 1 for Uncommon, 5 for Legendary and Special (Mythic also 5, unconfirmed). For Rare the sources disagree: 1 (MCW's Brass page, Fandom) or 2.4 (MCW's visitor text). With the request sizes above, a Legendary offer asks for three times the crops of an
+Uncommon one and pays **15 times the Brass**, so five times as much for each crop you give *(ours, from the two tables)*. So serve Legendary
+visitors even when the request looks big, and decline the costly Uncommon ones first.
+
 **What they give:** Farming XP, Garden XP, at least 2 Brass, 5 Bits (times your Bits multiplier) and sometimes an extra:
 
 - **Any visitor:** Hypercharge or Quickdraw Chip (3% each on the wiki's visitor page, 2% on the chips' own pages), Flowering Bouquet (2%), Fruit Bowl (0.2%), Overgrown Grass (0.1%).
@@ -248,6 +254,8 @@ or 1 min 10 s with Finnegan. A Pest Repellent (15 Brass) doubles the cooldown an
 | Below 100 Bonus Pest Chance | 5% | 15% | 30% | 50% | 75% |
 | 100 to 199 | none | 5% | 15% | 30% | 50% |
 
+Phillip's menu shows this table for your own Bonus Pest Chance. Our recording at 118 shows the second row exactly.
+
 Each further 100 moves the table by one more pest, and at 500 nothing is lost. **Offline trap:** after a night away you can start with
 several pests and a big loss. Kill them before you farm.
 
@@ -265,7 +273,8 @@ If one spawns, click the chat line to jump to its plot.
 Each needs the one before and keeps its upgrades. Up to five Bookworm's Favorite Books add 20 damage each.
 
 **One kill gives** 1,500 Farming XP, 5 Bits, 1 Pest to spend at Phillip, 10% each for the six bait materials (one at a time), and a pile of the pest's crop
-that grows with your fortune. A Field Mouse gives 6,000 Farming XP, 10,000 coins and all six materials. The crop drops
+that grows with your fortune. A Field Mouse gives 6,000 Farming XP and all six materials.
+The kill itself pays only **1 coin** since 0.27.2, for every pest; it was 1,000, and 10,000 for a Field Mouse. The crop pile is the money. The crop drops
 got two to four times stronger with fortune in 0.27.3, while the crops you break lost half or more of their NPC price. At 2,520 fortune one
 kill brings about 74,000 to 76,000 coins at an NPC. So pests are now a large part of a farmer's income. All rare pest drops grow with
 **Overbloom**, not with fortune.
@@ -298,6 +307,7 @@ Necklace, Belt and Gloves (40 Pests each) with Squeaky Toys, the Pest Vest from 
 (up to +40) and the Pesthunter Badge (25 Pests, +20). Craft each armor from the last one: enchantments and reforges carry over `[v 03:00]`.
 
 **Phillip's shop.** Emptying the Vacuum Bag gives +5 Farming Fortune a pest for 30 minutes (60 with Finnegan's Pest Eradicator), up to +200 at 40 pests. More than 40 are not taken.
+A maxed Hypercharge Chip doubles it to +400 (MCW Farming Guide).
 Other uses: Pest Trap 50, Mouse Trap 75, Vermin Trap 200, the badge line up to the Pesthunter Relic 375 in all, A Beginner's Guide to Pesthunting (Pesterminator VI) 500, Hedgehog
 Pet 500, Vinyl Sack 100. Buy the badge and the three Pesthunter pieces first (145 Pests), then traps *(ours)*.
 
@@ -343,7 +353,7 @@ more Sowdust. If you have only twenty minutes, take these.
 | 2026-04-28 | 0.24.4 | Harvest Feast, Taylor, Lunar Moth; pest crops scale worse with fortune |
 | 2026-05-14 | fix | Rare pest drops grow with Overbloom, base rates doubled |
 | 2026-07-22 | 0.26.1 | Sprayonator weaker (+25, 1.5x), Juicy and Salty models; pests on Greenhouse plots |
-| 2026-10-06 | 0.27.2 | Garden Pests give a flat 1,500 Farming XP |
+| 2026-10-06 | 0.27.2 | Garden Pests give a flat 1,500 Farming XP; coins a kill 1,000 to 1 (Field Mouse 10,000 to 1); Biofuel 20,000 to 5,000 coins; rain and Blooming give pest chance and Overbloom |
 | 2026-10-27 | Ghost Visitors | Better Advertising, Max Occupancy, no speed for unique visitors, Specials need a rose; Jeff, Pamela, Phillip and Sam visit |
 | 2026-11-17 | 0.27.3 | Crop NPC prices cut by half or more, pest crop drops much better |
 | 2026-12-08 | 0.28 | Copper renamed Brass, Odger, Rare Farming Growth Boost in SkyMart for 100 Brass |
@@ -354,6 +364,8 @@ more Sowdust. If you have only twenty minutes, take these.
 - **Next visitor:** base 15 min minus 60 s a tier, minus 0.1 s a crop, minus 30 s a pest. The queue cap is 5 to 10. Best read the tab list and learn the speed.
 - **Garden XP** left to the next level and milestone XP (10 x tier, 300 from 30) are fixed tables. A useful hint: which crop has the cheapest next tier for the player.
 - **Pests:** the loss table moves with Bonus Pest Chance; the cooldown floor is 130 s, or 70 s with Finnegan. Say it when offline pests already cost fortune on arrival.
+- **Pest profit:** kill coins are 1 now, so the 1,000 to 10,000 coin window that `PestProfit` took from SkyHanni can only catch other income. It can go.
+- **Brass worth:** rank waiting visitors by Brass per crop value; a Legendary offer is five times better than an Uncommon one.
 - **Keep, do not sell:** the drops that the two visitor upgrades ask for.
 - **Unmet visitors:** a list of the NPCs to talk to, by island and Garden level, would help most new players.
 - **Provable for quests:** Garden level, milestone tiers, plots, visitor milestones and Sam's quests.
@@ -362,6 +374,12 @@ more Sowdust. If you have only twenty minutes, take these.
 
 Only the game can answer these, and none changes the order above.
 
-1. Which Garden level do Better Advertising III to VI and Max Occupancy II to V need? The wiki has not filled it in.
-2. The request factors of Carrot, Cocoa, Mushroom and the flowers, and the Brass factors of Rare and Legendary offers, are marked unconfirmed on the wiki.
-3. Coins for a normal pest: 1 on today's MCW page, 1,000 on Fandom in May 2026. No note we read names the change.
+1. Which Garden level do Better Advertising III to VI and Max Occupancy II to V need? The wiki has not filled it in, the patch note of 2026-10-27 names none, and our recording
+   stops one menu too early. Desk, Garden Upgrades, Visitor Upgrades, then a click on each of the two shows it.
+2. The request factors of Cocoa, Mushroom and the flowers are unconfirmed on the wiki. **Carrot is most likely 3**, like Potato *(ours)*: in March 2023 a player got 17 Copper for 5 Enchanted Golden
+   Carrots (102,400 carrots), and another 12 for 3 Enchanted Baked Potatoes (76,800 potatoes). Crops / 2,000 / 3 gives 17.1 and 12.8. Copper had no 1.3 bonus in that sum yet.
+3. The Brass factor of a Rare offer (1 or 2.4), and the Brass of an offer in all. The only long count (1,000 visitors, January 2025) does not name its Garden level, so it cannot test the
+   formula. One Uncommon and one Rare offer for the same crop, noted with their amounts, would settle it.
+
+**For the area file** ([farming-garden.md](../farming-garden.md)): its pest line still says 10,000 coins for a Field Mouse, 10 vanilla XP, and calls the coins of a normal pest disputed. All
+are 1 since 0.27.2. The Legendary Brass factor of 5 now has a second page behind it; Rare stays open.
