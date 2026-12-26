@@ -117,6 +117,9 @@ public final class ChatAlerts implements Feature {
     /** The rarity of a pet and the enchantment of a book, written into Hypixel's own line. */
     public static final Setting<Boolean> FULL_NAMES = Setting.toggle(PREFIX + "full_names", true);
 
+    /** The dropped item across the screen, as a totem that saves you. */
+    public static final Setting<Boolean> ANIMATION = DropAnimation.ON;
+
     /** How long a book may take to arrive after its line. */
     private static final int BOOK_TICKS = 20;
     private static final long BOOK_MS = 1000;
@@ -146,6 +149,7 @@ public final class ChatAlerts implements Feature {
     private DropWords words;
     private ChatDisplay display;
     private HelmetDrops helmet;
+    private DropAnimation animation;
     /** Nothing can wait any longer: a warp ends the feature. */
     private boolean closing;
     private final Deque<UnnamedBook> books = new ArrayDeque<>();
@@ -190,6 +194,7 @@ public final class ChatAlerts implements Feature {
         net = context.own(values.publish(NET));
         card = context.own(values.publish(DropCard.VIEW));
         share = new DropShare(settings, clock, triggers);
+        animation = new DropAnimation(context);
         context.own(context.service(TextInputs.class).add(context.featureId(), share));
         context.own(context.service(Hud.class).add(DropCard.widget()));
         betweenProfiles = false;
@@ -426,6 +431,7 @@ public final class ChatAlerts implements Feature {
         if (listed(ALWAYS, line) || !words.equals(TITLE_TEXT.defaultValue())) notice.run();
         else voice.unlessPromised(scheduler, news, notice);
         alerts.sound(ORDER.indexOf(line.kind()) >= 3 || line.rarity().equals(DropLine.DYE) ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
+        animation.show(DropNames.picture(line, id));
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }
 
