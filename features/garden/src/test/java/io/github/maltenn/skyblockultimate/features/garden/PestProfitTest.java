@@ -48,7 +48,9 @@ class PestProfitTest {
     private Settings settings;
     private Values values;
 
-    @BeforeEach void start(@TempDir Path folder) {
+    @TempDir Path folder;
+
+    @BeforeEach void start() {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> f.id().equals(Id.of("garden.pest_profit"))).toList()));
@@ -150,28 +152,50 @@ class PestProfitTest {
         assertEquals("Pesterminator I 3.1M", values.get(TOP_DROP).orElseThrow());
     }
 
-    @Test void coins() {
+    @Test void purseRisesAfterAKillNeverChangeProfit() {
+        tracker.count("active_seconds", 1);
+        now = now.plusSeconds(30);
         chat(LOOT);
-        purse(500);
-        purse(20000);
-        purse(4000);
-        purse(4000);
+        for (long rise : List.of(1L, 1_000L, 4_000L, 10_000L)) {
+            purse(rise);
+            assertEquals(4480L, values.get(PROFIT_SESSION).orElseThrow());
+            assertEquals(537600L, values.get(PROFIT_PER_HOUR).orElseThrow());
+            assertEquals(4480L, values.get(PROFIT_PER_KILL).orElseThrow());
+            assertEquals("Locust +4.5k (1) 4.5k/kill", values.get(PROFIT_BY_PEST).orElseThrow());
+            assertEquals(4480, tracker.session("profit_locust"));
+            assertEquals(4480L, values.get(PROFIT_TOTAL).orElseThrow());
+        }
+    }
+
+    private void restart() {
+        game.services().trackers().flush();
+        healthy();
+        start();
+    }
+
+    @Test void savedPurseGainsAreExcludedOnceOnlyFromTheCombinedTotal() {
+        tracker.count("profit", 8480);
+        tracker.count("profit_locust", 8480);
+        tracker.count("coins", 4000);
+        restart();
+        assertEquals(4480L, values.get(PROFIT_TOTAL).orElseThrow());
+        game.warp("mini2", "garden", "Apple", "12345678-1234-1234-1234-123456789ab1");
+        assertEquals(4480L, values.get(PROFIT_TOTAL).orElseThrow());
+        settings.set(PEST, "locust");
+        assertEquals(8480L, values.get(PROFIT_TOTAL).orElseThrow());
+        settings.set(PEST, PestDrops.ALL);
+        chat(PROFILE + "2");
         chat(LOOT);
-        now = now.plusSeconds(3);
-        purse(4000);
+        assertEquals(4480L, values.get(PROFIT_TOTAL).orElseThrow());
+        chat(PROFILE + "1");
         chat(LOOT);
-        game.accept(new Facts.MenuOpened(1, GameText.of("SkyBlock Menu"), 54));
-        purse(4000);
-        game.accept(new Facts.MenuClosed(1));
-        purse(4000); // the sale reaches the sidebar late
-        assertEquals(4000L, values.get(COINS_SESSION).orElseThrow());
-        now = now.plusSeconds(3);
-        chat(LOOT);
-        chat("You collected 5,000 coins from selling Hyperion to Alex in an auction!");
-        purse(5000);
-        assertEquals(4000L, values.get(COINS_SESSION).orElseThrow());
-        purse(3000);
-        assertEquals(7000L, values.get(COINS_SESSION).orElseThrow());
+        assertEquals(8960L, values.get(PROFIT_TOTAL).orElseThrow());
+        restart();
+        assertEquals(8960L, values.get(PROFIT_TOTAL).orElseThrow());
+        assertEquals(12960, tracker.total("profit"));
+        assertEquals(4000, tracker.total("coins"));
+        chat(PROFILE + "2");
+        assertEquals(4480L, values.get(PROFIT_TOTAL).orElseThrow());
     }
 
     @Test void measuredBits() {

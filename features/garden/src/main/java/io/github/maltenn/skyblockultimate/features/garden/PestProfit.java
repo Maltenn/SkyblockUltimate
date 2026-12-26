@@ -19,9 +19,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
-import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -50,7 +48,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Reads Garden pest loot and rare drops, purse changes and sidebar Bits. Captures the Garden
+ * Reads Garden pest loot, rare drops and sidebar Bits. Captures the Garden
  * price at drop time. Ideas from SkyHanni PestProfitTracker.kt, no code.
  */
 @RegisterFeature(id = "garden.pest_profit", islands = {"garden"})
@@ -58,8 +56,6 @@ public final class PestProfit implements Feature {
     private static final String PREFIX = "garden.pest_profit.";
     public static final Setting<String> CHAT = Setting.choice(PREFIX + "chat", "value", "value", "keep", "hide");
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);
-    public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", true);
-    public static final Setting<Long> COINS_CAP = Setting.wholeNumber(PREFIX + "coins_cap", 10_000, 1000, 1_000_000);
     public static final Setting<Double> BITS_VALUE = Setting.number(PREFIX + "bits_value", 0, 0, 2000);
     public static final Setting<Boolean> SPRAYS = Setting.toggle(PREFIX + "sprays", true);
     public static final Setting<String> PEST = Setting.choice(PREFIX + "pest", PestDrops.ALL, PestDrops.ALL, "beetle",
@@ -74,7 +70,6 @@ public final class PestProfit implements Feature {
     public static final ValueKey<Long> PROFIT_PER_KILL = ValueKey.of("garden.pest_profit_per_kill", Long.class);
     public static final ValueKey<Long> KILLS_SESSION = ValueKey.of("garden.pest_kills_session", Long.class);
     public static final ValueKey<Long> LOOT_VALUE = ValueKey.of("garden.pest_loot_value", Long.class);
-    public static final ValueKey<Long> COINS_SESSION = ValueKey.of("garden.pest_coins_session", Long.class);
     public static final ValueKey<Long> BITS_SESSION = ValueKey.of("garden.pest_bits_session", Long.class);
     public static final ValueKey<Long> SPRAY_COST = ValueKey.of("garden.pest_spray_cost", Long.class);
     public static final ValueKey<String> LAST_DROP = ValueKey.of("garden.pest_last_drop", String.class);
@@ -83,9 +78,6 @@ public final class PestProfit implements Feature {
     public static final ValueKey<String> PROFIT_BY_PEST = ValueKey.of("garden.pest_profit_by_pest", String.class);
     public static final ValueKey<Boolean> PROFIT_UNPRICED = ValueKey.of("garden.pest_profit_unpriced", Boolean.class);
 
-    // Source: SkyHanni PestProfitTracker.kt (kill coins 1,000 to 10,000)
-    private static final long COIN_FLOOR = 1000;
-    private static final long COIN_MS = 2000;
     private static final long PET_MS = 10_000;
     private static final int DROP_ROWS = 8;
 
@@ -110,14 +102,12 @@ public final class PestProfit implements Feature {
     private boolean closing;
     private Triggers triggers;
     private InstantSource clock;
-    private FoundCoins found;
     private ValuePublisher<Long> profitSession;
     private ValuePublisher<Long> profitPerHour;
     private ValuePublisher<Long> profitTotal;
     private ValuePublisher<Long> profitPerKill;
     private ValuePublisher<Long> killsSession;
     private ValuePublisher<Long> lootValue;
-    private ValuePublisher<Long> coinsSession;
     private ValuePublisher<Long> bitsSession;
     private ValuePublisher<Long> sprayCost;
     private ValuePublisher<String> lastDrop;
@@ -134,7 +124,6 @@ public final class PestProfit implements Feature {
     private String pest;
     private long killNumber;
     private long killValue;
-    private boolean paid;
     private Long bits;
     private Set<String> skipped = Set.of();
     private HelmetDrops helmet;
@@ -156,11 +145,8 @@ public final class PestProfit implements Feature {
         scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
-        found = FoundCoins.of(context);
         settings.get(CHAT);
         settings.get(ALERT_VALUE);
-        settings.get(COINS);
-        settings.get(COINS_CAP);
         settings.get(BITS_VALUE);
         settings.get(SPRAYS);
         settings.get(FarmingRate.PRICE_SOURCE);
@@ -173,7 +159,6 @@ public final class PestProfit implements Feature {
         profitPerKill = context.own(values.publish(PROFIT_PER_KILL));
         killsSession = context.own(values.publish(KILLS_SESSION));
         lootValue = context.own(values.publish(LOOT_VALUE));
-        coinsSession = context.own(values.publish(COINS_SESSION));
         bitsSession = context.own(values.publish(BITS_SESSION));
         sprayCost = context.own(values.publish(SPRAY_COST));
         lastDrop = context.own(values.publish(LAST_DROP));
@@ -191,7 +176,6 @@ public final class PestProfit implements Feature {
         context.own(chat.on(context.featureId(), SprayPatterns.SPRAYED, this::spray));
         context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
                 new ChatFilter.Kind("Pest loot", () -> settings.set(CHAT, "keep")), this::filter)));
-        context.on(PurseChanged.class, this::purse);
         context.on(ItemGained.class, this::gain);
         context.own(values.observe(SkyblockValues.BITS, next -> bits(next.orElse(null))));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> refresh()));
@@ -271,7 +255,6 @@ public final class PestProfit implements Feature {
         var loot = ledger.loot(line.group("pest"), drop.name, drop.count, now);
         if (loot.newKill()) {
             pest = loot.pest();
-            paid = false;
             killNumber++;
             killValue = 0;
             tracker.count("kills", 1);
@@ -409,7 +392,7 @@ public final class PestProfit implements Feature {
 
     private void book(Drop drop, String owner, boolean rare) {
         drop.owner = owner;
-        drop.kill = owner.equals(pest) && ledger.recentKill(clock.millis(), PestLedger.RARE_MS) ? killNumber : -1;
+        drop.kill = owner.equals(pest) && ledger.recentKill(clock.millis()) ? killNumber : -1;
         tracker.count("item_" + drop.id, drop.count);
         tracker.count(PestDrops.COUNT + owner + "." + drop.id, drop.count);
         tracker.setLabel("name_" + drop.id, drop.name);
@@ -458,7 +441,7 @@ public final class PestProfit implements Feature {
     private void gain(ItemGained event) {
         long now = clock.millis();
         String key = event.priceKey();
-        if (key.startsWith("ENCHANTMENT_") && ledger.recentKill(now, PestLedger.RARE_MS)) {
+        if (key.startsWith("ENCHANTMENT_") && ledger.recentKill(now)) {
             var drop = new Drop(key, prices.nameForId(key).orElseGet(() -> bookName(event)), event.count(), now, false);
             drop.npc = FarmingRate.npcOnly(settings, prices);
             var price = drop.npc ? prices.worthOf(key) : prices.lowestBin(key);
@@ -512,21 +495,11 @@ public final class PestProfit implements Feature {
         return display(key.substring(start, end).toLowerCase(Locale.ROOT)) + " " + level;
     }
 
-    private void purse(PurseChanged event) {
-        long rise = found.in(event);
-        if (paid || !settings.get(COINS) || rise < COIN_FLOOR || rise > settings.get(COINS_CAP)
-                || !ledger.recentKill(clock.millis(), COIN_MS)) return;
-        paid = true;
-        tracker.count("coins", rise);
-        profit(pest, rise);
-        publish();
-    }
-
     private void bits(Long current) {
         Long previous = bits;
         bits = current;
         if (previous == null || current == null || current <= previous
-                || !ledger.recentKill(clock.millis(), PestLedger.RARE_MS)) return;
+                || !ledger.recentKill(clock.millis())) return;
         long rise = current - previous;
         double value = rise * settings.get(BITS_VALUE);
         tracker.count("bits", rise);
@@ -581,12 +554,15 @@ public final class PestProfit implements Feature {
         double profit = net(tracker::session, shown);
         profitSession.set(Math.round(profit));
         profitPerHour.set(Math.round(perHour()));
-        profitTotal.set(Math.round(net(tracker::total, shown)));
+        // Old saves included unrelated purse gains in profit. Subtract on read so repeated
+        // loads leave history intact. Only the combined total has a matching coins counter.
+        double total = net(tracker::total, shown);
+        if (every()) total -= tracker.total("coins");
+        profitTotal.set(Math.round(total));
         if (kills == 0) profitPerKill.clear();
         else profitPerKill.set(Math.round(profit / kills));
         killsSession.set(kills);
         lootValue.set(session("drops"));
-        coinsSession.set(session("coins"));
         bitsSession.set(session("bits"));
         // A spray draws every pest, so it belongs to the whole and not to one of them.
         sprayCost.set(every() ? -session("sprays") : 0);

@@ -192,7 +192,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check`, `sprays`, `here` |
-| [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`, `pest`, `skip`. Shares `garden.farming.price_source` |
+| [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `bits_value`, `sprays`, `pest`, `skip`. Shares `garden.farming.price_source` |
 | [Farming Fortune](garden.md#farming-fortune-gardenfortune) | `garden.fortune`, `garden.fortune.<crop>` and `garden.fortune_` values `crop`, `source`, `age`, `universal`, `pest_penalty`, `other`, `next`, `next_coins_per` | `garden.fortune` with `enabled`, `hud`, `menu_panel`, `advice`, `prefer`, `change_step` |
 | [Garden level](garden.md#garden-level-and-stereo-harmony) | `garden.level`, `garden.xp_total`, `garden.xp_left`, `garden.xp_past_max` and `garden.xp_session` are whole numbers when known. Tab alone supplies only level. | `garden.level.enabled` |
 | [Mutation recipes](garden.md#mutation-recipes-gardenmutations) | Recipe lines on Greenhouse mutations, `/sbu mutation` | `garden.mutations` with `enabled`, `tooltip` |
@@ -782,7 +782,7 @@ Open Garden traps expose `garden.trap_menu`, `garden.trap_bait`, `garden.trap_ba
 Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infested` (plot count),
 `garden.desk_top_plot` (label, absent at zero) and `garden.desk_pest_mismatch` (false if tab data is unknown).
 
-Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
+Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
 
 Farm start exposes `garden.farm_start_*`, `garden.farm_stop_*` and `garden.farm_runs_session`, fires `garden.farm_run_start`, `garden.farm_run_end`, `garden.farm_start_moved` and `garden.farm_start_pinned`, and listens for `garden.farm_start_reset`.
 

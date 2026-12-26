@@ -1600,7 +1600,6 @@ garden.pest_average	Average seconds between pests
 garden.pest_bits_session	Bits this session
 garden.pest_bonus	Fortune you have from pests
 garden.pest_bonus_seconds	Pest bonus time left
-garden.pest_coins_session	Coins this session
 garden.pest_cooldown_measured	Your last pest cooldown in seconds
 garden.pest_cooldown	Pest cooldown
 garden.pest_guess_distance	Distance to the guess in blocks
