@@ -34,6 +34,7 @@ class SafariSceneTest {
     private Settings settings;
     private Vec3 feet = new Vec3(-49.5, 68, 22.5);
     private String biome = "hypixel:torrhus";
+    private boolean loaded = true;
     private long now = 1_000_000;
 
     @BeforeEach void start(@TempDir Path folder) {
@@ -48,6 +49,7 @@ class SafariSceneTest {
         });
         game.services().setVisibleBlocks(new VisibleBlocks() {
             @Override public boolean available() { return true; }
+            @Override public boolean shown(Vec3 point) { return loaded; }
             @Override public List<VisibleBlock> near(Set<String> ids, int radius) { return List.of(); }
             @Override public Optional<PathHit> pathHit(List<Vec3> points) {
                 return seen.contains(points.getLast()) ? Optional.empty()
@@ -184,7 +186,11 @@ class SafariSceneTest {
         assertEquals("3 ice walls", todo());
         assertEquals(List.of("Ice wall"), labels());
         nothingThroughWalls();
+        loaded = false;
         seen.add(new Vec3(-103.5, 80.5, -94.5));
+        pass(250);
+        assertEquals("3 ice walls", todo(), "a part of the world that is not there yet looks like air");
+        loaded = true;
         seen.add(new Vec3(-108.5, 89.5, -26.5));
         pass(250);
         assertEquals("2 ice walls", todo(), "the other clear place is too far to be seen");

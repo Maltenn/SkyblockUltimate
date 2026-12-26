@@ -342,6 +342,9 @@ public final class StandardServices {
             @Override public Optional<io.github.maltenn.skyblockultimate.api.world.PathHit> pathHit(java.util.List<Vec3> points) {
                 return available() ? visible.pathHit(points) : Optional.empty();
             }
+            @Override public boolean shown(Vec3 point) {
+                return available() && visible.shown(point);
+            }
         });
         services.register(PlayerPosition.class, new PlayerPosition() {
             @Override

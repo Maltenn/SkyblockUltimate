@@ -40,7 +40,9 @@ final class ForestTree {
     Vec3 trunk;
     /** The time ran out, and the player saw then that it is not back. */
     long overdue = -1;
-    boolean guarded, warned;
+    /** A Tree Protection Order stands there: listed, or its sign was read. Nothing we know of tells for sure that one ended. */
+    boolean guarded;
+    boolean warned;
     int tag = -1, percent, unseen;
 
     ForestTree(String kind, Size size, Vec3 place, boolean listed) {
@@ -80,6 +82,7 @@ final class ForestTree {
         var tree = new ForestTree(kind, size, place, listed);
         tree.known = true;
         tree.stand = stand;
+        tree.guarded = guarded;
         tree.grow(new Vec3(lowX, lowY, lowZ));
         tree.grow(new Vec3(highX, highY, highZ));
         return tree;

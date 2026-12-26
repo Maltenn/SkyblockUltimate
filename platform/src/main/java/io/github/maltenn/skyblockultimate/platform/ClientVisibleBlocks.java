@@ -165,6 +165,19 @@ final class ClientVisibleBlocks implements VisibleBlocks {
         }
     }
 
+    @Override
+    public boolean shown(Vec3 point) {
+        if (failed) return false;
+        try {
+            var level = Minecraft.getInstance().level;
+            return level != null && RealChunks.has(level.getChunkSource(), (int) Math.floor(point.x()) >> 4,
+                    (int) Math.floor(point.z()) >> 4);
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return false;
+        }
+    }
+
     private final List<SightSurvey> surveys = new ArrayList<>();
     private ClientLevel surveyed;
 

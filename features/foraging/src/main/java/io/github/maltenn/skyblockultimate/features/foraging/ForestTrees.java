@@ -49,11 +49,11 @@ final class ForestTrees {
 
     void add(ForestTree tree) { trees.add(tree); }
 
-    private ForestTree at(String kind, Vec3 log) {
+    private ForestTree at(String kind, Vec3 log, Predicate<ForestTree> can) {
         ForestTree best = null;
         double least = Double.POSITIVE_INFINITY;
         for (var tree : trees) {
-            if (!tree.kind.equals(kind)) continue;
+            if (!tree.kind.equals(kind) || !can.test(tree)) continue;
             double away = tree.away(log);
             if (away < least) {
                 least = away;
@@ -65,7 +65,9 @@ final class ForestTrees {
 
     /** A log went. Returns its tree. */
     ForestTree cut(String kind, Vec3 log, long now, boolean own) {
-        var tree = at(kind, log);
+        // A tree that is down has no logs to lose: one that never was its own belongs to a neighbor, however close.
+        var tree = at(kind, log, one -> !one.fallen() || now - one.fell <= LATE_MS || one.gone.contains(log));
+        if (tree == null) tree = at(kind, log, one -> true);
         if (tree == null) trees.add(tree = new ForestTree(kind, ForestTree.Size.ANY, log, false));
         if (tree.fallen() && now - tree.fell > LATE_MS) {
             // Half grown and cut again: how long the rest would have taken is not known.
@@ -79,14 +81,14 @@ final class ForestTrees {
         tree.own |= own;
         tree.missing = false;
         tree.standing |= own;
-        // Whoever cut it could.
-        tree.guarded = false;
         return tree;
     }
 
     /** A log came back. */
     void grew(String kind, Vec3 log, long now) {
-        var tree = at(kind, log);
+        // Back where it was: only the tree that lost this log can get it again.
+        var tree = at(kind, log, one -> one.gone.contains(log));
+        if (tree == null) tree = at(kind, log, one -> true);
         if (tree == null) return;
         if (!tree.fallen() && !tree.missing) {
             // The rest of a half cut tree is filled up again.
@@ -134,7 +136,7 @@ final class ForestTrees {
         }
         for (var tree : trees) {
             if (tree.tag >= 0 && !seen.contains(tree.tag)) lost(tree, player, now);
-            guard(tree, player);
+            guard(tree);
         }
     }
 
@@ -153,15 +155,15 @@ final class ForestTrees {
         }
     }
 
-    private void guard(ForestTree tree, Vec3 player) {
+    /** Not seeing a sign proves nothing, since we have not read one live: a protected tree stays so on this server. */
+    private void guard(ForestTree tree) {
+        if (tree.guarded) return;
         for (var at : orders) {
             if (side(at, tree.place) <= ORDER && Math.abs(at.y() - tree.place.y()) <= 18 && nearest(at) == tree) {
                 tree.guarded = true;
                 return;
             }
         }
-        // A listed order stays until the player is there and sees none.
-        if (tree.guarded && tree.place.distanceTo(player) <= 24) tree.guarded = false;
     }
 
     private ForestTree nearest(Vec3 at) {

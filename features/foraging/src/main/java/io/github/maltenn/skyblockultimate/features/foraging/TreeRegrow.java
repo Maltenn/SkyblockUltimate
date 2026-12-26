@@ -223,7 +223,11 @@ public final class TreeRegrow implements Feature {
     private void remember(ForestTree tree) {
         if (tree.size != ForestTree.Size.ANY) return;
         var found = FOUND.of(values);
-        if (found.stream().anyMatch(known -> known.kind.equals(tree.kind) && known.place.distanceTo(tree.place) <= AT)) return;
+        for (var known : found) {
+            if (!known.kind.equals(tree.kind) || known.place.distanceTo(tree.place) > AT) continue;
+            known.guarded |= tree.guarded;
+            return;
+        }
         found.add(tree.elsewhere());
         if (found.size() > FOUND_MOST) found.removeFirst();
     }
@@ -243,7 +247,7 @@ public final class TreeRegrow implements Feature {
 
     /** What the player sees where a log belongs: a block there, nothing, or something in front of it. */
     private Sight look(Vec3 feet, Vec3 cell) {
-        if (!sight.available()) return Sight.HIDDEN;
+        if (!sight.available() || !sight.shown(cell)) return Sight.HIDDEN;
         var hit = sight.pathHit(List.of(feet.add(0, 1.62, 0), cell.add(.5, .5, .5)));
         return hit.map(at -> at.block().equals(cell) ? Sight.LOG : Sight.HIDDEN).orElse(Sight.OPEN);
     }
@@ -400,6 +404,8 @@ public final class TreeRegrow implements Feature {
         var shapes = new ArrayList<Shape>();
         long first = Long.MAX_VALUE, down = 0;
         for (var tree : near) {
+            // Nobody should wait for one that costs a fine.
+            if (tree.guarded) continue;
             double away = tree.place.distanceTo(feet);
             Vec3 label = tree.place.add(.5, 2.5, .5);
             if (tree.fallen()) {
@@ -415,7 +421,7 @@ public final class TreeRegrow implements Feature {
             } else if (tree == next && away > AT) {
                 if (tree.standing) shapes.add(trunk(tree, GREEN));
                 shapes.add(new Shape.Label(label, "Next tree", GREEN, false, true));
-            } else if (settings.get(READY) && tree.standing && !tree.guarded && !tree.cutting(now) && away > AT && away <= SIGHT
+            } else if (settings.get(READY) && tree.standing && !tree.cutting(now) && away > AT && away <= SIGHT
                     && shapes.size() < MARKS) {
                 shapes.add(trunk(tree, QUIET));
             }

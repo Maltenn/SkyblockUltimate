@@ -1802,7 +1802,8 @@ the middle of the last seven, certain from three that agree within two seconds. 
 one you saw come back. "Soon" means the time is up and you can see that the tree is not back.
 
 **The next tree.** The round goes by walking distance over trees that stand or are back within five seconds. If all are down, it is the one
-that is back first. Trees with a Tree Protection Order are left out: cutting one costs a fine. Known trees: 65 on Galatea
+that is back first. Trees with a Tree Protection Order are left out and carry no countdown: cutting one costs a fine.
+They stay left out until you change servers, also when you stand beside one and no sign is read: no text of ours proves that an order ended. Known trees: 65 on Galatea
 (`data/foraging/trees.csv`, Skyblock21, LGPL-3.0; orders from SkyHanni-REPO, MIT), and any other you cut down yourself
 this session, which is how it works in Torrhus Canyon. A tree the mod does not know is not marked. Rebuild with `tools/foraging/build_trees.py`.
 

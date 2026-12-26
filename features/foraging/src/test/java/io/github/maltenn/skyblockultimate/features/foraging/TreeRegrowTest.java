@@ -28,7 +28,7 @@ class TreeRegrowTest {
 
     /** The logs that stand. The view is open but for them, and closed while the player is behind a wall. */
     private final Set<Vec3> logs = new HashSet<>();
-    private boolean wall;
+    private boolean wall, loaded = true;
     private int server;
     private ReplayHarness game;
     private Values values;
@@ -52,6 +52,7 @@ class TreeRegrowTest {
         });
         game.services().setVisibleBlocks(new VisibleBlocks() {
             @Override public boolean available() { return true; }
+            @Override public boolean shown(Vec3 point) { return loaded; }
             @Override public Optional<PathHit> pathHit(List<Vec3> points) {
                 Vec3 to = points.getLast(), cell = new Vec3(Math.floor(to.x()), Math.floor(to.y()), Math.floor(to.z()));
                 if (wall) return Optional.of(new PathHit(0, points.getFirst(), points.getFirst()));
@@ -284,7 +285,61 @@ class TreeRegrowTest {
         trees.read(List.of(), FAR, now);
         assertTrue(tree.guarded, "too far to tell");
         trees.read(List.of(), feet, now);
-        assertFalse(tree.guarded);
+        assertTrue(tree.guarded, "a sign that is not read proves nothing, and a mistake costs 1,000 coins");
+        trees.cut("fig", ONE, now, false);
+        assertTrue(tree.guarded, "somebody else may have paid the fine");
+        assertTrue(tree.elsewhere().guarded);
+    }
+
+    /** Right beside a listed one, with no sign read, and with every other tree further away. */
+    @Test void aListedProtectedTreeIsNotOfferedFromUpClose() {
+        var guarded = TreePlaces.GALATEA.stream().filter(TreePlaces.Place::guarded).filter(p -> p.kind().equals("fig"))
+                .map(TreePlaces.Place::at).toList();
+        assertEquals(3, guarded.size());
+        for (var at : guarded) {
+            warp("foraging_2", APPLE);
+            feet = at.add(8.5, 0, .5);
+            var other = TreePlaces.GALATEA.stream().filter(p -> p.kind().equals("fig") && !p.guarded()).map(TreePlaces.Place::at)
+                    .min(Comparator.comparingDouble(at::distanceTo)).orElseThrow();
+            fell(FIG, "FIG", other, true);
+            pass(3);
+            assertTrue(labels().contains("Next tree"), labels().toString());
+            for (var shape : shapes()) {
+                if (shape instanceof Shape.Label l) assertTrue(l.position().distanceTo(at) > 4, l.toString());
+                if (shape instanceof Shape.Outline o) assertTrue(o.box().min().distanceTo(at) > 2, o.toString());
+            }
+        }
+    }
+
+    /** Two big Fig Trees that stand 12 blocks apart: a branch of one reaches to the trunk of the other. */
+    @Test void aNeighborsBranchDoesNotEndATimer() {
+        var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreePatterns.PROTECTED.compiled());
+        var down = new ForestTree("fig", ForestTree.Size.BIG, ONE, true);
+        var next = new ForestTree("fig", ForestTree.Size.BIG, ONE.add(12, 0, 0), true);
+        trees.add(down);
+        trees.add(next);
+        for (var log : wood(ONE)) trees.cut("fig", log, now, true);
+        trees.helped("fig", feet, now);
+        assertTrue(down.fallen());
+        trees.cut("fig", ONE.add(4, 8, 0), now + 10_000, true);
+        assertTrue(down.fallen(), "still on its way back");
+        assertEquals(1, next.gone.size());
+        trees.grew("fig", ONE.add(4, 8, 0), now + 20_000);
+        assertTrue(down.back.isEmpty());
+        trees.cut("fig", ONE, now + 60_000, true);
+        assertFalse(down.fallen(), "its own log: it was back");
+    }
+
+    @Test void groundThatIsNotThereYetTellsNothing() {
+        fell(FIG, "FIG", ONE, false);
+        loaded = false;
+        pass(3);
+        loaded = true;
+        var second = TreePlaces.GALATEA.stream().filter(p -> p.kind().equals("fig") && p.at().distanceTo(ONE) > 14)
+                .map(TreePlaces.Place::at).min(Comparator.comparingDouble(ONE::distanceTo)).orElseThrow();
+        fell(FIG, "FIG", second, true);
+        pass(2);
+        assertEquals(1L, values.get(TreeRegrow.GROWING).orElseThrow());
     }
 
     @Test void helixHasNoTimeUntilOneWasSeen() {
