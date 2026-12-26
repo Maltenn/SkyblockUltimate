@@ -10,7 +10,8 @@ import java.util.ArrayList;
 import java.util.StringJoiner;
 import java.util.function.ToLongFunction;
 
-record SafariCard(long captured, long kinds, String search, String sparkling, String nearest, Area area) {
+record SafariCard(long captured, long kinds, String search, String sparkling, String nearest, Area area,
+        String todo, String trade) {
     /** What is left to catch in the biome the player is in. */
     record Area(String biome, String left) {
         /** What is left in each biome, for the way out of the centre. */
@@ -32,7 +33,8 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(SafariCard::render)
                 .preview(KEY, new SafariCard(14, 6, "hiding 1m 20s · 3 places left",
                         "Gimmiegold · 12 m", "Strongarm · 9 m",
-                        new Area("Icy", "5 left · Wumpa, Troodon, Nozzlenose"))).build();
+                        new Area("Icy", "5 left · Wumpa, Troodon, Nozzlenose"), "Wumpa awake · 2 ice walls",
+                        "Snoozle Shard for Purple Gem · Dennis 24 m")).build();
     }
 
     static String metres(double distance) {
@@ -51,6 +53,8 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
         // First: a closed card shows one row under its title, and a sparkling critter does not stay.
         if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling));
         if (card.search != null) rows.add(Ui.row("Hideyho", card.search));
+        if (card.todo != null) rows.add(Ui.row("To do", card.todo));
+        if (card.trade != null) rows.add(Ui.row("Trade", card.trade));
         if (card.nearest != null) rows.add(Ui.row("Nearest new", card.nearest));
         if (card.area != null) rows.add(Ui.row(card.area.biome, card.area.left));
         rows.add(Ui.row("Caught this run", card.kinds + (card.kinds == 1 ? " kind" : " kinds")));

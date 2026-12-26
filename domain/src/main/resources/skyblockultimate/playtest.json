@@ -7853,7 +7853,11 @@
             "Type /sbu area icy and stay until your hearts freeze",
             "Watch Cold on the Mining panel, then leave the biome",
             "Type /sbu area safari bells, visit one, then skip and back",
-            "Look at a Sparkling critter and the captured count"
+            "Look at a Sparkling critter and the captured count",
+            "Break a Snoozle wall, a mound and an ice wall",
+            "Feed a Scrappy the food named over it",
+            "Ask a Hunter for his trade, then find his item",
+            "Summon the Doomspiral, throw at Catch now"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -7870,7 +7874,10 @@
             "One small line per bell, then on to the next",
             "Ring a bell and note any chat line",
             "Note any Sparkling critter and its tag",
-            "Check the Hideyho lines (foraging.hideyho.*)"
+            "Check the Hideyho lines (foraging.hideyho.*)",
+            "To do on the card fits the biome and counts down",
+            "The food was right, and Catch now came in time",
+            "The Hunter's trade came back once you had the item"
           ],
           "features": [
             "hunt-safari",
