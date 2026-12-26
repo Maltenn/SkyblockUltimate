@@ -32,6 +32,8 @@ public final class UiRoot {
     private Component focused;
     private boolean focusVisible = true;
     private Component hovered;
+    /** The last key was a Space that pressed something. */
+    private boolean spaceUsed;
     private Component captured;
     private Component popupOpener;
     private int paints;
@@ -336,6 +338,12 @@ public final class UiRoot {
     }
 
     public boolean key(KeyEvent event) {
+        boolean used = pass(event);
+        spaceUsed = used && event.key() == Key.SPACE;
+        return used;
+    }
+
+    private boolean pass(KeyEvent event) {
         setFocusVisible(true);
         if (holder.popup != null && event.key() == Key.ESCAPE) {
             closePopup();
@@ -361,10 +369,11 @@ public final class UiRoot {
 
     /**
      * Whether a key that is still down must not count again: a held Enter would run on from the button that opened a
-     * question into the button that answers it. Space repeats while something is typed.
+     * question into the button that answers it. The same goes for a Space that a component took as a press, also after
+     * the press moved the focus. A Space that nobody took is typed, and repeats.
      */
     public boolean heldPress(Key key) {
-        return key == Key.ENTER || key == Key.SPACE && focused instanceof Button;
+        return key == Key.ENTER || key == Key.SPACE && (spaceUsed || focused instanceof Button);
     }
 
     /** A typed character: the focused component first, then its parents, then the page. */

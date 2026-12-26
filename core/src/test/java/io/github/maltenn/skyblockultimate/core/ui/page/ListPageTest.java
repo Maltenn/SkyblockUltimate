@@ -458,6 +458,14 @@ class ListPageTest {
     }
 
     @Test
+    void aHeldSpaceTurnsAHeadingOnce() {
+        tabTo("Two");
+        key(Key.SPACE, 0);
+        assertFalse(two);
+        assertTrue(root.heldPress(Key.SPACE));
+    }
+
+    @Test
     void itIsUsedWithoutAMouseOnEveryScreenSize() {
         WithoutMouse.check(root);
     }

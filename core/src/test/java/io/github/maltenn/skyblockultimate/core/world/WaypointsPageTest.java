@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -276,6 +277,19 @@ class WaypointsPageTest {
         root.focus(named("Name"));
         assertFalse(root.heldPress(Key.SPACE), "typing repeats");
         assertFalse(root.heldPress(Key.LEFT));
+    }
+
+    /** The rows to import flip with Space: held down it would end on whatever the last repeat left. */
+    @Test
+    void aHeldSpaceTurnsARowOnce() {
+        clipboard.set("1 2 3 A");
+        click(named("Import"));
+        var row = rows().getFirst();
+        String before = row.valueText();
+        root.focus(row);
+        root.key(new KeyEvent(Key.SPACE, 0));
+        assertNotEquals(before, row.valueText());
+        assertTrue(root.heldPress(Key.SPACE));
     }
 
     @Test
