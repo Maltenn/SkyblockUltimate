@@ -11,7 +11,7 @@ import java.util.*;
 record TradeQuote(Side you, Side them, boolean partial) {
     // Use the price key as identity so different pets and books don't collapse to the same id.
     record Entry(int slot, String id, String icon, String name, long count, double value, boolean unknownExtra,
-                 boolean upgraded, OptionalDouble average) {
+                 boolean upgraded, OptionalDouble average, SkyblockItem item) {
         boolean unpriced() { return value <= 0; }
 
         double deviation(Prices prices) {
@@ -25,7 +25,18 @@ record TradeQuote(Side you, Side them, boolean partial) {
     }
 
     record Side(List<Entry> entries, long coins, double total, int unpriced, List<String> unpricedNames,
-                int npcOnly, List<Entry> suspicious) {
+                int npcOnly, List<Entry> suspicious, List<Integer> coinSlots) {
+        boolean empty() { return entries.isEmpty() && coins == 0; }
+
+        // Price both offers with today's data, including upgrade prices and the current stars setting.
+        Side reprice(Prices prices, ItemUpgrades upgrades) {
+            var builder = new Builder();
+            builder.coins = coins;
+            builder.coinSlots.addAll(coinSlots);
+            for (var entry : entries) builder.add(entry.slot(), entry.item(), prices, upgrades, Long.MAX_VALUE);
+            return builder.build();
+        }
+
         double amount() { return total + coins; }
         boolean uncertain() { return unpriced > 0 || entries.stream().anyMatch(Entry::unknownExtra); }
         String display() { return Format.coins(amount()) + (uncertain() ? "+" : ""); }
@@ -68,7 +79,9 @@ record TradeQuote(Side you, Side them, boolean partial) {
                 builder.add(slot.slot(), item, prices, upgrades, threshold);
             } else if (slot.skyblockId().isEmpty()) {
                 try {
-                    builder.coins = Math.addExact(builder.coins, coins(slot));
+                    long amount = coins(slot);
+                    builder.coins = Math.addExact(builder.coins, amount);
+                    if (amount > 0) builder.coinSlots.add(slot.slot());
                 } catch (ArithmeticException | NumberFormatException invalidAmount) {
                     partial = true;
                 }
@@ -102,6 +115,7 @@ record TradeQuote(Side you, Side them, boolean partial) {
         final List<Entry> entries = new ArrayList<>();
         final List<Entry> flags = new ArrayList<>();
         final List<String> unknown = new ArrayList<>();
+        final List<Integer> coinSlots = new ArrayList<>();
         long coins;
         int npc;
         double total;
@@ -112,7 +126,7 @@ record TradeQuote(Side you, Side them, boolean partial) {
             double value = ItemValue.estimate(item, prices, upgrades).orElse(0) * count;
             var entry = new Entry(slot, key, item.iconId(), item.name(), count, value, ItemValue.partial(item, prices, upgrades),
                     ItemEstimate.of(item, prices, upgrades).filter(ItemEstimate::upgraded).isPresent(),
-                    prices.averageBin(key, 3));
+                    prices.averageBin(key, 3), item);
             entries.add(entry);
             if (entry.unpriced()) unknown.add(item.name());
             else {
@@ -125,7 +139,8 @@ record TradeQuote(Side you, Side them, boolean partial) {
 
         Side build() {
             entries.sort(Comparator.comparingDouble(Entry::value).reversed());
-            return new Side(List.copyOf(entries), coins, total, unknown.size(), List.copyOf(unknown), npc, List.copyOf(flags));
+            return new Side(List.copyOf(entries), coins, total, unknown.size(), List.copyOf(unknown), npc,
+                    List.copyOf(flags), List.copyOf(coinSlots));
         }
     }
 }

@@ -212,4 +212,196 @@ class TradeValueTest {
         chat("Trade completed with Player!");
         game.accept(new Facts.MenuClosed(1));
     }
+
+    private Menu current() {
+        return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    private String showOffer(SkyblockItem... items) {
+        var slots = new ArrayList<SlotItem>();
+        for (var item : items) {
+            slots.add(new SlotItem(5 + slots.size(), "paper", item.id(), item.count(), GameText.of(item.name()), List.of()));
+        }
+        game.accept(new Facts.MenuContents(1, slots));
+        return shown(current(), List.of(items));
+    }
+
+    private Optional<SlotDecoration> mark(int slot) {
+        return game.services().slotOverlays()
+                .menuSlotDecoration(current().item(slot).orElseThrow(), current());
+    }
+
+    private void closeTrade() { game.accept(new Facts.MenuClosed(1)); }
+
+    private void cancelAndReopen() {
+        chat("You cancelled the trade!");
+        closeTrade();
+        open();
+    }
+
+    @Test
+    void repeatedSwitchesUseLatestOfferAndFollowSlots() {
+        open();
+        var original = item("B", "Blade", 1);
+        var copy = item("A", "Cheap Blade", 1);
+        var fake = item("X", "Blade", 1);
+        showOffer(original);
+        cancelAndReopen();
+        String text = showOffer(copy);
+        assertTrue(text.contains("Not the same as before") && text.contains("−Blade") && text.contains("+Cheap Blade"), text);
+        assertEquals(List.of(Map.of("partner", "Player", "added", "Cheap Blade", "removed", "Blade",
+                "value_change", -2000000d, "coins_change", 0L)), events.get("trade.switched"));
+        now = now.plusSeconds(15);
+        showOffer(copy);
+        assertEquals(SlotDecoration.text("!", SlotText.RED), mark(5).orElseThrow());
+        showOffer(original);
+        assertTrue(mark(5).isEmpty());
+        showOffer(copy);
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+        cancelAndReopen();
+        showOffer(fake);
+        assertEquals(2, events.get("trade.switched").size());
+        assertEquals("Cheap Blade", events.get("trade.switched").getLast().get("removed"));
+        assertEquals(2, Collections.frequency(game.alerts(), "sound PING"));
+        assertEquals(0L, value("session_count", Long.class).orElseThrow());
+    }
+
+    @Test
+    void closeAloneAndEqualValueLookalike() {
+        game.prices().lowestBin("A", 12000000);
+        open();
+        showOffer(item("B", "Blade", 1));
+        closeTrade();
+        open();
+        var copy = item("A", "Shiny BLADE", 1);
+        showOffer(copy);
+        assertFalse(events.containsKey("trade.switched"));
+        now = now.plusSeconds(6);
+        showOffer(copy);
+        assertEquals(0d, events.get("trade.switched").getFirst().get("value_change"));
+        assertTrue(game.alerts().contains("title Trade offer switched"));
+    }
+
+    @Test
+    void refillInReverseOrderPriceRefreshAndBetterOfferAreQuiet() {
+        open();
+        var a = item("A", "First", 1);
+        var b = item("B", "Second", 1);
+        showOffer(a, b);
+        cancelAndReopen();
+        game.prices().lowestBin("B", 5000000);
+        showOffer();
+        for (String text : List.of(showOffer(b), showOffer(b, a), showOffer(b, a, a))) {
+            assertFalse(text.contains("Changed") || text.contains("Not the same"), text);
+        }
+        assertTrue(mark(5).isEmpty());
+        assertTrue(mark(6).isEmpty());
+        assertTrue(events.containsKey("trade.changed"));
+        assertTrue(value("changed_seconds", Long.class).isPresent());
+        cancelAndReopen();
+        game.prices().lowestBin("C", 30000000);
+        showOffer(item("C", "Better", 1));
+        assertFalse(events.containsKey("trade.switched"));
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    @Test
+    void unpricedReplacementWarnsBelowThresholdAndRespectsAlertSetting() {
+        var settings = game.kernel().services().get(Settings.class);
+        settings.set(TradeValue.MIN, 20000000L);
+        open();
+        showOffer(item("B", "Blade", 1));
+        cancelAndReopen();
+        showOffer(item("X", "Unknown", 1));
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+        now = now.plusSeconds(4);
+        settings.set(TradeValue.ALERT, false);
+        cancelAndReopen();
+        showOffer(item("Y", "Other", 1));
+        assertEquals(2, events.get("trade.switched").size());
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+    }
+
+    @Test
+    void smallerCoinOfferMarksTheMoney() {
+        open();
+        offer("B");
+        cancelAndReopen();
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(5, "paper", "B", 1, GameText.of("B"), List.of()),
+                new SlotItem(7, "paper", null, 1, GameText.of("20 coins"), List.of()))));
+        String text = shown(current(), List.of(item("B", "B", 1)));
+        assertTrue(text.contains("−Coins"), text);
+        assertEquals(-999980L, events.get("trade.switched").getFirst().get("coins_change"));
+        assertTrue(mark(5).isEmpty());
+        assertEquals(SlotDecoration.text("!", SlotText.RED), mark(7).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void itemsBackBeforeTheCoinsIsStillARefill() {
+        open();
+        offer("B");
+        cancelAndReopen();
+        String text = showOffer(item("B", "B", 1));
+        assertTrue(text.contains("Last time also: ") && text.contains("coins"), text);
+        assertFalse(text.contains("Not the same"), text);
+        assertFalse(events.containsKey("trade.switched"));
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        text = shown(offer("B"), List.of(item("A", "A", 1), item("B", "B", 1)));
+        assertFalse(text.contains("Last time also") || text.contains("Not the same"), text);
+        assertFalse(events.containsKey("trade.switched"));
+    }
+
+    @Test
+    void anItemThatStaysAwayIsNamedCalmly() {
+        open();
+        showOffer(item("A", "First", 1), item("B", "Second", 1));
+        cancelAndReopen();
+        assertFalse(showOffer().contains("Last time"));
+        assertTrue(showOffer(item("A", "First", 1)).contains("Last time also: Second"));
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    @Test
+    void completionClearsComparisonEvenWhenItTrailsTheNextOpen() {
+        for (boolean early : List.of(true, false)) {
+            open();
+            offer("B");
+            if (early) chat("Trade completed with Player!");
+            closeTrade();
+            open();
+            offer("A");
+            if (!early) chat("Trade completed with Player!");
+            now = now.plusSeconds(6);
+            offer("A");
+            assertFalse(events.containsKey("trade.switched"));
+            assertEquals(13000000d, events.get("trade.completed").getLast().get("get"));
+            chat("Player cancelled the trade!");
+            closeTrade();
+        }
+        assertEquals(2L, value("session_count", Long.class).orElseThrow());
+    }
+
+    @Test
+    void profileChangeAndWarpForgetThePreviousOffer() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        open();
+        offer("B");
+        closeTrade();
+        chat("You are playing on profile: Banana");
+        now = now.plusSeconds(6);
+        open();
+        offer("A");
+        closeTrade();
+        game.warp("mini1", "hub", "Apple", id);
+        open();
+        offer("B");
+        closeTrade();
+        game.warp("mini2", "dynamic", "Apple", id);
+        now = now.plusSeconds(6);
+        open();
+        offer("A");
+        assertFalse(events.containsKey("trade.switched"));
+    }
 }

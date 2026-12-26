@@ -97,7 +97,7 @@ public final class TradeValue implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), TradePatterns.COMPLETED,
                 match -> watch.completed(match.group("partner"), clock.instant()).ifPresent(this::log)));
-        context.own(chat.on(context.featureId(), TradePatterns.CANCELLED, match -> watch.cancel()));
+        context.own(chat.on(context.featureId(), TradePatterns.CANCELLED, match -> watch.cancel(clock.instant())));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (slot, menu) ->
                 trade(menu) && settings.get(MARK) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
@@ -113,7 +113,8 @@ public final class TradeValue implements Feature {
 
     private void reset() {
         clear();
-        watch.cancel();
+        watch.reset();
+        lastAlert = null;
         sessionCount.set(session.count);
         sessionNet.set(session.sum);
     }
@@ -121,7 +122,7 @@ public final class TradeValue implements Feature {
     private void start(Menu menu) {
         clear();
         name = TradeSlots.partner(menu.title());
-        watch.open(name);
+        watch.open(name, clock.instant());
         open.set(true);
         partner.set(name);
         triggers.fire(Id.of("trade.opened"), Map.of("partner", name));
@@ -139,17 +140,20 @@ public final class TradeValue implements Feature {
         var menu = contents.menu().filter(TradeValue::trade);
         if (menu.isEmpty()) return Element.EMPTY;
         Instant now = clock.instant();
-        var quote = TradeQuote.of(menu.get(), contents.items(), prices, ItemValue.counted(upgrades, settings.get(ItemValue.STARS)),
+        var costs = ItemValue.counted(upgrades, settings.get(ItemValue.STARS));
+        var quote = TradeQuote.of(menu.get(), contents.items(), prices, costs,
                 settings.get(AVG) ? settings.get(AVG_PERCENT) : Long.MAX_VALUE);
         if (name == null) return content(quote, watch, settings, prices, now);
-        var events = watch.accept(quote, now, settings.get(MIN), settings.get(WARN));
+        var events = watch.accept(quote, now, settings.get(MIN), settings.get(WARN),
+                side -> side.reprice(prices, costs));
         marks.clear();
         for (var side : List.of(quote.you(), quote.them())) {
             for (var entry : side.entries()) {
                 if (entry.unpriced()) marks.put(entry.slot(), SlotDecoration.text("?", SlotText.GOLD));
             }
         }
-        watch.recent(THEM, now, settings.get(SECONDS)).filter(c -> !quote.partial()).ifPresent(change -> {
+        watch.difference().or(() -> watch.recent(THEM, now, settings.get(SECONDS)).filter(c -> !watch.hideRecent()))
+                .filter(c -> !quote.partial()).ifPresent(change -> {
             for (var item : change.added()) {
                 if (quote.them().entries().stream().anyMatch(e -> e.slot() == item.slot() && e.id().equals(item.id()))) {
                     marks.put(item.slot(), SlotDecoration.text("!", SlotText.RED));
@@ -157,6 +161,15 @@ public final class TradeValue implements Feature {
             }
         });
         if (!quote.partial()) {
+            watch.difference().ifPresent(change -> {
+                if (change.coinsDelta() < 0) {
+                    for (int slot : quote.them().coinSlots()) marks.put(slot, SlotDecoration.text("!", SlotText.RED));
+                }
+                if (watch.firstSwitch()) triggers.fire(Id.of("trade.switched"), Map.of("partner", name,
+                        "added", names(change.added()), "removed", names(change.removed()),
+                        "value_change", change.valueDelta(), "coins_change", change.coinsDelta()));
+                if (watch.firstAlert()) alert(now, "Trade offer switched");
+            });
             give.set(quote.you().amount());
             get.set(quote.them().amount());
             net.set(quote.net());
@@ -181,9 +194,15 @@ public final class TradeValue implements Feature {
                 "partner", name, "added", names(change.added()), "removed", names(change.removed()),
                 "value_change", change.valueDelta(), "coins_change", change.coinsDelta()));
         if (change.side() == THEM && change.valueDelta() < 0 && -change.valueDelta() >= settings.get(MIN)
-                && settings.get(ALERT) && (lastAlert == null || !change.at().isBefore(lastAlert.plusSeconds(3)))) {
-            lastAlert = change.at();
-            alerts.title("Their offer dropped by " + Format.coins(-change.valueDelta()), 1.5);
+                && !watch.hideRecent()) {
+            alert(change.at(), "Their offer dropped by " + Format.coins(-change.valueDelta()));
+        }
+    }
+
+    private void alert(Instant now, String title) {
+        if (settings.get(ALERT) && (lastAlert == null || !now.isBefore(lastAlert.plusSeconds(3)))) {
+            lastAlert = now;
+            alerts.title(title, 1.5);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -204,18 +223,36 @@ public final class TradeValue implements Feature {
         for (var grid : List.of(YOU, THEM)) {
             var side = grid == YOU ? quote.you() : quote.them();
             rows.add(Ui.row(grid == YOU ? "You give" : "You get", side.display(), Tone.NEUTRAL));
-            watch.recent(grid, now, settings.get(SECONDS)).ifPresent(change -> {
-                rows.add(Ui.chip("Changed " + Format.shortNumber(change.age(now)) + "s ago",
+            boolean comparing = grid == THEM && watch.hideRecent();
+            var displayed = comparing ? watch.difference() : watch.recent(grid, now, settings.get(SECONDS));
+            displayed.filter(c -> !comparing || !quote.partial()).ifPresent(change -> {
+                if (comparing) rows.add(Ui.chip("Not the same as before", Tone.DANGER));
+                else rows.add(Ui.chip("Changed " + Format.shortNumber(change.age(now)) + "s ago",
                         grid == THEM ? Tone.DANGER : Tone.INFO));
                 var details = new ArrayList<String>();
                 for (var item : change.removed()) details.add("−" + item.label() + price(item, " "));
+                if (comparing && details.size() > 2) {
+                    int more = details.size() - 1;
+                    details.subList(1, details.size()).clear();
+                    details.add("−" + more + " more");
+                }
                 for (var item : change.added()) details.add("+" + item.label() + price(item, " "));
                 if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "−")
                         + "Coins " + Format.coins(Math.abs(change.coinsDelta())));
+                if (comparing && details.size() > 4) {
+                    int more = details.size() - 3;
+                    details.subList(3, details.size()).clear();
+                    details.add("and " + more + " more");
+                }
                 for (int i = 0; i < details.size(); i += 2) {
                     rows.add(Ui.hint(String.join(" · ", details.subList(i, Math.min(i + 2, details.size())))));
                 }
             });
+            if (grid == THEM && !quote.partial() && !watch.lacking().isEmpty()) {
+                var names = watch.lacking();
+                rows.add(Ui.hint("Last time also: " + String.join(", ", names.subList(0, Math.min(2, names.size())))
+                        + (names.size() > 2 ? " and " + (names.size() - 2) + " more" : "")));
+            }
             if (side.coins() > 0) rows.add(Ui.row("Coins", Format.coins(side.coins())));
             // Items without a price are named once, below the others.
             var priced = side.entries().stream().filter(e -> !e.unpriced()).toList();
