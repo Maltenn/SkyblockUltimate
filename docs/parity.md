@@ -120,7 +120,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 95 | kill-credit-users | Bow and ability kills for the features that still needed a left click: Scatha, SpecialMobs, Arachne, Vanquisher, SlayerKillXp and SlayerWrong use `KillCredited`. PersonalSecrets and RiftCrux stay on left clicks: a dungeon room's Combat XP would credit a teammate's bat, and nothing we have shows Combat XP for Rift mobs. features/combat, features/mining | #1360 | done: PR #1361 |
 | 96 | sale-fees | Coupon and Garden shop rankings use what selling pays, after Bazaar tax or auction fees (experimental `AuctionFees`). api, features/foraging, features/garden, features/items | #1362 | done: PR #1364 |
 | 97 | pack-moves | Setup packs: a setting renamed by an update comes back on undo and in old codes, and a damaged backup no longer blocks the older ones. core | #1516 | done: PR #1517 |
-| 98 | ah-time-fee | Auction listing price counts the time fee the menu prints, and `/sbu fee` takes a time. features/items. Brief: ah-time-fee.md | #1528 | codex |
+| 98 | ah-time-fee | Auction listing price counts the time fee the menu prints, and `/sbu fee` takes a time. features/items. Brief: ah-time-fee.md | #1528 | done: PR #1530 |
+| 99 | trade-switch | A trade reopened with the same player is compared with the last offer: what changed is marked, and a loss warns (the most common trade scam; no reference mod checks it). features/items. Brief: trade-switch.md | #1529 | codex |
 
 ## Milestones
 
@@ -183,6 +184,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-26 04:25: ah-time-fee (#1528, Codex) landed as PR #1530: clean gate 15,080 tests, CI and its client game test green, with a new check of the price sign. Only the 6 hour fee is recorded; other times and the classic menu wait for the walk in docs/unproven-text.md. Started trade-switch (#1529) with Codex, from the trading guide's list of ideas: `items.trade_value` forgets an offer when the trade closes, so the switch after a cancelled trade passes unseen. The worktree wt/ah-time-fee stays until the worker's idle Gradle daemon has ended; the next run removes it.
 - 2026-12-26 03:42: nothing landed. Checked the new trading guide (PR #1527) against the mod: BIN fee steps and the way the Bazaar limit counts already agree. One gap was ready: the listing price panel leaves out the time fee, though our recording of 2026-12-17 shows the menu printing it (6 hours, 45 coins). Started ah-time-fee (#1528) with Codex. Nothing else is ready.
 - 2026-12-25 19:42: nothing landed or started; no row is `next`. The Hoppity guide update (PR #1520) contradicts nothing in the mod; its two mod ideas are new blocked rows, hoppity-pity and hoppity-prestige-loss, both waiting for a recording.
 - 2026-12-25 18:22: mine-shaft-arrival (#1518, Codex) landed as PR #1519: clean gate 14,963 tests, CI and its client game test green. Not checked live: how the proxy changes levels on the way into a shaft. Nothing started: no row is `next`, no new issue since the 18:02 run, and what is left waits for recordings, a server, licences, or Marc and Lucas. Codex is free (0% used). The worktree stays until the worker's idle Gradle daemon has ended; the next run removes it.
