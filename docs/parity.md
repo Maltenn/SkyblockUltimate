@@ -121,7 +121,10 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 96 | sale-fees | Coupon and Garden shop rankings use what selling pays, after Bazaar tax or auction fees (experimental `AuctionFees`). api, features/foraging, features/garden, features/items | #1362 | done: PR #1364 |
 | 97 | pack-moves | Setup packs: a setting renamed by an update comes back on undo and in old codes, and a damaged backup no longer blocks the older ones. core | #1516 | done: PR #1517 |
 | 98 | ah-time-fee | Auction listing price counts the time fee the menu prints, and `/sbu fee` takes a time. features/items. Brief: ah-time-fee.md | #1528 | done: PR #1530 |
-| 99 | trade-switch | A trade reopened with the same player is compared with the last offer: what changed is marked, and a loss warns (the most common trade scam; no reference mod checks it). features/items. Brief: trade-switch.md | #1529 | codex |
+| 99 | trade-switch | A trade reopened with the same player is compared with the last offer: what changed is marked, and a loss warns (the most common trade scam; no reference mod checks it). features/items. Brief: trade-switch.md | #1529 | done: PR #1534 |
+| 100 | hollows-lobby-day | The world day of a Crystal Hollows lobby: locked for new players from day 19, closed on day 35 (Scatha-Pro has it, the others not). Small new clock read in domain and platform, features/mining. Brief: hollows-lobby-day.md | #1531 | codex |
+| 101 | panel-bytes | Menu panels sit at their byte limit on main, so `BudgetTest` fails at random in full builds: make a repaint at least 10% cheaper, the limit stays. core. Brief: panel-bytes.md | #1533 | codex |
+| 102 | ah-gems-left | The auction listing panel says which gems in the item are worth more than their removal fee. features/items. Brief: ah-gems-left.md | #1532 | codex |
 
 ## Milestones
 
@@ -184,6 +187,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-26 05:25: trade-switch (#1529, Codex) landed as PR #1534, CI and its client game test green, a real trade not checked. Review fixed one false alarm (items put back before the coins) and added the line that names what is still missing. The first local gate failed on `BudgetTest`: `core.menu_panels` measures 6,448 to 6,512 bytes on main alone against 6,500, so it fails at random. Reusing two lists saved too little and was dropped. Started with Codex: panel-bytes (#1533) for that, hollows-lobby-day (#1531) and ah-gems-left (#1532), both from the guides' lists of ideas. Start workers one after another: two at the same moment race for the worktree and one fails.
 - 2026-12-26 04:25: ah-time-fee (#1528, Codex) landed as PR #1530: clean gate 15,080 tests, CI and its client game test green, with a new check of the price sign. Only the 6 hour fee is recorded; other times and the classic menu wait for the walk in docs/unproven-text.md. Started trade-switch (#1529) with Codex, from the trading guide's list of ideas: `items.trade_value` forgets an offer when the trade closes, so the switch after a cancelled trade passes unseen. The worktree wt/ah-time-fee stays until the worker's idle Gradle daemon has ended; the next run removes it.
 - 2026-12-26 03:42: nothing landed. Checked the new trading guide (PR #1527) against the mod: BIN fee steps and the way the Bazaar limit counts already agree. One gap was ready: the listing price panel leaves out the time fee, though our recording of 2026-12-17 shows the menu printing it (6 hours, 45 coins). Started ah-time-fee (#1528) with Codex. Nothing else is ready.
 - 2026-12-25 19:42: nothing landed or started; no row is `next`. The Hoppity guide update (PR #1520) contradicts nothing in the mod; its two mod ideas are new blocked rows, hoppity-pity and hoppity-prestige-loss, both waiting for a recording.
