@@ -47,7 +47,7 @@
   "skyblockultimate.setting.mining.breakpoints.alert_breakpoint": "Say when a block breaks faster",
   "skyblockultimate.setting.mining.breakpoints.smooth_cracks": "Smooth cracks on the block you mine",
   "skyblockultimate.setting.mining.breakpoints.smooth_cracks.desc": "They grow evenly with your Mining Speed instead of in jumps. Only a picture: blocks break as fast as before.",
-  "skyblockultimate.setting.mining.breakpoints.ping_cue": "Thick green outline once a block is broken",
+  "skyblockultimate.setting.mining.breakpoints.ping_cue": "Thick green outline on a broken block",
   "skyblockultimate.setting.mining.breakpoints.ping_cue.desc": "With a high ping a block breaks before you see it go. Needs your ping: open the F3 network chart once, or set the extra time above.",
   "skyblockultimate.feature.mining.carpets.words": "royal mines recolor floor wool block change visible mithril grey",
   "skyblockultimate.setting.mining.carpets.color": "New carpet color",
