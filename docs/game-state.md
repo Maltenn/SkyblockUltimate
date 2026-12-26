@@ -1933,7 +1933,7 @@ For [the encounters on the Safari card](foraging.md#encounters-on-the-safari). T
 | `foraging.safari.candle` | observed | CritterMod EncounterAlerts.java (beginning), wiki (endings). `You used the Soothing Incense to light the candle! You begin to feel uneasy.` The ending tells which candle it was. |
 | `foraging.safari.summoned` | observed | CritterMod EncounterAlerts.java. `Your ritual summoned a Doomspiral into this world. Stay still.` |
 | `foraging.safari.stirs` | observed | Safari Patron ChatFilter.kt. `Something stirs in the Haunted Biome...` |
-| `foraging.safari.enraged` | observed | Safari Patron ChatFilter.kt. `The Doomspiral is enraged and can't be caught right now!` |
+| `foraging.safari.enraged` | observed | Safari Patron ChatFilter.kt. `The Doomspiral is enraged and can't be caught right now!` Also the Wumpa. |
 | `foraging.safari.doomspiral_over` | observed | CritterMod, Safari Patron. `The Doomspiral retreats back underground...`, `The darkness in the Haunted Biome fades away...` |
 | `foraging.safari.wumpa_near` | observed | CritterMod, Safari Patron. `You hear the sound of massive footsteps echoing through the Icy Biome... What could it be?` |
 | `foraging.safari.wumpa_awake` | observed | CritterMod, Safari Patron. `The Wumpa has awoken.` |

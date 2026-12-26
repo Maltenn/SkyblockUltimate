@@ -30,8 +30,9 @@ final class SafariScenePatterns {
             ICON + "Something stirs in the Haunted Biome\\.\\.\\.", "Something stirs in the Haunted Biome...");
     /** Source: Safari Patron ChatFilter.kt; OBSERVED */
     static final TextPattern ENRAGED = TextPattern.anchored("foraging.safari.enraged", "is enraged",
-            ICON + "The Doomspiral is enraged and can't be caught right now!",
-            "The Doomspiral is enraged and can't be caught right now!");
+            ICON + "The (?<critter>Doomspiral|Wumpa) is enraged and can't be caught right now!",
+            "The Doomspiral is enraged and can't be caught right now!",
+            "The Wumpa is enraged and can't be caught right now!");
     /** Source: CritterMod EncounterAlerts.java (retreats) and Safari Patron ChatFilter.kt (fades); OBSERVED */
     static final TextPattern DOOM_OVER = TextPattern.of("foraging.safari.doomspiral_over",
             ICON + "(?:The Doomspiral retreats back underground|The darkness in the Haunted Biome fades away)\\.\\.\\.",

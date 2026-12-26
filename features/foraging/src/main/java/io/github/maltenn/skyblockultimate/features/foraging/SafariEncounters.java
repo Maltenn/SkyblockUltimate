@@ -27,7 +27,7 @@ final class SafariEncounters {
     private final Set<String> placed = new LinkedHashSet<>();
     private int candles, gemzies;
     private boolean chamber, doomOver;
-    private Long summoned, standsAt, calmAt;
+    private Long summoned, standsAt, calmAt, wumpaNews;
     private Integer body;
     private Wumpa wumpa = Wumpa.UNKNOWN;
 
@@ -59,7 +59,16 @@ final class SafariEncounters {
 
     void wumpaNear() { if (wumpa == Wumpa.UNKNOWN) wumpa = Wumpa.NEAR; }
     void wumpaAwake() { wumpa = Wumpa.AWAKE; }
-    void wumpaOver() { wumpa = Wumpa.UNKNOWN; }
+    void wumpaOver() {
+        wumpa = Wumpa.UNKNOWN;
+        wumpaNews = null;
+    }
+
+    /** No source says how long this lasts, so the word only stands as long as the line is news. */
+    void wumpaEnraged(long now) {
+        wumpa = Wumpa.AWAKE;
+        wumpaNews = now + ENRAGED_MS;
+    }
 
     void gem(String name) { placed.add(name); }
 
@@ -96,20 +105,20 @@ final class SafariEncounters {
         return candles == 0 ? null : candles + " of 4 candles lit";
     }
 
-    String icy(int walls) {
+    String icy(int walls, long now) {
         var parts = new ArrayList<String>();
         if (wumpa == Wumpa.NEAR) parts.add("Wumpa in its cave");
-        if (wumpa == Wumpa.AWAKE) parts.add("Wumpa awake");
+        if (wumpa == Wumpa.AWAKE) parts.add(wumpaNews != null && now < wumpaNews ? "Wumpa enraged" : "Wumpa awake");
         if (walls > 0) parts.add(walls + (walls == 1 ? " ice wall" : " ice walls"));
         return join(parts);
     }
 
-    /** @param carried names of the gems the player has */
+    /** @param carried gems the player has: only of those it is known that they are not placed */
     String cavern(int walls, int mounds, Set<String> carried) {
         var parts = new ArrayList<String>();
         if (gemzies > 0) parts.add(gemzies + (gemzies == 1 ? " Gemzie" : " Gemzies") + " out");
-        else if (!chamber && (!placed.isEmpty() || !carried.isEmpty())) {
-            var missing = GEMS.stream().filter(gem -> !placed.contains(gem)).toList();
+        else if (!chamber) {
+            var missing = GEMS.stream().filter(gem -> carried.contains(gem) && !placed.contains(gem)).toList();
             if (!missing.isEmpty()) parts.add(String.join(", ", missing) + (missing.size() == 1 ? " Gem" : " Gems") + " to place");
         }
         if (walls > 0) parts.add(walls + (walls == 1 ? " wall" : " walls"));
