@@ -1221,10 +1221,14 @@ Farming between spawns and time with pests alive keep the active clock running.
   Sprays are then counted without a cost, as nobody buys them at the Bazaar there.
   A pet starts at the cheapest known tier (**~**). A matching inventory key within ten seconds
   corrects the value once.
-- `coins` counts one purse rise from 1,000 through `coins_cap` (default 10,000) within two
-  seconds. Open menus, the three seconds after a menu closed and collected auctions never count. Sidebar Bits increases within three seconds count at `bits_value`
-  coins each (default zero). `sprays` subtracts the sprayed quantity at instant-buy prices.
-  Both switches default on. Sprays affect the overall total only.
+- Profit counts loot and the value of sidebar Bits gained within three seconds of a kill.
+  `bits_value` defaults to zero coins per Bit. By default, `sprays` subtracts the instant-buy
+  cost of sprays from the combined total. Purse changes never count. Since patch 0.27.2,
+  every kill pays just one coin, including a Field Mouse.
+- For all pests together, `garden.pest_profit_total` subtracts purse gains counted by older versions
+  when reading the save. The save has no breakdown of those gains by species, so old totals for
+  individual pests may still include them. Earnings reads the original profit counters by period
+  and keeps its daily history.
 - `chat` defaults to `value` (priced loot). Choose `keep` or `hide` without changing accounting.
   Rare lines remain visible. Hold details on the card for the eight most valuable drops of the session. `pest`
   shows one pest only, without the sprays, which draw all of them. `skip` leaves out drops by name, in any case,
@@ -1235,7 +1239,7 @@ Farming between spawns and time with pests alive keep the active clock running.
   as the same names drop from farming.
 - `alert_value` sets the title and bell threshold (zero, off by default).
 
-**Widget values** under `garden.pest_` include `profit_session`, `profit_per_hour`, `profit_total`, `profit_per_kill`, `kills_session`, `loot_value`, `coins_session`, `bits_session`, `spray_cost`, `last_drop`, `last_kill`, `top_drop`, `profit_by_pest`, `profit_unpriced`.
+**Widget values** under `garden.pest_` include `profit_session`, `profit_per_hour`, `profit_total`, `profit_per_kill`, `kills_session`, `loot_value`, `bits_session`, `spray_cost`, `last_drop`, `last_kill`, `top_drop`, `profit_by_pest`, `profit_unpriced`.
 Only `profit_total` spans sessions on the same profile. Spray cost is positive.
 
 `garden.pest_kill` supplies `pest` and loot `value` so far. `garden.pest_drop` supplies `pest`, `item`, `count`, `value` and `rare`. `garden.pest_valuable_drop` supplies the same fields except `rare`. Fire `garden.pest_profit_reset` to clear the session and retain the profile total.

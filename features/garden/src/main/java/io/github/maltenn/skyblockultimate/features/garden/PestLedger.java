@@ -10,7 +10,7 @@ import java.util.Set;
 /** Groups successive distinct items, retaining the original kill time for other rewards. */
 final class PestLedger {
     static final long GROUP_MS = 1000;
-    static final long RARE_MS = 3000;
+    private static final long RARE_MS = 3000;
 
     record Loot(String pest, boolean newKill) {}
     record Pending(String item, long time) {}
@@ -38,12 +38,12 @@ final class PestLedger {
         return new Loot(pestId(pest), fresh);
     }
 
-    boolean recentKill(long now, long windowMs) {
-        return previous != null && now >= killed && now - killed <= windowMs;
+    boolean recentKill(long now) {
+        return previous != null && now >= killed && now - killed <= RARE_MS;
     }
 
     Optional<String> rare(String item, long now) {
-        if (recentKill(now, RARE_MS)) return Optional.of(pestId(previous));
+        if (recentKill(now)) return Optional.of(pestId(previous));
         pending.add(new Pending(item, now));
         return Optional.empty();
     }

@@ -8660,8 +8660,8 @@
             "Check raw loot for 'an Earthworm' and 'a Field Mouse'",
             "chat.garden.pest_loot: +7x Enchanted Potato · Locust · 4.5k",
             "Log RARE/PET DROP exactly (chat.garden.pest_rare_drop)",
-            "Total = loot + coins - spray. Check /h while farming",
-            "Note coins and Bits a kill pays"
+            "Total = loot + Bit value - sprays. Check /h while farming",
+            "Note how many Bits each kill gives"
           ],
           "features": [
             "farm-pest-profit"
