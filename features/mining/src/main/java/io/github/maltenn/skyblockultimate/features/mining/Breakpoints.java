@@ -11,11 +11,14 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
 import io.github.maltenn.skyblockultimate.api.render.BreakCracks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -51,6 +54,21 @@ public final class Breakpoints implements Feature {
     /** The cracks of the block you mine grow evenly over the ticks worked out here. A picture only. */
     public static final Setting<Boolean> CRACKS = Setting.toggle(ID + ".smooth_cracks", false);
 
+    /** The outline of the block you mine changes once the server has most likely broken it. A picture only. */
+    public static final Setting<Boolean> PING_CUE = Setting.toggle(ID + ".ping_cue", false);
+
+    /** True while the outline says so; there only while {@link #PING_CUE} is on. */
+    public static final ValueKey<Boolean> BROKEN = ValueKey.of("mining.break_done", Boolean.class);
+    private static final ValueKey<Long> CONNECTION_PING = ValueKey.of("connection.ping", Long.class);
+    private static final ValueKey<Double> CONNECTION_TPS = ValueKey.of("connection.tps", Double.class);
+    private static final ValueKey<Double> CONNECTION_TPS_NOW = ValueKey.of("connection.tps_now", Double.class);
+    private static final ValueKey<String> CONNECTION_STATE = ValueKey.of("connection.state", String.class);
+    /** Not while the server is silent, nor in the seconds after a freeze. */
+    private static final Set<String> STEADY = Set.of("good", "high_ping", "slow_server");
+    /** The tab list shows a new Mining Speed only seconds after an ability began or ended. */
+    private static final long SPEED_LATE = 5000;
+    /** From the use until the blocks are gone. */
+    private static final long BLAST = 3000;
     public static final ValueKey<String> BLOCK = ValueKey.of("mining.break_block", String.class);
     public static final ValueKey<Long> TICKS = ValueKey.of("mining.break_ticks", Long.class);
     public static final ValueKey<Long> MILLIS = ValueKey.of("mining.break_millis", Long.class);
@@ -83,6 +101,11 @@ public final class Breakpoints implements Feature {
     private long lastSeen;
     private long tabSpeed;
     private Card previous;
+    private final BreakCue cue = new BreakCue();
+    private BlockOutlines outlines;
+    private BlockOutlines.Handle outline;
+    private ValuePublisher<Boolean> broken;
+    private boolean cueWanted;
 
     @Override
     public void activate(FeatureContext context) {
@@ -115,25 +138,95 @@ public final class Breakpoints implements Feature {
             long reading = widget.map(w -> SpeedReading.parse(w.lines())).orElse(0L);
             if (reading == tabSpeed) return;
             tabSpeed = reading;
+            cue.speedRead(clock.millis());
             update();
         });
         for (var setting : List.of(HUD, TOOL_ONLY, SPEED_OVERRIDE, PROFESSIONAL, LAPIDARY, STRONG_ARM,
                 PING_TICKS, ALERT, CRACKS)) {
             context.own(settings.onChange(setting, ignored -> update()));
         }
+        outline = null;
+        outlines = context.service(BlockOutlines.class);
+        broken = context.own(values.publish(BROKEN));
+        context.own(this::closeOutline);
+        context.own(settings.onChange(PING_CUE, ignored -> cueSetting()));
+        cueSetting();
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), PickaxeAbility.USED, match -> {
+            boolean blast = match.group("ability").equals("Pickobulus");
+            cue.hold(clock.millis() + (blast ? BLAST : SPEED_LATE), blast);
+        }));
+        context.own(chat.on(context.featureId(), PickaxeAbility.EXPIRED,
+                match -> cue.hold(clock.millis() + SPEED_LATE, false)));
+        context.scheduler().every(1, this::cue);
         context.scheduler().every(2, this::poll);
         context.own(context.service(ModCommands.class).add(context.featureId(), "ticks", this::table));
         context.own(context.service(Hud.class).add(widget()));
     }
 
     private void held() {
+        var before = tool;
         tool = values.get(SkyblockValues.HELD_ITEM).filter(item -> TOOLS.contains(item.type()));
+        // The server starts over with another tool. The same drill with less fuel is no other tool.
+        if (!before.map(SkyblockItem::id).equals(tool.map(SkyblockItem::id))
+                || !before.flatMap(SkyblockItem::uuid).equals(tool.flatMap(SkyblockItem::uuid))) cue.spoil();
         update();
     }
 
     private boolean active() {
         return (tool.isPresent() || !settings.get(TOOL_ONLY)) && position.targetAvailable()
                 && values.get(SkyblockValues.ISLAND).isPresent();
+    }
+
+    private void cueSetting() {
+        cueWanted = settings.get(PING_CUE);
+        cue.reset();
+        closeOutline();
+        if (cueWanted) broken.set(false);
+        else broken.clear();
+    }
+
+    private void cue() {
+        if (!cueWanted) return;
+        var digging = active() ? position.digging().orElse(null) : null;
+        // The crosshair is read every other tick, and a dig may begin in between.
+        if (digging != null && !digging.target().block().equals(target)) poll();
+        boolean sure = digging != null && digging.target().block().equals(target) && sure(previous);
+        boolean done = cue.tick(clock.millis(), digging, sure ? previous.count() : 0, tps(), ping());
+        if (done == (outline != null)) return;
+        if (done) outline = outlines.show(look());
+        else closeOutline();
+        broken.set(done);
+    }
+
+    /** Only a time worked out from facts: a block we know, a tool that breaks it, the speed the game shows. */
+    private boolean sure(Card card) {
+        return card != null && !card.unverified() && !card.missingPerk() && card.shortfall() == 0 && tabSpeed > 0;
+    }
+
+    private double tps() {
+        if (!STEADY.contains(values.get(CONNECTION_STATE).orElse(""))) return 0;
+        return values.get(CONNECTION_TPS_NOW).or(() -> values.get(CONNECTION_TPS)).orElse(0.0);
+    }
+
+    /** What was measured, else what the player set as extra time, else unknown. */
+    private long ping() {
+        return values.get(CONNECTION_PING).orElseGet(() -> {
+            long typed = settings.get(PING_TICKS);
+            return typed > 0 ? typed * 50 : -1;
+        });
+    }
+
+    /** Thicker as well as another color, and filled unless flashes are off: it comes with every block. */
+    private BlockOutlines.Look look() {
+        int rgb = Comfort.safeColors(values) ? 0x86dcff : SpreadMap.rgb(Tone.SUCCESS);
+        return new BlockOutlines.Look(rgb, rgb, 100, Comfort.noFlashes(values) ? 0 : 25, 5, false);
+    }
+
+    private void closeOutline() {
+        if (outline == null) return;
+        outline.close();
+        outline = null;
     }
 
     private void poll() {

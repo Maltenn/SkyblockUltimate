@@ -2194,6 +2194,7 @@ mayor.known	~The mayor was read
 mining.ability	Pickaxe ability
 mining.ability_left	Seconds until the ability is ready
 mining.break_block	Block you look at
+mining.break_done	The block is most likely broken
 mining.break_millis	Time to break in milliseconds
 mining.break_next_missing	Mining Speed missing for a faster break
 mining.break_next_ticks	Ticks with that speed

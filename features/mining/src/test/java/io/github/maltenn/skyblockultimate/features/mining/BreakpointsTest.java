@@ -8,9 +8,11 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Digging;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -36,6 +38,7 @@ class BreakpointsTest {
     private boolean available = true;
     private long now;
     private int reads;
+    private Digging digging;
 
     @BeforeEach
     void setup(@TempDir Path folder) {
@@ -48,6 +51,7 @@ class BreakpointsTest {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.empty(); }
             public boolean targetAvailable() { return available; }
+            public Optional<Digging> digging() { return Optional.ofNullable(digging); }
             public Optional<TargetBlock> target() {
                 reads++;
                 return Optional.ofNullable(id).map(s -> new TargetBlock(s, new Vec3(0, 64, 0)));
@@ -255,5 +259,176 @@ class BreakpointsTest {
         assertTrue(cracks.current().ticks() > 0);
         held.clear();
         assertEquals(BreakCracks.Pace.NONE, cracks.current());
+    }
+
+    private ValuePublisher<Long> ping;
+    private ValuePublisher<Double> tps;
+    private ValuePublisher<String> state;
+    private int place;
+
+    /** Blue Mithril in the Dwarven Mines at 6 ticks, with a ping of 200 ms and a server at full speed. */
+    private void cueReady() {
+        ping = values.publish(ValueKey.of("connection.ping", Long.class));
+        tps = values.publish(ValueKey.of("connection.tps_now", Double.class));
+        state = values.publish(ValueKey.of("connection.state", String.class));
+        ping.set(200L);
+        tps.set(20.0);
+        state.set("good");
+        game.kernel().settings().set(Breakpoints.PING_CUE, true);
+        island("mining_3");
+        id = "minecraft:light_blue_wool";
+        now = 100_000;
+        held.set(SpeedReadingTest.drill(9, 0));
+        stats("7,000");
+        game.ticks(2);
+        assertEquals(6L, get(Breakpoints.TICKS));
+    }
+
+    private void dig() {
+        digging = new Digging(new TargetBlock(id, new Vec3(++place, 64, 0)), now);
+    }
+
+    private void pass(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            now += 50;
+            game.ticks(1);
+        }
+    }
+
+    /** Milliseconds until the cue, or -1 when none comes in two seconds. The block is then let go. */
+    private long cueAfter() {
+        dig();
+        long begun = now;
+        long found = -1;
+        for (int i = 0; i < 40 && found < 0; i++) {
+            pass(1);
+            if (get(Breakpoints.BROKEN)) found = now - begun;
+        }
+        assertEquals(found >= 0, game.services().blockOutlines().current() != null);
+        digging = null;
+        pass(1);
+        assertFalse(get(Breakpoints.BROKEN));
+        assertNull(game.services().blockOutlines().current(), "the game's own outline comes back");
+        return found;
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    @Test
+    void theCueComesHalfAPingAfterTheTicksAndIsOffByDefault() {
+        mine();
+        dig();
+        pass(40);
+        assertTrue(values.get(Breakpoints.BROKEN).isEmpty());
+        assertNull(game.services().blockOutlines().current());
+        digging = null;
+        cueReady();
+        assertEquals(400, cueAfter());
+        assertEquals(400, cueAfter(), "and again for the next block");
+        tps.set(10.0);
+        assertEquals(700, cueAfter());
+        game.kernel().settings().set(Breakpoints.PING_CUE, false);
+        assertTrue(values.get(Breakpoints.BROKEN).isEmpty());
+    }
+
+    @Test
+    void noCueWithoutThePingTheServersSpeedOrASteadyLine() {
+        cueReady();
+        ping.clear();
+        assertEquals(-1, cueAfter());
+        game.kernel().settings().set(Breakpoints.PING_TICKS, 2L);
+        assertEquals(350, cueAfter(), "the extra time the player set stands in for it");
+        ping.set(200L);
+        tps.clear();
+        assertEquals(-1, cueAfter());
+        tps.set(20.0);
+        for (String bad : List.of("waiting", "network", "server", "client", "unknown")) {
+            state.set(bad);
+            assertEquals(-1, cueAfter(), bad);
+        }
+        state.set("high_ping");
+        assertEquals(400, cueAfter());
+    }
+
+    @Test
+    void noCueForABlockOrASpeedNobodyKnows() {
+        cueReady();
+        id = "minecraft:dirt";
+        assertEquals(-1, cueAfter());
+        id = "minecraft:light_blue_wool";
+        assertEquals(400, cueAfter());
+        held.set(SpeedReadingTest.drill(3, 0));
+        assertEquals(-1, cueAfter(), "the tool cannot break it");
+        held.set(SpeedReadingTest.drill(9, 0));
+        game.kernel().settings().set(Breakpoints.SPEED_OVERRIDE, 7000L);
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"))));
+        assertEquals(-1, cueAfter(), "a typed speed is no reading");
+        island("crystal_hollows");
+        id = "minecraft:lime_stained_glass";
+        stats("16,000");
+        assertEquals(-1, cueAfter(), "a gem before /hotm was opened");
+        values.publish(Hotm.TREE).set(SpeedReadingTest.tree(HotmPerk.State.ENABLED));
+        assertEquals(350, cueAfter());
+    }
+
+    @Test
+    void abilitiesHoldTheCueUntilTheNumbersAreRightAgain() {
+        cueReady();
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(-1, cueAfter(), "the tab list still shows the old speed");
+        stats("21,000");
+        assertEquals(300, cueAfter(), "four ticks now");
+        chat("Your Mining Speed Boost has expired!");
+        assertEquals(-1, cueAfter());
+        stats("7,000");
+        assertEquals(400, cueAfter());
+        chat("You used your Pickobulus Pickaxe Ability!");
+        stats("7,100");
+        assertEquals(-1, cueAfter(), "the blast may take the block");
+        now += 3000;
+        assertEquals(400, cueAfter());
+    }
+
+    @Test
+    void anotherToolSpoilsTheBlockAndAWarpEndsTheCue() {
+        cueReady();
+        dig();
+        pass(1);
+        held.set(new SkyblockItem("OTHER_DRILL", Optional.empty(), "Drill", List.of("Breaking Power 9"), 1,
+                Optional.empty(), "DRILL", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of()));
+        for (int i = 0; i < 20; i++) {
+            pass(1);
+            assertFalse(get(Breakpoints.BROKEN));
+        }
+        assertEquals(400, cueAfter());
+        dig();
+        pass(8);
+        assertTrue(get(Breakpoints.BROKEN));
+        island("hub");
+        assertNull(game.services().blockOutlines().current());
+        assertTrue(values.get(Breakpoints.BROKEN).isEmpty());
+    }
+
+    @Test
+    void theCueIsMoreThanAColorAndDoesNotFlashWhenAskedNotTo() {
+        cueReady();
+        dig();
+        pass(8);
+        var plain = game.services().blockOutlines().current();
+        assertEquals(0x49ecad, plain.outline());
+        assertTrue(plain.width() > 3 && plain.fillStrength() > 0);
+        digging = null;
+        pass(1);
+        values.publish(Comfort.SAFE_COLORS).set(true);
+        values.publish(Comfort.NO_FLASHES).set(true);
+        dig();
+        pass(8);
+        var safe = game.services().blockOutlines().current();
+        assertEquals(0x86dcff, safe.outline());
+        assertEquals(0, safe.fillStrength());
+        assertTrue(safe.width() > 3);
     }
 }

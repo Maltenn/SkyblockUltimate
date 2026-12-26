@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.render.BreakCracks;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import java.util.function.BiConsumer;
@@ -17,6 +19,10 @@ final class BreakCracksGameTest {
     private static final int BREAKER = 987_654;
 
     private BreakCracksGameTest() {}
+
+    private static PlayerPosition position(SkyblockUltimateClient mod) {
+        return mod.kernel().services().get(PlayerPosition.class);
+    }
 
     static void run(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                     BiConsumer<String, Boolean> check) {
@@ -38,7 +44,14 @@ final class BreakCracksGameTest {
             check.accept("Block crack hook is there", context.computeOnClient(c -> mod.services().breakCracks().available()));
             context.getInput().holdKey(options -> options.keyAttack);
             server.runOnServer(s -> s.overworld().destroyBlockProgress(BREAKER, pos, SENT));
-            context.waitTicks(40);
+            context.waitTicks(5);
+            var dig = context.computeOnClient(c -> position(mod).digging());
+            check.accept("The block being mined is known, " + dig, dig.isPresent()
+                    && dig.get().target().block().equals("minecraft:obsidian")
+                    && dig.get().target().position().equals(new Vec3(pos.getX(), pos.getY(), pos.getZ())));
+            context.waitTicks(35);
+            check.accept("Its start does not move while the key stays down",
+                    context.computeOnClient(c -> position(mod).digging()).equals(dig));
             int vanilla = context.computeOnClient(c -> BreakCrackHook.drawn());
             check.accept("The server's crack stays without a pace, " + vanilla, vanilla == SENT);
             context.runOnClient(c -> handle.set(new BreakCracks.Pace("minecraft:obsidian", 40)));
@@ -54,6 +67,10 @@ final class BreakCracksGameTest {
             context.waitTicks(5);
             int other = context.computeOnClient(c -> BreakCrackHook.drawn());
             check.accept("Another block's pace changes nothing, " + other, other == SENT);
+            context.getInput().releaseKey(options -> options.keyAttack);
+            context.waitTicks(3);
+            check.accept("Nothing is mined once the key is up",
+                    context.computeOnClient(c -> position(mod).digging()).isEmpty());
         } finally {
             context.getInput().releaseKey(options -> options.keyAttack);
             server.runOnServer(s -> s.overworld().destroyBlockProgress(BREAKER, pos, -1));

@@ -2,6 +2,7 @@
 crystal hollows borders > mining.area_walls
 where does jungle end > mining.area_walls
 ticks per block > mining.breakpoints
+block already broken with high ping > mining.breakpoints
 mining speed breakpoint > mining.breakpoints
 is my mining speed enough to softcap > mining.breakpoints
 royal mines carpets > mining.carpets

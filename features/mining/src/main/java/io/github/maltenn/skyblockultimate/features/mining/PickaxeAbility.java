@@ -50,6 +50,10 @@ public final class PickaxeAbility implements Feature {
     static final TextPattern READY = TextPattern.anchored("chat.mining.ability_ready", "is now available!",
             "(?<ability>" + NAMES + ") is now available!", "Mining Speed Boost is now available!", "Pickobulus is now available!");
 
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern EXPIRED = TextPattern.anchored("chat.mining.ability_expired", "has expired!",
+            "Your (?<ability>" + NAMES + ") has expired!", "Your Mining Speed Boost has expired!");
+
     private String ability;
     private long usedAt = -1;
     private long readyAt = -1;

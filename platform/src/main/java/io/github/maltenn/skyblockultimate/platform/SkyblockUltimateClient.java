@@ -910,6 +910,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
             WorldSignals.digTick(client);
+            DigTimer.tick(client);
             if (ground != null) ground.tick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
