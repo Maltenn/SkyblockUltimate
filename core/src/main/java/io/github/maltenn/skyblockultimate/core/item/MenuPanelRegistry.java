@@ -327,20 +327,27 @@ public final class MenuPanelRegistry implements MenuPanels {
         builtWidth = maxWidth;
         built = contents;
         builtTheme = theme;
-        List<Element> panels = new ArrayList<>();
-        List<Entry> shown = new ArrayList<>();
+        // Most menus (including terminals) ask every provider but show no cards.
+        List<Element> panels = List.of();
+        List<Entry> shown = List.of();
         parts = List.of();
         cuts = List.of();
-        String title = contents.menu().map(Menu::title).orElse("");
+        String title = contents.menu().isPresent() ? contents.menu().get().title() : "";
         if (!title.equals(movedIn)) {
             movedIn = title;
             moved.clear();
         }
-        for (Entry entry : providers) {
+        List<Entry> snapshot = providers;
+        for (int index = 0; index < snapshot.size(); index++) {
+            Entry entry = snapshot.get(index);
             Id self = CostMeter.enter(entry.owner());
             try {
                 Element panel = entry.provider().panel(contents);
                 if (panel != null && !(panel instanceof Element.Empty)) {
+                    if (panels.isEmpty()) {
+                        panels = new ArrayList<>();
+                        shown = new ArrayList<>();
+                    }
                     panels.add(panel);
                     shown.add(entry);
                 }

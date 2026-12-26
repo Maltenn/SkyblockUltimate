@@ -15,8 +15,8 @@ class NetworkWindowTest {
         w.serverTick(3, 50_000_000);
         w.gameTime(80, 60_000_000);
         w.clientTick(100_000_000);
-        var n = w.close(100_000_000, 45, true);
-        assertEquals(new Facts.Network(100, 100, 2, 50L, 50L, 2, 3, 80L, 60L, List.of(), 45, 100), n);
+        var n = w.close(100_000_000, 45, true, 288_000L);
+        assertEquals(new Facts.Network(100, 100, 2, 50L, 50L, 2, 3, 80L, 60L, List.of(), 45, 100, 288_000L), n);
         var line = new TimedFact(1, n);
         assertEquals(line, FactCodec.decode(FactCodec.encode(line)));
         w.serverTick(3, 200_000_000);
@@ -27,6 +27,7 @@ class NetworkWindowTest {
         assertEquals(40, n.pings().size());
         assertEquals(700L, w.close(1_000_000_000, null, true).sinceTickMillis());
         var missing = w.close(2_000_000_000L, null, false);
+        assertNull(missing.defaultClockTicks());
         assertNull(missing.serverTicks());
         assertNull(missing.tickGapMillis());
         assertNull(missing.sinceTickMillis());

@@ -262,8 +262,8 @@ the Golden Dragon Egg is sold in the Dragon's Lair for 500,000,000 coins, 50 Enc
 - **Run checklist:** key, egg and Apparatus in inventory or sacks before the first crystal, then one line per crystal with what is
   missing. The tab list says Not Found, Not Placed or Placed.
 - **King's Scent timer:** 20 minutes, with a warning near water. Say "take the chests first" at the end of the Jungle Temple.
-- **Lobby age from the world day** (not the scoreboard): warn before day 19, count down to day 35. That is 700 minutes at most, so
-  the 520 minutes after which we forget a lobby's places ([docs/mining.md](../../mining.md)) can be too short.
+- **[Lobby age](../../mining.md#lobby-age)** on the Mining card shows the F3 day, join time left on day 18 and the latest close
+  from day 19. A quiet line marks arrival in a locked lobby and the last ten minutes. Compare with F3 in a live lobby.
 - **Compass hint:** in the Jungle without a key it leads to Odawa. In the Holdout it leads to the King first.
 - **Missing Keeper:** tell the player when only three Keepers are found in the Mines of Divan.
 - **Heat clock:** time left until 90 at the current rate.

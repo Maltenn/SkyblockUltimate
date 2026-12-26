@@ -68,6 +68,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
 | `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
 | `mining.chest_loot` | Crystal Hollows and Dwarven Mines | [Chest loot](#chest-loot-miningchest_loot): what treasure chests gave besides powder, in coins per chest and hour, and the robot parts still missing |
+| `mining.hollows_lobby` | Crystal Hollows | [Lobby age](#lobby-age): day, join window and latest close |
 | `mining.hollows_pass` | every island | [Crystal Hollows pass](#crystal-hollows-pass-mininghollows_pass): time left, a warning before it ends, the way to Gwendolyn |
 | `mining.cold` | Dwarven Mines, mineshafts and the Critter Safari | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
@@ -1136,6 +1137,26 @@ Values start with `mining.chest_loot_`: `coins`, `per_hour`, `per_chest`, `chest
 `parts` and `parts_missing`. Fire `mining.chests_reset` to begin a new session here and in Treasure chests.
 
 Not verified yet: real reward blocks (the texts are SkyHanni's and Skyblocker's), and whether robot parts go into a sack.
+
+## Lobby age
+
+The Mining card puts **Lobby day 12** beside the pass because it matters to both Scatha hunters
+and Nucleus runners, even with the map off. On day 18 the line adds how much longer players can
+join. From day 19 **Locked · ~50m max** means the lobby can close earlier if fewer than four
+players remain. Day 35 reads **Closing**. See [Lobby life](game/guides/crystal-hollows.md).
+
+The optional [dimension clock](game-state.md) supplies `mining.hollows_day` (ticks divided by
+24,000, rounded down) and `mining.hollows_closes_minutes` (ticks left to day 35 divided by
+1,200, rounded up, minimum zero). Every sample corrects the estimate. Lag stretches real minutes.
+No reading, a negative clock or a day above 60 hides the row and withdraws both values.
+
+The first locked reading before shutdown fires `mining.hollows_lobby_old` with `day` once per
+server. **Warn in old lobbies** gives one silent line on arrival if already locked, then one
+when crossing into the final ten minutes. Arriving in those ten gives just one. Warping back
+does not repeat either. A lower day on return or more than 700 minutes since first sight
+starts new warning memory. A clock correction during a visit never resets it. Map and tunnel
+storage keep their existing expiry because a delayed correction could otherwise erase a run.
+Live check pending against F3.
 
 ## Crystal Hollows pass (`mining.hollows_pass`)
 

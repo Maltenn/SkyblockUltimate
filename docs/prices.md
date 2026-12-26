@@ -590,6 +590,18 @@ the three-day median of hourly lowest BINs. A cheap listing may sell quickly. Th
 still undercuts it. An applied NPC cap takes priority over the market warning. Upgrade estimates
 use the same breakdown as Item Value and never raise the suggestion.
 
+**Gems still in the item.** Both create menus show what you could keep by removing and
+instant-selling the gems, even without a lowest BIN. Each gem must cover the Bazaar tax and
+its [removal fee](game/guides/item-upgrades.md). At 100,000 coins combined, the panel names
+the profitable gems and points to the Gemstone Grinder in the Dwarven Mines (87.5 199 -115.5).
+A `+` means a gem with a known fee had no sell price. Unknown qualities, stacks and NPC
+valuation skip the calculation. This advice leaves the bid, BIN guard and sign unchanged.
+
+Rules can read `items.ah_undercut_gems` for the known positive total in whole coins, even
+below the display threshold or with the panel hidden. It clears with the other listing values.
+Item Value still counts upgrades at their resale shares, so adding this amount to the estimate
+would count gems twice.
+
 **You keep** estimates proceeds at the suggested price. Both this and **Fee to list** include
 the flat fee on the Duration clock. The December 17 BIN recording shows 45 coins for 6 hours.
 At 74,000 coins that makes 785 to list and 73,215 kept. The percentage on the price icon is

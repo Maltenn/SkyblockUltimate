@@ -1780,10 +1780,16 @@ only. The latest world counter and arrival belong to this window. Heartbeat gaps
 the previous window's last arrival. Consecutive duplicate ids are skipped. The first and
 last ids are diagnostic. A null count means the tick hook is missing, zero means no new
 heartbeats. Up to 40 passive round trips, positive own tab latency when available and the
-longest client tick gap complete the sample. No text patterns are involved.
+longest client tick gap are captured too.
+
+Optional `defaultClockTicks` is the dimension clock at window close. The existing time hook
+checks for an update to this level's default clock on the client thread before sampling it.
+Vanilla 26.4 advances the clock at its supplied rate between updates and corrects it on sync.
+Missing sync, a missing hook and older recordings give null. In the Crystal Hollows divide
+by 24,000 for the F3 day. The separate `gameTime` counter can be around 1.43 billion there. No text patterns are involved.
 
 ```json
-{"tick":1200,"type":"network","fact":{"atMillis":5123456,"windowMillis":1003,"serverTicks":20,"tickGapMillis":61,"sinceTickMillis":12,"firstTickId":-3120,"lastTickId":-3101,"gameTime":884213,"gameTimeAtMillis":5123020,"pings":[],"listedLatency":43,"clientGapMillis":55}}
+{"tick":1200,"type":"network","fact":{"atMillis":5123456,"windowMillis":1003,"serverTicks":20,"tickGapMillis":61,"sinceTickMillis":12,"firstTickId":-3120,"lastTickId":-3101,"defaultClockTicks":288000,"gameTime":884213,"gameTimeAtMillis":5123020,"pings":[],"listedLatency":43,"clientGapMillis":55}}
 ```
 
 **Unverified on Hypixel.** Record a busy Hub for two minutes with `/sbu record start`, opening the F3 network charts for

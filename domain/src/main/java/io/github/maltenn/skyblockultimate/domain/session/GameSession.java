@@ -424,7 +424,7 @@ public final class GameSession {
                     kernel.events().post(new io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample(
                             n.atMillis(), n.windowMillis(), n.serverTicks(), n.tickGapMillis(), n.sinceTickMillis(),
                             n.firstTickId(), n.lastTickId(), n.gameTime(), n.gameTimeAtMillis(), n.pings(),
-                            n.listedLatency(), n.clientGapMillis(), fresh));
+                            n.listedLatency(), n.clientGapMillis(), fresh, n.defaultClockTicks()));
                     fresh = false;
                 }
             }

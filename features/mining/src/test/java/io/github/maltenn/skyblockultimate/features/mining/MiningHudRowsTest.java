@@ -27,6 +27,23 @@ class MiningHudRowsTest {
     }
 
     @Test
+    void lobbyDay() {
+        data.put(HollowsLobby.DAY, 12L);
+        shows();
+        data.put(HollowsLobby.CLOSES, 460L);
+        shows(Ui.row("Lobby day 12", ""));
+        data.put(HollowsLobby.DAY, 18L);
+        data.put(HollowsLobby.CLOSES, 327L);
+        shows(Ui.row("Lobby day 18", "Locks in ~7m"));
+        data.put(HollowsLobby.DAY, 32L);
+        data.put(HollowsLobby.CLOSES, 50L);
+        shows(Ui.row("Lobby day 32", "Locked · ~50m max"));
+        data.put(HollowsLobby.DAY, 35L);
+        data.put(HollowsLobby.CLOSES, 0L);
+        shows(Ui.row("Lobby day 35", "Closing"));
+    }
+
+    @Test
     void compass() {
         shows();
         data.put(WishingCompass.STATE, "idle");

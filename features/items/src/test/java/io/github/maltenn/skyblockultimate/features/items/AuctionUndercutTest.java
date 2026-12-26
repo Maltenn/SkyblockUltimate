@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -164,6 +166,95 @@ class AuctionUndercutTest {
     }
 
     private final ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+    private static final String SOCKETS = """
+            {"COMBAT_0":"PERFECT","COMBAT_0_gem":"JASPER","JASPER_1":{"quality":"PERFECT"},
+             "SAPPHIRE_0":"FLAWLESS","RUBY_0":"FINE"}""";
+
+    private SkyblockItem boots(String sockets, int count) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"BOOTS\",\"gems\":" + sockets + "}"),
+                "Boots", List.of(), count).orElseThrow();
+    }
+
+    private String listing(String title, SkyblockItem item) {
+        harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        harness.accept(new Facts.MenuContents(1, List.of(new SlotItem(13, "minecraft:diamond_boots",
+                item.id(), item.count(), GameText.of(item.name()), List.of()))));
+        var panels = harness.services().menuPanels();
+        var menu = harness.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of(item)), Themes.MODERN, layout);
+        var canvas = new TextCanvas(150, 50);
+        panels.drawList().replay(canvas);
+        assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+        return canvas.toString();
+    }
+
+    private void gemPrices() {
+        harness.prices().bazaar("PERFECT_JASPER_GEM", 3_000_000, 2_000_000)
+                .bazaar("FLAWLESS_SAPPHIRE_GEM", 600_000, 400_000)
+                .bazaar("FINE_RUBY_GEM", 12_000, 9_000);
+    }
+
+    @Test
+    void sellLooseGemsWithoutChangingTheEstimateOrListing() {
+        gemPrices();
+        harness.prices().lowestBin("BOOTS", 10_000_000);
+        var item = boots(SOCKETS, 1);
+        var estimate = ItemEstimate.of(item, harness.prices(), null).orElseThrow();
+        assertEquals(List.of(new ItemEstimate.Line("gems", "Gemstones",
+                "2 Perfect Jasper, Fine Ruby, Flawless Sapphire", 5_946_000, 6_612_000)), estimate.lines());
+        assertEquals(15_946_000, estimate.total());
+        var values = harness.session().values();
+        for (String title : List.of("Create BIN Auction", "Create Auction")) {
+            String panel = listing(title, item);
+            assertTrue(panel.contains(title.contains("BIN") ? "List for" : "Start at"), panel);
+            assertTrue(panel.contains("2 Perfect Jasper, 1 Flawless Sapphire"), panel);
+            assertTrue(panel.contains("Gemstone Grinder, Dwarven Mines (87.5 199 -115.5)"), panel);
+            assertFalse(panel.contains("Fine Ruby"), panel);
+            assertTrue(panel.contains("3.2M") && !panel.contains("3.2M+"), panel);
+            assertEquals(3_245_000L, values.get(AuctionUndercut.GEMS).orElseThrow());
+            assertEquals(9_990_000L, values.get(AuctionUndercut.PRICE).orElseThrow());
+            harness.accept(new Facts.MenuClosed(1));
+            assertTrue(values.get(AuctionUndercut.GEMS).isEmpty());
+        }
+    }
+
+    @Test
+    void missingPriceLeavesAKnownMinimumEvenWithoutABin() {
+        harness.prices().bazaar("PERFECT_JASPER_GEM", 3_000_000, 2_000_000);
+        settings.set(BazaarTax.SETTING, 250L);
+        String panel = listing("Create BIN Auction", boots(SOCKETS, 1));
+        assertTrue(panel.contains("No BIN to undercut") && panel.contains("2.9M+"), panel);
+        assertTrue(panel.contains("2 Perfect Jasper") && !panel.contains("Sapphire"), panel);
+        assertEquals(2_900_000L, harness.session().values().get(AuctionUndercut.GEMS).orElseThrow());
+        harness.accept(new Facts.MenuClosed(1));
+        String plain = listing("Create BIN Auction", boots("{}", 1));
+        assertTrue(plain.contains("No BIN to undercut") && !plain.contains("Grinder"), plain);
+        assertTrue(harness.session().values().get(AuctionUndercut.GEMS).isEmpty());
+    }
+
+    @Test
+    void floorAppliesToTheCombinedGainAndIgnoresUnknownQualities() {
+        settings.set(BazaarTax.SETTING, 0L);
+        harness.prices().bazaar("FINE_RUBY_GEM", 80_000, 60_000).bazaar("NEW_OPAL_GEM", 500_000, 400_000);
+        String small = listing("Create Auction", boots("{\"RUBY_0\":\"FINE\",\"OPAL_0\":\"NEW\"}", 1));
+        assertFalse(small.contains("Grinder"), small);
+        assertEquals(50_000L, harness.session().values().get(AuctionUndercut.GEMS).orElseThrow());
+        harness.accept(new Facts.MenuClosed(1));
+        String pair = listing("Create Auction", boots("{\"RUBY_0\":\"FINE\",\"RUBY_1\":\"FINE\"}", 1));
+        assertTrue(pair.contains("100k") && pair.contains("2 Fine Ruby"), pair);
+    }
+
+    @Test
+    void stacksAndNpcValuationSkipGemSales() {
+        gemPrices();
+        assertFalse(listing("Create BIN Auction", boots(SOCKETS, 64)).contains("Grinder"));
+        harness.accept(new Facts.MenuClosed(1));
+        harness.prices().valuation(Valuation.NPC).lowestBin("BOOTS", 10_000_000);
+        String panel = listing("Create BIN Auction", boots(SOCKETS, 1));
+        assertTrue(panel.contains("List for") && !panel.contains("Grinder"), panel);
+        assertTrue(harness.session().values().get(AuctionUndercut.GEMS).isEmpty());
+    }
+
     private final SkyblockItem gem = ItemReader.read(ItemReader.parseJson("{\"id\":\"GEM\"}"), "Gem",
             List.of(), 64).orElseThrow();
 

@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
  */
 record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<String> rough, List<String> missing,
                     List<String> substitutes, List<Part> cosmetics, List<Part> slotParts) {
-    static final String GEM_TYPES = "gem_types";
     private static final Set<String> HIGH_GEMS = Set.of("PERFECT", "FLAWLESS");
     /** Items that are what their data says: a book's enchantment is the book, not an upgrade on it. */
     private static final Set<String> CARRIERS = Set.of("ENCHANTED_BOOK", "RUNE", "UNIQUE_RUNE", "POTION", "ATTRIBUTE_SHARD");
@@ -232,22 +231,14 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         }
 
         private void gems() {
-            Map<?, ?> types = item.attribute(GEM_TYPES).filter(Map.class::isInstance).map(Map.class::cast).orElse(Map.of());
-            Map<String, Integer> counted = new LinkedHashMap<>();
-            item.gems().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(gem -> {
-                String slot = gem.getKey();
-                int cut = slot.lastIndexOf('_');
-                String type = types.get(slot) instanceof String t ? t : cut > 0 ? slot.substring(0, cut) : slot;
-                counted.merge((gem.getValue() + "_" + type).toUpperCase(Locale.ROOT), 1, Integer::sum);
-            });
             double coins = 0;
             double full = 0;
             List<String> names = new ArrayList<>();
-            for (var gem : counted.entrySet()) {
-                Part part = part(Part.name(gem.getKey()), gem.getKey() + "_GEM", gem.getValue());
+            for (var gem : SocketedGem.counts(item).entrySet()) {
+                Part part = part(gem.getKey().name(), gem.getKey().id(), gem.getValue());
                 names.add((part.count() > 1 ? part.count() + " " : "") + part.label());
                 note(part);
-                String quality = gem.getKey().substring(0, gem.getKey().indexOf('_'));
+                String quality = gem.getKey().quality();
                 coins += part.coins() * weights.share(HIGH_GEMS.contains(quality) ? "gems_high" : "gems_low");
                 full += part.coins();
             }

@@ -220,6 +220,12 @@ public final class ReplayHarness {
         return accept(new Facts.MenuContents(id, whole));
     }
 
+    /** One network window, including the dimension clock if it has synced. */
+    public ReplayHarness clockSample(Long defaultClockTicks) {
+        return accept(new Facts.Network(0, 1000, null, null, null, null, null, null, null,
+                List.of(), null, 50, defaultClockTicks));
+    }
+
     /**
      * A warp as the live recording of 2026-12-14 has it: a new connection, the location, then the
      * profile lines. Every feature restarts, so use this and not a bare {@link Facts.Location}.
