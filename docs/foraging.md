@@ -1831,7 +1831,7 @@ Values: `foraging.tree_regrow_left` (seconds until the first cut tree nearby is 
 
 The Park is left out: nothing shows that its trees fall and come back as a whole, and they have no progress tag.
 
-**Needs a recording:** the real times, whether logs come back in steps, and the text of a Tree Protection Order.
+**Needs a recording:** the real times, whether logs come back in steps, the text of a Tree Protection Order, and whether it is a name tag or a text display (a recording keeps those apart: `text` is a display).
 
 ## Clean tree view (`foraging.clean_trees`)
 
