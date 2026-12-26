@@ -2914,12 +2914,32 @@ per side against the three-day median in either direction. A dip or inflated lis
 the estimate, so the panel warns without replacing the price. Missing update times and prices
 over 30 minutes old get a hint.
 
-The first full snapshot sets the baseline. Changes compare price keys, stack counts and coins,
-ignoring slot moves and price refreshes. A swap with identical keys and counts can escape detection.
+Within one menu the first full snapshot sets the baseline. Changes compare price keys, stack counts
+and coins, ignoring slot moves and price refreshes. This check alone can miss equal-key swaps.
 Recent changes show additions, removals and prices. Their added items get red `!` marks.
 A drop of at least the minimum loss on their side gives a 1.5-second title and ping at most
 once every three seconds. Unmatched items show `Reading trade...`. Partial snapshots cannot
 fire change or loss triggers or replace the last full quote used for completion.
+
+**Reopened trades.** For two minutes after a cancellation or close, the next trade with the same
+named partner (ignoring case) can be compared with their last full, nonempty offer. A plain close
+gets five seconds for a completion line, even if the next menu is already open. Cancellation allows
+an immediate comparison. Completion, profile changes and warps clear the comparison. Only the latest
+offer is kept in memory. Missing names disable matching and a cut-off title may prevent a match.
+
+Empty offers stay quiet. While they put the same offer back, one calm line names what is still missing
+(`Last time also: Second`), and items that return before the coins are still a refill. A replacement while an
+old item is missing, a smaller stack, or a smaller sum of coins once the items are back shows **Not the same as before** with signed changes.
+Red `!` marks follow the new stacks or reduced coin offer until the difference goes away. These
+details replace their recent change block. Extra items, extra coins and clearly higher totals are safe.
+The check matches copies regardless of slot. It compares price keys, UUIDs, reforges, enchantments,
+stars, pet data and other upgrades, and compares priced unit values after repricing both offers
+with the same data. Identical copies without distinguishing data can still pass. Estimates cannot
+prove a fair exchange, especially with unpriced items. A missing item alone may just be a refill.
+
+With `alert` on, the switch gets at most one title and ping per reopened trade, sharing the
+three-second limit. It takes a drop of at least `warn_min_loss`, an unpriced swapped item, or
+different item IDs with one display name containing the other, ignoring case.
 
 This is display and sound only. Confirm blocking or delays, tracking the other player's acceptance,
 personal lowball targets, breakdown tooltips in the panel and cross-session history are out of scope.
@@ -2934,6 +2954,9 @@ While open, `trade.open` and `trade.partner` identify the trade. `trade.give_val
 - `trade.opened` supplies `partner` once per menu.
 - `trade.changed` supplies `partner`, `side` (`you` or `them`), `added` and `removed` (up to three
   names each), signed `value_change` including coins and `coins_change`.
+- `trade.switched` fires once at the first switch per reopened trade, even for a silent change.
+  It supplies `partner`, `added`, `removed` (up to three names each), `value_change` including coins
+  and `coins_change`, both signed against their previous offer.
 - `trade.bad_deal` supplies `partner`, `net` and `percent` when a loss reaches both thresholds.
   It rearms after recovery.
 - `trade.completed` supplies `partner`, `give`, `get`, `net` and `unpriced` from the last full
@@ -2952,7 +2975,9 @@ zero uses only the coin minimum), `warn_min_loss` to 1,000,000 coins (minimum ze
 
 Use `/sbu record` with a friend. Start empty, add a Bazaar stack, upgraded weapon or armour,
 a pet and coins on both sides (1.5M and an odd exact amount). Have the friend remove an item
-and add coins after inspection, then complete. Cancel a second trade. Check the title, rank and
+and add coins after inspection, then complete. Cancel a second trade, reopen with the same friend
+and refill in reverse order. Try a cheaper look-alike and a smaller coin offer. Check that the red
+mark follows the replacement and clears when the original returns. Check the title, rank and
 partner, four rows of four columns per side, divider and button row, coin name and lore, and
 completion and cancellation wording and timing around close. Check that every offer retains
 its SkyBlock id and full custom data including enchantments and gems. Verify screen order against

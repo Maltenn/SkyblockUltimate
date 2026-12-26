@@ -73,4 +73,69 @@ class TradeWatchTest {
         watch.close(now);
         assertTrue(watch.completed("Player", now).isEmpty());
     }
+
+    @Test
+    void rememberedOfferNeedsANameAndExpiresAtOpen() {
+        for (String name : List.of("", "Other", "Player")) {
+            watch.open("Player", now);
+            watch.accept(quote(true, 200), now);
+            watch.cancel(now);
+            watch.open(name, now.plusSeconds(name.equals("Player") ? 121 : 1));
+            watch.accept(quote(true, 100), now.plusSeconds(122));
+            assertTrue(watch.difference().isEmpty());
+            watch.reset();
+        }
+        watch.open("Player", now);
+        watch.accept(quote(true, 200), now);
+        watch.close(now);
+        watch.open("pLaYeR", now.plusSeconds(120));
+        watch.accept(quote(true, 100), now.plusSeconds(130));
+        assertEquals(-100, watch.difference().orElseThrow().coinsDelta());
+        assertFalse(watch.firstAlert());
+    }
+
+    @Test
+    void onlyFullNonemptySnapshotsCount() {
+        var old = quote(true, 2000000);
+        var less = quote(true, 100);
+        var partial = new TradeQuote(less.you(), less.them(), true);
+        watch.open("Player");
+        watch.accept(old, now);
+        watch.accept(partial, now);
+        watch.accept(quote(false, 0), now);
+        watch.cancel();
+        watch.open("Player");
+        watch.accept(partial, now);
+        assertTrue(watch.difference().isEmpty());
+        watch.accept(quote(false, 0), now);
+        assertTrue(watch.difference().isEmpty());
+        watch.accept(less, now);
+        assertTrue(watch.firstSwitch());
+        assertTrue(watch.firstAlert());
+        assertEquals(-1999900, watch.difference().orElseThrow().valueDelta());
+        watch.accept(old, now);
+        assertTrue(watch.difference().isEmpty());
+        watch.accept(less, now);
+        assertFalse(watch.firstSwitch());
+        assertFalse(watch.firstAlert());
+    }
+
+    @Test
+    void smallerStackOrMissingUpgradeEvenWithSameKey() {
+        var menu = menu(slot(5, "A", "Rare"));
+        var single = quote(true, 0);
+        var two = TradeQuote.of(menu, List.of(item("A", "Rare", 2)), prices, null);
+        assertNull(TradeSwitch.compare(single.them(), two.them(), now, 1));
+        var smaller = TradeSwitch.compare(two.them(), single.them(), now, 1);
+        assertEquals(-3000000, smaller.change().valueDelta());
+        assertTrue(smaller.alert());
+        var upgraded = io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.parseJson(
+                        "{\"id\":\"A\",\"modifier\":\"fabled\"}"), "Rare", List.of(), 1).orElseThrow();
+        var before = TradeQuote.of(menu, List.of(upgraded), prices, null);
+        assertEquals(TradeQuote.signature(single.them()), TradeQuote.signature(before.them()));
+        var swap = TradeSwitch.compare(before.them(), single.them(), now, 1);
+        assertNotNull(swap);
+        assertFalse(swap.alert());
+    }
 }

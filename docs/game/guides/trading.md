@@ -371,13 +371,13 @@ There is also **Shen's Auction**, once per SkyBlock year in the Auction House ba
 
 ## For the mod
 
-We already have the order watch, fill estimate, daily Bazaar limit, flips, sell method, listing price, Dark Auction and trade value ([prices.md](../../prices.md)). Ideas from this guide:
+We already have the order watch, fill estimate, daily Bazaar limit, flips, sell method, listing price, Dark Auction and trade value ([prices.md](../../prices.md)).
 
-- **Fee steps:** the listing price panel should never suggest 10M to 10.1M or 100M to 100.5M, and say why ("9.99M leaves you more").
-- **Derpy reminder:** one line before his term starts when filled sell offers or sold auctions wait to be claimed, and the four times higher tax in every net figure while he rules.
-- **Trade switched:** when a trade with the same player is reopened within a minute and an item changed, mark the changed slot. That is the most common scam and we can see it.
-- **Digit check:** a warning when a BIN costs many times the lowest BIN, before the player confirms.
-- **Time fee:** the listing price panel uses the Duration clock. The table estimates shorter listings and timed `/sbu fee` answers.
+**Trade switched** is built. If the same player reopens an unfinished trade within two minutes, look for a red `!`
+on a replacement or smaller stack and check the differences in the [trade panel](../../prices.md#trade-value-351).
+
+Remaining ideas
+
 - **Seal counter:** wins at the Dark Auction toward 1, 3 and 7.
 - **Kat and craft lists:** show net after fees and per day, with days from the item data: SkyCofl's are out of date.
 - **Quest steps** (Lucas's design): first Bazaar order, first BIN, Bazaar Flipper started, first Dark Auction.
