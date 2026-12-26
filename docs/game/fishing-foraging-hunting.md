@@ -157,13 +157,13 @@ The table of all 18 fish with place, chance and Magmafish: [guides/fishing.md](g
 - **Gusher:** 10 to 15 minutes after an eruption in MCW's list, 7 to 16 in its own condition table below it.
 - **Rolls:** every fish whose condition is met is rolled, rarest first, ties by alphabet. Then the tier: Diamond 0.2%, else Gold 2%, else Silver 25%, else Bronze. Together 0.2 / 1.996 / 24.451 / 73.353%. Charm VI makes the three steps 0.224 / 2.24 / 28%. Midas Lure (Marigold, Gold) and Radiant Fisher (Gemma, Diamond) add 2 to 20%.
 - **Order against sea creatures is disputed** between two MCW pages (see the guide's open questions).
-- **Pity per fish:** Gold by 100 catches, Diamond by 600, if that tier was never caught.
+- **Pity per fish:** Gold on the catch after 100 without one, Diamond after 600. Each count starts again with its own tier.
 - Each Gold gives 15 Bits and each Diamond 30, before multipliers. The first catch of a tier gives 4 / 8 / 16 / 32 SkyBlock XP.
 - **Golden Fish:** can surface after 8 minutes of nonstop fishing, certain at 12; the tab list shows it. Hook it until "The Golden Fish escapes your hook but looks weakened.", again until "The Golden Fish is weak!", then reel in. Not in lava half a block deep. The Gold Bait attribute takes 30 to 300 s off.
 
 **Odger** (-373.5 207 -810.5): Novice (15 fish at Bronze or better) unlocks Thunder; Adept (all 18 at Silver or better) unlocks Lord Jawbus; Expert (Gold) and Master (every tier). He fillets trophy fish into Magmafish. His Lost Rewards Shop sells lost gear again, from 10,000 coins for the Starter Lava Rod and 100,000 for a Bronze piece.
 
-**Trophy Frogs** (Lotus Atoll, 12 kinds, Researcher Ribery): Diamond 0.4%, Gold pity 50, Diamond 300. See the [guide](guides/fishing.md#trophy-frogs-lotus-atoll).
+**Trophy Frogs** (Lotus Atoll, 12 kinds, Researcher Ribery): Diamond 0.4%, Gold pity 50, Diamond 150 since 0.28 (Common Frog 100 and 300). See the [guide](guides/fishing.md#trophy-frogs-lotus-atoll).
 
 ### Foraging
 
@@ -264,7 +264,7 @@ Many of these are built by now; [parity.md](../parity.md) has the state of each.
 
 1. **Sea creature alert and highlighter** (safe, chat and entity tags): sound/title for the dangerous or valuable ones (Thunder, Lord Jawbus, Ragnarok, Plhlegblast, Water Hydra, The Loch Emperor, Yeti, Reindrake, Great White, Titanoboa, Frog Prince, Giant Isopod, Wiki Tiki, Nessie). Data: spawn messages above, nametag "[Lv] name". For Shielded ones show hits left.
 2. **Sea creature cap counter**: count owned creatures (personal cap 10 on every island), show the "capped" state (the game has a chat line for it) and the 6-minute despawn timer (safe).
-3. **Trophy fish tracker and calculator**: per fish/tier counts, 100th/600th pity counter (frogs 50th/300th), per-fish requirements shown (zone, mana, rod type), current Trophy Chance and resulting chances (formula above), Magmafish value, Golden Fish timer and reel-in cue. Data: chat message when caught, Odger menu (Caught x / 18). Safe.
+3. **Trophy fish tracker and calculator**: per fish/tier counts, pity after 100 and 600 catches (frogs 50 and 150), per-fish requirements shown (zone, mana, rod type), current Trophy Chance and resulting chances (formula above), Magmafish value, Golden Fish timer and reel-in cue. Data: chat message when caught, Odger menu (Caught x / 18). Safe.
 4. **Fishing HUD**: catches/hour, XP, treasure tier counts, double hook count, loot value (Bazaar/Auction APIs), bait/bait-save tracking, Fishing Speed against the island cap. Safe.
 5. **Hotspot highlighter and waypoint** (particle detection, buff type from the hotspot's tag): safe display.
 6. **Bite cue** (sound/visual when the bobber is hooked; hologram timer): safe if display only. **Rules risk**: auto-reel, auto-cast or auto-fishing is banned; never send the right-click.

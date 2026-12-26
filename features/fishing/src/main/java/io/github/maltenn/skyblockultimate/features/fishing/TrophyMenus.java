@@ -62,6 +62,11 @@ final class TrophyMenus {
         return relevant;
     }
 
+    /** Odger's own list, not his fillet menu. */
+    boolean list(Menu menu) {
+        return relevant(menu) && titlePattern.matcher(menu.title()).matches();
+    }
+
     void clear() {
         lastMenu = null;
     }

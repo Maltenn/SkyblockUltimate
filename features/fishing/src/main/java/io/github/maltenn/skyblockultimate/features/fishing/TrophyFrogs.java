@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -54,6 +56,7 @@ import java.util.stream.Collectors;
 public final class TrophyFrogs implements Feature {
     static final Id TRACKER = Id.of("trophy_frogs");
     private static final String PREFIX = "fishing.trophy_frogs.";
+    private static final String UNSEEN = ".unseen";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
     public static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", false);
@@ -73,6 +76,8 @@ public final class TrophyFrogs implements Feature {
     static final ValueKey<String> MISSING = ValueKey.of("trophy_frog.missing", String.class);
     static final ValueKey<String> LAST_NEW = ValueKey.of("trophy_frog.last_new", String.class);
     static final ValueKey<String> TIER_MASKS = ValueKey.of("trophy_frog.tier_masks", String.class);
+    static final ValueKey<String> PITY = ValueKey.of("trophy_frog.pity", String.class);
+    static final ValueKey<Long> PITY_LEFT = ValueKey.of("trophy_frog.pity_left", Long.class);
     static final ValueKey<Boolean> RECENT = ValueKey.of("trophy_frog.recent", Boolean.class);
     static final ValueKey<Boolean> SYNCED = ValueKey.of("trophy_frog.synced", Boolean.class);
     static final ValueKey<Boolean> HUD_ENABLED = ValueKey.of("trophy_frog.hud_enabled", Boolean.class);
@@ -86,6 +91,8 @@ public final class TrophyFrogs implements Feature {
     private ValuePublisher<String> missing;
     private ValuePublisher<String> lastNew;
     private ValuePublisher<String> tierMasks;
+    private ValuePublisher<String> pity;
+    private ValuePublisher<Long> pityLeft;
     private ValuePublisher<Boolean> recent;
     private ValuePublisher<Boolean> synced;
     private ValuePublisher<Boolean> hudEnabled;
@@ -101,6 +108,8 @@ public final class TrophyFrogs implements Feature {
     private Alerts alerts;
     private InstantSource clock;
     private Triggers triggers;
+    /** What stands under each frog in the game's list, until a count changes. */
+    private final Map<MenuItem, List<MenuLine>> pityLines = new HashMap<>();
     private boolean readThisOpen;
     private boolean firedThisOpen;
     private long recentUntil;
@@ -124,6 +133,8 @@ public final class TrophyFrogs implements Feature {
         missing = context.own(values.publish(MISSING));
         lastNew = context.own(values.publish(LAST_NEW));
         tierMasks = context.own(values.publish(TIER_MASKS));
+        pity = context.own(values.publish(PITY));
+        pityLeft = context.own(values.publish(PITY_LEFT));
         recent = context.own(values.publish(RECENT));
         synced = context.own(values.publish(SYNCED));
         hudEnabled = context.own(values.publish(HUD_ENABLED));
@@ -151,6 +162,8 @@ public final class TrophyFrogs implements Feature {
         settings.get(LOTUS_TOOLTIP);
         context.own(context.service(Tooltips.class).addWithShift(owner, (item, shift) ->
                 settings.get(LOTUS_TOOLTIP) ? tooltip(item, shift) : List.of()));
+        context.own(context.service(Tooltips.class).addMenu(owner, (menu, item) ->
+                FrogMenus.titled(menu) ? pityLines.computeIfAbsent(item, this::pityLines) : List.of()));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
     }
@@ -165,6 +178,7 @@ public final class TrophyFrogs implements Feature {
             var row = new EnumMap<TrophyTier, Long>(TrophyTier.class);
             for (var tier : TrophyTier.values()) row.put(tier, Math.round(tracker.total(tier.counter(frog.key()))));
             book.sync(frog.key(), row);
+            book.unseen(frog.key(), Math.round(tracker.total(frog.key() + UNSEEN)));
         }
         publish();
     }
@@ -182,9 +196,21 @@ public final class TrophyFrogs implements Feature {
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
         String cell = tier.counter(key);
         long after = book.count(key, tier) + pending.merge(cell, count(match.group("count")), Long::sum);
-        if (dedupe.alreadyCounted(cell, clock.millis())) after--;
+        boolean counted = dedupe.alreadyCounted(cell, clock.millis());
+        if (counted) after--;
+        long ahead = counted ? -1 : 0;
+        for (var any : TrophyTier.values()) ahead += pending.getOrDefault(any.counter(key), 0L);
+        long coming = ahead;
+        String sure = TrophyPity.both(t -> t == tier ? 0 : Math.max(0, book.left(frog.get(), t) - coming));
         return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, after == 1,
-                TrophyLine.tiers(frog.get().name(), t -> book.count(key, t), tier, after));
+                TrophyLine.tiers(frog.get().name(), t -> book.count(key, t), tier, after)
+                        + (sure.isEmpty() ? "" : "\n" + sure + " catches"));
+    }
+
+    private List<MenuLine> pityLines(MenuItem item) {
+        if (item.lore().isEmpty()) return List.of();
+        return FrogCatalog.byName(item.name()).map(frog -> TrophyPity.under(item.lore().size(),
+                TrophyPity.both(tier -> book.left(frog, tier)))).orElse(List.of());
     }
 
     private void line(TextMatch match, boolean discovery) {
@@ -254,9 +280,16 @@ public final class TrophyFrogs implements Feature {
             boolean first = book.mask(key) == 0;
             if (book.found(key, variant.tier())) {
                 dedupe.itemFound(key, variant.tier(), clock.millis());
+                unseen(key, book.unseen(key) + 1);
                 record(variant.frog(), variant.tier(), new FrogBook.Catch(true, first, 1), "item");
             }
         }
+    }
+
+    private void unseen(String key, long items) {
+        if (items == book.unseen(key)) return;
+        book.unseen(key, items);
+        tracker.replace(key + UNSEEN, items);
     }
 
     private void record(Frog frog, TrophyTier tier, FrogBook.Catch result, String source) {
@@ -294,12 +327,16 @@ public final class TrophyFrogs implements Feature {
 
     private void menu(MenuChanged change) {
         if (change.opened() || change.menu().isEmpty()) readThisOpen = firedThisOpen = false;
-        if (change.menu().isEmpty()) return;
+        if (change.menu().isEmpty()) {
+            pityLines.clear();
+            return;
+        }
         var rows = menus.read(change.menu().get());
         if (rows.isEmpty()) return;
         int changed = 0;
         for (var entry : rows.entrySet()) {
             String key = entry.getKey();
+            unseen(key, 0);
             if (!book.sync(key, entry.getValue())) continue;
             changed++;
             entry.getValue().forEach((tier, n) -> tracker.replace(tier.counter(key), n));
@@ -335,6 +372,15 @@ public final class TrophyFrogs implements Feature {
         StringBuilder masks = new StringBuilder();
         for (Frog frog : FrogCatalog.all()) masks.append(Integer.toHexString(book.mask(frog.key())));
         tierMasks.set(masks.toString());
+        pityLines.clear();
+        var closest = book.pity();
+        if (closest.isPresent()) {
+            pity.set(closest.get().display());
+            pityLeft.set(closest.get().left());
+        } else {
+            pity.clear();
+            pityLeft.clear();
+        }
         freshness();
     }
 
@@ -355,6 +401,7 @@ public final class TrophyFrogs implements Feature {
                 .preview(SkyblockValues.ISLAND, "galatea").preview(FishingTracker.ACTIVE, true)
                 .preview(HUD_ENABLED, true).preview(CELLS, 19L).preview(FOUND, 7L)
                 .preview(MISSING, "Common Frog · Leap Frog · Bullfrog").preview(SYNCED, true).preview(HELD_LOTUS, 96L)
+                .preview(PITY, "Cave Frog Gold within 12")
                 .preview(LAST_NEW, "Cave Frog GOLD").build();
     }
 
@@ -374,6 +421,7 @@ public final class TrophyFrogs implements Feature {
         }
         // One place to go next. The other rows say what is missing.
         FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch: " + FrogGuide.how(frog))));
+        v.get(PITY).ifPresent(text -> rows.add(Ui.row("Next pity", text)));
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         long lotus = v.get(HELD_LOTUS).orElse(0L);
         if (lotus > 0) rows.add(Ui.row("In your bag", lotus + " Lotus"));

@@ -2194,6 +2194,7 @@ mayor.known	~The mayor was read
 mining.ability	Pickaxe ability
 mining.ability_left	Seconds until the ability is ready
 mining.break_block	Block you look at
+mining.break_done	The block is most likely broken
 mining.break_millis	Time to break in milliseconds
 mining.break_next_missing	Mining Speed missing for a faster break
 mining.break_next_ticks	Ticks with that speed
@@ -2907,6 +2908,9 @@ trophy.next_rank	Next rank
 trophy.odger_progress	Fish Odger counts
 trophy.odger_rank	Rank Odger gives you
 trophy.pity	Next sure fish
+trophy.pity_diamond_left	Catches to a sure Diamond, last fish
+trophy.pity_fish	Last Trophy Fish caught
+trophy.pity_gold_left	Catches to a sure Gold, last fish
 trophy.pity_left	Catches to the next sure fish
 trophy.rank	Your rank
 trophy.sell_held	Fish in your inventory to sell
@@ -2918,6 +2922,8 @@ trophy_frog.found	Kinds of frog found
 trophy_frog.held_lotus	Lotus for the frogs in your inventory
 trophy_frog.last_new	Last new frog or tier
 trophy_frog.missing	Frogs you do not have
+trophy_frog.pity	Next sure frog
+trophy_frog.pity_left	Catches to the next sure frog
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
 trophy_frog.total	Trophy Frogs caught

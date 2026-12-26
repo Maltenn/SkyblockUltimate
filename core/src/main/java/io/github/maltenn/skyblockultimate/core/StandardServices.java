@@ -91,6 +91,7 @@ import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.Digging;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
@@ -366,6 +367,11 @@ public final class StandardServices {
             @Override
             public Optional<TargetBlock> target() {
                 return targetAvailable() ? position.target() : Optional.empty();
+            }
+
+            @Override
+            public Optional<Digging> digging() {
+                return targetAvailable() ? position.digging() : Optional.empty();
             }
 
             @Override

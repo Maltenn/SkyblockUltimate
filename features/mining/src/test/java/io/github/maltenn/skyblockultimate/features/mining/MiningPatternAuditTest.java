@@ -34,7 +34,7 @@ class MiningPatternAuditTest {
                 HotmPerk.COST, HotmPerk.PRICE, MiningEvents.SOON_LINE,
                 MiningEvents.STARTED, MiningEvents.ENDED, MiningEvents.MINESHAFT_PORTAL,
                 MiningEvents.GOLDEN_GOBLIN, MiningEvents.FALLEN_STAR, MiningEvents.POWDER_GHAST,
-                MiningEvents.WORM, PickaxeAbility.USED, PickaxeAbility.READY,
+                MiningEvents.WORM, PickaxeAbility.USED, PickaxeAbility.READY, PickaxeAbility.EXPIRED,
                 PityLine.LINE, SkyMall.HEADER, SkyMall.ROLL,
                 SkyMall.CURRENT, WishingCompass.LOST,
                 MiningPatterns.GLACITE, MiningPatterns.CAMP, MiningPatterns.POWDER,

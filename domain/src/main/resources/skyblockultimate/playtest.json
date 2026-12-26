@@ -5662,11 +5662,13 @@
             "Lava fish on the Crimson Isle",
             "Talk to Odger and inspect Fillet Trophy Fish",
             "Hover rewards for Trophy Fisher names and Caught totals",
-            "Turn on lava view, cast into lava, look at the bobber"
+            "Turn on lava view, cast into lava, look at the bobber",
+            "Start /sbu record, type /pity, hover two fish you caught"
           ],
           "judge": [
             "Trophy counts match Odger",
-            "Lava see-through, bobber and creatures visible"
+            "Lava see-through, bobber and creatures visible",
+            "Pity: ours says as much as /pity or more, never less"
           ],
           "features": [
             "fish-trophy-tracker",
@@ -5749,7 +5751,8 @@
             "Start /sbu record, fish until a trophy frog",
             "Open the game's trophy frog collection menu",
             "Hover a few frogs, note their tier lines",
-            "Compare the Lotus on a frog with Ribery's trade"
+            "Compare the Lotus on a frog with Ribery's trade",
+            "Type /pity, hover two frogs, one with a Gold caught"
           ],
           "judge": [
             "Frog catch line matches chat.fishing.trophy_frog",
@@ -5758,6 +5761,7 @@
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
             "Lotus on the tooltip is what Ribery gives",
+            "Next pity is never less than /pity says",
             "New frog title once; duplicate line shows (#n · duplicate)"
           ],
           "features": [
@@ -6575,13 +6579,17 @@
             "Add Mining Speed to Stats in /tab and open /hotm",
             "Aim a drill at Jade, then use Mining Speed Boost",
             "Aim at Ruby, Topaz and one 0.27 gem; time one block",
-            "Turn on Smooth cracks, mine a few blocks, then turn it off"
+            "Turn on Smooth cracks, mine a few blocks, then turn it off",
+            "Open the F3 network chart, turn on Thick green outline",
+            "Mine ten blocks, use an ability, then swap the drill"
           ],
           "judge": [
             "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
             "Boost changes the estimate when tab speed rises",
-            "Last crack shows about when the block goes, never after"
+            "Last crack shows about when the block goes, never after",
+            "Outline turns thick just before a block goes, not sooner",
+            "No thick outline right after an ability or a lag spike"
           ],
           "features": [
             "mine-breakpoints"

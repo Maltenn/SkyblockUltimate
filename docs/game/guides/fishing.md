@@ -309,7 +309,7 @@ for the free Starter Lava Rod.
 | Golden Fish | Legendary | timer | see below | 400 to 1,300 |
 
 - **Tiers:** Diamond 0.2%, Gold 2%, Silver 25%, else Bronze. Charm VI raises each by 12%.
-- **Pity, per fish:** Gold guaranteed by 100 catches, Diamond by 600. On average that takes about
+- **Pity, per fish:** after 100 catches without a Gold the next one is Gold, after 600 without a Diamond it is Diamond. Each count starts again with its own tier (`/pity` shows both). On average that takes about
   43 and 350 catches *(ours)*.
 - **Rewards:** first catch of each tier gives 4 / 8 / 16 / 32 SkyBlock XP (60 per fish, 1,080 for
   all 18 *(ours)*). Every Gold gives 15 Bits and every Diamond 30, before multipliers.
@@ -403,8 +403,7 @@ Trophy Chance formula is the same.
 
 - **Rarities:** Water Hydra Mythic (0.28), Grim Reaper Mythic, Scarecrow Uncommon, Thunder Legendary (0.25); done in
   `sea_creatures.csv` (#815). Skyblocker still has the older ones.
-- **Pity for frogs:** 50 and 150 (Common Frog 100 and 300), not the fish's 100 and 600 that
-  `TrophyCollection` counts. The frogs have no pity countdown in the mod yet.
+- **Pity for frogs:** 50 and 150 (Common Frog 100 and 300), not the fish's 100 and 600. The mod counts both since #1522.
 - **Speed cap hint** (have, `fishing.ready_check`)**:** show Fishing Speed against the island's cap and say when a speed bait is wasted.
 - **"What can I catch here":** trophies possible now (place, weather, gear, Mana), with chances and missing tiers.
 - **Warn before casting:** Treasure Hook or Tera Shell Necklace on a trophy hunt (have), two Hunter pieces or a Red
