@@ -1,0 +1,13 @@
+# Cloudflare Worker that starts the price update every 15 minutes (docs/guides/marc-steps.md, section 8).
+# Its secret is NOT stored here: npx wrangler@4 secret put GITHUB_TOKEN
+name = "skyblockultimate-prices-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# It answers no web requests, so it needs no address.
+workers_dev = false
+
+[vars]
+DATA_REPO = "Maltenn/SkyblockUltimate-Data"
+
+[triggers]
+crons = ["11,26,41,56 * * * *"]

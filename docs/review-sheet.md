@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-31 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+32 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -305,6 +305,16 @@ Each one works today with the default shown. Say only what you want different.
    **Suggested change:** limit them to Developer under Server Settings > Integrations.
 
 Links: [backend.md](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/backend.md)
+
+### 5b. A steady timer for the price updates
+
+*Marc · 10 min*
+
+GitHub starts our price job only every 4 to 7.5 hours instead of every 15 minutes, so auction prices in the mod are hours old. A small Cloudflare timer is ready and costs nothing. It needs a GitHub token that only you can make.
+
+**Recommended:** Yes, follow the three steps.
+
+Links: [marc-steps §8](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md), [#1277](https://github.com/Maltenn/SkyblockUltimate/issues/1277)
 
 ### 6. What the price files count
 
