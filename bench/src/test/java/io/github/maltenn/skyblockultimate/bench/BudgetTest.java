@@ -157,6 +157,19 @@ class BudgetTest {
         assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
     }
 
+    /**
+     * What runs in the SkyBlock calendar decides what the clock card and the eggs do. Of twelve begins spread over a year,
+     * these two cost them the most (#1522): events near while other cards change, and eggs called out in the Hunt.
+     */
+    @Test
+    void noFeatureCostsMoreThanItsBudgetAtOtherHoursOfTheCalendar() {
+        for (int hours : List.of(42, 117)) {
+            var shares = Bench.lookedAt(look -> Bench.tour(folder.resolve("at-" + hours + "-" + look), 2,
+                    Bench.START + java.time.Duration.ofMinutes(hours * 60L + (hours == 42 ? 28 : -13)).toMillis()));
+            assertEquals(List.of(), Budget.over(shares), hours + " hours on");
+        }
+    }
+
     /** Everything stops and starts again within one frame, on each of Hypixel's islands. */
     @Test
     void noFeatureCostsMoreThanItsBudgetAtAWarp() {
@@ -201,7 +214,8 @@ class BudgetTest {
         for (var seen : List.of(Map.entry("line", "world.guide_line"), Map.entry("souls", "world.fairy_souls"),
                 Map.entry("radar", "fishing.hotspots"), Map.entry("area", "world.areas"),
                 Map.entry("park", "foraging.quests"), Map.entry("critters", "foraging.critters"),
-                Map.entry("hives", "foraging.honeyhive"), Map.entry("hideyho", "foraging.safari"),
+                Map.entry("hives", "foraging.honeyhive"), Map.entry("next tree", "foraging.tree_regrow"),
+                Map.entry("hideyho", "foraging.safari"),
                 Map.entry("floor drops", "foraging.floor_drops"), Map.entry("area round", "world.areas"),
                 Map.entry("commission", "mining.commission_route"), Map.entry("gems", "mining.tunnel_gems"),
                 Map.entry("relics", "world.relics"), Map.entry("enigma", "world.enigma_souls"),

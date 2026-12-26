@@ -31,6 +31,12 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** The block the player is breaking right now, empty while the mining key is up. A look at the game's own state. */
+    @Experimental
+    default Optional<Digging> digging() {
+        return Optional.empty();
+    }
+
     /** Whether the crosshair read works independently of movement reads. */
     @Experimental
     default boolean targetAvailable() {

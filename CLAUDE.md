@@ -157,6 +157,9 @@ Read the last one before picking up anything the other side started.
   Batch 7 (#1504) built what those lists had left: `dungeons.chest_close` (off), `everyday.helmet_ledger`, the way back on the pest key
   (`garden.pest_warp_back`), held currency beside a shop trade, Cold on the Safari, outlines for every Diana mob (off). New experimental api:
   `ChatFilter.takeBack` (takes lines out of the chat again) and `HelpOffers.Warp`.
+  Batch 8 (#1522) compared 36 smaller mods and built what was left: a picture of all warps (`everyday.warp_screen`, `/sbu warps`), tree timers and the
+  next tree (`foraging.tree_regrow`), encounters on the Safari card, catches left to a certain Gold or Diamond trophy fish, `mining.breakpoints.ping_cue`
+  (off, experimental `PlayerPosition.digging()`). What those mods have beyond that is small or against our rules: do not compare them again.
 
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and

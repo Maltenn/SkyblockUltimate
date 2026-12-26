@@ -73,6 +73,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.command.WarpScreen;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
@@ -90,6 +91,7 @@ import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.Digging;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
@@ -231,6 +233,7 @@ public final class StandardServices {
     private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
+    private WarpScreen warpScreen;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final MenuSearchState menuSearch = new MenuSearchState();
@@ -339,6 +342,9 @@ public final class StandardServices {
             @Override public Optional<io.github.maltenn.skyblockultimate.api.world.PathHit> pathHit(java.util.List<Vec3> points) {
                 return available() ? visible.pathHit(points) : Optional.empty();
             }
+            @Override public boolean shown(Vec3 point) {
+                return available() && visible.shown(point);
+            }
         });
         services.register(PlayerPosition.class, new PlayerPosition() {
             @Override
@@ -364,6 +370,11 @@ public final class StandardServices {
             @Override
             public Optional<TargetBlock> target() {
                 return targetAvailable() ? position.target() : Optional.empty();
+            }
+
+            @Override
+            public Optional<Digging> digging() {
+                return targetAvailable() ? position.digging() : Optional.empty();
             }
 
             @Override
@@ -654,6 +665,10 @@ public final class StandardServices {
             kernel.clientThread().check("ListEditor.open");
             return listEditor != null && listEditor.open(list);
         });
+        services.register(WarpScreen.class, model -> {
+            kernel.clientThread().check("WarpScreen.open");
+            return warpScreen != null && warpScreen.open(model);
+        });
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
         services.register(Recipes.class, recipes);
@@ -889,6 +904,9 @@ public final class StandardServices {
 
     /** The screen for saved marks, which only the game window has. */
     public void installListEditor(ListEditor editor) { listEditor = editor; }
+
+    /** The picture of the islands with their warps, which only the game window has. */
+    public void installWarpScreen(WarpScreen screen) { warpScreen = screen; }
 
     public void registerPrices(Kernel kernel, Prices prices) {
         kernel.services().register(Prices.class, prices);

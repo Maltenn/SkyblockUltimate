@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 370 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 373 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 85 texts, 45 of them among the 67 that most players meet.
+14 stops, about 67 minutes. It can settle 86 texts, 45 of them among the 67 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -203,7 +203,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (223, 10 off by default)
+### Regulars of one activity (225, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -307,6 +307,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Tree gifts | You helped cut 100% of the Helix Tree. | Cut a Helix Tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Helix Trees are not counted |
 | Tree gifts | BONUS GIFT (2) | Cut trees on Galatea until one gives more than one bonus gift (`foraging.foraging_tree_gifts`) | Several bonus gifts count as one or the block is misread |
 | Tree gifts | (0.1% - 0.4%) or (2) after a drop | Cut trees on Galatea until a gift shows a range or an amount (`foraging.foraging_tree_gifts`) | A drop with a range or an amount behind it is not counted |
+| Tree timers and next tree | Tree Protection Order | Look at a tree with an order on Galatea (`foraging.foraging_tree_regrow`) | A tree with a new order can be the next one, and cutting it costs a fine |
 | Coupon shops | Titles Agatha's Shop and Miria's Shop, Agatha's Coupon x20, 50 Safari Essence | Open Agatha's or Miria's shop and hover five offers, one with essence (`foraging.coupon_shop`) | No coins per coupon, wrong for offers with extra materials, or two cards at once |
 | Clean tree cutting | Size and count of the flying blocks and axe sparks | Cut a tree on Galatea (`foraging.trees`) | Tree debris or axe sparks stay |
 | Wood tracker | Fig Log, Mangrove Log and Helix Log in the sack hover | Cut Fig, Mangrove and Helix with sacks and hover the sack line (`foraging.trees`) | Wood per hour stays at zero on Galatea and Torrhus |
@@ -322,6 +323,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Honeyhives | Click to loot! and Refill in: 23m 10s over a hive | Loot a hive and compare the text over it with our label (`foraging.honeyhive`) | A hive whose block always looks empty follows our own estimate of 60 minutes |
 | Glacite and Safari cold | The Cold line stands on the sidebar in the Icy Biome of the Safari | Stay in the Icy Biome for a minute, then leave it (`foraging.safari`) | No Cold on the Safari |
 | Critter Safari | The start of the Safari has the biome hypixel:torrhus, and no critter lives there | Look at the Safari card at the start (`foraging.safari`) | The card names no biome beside critters near the start |
+| Critter Safari | Hunter Luigi stands beside a Scrappy that eats Flavor-packed Fish, Jasper: Lush Lily Pad, Reeves: Wholesale Wheat | Feed each Scrappy the food named over it (`foraging.safari`) | The wrong food is named over a Scrappy |
 | Critter Safari | The Sparkling icon before a name: SPARKLING Gimmiegold | Look at critters, also a Sparkling one (`foraging.safari`) | Critters are not marked, or Sparkling ones are missed |
 | Visitor log | Slots of the last row are filled in an offer of a visitor who is not charmed | Open the offer of a charmed and of another visitor, then the Logbook (`garden.charmed`) | A visitor whose charm ended stays marked as charmed |
 | Plot costs | Click to unlock! / ✖ Garden Level 7 | Open Configure Plots with enough Compost for a plot (`garden.arrive`) | A plot is marked locked instead of ready |
@@ -431,7 +433,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (80, 5 off by default)
+### Rare or end-game (81, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -476,6 +478,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Attribute levels | Nature Elemental is now enabled! | Switch one attribute off and on in /attributemenu (`foraging.attributes`) | Switched-off state stays old until the menu is opened |
 | Daily Forest Lottery | Honeyhives refill 20% faster. | Have the Beekeeper perk and wait for a new SkyBlock day (`foraging.lottery`) | Beekeeper row stays empty |
 | Critter Capsules | Catch line of a Masterful capsule | Catch a critter with a Masterful Critter Capsule (`foraging.capsule`) | Capsule card does not count the catch |
+| Critter Safari | A capsule can hit the Doomspiral 6.7 seconds after it appears, and about 5 seconds after it got enraged | Summon the Doomspiral and throw when it says Catch now (`foraging.safari`) | Catch now shows too early or too late |
 | DNA Analyzer solver | Phantomleaf DNA, DNA Strand | Open the DNA Analyzer for a crop (`garden.dna_analyzer`) | No swap hints in the DNA Analyzer |
 | Garden shops | InfiniVacuum™ as a cost | Open Pesthunter's Wares and hover the vacuums (`garden.garden_shops`) | A Pesthunter trade that costs a vacuum has no value |
 | Races and parkours | PRECURSOR RUINS RACE 00:05.443, and the item that cancels a race | Run one Dungeon Hub race (`dungeons.races`) | The race and its time are not seen |

@@ -1406,13 +1406,16 @@ foraging.throwing_axe_throws_session	Throws this session
 foraging.throwing_axe_tree	Kind of tree
 foraging.tree_cutters	Players at this tree
 foraging.tree_last_seconds	Time for the last tree
+foraging.tree_next_distance	Blocks to the next tree
 foraging.tree_own	You cut this tree
 foraging.tree_percent	Tree cut in %
 foraging.tree_percent_per_second	Progress per second in %
+foraging.tree_regrow_left	Seconds until a cut tree is back
 foraging.tree_seconds_left	Time until the tree falls
 foraging.tree_share	Your share of the last tree in %
 foraging.tree_type	Kind of tree
 foraging.trees_felled_session	Trees felled this session
+foraging.trees_growing	Cut trees growing back
 foraging.trees_per_hour	Trees per hour
 foraging.veilshrooms_nearby	Veilshrooms near you
 foraging.whispers	Forest Whispers
@@ -2194,6 +2197,7 @@ mayor.known	~The mayor was read
 mining.ability	Pickaxe ability
 mining.ability_left	Seconds until the ability is ready
 mining.break_block	Block you look at
+mining.break_done	The block is most likely broken
 mining.break_millis	Time to break in milliseconds
 mining.break_next_missing	Mining Speed missing for a faster break
 mining.break_next_ticks	Ticks with that speed
@@ -2907,6 +2911,9 @@ trophy.next_rank	Next rank
 trophy.odger_progress	Fish Odger counts
 trophy.odger_rank	Rank Odger gives you
 trophy.pity	Next sure fish
+trophy.pity_diamond_left	Catches to a sure Diamond, last fish
+trophy.pity_fish	Last Trophy Fish caught
+trophy.pity_gold_left	Catches to a sure Gold, last fish
 trophy.pity_left	Catches to the next sure fish
 trophy.rank	Your rank
 trophy.sell_held	Fish in your inventory to sell
@@ -2918,6 +2925,8 @@ trophy_frog.found	Kinds of frog found
 trophy_frog.held_lotus	Lotus for the frogs in your inventory
 trophy_frog.last_new	Last new frog or tier
 trophy_frog.missing	Frogs you do not have
+trophy_frog.pity	Next sure frog
+trophy_frog.pity_left	Catches to the next sure frog
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
 trophy_frog.total	Trophy Frogs caught
@@ -3560,6 +3569,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !everyday.time_tower_expired	The Time Tower runs out
 !everyday.time_tower_full	The Time Tower has all charges
 !everyday.warp_alias_used	You use a short warp command
+!everyday.warp_screen_used	You pick a warp on the warp screen
 !extra_stats.absorption_gained	You get absorption hearts
 !extra_stats.low_air	You are almost out of air
 !extra_stats.vitality_low	Your Vitality is low

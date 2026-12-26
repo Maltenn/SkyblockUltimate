@@ -10,6 +10,7 @@ for the measurements and workloads.
 | [Park access quests](#park-access-quests-foragingquests) (`foraging.quests`) | Hub and The Park | Current gate, NPC, logs held and objective |
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
 | [Clean tree view](#clean-tree-view-foragingclean_trees) (`foraging.clean_trees`) | Galatea and Torrhus Canyon | Clears floating debris from the next cut |
+| [Tree timers and next tree](#tree-timers-and-next-tree-foragingtree_regrow) (`foraging.tree_regrow`) | Galatea and Torrhus Canyon | When a cut tree is back, and the way to the next one |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 | [Lottery](#lottery) (`foraging.lottery`) | All islands | Lottery on Sweep and Beekeeper on Honeyhives |
@@ -1542,6 +1543,44 @@ When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,
 up to nine blocks from it. Seeing his tag replaces place markers and line with his live mark and distance.
 
+### Encounters on the Safari
+
+**To do** (`encounters`, on): one row on the card for the biome you are in, gone when nothing is left. What it needs is
+read from chat, your inventory and what you have seen.
+
+| Biome | Row |
+| --- | --- |
+| Cavern | Gems you carry and have not placed, Gemzies out (three per opening; catches of others count when you get a loot share), Snoozle walls left, mounds you have seen |
+| Icy | Wumpa in its cave, awake or enraged (for five seconds after the game says so), ice walls left (they need an Icebreaker) |
+| Haunted | Candles lit out of 4, then the Doomspiral: seconds until a capsule can hit it, "catch now", "enraged, break the sensors" |
+
+- A wall counts as broken only when you saw it stand and then saw its place empty. A place that was empty from the first
+  look stays in the count without an outline: somebody broke it before, or the wall stands beside the listed block.
+  A mound counts as there or gone once you had a clear line to its place. Walls near you get an
+  outline that blocks hide. Walls go from the list when you catch their critter. Turn `mark` to `off` to have no outlines.
+- The words also stand over the Doomspiral itself, and one line says "Catch the Doomspiral now". It rises for 6.7 seconds
+  (134 ticks, Safari Patron; a Warden climbs out as long). Enraged lasts about five seconds by the wiki; the game's own
+  "is enraged" line starts them again.
+
+**Scrappy** (`scrappy_food`, on): "Eats Wholesale Wheat" over a Scrappy whose Hunter stands beside it, green when you have
+the food. Luigi's eats Flavor-packed Fish, Jasper's a Lush Lily Pad, Reeves' Wholesale Wheat. The wiki says only that each
+visit deals the foods anew; the pairs come from Safari Patron alone, which checked them by feeding.
+
+**Trades** (`trades`, on): what Billy, Dennis, Harry and Melissa offer stays on the card for a minute and comes back, with one
+line, when you find the item. A taken trade goes. The [Share key](everyday.md#share-key-everydayshare) offers it to the party
+with its place; nothing is sent without your press.
+
+**Ticket** (`ticket`, on): one line after 15 seconds at the start without a capsule in your inventory. The Safari Manager
+sends you out after 30. Without a reading of the inventory there is no line.
+
+Sounds for the Doomspiral and the ticket follow `sound` (off). The lines come from CritterMod (MIT) and Safari Patron
+(Apache-2.0), which read them live, and stand on the wiki too ([keys](game-state.md#safari-encounters)). None of our
+recordings holds a Safari visit. The places of the walls are CritterMod's; the wiki has the same three ice walls one block higher.
+
+Left out: Wumpa's waking time (CritterMod says about 30 seconds, the wiki that it sleeps until a capsule hits it), its enraged
+time (no source), the third Scrappy's food worked out from the other two (a guess), aim points for a Wumpa skip, and
+anything that clicks, picks an item or holds back a throw.
+
 ### Safari visits (`foraging.safari_runs`)
 
 Every visit with at least one catch is kept: how long it took, the kinds you caught, the kinds your group caught and what
@@ -1578,7 +1617,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho`, `hud`, `checklist` and `signs` default on, `sound` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud`, `checklist`, `signs`, `encounters`, `scrappy_food`, `trades` and `ticket` default on, `sound` off. `spot_markers` (5, 0–10)
 limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
@@ -1747,6 +1786,52 @@ gain or sack row within its maximum. A bonus already in the hover counts once.
 **Optional live check.** Cut three trees, hover each summary and compare the drops with
 the sacks. Record the order, blank lines, icons, Helix and Desert Whispers, whether fixed
 amounts are awarded or potential, and whether bonuses repeat in the hover.
+
+## Tree timers and next tree (`foraging.tree_regrow`)
+
+Nothing shows until you have cut down a tree. From then on each fallen tree of that kind carries a countdown, trees
+you can see standing get a quiet green outline, and a line leads to the next one. All of it ends two minutes after your
+last log, or ten while you hold an axe. A warp or another lobby starts anew: every server has its own trees.
+
+**What counts as down.** A half cut tree has no timer. A tree is down when its progress tag reaches 100%, when the tag goes
+together with the last logs, or when the chat gives you a share. That covers thrown axes and the extra logs of Sweep: which
+log went by which means does not matter. A log near a fallen tree that it never had belongs to a neighbor. A half grown tree
+that is cut again loses its countdown and is not offered until you can see a log at its trunk. Trees somebody else cut get a timer too if you had a clear view of them, but
+never start the feature and are never called yours.
+
+**The time.** "Back within 43s" is the longest it may take, "~27s" is about, "27s" is certain. Until you saw a tree come back, a small Fig
+Tree gets at most 43 seconds, a big one and every Mangrove Tree at most 55. In Skyblock21, where they are from, the first log comes back
+within 30 seconds, often sooner, and the rest takes 13 or 25 more (not checked live). Then your own trees count, per kind and size and per profile:
+the middle of the last seven, certain from three that agree within two seconds. A Helix Tree has no countdown before the first
+one you saw come back. "Soon" means the time is up and you can see that the tree is not back.
+
+**The next tree.** The round goes by walking distance over trees that stand or are back within five seconds. If all are down, it is the one
+that is back first. Trees with a Tree Protection Order are left out: cutting one costs a fine of
+1,000 coins. The order is looked for on name tags and on text displays, since nobody recorded which it is. A known one stays left out for the whole visit,
+unless an order could be read on that server and this tree showed none for 20 seconds from within 24 blocks in clear view.
+It carries no countdown either. Known trees: 65 on Galatea
+(`data/foraging/trees.csv`, Skyblock21, LGPL-3.0; orders from SkyHanni-REPO, MIT), and any other you cut down yourself
+this session, which is how it works in Torrhus Canyon. A tree the mod does not know is not marked. Rebuild with `tools/foraging/build_trees.py`.
+
+**What it looks at.** Only block changes the server sends, name tags, text displays, and a clear line from your eyes to a log, at most six
+every half second. Whether a tree behind a hill stands is not known, and it is not marked as ready. Neither
+is anything read from ground the server does not show: there a tree, or a wall on the Safari, would look like air.
+
+**The warning** "The tree grows back where you stand" comes once per tree, and only when a log of it was in the very blocks
+you stand in: four seconds before the first log, or from five seconds after the fall while you have not seen such a tree come back. Whether that hurts or only blocks is not known yet.
+
+| Setting under `foraging.tree_regrow.` | Default | Effect |
+| --- | --- | --- |
+| `ready` | on | The outline on trees that stand |
+| `line` | on | The line to the next tree. The mark on it stays when off |
+| `warn` | on | The small line before logs come back in your place |
+
+Values: `foraging.tree_regrow_left` (seconds until the first cut tree nearby is back), `foraging.trees_growing` and
+`foraging.tree_next_distance` (blocks). All are absent while the feature rests.
+
+The Park is left out: nothing shows that its trees fall and come back as a whole, and they have no progress tag.
+
+**Needs a recording:** the real times, whether logs come back in steps, and the text of a Tree Protection Order.
 
 ## Clean tree view (`foraging.clean_trees`)
 

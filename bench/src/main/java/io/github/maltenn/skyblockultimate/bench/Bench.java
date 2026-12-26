@@ -123,7 +123,7 @@ public final class Bench {
         return modules;
     }
 
-    private static final long START = Instant.parse("2026-12-14T18:00:00Z").toEpochMilli();
+    static final long START = Instant.parse("2026-12-14T18:00:00Z").toEpochMilli();
 
     private static ReplayHarness harness(Path folder, int run) {
         long[] millis = {START};
@@ -225,24 +225,29 @@ public final class Bench {
 
     /** {@link #shares(List, Path, int)} for the made-up {@link Scenes}, with {@code extra} modules beside the mod's own. */
     static Shares scenes(Path folder, int warmup, ModuleDescriptor... extra) {
-        return played(folder, warmup, Scenes::play, extra);
+        return played(folder, warmup, START, Scenes::play, extra);
     }
 
     /** The same for {@link GuideScenes} and {@link TourScenes}. */
     static Shares tour(Path folder, int warmup, ModuleDescriptor... extra) {
-        return played(folder, warmup, Scenes::tour, extra);
+        return tour(folder, warmup, START, extra);
+    }
+
+    /** The same, begun at another hour of the SkyBlock calendar: what runs then costs something then. */
+    static Shares tour(Path folder, int warmup, long start, ModuleDescriptor... extra) {
+        return played(folder, warmup, start, Scenes::tour, extra);
     }
 
     private interface Play {
         void in(ReplayHarness game, long[] millis, Painter painter, Map<String, Cost> table);
     }
 
-    private static Shares played(Path folder, int warmup, Play play, ModuleDescriptor... extra) {
+    private static Shares played(Path folder, int warmup, long start, Play play, ModuleDescriptor... extra) {
         List<ModuleDescriptor> modules = new ArrayList<>(modules());
         modules.addAll(List.of(extra));
         List<Shares> rounds = new ArrayList<>();
         for (int i = 0; i <= warmup; i++) {
-            long[] millis = {START};
+            long[] millis = {start};
             ReplayHarness game = ReplayHarness.withServices(folder.resolve("run-" + i),
                     () -> Instant.ofEpochMilli(millis[0]), f -> true, modules.toArray(ModuleDescriptor[]::new));
             rounds.add(round((painter, table) -> play.in(game, millis, painter, table)));

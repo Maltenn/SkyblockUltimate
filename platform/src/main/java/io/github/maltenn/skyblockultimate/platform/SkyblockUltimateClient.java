@@ -155,6 +155,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
@@ -429,6 +430,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
+            return true;
+        });
+        services.installWarpScreen(model -> {
+            openPage = () -> WarpMapScreen.open(hud, model,
+                    (word, ask) -> commandKeys.sender.send("warp " + word, "Warp screen", ask));
             return true;
         });
         kernel.services().register(Links.class, new PlatformLinks());
@@ -912,6 +918,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
             WorldSignals.digTick(client);
+            DigTimer.tick(client);
             if (ground != null) ground.tick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);

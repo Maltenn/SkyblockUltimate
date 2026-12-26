@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
@@ -64,6 +65,133 @@ class TrophyCollectionFeatureTest {
         chat(LINE);
         game.ticks(1200);
         assertFalse(values.get(SYNCED).orElseThrow());
+    }
+
+    private List<String> underOdgers(String fish) {
+        var menu = new Menu("unknown", "Trophy Fishing", Optional.empty(), 54, List.of());
+        var icon = new MenuItem(10, "minecraft:player_head", Optional.empty(), 1, fish, List.of("Bronze ✖", "Silver ✖", "Gold ✖", "Diamond ✖"));
+        return game.services().tooltips().menuLines(menu, icon).stream().map(line -> line.line().text()).toList();
+    }
+
+    @Test
+    void pityIsKeptPerProfileAcrossWarps() {
+        for (int i = 0; i < 3; i++) chat(LINE);
+        assertEquals("Moldfin Gold within 98", values.get(PITY).orElseThrow());
+        chat(LINE.replace("BRONZE", "GOLD"));
+        chat(LINE);
+        assertEquals("Moldfin", values.get(PITY_FISH).orElseThrow());
+        assertEquals(100L, values.get(PITY_GOLD_LEFT).orElseThrow());
+        assertEquals(596L, values.get(PITY_DIAMOND_LEFT).orElseThrow());
+        assertTrue(content(values).toString().contains("Gold within 100 · Diamond within 596"));
+        assertEquals(List.of("Gold within 100 · Diamond within 596 catches"), underOdgers("Moldfin"));
+        assertEquals(List.of(), underOdgers("Close"));
+        game.warp("mini2", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("Moldfin", values.get(PITY_FISH).orElseThrow());
+        assertEquals(100L, values.get(PITY_GOLD_LEFT).orElseThrow());
+        profile(2);
+        assertTrue(values.get(PITY_FISH).isEmpty());
+        assertTrue(values.get(PITY_GOLD_LEFT).isEmpty());
+        assertTrue(values.get(PITY).isEmpty());
+        chat(LINE);
+        assertEquals(100L, values.get(PITY_GOLD_LEFT).orElseThrow());
+        assertEquals(600L, values.get(PITY_DIAMOND_LEFT).orElseThrow());
+        profile(1);
+        assertEquals(596L, values.get(PITY_DIAMOND_LEFT).orElseThrow());
+    }
+
+    @Test
+    void theChatLineTellsWhatIsLeftAfterItsOwnCatch() {
+        var filter = game.services().chatFilter();
+        chat(LINE);
+        assertTrue(filter.decide(LINE).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 99 · Diamond within 599 catches"));
+        chat(LINE);
+        String gold = LINE.replace("BRONZE", "GOLD");
+        assertTrue(filter.decide(gold).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 101 · Diamond within 598 catches"));
+    }
+
+    @Test
+    void countsFromAnOlderVersionStartWithWhatIsSure() {
+        var saved = game.services().trackers().tracker(TRACKER);
+        saved.replace("moldfin.bronze", 40);
+        saved.replace("vanille.bronze", 40);
+        saved.replace("vanille.gold", 1);
+        saved.removeLabel("since");
+        profile(2);
+        profile(1);
+        chat(LINE);
+        assertEquals(60L, values.get(PITY_GOLD_LEFT).orElseThrow(), "never caught, so all 41 count");
+        chat("TROPHY FISH! You caught a Vanille BRONZE.");
+        assertEquals(100L, values.get(PITY_GOLD_LEFT).orElseThrow(), "nobody knows when the Gold came");
+        assertEquals(559L, values.get(PITY_DIAMOND_LEFT).orElseThrow());
+    }
+
+    @Test
+    void whenTheGoldCameIsRememberedUntilOdgerIsRead() {
+        var saved = game.services().trackers().tracker(TRACKER);
+        assertEquals("v2", saved.label("since").orElseThrow());
+        chat(LINE.replace("BRONZE", "GOLD"));
+        chat(LINE);
+        assertEquals(1, saved.total("moldfin.gold_fresh"));
+        assertEquals(0, saved.total("moldfin.diamond_fresh"));
+        // A warp is a restart: the mod still knows that older catches may come to light.
+        game.warp("mini2", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        odger("Moldfin", 91, 0, 1, 0);
+        assertEquals(1, saved.total("moldfin.gold_since"));
+        assertEquals(0, saved.total("moldfin.gold_fresh"));
+        odger("Moldfin", 91, 0, 1, 0);
+        odger("Moldfin", 94, 0, 1, 0);
+        assertEquals(4, saved.total("moldfin.gold_since"));
+    }
+
+    @Test
+    void odgerUnchangedStillEndsTheDoubtAboutTheGold() {
+        var saved = game.services().trackers().tracker(TRACKER);
+        chat(LINE.replace("BRONZE", "GOLD"));
+        odger("Moldfin", 0, 0, 1, 0);
+        assertEquals(0, saved.total("moldfin.gold_fresh"));
+        odger("Moldfin", 7, 0, 1, 0);
+        assertEquals(7, saved.total("moldfin.gold_since"));
+    }
+
+    @Test
+    void aSaveWithAGoldAddsNothingFromTheFirstReading() {
+        var saved = game.services().trackers().tracker(TRACKER);
+        saved.replace("moldfin.bronze", 5);
+        saved.replace("moldfin.gold", 1);
+        saved.replace("moldfin.gold_since", 40);
+        saved.setLabel("since", "v1");
+        profile(2);
+        profile(1);
+        odger("Moldfin", 95, 0, 1, 0);
+        assertEquals(0, saved.total("moldfin.gold_since"), "nobody knows when the Gold came");
+        assertEquals(96, saved.total("moldfin.diamond_since"));
+    }
+
+    @Test
+    void aDoubleCatchAndTwoLinesAtOnceCountCarefully() {
+        var filter = game.services().chatFilter();
+        String twice = "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!";
+        assertTrue(filter.decide(twice).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 100 · Diamond within 600 catches"));
+        chat(twice);
+        assertEquals(100L, values.get(PITY_GOLD_LEFT).orElseThrow());
+        for (int i = 0; i < 9; i++) chat(LINE);
+        filter.decide(LINE.replace("BRONZE", "GOLD"));
+        assertTrue(filter.decide(LINE).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 100 · Diamond within 590 catches"), "the Gold on screen counts already");
+    }
+
+    private void odger(String fish, long... tiers) {
+        List<String> lore = new ArrayList<>();
+        for (var tier : TrophyTier.values()) {
+            long n = tiers[tier.ordinal()];
+            lore.add(TrophyPity.name(tier) + (n == 0 ? " ✖" : " ✔ (" + n + ")"));
+        }
+        game.accept(new Facts.MenuOpened(1, GameText.of("Trophy Fishing"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(10, fish, lore.toArray(String[]::new)))));
+        game.accept(new Facts.MenuClosed(1));
     }
 
     private void profile(int id) {

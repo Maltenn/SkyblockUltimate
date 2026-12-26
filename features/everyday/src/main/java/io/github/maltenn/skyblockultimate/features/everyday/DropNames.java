@@ -59,6 +59,13 @@ final class DropNames {
         return prices.idForName(line.item());
     }
 
+    /** What the drop looks like: an id for the item pictures. */
+    static String picture(DropLine line, Optional<String> priceKey) {
+        if (line.pet()) return "PET:" + id(line.petName());
+        if (line.item().startsWith(BOOK) || bookTitle(line.item()).isPresent()) return "minecraft:enchanted_book";
+        return priceKey.orElseGet(() -> id(line.item()));
+    }
+
     private static Optional<String> priced(Prices prices, String... keys) {
         return Stream.of(keys).filter(key -> prices.worthOf(key).isPresent()).findFirst();
     }

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.world.Digging;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
@@ -73,6 +74,11 @@ final class ClientPosition implements PlayerPosition {
             LoggerFactory.getLogger("skyblockultimate").warn("Crosshair block read disabled", e);
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Optional<Digging> digging() {
+        return DigTimer.read();
     }
 
     @Override

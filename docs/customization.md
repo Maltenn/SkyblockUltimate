@@ -364,7 +364,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
 | [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
-| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud, checklist |
+| [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud, checklist, encounters, scrappy_food, trades, ticket |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
 | [Archfiend Helmet](everyday.md#archfiend-helmet-everydayhelmet_ledger) | Drops doubled and deleted, the coins and the biggest items. Hidden by default | `everyday.helmet_ledger` with `.enabled` and `.period` |
@@ -382,6 +382,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
+| Warp screen | [The islands as a picture with their warps](everyday.md#warp-screen-everydaywarp_screen): `/sbu warps` | `everyday.warp_screen.enabled`, `.menu_button` (off), `.favorites` |
 | Short commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint`, `.locked` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, own auctions that ran out and leading reminders | `everyday.auctions.outbid`, `.sold` (includes auctions that ran out), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -596,7 +597,7 @@ Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
 [Personal drop alerts](everyday.md#rare-drops-576-everydaychat_alerts) also use
 `pets`, `always`, `never`, `title_text`, `line`, `line_text`, `share`, `share_token`,
-`share_minutes`, `share_text` and `card_rows` under `everyday.chat_alerts.`.
+`share_minutes`, `share_text`, `animation` and `card_rows` under `everyday.chat_alerts.`.
 Type `!drop` and press Enter to fill a party draft. Review before sending.
 
 Drop values are `drop.session_count`, `drop.session_value`, `drop.total_count`,
@@ -2522,6 +2523,12 @@ the current profile on Galatea and Torrhus Canyon.
 `share` (percentage), `rewards` (announced count, zero if missing), `bonus` (comma-separated
 names or empty) and `value` (known coins at close). Later gains can update Tree gifts without
 firing again. Tree timing and `foraging.tree_felled` remain independent.
+
+### Tree timers
+
+[Tree timers](foraging.md#tree-timers-and-next-tree-foragingtree_regrow) publishes `foraging.tree_regrow_left` (Long, seconds until the
+first cut tree nearby is back, at most, until you saw one come back), `foraging.trees_growing` (Long) and `foraging.tree_next_distance` (Double, blocks). They are
+absent until you cut down a tree and again two minutes after you stop.
 
 ### Starlyn contests and sounds
 

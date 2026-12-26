@@ -18,9 +18,10 @@ class TrophyCollectionTest {
         assertEquals(new TrophyCollection.Catch(true, false, 1), book.caught("moldfin", GOLD));
         assertTrue(book.sync("moldfin", Map.of(BRONZE, 95L)));
         assertEquals(1, book.cells());
-        assertEquals("Moldfin Gold in 5", book.pity().orElseThrow().display());
+        // Hypixel's rule: after 100 catches without a Gold the next one is it, so 95 leave six, not five.
+        assertEquals("Moldfin Gold within 6", book.pity().orElseThrow().display());
         assertTrue(book.sync("moldfin", Map.of(BRONZE, 589L, GOLD, 1L)));
-        assertEquals("Moldfin Diamond in 10", book.pity().orElseThrow().display());
+        assertEquals("Moldfin Diamond within 11", book.pity().orElseThrow().display());
         assertTrue(book.sync("moldfin", Map.of(DIAMOND, 1L)));
         assertFalse(book.sync("moldfin", Map.of(DIAMOND, 1L, GOLD, 0L)));
         assertEquals(1, book.total("moldfin"));
@@ -52,6 +53,70 @@ class TrophyCollectionTest {
         assertEquals(MASTER, book.rank());
         assertEquals(NONE, book.next());
         assertTrue(book.keep("obfuscated_2").isEmpty());
-        assertTrue(book.pity().isEmpty());
+        // Owning a tier does not end its count: a Gold or Diamond only starts it again.
+        assertEquals(1, book.since("moldfin", GOLD));
+        assertEquals("Blobfish", book.pity().orElseThrow().fish().name());
+        assertEquals(100, book.pity().orElseThrow().left());
+    }
+
+    @Test
+    void aGoldOrDiamondStartsOnlyItsOwnCountAgain() {
+        for (int i = 0; i < 100; i++) book.caught("vanille", BRONZE);
+        assertEquals("Vanille Gold next catch", book.pity().orElseThrow().display());
+        book.caught("vanille", GOLD);
+        assertEquals(101, book.left("vanille", GOLD));
+        assertEquals(500, book.left("vanille", DIAMOND));
+        assertEquals("Vanille Diamond within 500", book.pity().orElseThrow().display(), "a tier still missing goes first");
+        book.caught("vanille", DIAMOND);
+        assertEquals(100, book.left("vanille", GOLD));
+        assertEquals(601, book.left("vanille", DIAMOND));
+        assertEquals("Vanille Gold within 100", book.pity().orElseThrow().display());
+    }
+
+    @Test
+    void aCountPastTheRuleSaysNothing() {
+        book.sync("vanille", Map.of(BRONZE, 101L));
+        assertEquals(0, book.left("vanille", GOLD));
+        assertEquals("Vanille Diamond within 500", book.pity().orElseThrow().display());
+    }
+
+    @Test
+    void odgerAddsWhatWasMissedAndNeverTooMuch() {
+        book.sync("vanille", Map.of(BRONZE, 20L));
+        assertEquals(81, book.left("vanille", GOLD));
+        book.caught("vanille", GOLD);
+        book.sync("vanille", Map.of(BRONZE, 30L, GOLD, 1L));
+        // This said 10 before, but the ten missed catches may have come between Odger's last reading and the Gold.
+        assertEquals(0, book.since("vanille", GOLD), "the Gold came after the last reading, so nothing is sure");
+        assertEquals(31, book.since("vanille", DIAMOND));
+        book.sync("vanille", Map.of(BRONZE, 35L, GOLD, 1L));
+        assertEquals(5, book.since("vanille", GOLD), "no Gold since the last reading, so all five came after it");
+        book.sync("vanille", Map.of(BRONZE, 60L, GOLD, 2L));
+        assertEquals(0, book.since("vanille", GOLD), "a Gold the mod did not see may have been the last catch");
+        assertEquals(62, book.since("vanille", DIAMOND));
+        book.sync("vanille", Map.of(BRONZE, 63L, GOLD, 2L));
+        assertEquals(3, book.since("vanille", GOLD), "but what is missed from now on came after it");
+    }
+
+    @Test
+    void catchesFromBeforeTheGoldAreNotAddedToIt() {
+        for (int i = 0; i < 5; i++) book.caught("vanille", BRONZE);
+        book.caught("vanille", GOLD);
+        book.sync("vanille", Map.of(BRONZE, 95L, GOLD, 1L));
+        assertEquals(101, book.left("vanille", GOLD), "90 older catches, and not 11");
+        book.sync("vanille", Map.of(BRONZE, 95L, GOLD, 1L));
+        book.caught("vanille", BRONZE);
+        assertEquals(100, book.left("vanille", GOLD));
+    }
+
+    @Test
+    void aDoubleCatchIsOneTowardsACertainTier() {
+        assertEquals(new TrophyCollection.Catch(true, true, 2), book.caught("vanille", BRONZE, 2));
+        assertEquals(2, book.total("vanille"));
+        assertEquals(1, book.since("vanille", GOLD));
+        book.sync("vanille", Map.of(BRONZE, 2L));
+        assertEquals(1, book.since("vanille", GOLD), "Odger counting two fish says nothing new");
+        book.sync("vanille", Map.of(BRONZE, 1L));
+        assertEquals(0, book.since("vanille", GOLD));
     }
 }

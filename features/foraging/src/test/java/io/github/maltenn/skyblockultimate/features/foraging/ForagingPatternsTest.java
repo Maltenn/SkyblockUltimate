@@ -46,7 +46,7 @@ class ForagingPatternsTest {
                 FusionPatterns.BOX, FusionPatterns.PICK, FusionPatterns.CONFIRM, FusionPatterns.REQUIRED, FusionPatterns.RESULT, FusionPatterns.PURE,
                 AntPatterns.ANTHILL, AntPatterns.QUEEN,
                 TreePatterns.PROGRESS, TreePatterns.CUTTERS,
-                TreeProgress.GIFT, TreeProgress.HELPED, TreeProgress.TIMBER,
+                TreeProgress.GIFT, TreeProgress.HELPED, TreeProgress.TIMBER, TreePatterns.PROTECTED,
                 SackPatterns.SUMMARY, SackPatterns.ROW,
                 SweepBlock.HEADER, SweepBlock.TREE, SweepBlock.PENALTY,
                 AxePatterns.ABILITY,

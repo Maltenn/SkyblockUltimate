@@ -12,12 +12,14 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -75,6 +77,9 @@ public final class TrophyCollectionFeature implements Feature {
     static final ValueKey<Long> NEXT_GOAL = ValueKey.of("trophy.next_goal", Long.class);
     static final ValueKey<Long> ODGER_PROGRESS = ValueKey.of("trophy.odger_progress", Long.class);
     static final ValueKey<Long> PITY_LEFT = ValueKey.of("trophy.pity_left", Long.class);
+    static final ValueKey<String> PITY_FISH = ValueKey.of("trophy.pity_fish", String.class);
+    static final ValueKey<Long> PITY_GOLD_LEFT = ValueKey.of("trophy.pity_gold_left", Long.class);
+    static final ValueKey<Long> PITY_DIAMOND_LEFT = ValueKey.of("trophy.pity_diamond_left", Long.class);
     static final ValueKey<Long> DUPLICATES_HELD = ValueKey.of("trophy.duplicates_held", Long.class);
     static final ValueKey<Long> KEEP_HELD = ValueKey.of("trophy.keep_held", Long.class);
     static final ValueKey<Long> SELL_HELD = ValueKey.of("trophy.sell_held", Long.class);
@@ -101,6 +106,9 @@ public final class TrophyCollectionFeature implements Feature {
     private ValuePublisher<Long> nextGoal;
     private ValuePublisher<Long> odgerProgress;
     private ValuePublisher<Long> pityLeft;
+    private ValuePublisher<String> pityFish;
+    private ValuePublisher<Long> pityGoldLeft;
+    private ValuePublisher<Long> pityDiamondLeft;
     private ValuePublisher<Long> duplicatesHeld;
     private ValuePublisher<Long> keepHeld;
     private ValuePublisher<Long> sellHeld;
@@ -132,7 +140,13 @@ public final class TrophyCollectionFeature implements Feature {
     private TrophyMenus.Progress comparison;
     private boolean readThisOpen;
     private boolean firedThisOpen;
+    /** How the time since the last Gold and Diamond is kept; another value in the save means it is worked out again. */
+    private static final String SINCE = "v2";
     private final Map<String, Long> pending = new HashMap<>();
+    /** By fish: the lines on screen whose catch is not in the book yet, in order. */
+    private final Map<String, List<TrophyTier>> ahead = new HashMap<>();
+    /** What stands under each fish in Odger's list, until a count changes. */
+    private final Map<MenuItem, List<MenuLine>> pityLines = new HashMap<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -154,6 +168,9 @@ public final class TrophyCollectionFeature implements Feature {
         nextGoal = context.own(values.publish(NEXT_GOAL));
         odgerProgress = context.own(values.publish(ODGER_PROGRESS));
         pityLeft = context.own(values.publish(PITY_LEFT));
+        pityFish = context.own(values.publish(PITY_FISH));
+        pityGoldLeft = context.own(values.publish(PITY_GOLD_LEFT));
+        pityDiamondLeft = context.own(values.publish(PITY_DIAMOND_LEFT));
         duplicatesHeld = context.own(values.publish(DUPLICATES_HELD));
         keepHeld = context.own(values.publish(KEEP_HELD));
         sellHeld = context.own(values.publish(SELL_HELD));
@@ -205,6 +222,8 @@ public final class TrophyCollectionFeature implements Feature {
                 settings.get(MENU_PANEL) && contents.menu().isPresent() && menus.relevant(contents.menu().get())
                         ? TrophyMenus.panel(book, held, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
+        context.own(context.service(Tooltips.class).addMenu(owner, (menu, item) ->
+                menus.list(menu) ? pityLines.computeIfAbsent(item, this::pityLines) : List.of()));
         context.own(context.service(Hud.class).add(widget()));
         var odger = new OdgerMark(context, values, clock);
         context.scheduler().every(20, () -> odger.update(settings.get(ODGER), held == null ? 0 : held.fillet()));
@@ -219,9 +238,12 @@ public final class TrophyCollectionFeature implements Feature {
         odgerRank.clear();
         readThisOpen = firedThisOpen = false;
         pending.clear();
+        ahead.clear();
         lastNew.clear();
         inventory.inventory(new InventorySnapshot(Map.of()));
         boolean seed = tracker.label("seeded").isEmpty();
+        // Counts from before the mod kept the time since the last Gold and Diamond, or counted it too high (v1).
+        boolean unknownSince = !tracker.label("since").equals(Optional.of(SINCE));
         long sum = 0;
         for (Fish fish : TrophyCatalog.all()) {
             var row = new EnumMap<TrophyTier, Long>(TrophyTier.class);
@@ -240,13 +262,31 @@ public final class TrophyCollectionFeature implements Feature {
                 row.put(tier, count);
                 sum += count;
             }
-            book.sync(fish.key(), row);
+            book.load(fish.key(), row);
+            for (TrophyTier tier : TrophyPity.TIERS) {
+                // Never caught: every catch counts. Caught at a time nobody knows: 0 is the most we can be sure of.
+                boolean owned = book.has(fish.key(), tier);
+                if (unknownSince) book.since(fish.key(), tier, owned ? 0 : book.total(fish.key()));
+                else book.since(fish.key(), tier, Math.round(tracker.total(tier.since(fish.key()))));
+                book.fresh(fish.key(), tier, unknownSince ? owned : tracker.total(tier.fresh(fish.key())) > 0);
+            }
+            if (unknownSince) keepSince(fish.key());
         }
+        if (unknownSince) tracker.setLabel("since", SINCE);
         if (seed) {
             tracker.replace("total", sum);
             tracker.setLabel("seeded", "v1");
         }
         publish();
+    }
+
+    private void keepSince(String key) {
+        for (TrophyTier tier : TrophyPity.TIERS) {
+            long since = book.since(key, tier);
+            if (since != Math.round(tracker.total(tier.since(key)))) tracker.replace(tier.since(key), since);
+            boolean fresh = book.fresh(key, tier);
+            if (fresh != tracker.total(tier.fresh(key)) > 0) tracker.replace(tier.fresh(key), fresh ? 1 : 0);
+        }
     }
 
     /** The fishing panel calls a tier new while its own count is zero, so tell it what Odger showed. */
@@ -267,11 +307,29 @@ public final class TrophyCollectionFeature implements Feature {
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
         long count = match.group("count") == null ? 1 : Math.max(1, Long.parseLong(match.group("count")));
         long after = book.count(key, tier) + pending.merge(tier.counter(key), count, Long::sum);
+        ahead.computeIfAbsent(key, k -> new ArrayList<>()).add(tier);
         boolean fresh = after == count;
         Fish kind = fish.get();
         return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, fresh,
                 TrophyLine.tiers(kind.name(), t -> book.count(key, t), tier, after)
-                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how());
+                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how() + pityAfter(key));
+    }
+
+    /** What is left after the line on screen, whose catch is not in the book yet. */
+    private String pityAfter(String key) {
+        var lines = ahead.getOrDefault(key, List.of());
+        String both = TrophyPity.both(tier -> {
+            int last = lines.lastIndexOf(tier);
+            long since = last < 0 ? book.since(key, tier) + lines.size() : lines.size() - 1 - last;
+            return TrophyPity.left(TrophyCollection.limit(tier), since);
+        });
+        return both.isEmpty() ? "" : "\n" + both + " catches";
+    }
+
+    private List<MenuLine> pityLines(MenuItem item) {
+        if (item.lore().isEmpty()) return List.of();
+        return TrophyCatalog.byName(item.name()).map(fish -> TrophyPity.under(item.lore().size(),
+                TrophyPity.both(tier -> book.left(fish.key(), tier)))).orElse(List.of());
     }
 
     private void caught(TextMatch match) {
@@ -287,13 +345,13 @@ public final class TrophyCollectionFeature implements Feature {
         int count = FishingTracker.trophyCount(match);
         pending.computeIfPresent(tier.counter(fish.key()), (key, n) -> n <= count ? null : n - count);
         Rank before = book.rank();
-        var result = book.caught(fish.key(), tier);
-        for (int i = 1; i < count; i++) {
-            var more = book.caught(fish.key(), tier);
-            result = new TrophyCollection.Catch(result.newTier(), result.newFish(), more.countAfter());
-        }
+        var lines = ahead.get(fish.key());
+        if (lines != null) lines.remove(tier);
+        var result = book.caught(fish.key(), tier, count);
         tracker.add(tier.counter(fish.key()), count);
         tracker.add("total", count);
+        keepSince(fish.key());
+        tracker.setLabel("last_fish", fish.key());
         if (result.newTier()) {
             tracker.add("new_cells", 1);
             lastNew.set(fish.name() + " " + tier);
@@ -338,6 +396,7 @@ public final class TrophyCollectionFeature implements Feature {
         if (change.opened() || change.menu().isEmpty()) readThisOpen = firedThisOpen = false;
         if (change.menu().isEmpty()) {
             menus.clear();
+            pityLines.clear();
             return;
         }
         var menu = change.menu().get();
@@ -346,7 +405,9 @@ public final class TrophyCollectionFeature implements Feature {
         boolean incomplete = !rows.isEmpty() && book.cells() < 72;
         for (var entry : rows.entrySet()) {
             String key = entry.getKey();
-            if (!book.sync(key, entry.getValue())) continue;
+            boolean corrected = book.sync(key, entry.getValue());
+            keepSince(key);
+            if (!corrected) continue;
             changed++;
             entry.getValue().forEach((tier, n) -> {
                 tracker.replace(tier.counter(key), n);
@@ -434,8 +495,24 @@ public final class TrophyCollectionFeature implements Feature {
             pity.clear();
             pityLeft.clear();
         }
+        pityLines.clear();
+        var last = tracker.label("last_fish").flatMap(TrophyCatalog::byKey);
+        if (last.isPresent()) {
+            pityFish.set(last.get().name());
+            left(pityGoldLeft, book.left(last.get().key(), TrophyTier.GOLD));
+            left(pityDiamondLeft, book.left(last.get().key(), TrophyTier.DIAMOND));
+        } else {
+            pityFish.clear();
+            pityGoldLeft.clear();
+            pityDiamondLeft.clear();
+        }
         freshness();
         evaluate();
+    }
+
+    private static void left(ValuePublisher<Long> value, long left) {
+        if (left > 0) value.set(left);
+        else value.clear();
     }
 
     private static boolean happening(ValueReader v) {
@@ -456,7 +533,8 @@ public final class TrophyCollectionFeature implements Feature {
                 .preview(NEXT_PROGRESS, 14L).preview(NEXT_GOAL, 18L).preview(ODGER_PROGRESS, 14L)
                 .preview(ODGER_RANK, "adept").preview(MISMATCH, false).preview(STALE, false)
                 .preview(SYNCED, true).preview(TIER_MASKS, "fff31ff1ff1fffffff")
-                .preview(NEXT_MISSING, "Moldfin · Soul Fish · Karate Fish").preview(PITY, "Moldfin Gold in 12")
+                .preview(NEXT_MISSING, "Moldfin · Soul Fish · Karate Fish").preview(PITY, "Moldfin Gold within 12")
+                .preview(PITY_FISH, "Vanille").preview(PITY_GOLD_LEFT, 37L).preview(PITY_DIAMOND_LEFT, 412L)
                 .preview(DUPLICATES_HELD, 37L).preview(KEEP_HELD, 2L).preview(LAST_NEW, "Moldfin BRONZE")
                 .build();
     }
@@ -485,6 +563,10 @@ public final class TrophyCollectionFeature implements Feature {
             }
         }
         v.get(PITY).ifPresent(text -> rows.add(Ui.row("Next pity", text)));
+        v.get(PITY_FISH).ifPresent(fish -> {
+            String both = TrophyPity.both(tier -> v.get(tier == TrophyTier.GOLD ? PITY_GOLD_LEFT : PITY_DIAMOND_LEFT).orElse(0L));
+            if (!both.isEmpty()) rows.add(Ui.row(fish, both));
+        });
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {

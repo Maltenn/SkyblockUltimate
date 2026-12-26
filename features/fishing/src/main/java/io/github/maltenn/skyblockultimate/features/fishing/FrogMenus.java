@@ -27,7 +27,7 @@ final class FrogMenus {
         return known.orElse(null);
     }
 
-    private static boolean titled(Menu menu) {
+    static boolean titled(Menu menu) {
         return FrogPatterns.TITLE.compiled().matcher(menu.title()).matches();
     }
 
@@ -61,6 +61,11 @@ final class FrogMenus {
     static Element panel(FrogBook book) {
         List<Element> rows = FrogCatalog.all().stream()
                 .map(f -> TrophyMenus.row(f.name(), book.mask(f.key()), Rank.NONE)).toList();
+        var pity = book.pity();
+        if (pity.isPresent()) {
+            rows = new ArrayList<>(rows);
+            rows.addFirst(Ui.row("Next pity", pity.get().display()));
+        }
         var next = book.missing(1);
         if (!next.isEmpty()) {
             rows = new ArrayList<>(rows);

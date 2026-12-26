@@ -3748,6 +3748,31 @@
           ]
         },
         {
+          "id": "warp_screen",
+          "title": "Warp screen",
+          "where": "Hub",
+          "todo": [
+            "Open Fast Travel once and close it",
+            "Type /sbu warps and look at the picture",
+            "Point at a gray warp",
+            "Right-click a warp you use often",
+            "Type two letters, press Enter"
+          ],
+          "judge": [
+            "Gray warps are the ones you have not unlocked",
+            "The line below says what opens a gray one",
+            "One press, one warp; the screen closes",
+            "Easy to read at your GUI scale"
+          ],
+          "optional": true,
+          "features": [
+            "warp-screen"
+          ],
+          "enable": [
+            "everyday.warp_screen"
+          ]
+        },
+        {
           "id": "real_players",
           "title": "Real players only",
           "where": "Hub",
@@ -5637,11 +5662,13 @@
             "Lava fish on the Crimson Isle",
             "Talk to Odger and inspect Fillet Trophy Fish",
             "Hover rewards for Trophy Fisher names and Caught totals",
-            "Turn on lava view, cast into lava, look at the bobber"
+            "Turn on lava view, cast into lava, look at the bobber",
+            "Start /sbu record, type /pity, hover two fish you caught"
           ],
           "judge": [
             "Trophy counts match Odger",
-            "Lava see-through, bobber and creatures visible"
+            "Lava see-through, bobber and creatures visible",
+            "Pity: ours says as much as /pity or more, never less"
           ],
           "features": [
             "fish-trophy-tracker",
@@ -5724,7 +5751,8 @@
             "Start /sbu record, fish until a trophy frog",
             "Open the game's trophy frog collection menu",
             "Hover a few frogs, note their tier lines",
-            "Compare the Lotus on a frog with Ribery's trade"
+            "Compare the Lotus on a frog with Ribery's trade",
+            "Type /pity, hover two frogs, one with a Gold caught"
           ],
           "judge": [
             "Frog catch line matches chat.fishing.trophy_frog",
@@ -5733,6 +5761,7 @@
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
             "Lotus on the tooltip is what Ribery gives",
+            "Next pity is never less than /pity says",
             "New frog title once; duplicate line shows (#n · duplicate)"
           ],
           "features": [
@@ -6550,13 +6579,17 @@
             "Add Mining Speed to Stats in /tab and open /hotm",
             "Aim a drill at Jade, then use Mining Speed Boost",
             "Aim at Ruby, Topaz and one 0.27 gem; time one block",
-            "Turn on Smooth cracks, mine a few blocks, then turn it off"
+            "Turn on Smooth cracks, mine a few blocks, then turn it off",
+            "Open the F3 network chart, turn on Thick green outline",
+            "Mine ten blocks, use an ability, then swap the drill"
           ],
           "judge": [
             "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
             "Boost changes the estimate when tab speed rises",
-            "Last crack shows about when the block goes, never after"
+            "Last crack shows about when the block goes, never after",
+            "Outline turns thick just before a block goes, not sooner",
+            "No thick outline right after an ability or a lag spike"
           ],
           "features": [
             "mine-breakpoints"
@@ -7245,6 +7278,31 @@
           "optional": true
         },
         {
+          "id": "foraging_tree_regrow",
+          "title": "Tree timers",
+          "where": "Galatea, then Torrhus Canyon",
+          "todo": [
+            "Record with /sbu record",
+            "Cut a small and a big Fig Tree and wait at each",
+            "Do the same with a Mangrove Tree",
+            "Stand inside the trunk while one grows back",
+            "Watch somebody else cut a tree",
+            "Look at a tree with a Tree Protection Order",
+            "Torrhus Canyon: cut a Helix Tree and wait"
+          ],
+          "judge": [
+            "The countdown ends when the last log is back",
+            "Whether the logs hurt or push you",
+            "The line leads to a tree that stands",
+            "Nothing leads to the protected tree",
+            "All of it ends about two minutes after the last tree"
+          ],
+          "enable": [
+            "foraging.tree_regrow"
+          ],
+          "optional": true
+        },
+        {
           "id": "foraging_quiet",
           "title": "Foraging sounds",
           "where": "Galatea, Torrhus Canyon and the Park",
@@ -7853,7 +7911,11 @@
             "Type /sbu area icy and stay until your hearts freeze",
             "Watch Cold on the Mining panel, then leave the biome",
             "Type /sbu area safari bells, visit one, then skip and back",
-            "Look at a Sparkling critter and the captured count"
+            "Look at a Sparkling critter and the captured count",
+            "Break a Snoozle wall, a mound and an ice wall",
+            "Feed a Scrappy the food named over it",
+            "Ask a Hunter for his trade, then find his item",
+            "Summon the Doomspiral, throw at Catch now"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -7870,7 +7932,10 @@
             "One small line per bell, then on to the next",
             "Ring a bell and note any chat line",
             "Note any Sparkling critter and its tag",
-            "Check the Hideyho lines (foraging.hideyho.*)"
+            "Check the Hideyho lines (foraging.hideyho.*)",
+            "To do on the card fits the biome and counts down",
+            "The food was right, and Catch now came in time",
+            "The Hunter's trade came back once you had the item"
           ],
           "features": [
             "hunt-safari",

@@ -46,7 +46,7 @@ Wrong words fixed: two autocomplete switches named friends and lobby players but
 ## Open, with the reason
 
 - ~~"Your XP" beside level costs in menus (SkyHanni, on by default).~~ Built: `everyday.level_cost`.
-- Crosshair in third person, ~~no heart bobbing~~ (there already: Steady vanilla hearts in `performance`), ~~choice of time formats (Skysoft, SkyHanni)~~ (one for the whole mod since round 18): small, not reached.
+- ~~Crosshair in third person~~ (built: `performance.hud_fixes.back` and `.front`), ~~no heart bobbing~~ (there already: Steady vanilla hearts in `performance`), ~~choice of time formats (Skysoft, SkyHanni)~~ (one for the whole mod since round 18): all there now.
 - Scoreboard symbols: no written description was found in docs/; not investigated.
 - Discord status buttons to SkyCrypt and Elite (SkyHanni, on by default): a public profile link is Marc's decision.
 - Skill XP: SkyHanni has an all-skills list, overflow levels and a pause time per skill. Left to the skill goals team.
@@ -56,7 +56,7 @@ Whole features of their own with no row in docs/parity.md (not built here; the u
 - ~~Muted narrator warning (SkyHanni, on by default).~~ Built in round 18.
 - ~~Cake Counter: soul found and offline changes (SkyHanni).~~ There already: `everyday.cake_counter`.
 - Century Party invitation highlighter, party member outline ~~and a party prompt after `/boop`~~ (built) (SkyHanni).
-- Death sounds (Skysoft), ~~speed presets~~, rare drop effects (Skyblocker), ~~Wizard Portal "Earned by" lore (SkyHanni)~~ (built).
+- Death sounds (Skysoft), ~~speed presets~~, ~~rare drop effects (Skyblocker)~~ (built: `everyday.chat_alerts.animation`), ~~Wizard Portal "Earned by" lore (SkyHanni)~~ (built).
 
 ## Same or better here (checked by setting name, not live)
 
@@ -90,9 +90,9 @@ sound list plays what you turn down.
 There already: the Cake Counter (gain since the last visit, soul found), and a speed per crop. Tab fills the speed of the crop
 on the Rancher's Boots sign (`garden.farm_guide`), and a command key can send `/setmaxspeed 327` under a condition.
 
-Not built: rare drop effects. The rare drop card, title, picture and sound say the same without covering the screen, and
-the totem animation needs a new hook in `platform`. Party member outlines, death sounds and the crosshair in third
-person were not reached.
+Not built then: rare drop effects, party member outlines and death sounds. The totem animation for a rare drop came later
+(#1522, `everyday.chat_alerts.animation`, off by default). The crosshair in third person was listed here by mistake:
+`performance.hud_fixes` has it ("Show crosshair in back view" and "Show crosshair in front view", both off).
 
 ### Settings per island: a design, not built
 

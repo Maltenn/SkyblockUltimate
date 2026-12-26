@@ -3277,7 +3277,7 @@ read more than 20 ticks after it appeared: its timer starts from its real age. A
 as a hatch only when a same-name mob appears within three blocks within one second.
 
 While a rare mob of yours (rare sea creatures, Diana's rare mobs) or your slayer boss is in a cocoon, our own
-command keys, the wheel and quick navigation ask before a warp: press the same one again within five
+command keys, the wheel, quick navigation and the warp screen ask before a warp: press the same one again within five
 seconds. Commands you type always go, and so do buttons that already asked. The hold ends when the mob hatches, a second after it
 should have, or when you leave. A warp behind your own `/sbu alias` word is not recognized.
 
@@ -3860,7 +3860,28 @@ The [catalogue](../features/fishing/src/main/resources/data/fishing/trophy_fish.
 Adept, Expert and Master need 18 at Silver+, Gold+ and Diamond respectively. A higher tier
 qualifies without filling lower cells. Each rank upgrades Hunter Armor, Odger's Tooth and the
 sack. Novice unlocks Thunder, Adept unlocks Lord Jawbus and Master adds Diamond the Fish.
-Gold pity is catch 100 of a species without Gold and Diamond pity is catch 600 without Diamond.
+
+#### Pity (#1522)
+
+After 100 catches of one fish without a Gold the next catch is Gold, and after 600 without a Diamond it is Diamond. A Gold
+starts only the Gold count again, a Diamond only the Diamond count, so it repeats for a tier you own. The rule is in
+Hypixel's own `/pity` text (Fandom wiki, *RNG Meter/UI/Pity*, 2026-02-24) and on the Minecraft Wiki's Pity page.
+
+- **Next pity** on the card and beside Odger's menu is the closest certain catch, tiers you miss first: `Moldfin Gold within 6`.
+- The card also has the last fish you caught, `Vanille: Gold within 37 · Diamond within 412`. The same line stands under
+  each fish in Odger's list and under the mouse on the count behind a catch message.
+- **"Within" is the most it can take, never the exact number.** The mod counts what it saw. Catches from before it was
+  installed or from another PC are missing until Odger is read. He adds them to a tier with no catch since he was last read. If the
+  mod saw a Gold since then, they may have come before it and add nothing (`<fish>.gold_fresh`), and a Gold it did not see starts at zero.
+- **Where it can still be too low:** a Gold caught without the mod is unknown until Odger is read, and a double catch the mod missed
+  or counted before #1522 is in the totals as two.
+- A count past the limit contradicts the rule, so nothing is shown for that tier until it is caught.
+- `x2` in a catch line is two fish in the totals but one catch here: whether the game's pity counts both is not known. A Gold counts as a
+  catch without a Diamond and the other way round, as the rule is worded; no recording shows it.
+- Kept per profile in the tracker (`<fish>.gold_since`, `<fish>.diamond_since`), so warps and restarts change nothing.
+
+The game's `/pity` menu has the exact numbers. We do not read it: no recording of ours shows it, and the only mods that read it
+are GPL. The playtest steps `fishing.trophy` and `fishing.trophy_frogs` record it.
 
 The profile tracker seeds known counters from `trophy_fish` once (`seeded=v1`), then counts
 shared catch messages independently. Odger replaces each complete four-tier row, even downward.
@@ -3902,7 +3923,8 @@ lava rod in hand for 30 seconds. His place is from SkyHanni-REPO, not checked li
 | `cells`, `fish_found`, `total`, `session_new`, `last_new` | Filled cells, species, profile catches, new cells caught this session and latest new fish/tier |
 | `rank`, `next_rank`, `next_progress`, `next_goal`, `next_missing` | Earned rank and next target with up to `rows` names. Next fields are absent at Master |
 | `odger_rank`, `odger_progress`, `mismatch` | Last observed rank and count, and whether a current comparison disagrees |
-| `pity`, `pity_left` | Guarantee description and remaining catches |
+| `pity`, `pity_left` | The closest certain catch and the most catches it can take |
+| `pity_fish`, `pity_gold_left`, `pity_diamond_left` | The last fish caught and the most catches to its next certain Gold and Diamond |
 | `duplicates_held`, `keep_held`, `sell_held`, `fillet_magmafish`, `fillet_coins` | Item counts by recommendation and projected fillet proceeds |
 | `synced`, `synced_minutes`, `stale` | Profile read status, minutes since last read if known, and reminder status |
 | `hud_enabled`, `tier_masks` | Display switch and one hex digit per catalogue row with Bronze through Diamond in bits 0–3 |
@@ -3916,6 +3938,7 @@ catching it again is not called new.
 
 **Not verified yet**
 
+- Record `/pity` on the Crimson Isle and compare it with the numbers here: ours may be higher, never lower.
 - Record both possible Trophy Fish titles, Odger's main menu, marks and tier lore, hidden fish,
   reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
 - On an Ironman profile, check that no fish is marked for sale and that the coins match what an NPC
@@ -3955,6 +3978,13 @@ title and rare sound. A new tier of a known
 frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
 Nothing is shared or sent to the server.
 
+**Next pity** works as for [Trophy Fish](#pity-1522), but only for tiers you never caught: Gold after 50 catches and
+Diamond after 150, a Common Frog after 100 and 300. The Minecraft Wiki's Trophy Frog page gives the rule, patch 0.28
+(2026-12-08) halved the Diamond numbers, and its table still has the old ones. Whether the count starts again for a tier you own is
+written nowhere, so nothing is shown there. A frog first seen in your inventory is no catch for this count, nor is the second of an `x2`
+line. A save from before this count does not know which tiers came from the inventory, so it leaves out one catch for each tier you own
+until the collection is opened.
+
 The first missing frog on the card and in the menu panel says how to catch it, commonest first
 (NotEnoughUpdates-REPO item texts).
 
@@ -3975,7 +4005,7 @@ readers still count them, `silver` Silver ones too. The mouse over the count sho
 The `trophy_frogs` tracker stores profile totals. Values under `trophy_frog.` include `cells`
 (out of 48), `found` (out of 12), `total`, `session_new`, `last_new`, `missing` (names joined by
 ` · `), `tier_masks` (one hex digit per frog, Bronze in the low bit), `synced`, `synced_minutes`
-(absent until sync), `held_lotus` (Lotus for the frogs in your inventory), `recent` and `hud_enabled`. Triggers share the prefix and include
+(absent until sync), `held_lotus` (Lotus for the frogs in your inventory), `pity` and `pity_left` (the closest certain catch), `recent` and `hud_enabled`. Triggers share the prefix and include
 `new_tier` (frog, tier, cells, new_frog, source of chat/discovery/item), `duplicate` (frog, tier,
 count), `complete` and `synced` (changed row count).
 
@@ -3987,7 +4017,8 @@ each frog bites. The two island checks are provisional.
 
 #### Not done yet
 
-Rarities, odds, locations, pity, rewards and Trophy Frog King emblem requirements lack evidence.
+Rarities, odds, locations, rewards and Trophy Frog King emblem requirements lack evidence. So does whether a frog's pity
+starts again after a Gold or Diamond.
 Fishing profit excludes frog items and catch streaks exclude frog lines.
 
 ### Command keys (platform, `/sbu key`)
@@ -8063,7 +8094,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [presents](#presents-in-the-lobbies-worldlobby_hunt) in a lobby after a click | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [Egglocator](#hoppity-eggs-worldhoppity_eggs), [wooden buttons](#wooden-buttons-worldrift_buttons) after a hit | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
-| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, the [next tree](foraging.md#tree-timers-and-next-tree-foragingtree_regrow) after you cut one down, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests), the pad after a [refused warp](#areas) | On by default, and the task waits as long as it has to. The refused warp asked for no line |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |

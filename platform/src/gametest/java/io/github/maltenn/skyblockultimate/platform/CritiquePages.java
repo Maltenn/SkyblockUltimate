@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
+import io.github.maltenn.skyblockultimate.features.everyday.WarpPicture;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
@@ -131,7 +132,7 @@ final class CritiquePages {
             fillPlaces();
             for (String look : Looks.LEVELS) {
                 wear.accept(look);
-                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::areas, this::waypoints, this::keys, this::lists,
+                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::areas, this::warps, this::waypoints, this::keys, this::lists,
                         this::studio, this::sounds, this::itemLook, this::auctions, this::more, this::rooms, () -> styles(look))
                         .forEach(this::each);
             }
@@ -253,6 +254,30 @@ final class CritiquePages {
         shot.accept("storage-list-tip");
         context.runOnClient(c -> settings().reset(StorageBrowser.GRID));
         close();
+    }
+
+    /** The islands with their warps: nothing known, some locked and kept at the top, a search, and the pointer on one. */
+    private void warps() {
+        island("hub", "Hub");
+        page("warps", "warps");
+        var travel = new SimpleContainer(54);
+        List<String> open = List.of("hub", "garden", "barn", "park", "spider", "golem", "deep", "dwarves", "museum", "castle", "dungeon_hub");
+        List<String> locked = List.of("crypts", "da", "end", "void", "nether", "kuudra", "nucleus", "rift", "lotus", "jungle", "desert");
+        int slot = 9;
+        for (String warp : open) travel.setItem(slot++, SbuClientGameTest.skyblockItem(Items.PAPER, "", "§aPlace", "§8/warp " + warp, "", "§eClick to warp!"));
+        for (String warp : locked) travel.setItem(slot++, SbuClientGameTest.skyblockItem(Items.PAPER, "", "§aPlace", "§8/warp " + warp, "", "§cWarp not unlocked!"));
+        menu("Fast Travel", travel);
+        context.runOnClient(c -> settings().set(WarpPicture.FAVORITES, "garden museum crypt hub"));
+        page("warps", "warps-locked");
+        type("cr");
+        shot.accept("warps-search");
+        page("warps zzz", "warps-none");
+        page("warps", null);
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.waitTicks(4);
+        shot.accept("warps-keyboard");
+        close();
+        context.runOnClient(c -> settings().reset(WarpPicture.FAVORITES));
     }
 
     private void areas() {

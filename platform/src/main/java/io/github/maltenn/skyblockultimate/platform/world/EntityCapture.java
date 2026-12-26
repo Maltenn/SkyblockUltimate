@@ -316,6 +316,19 @@ public final class EntityCapture {
         }
     }
 
+    private void captureText(Display.TextDisplay text, List<Facts.SeenEntity> seen) {
+        try {
+            var state = text.textRenderState();
+            if (state == null || text.isInvisible()) return;
+            seen.add(new Facts.SeenEntity(text.getId(), Facts.SeenEntity.TEXT, state.text().getString(), text.getX(),
+                    text.getY(), text.getZ(), 0, 0));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.textsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Floating texts unavailable this session", failure);
+        }
+    }
+
     private static final String TEXTURE = "texture:";
 
     /** The watched id an item display draws, or null. The stack stays the same object until the server changes it. */
@@ -527,7 +540,7 @@ public final class EntityCapture {
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
         var cases = mobs.watchedEncased();
-        boolean arrows = mobs.arrowsWatched();
+        boolean arrows = mobs.arrowsWatched(), texts = mobs.textsWatched();
         var carried = mobs.watchedCarried();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
@@ -616,6 +629,7 @@ public final class EntityCapture {
                 if (arrows && entity instanceof Display.TextDisplay text && mobs.arrowsWatched()) {
                     captureArrow(text, player, seen);
                 }
+                if (texts && entity instanceof Display.TextDisplay text && mobs.textsWatched()) captureText(text, seen);
                 if (!shown.isEmpty() && entity instanceof Display.ItemDisplay display && mobs.shownItemsAvailable()) {
                     captureShown(display, shown, seen);
                 }

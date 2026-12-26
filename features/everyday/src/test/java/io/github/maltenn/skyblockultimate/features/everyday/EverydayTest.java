@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -326,7 +329,19 @@ class EverydayTest {
     }
 
     private String card() {
-        return plain(harness.hud().widget(Id.of("everyday.event_timers")).content().apply(values));
+        var content = harness.hud().widget(Id.of("everyday.event_timers")).content();
+        String opened = plain(content.apply(new ValueReader() {
+            @Override public <T> Optional<T> get(ValueKey<T> key) {
+                return key.equals(HudWidget.EXPANDED) ? Optional.of(key.type().cast(true)) : values.get(key);
+            }
+
+            @Override public Optional<Object> get(Id id) {
+                return id.equals(HudWidget.EXPANDED.id()) ? Optional.of(true) : values.get(id);
+            }
+        }));
+        assertEquals(opened.lines().findFirst(), plain(content.apply(values)).lines().findFirst(), "closed, it shows the first line");
+        assertEquals(1, plain(content.apply(values)).lines().count(), "and makes no other");
+        return opened;
     }
 
     @Test

@@ -22,6 +22,7 @@ public final class CommandSend {
     private final Supplier<Optional<String>> held;
     private final Consumer<String> ask;
     Consumer<String> sink = command -> Minecraft.getInstance().player.connection.sendCommand(command);
+    BooleanSupplier playing = () -> Minecraft.getInstance().player != null;
 
     /**
      * @param held a rare mob of the player's in a cocoon, which a warp would leave behind
@@ -39,6 +40,11 @@ public final class CommandSend {
         return send(command, source, suffix, false);
     }
 
+    /** For a screen, which covers the line on the HUD: what the player has to do first goes to {@code ask} instead. */
+    public boolean send(String command, String source, Consumer<String> ask) {
+        return send(command, source, "", false, ask);
+    }
+
     /** Answers a question of the server that is no command, as a click on it in chat does. One packet, same gate. */
     public boolean click(ClickEvent.Custom event, String source) {
         var player = Minecraft.getInstance().player;
@@ -50,8 +56,12 @@ public final class CommandSend {
 
     /** @param confirmed whether the player was already asked about this one */
     public boolean send(String command, String source, String suffix, boolean confirmed) {
+        return send(command, source, suffix, confirmed, ask);
+    }
+
+    private boolean send(String command, String source, String suffix, boolean confirmed, Consumer<String> ask) {
         String text = CommandKeys.normalize(command);
-        if (text.isEmpty() || !onHypixel.getAsBoolean() || Minecraft.getInstance().player == null) return false;
+        if (text.isEmpty() || !onHypixel.getAsBoolean() || !playing.getAsBoolean()) return false;
         long now = System.currentTimeMillis();
         var mob = held.get();
         if (!confirmed && hold.stop(text, mob, now)) {

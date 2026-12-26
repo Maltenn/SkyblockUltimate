@@ -7,35 +7,62 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.time.Duration;
 import java.util.*;
 
-record HoppityEggCard(List<String> rows, List<String> details) {
+/**
+ * What the card says, as numbers: it is made every second and its words only when it is drawn. Times are cut to what is
+ * shown, so that two cards are equal as long as they read the same.
+ */
+record HoppityEggCard(List<Egg> eggs, EggMeal next, long ends, long slots, Map<String, String> counts, String progress) {
+    /** {@code left} until it comes again, or until the Hunt ends when it was the {@code last} one. */
+    record Egg(EggMeal meal, EggBook.State state, long left, boolean last) {}
+
+    private static final EggMeal[] MEALS = EggMeal.values();
+
     static String time(long seconds) {
         if (seconds >= 60 && seconds < 3600) return seconds / 60 + "m";
         return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
+    /** The shortest time that {@link #time} shows the same way. */
+    static long shown(long seconds) {
+        return seconds < 60 ? Math.max(0, seconds) : seconds - seconds % (seconds < 86_400 ? 60 : 3_600);
+    }
+
     static HoppityEggCard create(EggClock clock, EggBook book, EggMeal next, long slots,
                                   Map<String, String> counts, String progress) {
-        List<String> rows = new ArrayList<>();
-        List<String> details = new ArrayList<>();
-        for (var meal : EggMeal.values()) {
-            var state = book.state(meal, clock);
+        var eggs = new Egg[MEALS.length];
+        for (var meal : MEALS) {
             long spawn = book.next(meal, clock);
-            String left = time((spawn == 0 ? clock.end() : spawn) - clock.now());
-            if (state == EggBook.State.READY) rows.add(meal.label + " · Ready · " + left + " left");
-            String status = state == EggBook.State.UNKNOWN ? "not seen" : state.name().toLowerCase(Locale.ROOT);
-            details.add(meal.label + " · " + status + (spawn == 0 ? " · last one" : " · next " + left));
+            eggs[meal.ordinal()] = new Egg(meal, book.state(meal, clock),
+                    shown((spawn == 0 ? clock.end() : spawn) - clock.now()), spawn == 0);
         }
-        if (next != null) rows.add(next.label + " · in " + time(book.next(next, clock) - clock.now()));
+        return new HoppityEggCard(List.of(eggs), next, shown(clock.end() - clock.now()), slots, counts, progress);
+    }
+
+    List<String> rows() {
+        List<String> rows = new ArrayList<>();
+        for (var egg : eggs) {
+            if (egg.state == EggBook.State.READY) rows.add(egg.meal.label + " · Ready · " + time(egg.left) + " left");
+        }
+        if (next != null) rows.add(next.label + " · in " + time(eggs.get(next.ordinal()).left));
         if (!progress.isEmpty()) rows.add(progress);
-        details.add("Hunt ends · in " + time(clock.end() - clock.now()));
+        return rows;
+    }
+
+    List<String> details() {
+        List<String> details = new ArrayList<>();
+        for (var egg : eggs) {
+            String status = egg.state == EggBook.State.UNKNOWN ? "not seen" : egg.state.name().toLowerCase(Locale.ROOT);
+            details.add(egg.meal.label + " · " + status + (egg.last ? " · last one" : " · next " + time(egg.left)));
+        }
+        details.add("Hunt ends · in " + time(ends));
         details.add(slots > 0 ? "Hitman · " + slots + (slots == 1 ? " slot free" : " slots free")
                 : slots == 0 ? "Hitman is full, missed eggs are lost" : "Hitman slots not read yet");
         counts.forEach((id, count) -> details.add(AreaList.island(id) + " · " + count + " found"));
-        return new HoppityEggCard(rows, details);
+        return details;
     }
 
     Element render(boolean expanded) {
-        return Ui.card("Hoppity eggs", (expanded ? details : rows).stream().map(HoppityEggCard::row).toArray(Element[]::new));
+        return Ui.card("Hoppity eggs", (expanded ? details() : rows()).stream().map(HoppityEggCard::row).toArray(Element[]::new));
     }
 
     /** "Lunch · Ready · 12m left": the first part is the label, the rest its value. */

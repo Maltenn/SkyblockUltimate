@@ -107,8 +107,15 @@ public interface VisibleBlocks {
      */
     @Experimental
     default boolean clearTo(Vec3 feet, Vec3 point) {
-        return available() && pathHit(List.of(feet.add(0, 1.62, 0), point)).isEmpty();
+        return available() && shown(point) && pathHit(List.of(feet.add(0, 1.62, 0), point)).isEmpty();
     }
+
+    /**
+     * Whether the server shows the ground at this point right now. Where it does not, a clear line proves nothing: a
+     * part of the world that is not there yet looks like air.
+     */
+    @Experimental
+    default boolean shown(Vec3 point) { return true; }
 
     default boolean available() { return false; }
 }

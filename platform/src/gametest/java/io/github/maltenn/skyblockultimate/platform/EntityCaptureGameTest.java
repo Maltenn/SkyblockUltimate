@@ -61,6 +61,7 @@ final class EntityCaptureGameTest {
             watches.add(mobs().watchFrames(Set.of("minecraft:arrow")));
             watches.add(mobs().watchWorn(Set.of(HELMET)));
             watches.add(mobs().watchShown(Set.of("minecraft:emerald")));
+            watches.add(mobs().watchTexts());
             watches.add(mobs().watchBlocks(Set.of("minecraft:diamond_block", "minecraft:gold_block")));
             watches.add(mobs().watchBodies(Set.of("minecraft:fishing_bobber")));
         });
@@ -178,6 +179,11 @@ final class EntityCaptureGameTest {
                 && mobs().shownItems().getFirst().position().equals(new Vec3(2.5, 181, 3.5))));
         run("data merge entity @e[type=item_display,tag=sbu_capture,x=2.5,y=181,z=3.5,distance=..1,limit=1] {item:{id:\"minecraft:stick\",count:1}}");
         check.accept("and no more once it shows something else", until(() -> mobs().shownItems().isEmpty()));
+        summon("text_display 1.5 181 3.5", "text:\"Tree Protection Order\"");
+        check.accept("the words of a text display are read", until(() -> mobs().texts().stream()
+                .anyMatch(t -> t.text().equals("Tree Protection Order") && t.position().equals(new Vec3(1.5, 181, 3.5)))));
+        run("kill @e[type=text_display,tag=sbu_capture]");
+        check.accept("and gone with it", until(() -> mobs().texts().isEmpty()));
     }
 
     private void ground() {

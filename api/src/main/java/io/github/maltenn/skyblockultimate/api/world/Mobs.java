@@ -268,6 +268,18 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Read the words of floating text displays while holding {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchTexts() {
+        return () -> {};
+    }
+
+    /** Floating text displays from the latest read, line breaks as spaces, only while someone watches them. */
+    @Experimental
+    default List<NameTag> texts() {
+        return List.of();
+    }
+
     /** Read items that unnamed stands show inside these vanilla blocks while holding {@link #need()}: stands
      * with nothing but the item on their head. Only items the player can see right now, through air and
      * see-through blocks, are read: never one behind or inside an opaque block. Close to release. */
