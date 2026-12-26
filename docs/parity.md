@@ -190,6 +190,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-26 11:47: nothing landed yet, no finished worker or open PR waited. The Garden guide's re-check (PR #1542) showed that Pest profit counts other income as kill coins. Started pest-kill-coins (#1543) with Codex. Nothing else is ready.
 - 2026-12-26 10:18: PR #1541 merged: perf-close-particles (#1540, Codex). Local gate, GitHub CI and its client game test green; not checked on Hypixel. Issue closed. Nothing started: every open row waits for Marc, Lucas, a recording or an outside service. 612 parity features merged.
 - 2026-12-26 09:45: nothing landed, no finished worker or open PR waited. PR #1539 (another thread) reviewed our last four batches and named one new SkyHanni feature we lack: hiding particles close to the eyes. Started perf-close-particles (#1540) with Codex. Nothing else is ready.
 - 2026-12-26 06:48: PR #1538 merged: nucleus-bring (#1536) and museum-goal (#1537), both Codex. CI, its client game test and the gate of the 06:36 run were green; nothing checked on Hypixel. Issues closed, worktrees nucleus-bring, museum-goal and batch-0604 removed. Nothing started: no row is `next`, no new issue since the 06:36 run, and what is left waits for recordings, a server, or Marc and Lucas. Codex is free (2% used).
@@ -925,6 +926,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-pest-alert | Pest threshold notification | SH | done | high | S | done | Configurable count-based title. |
 | farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | done | PR #343 (#333). Needs recording. Plot numbers exist without dedicated world markers. |
 | farm-pest-profit | Pest drops and profit | SH | missing | med | M | done | #618, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:15. Track vacuum loot and hourly returns. |
+| pest-kill-coins | Pest profit without wrongly counted kill coins | SH | partial | med | S | codex | #1543, started 2026-12-26 11:45. A kill pays 1 coin since 0.27.2 (Garden guide, PR #1542), so the 1,000 to 10,000 coin window can only catch other income. |
 | farm-pest-traps | Full and empty pest trap warnings | SH | done | high | S | done | Existing trap status reader and alerts. |
 | farm-spray | Spray, repellent and attractant details | SH | partial | high | S | done | PR #309 (#305). garden.sprays with spray advice; needs recording. |
 | farm-vacuum | Vacuum contents and capacity | SH/SB | missing | med | M | done | PR #670 (#657). `garden.vacuum`; calling Phillip and shop value left out. Needs recording. |
