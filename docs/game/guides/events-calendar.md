@@ -20,7 +20,7 @@
 
 1. **A SkyBlock year is 5 days and 4 hours.** So a yearly event comes back at the same distance, four hours later in the day.
 2. **Never miss the New Year Cake.** It is free, takes a minute, and that year's cake is never given out again.
-3. **Next, Season of Jerry** (one hour, free gifts) and **the Spooky Festival** (one hour, up to 225 SkyBlock XP in all).
+3. **Next, the Spooky Festival** on 12-28 23:35 UTC (one hour, up to 225 SkyBlock XP in all) and **Season of Jerry** on 12-30 15:15 (one hour, free gifts).
 4. **Harvest Feast runs for 31 hours.** You take part by farming the four crops in season.
 5. **Until 31 December only:** Jerry's Workshop is open all day, Einary sells the gift talismans, and Generow pays for gifting.
 6. **Year of the Witch** gives 105 SkyBlock XP but comes only every 62 days. The next starts on **4 January 2027**.
@@ -29,7 +29,7 @@
 
 ## The next dates (UTC) *(ours)*
 
-Still to come in Year 533: **Season of Jerry 12-25 11:15** and the **New Year Cake 12-25 12:55**.
+Year 534 began on 12-25 13:55. It is the **[Year of the Seal](#seal)**, until 12-30 17:55.
 
 | Event | Length | Year 534 | Year 535 | Year 536 | Year 537 |
 | --- | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ Each returns every 12 SkyBlock years, that is **every 62 days**, and lasts one S
 
 | Event | Next start | End | Do this |
 | --- | --- | --- | --- |
-| **Seal** (Year 534) | 2026-12-25 13:55 | 12-30 17:55 | Fish for beach balls, keep them in the air |
+| **Seal** (Year 534) | running since 2026-12-25 13:55 | 12-30 17:55 | Fish for beach balls, keep them in the air |
 | **Witch** (Year 536) | 2027-01-04 21:55 | 01-10 01:55 | Collect 64 of each ingredient and drink every stew |
 | **Pig** (Year 539) | 2027-01-20 09:55 | 01-25 13:55 | Bring Shiny Pigs back to their orb |
 

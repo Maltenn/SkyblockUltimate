@@ -15,7 +15,7 @@
 
 ## The short version
 
-1. **Check who is in office.** The ritual runs only with Diana's perk Mythological Ritual, as mayor or as **minister**. **It is on now:** she is minister to Paul until **2026-12-26 19:15 UTC**. She is not a candidate in the election that ends then.
+1. **Check who is in office.** The ritual runs only with Diana's perk Mythological Ritual, as mayor or as **minister**. She is minister to Paul until **2026-12-26 19:15 UTC**. **After that it is off** until at least 2026-12-31 23:15 UTC, because she is not a candidate in the election that ends then ([planner](mayors.md#planner-to-year-536-utc-ours)).
 2. **Go to Diana in the Community Center** (6.5 79 19.5 as mayor; close by as minister). Buy the **Ancestral Spade** (5,000 coins and 32 Gold Ingots) and a **Common Griffin** (bring 25,000 coins).
 3. **Summon the Griffin, hold the spade in the Hub and right-click.** Follow the trail, left-click the marked grass block, kill what comes out, dig again, follow the arrow.
 4. **Sell Griffin Feathers.** One feather is about 121,000 coins, and two of three treasures are a feather. That pays your first upgrades.

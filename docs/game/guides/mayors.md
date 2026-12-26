@@ -1,7 +1,7 @@
 # Mayors and ministers
 
 > **Topic:** what each mayor and minister changes, what to do and what to hold back in each term, voting, and a planner to Year 536 · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (section 4) · Neighbours: [events calendar](events-calendar.md), [Diana](diana.md), [trading](trading.md)
-> **Checked:** 2026-12-25 · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
+> **Checked:** 2026-12-26 (votes only) · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). The [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7) page (895240) is only a stub.
@@ -17,7 +17,7 @@
 1. **Look at the calendar menu** (`/calendar`) when a term starts. Read the **perks**, not only the name: a mayor may come with one perk or with all of them.
 2. **Read the minister too.** Second place adds one perk, and it can be the big one: Cole in second place can bring the whole Mining Fiesta, Diana the burrows.
 3. **Now, to 2026-12-26 19:15 UTC:** Paul with all three perks, and Diana as minister with the Mythological Ritual. Run dungeons and dig burrows.
-4. **Next, probably Aatrox:** he had 62% of the votes on 24 December, with half-price slayer quests and Pathfinder. Finnegan was second with the Grand Feast.
+4. **Next, almost surely Aatrox:** he had 62% of the votes on 26 December at 03:27 UTC, 16 hours before the count, with half-price slayer quests and Pathfinder. Finnegan was second with the Grand Feast.
 5. **Save the fitting work for the fitting mayor:** slayers for Aatrox, long forges for Cole, sharks for Marina, a new dungeon floor for Paul, NPC shopping for Diaz.
 6. **Do not wait for a mayor to do your daily things.** Most of them come back after about eight terms, which is six weeks *(ours)*.
 7. **Vote every year.** It is free and takes a minute. With Clerk Seraphine in your Abiphone you can vote by phone, and she calls you when voting opens.
@@ -259,17 +259,17 @@ The same for every mayor. Add the hours to the start of the term *(ours)*.
 | Year 535 | 01-02 06:15 to 01-06 03:15 | 01-06 03:15 to **01-11 07:15** | Regular | Save Alchemy and Enchanting for Derpy only if you would not miss them |
 | **Year 536** | **01-07 10:15** to 01-11 07:15 | 01-11 07:15 to **01-16 11:15** | **Special: Derpy by the old order** | Look at the ballot on 7 January. If he leads, prepare as listed below by the 11th |
 
-**The ballot of Year 533** at 2026-12-24 02:11 UTC, of 884,710 votes:
+**The ballot of Year 533** at 2026-12-26 03:27 UTC, of 1,319,330 votes (Hypixel's election data, 16 hours before the count):
 
 | Candidate | Votes | Perks shown (✯ minister perk) |
 | --- | --- | --- |
-| Aatrox | 544,528 (62%) | SLASHED Pricing, ✯ Pathfinder |
-| Finnegan | 168,137 (19%) | ✯ Grand Feast |
-| Marina | 132,063 (15%) | ✯ Double Trouble |
-| Cole | 23,437 | ✯ Mining XP Buff |
-| Foxy | 16,545 | ✯ A Time for Giving |
+| Aatrox | 817,461 (62%) | SLASHED Pricing, ✯ Pathfinder |
+| Finnegan | 245,955 (19%) | ✯ Grand Feast |
+| Marina | 187,168 (14%) | ✯ Double Trouble |
+| Cole | 43,289 (3%) | ✯ Mining XP Buff |
+| Foxy | 25,457 (2%) | ✯ A Time for Giving |
 
-Finnegan and Marina are close enough that the minister is open. With Finnegan you can earn and spend Kernels for a whole year. Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price bosses for their drops and do not count on extra XP.
+Finnegan is the likely minister: his lead over Marina grew from 36,000 votes on the 24th to 59,000 on the 26th. It is not final before the count. With Finnegan you can earn and spend Kernels for a whole year. Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price bosses for their drops and do not count on extra XP.
 
 **Before Derpy** (by 2027-01-11 07:15 UTC): do the list in [his section](#derpy-special-always-4-perks), claim every sold auction and filled sell offer, and finish slayers and dungeon goals that are already hard for you.
 
@@ -306,7 +306,7 @@ Finnegan and Marina are close enough that the minister is open. With Finnegan yo
 ## Open questions
 
 1. **Who takes Scorpius' turn** in Year 552, and does the old order hold for Years 536 and 544? MCW still marks its table as speculated.
-2. **Who won on 2026-12-26?** The votes here are from the morning of the 24th. Update the planner after the count.
+2. **Who won on 2026-12-26?** The votes here are from 03:27 UTC that day, before the count. Update the planner after the count.
 3. **Does Marauder depend on when you run or when you open?** No page says it, so do not save runs at Croesus for Paul.
 4. **Mayor visitors:** how often they come is not written anywhere.
 5. **Jerry and burrows:** Fandom says burrows cannot be reset in his Diana step. MCW no longer has that line, and no patch note explains it.

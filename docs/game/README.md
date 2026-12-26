@@ -40,7 +40,7 @@ feature ideas for a mod, and open questions.
 Step-by-step guides (how to do things, in what order, and when each fact last changed) live in
 [guides/](guides/README.md), with a coverage list (topics, status, priority) and a research log.
 All 49 are written and were checked by a second reader on 2026-12-25; the [coverage list](guides/README.md#coverage)
-says what is still open in each. They read [both wikis whole](guides/read-sources.md), the second being
+says what is still open in each, and [what Hypixel has announced](guides/README.md#announced-not-in-the-game-yet) but not released. They read [both wikis whole](guides/read-sources.md), the second being
 <https://hypixelskyblock.minecraft.wiki/>. Where a guide and an area file differ, the later Checked date wins.
 
 - [Every Abiphone contact](guides/abiphone-contacts.md)
