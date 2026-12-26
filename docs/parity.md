@@ -747,6 +747,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-slug-timer | Slugfish timer | SH/Feesh | missing | med | S | done | #1387, `fishing.slugfish`. Needs a recording: when the clock starts. |
 | fish-dye-meter | Fishing dye odds | Feesh | missing | low | S | done | #1387. Odds from the community. |
 | fish-frog-lotus | Lotus value of trophy frogs | SH | missing | low | S | done | #1387. |
+| fish-trophy-pity | Catches left to a certain Gold and Diamond, per Trophy Fish and Frog | rfu | missing | med | S | done | #1522. Counted from catches, `/pity` itself is not read. Needs a recording of it. |
 | fish-spawn-immunity | Fresh boss still immune | Feesh | missing | low | S | done | #1387. Needs a recording: the five seconds. |
 | fish-hide-near-bobber | Hide players at your bobber | SH | missing | med | S | done | #1387, off by default. |
 | fish-quiet-common | See-through common sea creatures | SH | missing | med | M | done | #1388, `fishing.quiet_common`, off by default. |
@@ -808,6 +809,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-monolith | Dark Monolith location checklist | SH | done | low | M | done | PR #1018 (#1007). `mining.monolith`, spots learned by the player. No coordinates bundled: Skyblocker (LGPL-3.0-or-later) has 14, the same open question for Marc as `nav-relics`. Needs recording. |
 | mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | done | #617, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:14. Combine recurring mining tasks and timers. |
 | mine-breakpoints | Mining speed tick breakpoints per block | CW | missing | high | M | done | #467. Done 2026-12-17, PR #476. Adds experimental PlayerPosition.target(). Needs recording. |
+| mine-ping-cue | Outline changes once the server has most likely broken the block | ping-offset-miner | missing | med | S | done | #1522, `mining.breakpoints.ping_cue`, off by default. Needs a live check. |
 | mine-efficient-miner | Efficient Miner heatmap for Umber and Tungsten | CW | missing | med | M | done | #729, merged in PR #733 (2026-12-21 13:58); needs recording. #729. Started 2026-12-21 13:03. Promoted 2026-12-18 02:23 to keep 10 queued. Colour visible blocks by how many neighbours one break clears; line of sight only. Brief ready (G:\sbu-manager\briefs\mine-efficient-miner.md), adds the experimental `VisibleBlocks` api; do not run it beside combat-area-effects. |
 | mine-scrap | Suspicious Scrap rate and time to scrap | CW | missing | med | S | done | #601, PR #605 (2026-12-17 22:45; needs recording). #601, started 2026-12-17 22:13. Promoted 2026-12-17 21:20 to keep 10 queued. Scrap per hour and seconds from Mineshaft entry to scrap, best and average. |
 | mine-tunnel-gems | Glacite Tunnels gemstone vein markers | CW | missing | med | S | done | PR #662 (#652). Learns veins; behind on day-one coverage and paths. Needs recording. |
@@ -1158,7 +1160,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hoppity-requirements | Missing rabbits per island | SH | missing | med | M | done | #1380, `everyday.hoppity_collection.island_panel`. Needs a recording: a missing rabbit's page. |
 | hoppity-barn | Rabbit Barn space during the Hunt | SH | missing | low | S | done | #1408, in `items.chocolate_factory`. |
 | hoppity-warp-count | Eggs left per island on Fast Travel | SH | missing | med | S | done | #1379, `world.hoppity_eggs.warp_count`. |
-| hoppity-pity | Eggs left until a guaranteed new Mythic and Divine rabbit | own | missing | med | M | blocked | Waits for a recording of the `/pity` menu: none of the mods in `sources/` reads it. Facts and what counts: docs/game/guides/hoppity.md. |
+| hoppity-pity | Eggs left until a guaranteed new Mythic and Divine rabbit | own | missing | med | M | blocked | Waits for a recording of the `/pity` menu: of the mods in `sources/` only rfu and devonian read it, both GPL. The Fandom wiki page *RNG Meter/UI/Pity* writes the menu out. Facts and what counts: docs/game/guides/hoppity.md. |
 | hoppity-prestige-loss | Chocolate and Time Tower charges a prestige would lose | own | missing | med | S | blocked | Waits for a recording of a prestige: the loss is known from players' posts of 2024 only (docs/game/guides/hoppity.md). |
 | qol-small-reminders | Piggy Bank repair, the last opened minion marked | SH/SO | done | med | M | done | PR #1185, #1177. `items.piggy_bank`; opened minions in `items.minion_helper`, off by default. Live check pending. |
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |

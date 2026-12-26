@@ -1186,6 +1186,32 @@ out above. Only the picture changes: nothing is sent, and the block goes when th
 - Drawn through the experimental `BreakCracks` api. Without its hook (`/sbu diagnostics`, "Block cracks") the game's own
   cracks stay. **Not checked live:** how well the end meets the real break with a high ping.
 
+### Thick outline once a block is broken (`mining.breakpoints.ping_cue`, off)
+
+With a high ping the server breaks a block before you see it go. With this on, the outline of the block you mine turns
+thick, green and lightly filled once the server has most likely broken it. The idea is from ping-offset-miner (CC0); no code is.
+
+- **When:** half your ping after you began (the server hears of it that late), plus the ticks worked out above at the server's
+  speed. The block vanishes for you another half a ping later, so with a low ping there is next to nothing to see.
+- **Ping** is the measured `connection.ping`. Hypixel lists no real ping, so open the F3 network chart once. Else
+  `ping_ticks` above 0 stands in for it. With neither there is no cue.
+- **No cue at all** for a block without a sure hardness (estimates and unknown blocks), without a Mining Speed in the tab list (a typed
+  one does not count), with a tool too weak or unreadable, for a gem or Glacite metal before `/hotm` was opened, and for instant blocks.
+- **Another block or tool** starts over. A speed that changes halfway counts from then on.
+- **Mining Speed Boost and other abilities:** the tab list follows late, so the cue rests from the use and from
+  "has expired!" until a new Mining Speed is read, 5 s at most. **Pickobulus** may take the block itself: 3 s of rest.
+- **Lag:** no cue while the server is silent, for the ten seconds after a freeze, below 10 TPS, or for the block during which the
+  game itself froze. If the block still stands half a second after it should be gone, the cue goes: our time was wrong.
+- On a Precision Mining spot the block breaks earlier than the plain ticks, so the cue comes late there, never early.
+- Color-blind safe colors turn it light blue; the thickness says the same without color. Without the fill when flashes are off.
+- `mining.break_done` is true meanwhile, for a rule with a sound of your own.
+
+**Hypixel's rules** ([research](research/hypixel-rules.md)): it only draws. Nothing is pressed, sent, held back or removed from the
+world, and it says nothing a player could not work out from ping and Mining Speed. It is still timing help beyond the strict
+"cosmetic HUD", which is why it is off by default (design rule 4).
+
+The start of a dig comes from the experimental `PlayerPosition.digging()`. **Not checked live:** whether the cue meets the real break.
+
 ### Block table
 
 [Mining snapshot](game/mining.md) (Fandom, 2026-12-14). For strength S and positive
@@ -1252,7 +1278,7 @@ All values below use the `mining.` prefix and clear when the retained target exp
 `break_power_missing` gives the BP deficit (zero when sufficient). `break_partial`
 flags a missing relevant perk. `break_ticks`, `break_millis` and `break_softcap`
 (exactly four ticks) describe a breakable target. `break_next_ticks` and
-`break_next_missing` give the goal and gap, with one for instant and both absent
+`break_next_missing` give the goal and gap (`break_done` is described above), with one for instant and both absent
 once instant. `mining.breakpoint_reached` carries `block`, `ticks`, `previous` and
 `speed` when rising effective speed reduces ticks on the same block type.
 
@@ -1277,7 +1303,7 @@ Outside #467 are the crack animation and break sound, Precision
 Mining's particle bonus, Gone with the Wind direction, a separate Cold penalty,
 manual Eager Adventurer and gemstone drill speed (needs a tooltip recording).
 Chloronite and other unknown appearances stay unmapped.
-Learning from measured breaks would need a dig-start event.
+Learning from measured breaks is open; `PlayerPosition.digging()` now gives the start.
 
 ## Powder planner (#237)
 
