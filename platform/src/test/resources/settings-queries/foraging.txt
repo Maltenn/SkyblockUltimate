@@ -86,6 +86,9 @@ frog mask > foraging.frog_mask
 agatha contest > foraging.contest
 mute fusion machine > foraging.fusion_quiet
 tree breaking sound > foraging.tree_quiet
+when does a tree grow back > foraging.tree_regrow
+next tree > foraging.tree_regrow
+tree respawn timer > foraging.tree_regrow
 ironman wood profit > foraging.wood_rate
 ironman shard value > foraging.shards
 wrong beacon click > foraging.beacon

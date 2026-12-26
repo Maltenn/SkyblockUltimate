@@ -2524,6 +2524,12 @@ the current profile on Galatea and Torrhus Canyon.
 names or empty) and `value` (known coins at close). Later gains can update Tree gifts without
 firing again. Tree timing and `foraging.tree_felled` remain independent.
 
+### Tree timers
+
+[Tree timers](foraging.md#tree-timers-and-next-tree-foragingtree_regrow) publishes `foraging.tree_regrow_left` (Long, seconds until the
+first cut tree nearby is back), `foraging.trees_growing` (Long) and `foraging.tree_next_distance` (Double, blocks). They are
+absent until you cut down a tree and again two minutes after you stop.
+
 ### Starlyn contests and sounds
 
 `foraging.contest` and its `compact` setting start on. The values below follow the current

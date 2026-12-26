@@ -7278,6 +7278,31 @@
           "optional": true
         },
         {
+          "id": "foraging_tree_regrow",
+          "title": "Tree timers",
+          "where": "Galatea, then Torrhus Canyon",
+          "todo": [
+            "Record with /sbu record",
+            "Cut a small and a big Fig Tree and wait at each",
+            "Do the same with a Mangrove Tree",
+            "Stand inside the trunk while one grows back",
+            "Watch somebody else cut a tree",
+            "Look at a tree with a Tree Protection Order",
+            "Torrhus Canyon: cut a Helix Tree and wait"
+          ],
+          "judge": [
+            "The countdown ends when the last log is back",
+            "Whether the logs hurt or push you",
+            "The line leads to a tree that stands",
+            "Nothing leads to the protected tree",
+            "All of it ends about two minutes after the last tree"
+          ],
+          "enable": [
+            "foraging.tree_regrow"
+          ],
+          "optional": true
+        },
+        {
           "id": "foraging_quiet",
           "title": "Foraging sounds",
           "where": "Galatea, Torrhus Canyon and the Park",

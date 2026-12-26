@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 372 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 373 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 85 texts, 45 of them among the 67 that most players meet.
+14 stops, about 67 minutes. It can settle 86 texts, 45 of them among the 67 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -203,7 +203,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (224, 10 off by default)
+### Regulars of one activity (225, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -307,6 +307,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Tree gifts | You helped cut 100% of the Helix Tree. | Cut a Helix Tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Helix Trees are not counted |
 | Tree gifts | BONUS GIFT (2) | Cut trees on Galatea until one gives more than one bonus gift (`foraging.foraging_tree_gifts`) | Several bonus gifts count as one or the block is misread |
 | Tree gifts | (0.1% - 0.4%) or (2) after a drop | Cut trees on Galatea until a gift shows a range or an amount (`foraging.foraging_tree_gifts`) | A drop with a range or an amount behind it is not counted |
+| Tree timers and next tree | Tree Protection Order | Look at a tree with an order on Galatea (`foraging.foraging_tree_regrow`) | A tree with a new order can be the next one, and cutting it costs a fine |
 | Coupon shops | Titles Agatha's Shop and Miria's Shop, Agatha's Coupon x20, 50 Safari Essence | Open Agatha's or Miria's shop and hover five offers, one with essence (`foraging.coupon_shop`) | No coins per coupon, wrong for offers with extra materials, or two cards at once |
 | Clean tree cutting | Size and count of the flying blocks and axe sparks | Cut a tree on Galatea (`foraging.trees`) | Tree debris or axe sparks stay |
 | Wood tracker | Fig Log, Mangrove Log and Helix Log in the sack hover | Cut Fig, Mangrove and Helix with sacks and hover the sack line (`foraging.trees`) | Wood per hour stays at zero on Galatea and Torrhus |

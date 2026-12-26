@@ -10,6 +10,7 @@ for the measurements and workloads.
 | [Park access quests](#park-access-quests-foragingquests) (`foraging.quests`) | Hub and The Park | Current gate, NPC, logs held and objective |
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
 | [Clean tree view](#clean-tree-view-foragingclean_trees) (`foraging.clean_trees`) | Galatea and Torrhus Canyon | Clears floating debris from the next cut |
+| [Tree timers and next tree](#tree-timers-and-next-tree-foragingtree_regrow) (`foraging.tree_regrow`) | Galatea and Torrhus Canyon | When a cut tree is back, and the way to the next one |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 | [Lottery](#lottery) (`foraging.lottery`) | All islands | Lottery on Sweep and Beekeeper on Honeyhives |
@@ -1783,6 +1784,46 @@ gain or sack row within its maximum. A bonus already in the hover counts once.
 **Optional live check.** Cut three trees, hover each summary and compare the drops with
 the sacks. Record the order, blank lines, icons, Helix and Desert Whispers, whether fixed
 amounts are awarded or potential, and whether bonuses repeat in the hover.
+
+## Tree timers and next tree (`foraging.tree_regrow`)
+
+Nothing shows until you have cut down a tree. From then on each fallen tree of that kind carries a countdown, trees
+you can see standing get a quiet green outline, and a line leads to the next one. All of it ends two minutes after your
+last log, or ten while you hold an axe. A warp or another lobby starts anew: every server has its own trees.
+
+**What counts as down.** A half cut tree has no timer. A tree is down when its progress tag reaches 100%, when the tag goes
+together with the last logs, or when the chat gives you a share. That covers thrown axes and the extra logs of Sweep: which
+log went by which means does not matter. Trees somebody else cut get a timer too if you had a clear view of them, but
+never start the feature and are never called yours.
+
+**The time.** "~43s" is about, "43s" is certain. Until you saw a tree come back, a small Fig Tree takes about 43 seconds, a big one
+and every Mangrove Tree about 55 (from Skyblock21, not checked live). Then your own trees count, per kind and size and per profile:
+the middle of the last seven, certain from three that agree within two seconds. A Helix Tree has no countdown before the first
+one you saw come back. "Soon" means the time is up and you can see that the tree is not back.
+
+**The next tree.** The round goes by walking distance over trees that stand or are back within five seconds. If all are down, it is the one
+that is back first. Trees with a Tree Protection Order are left out: cutting one costs a fine. Known trees: 65 on Galatea
+(`data/foraging/trees.csv`, Skyblock21, LGPL-3.0; orders from SkyHanni-REPO, MIT), and any other you cut down yourself
+this session, which is how it works in Torrhus Canyon. A tree the mod does not know is not marked. Rebuild with `tools/foraging/build_trees.py`.
+
+**What it looks at.** Only block changes the server sends, name tags, and a clear line from your eyes to a log, at most six
+every half second. Whether a tree behind a hill stands is not known, and it is not marked as ready.
+
+**The warning** "The tree grows back where you stand" comes once per tree, four seconds before the first log, and only when
+a log of it was in the very blocks you stand in. Whether that hurts or only blocks is not known yet.
+
+| Setting under `foraging.tree_regrow.` | Default | Effect |
+| --- | --- | --- |
+| `ready` | on | The outline on trees that stand |
+| `line` | on | The line to the next tree. The mark on it stays when off |
+| `warn` | on | The small line before logs come back in your place |
+
+Values: `foraging.tree_regrow_left` (seconds until the first cut tree nearby is back), `foraging.trees_growing` and
+`foraging.tree_next_distance` (blocks). All are absent while the feature rests.
+
+The Park is left out: nothing shows that its trees fall and come back as a whole, and they have no progress tag.
+
+**Needs a recording:** the real times, whether logs come back in steps, and the text of a Tree Protection Order.
 
 ## Clean tree view (`foraging.clean_trees`)
 

@@ -398,8 +398,11 @@ class OneLineTest {
         breaksAndWarps(guides.get(0), guides.get(2));
     }
 
-    private Guide critters() {
-        return new Guide("foraging.critters", "Critters", Rank.CHOSEN, 0xE0AF68, () -> settings.set(Critters.SPOT_BEAM, true),
+    private Guide critters() { return critters(0xE0AF68); }
+
+    /** @param color of the kind of critter */
+    private Guide critters(int color) {
+        return new Guide("foraging.critters", "Critters", Rank.CHOSEN, color, () -> settings.set(Critters.SPOT_BEAM, true),
                 () -> settings.set(Critters.SPOT_BEAM, false));
     }
 
@@ -417,6 +420,29 @@ class OneLineTest {
                 + "torrhus_canyon|hideonsun|-671,121,268|1|5\ntorrhus_canyon|hideonsun|-620,131,176|1|5");
         warp("foraging_3", new Vec3(-621.5, 122, 277.5));
         var guides = List.of(byHand(), critters(), hives());
+        pairs(guides);
+        breaksAndWarps(guides.get(2), guides.get(1));
+    }
+
+    /** A Fig Tree that the player cut down, with others around. */
+    private Guide nextTree() {
+        return guide("foraging.tree_regrow", "TreeRegrow", Rank.STARTED, 0x8FD694, () -> {
+            now += 1000;
+            for (int y = 115; y < 125; y++) game.kernel().events().post(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(-756, y, -35), now));
+            chat("You helped cut 100% of the Fig Tree.");
+        });
+    }
+
+    @Test
+    void galatea() {
+        game.services().setBlockChanges(new BlockChanges() {
+            @Override public boolean available() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+        });
+        settings.set(Setting.text("foraging.critters.spots_data", ""), "galatea|hideonleaf|-699,112,-68|1|5\n"
+                + "galatea|hideonleaf|-719,96,25|1|5");
+        warp("foraging_2", new Vec3(-753.5, 115, -34.5));
+        var guides = List.of(byHand(), critters(0x9ECE6A), nextTree());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }
