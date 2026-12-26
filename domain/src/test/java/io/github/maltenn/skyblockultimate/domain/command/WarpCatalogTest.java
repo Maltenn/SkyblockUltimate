@@ -140,4 +140,36 @@ class WarpCatalogTest {
             assertEquals(warp.epic(), row[4].equals("MVP+"), line);
         }
     }
+
+    /** The picture of the islands ({@code /sbu warps}) has every warp once, on its own island. */
+    @Test
+    void thePictureKnowsTheSameWords() throws IOException {
+        Path root = Path.of("").toAbsolutePath();
+        if (!Files.exists(root.resolve("features"))) root = root.getParent();
+        Map<String, String> ours = new HashMap<>();
+        var catalog = WarpCatalog.merge(List.of());
+        for (var row : catalog) {
+            Stream.concat(Stream.of(row.warp()), row.aliases().stream()).forEach(word -> ours.put(word, row.island()));
+        }
+        Map<String, String> drawn = new HashMap<>();
+        String island = "";
+        for (String line : Files.readAllLines(root.resolve("features/everyday/src/main/resources/data/everyday/warp_screen.csv"))) {
+            if (line.startsWith("#")) continue;
+            String[] row = line.split("[|]", -1);
+            if (row[0].equals("island")) {
+                assertEquals(5, row.length, line);
+                island = row[2];
+                continue;
+            }
+            assertEquals(6, row.length, line);
+            var words = List.of(row[1].split(" "));
+            var warp = find(catalog, words.getFirst());
+            var known = new HashSet<>(warp.aliases());
+            known.add(warp.warp());
+            assertEquals(known, new HashSet<>(words), line);
+            assertEquals(warp.requirement().contains("Bingo"), row[5].equals("bingo"), line);
+            for (String word : words) assertEquals(null, drawn.put(word, island), word + " stands there twice");
+        }
+        assertEquals(ours, drawn);
+    }
 }

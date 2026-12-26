@@ -3748,6 +3748,31 @@
           ]
         },
         {
+          "id": "warp_screen",
+          "title": "Warp screen",
+          "where": "Hub",
+          "todo": [
+            "Open Fast Travel once and close it",
+            "Type /sbu warps and look at the picture",
+            "Point at a gray warp",
+            "Right-click a warp you use often",
+            "Type two letters, press Enter"
+          ],
+          "judge": [
+            "Gray warps are the ones you have not unlocked",
+            "The line below says what opens a gray one",
+            "One press, one warp; the screen closes",
+            "Easy to read at your GUI scale"
+          ],
+          "optional": true,
+          "features": [
+            "warp-screen"
+          ],
+          "enable": [
+            "everyday.warp_screen"
+          ]
+        },
+        {
           "id": "real_players",
           "title": "Real players only",
           "where": "Hub",

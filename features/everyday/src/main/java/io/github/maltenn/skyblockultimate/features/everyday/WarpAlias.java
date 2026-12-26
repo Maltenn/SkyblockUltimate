@@ -84,6 +84,8 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
             answered = false;
             asked = null;
         }));
+        // A warp from the picture of the islands gets the same answer when the server refuses it.
+        context.own(triggers.listen(WarpPicture.USED, used -> asked("warp " + used.get("warp"))));
         rebuild();
         for (Setting<?> key : List.of(BUILT_IN, CUSTOM, OFF, HINT)) {
             context.own(settings.onChange(key, _ -> rebuild()));

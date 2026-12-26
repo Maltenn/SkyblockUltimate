@@ -155,6 +155,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
@@ -429,6 +430,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
+            return true;
+        });
+        services.installWarpScreen(model -> {
+            openPage = () -> WarpMapScreen.open(hud, model, word -> commandKeys.sender.send("warp " + word, "Warp screen", ""));
             return true;
         });
         kernel.services().register(Links.class, new PlatformLinks());

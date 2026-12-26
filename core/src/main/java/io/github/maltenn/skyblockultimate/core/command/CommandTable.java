@@ -248,6 +248,9 @@ public final class CommandTable {
                     .needs("world.guides", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
                     .form("", "Choose one").form("<guide>", "Start it, or go on", "first day")
                     .form("next", "Next step").form("back", "Last step").form("stop", "Stop; your place is kept"),
+            cmd("warps", Group.FIND, "The islands with all their warps").also("fast travel", "travel", "islands")
+                    .needs("everyday.warp_screen", SKYBLOCK)
+                    .form("", "Open it; click where you want to go").form("<place>", "Open it with this in the search", "crypts"),
             cmd("drops", Group.FIND, "Lead me round the Safari's floor drops")
                     .needs("foraging.floor_drops", "in the Critter Safari")
                     .form("", "Start a round of the places").form("stop", "End it"),
