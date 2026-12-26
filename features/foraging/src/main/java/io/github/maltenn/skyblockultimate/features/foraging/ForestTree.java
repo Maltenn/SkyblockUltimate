@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,6 +27,8 @@ final class ForestTree {
     final Set<Vec3> gone = new HashSet<>(), back = new HashSet<>();
     /** Last log lost, the fall, and the first and last log that came back. */
     long hit = -1, fell = -1, firstBack = -1, lastBack = -1;
+    /** When the fall was first seen: {@link #fell} still moves with the last logs of it. */
+    long down = -1;
     /** The player cut some of it or got a share. */
     boolean own;
     /** Worth leading to: listed, or it fell once. */
@@ -41,6 +44,8 @@ final class ForestTree {
     /** The time ran out, and the player saw then that it is not back. */
     long overdue = -1;
     boolean guarded, warned;
+    /** For so long the player was near with a clear view of a guarded tree and saw no order. */
+    long bare;
     int tag = -1, percent, unseen;
 
     ForestTree(String kind, Size size, Vec3 place, boolean listed) {
@@ -93,9 +98,16 @@ final class ForestTree {
     void forget(boolean stands) {
         gone.clear();
         back.clear();
-        hit = fell = firstBack = lastBack = overdue = -1;
+        hit = fell = down = firstBack = lastBack = overdue = -1;
         own = judged = missing = warned = false;
         standing = stands;
         tag = -1;
+    }
+
+    /** It is not whole, and that stays so until the player sees a log at the trunk. */
+    void lose() {
+        if (trunk == null) trunk = gone.stream().min(Comparator.comparingDouble(Vec3::y)).orElse(null);
+        forget(false);
+        missing = true;
     }
 }

@@ -15,8 +15,9 @@ class RegrowTimesTest {
         assertEquals(43_000, times.of(fig).full());
         assertEquals(55_000, times.of(tree("fig", ForestTree.Size.BIG)).full());
         assertNull(times.of(helix), "nobody published one");
-        assertFalse(times.sure(fig));
+        assertFalse(times.sure(fig) || times.learned(fig));
         assertTrue(times.learn(fig, 20_000, 30_000));
+        assertTrue(times.learned(fig));
         assertEquals(30_000, times.of(fig).full(), "what was seen wins at once");
         assertFalse(times.sure(fig));
         times.learn(fig, 20_500, 31_000);

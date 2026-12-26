@@ -445,6 +445,32 @@ public final class MobState implements Mobs {
 
     @Override public List<FloatingArrow> arrows() { return arrows; }
 
+    private int textWatches;
+    private List<NameTag> texts = List.of();
+    private boolean textsAvailable = true;
+
+    @Override
+    public Subscription watchTexts() {
+        textWatches++;
+        var open = new boolean[] {true};
+        return () -> {
+            if (!open[0]) return;
+            open[0] = false;
+            if (--textWatches == 0) texts = List.of();
+        };
+    }
+
+    public boolean textsWatched() {
+        return textsAvailable && textWatches > 0;
+    }
+
+    public void textsAvailable(boolean available) {
+        textsAvailable = available;
+        if (!available) texts = List.of();
+    }
+
+    @Override public List<NameTag> texts() { return texts; }
+
     private final Map<String, Integer> encasedWatches = new HashMap<>();
     private List<EncasedItem> encased = List.of();
     private boolean encasedAvailable = true;
@@ -706,6 +732,7 @@ public final class MobState implements Mobs {
         worn = List.of();
         shown = List.of();
         arrows = List.of();
+        texts = List.of();
         encased = List.of();
         carried = List.of();
         player = Optional.empty();
@@ -776,6 +803,7 @@ public final class MobState implements Mobs {
         List<WornItem> equipment = null;
         List<ShownItem> displays = null;
         List<FloatingArrow> flat = null;
+        List<NameTag> words = null;
         List<EncasedItem> cased = null;
         List<CarriedBlock> carriers = null;
         var switches = new ArrayList<Vec3>();
@@ -868,6 +896,13 @@ public final class MobState implements Mobs {
                 }
                 continue;
             }
+            if (Facts.SeenEntity.TEXT.equals(e.kind())) {
+                if (textsWatched()) {
+                    if (words == null) words = new ArrayList<>();
+                    words.add(new NameTag(e.id(), e.name().replace('\n', ' '), new Vec3(e.x(), e.y(), e.z())));
+                }
+                continue;
+            }
             if (Facts.SeenEntity.ENCASED_ITEM.equals(e.kind())) {
                 if (encasedAvailable && e.texture() != null && encasedWatches.containsKey(e.texture())) {
                     if (cased == null) cased = new ArrayList<>();
@@ -950,6 +985,7 @@ public final class MobState implements Mobs {
         framed.sort(Comparator.comparingDouble(item -> item.block().distanceTo(player.orElseThrow())));
         items = List.copyOf(framed);
         arrows = flat == null ? List.of() : List.copyOf(flat);
+        texts = words == null ? List.of() : List.copyOf(words);
         if (displays == null) {
             shown = List.of();
         } else {
@@ -1044,7 +1080,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ENCASED_ITEM.equals(entity.kind())) continue;
-            if (Facts.SeenEntity.ARROW.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.ARROW.equals(entity.kind()) || Facts.SeenEntity.TEXT.equals(entity.kind())) continue;
             if (Facts.SeenEntity.CARRIER.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;

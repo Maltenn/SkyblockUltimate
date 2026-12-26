@@ -1793,24 +1793,28 @@ last log, or ten while you hold an axe. A warp or another lobby starts anew: eve
 
 **What counts as down.** A half cut tree has no timer. A tree is down when its progress tag reaches 100%, when the tag goes
 together with the last logs, or when the chat gives you a share. That covers thrown axes and the extra logs of Sweep: which
-log went by which means does not matter. Trees somebody else cut get a timer too if you had a clear view of them, but
+log went by which means does not matter. A log near a fallen tree that it never had belongs to a neighbour. A half grown tree
+that is cut again loses its countdown and is not offered until you can see a log at its trunk. Trees somebody else cut get a timer too if you had a clear view of them, but
 never start the feature and are never called yours.
 
-**The time.** "~43s" is about, "43s" is certain. Until you saw a tree come back, a small Fig Tree takes about 43 seconds, a big one
-and every Mangrove Tree about 55 (from Skyblock21, not checked live). Then your own trees count, per kind and size and per profile:
+**The time.** "Back within 43s" is the longest it may take, "~27s" is about, "27s" is certain. Until you saw a tree come back, a small Fig
+Tree gets at most 43 seconds, a big one and every Mangrove Tree at most 55. In Skyblock21, where they are from, the first log comes back
+within 30 seconds, often sooner, and the rest takes 13 or 25 more (not checked live). Then your own trees count, per kind and size and per profile:
 the middle of the last seven, certain from three that agree within two seconds. A Helix Tree has no countdown before the first
 one you saw come back. "Soon" means the time is up and you can see that the tree is not back.
 
 **The next tree.** The round goes by walking distance over trees that stand or are back within five seconds. If all are down, it is the one
-that is back first. Trees with a Tree Protection Order are left out: cutting one costs a fine. Known trees: 65 on Galatea
+that is back first. Trees with a Tree Protection Order are left out: cutting one costs a fine of
+1,000 coins. The order is looked for on name tags and on text displays, since nobody recorded which it is. A known one stays left out for the whole visit,
+unless an order could be read on that server and this tree showed none for 20 seconds from within 24 blocks in clear view. Known trees: 65 on Galatea
 (`data/foraging/trees.csv`, Skyblock21, LGPL-3.0; orders from SkyHanni-REPO, MIT), and any other you cut down yourself
 this session, which is how it works in Torrhus Canyon. A tree the mod does not know is not marked. Rebuild with `tools/foraging/build_trees.py`.
 
-**What it looks at.** Only block changes the server sends, name tags, and a clear line from your eyes to a log, at most six
+**What it looks at.** Only block changes the server sends, name tags, text displays, and a clear line from your eyes to a log, at most six
 every half second. Whether a tree behind a hill stands is not known, and it is not marked as ready.
 
-**The warning** "The tree grows back where you stand" comes once per tree, four seconds before the first log, and only when
-a log of it was in the very blocks you stand in. Whether that hurts or only blocks is not known yet.
+**The warning** "The tree grows back where you stand" comes once per tree, and only when a log of it was in the very blocks
+you stand in: four seconds before the first log, or from five seconds after the fall while you have not seen such a tree come back. Whether that hurts or only blocks is not known yet.
 
 | Setting under `foraging.tree_regrow.` | Default | Effect |
 | --- | --- | --- |
