@@ -1457,6 +1457,18 @@ in `/sbu diagnostics` for state and cumulative filtered particles.
 colours, number and spacing of points per swing, and overlapping swings. Ownership
 remains unverified.
 
+## Hide close particles (`performance.close_particles`)
+
+Off by default on every SkyBlock island. In first person, hide effects created within 1.5 blocks of the
+camera, including the boundary. Set the radius from 0.5 to 4 blocks. Third person, effects without a
+position and client block bursts are untouched. Particle readers still receive both packets and creations.
+
+This rule keeps types watched by active helpers (checked every ten ticks), plus dust and spell groups
+in dungeons and Kuudra. Add your own exceptions under **Keep near my eyes**, for example
+`crit, minecraft:flame`. Case and surrounding spaces do not matter. Other rules still apply independently.
+The particle filter's near protection applies only to that filter, and worn dye uses its own radius.
+`/sbu status` counts first-person particles hidden by both rules together. Live check pending.
+
 ## Keep dye out of my eyes (`performance.dye_particles`)
 
 Off by default. While you wear armor with a Sludge, Spirit or Spooky dye, its flames, bubbles or souls are not drawn within

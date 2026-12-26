@@ -2,11 +2,15 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.authlib.GameProfile;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ClearView;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -20,10 +24,12 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.world.entity.Entity;
 
@@ -164,20 +170,69 @@ final class RoomCleanupGameTest {
                 RenderLimitHook.mayCreate(ParticleTypes.FIREWORK, at.x + 1, at.y, at.z)));
     }
 
-    /** What the player's own dye gives off, right in front of the camera. */
     private void eyes() {
-        var at = context.computeOnClient(c -> c.gameRenderer.mainCamera().position());
-        var handle = context.computeOnClient(c -> mod.services().renderLimits()
-                .clearView(new ClearView(Set.of("minecraft:bubble"), 2)));
+        var original = context.computeOnClient(c -> c.options.getCameraType());
+        var limits = mod.services().renderLimits();
+        var dye = context.computeOnClient(c -> limits.clearView(new ClearView(Set.of("minecraft:bubble"), 2)));
+        var close = context.computeOnClient(c -> limits.clearView(ClearView.allExcept(Set.of("minecraft:crit"), 1.5)));
+        try {
+            context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+            context.waitTicks(10);
+            context.runOnClient(c -> {
+                var at = c.gameRenderer.mainCamera().position();
+                check.accept("first person keeps far flames, exceptions and unknown positions",
+                        !RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 1, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 1.75, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.CRIT, at.x + 1, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME));
+                check.accept("dye reaches farther", !RenderLimitHook.mayCreate(ParticleTypes.BUBBLE,
+                        at.x + 1.75, at.y, at.z) && RenderLimitHook.mayCreate(ParticleTypes.BUBBLE,
+                        at.x + 4, at.y, at.z));
+
+                // A raw rule deliberately hides a watched type to exercise both observation hooks.
+                var particles = mod.kernel().services().get(Particles.class);
+                var events = mod.kernel().events();
+                var owner = Id.of("test.eyes");
+                var ids = Set.of("minecraft:flame");
+                var sent = new ArrayList<ParticleSent>();
+                var seen = new ArrayList<ParticleSeen>();
+                var packets = particles.watchSent(ids);
+                var creations = particles.watch(ids);
+                var first = events.subscribe(owner, ParticleSent.class, EventPriority.NORMAL, sent::add);
+                var second = events.subscribe(owner, ParticleSeen.class, EventPriority.NORMAL, seen::add);
+                try {
+                    long before = RenderLimitHook.eyeParticles();
+                    c.player.connection.handleParticleEvent(new ClientboundLevelParticlesPacket(
+                            ParticleTypes.FLAME, true, true, at.x + 1, at.y, at.z, 0f, 0f, 0f, 0f, 0));
+                    check.accept("both observers receive a hidden flame", sent.size() == 1 && seen.size() == 1
+                            && RenderLimitHook.eyeParticles() == before + 1);
+                } finally {
+                    second.close();
+                    first.close();
+                    creations.close();
+                    packets.close();
+                }
+            });
+            context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(2);
+            check.accept("third person keeps both distances and dye", context.computeOnClient(c -> {
+                var at = c.gameRenderer.mainCamera().position();
+                return RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 1, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 4, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z);
+            }));
+        } finally {
+            context.runOnClient(c -> {
+                close.close();
+                dye.close();
+                c.options.setCameraType(original);
+            });
+        }
         context.waitTicks(10);
-        check.accept("only the dye's particles close to the eyes go", context.computeOnClient(c ->
-                !RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z)
-                        && RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 4, at.y, at.z)
-                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 1, at.y, at.z)));
-        context.runOnClient(c -> handle.close());
-        context.waitTicks(10);
-        check.accept("and they come back", context.computeOnClient(c ->
-                RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z)));
+        check.accept("closed rules restore particles", context.computeOnClient(c -> {
+            var at = c.gameRenderer.mainCamera().position();
+            return RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z);
+        }));
     }
 
     private void slide() {

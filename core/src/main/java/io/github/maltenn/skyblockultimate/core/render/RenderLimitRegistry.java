@@ -90,7 +90,7 @@ public final class RenderLimitRegistry implements RenderLimits {
     public void reportFrost(boolean available) { frostAvailable = available; }
 
     private final List<ClearView> viewRules = new ArrayList<>();
-    private ClearView view;
+    private ViewRules view;
 
     @Override
     public Subscription clearView(ClearView rule) {
@@ -111,17 +111,35 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     private void rebuildView() {
-        var particles = new HashSet<String>();
-        double radius = 0;
-        for (var rule : viewRules) {
-            particles.addAll(rule.particles());
-            radius = Math.max(radius, rule.radius());
+        view = viewRules.isEmpty() ? null : new ViewRules(viewRules);
+    }
+
+    /** Immutable snapshot for the particle hook. Each feature keeps its own distance and exceptions. */
+    public static final class ViewRules {
+        private final ClearView[] rules;
+        private final double maxSquared;
+
+        private ViewRules(List<ClearView> active) {
+            rules = active.toArray(ClearView[]::new);
+            double radius = 0;
+            for (var rule : rules) radius = Math.max(radius, rule.radius());
+            maxSquared = radius * radius;
         }
-        view = particles.isEmpty() ? null : new ClearView(particles, radius);
+
+        public boolean inRange(double distanceSquared) {
+            return distanceSquared <= maxSquared;
+        }
+
+        public boolean hides(String particle, double distanceSquared) {
+            for (var rule : rules) {
+                if (rule.hides(particle, distanceSquared)) return true;
+            }
+            return false;
+        }
     }
 
     /** The rules of all features together, or null without one. */
-    public ClearView clearView() { return view; }
+    public ViewRules clearView() { return view; }
 
     private int dragonTints;
 

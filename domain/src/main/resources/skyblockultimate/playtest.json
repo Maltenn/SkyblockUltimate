@@ -103,11 +103,13 @@
           "where": "Hub Bazaar, wearing a Sludge, Spirit or Spooky dye",
           "todo": [
             "Look around in first person, then in third person",
-            "Stand near the Bazaar while others stand in it"
+            "Stand near the Bazaar while others stand in it",
+            "Optionally try Hide close particles with an ability"
           ],
           "judge": [
             "Dye particles are away from your eyes, not in third person",
-            "Nobody covers the NPC, your party stays, clicks still work"
+            "Nobody covers the NPC, your party stays, clicks still work",
+            "Only nearby effects in first person disappear"
           ],
           "features": ["perf-dye-particles", "perf-quiet-npcs"],
           "enable": ["performance.dye_particles", "performance.quiet_npcs"],
