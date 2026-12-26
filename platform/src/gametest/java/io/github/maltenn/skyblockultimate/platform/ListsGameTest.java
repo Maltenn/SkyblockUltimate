@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.TryScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -200,6 +201,23 @@ final class ListsGameTest {
 
     /** A featured setup from its tile to the game and back: looked at, tried, compared, taken back, kept and undone. */
     private void featured() {
+        double[] full = client(ChatStyle::sliders);
+        // As a player has them who moved both in Minecraft's own options.
+        context.runOnClient(c -> ChatStyle.sliders(0.5, 0.7));
+        try {
+            tryFeatured();
+        } finally {
+            context.runOnClient(c -> ChatStyle.sliders(full[0], full[1]));
+        }
+    }
+
+    private void sliders(String when, double width, double scale) {
+        double[] now = client(ChatStyle::sliders);
+        check.accept("Minecraft's chat sliders " + when + ", " + java.util.Arrays.toString(now),
+                Math.abs(now[0] - width) < 0.01 && Math.abs(now[1] - scale) < 0.01);
+    }
+
+    private void tryFeatured() {
         String before = setup();
         command("pack featured");
         context.waitTicks(12);
@@ -217,6 +235,7 @@ final class ListsGameTest {
         check.accept("which changes nothing yet", setup().equals(before));
         control("Try it");
         check.accept("trying puts it on", client(() -> screen() instanceof TryScreen) && !setup().equals(before));
+        sliders("are taken over by the look", 1, 1);
         context.takeScreenshot("sbu-pack-try-2");
         String theirs = setup();
         Rect hold = client(() -> ((TryScreen) screen()).page().first().bounds());
@@ -226,10 +245,12 @@ final class ListsGameTest {
         context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         check.accept("held, it shows yours", setup().equals(before));
+        sliders("are yours while held", 0.5, 0.7);
         context.takeScreenshot("sbu-pack-try-yours-2");
         context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         check.accept("let go, theirs again", setup().equals(theirs));
+        sliders("are theirs again", 1, 1);
         type(InputConstants.KEY_ESCAPE);
         check.accept("Escape leaves it on", client(() -> screen() == null) && setup().equals(theirs));
         command("pack");
@@ -237,6 +258,7 @@ final class ListsGameTest {
         check.accept("/sbu pack asks again", client(() -> screen() instanceof TryScreen));
         control("Go back");
         check.accept("going back is as before", client(() -> screen() == null) && setup().equals(before));
+        sliders("are back", 0.5, 0.7);
         command("pack quiet_screen");
         context.waitTicks(5);
         control("Try it");
@@ -247,6 +269,7 @@ final class ListsGameTest {
         context.waitTicks(5);
         control("Undo last");
         check.accept("and undone", setup().equals(before));
+        sliders("are back after Undo last", 0.5, 0.7);
         type(InputConstants.KEY_ESCAPE);
         scale(4);
     }

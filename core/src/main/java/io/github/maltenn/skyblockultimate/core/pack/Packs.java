@@ -65,6 +65,8 @@ public final class Packs {
     /** Put before the name of a backup that could not be used. */
     private static final String ASIDE = "kept-";
     private static final String TAKEN = "featured.json";
+    /** The setup being tried, while the player looks at their own: that one is saved then, and a crash ends the look. */
+    private static final String HELD = "held.json";
     private static final int MAX_BACKUP = 16 * 1024 * 1024;
 
     /** The mod's whole look, which has a code of its own. */
@@ -526,13 +528,54 @@ public final class Packs {
             if (tried.isEmpty()) return;
             JsonObject own = moved(tried.get().before(), new ArrayList<>());
             theirs = now(own);
+            hold(tried.get().file(), theirs);
             restore(own);
         } else {
             JsonObject back = theirs;
             theirs = null;
             restore(back);
+            letGo();
         }
         changed.run();
+    }
+
+    /** Without this file only a crash while looking costs something, so a failure does not stop the look. */
+    private void hold(Path tried, JsonObject setup) {
+        JsonObject out = new JsonObject();
+        out.addProperty("of", tried.getFileName().toString());
+        out.add("theirs", setup);
+        try {
+            AtomicFiles.write(folder.resolve(HELD), out.toString().getBytes(UTF_8));
+        } catch (IOException e) {
+            problems.accept("The setup being tried could not be saved: " + e);
+        }
+    }
+
+    private void letGo() {
+        drop(folder.resolve(HELD));
+    }
+
+    /**
+     * Once when the game has started: puts the setup the player is trying back on when the last game ended while they
+     * looked at their own.
+     */
+    public void resume() {
+        Path file = folder.resolve(HELD);
+        if (!Files.exists(file)) return;
+        try {
+            var held = read(file);
+            var tried = tried();
+            // Its backup cannot be opened now: the next start tries again.
+            if (newest == null) return;
+            if (held.isPresent() && tried.isPresent()
+                    && tried.get().file().getFileName().toString().equals(held.get().get("of").getAsString())) {
+                restore(moved(held.get().getAsJsonObject("theirs"), new ArrayList<>()));
+                changed.run();
+            }
+        } catch (IOException | RuntimeException e) {
+            problems.accept("The setup being tried could not be put back on: " + e);
+        }
+        letGo();
     }
 
     /** Whether the player's own setup is shown while they are trying one. */
@@ -742,6 +785,7 @@ public final class Packs {
         // What did not come back is only in that file.
         if (whole) drop(file);
         else aside(file);
+        letGo();
         newest = null;
         remember(from(before).id(), had(before));
         changed.run();
