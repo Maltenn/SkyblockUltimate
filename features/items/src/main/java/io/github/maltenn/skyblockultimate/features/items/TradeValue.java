@@ -193,8 +193,9 @@ public final class TradeValue implements Feature {
         triggers.fire(Id.of("trade.changed"), Map.of("side", change.side() == THEM ? "them" : "you",
                 "partner", name, "added", names(change.added()), "removed", names(change.removed()),
                 "value_change", change.valueDelta(), "coins_change", change.coinsDelta()));
+        // Also while they put their last offer back: taking something out again is no refill. A switch has its own alert.
         if (change.side() == THEM && change.valueDelta() < 0 && -change.valueDelta() >= settings.get(MIN)
-                && !watch.hideRecent()) {
+                && watch.difference().isEmpty()) {
             alert(change.at(), "Their offer dropped by " + Format.coins(-change.valueDelta()));
         }
     }

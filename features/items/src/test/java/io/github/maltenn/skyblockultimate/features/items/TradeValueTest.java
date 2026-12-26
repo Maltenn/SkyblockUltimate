@@ -354,6 +354,20 @@ class TradeValueTest {
     }
 
     @Test
+    void takingAnItemBackOutDuringARefillWarns() {
+        open();
+        showOffer(item("B", "Blade", 1), item("A", "Extra", 1));
+        cancelAndReopen();
+        showOffer(item("B", "Blade", 1));
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        showOffer();
+        assertTrue(game.alerts().contains("title Their offer dropped by 12M"), game.alerts().toString());
+        String text = showOffer(item("A", "Extra", 1));
+        assertTrue(text.contains("Last time also: Blade"), text);
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+    }
+
+    @Test
     void anItemThatStaysAwayIsNamedCalmly() {
         open();
         showOffer(item("A", "First", 1), item("B", "Second", 1));
