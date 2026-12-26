@@ -86,6 +86,20 @@ class HollowsLobbyTest {
         assertEquals(List.of(32L, 34L), old);
     }
 
+    @Test void returningInTheLastTenStillWarnsOnce() {
+        game.clockSample(END - 60_000);
+        assertEquals(1, lines());
+        warp("mini2A", "hub");
+        warp("mini1A", "crystal_hollows");
+        game.clockSample(END - 9_600).clockSample(END - 9_580);
+        assertEquals(2, lines());
+        assertTrue(game.said().stream().anyMatch(s -> s.contains("Old lobby: closes in ~8m at the latest")));
+        warp("mini2A", "hub");
+        warp("mini1A", "crystal_hollows");
+        game.clockSample(END - 6000);
+        assertEquals(2, lines());
+    }
+
     @Test void missingOrAbsurdAndLegacyGameTime() {
         game.clockSample(0L);
         assertEquals(0L, values.get(HollowsLobby.DAY).orElseThrow());

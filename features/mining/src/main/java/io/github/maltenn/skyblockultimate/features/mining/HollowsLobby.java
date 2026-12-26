@@ -87,7 +87,8 @@ public final class HollowsLobby implements Feature {
             if (firstOld) triggers.fire(OLD, Map.of("day", age));
             boolean lastTen = left <= 10 && !visit.warned;
             if (lastTen) visit.warned = true;
-            if ((arrival ? firstOld : lastTen) && settings.get(WARN)) {
+            // Coming back in the last ten minutes says so too, unless that line was already shown.
+            if ((arrival && firstOld || lastTen) && settings.get(WARN)) {
                 alerts.line("Old lobby: closes in ~" + HollowsPass.time(left) + " at the latest", 5);
             }
         });
