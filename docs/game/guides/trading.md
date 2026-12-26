@@ -102,7 +102,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Fee | 20 | 45 | 100 | 350 | 1,200 | 2,400 to 3,600 *(ours)* | 4,800 | 12,000 | 21,600 | 55,200 |
 
-Up to 2 days from a 2022 menu, from 84 hours on by a player's formula of 2021. It gives exactly the 55,200 that the wiki still lists for 14 days, so it most likely holds today.
+Up to 2 days from a 2022 menu; the 45 coins for 6 hours also stood in our live menu on 2026-12-17 (**recorded**). From 84 hours on by a player's formula of 2021. It gives exactly the 55,200 that the wiki still lists for 14 days, so it most likely holds today.
 **For cheap items take 2 days** *(ours)*: on a 500,000 coin item 14 days cost 11% of the price, 2 days 0.2%. Above 10M the time fee hardly matters.
 
 - **Common items** cannot start above five times their NPC price.

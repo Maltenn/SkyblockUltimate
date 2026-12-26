@@ -120,6 +120,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 95 | kill-credit-users | Bow and ability kills for the features that still needed a left click: Scatha, SpecialMobs, Arachne, Vanquisher, SlayerKillXp and SlayerWrong use `KillCredited`. PersonalSecrets and RiftCrux stay on left clicks: a dungeon room's Combat XP would credit a teammate's bat, and nothing we have shows Combat XP for Rift mobs. features/combat, features/mining | #1360 | done: PR #1361 |
 | 96 | sale-fees | Coupon and Garden shop rankings use what selling pays, after Bazaar tax or auction fees (experimental `AuctionFees`). api, features/foraging, features/garden, features/items | #1362 | done: PR #1364 |
 | 97 | pack-moves | Setup packs: a setting renamed by an update comes back on undo and in old codes, and a damaged backup no longer blocks the older ones. core | #1516 | done: PR #1517 |
+| 98 | ah-time-fee | Auction listing price counts the time fee the menu prints, and `/sbu fee` takes a time. features/items. Brief: ah-time-fee.md | #1528 | codex |
 
 ## Milestones
 
@@ -182,6 +183,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-26 03:42: nothing landed. Checked the new trading guide (PR #1527) against the mod: BIN fee steps and the way the Bazaar limit counts already agree. One gap was ready: the listing price panel leaves out the time fee, though our recording of 2026-12-17 shows the menu printing it (6 hours, 45 coins). Started ah-time-fee (#1528) with Codex. Nothing else is ready.
 - 2026-12-25 19:42: nothing landed or started; no row is `next`. The Hoppity guide update (PR #1520) contradicts nothing in the mod; its two mod ideas are new blocked rows, hoppity-pity and hoppity-prestige-loss, both waiting for a recording.
 - 2026-12-25 18:22: mine-shaft-arrival (#1518, Codex) landed as PR #1519: clean gate 14,963 tests, CI and its client game test green. Not checked live: how the proxy changes levels on the way into a shaft. Nothing started: no row is `next`, no new issue since the 18:02 run, and what is left waits for recordings, a server, licences, or Marc and Lucas. Codex is free (0% used). The worktree stays until the worker's idle Gradle daemon has ended; the next run removes it.
 - 2026-12-25 18:02: Codex is back before its date (probe answered, 0% used, next reset 2027-01-01 18:02), so new work goes to Codex again. No finished worker, no open PR, no failed CI. No row was `next`; read the open lists of docs/audits/2026-12-25 and docs/audits/options. One item was ready: mine-shaft-arrival (#1518), started with Codex. New blocked row farm-keys (own keys while farming, SkyHanni) waits for Marc: a rules question. The rest waits for recordings, a server, licences, or Marc and Lucas.
