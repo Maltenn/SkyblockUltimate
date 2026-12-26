@@ -47,6 +47,11 @@ public final class SafariHelper implements Feature {
     public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true);
     public static final Setting<Boolean> UNTAGGED = Setting.toggle(PREFIX + "untagged", true);
     public static final Setting<Boolean> NESTS = Setting.toggle(PREFIX + "nests", true);
+    /** What is left to do in the biome, walls, and the word over the Doomspiral. */
+    public static final Setting<Boolean> ENCOUNTERS = Setting.toggle(PREFIX + "encounters", true);
+    public static final Setting<Boolean> SCRAPPY_FOOD = Setting.toggle(PREFIX + "scrappy_food", true).more();
+    public static final Setting<Boolean> TRADES = Setting.toggle(PREFIX + "trades", true);
+    public static final Setting<Boolean> TICKET = Setting.toggle(PREFIX + "ticket", true).more();
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");
 
     public static final ValueKey<Long> CAPTURED = ValueKey.of("foraging.safari_captured", Long.class);
@@ -104,6 +109,7 @@ public final class SafariHelper implements Feature {
     private SafariBodies bodies;
     private List<SafariBodies.Body> drawnBodies = List.of();
     private SafariNests nests;
+    private SafariScene scene;
     /** The game's own biome at the last look. */
     private String gameBiome = "";
     /** The biome bodies are told apart by: the game's own, the area's, or that of a critter seen since the area changed. */
@@ -141,6 +147,7 @@ public final class SafariHelper implements Feature {
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
                 GuideLines.Rank.SEARCH, this::redraw));
         nests = new SafariNests(context, this::redraw);
+        scene = new SafariScene(context, this::redraw);
         values = context.service(Values.class);
         captured = context.own(values.publish(CAPTURED));
         capturesRun = context.own(values.publish(CAPTURES_RUN));
@@ -192,7 +199,7 @@ public final class SafariHelper implements Feature {
                 return;
             }
             boolean changed = sight.update(mobs.nameTags(), clock.millis())
-                    | !bodies.visible().equals(drawnBodies);
+                    | !untagged().equals(drawnBodies);
             Vec3 here = feet();
             if (changed || (here == null ? drawnAt != null : drawnAt == null || here.distanceTo(drawnAt) >= 1)) redraw();
         });
@@ -202,7 +209,8 @@ public final class SafariHelper implements Feature {
         context.own(chat.on(context.featureId(), SafariPatterns.FOUND, ignored -> found()));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::gain));
         for (var option : List.of(MARK, RANGE, MAX_MARKS, SPARKLING, SOUND, HIDEYHO, SPOT_MARKERS,
-                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST, UNTAGGED, NESTS, SIGNS)) {
+                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST, UNTAGGED, NESTS, SIGNS,
+                ENCOUNTERS, SCRAPPY_FOOD, TRADES, TICKET)) {
             context.own(settings.onChange(option, ignored -> {
                 if (!settings.get(HIDEYHO)) {
                     search = null;
@@ -229,6 +237,7 @@ public final class SafariHelper implements Feature {
         biome = sure = null;
         bodies.release();
         nests.reset();
+        scene.reset();
         sidebar = null;
         captured.clear();
         redraw();
@@ -244,6 +253,10 @@ public final class SafariHelper implements Feature {
         if (!(fields.get("name") instanceof String raw) || raw.isBlank()) return;
         String name = raw.strip();
         boolean special = name.equalsIgnoreCase("Hideyho");
+        if ("capture".equals(fields.get("source")) || "loot_share".equals(fields.get("source"))) {
+            scene.caught(name);
+            if (scene.look(sure, run, mounds())) redraw();
+        }
         if ("capture".equals(fields.get("source"))) {
             tracker.add("captures", 1);
             boolean first = run.capture(name);
@@ -297,10 +310,12 @@ public final class SafariHelper implements Feature {
 
     private void tick() {
         long now = clock.millis();
+        scene.ticket(biome != null || run.captures() > 0 || sidebar != null && sidebar > 0);
         if (search != null && search.seconds(now) >= settings.get(SEARCH_MINUTES) * 60) {
             end("timeout");
             redraw();
         } else if (sight.expire(now) || turned() || nests.changed() || nests.leads()
+                || scene.look(sure, run, mounds())
                 || !player.biome().orElse("").equals(gameBiome)) redraw();
         else if (search != null && displayedSecond != search.seconds(now)) refresh();
     }
@@ -359,10 +374,12 @@ public final class SafariHelper implements Feature {
         var tagged = drawnAt == null ? List.<Tag>of() : sight.nearest(drawnAt);
         checklist(tagged);
         String mode = settings.get(MARK);
-        bodies.watch(settings.get(UNTAGGED) ? sure : null);
+        bodies.watch(settings.get(UNTAGGED) || settings.get(ENCOUNTERS) || settings.get(SCRAPPY_FOOD) ? sure : null);
         nests.look(sure == SafariCritter.Biome.FOREST && settings.get(NESTS) && !mode.equals("off")
                 && (!run.caught("Honeybug") || mode.equals("all")));
-        drawnBodies = bodies.visible();
+        drawnBodies = untagged();
+        scene.look(sure, run, mounds());
+        var notes = new ArrayList<>(scene.notes());
         var visible = drawnBodies.isEmpty() || drawnAt == null ? tagged : withBodies(tagged);
         var marks = new ArrayList<Shape>();
         int ordinary = 0;
@@ -388,8 +405,14 @@ public final class SafariHelper implements Feature {
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
             // A name tag says the name itself; only a body without one needs it here.
             boolean named = tagged.contains(tag);
-            marks.add(new Shape.Label(named ? tag.position().add(0, 1, 0) : tag.position(), named ? "" : tag.label(), color, false, true));
+            var note = notes.stream().filter(n -> n.critter().equals(tag.name()) && beside(n.position(), tag.position()))
+                    .findFirst().orElse(null);
+            notes.remove(note);
+            marks.add(new Shape.Label(named ? tag.position().add(0, 1, 0) : tag.position(), note != null ? note.text()
+                    : named ? "" : tag.label(), note != null ? note.color() : color, false, true));
         }
+        for (var note : notes) marks.add(new Shape.Label(note.position(), note.text(), note.color(), false, false));
+        if (!mode.equals("off")) scene.draw(drawnAt, settings.get(RANGE), marks);
         nests.draw(drawnAt, search != null, marks);
         signs(marks);
         Vec3 before = next;
@@ -420,6 +443,19 @@ public final class SafariHelper implements Feature {
         rareRow = describe(rare);
         newRow = nearest == rare || (nearest != null && nearest.hideyho() && search != null) ? null : describe(nearest);
         refresh();
+    }
+
+    /** Critters without a tag to mark. */
+    private List<SafariBodies.Body> untagged() { return settings.get(UNTAGGED) ? bodies.visible() : List.of(); }
+
+    /** Mounds the game draws, seen or not. */
+    private List<Vec3> mounds() {
+        return sure != SafariCritter.Biome.CAVERN || !settings.get(ENCOUNTERS) ? List.of()
+                : bodies.visible().stream().map(SafariBodies.Body::position).toList();
+    }
+
+    private static boolean beside(Vec3 one, Vec3 other) {
+        return Math.hypot(one.x() - other.x(), one.z() - other.z()) <= 1;
     }
 
     /** Tags first, then the critters drawn without one. */
@@ -502,7 +538,9 @@ public final class SafariHelper implements Feature {
             status = liveDistance == null ? SafariCard.hiding(displayedSecond, search.left())
                     : "in sight · " + SafariCard.metres(liveDistance);
         }
-        if (!settings.get(HUD) || (status == null && rareRow == null && newRow == null && left == null)) card.clear();
-        else card.set(new SafariCard(sidebar == null ? run.captures() : sidebar, run.kinds(), status, rareRow, newRow, left));
+        if (!settings.get(HUD) || (status == null && rareRow == null && newRow == null && left == null
+                && scene.todo() == null && scene.trade() == null)) card.clear();
+        else card.set(new SafariCard(sidebar == null ? run.captures() : sidebar, run.kinds(), status, rareRow, newRow, left,
+                scene.todo(), scene.trade()));
     }
 }

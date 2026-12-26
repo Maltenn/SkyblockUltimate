@@ -1542,6 +1542,42 @@ When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,
 up to nine blocks from it. Seeing his tag replaces place markers and line with his live mark and distance.
 
+### Encounters on the Safari
+
+**To do** (`encounters`, on): one row on the card for the biome you are in, gone when nothing is left. What it needs is
+read from chat, your inventory and what you have seen.
+
+| Biome | Row |
+| --- | --- |
+| Cavern | Gems still to place (once you carry or placed one), Gemzies out (three per opening; catches of others count when you get a loot share), Snoozle walls left, mounds you have seen |
+| Icy | Wumpa in its cave or awake, ice walls left (they need an Icebreaker) |
+| Haunted | Candles lit out of 4, then the Doomspiral: seconds until a capsule can hit it, "catch now", "enraged, break the sensors" |
+
+- A wall counts as broken, and a mound as there or gone, only once you had a clear line to its place. Walls near you get an
+  outline that blocks hide. Walls go from the list when you catch their critter. Turn `mark` to `off` to have no outlines.
+- The words also stand over the Doomspiral itself, and one line says "Catch the Doomspiral now". It rises for 6.7 seconds
+  (134 ticks, Safari Patron; a Warden climbs out as long). Enraged lasts about five seconds by the wiki; the game's own
+  "is enraged" line starts them again.
+
+**Scrappy** (`scrappy_food`, on): "Eats Wholesale Wheat" over a Scrappy whose Hunter stands beside it, green when you have
+the food. Luigi's eats Flavor-packed Fish, Jasper's a Lush Lily Pad, Reeves' Wholesale Wheat. The wiki says only that each
+visit deals the foods anew; the pairs come from Safari Patron alone, which checked them by feeding.
+
+**Trades** (`trades`, on): what Billy, Dennis, Harry and Melissa offer stays on the card for a minute and comes back, with one
+line, when you find the item. A taken trade goes. The [Share key](everyday.md#share-key-everydayshare) offers it to the party
+with its place; nothing is sent without your press.
+
+**Ticket** (`ticket`, on): one line after 15 seconds at the start without a capsule in your inventory. The Safari Manager
+sends you out after 30. Without a reading of the inventory there is no line.
+
+Sounds for the Doomspiral and the ticket follow `sound` (off). The lines come from CritterMod (MIT) and Safari Patron
+(Apache-2.0), which read them live, and stand on the wiki too ([keys](game-state.md#safari-encounters)). None of our
+recordings holds a Safari visit. The places of the walls are CritterMod's; the wiki has the same three ice walls one block higher.
+
+Left out: Wumpa's waking time (CritterMod says about 30 seconds, the wiki that it sleeps until a capsule hits it), its enraged
+time (no source), the third Scrappy's food worked out from the other two (a guess), aim points for a Wumpa skip, and
+anything that clicks, picks an item or holds back a throw.
+
 ### Safari visits (`foraging.safari_runs`)
 
 Every visit with at least one catch is kept: how long it took, the kinds you caught, the kinds your group caught and what
@@ -1578,7 +1614,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho`, `hud`, `checklist` and `signs` default on, `sound` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud`, `checklist`, `signs`, `encounters`, `scrappy_food`, `trades` and `ticket` default on, `sound` off. `spot_markers` (5, 0–10)
 limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 

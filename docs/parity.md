@@ -867,6 +867,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-local-species | Mark Shellwise, Coralot and Blue Jays | SB | done | med | M | done | PR #1185, #1173. In `foraging.critters`; also Hideonsun in orange and brown. Adds `Mobs.hasRider` and parrot colours. Lookalikes in those areas UNVERIFIED. Live check pending. |
 | hunt-catch-ready | Low enough to catch | SO | missing | med | S | done | #1401, `combat.catch_ready`. Needs a recording: rounded health tags. |
 | hunt-safari-biome | Safari biome from the game itself | SB | missing | med | S | done | #1400, `foraging.safari`. Needs a recording: the biome ids. |
+| safari-encounters | Safari encounters: Doomspiral countdown, Scrappy food, Gemzie, Wumpa, walls, mounds, trades, ticket | CritterMod, Safari Patron | missing | med | M | done | #1522, in `foraging.safari`. Needs a recording of a visit: the countdown and the food by Hunter. |
 | hunt-shard-goals | Goals for shards, counted as you catch and buy | SO | missing | med | M | done | #1399, `foraging.shard_goals`. Needs a recording: a shard catch and the sent line. |
 | hunt-shard-sources | Where a shard comes from | SO | missing | med | S | done | #1399. Data: NotEnoughUpdates-REPO (MIT). |
 | hunt-tools-search | Hunting tools in the storage search | SO | missing | low | S | done | #1399, `items.storage`. |

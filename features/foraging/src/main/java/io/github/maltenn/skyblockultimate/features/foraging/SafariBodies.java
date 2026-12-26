@@ -39,12 +39,15 @@ final class SafariBodies {
         watched = biome;
         if (biome == null) return;
         switch (biome) {
-            case CAVERN -> demand.add(mobs.watchShown(Set.of(MOUND)));
+            case CAVERN -> {
+                demand.add(mobs.watchShown(Set.of(MOUND)));
+                demand.add(mobs.watchBodies(Set.of(ScrappyMeals.BODY)));
+            }
             case FOREST -> {
                 demand.add(mobs.watchShown(Set.of(GREEN_BOX)));
                 demand.add(mobs.watchBodies(Set.of("minecraft:shulker")));
             }
-            case HAUNTED -> demand.add(mobs.watchBodies(Set.of("minecraft:bat")));
+            case HAUNTED -> demand.add(mobs.watchBodies(Set.of("minecraft:bat", SafariScene.DOOMSPIRAL)));
             case ICY -> { }
         }
     }

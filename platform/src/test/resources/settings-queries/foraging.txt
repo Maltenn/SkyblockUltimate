@@ -110,6 +110,10 @@ where is the queen ant > foraging.queen_ant
 park npc quest > foraging.quests
 sparkling critter > foraging.safari
 missing critters safari > foraging.safari
+doomspiral timer > foraging.safari
+what does scrappy eat > foraging.safari
+safari ticket reminder > foraging.safari
+hunter trade shard > foraging.safari
 coins per coupon > foraging.coupons
 contest time left > foraging.contest
 capsule in my face > foraging.capsule_filter
