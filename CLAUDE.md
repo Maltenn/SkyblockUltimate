@@ -164,6 +164,9 @@ Read the last one before picking up anything the other side started.
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
 
+- **Batch #1541 (2026-12-26):** close particles kept out of the eyes in first person (`performance.close_particles`, off by default). `ClearView.allExcept` hides all
+  kinds but the listed ones, and each `clearView` rule now keeps its own distance.
+
 - **Batch #1538 (2026-12-26):** what a Nucleus run still needs you to bring (on the Mining card, value `mining.nucleus_bring`), the next Museum milestone that opens
   something with the donations that reach it, and where XP stops in the experiments.
 
