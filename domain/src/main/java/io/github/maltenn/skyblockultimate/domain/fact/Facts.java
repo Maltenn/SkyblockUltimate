@@ -35,10 +35,18 @@ public final class Facts {
      * @param pings up to 40 pong round trips in milliseconds, in arrival order
      * @param listedLatency own tab latency in milliseconds if positive
      * @param clientGapMillis longest interval between client ticks
+     * @param defaultClockTicks dimension clock at window close, null before sync or in older recordings
      */
     public record Network(long atMillis, long windowMillis, Integer serverTicks, Long tickGapMillis,
             Long sinceTickMillis, Integer firstTickId, Integer lastTickId, Long gameTime,
-            Long gameTimeAtMillis, List<Long> pings, Integer listedLatency, long clientGapMillis) implements Fact {
+            Long gameTimeAtMillis, List<Long> pings, Integer listedLatency, long clientGapMillis, Long defaultClockTicks) implements Fact {
+        public Network(long atMillis, long windowMillis, Integer serverTicks, Long tickGapMillis,
+                Long sinceTickMillis, Integer firstTickId, Integer lastTickId, Long gameTime,
+                Long gameTimeAtMillis, List<Long> pings, Integer listedLatency, long clientGapMillis) {
+            this(atMillis, windowMillis, serverTicks, tickGapMillis, sinceTickMillis, firstTickId, lastTickId,
+                    gameTime, gameTimeAtMillis, pings, listedLatency, clientGapMillis, null);
+        }
+
         public Network {
             pings = pings == null ? List.of() : List.copyOf(pings);
         }

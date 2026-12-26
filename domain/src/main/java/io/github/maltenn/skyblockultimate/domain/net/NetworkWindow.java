@@ -48,12 +48,16 @@ public final class NetworkWindow {
     }
 
     public Facts.Network close(long nanos, Integer listedLatency, boolean tickHook) {
+        return close(nanos, listedLatency, tickHook, null);
+    }
+
+    public Facts.Network close(long nanos, Integer listedLatency, boolean tickHook, Long defaultClockTicks) {
         start(nanos);
         var fact = new Facts.Network(nanos / 1_000_000, (nanos - start) / 1_000_000,
                 tickHook ? count : null, tickHook ? gap / 1_000_000 : null,
                 tickHook && seen ? (nanos - heartbeat) / 1_000_000 : null,
                 tickHook && count > 0 ? first : null, tickHook && count > 0 ? id : null,
-                time, arrival, pings, listedLatency, clientGap / 1_000_000);
+                time, arrival, pings, listedLatency, clientGap / 1_000_000, defaultClockTicks);
         clear();
         start = nanos;
         return fact;

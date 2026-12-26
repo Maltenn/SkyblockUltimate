@@ -4,10 +4,37 @@ import io.github.maltenn.skyblockultimate.core.health.HookWatch;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.net.NetworkWindow;
+import java.lang.ref.WeakReference;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 
 public final class NetworkCapture {
+    // Client thread only. Vanilla creates a ticking day-zero clock even before its first update.
+    private static WeakReference<ClientLevel> synced = new WeakReference<>(null);
+
+    public static void clockUpdate(ClientLevel level, ClientboundSetTimePacket packet) {
+        if (level == null || synced.refersTo(level)) return;
+        try {
+            var clock = level.dimensionType().defaultClock();
+            if (clock.isPresent() && packet.clockUpdates().containsKey(clock.get())) {
+                synced = new WeakReference<>(level);
+            }
+        } catch (RuntimeException | LinkageError unavailable) {
+            // Keep the optional reading absent if the packet format changes.
+        }
+    }
+
+    private static Long clockTicks(ClientLevel level) {
+        if (level == null || !synced.refersTo(level)) return null;
+        try {
+            return level.getDefaultClockTime();
+        } catch (RuntimeException | LinkageError unavailable) {
+            return null;
+        }
+    }
+
     private final NetworkWindow window = new NetworkWindow();
     private final FactQueue queue;
     private long generation;
@@ -36,7 +63,8 @@ public final class NetworkCapture {
             ticks = 0;
             var self = client.player == null ? null : connection.getPlayerInfo(client.player.getUUID());
             Integer latency = self != null && self.getLatency() > 0 ? self.getLatency() : null;
-            queue.offer(window.close(now, latency, NetworkHooks.watches().getFirst().status() != HookWatch.Status.MISSING));
+            queue.offer(window.close(now, latency,
+                    NetworkHooks.watches().getFirst().status() != HookWatch.Status.MISSING, clockTicks(client.level)));
         }
     }
 }

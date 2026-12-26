@@ -66,7 +66,7 @@ public final class MiningHud implements Feature {
                         Goblins.RAID_REMAINING, Goblins.RAID_PROGRESS, Goblins.GOBLIN_OWN_SHOW,
                         Goblins.GOBLIN_OWN, Goblins.GOBLIN_OWN_SECONDS, Goblins.GOBLIN_OWN_DISTANCE,
                         Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
-                        Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION, HollowsPass.LOW)
+                        Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION, HollowsPass.LOW, HollowsLobby.DAY)
                 .preview(ScrapTracker.SCRAP_SHOW, true)
                 .preview(ScrapTracker.IN_SHAFT, 95L)
                 .preview(ScrapTracker.THIS_SHAFT, 1L)
@@ -275,6 +275,8 @@ public final class MiningHud implements Feature {
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.NEUTRAL;
             rows.add(Ui.row("Treasure chests", open + " open · " + next + "s left", tone));
         }
+        values.get(HollowsLobby.DAY).ifPresent(day -> values.get(HollowsLobby.CLOSES).ifPresent(minutes ->
+                rows.add(Ui.row("Lobby day " + day, HollowsLobby.status(day, minutes)))));
         values.get(HollowsPass.MINUTES).ifPresent(minutes -> {
             boolean low = values.get(HollowsPass.LOW).orElse(false);
             if (low || values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.row("Hollows pass",
