@@ -391,7 +391,7 @@ All of it: 3,300 tokens and 49 SkyBlock XP. **Order** *(ours)*: Elusive Hunter I
 ## For the mod
 
 - **`world.diana_rates`, `world.diana_gear`:** weights and rare drops in our tables match 0.27.3. The Crown of Avarice row can be filled: +1 Magic Find per digit, up to +10. Common drops per rarity are known too.
-- **`diana_creatures.csv`** lists the Gaia Construct from Common; both wikis say Rare. King Minos and Manticore have no minimum yet: Mythic.
+- **`diana_creatures.csv`** has the Gaia Construct from Rare, King Minos and Manticore from Mythic, as both wikis say.
 - **Minister case:** Huntress' Intuition is off then. Never add +10 Tracking from "Diana in office" alone; ask for the perk.
 
 ## Open questions
