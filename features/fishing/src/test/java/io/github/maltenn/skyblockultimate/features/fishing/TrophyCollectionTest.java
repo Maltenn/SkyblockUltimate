@@ -86,10 +86,37 @@ class TrophyCollectionTest {
         assertEquals(81, book.left("vanille", GOLD));
         book.caught("vanille", GOLD);
         book.sync("vanille", Map.of(BRONZE, 30L, GOLD, 1L));
-        assertEquals(10, book.since("vanille", GOLD), "no new Gold, so all ten missed catches came after it");
+        // This said 10 before, but the ten missed catches may have come between Odger's last reading and the Gold.
+        assertEquals(0, book.since("vanille", GOLD), "the Gold came after the last reading, so nothing is sure");
         assertEquals(31, book.since("vanille", DIAMOND));
+        book.sync("vanille", Map.of(BRONZE, 35L, GOLD, 1L));
+        assertEquals(5, book.since("vanille", GOLD), "no Gold since the last reading, so all five came after it");
         book.sync("vanille", Map.of(BRONZE, 60L, GOLD, 2L));
         assertEquals(0, book.since("vanille", GOLD), "a Gold the mod did not see may have been the last catch");
         assertEquals(62, book.since("vanille", DIAMOND));
+        book.sync("vanille", Map.of(BRONZE, 63L, GOLD, 2L));
+        assertEquals(3, book.since("vanille", GOLD), "but what is missed from now on came after it");
+    }
+
+    @Test
+    void catchesFromBeforeTheGoldAreNotAddedToIt() {
+        for (int i = 0; i < 5; i++) book.caught("vanille", BRONZE);
+        book.caught("vanille", GOLD);
+        book.sync("vanille", Map.of(BRONZE, 95L, GOLD, 1L));
+        assertEquals(101, book.left("vanille", GOLD), "90 older catches, and not 11");
+        book.sync("vanille", Map.of(BRONZE, 95L, GOLD, 1L));
+        book.caught("vanille", BRONZE);
+        assertEquals(100, book.left("vanille", GOLD));
+    }
+
+    @Test
+    void aDoubleCatchIsOneTowardsACertainTier() {
+        assertEquals(new TrophyCollection.Catch(true, true, 2), book.caught("vanille", BRONZE, 2));
+        assertEquals(2, book.total("vanille"));
+        assertEquals(1, book.since("vanille", GOLD));
+        book.sync("vanille", Map.of(BRONZE, 2L));
+        assertEquals(1, book.since("vanille", GOLD), "Odger counting two fish says nothing new");
+        book.sync("vanille", Map.of(BRONZE, 1L));
+        assertEquals(0, book.since("vanille", GOLD));
     }
 }

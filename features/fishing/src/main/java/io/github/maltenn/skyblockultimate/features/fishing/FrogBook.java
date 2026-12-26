@@ -28,6 +28,17 @@ final class FrogBook {
     /** By frog: tiers known only from an item in the bag, which may be somebody else's catch. */
     private final Map<String, Long> unseen = new HashMap<>();
 
+    /** By frog: the second frogs of "x2" lines. Nobody has shown that they count towards a certain tier. */
+    private final Map<String, Long> doubled = new HashMap<>();
+
+    void doubled(String key, long frogs) {
+        doubled.put(key, Math.max(0, frogs));
+    }
+
+    long doubled(String key) {
+        return doubled.getOrDefault(key, 0L);
+    }
+
     void unseen(String key, long items) {
         unseen.put(key, Math.max(0, items));
     }
@@ -42,7 +53,7 @@ final class FrogBook {
      */
     long left(Frog frog, TrophyTier tier) {
         if (has(frog.key(), tier)) return 0;
-        long catches = Arrays.stream(row(frog.key())).sum() - unseen(frog.key());
+        long catches = Arrays.stream(row(frog.key())).sum() - unseen(frog.key()) - doubled(frog.key());
         return TrophyPity.left(limit(frog, tier), Math.max(0, catches));
     }
 

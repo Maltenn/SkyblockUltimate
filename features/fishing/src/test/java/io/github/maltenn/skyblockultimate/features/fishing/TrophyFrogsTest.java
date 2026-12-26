@@ -78,6 +78,33 @@ class TrophyFrogsTest {
         assertTrue(values.get(PITY_LEFT).isEmpty());
     }
 
+    @Test
+    void anOldSaveDoesNotKnowWhichTiersCameFromTheBag() {
+        var saved = game.services().trackers().tracker(TrophyFrogs.TRACKER);
+        saved.replace("bullfrog.bronze", 9);
+        saved.replace("bullfrog.silver", 1);
+        saved.removeLabel("unseen");
+        profile(2);
+        profile(1);
+        assertEquals(43L, values.get(PITY_LEFT).orElseThrow(), "ten counted, two of them perhaps never caught");
+        assertEquals(2, saved.total("bullfrog.unseen"));
+        saved.replace("bullfrog.unseen", 0);
+        profile(2);
+        profile(1);
+        assertEquals(41L, values.get(PITY_LEFT).orElseThrow(), "only once");
+    }
+
+    @Test
+    void aDoubleCatchIsOneTowardsACertainTier() {
+        String line = "TROPHY FROG! You caught Reality Hopper BRONZE x2!";
+        assertTrue(game.services().chatFilter().decide(line).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 50 · Diamond within 150 catches"));
+        chat(line);
+        assertEquals(50L, values.get(PITY_LEFT).orElseThrow());
+        game.warp("mini2", "galatea", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(50L, values.get(PITY_LEFT).orElseThrow());
+    }
+
     private List<Map<String, Object>> listen(String name) {
         List<Map<String, Object>> events = new ArrayList<>();
         game.services().triggers().listen(Id.of("trophy_frog." + name), events::add);
