@@ -79,4 +79,28 @@ class MobStateShownTest {
         assertFalse(state.arrowsWatched());
         need.close();
     }
+
+    @Test
+    void floatingTextsOnlyWhileWatched() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var state = new MobState(new MobReader(catalog),
+                new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var read = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(4, SeenEntity.TEXT, "Two\nlines", 1, 64, 0, 0, 0), new SeenEntity(5, SeenEntity.TEXT, " ", 1, 64, 0, 0, 0)));
+        state.accept(read);
+        assertTrue(state.texts().isEmpty());
+        var watch = state.watchTexts();
+        state.accept(read);
+        assertEquals(List.of(new NameTag(4, "Two lines", new Vec3(1, 64, 0))), state.texts());
+        assertTrue(state.nameTags().isEmpty() && state.nearby().isEmpty());
+        watch.close();
+        watch.close();
+        assertTrue(state.texts().isEmpty());
+        assertFalse(state.textsWatched());
+        need.close();
+    }
 }

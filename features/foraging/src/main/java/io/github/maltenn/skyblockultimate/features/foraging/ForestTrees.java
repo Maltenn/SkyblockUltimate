@@ -27,6 +27,11 @@ final class ForestTrees {
     private static final double TAGS = 40;
     /** An order stands this close to its tree. */
     private static final double ORDER = 8.5;
+    /** An order is gone when it was not seen for this long from close by, as in Foraging Planner. */
+    private static final double NEAR = 24;
+    static final long BARE_MS = 20_000;
+    /** Reads further apart than this say nothing about the time between them. */
+    private static final long READ_MS = 1000;
 
     /** A tree grew back: how long after the fall the first and the last log came. */
     record Grown(ForestTree tree, long first, long full, boolean complete) {}
@@ -37,6 +42,9 @@ final class ForestTrees {
     private final TextMemo<Tag> tags = new TextMemo<>(this::parse);
     private final Set<Integer> seen = new HashSet<>();
     private final List<Vec3> orders = new ArrayList<>();
+    /** An order was read here. Until then it is not known that one can be read, so seeing none proves nothing. */
+    private boolean readable;
+    private long lastRead = -1;
 
     ForestTrees(Pattern progress, Pattern order) {
         this.progress = progress;
@@ -49,11 +57,11 @@ final class ForestTrees {
 
     void add(ForestTree tree) { trees.add(tree); }
 
-    private ForestTree at(String kind, Vec3 log) {
+    private ForestTree at(String kind, Vec3 log, Predicate<ForestTree> which) {
         ForestTree best = null;
         double least = Double.POSITIVE_INFINITY;
         for (var tree : trees) {
-            if (!tree.kind.equals(kind)) continue;
+            if (!tree.kind.equals(kind) || !which.test(tree)) continue;
             double away = tree.away(log);
             if (away < least) {
                 least = away;
@@ -63,13 +71,21 @@ final class ForestTrees {
         return best;
     }
 
-    /** A log went. Returns its tree. */
+    private static boolean grounded(ForestTree tree, long now) { return tree.fallen() && now - tree.down > LATE_MS; }
+
+    /** A log went. Returns its tree, or null where it only touches one that is down already. */
     ForestTree cut(String kind, Vec3 log, long now, boolean own) {
-        var tree = at(kind, log);
-        if (tree == null) trees.add(tree = new ForestTree(kind, ForestTree.Size.ANY, log, false));
-        if (tree.fallen() && now - tree.fell > LATE_MS) {
-            // Half grown and cut again: how long the rest would have taken is not known.
-            tree.forget(true);
+        // Only a log that was gone before says that a fallen tree is cut again. Unseen ones may have come back as well.
+        var tree = at(kind, log, t -> grounded(t, now) && (t.back.contains(log) || t.gone.contains(log)));
+        if (tree != null) {
+            // How long the rest would have taken is not known.
+            tree.lose();
+        } else {
+            tree = at(kind, log, t -> !grounded(t, now));
+            if (tree == null) {
+                if (at(kind, log, t -> true) != null) return null;
+                trees.add(tree = new ForestTree(kind, ForestTree.Size.ANY, log, false));
+            }
         }
         tree.grow(log);
         tree.gone.add(log);
@@ -77,16 +93,15 @@ final class ForestTrees {
         tree.hit = now;
         if (tree.fallen()) tree.fell = now;
         tree.own |= own;
-        tree.missing = false;
-        tree.standing |= own;
-        // Whoever cut it could.
-        tree.guarded = false;
+        tree.standing |= own && !tree.missing;
         return tree;
     }
 
     /** A log came back. */
     void grew(String kind, Vec3 log, long now) {
-        var tree = at(kind, log);
+        // The tree that lost it, before a nearer one.
+        var tree = at(kind, log, t -> t.gone.contains(log));
+        if (tree == null) tree = at(kind, log, t -> true);
         if (tree == null) return;
         if (!tree.fallen() && !tree.missing) {
             // The rest of a half cut tree is filled up again.
@@ -110,8 +125,8 @@ final class ForestTrees {
         }
     }
 
-    /** One read of the name tags around the player. */
-    void read(List<NameTag> all, Vec3 player, long now) {
+    /** One read of the name tags around the player. @param clear whether the player has a clear view of a tree */
+    void read(List<NameTag> all, Vec3 player, long now, Predicate<ForestTree> clear) {
         tags.begin();
         seen.clear();
         orders.clear();
@@ -130,11 +145,14 @@ final class ForestTrees {
             tree.unseen = 0;
             if (value.percent() == 100) fall(tree);
             // The tag was only away for a moment.
-            else if (tree.fallen() && tree.guessed && tree.back.isEmpty()) tree.fell = -1;
+            else if (tree.fallen() && tree.guessed && tree.back.isEmpty()) tree.fell = tree.down = -1;
         }
+        readable |= !orders.isEmpty();
+        long passed = lastRead < 0 || now - lastRead > READ_MS ? 0 : now - lastRead;
+        lastRead = now;
         for (var tree : trees) {
             if (tree.tag >= 0 && !seen.contains(tree.tag)) lost(tree, player, now);
-            guard(tree, player);
+            guard(tree, player, passed, clear);
         }
     }
 
@@ -153,15 +171,18 @@ final class ForestTrees {
         }
     }
 
-    private void guard(ForestTree tree, Vec3 player) {
+    /** Cutting a guarded tree costs a fine and skipping one costs nothing, so when in doubt it stays guarded. */
+    private void guard(ForestTree tree, Vec3 player, long passed, Predicate<ForestTree> clear) {
         for (var at : orders) {
             if (side(at, tree.place) <= ORDER && Math.abs(at.y() - tree.place.y()) <= 18 && nearest(at) == tree) {
                 tree.guarded = true;
+                tree.bare = 0;
                 return;
             }
         }
-        // A listed order stays until the player is there and sees none.
-        if (tree.guarded && tree.place.distanceTo(player) <= 24) tree.guarded = false;
+        if (!readable || !tree.guarded || tree.place.distanceTo(player) > NEAR || !clear.test(tree)) return;
+        tree.bare += passed;
+        if (tree.bare >= BARE_MS) tree.guarded = false;
     }
 
     private ForestTree nearest(Vec3 at) {
@@ -184,12 +205,12 @@ final class ForestTrees {
 
     private static void fall(ForestTree tree) {
         if (tree.fallen() || tree.hit < 0) return;
-        tree.fell = tree.hit;
+        tree.fell = tree.down = tree.hit;
         tree.back.clear();
         tree.firstBack = tree.lastBack = tree.overdue = -1;
         tree.known = true;
         tree.guessed = false;
-        tree.standing = tree.judged = tree.warned = false;
+        tree.standing = tree.missing = tree.judged = tree.warned = false;
     }
 
     /** The server says that the player had a share in a tree of this kind that is now down. */
@@ -214,7 +235,7 @@ final class ForestTrees {
         for (var tree : trees) {
             if (tree.lastBack < 0 || now - tree.lastBack < SETTLED_MS) continue;
             if (tree.missing) {
-                tree.forget(false);
+                tree.lose();
             } else if (tree.back.size() >= Math.ceil(tree.gone.size() * MOST)) {
                 var done = new Grown(tree, tree.firstBack - tree.fell, tree.lastBack - tree.fell, tree.gone.size() >= ENOUGH);
                 tree.forget(grown.test(done));
