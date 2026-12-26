@@ -337,6 +337,22 @@ class CrystalNucleusTest {
     }
 
     @Test
+    void handInsSurviveAMapReset() {
+        values.publish(SackStock.STOCK).set(sacks());
+        inventory("JUNGLE_KEY", "GOBLIN_EGG", "PRECURSOR_APPARATUS");
+        harness.services().triggers().fire(HollowsLocations.EDIT, Map.of("action", "reset"));
+        chat("[NPC] Professor Robot: Wait a minute. This will work just fine.");
+        inventory("JUNGLE_KEY", "GOBLIN_EGG");
+        harness.accept(new Facts.Location("mini13A", "SKYBLOCK", null, "hub", null));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, ISLAND, null));
+        inventory("JUNGLE_KEY", "GOBLIN_EGG");
+        board("m1A", "Jungle");
+        chat(HEADER, "Topaz Crystal");
+        expectBring("");
+        assertTrue(panel(true).contains("Professor Robot ready"));
+    }
+
+    @Test
     void handInsSurviveOnlyThisLobbyAndRun() {
         values.publish(SackStock.STOCK).set(sacks());
         inventory("JUNGLE_KEY", "GOBLIN_EGG", "PRECURSOR_APPARATUS");

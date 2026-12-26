@@ -96,8 +96,8 @@ Total to max: 390M coins + 376 Enchanted Gold Blocks. The game rounds 5.16B and 
 - **Listing limits:** max price 50B (25B before 2024-10-21, 10B before). Max duration 336 h (14 days). Minimum start bid 1 coin. **Slots:** 14 auctions alone, 3 more per co-op member, 35 with eight; ended ones count until claimed. Full: `Reached the active auctions limit!` Common items cannot start at more than 5x NPC sell price (the Uncommon limit was removed 2023-06-21).
 - **Fees** (worked examples in [trading.md](guides/trading.md#what-you-pay)):
   - Listing a bidding auction: 5% of the starting price.
-  - Listing a BIN: 1% below 10M, 2% from 10M to 100M, 2.5% above, on the whole price (since 0.18.5). Which side exactly 10M and 100M fall on is not written down.
-  - Time: 55,200 coins for 14 days. A 2022 menu showed 20 coins for 1 hour, 45 for 6, 100 for 12, 350 for 24 and 1,200 for 2 days.
+  - Listing a BIN: 1% below 10M, 2% from 10M to 100M, 2.5% above, on the whole price (since 0.18.5). Exactly 10M already pays 2%: Hypixel gives 1% only below it. Exactly 100M is not written down.
+  - Time: 55,200 coins for 14 days. A 2022 menu showed 20 coins for 1 hour, 45 for 6, 100 for 12, 350 for 24 and 1,200 for 2 days. From 84 hours on it is 200 coins per hour minus 12,000 (a player's formula of 2021 that gives the 55,200 exactly).
   - Collecting: 1% above 1M, never pushing the payout below 1M; 4% under Derpy, who changes none of the listing or time fees.
 - **Auction Stats menu:** seller stats (created, completed with/without bids, highest auction, gold earned, gold spent on fees, per rarity sold) and buyer stats (won, bids, highest bid, gold spent, per rarity bought).
 - Chat: you are told in chat when you are outbid or someone buys your BIN, and the line is clickable to open the auction (`[Auction] ... bought ... for ... coins CLICK`, `[Auction] ... outbid you by ...`; see [game-state.md](../game-state.md#auctions)).
@@ -296,6 +296,6 @@ All items below are information-only unless marked rules risk.
 
 - Minion slot 33: which craft count above 700 gives it (750 is likely)?
 - Exact chat text for cookie expiry warnings, minion fuel running out and a bid placed; the Bank menus of a solo profile.
-- Create Auction menus today: the time fees under 14 days and the fee at exactly 10M and 100M (the known numbers are from 2022).
+- Create Auction menus today: the time fees under 14 days and the fee at exactly 100M (the known numbers are from 2022).
 - The 15B daily Bazaar limit is marked for confirmation on the wiki.
 - How early Fire Sales and their stock show in the tab list; the gem pack prices since 2026-04-08.

@@ -392,5 +392,3 @@ None of these changes what you should do.
 2. **The time fee today:** one look at the Create Auction menu with 1 day, 3 days and 7 days (we expect 350, 2,400 to 3,600, and 21,600) confirms the table. A blog of May 2026
    lists 1,200 for 6 hours and 28,000 for 7 days, but the second breaks the formula it quotes itself, so its numbers are not used.
 3. **Winning bids since January 2026.** Our Dark Auction card keeps the last 20 per item: a few evenings with it answer this.
-
-For the organizer: [economy-minions.md](../economy-minions.md) still says that the side of exactly 10M is not written down, and lacks the time fee formula.

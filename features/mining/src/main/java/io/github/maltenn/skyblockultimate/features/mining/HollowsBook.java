@@ -184,8 +184,15 @@ final class HollowsBook {
         return lobby == null ? Map.of() : lobby.spots;
     }
 
+    /** Forgets the places and the walked map. What was handed in there stays handed in. */
     void forget(String server) {
-        if (lobbies.remove(server) != null) version++;
+        Lobby old = lobbies.remove(server);
+        if (old == null) return;
+        if (!server.isEmpty()) {
+            lobbies.put(server, new Lobby(old.firstSeen, new EnumMap<>(HollowsPlace.class),
+                    new HollowsGrid(() -> exploredVersion++), new HollowsTerrain(), old.handIns));
+        }
+        version++;
     }
 
     void forget(String server, HollowsPlace place) {
