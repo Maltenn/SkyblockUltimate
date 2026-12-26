@@ -74,9 +74,9 @@ final class BreakCracksGameTest {
             check.accept("Another block's pace changes nothing, " + other, other == SENT);
             var before = context.computeOnClient(c -> position(mod).digging());
             context.runOnClient(c -> {
-                var other = new ItemStack(Items.STICK);
-                other.set(DataComponents.CUSTOM_NAME, Component.literal("Fuel: 2,999"));
-                c.player.getInventory().setSelectedItem(other);
+                var swapped = new ItemStack(Items.STICK);
+                swapped.set(DataComponents.CUSTOM_NAME, Component.literal("Fuel: 2,999"));
+                c.player.getInventory().setSelectedItem(swapped);
             });
             context.waitTicks(3);
             var again = context.computeOnClient(c -> position(mod).digging());
