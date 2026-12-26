@@ -125,16 +125,22 @@ final class GuideScenes {
         settings.set(Critters.SPOT_BEAM, false);
     }
 
+    /**
+     * Takes no time of its own: what the scenes after it cost depends on the hour they play at. Nothing on Galatea
+     * holds the line from before, and the next guide moves the clock on by more than this one took.
+     */
     private void galatea() {
+        long before = scenes.millis[0];
         changes(true);
         go("foraging_2", -753.5, 115, -34.5);
-        play(new Guide("next tree", "foraging.tree_regrow", 0x8FD694, () -> {
+        rounds(new Guide("next tree", "foraging.tree_regrow", 0x8FD694, () -> {
             for (int y = 115; y < 125; y++) {
                 game.kernel().events().post(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(-756, y, -35), scenes.millis[0]));
             }
             scenes.say("", "You helped cut 100% of the Fig Tree.");
         }));
         changes(false);
+        scenes.millis[0] = before;
     }
 
     private void changes(boolean available) {
@@ -204,6 +210,10 @@ final class GuideScenes {
     private void play(Guide guide) {
         // A hunt ends after half an hour without a sign of it, so the last guide does not hold the line.
         scenes.millis[0] += 31 * 60_000L;
+        rounds(guide);
+    }
+
+    private void rounds(Guide guide) {
         Set<List<Shape>> drawn = new HashSet<>();
         for (int round = 0; round < ROUNDS; round++) {
             warp();
