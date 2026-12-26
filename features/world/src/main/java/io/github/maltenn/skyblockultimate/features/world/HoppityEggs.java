@@ -54,6 +54,9 @@ public final class HoppityEggs implements Feature {
     static final ValueKey<Long> KNOWN = ValueKey.of("world.hoppity_spots_known_here", Long.class);
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.hoppity_hunt_active", Boolean.class);
     static final ValueKey<HoppityEggCard> DISPLAY = ValueKey.of("world.hoppity_egg_card", HoppityEggCard.class);
+    private static final HoppityEggCard PREVIEW = new HoppityEggCard(Arrays.stream(EggMeal.values())
+            .map(meal -> new HoppityEggCard.Egg(meal, meal == EggMeal.LUNCH ? EggBook.State.READY : EggBook.State.FOUND,
+                    720, false)).toList(), null, 86_400, 2, Map.of(), "");
     private ValuePublisher<Long> ready;
     private ValuePublisher<Long> next;
     private ValuePublisher<String> meal;
@@ -127,7 +130,7 @@ public final class HoppityEggs implements Feature {
                 .happening(r -> r.get(DISPLAY).isPresent())
                 .content(r -> r.get(DISPLAY).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · Ready · 12m left"), List.of("Lunch · ready")))
+                .preview(DISPLAY, PREVIEW)
                 .build()));
         guide = new EggGuide(context, this::hunting, () -> here, p -> spots.found(p), () -> {
             markers.invalidate();

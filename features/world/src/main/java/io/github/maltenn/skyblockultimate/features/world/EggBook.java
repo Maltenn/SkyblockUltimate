@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.StringJoiner;
 
 /** One profile. Cycle ids prevent replayed chat or reactivation from repeating an alert. */
 final class EggBook {
@@ -61,11 +60,11 @@ final class EggBook {
     }
 
     String encode() {
-        var out = new StringJoiner(",");
-        out.add(Long.toString(participation)).add(Long.toString(count));
-        for (var meal : EggMeal.values())
-            for (var map : java.util.List.of(seen, found, warned))
-                out.add(Long.toString(map.getOrDefault(meal, 0L)));
+        var out = new StringBuilder(240).append(participation).append(',').append(count);
+        for (var meal : EggMeal.values()) {
+            out.append(',').append((long) seen.getOrDefault(meal, 0L)).append(',').append((long) found.getOrDefault(meal, 0L))
+                    .append(',').append((long) warned.getOrDefault(meal, 0L));
+        }
         return out.toString();
     }
 

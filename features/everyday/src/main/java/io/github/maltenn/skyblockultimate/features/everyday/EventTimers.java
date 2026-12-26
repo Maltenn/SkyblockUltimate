@@ -94,6 +94,8 @@ public final class EventTimers implements Feature {
     public static final ValueKey<String> ZOO_PET_NAME = ValueKey.of("event.traveling_zoo.pet", String.class);
     /** Finnegan's perk: the feast runs all year, whatever the calendar says. */
     private static final ValueKey<Boolean> GRAND_FEAST = ValueKey.of("mayor.perk.grand_feast.active", Boolean.class);
+    /** The first line of the card, which is all it shows until it is opened. */
+    static final ValueKey<SkyblockEvent> NEXT = ValueKey.of("clock.next_event", SkyblockEvent.class);
     static final Id STARTING_SOON = Id.of("event.starting_soon");
     static final Id STARTED = Id.of("event.started");
 
@@ -192,6 +194,7 @@ public final class EventTimers implements Feature {
             active.put(event, context.own(values.publish(ACTIVE.get(event))));
         }
 
+        ValuePublisher<SkyblockEvent> next = context.own(values.publish(NEXT));
         ValuePublisher<String> zooPet = context.own(values.publish(ZOO_PET_NAME));
         Prices prices = context.service(Prices.class);
         CalendarNotes.add(context, (menu, item) -> settings.get(ZOO_PET)
@@ -217,6 +220,8 @@ public final class EventTimers implements Feature {
             if (learned) {
                 office = election.snapshot();
             }
+            SkyblockEvent soonest = null;
+            long least = Long.MAX_VALUE;
             for (SkyblockEvent event : EVENTS) {
                 SkyblockEvent.Window window = windows.get(event);
                 boolean fresh = false;
@@ -242,14 +247,26 @@ public final class EventTimers implements Feature {
                 if (event == SkyblockEvent.HARVEST_FEAST && values.get(GRAND_FEAST).orElse(false)) {
                     seconds.get(event).set(0L);
                     active.get(event).set(true);
+                    long order = order(event, 0, now, settings);
+                    if (order < least) {
+                        least = order;
+                        soonest = event;
+                    }
                     continue;
                 }
                 boolean running = window.isActive(now);
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
+                long order = order(event, left, now, settings);
+                if (order < least) {
+                    least = order;
+                    soonest = event;
+                }
                 remind(event, window, left, running, primed && !fresh, settings, alerts, voice, triggers, values);
             }
+            if (soonest == null) next.clear();
+            else next.set(soonest);
             primed = true;
             announced.checked = now;
         };
@@ -263,8 +280,15 @@ public final class EventTimers implements Feature {
                 .show(Show.WHEN_ACTIVE)
                 .happening(reader -> soon(clock.instant(), settings, windows))
                 .rows(1) // the next event; the rest wait for the details key (round 3)
-                .content(reader -> content(reader, (int) (long) settings.get(SHOWN),
-                        event -> settled(event, clock.instant(), settings)))
+                .content(reader -> {
+                    // Closed, it draws one line, and this runs every second: no other line is made then.
+                    var first = reader.get(HudWidget.EXPANDED).orElse(false) || reader.get(HudWidget.HOVERED).orElse(false)
+                            ? Optional.<SkyblockEvent>empty() : reader.get(NEXT);
+                    return first.isPresent() ? Ui.card(describe(first.get(), reader))
+                            : content(reader, (int) (long) settings.get(SHOWN),
+                                    event -> settled(event, clock.instant(), settings));
+                })
+                .preview(NEXT, SkyblockEvent.JACOBS_CONTEST)
                 .preview(DATE, "Late Winter 14th, Year 531")
                 .preview(TIME, "8:50am")
                 .preview(SECONDS.get(SkyblockEvent.DARK_AUCTION), 760L)
@@ -285,7 +309,7 @@ public final class EventTimers implements Feature {
         if (window <= 0 || !settings.get(REMIND)) {
             return false;
         }
-        for (SkyblockEvent event : SkyblockEvent.values()) {
+        for (SkyblockEvent event : EVENTS) {
             if (!settings.get(REMIND_EVENT.get(event))) {
                 continue;
             }
@@ -293,7 +317,7 @@ public final class EventTimers implements Feature {
             if (w == null) {
                 continue;
             }
-            long toStart = Duration.between(now, w.start()).getSeconds();
+            long toStart = Math.floorDiv(w.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
             if (toStart >= 0 ? toStart <= window : -toStart <= window && w.isActive(now)) {
                 return true;
             }
@@ -345,6 +369,11 @@ public final class EventTimers implements Feature {
         SkyblockEvent.Window window = event.current(now);
         return event.isLong() && (!window.isActive(now)
                 || Duration.between(window.start(), now).toMinutes() >= settings.get(SOON_MINUTES));
+    }
+
+    /** Where an event stands on the card: a season that has run for a while gives way to whatever starts within the hour. */
+    private static long order(SkyblockEvent event, long left, Instant now, Settings settings) {
+        return left == 0 && event.isLong() && settled(event, now, settings) ? 3_600 : left;
     }
 
     /**
