@@ -43,6 +43,8 @@ class FrogBookTest {
         assertEquals("Bullfrog Diamond within 100", book.pity().orElseThrow().display());
         book.unseen("bullfrog", 1);
         assertEquals(101, book.left(bull, DIAMOND), "a frog from a chest may not be a catch");
+        book.doubled("bullfrog", 2);
+        assertEquals(103, book.left(bull, DIAMOND), "nor may the second frog of a double catch");
     }
 
     @Test

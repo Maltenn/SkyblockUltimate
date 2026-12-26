@@ -2527,7 +2527,7 @@ firing again. Tree timing and `foraging.tree_felled` remain independent.
 ### Tree timers
 
 [Tree timers](foraging.md#tree-timers-and-next-tree-foragingtree_regrow) publishes `foraging.tree_regrow_left` (Long, seconds until the
-first cut tree nearby is back), `foraging.trees_growing` (Long) and `foraging.tree_next_distance` (Double, blocks). They are
+first cut tree nearby is back, at most, until you saw one come back), `foraging.trees_growing` (Long) and `foraging.tree_next_distance` (Double, blocks). They are
 absent until you cut down a tree and again two minutes after you stop.
 
 ### Starlyn contests and sounds

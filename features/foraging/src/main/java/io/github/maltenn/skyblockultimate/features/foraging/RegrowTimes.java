@@ -17,8 +17,9 @@ final class RegrowTimes {
     private static final long CLOSE_MS = 2000;
     private static final long SHORTEST = 5000, LONGEST = 15 * 60_000;
     /**
-     * Until a tree was seen: 30 seconds of nothing, then 13 or 25 seconds of growing. From Skyblock21 by sme6en
-     * (Tree.java, commit cece97dd, LGPL-3.0, data/foraging/trees.LICENSE.txt), not checked by us. Nobody published any for Helix.
+     * Until a tree was seen, the longest it may take: the first log is back within 30 seconds, often sooner, and the
+     * rest 13 or 25 seconds later. From Skyblock21 by sme6en (Tree.java and TreeWaypoints.java, commit cece97dd,
+     * LGPL-3.0, data/foraging/trees.LICENSE.txt), not checked by us. Nobody published any for Helix.
      */
     private static final Time QUICK = new Time(30_000, 43_000), SLOW = new Time(30_000, 55_000);
 
@@ -33,6 +34,9 @@ final class RegrowTimes {
         if (list.size() > KEPT) list.removeFirst();
         return true;
     }
+
+    /** Whether the player saw one of these come back. Before that, {@link #of} is the longest it may take. */
+    boolean learned(ForestTree tree) { return seen.containsKey(key(tree)); }
 
     /** Null where nobody knows. */
     Time of(ForestTree tree) {

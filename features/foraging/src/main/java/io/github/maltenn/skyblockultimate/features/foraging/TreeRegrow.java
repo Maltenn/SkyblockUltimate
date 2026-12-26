@@ -51,6 +51,8 @@ public final class TreeRegrow implements Feature {
     /** A tree that is back so soon is worth going to now. */
     private static final long SOON_MS = 5000;
     private static final long WARN_MS = 4000;
+    /** While nobody knows when the first log comes, it may come from now on: time enough to step out of the trunk. */
+    private static final long STEP_OUT_MS = 5000;
     /** Seen gone this long after its time: no longer worth a way or a word, but its real time can still be learned. */
     private static final long LATE_MS = 20_000;
     private static final long GIVEN_UP_MS = 15 * 60_000;
@@ -112,11 +114,13 @@ public final class TreeRegrow implements Feature {
         lead = new RoundLead<>(context.service(WalkedPaths.class), tree -> tree.stand, tree -> tree.stand, AT);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::update));
         context.own(mobs.need());
+        context.own(mobs.watchTexts());
         var changes = context.service(BlockChanges.class);
         if (changes.available()) blocks = context.own(changes.watch(BLOCKS));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> times.decode(tracker.label("times").orElse(""))));
         times.decode(tracker.label("times").orElse(""));
         context.on(GameContextChanged.class, e -> reset());
+        context.on(ServerChanged.class, e -> reset());
         context.on(BlockChanged.class, this::changed);
         context.on(BlockMined.class, mined -> {
             String wood = wood(mined.block());
@@ -193,7 +197,12 @@ public final class TreeRegrow implements Feature {
         Vec3 feet = feet();
         if (feet == null) return;
         long now = clock.millis();
-        trees().read(mobs.nameTags(), feet, now);
+        var tags = mobs.nameTags();
+        if (!mobs.texts().isEmpty()) {
+            tags = new ArrayList<>(tags);
+            tags.addAll(mobs.texts());
+        }
+        trees().read(tags, feet, now, tree -> look(feet, tree.trunk != null ? tree.trunk : tree.place.add(0, 2, 0)) != Sight.HIDDEN);
         settle(feet, now);
     }
 
@@ -318,8 +327,7 @@ public final class TreeRegrow implements Feature {
             else if (look == Sight.OPEN) {
                 if (tree.overdue < 0) tree.overdue = now;
                 else if (now - tree.fell > GIVEN_UP_MS) {
-                    tree.forget(false);
-                    tree.missing = true;
+                    tree.lose();
                 }
             }
             return true;
@@ -392,7 +400,8 @@ public final class TreeRegrow implements Feature {
         for (var tree : near) {
             if (!tree.fallen() || tree.warned) continue;
             var time = times.of(tree);
-            if (time == null || now < tree.fell + time.first() - WARN_MS || now > tree.fell + time.full()) continue;
+            long from = times.learned(tree) ? time.first() - WARN_MS : STEP_OUT_MS;
+            if (now < tree.fell + from || time != null && now > tree.fell + time.full()) continue;
             boolean inside = tree.gone.contains(low) && !tree.back.contains(low) || tree.gone.contains(high) && !tree.back.contains(high);
             if (!inside) continue;
             tree.warned = true;
@@ -416,7 +425,7 @@ public final class TreeRegrow implements Feature {
                     first = Math.min(first, remaining);
                 }
                 if (away > SIGHT || shapes.size() >= MARKS) continue;
-                String text = remaining > 0 ? (times.sure(tree) ? "" : "~") + time(remaining) : tree.overdue >= 0 ? "Soon" : "";
+                String text = remaining > 0 ? about(tree) + time(remaining) : tree.overdue >= 0 ? "Soon" : "";
                 if (!text.isEmpty()) shapes.add(new Shape.Label(label, text, GREY, false, false));
             } else if (tree == next && away > AT) {
                 if (tree.standing) shapes.add(trunk(tree, GREEN));
@@ -433,6 +442,8 @@ public final class TreeRegrow implements Feature {
         if (next == null) distance.clear();
         else distance.set(Math.round(next.place.distanceTo(feet) * 10) / 10.0);
     }
+
+    private String about(ForestTree tree) { return times.sure(tree) ? "" : times.learned(tree) ? "~" : "Back within "; }
 
     private static Shape trunk(ForestTree tree, int argb) {
         Vec3 foot = tree.place;

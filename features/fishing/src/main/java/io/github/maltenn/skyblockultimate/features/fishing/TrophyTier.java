@@ -10,7 +10,8 @@ enum TrophyTier {
     private final String suffix = "." + name().toLowerCase(Locale.ROOT);
 
     private final String sinceSuffix = suffix + "_since";
-    private final String unreadSuffix = suffix + "_unread";
+
+    private final String freshSuffix = suffix + "_fresh";
 
     /** Of the fish and frogs there are. Every island change asks for all of them. */
     private final Map<String, String> counters = new ConcurrentHashMap<>();
@@ -24,9 +25,9 @@ enum TrophyTier {
         return key + sinceSuffix;
     }
 
-    /** 1 while one of this tier was caught after Odger's last reading. */
-    String unread(String key) {
-        return key + unreadSuffix;
+    /** 1 when one of this tier may have been caught after Odger was last read, else 0. */
+    String fresh(String key) {
+        return key + freshSuffix;
     }
 
     String counter(String key) {

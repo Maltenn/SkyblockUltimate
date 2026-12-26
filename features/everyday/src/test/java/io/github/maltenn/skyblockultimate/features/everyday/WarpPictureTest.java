@@ -159,7 +159,7 @@ class WarpPictureTest {
                 for (int[] size : new int[][] {{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}, {1920, 1080}}) {
                     var clock = new AnimationClock();
                     clock.setReducedMotion(true);
-                    var page = new WarpPage(model, _ -> true);
+                    var page = new WarpPage(model, (_, _) -> true);
                     var root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(letter, 9), theme, clock, new Clipboard.Memory()));
                     root.resize(new Rect(0, 0, size[0], size[1]));
                     root.render(new DrawList());

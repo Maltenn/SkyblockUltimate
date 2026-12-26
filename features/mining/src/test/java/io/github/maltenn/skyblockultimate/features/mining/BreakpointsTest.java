@@ -353,6 +353,19 @@ class BreakpointsTest {
     }
 
     @Test
+    void theTypedTimeIsEnoughWithoutTheConnectionFeature() {
+        cueReady();
+        ping.clear();
+        tps.clear();
+        state.clear();
+        assertEquals(-1, cueAfter(), "no ping at all");
+        game.kernel().settings().set(Breakpoints.PING_TICKS, 2L);
+        assertEquals(350, cueAfter());
+        state.set("unknown");
+        assertEquals(-1, cueAfter(), "the feature is on and does not know the server's speed yet");
+    }
+
+    @Test
     void noCueForABlockOrASpeedNobodyKnows() {
         cueReady();
         id = "minecraft:dirt";

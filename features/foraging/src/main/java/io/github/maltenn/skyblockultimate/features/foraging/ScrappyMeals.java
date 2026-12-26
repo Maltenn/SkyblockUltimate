@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * What each curled Scrappy eats, told by which of the three brothers stands beside it. Pairs and distance come from Safari
- * Patron (Apache-2.0), ScrappyFood.kt, which checked them by feeding.
+ * Patron (Apache-2.0), which checked them by feeding, see {@code scrappy_meals.LICENSE.txt}.
  */
 final class ScrappyMeals {
     static final String BODY = "minecraft:armadillo";

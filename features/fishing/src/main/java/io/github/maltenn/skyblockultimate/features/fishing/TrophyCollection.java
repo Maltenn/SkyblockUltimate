@@ -32,15 +32,15 @@ final class TrophyCollection {
     private final Map<String, EnumMap<TrophyTier, Long>> counts = new HashMap<>();
     /** By fish: catches since the last Gold and since the last Diamond, as far as the mod knows. Never too many. */
     private final Map<String, long[]> since = new HashMap<>();
-    /** By fish: whether a Gold or Diamond was caught after Odger's last reading. */
-    private final Map<String, boolean[]> unread = new HashMap<>();
+    /** By fish: whether this Gold or Diamond may have come after Odger was last read. */
+    private final Map<String, boolean[]> fresh = new HashMap<>();
     private boolean keepBait = true;
 
     TrophyCollection() {
         for (Fish fish : TrophyCatalog.all()) {
             counts.put(fish.key(), new EnumMap<>(TrophyTier.class));
             since.put(fish.key(), new long[TrophyPity.TIERS.size()]);
-            unread.put(fish.key(), new boolean[TrophyPity.TIERS.size()]);
+            fresh.put(fish.key(), new boolean[TrophyPity.TIERS.size()]);
         }
     }
 
@@ -48,18 +48,21 @@ final class TrophyCollection {
         return caught(key, tier, 1);
     }
 
-    /** {@code fish} from one line. Whether a double catch counts twice towards a certain tier is not known: it counts once. */
+    /** One line in chat. For a certain tier it is one catch, also with "x2": nobody has shown that both count there. */
     Catch caught(String key, TrophyTier tier, long fish) {
         boolean first = total(key) == 0;
         long after = counts.get(key).merge(tier, fish, Long::sum);
-        for (TrophyTier sure : TrophyPity.TIERS) since(key, sure, sure == tier ? 0 : since(key, sure) + 1);
-        if (TrophyPity.TIERS.contains(tier)) unread(key, tier, true);
+        for (TrophyTier sure : TrophyPity.TIERS) {
+            since(key, sure, sure == tier ? 0 : since(key, sure) + 1);
+            if (sure == tier) fresh(key, sure, true);
+        }
         return new Catch(after == fish, first, after);
     }
 
     /**
-     * What Odger says replaces what was counted. Catches the mod missed count towards a tier that was not caught since
-     * his last reading. Else they may be older than its last one, or it came unseen, at a time nobody knows.
+     * What Odger says replaces what was counted. The catches the mod missed came after he was last read, so they count
+     * towards a tier that was not caught since then. After a Gold the mod saw they may have come before it, and a Gold
+     * it did not see came at a time nobody knows: both add nothing.
      */
     boolean sync(String key, Map<TrophyTier, Long> tiers) {
         long before = total(key);
@@ -67,10 +70,11 @@ final class TrophyCollection {
         boolean changed = load(key, tiers);
         for (TrophyTier tier : TrophyPity.TIERS) {
             long now = count(key, tier);
-            long then = had[TrophyPity.TIERS.indexOf(tier)];
-            if (now != then) since(key, tier, now == 0 ? total(key) : 0);
-            else if (!unread(key, tier)) since(key, tier, since(key, tier) + total(key) - before);
-            unread(key, tier, false);
+            long own = had[TrophyPity.TIERS.indexOf(tier)];
+            long missed = total(key) - before;
+            if (now == own) since(key, tier, since(key, tier) + (fresh(key, tier) ? Math.min(0, missed) : missed));
+            else since(key, tier, now == 0 ? total(key) : 0);
+            fresh(key, tier, false);
         }
         return changed;
     }
@@ -106,12 +110,12 @@ final class TrophyCollection {
         since.get(key)[TrophyPity.TIERS.indexOf(tier)] = Math.max(0, catches);
     }
 
-    boolean unread(String key, TrophyTier tier) {
-        return unread.get(key)[TrophyPity.TIERS.indexOf(tier)];
+    boolean fresh(String key, TrophyTier tier) {
+        return fresh.get(key)[TrophyPity.TIERS.indexOf(tier)];
     }
 
-    void unread(String key, TrophyTier tier, boolean caught) {
-        unread.get(key)[TrophyPity.TIERS.indexOf(tier)] = caught;
+    void fresh(String key, TrophyTier tier, boolean caught) {
+        fresh.get(key)[TrophyPity.TIERS.indexOf(tier)] = caught;
     }
 
     /** Catches of this fish until the tier is certain, at most; 0 when unknown. */

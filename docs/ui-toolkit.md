@@ -301,7 +301,8 @@ Tests: `ListPageTest`, `PlayerListsTest`, `PlayerTagListTest`, and `ListsGameTes
 `core.ui.page.WarpPage` (platform `WarpMapScreen`) is opened by a feature through the experimental `WarpScreen`
 service with a `Model`: the islands, the favorites and where a choice is kept. The page never sends. It hands one word
 to the platform, which sends `/warp` through `CommandSend` and says whether it left; the page takes no second press
-after that. It tries seven sizes from large islands with full names down to small ones with item buttons and uses the
+after that. When `CommandSend` wants something first (a rare mob of yours in a cocoon), it gives the page the line to show, since
+the HUD is behind it. It tries seven sizes from large islands with full names down to small ones with item buttons and uses the
 first that fits. Tests: `WarpPageTest`, `WarpPictureTest` (all real islands from 320 x 240 to 1920 x 1080 in every
 look), `WarpScreenGameTest` (section `warp_screen`) and the critique pictures `warps*`.
 

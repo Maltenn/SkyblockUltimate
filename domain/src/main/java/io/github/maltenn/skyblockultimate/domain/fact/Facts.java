@@ -199,6 +199,8 @@ public final class Facts {
         /** Text lying flat near the player. health and maxHealth are the x and z of the level unit vector
          * the top of the text points along. */
         public static final String ARROW = "arrow";
+        /** Floating text display, name = its words. */
+        public static final String TEXT = "text";
         /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
          * Age counts client ticks. */
         public static final String WORN_ITEM = "worn_item";

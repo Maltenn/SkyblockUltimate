@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Island;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Model;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Warp;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.keys.WarpHold;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -30,6 +31,8 @@ class WarpPageTest {
     private final List<String> recent = new ArrayList<>(List.of("forge"));
     private final List<String> sent = new ArrayList<>();
     private final List<String> told = new ArrayList<>();
+    private final WarpHold hold = new WarpHold();
+    private Optional<String> mob = Optional.empty();
     private boolean connected = true;
     private boolean known = true;
     private int closed;
@@ -69,7 +72,11 @@ class WarpPageTest {
 
     @BeforeEach
     void open() {
-        page = new WarpPage(model, word -> {
+        page = new WarpPage(model, (word, ask) -> {
+            if (hold.stop("warp " + word, mob, 0)) {
+                ask.accept("Yeti cocooned · press again to warp");
+                return false;
+            }
             sent.add(word);
             return connected;
         });
@@ -157,14 +164,58 @@ class WarpPageTest {
         assertEquals(List.of("void"), sent);
     }
 
-    /** The second press of a locked warp sends it: a key that is only held down is no second press. */
+    /** As a screen passes the key on: once for the press, then while it stays down. */
+    private void hold(Key key) {
+        key(key);
+        for (int i = 0; i < 5; i++) if (!root.heldPress(key)) key(key);
+    }
+
     @Test
-    void aHeldKeyDoesNotAnswerTheQuestion() {
+    void aHeldKeyIsOnePress() {
+        for (Key key : List.of(Key.SPACE, Key.ENTER)) {
+            root.focus(at("Void Sepulture, The End"));
+            hold(key);
+            assertEquals(List.of(), sent, key + " held asks and stays there");
+            assertTrue(says("Locked when last seen. Press again to try anyway"));
+            type("x"); // starts over
+        }
         root.focus(at("Void Sepulture, The End"));
-        assertTrue(root.heldPress(Key.SPACE));
-        assertTrue(root.heldPress(Key.ENTER));
-        root.focus(page.first());
-        assertFalse(root.heldPress(Key.SPACE), "typing repeats");
+        key(Key.SPACE);
+        key(Key.SPACE);
+        assertEquals(List.of("void"), sent, "pressed twice it goes");
+    }
+
+    @Test
+    void whatWouldBeLeftBehindIsSaidOnThePage() {
+        mob = Optional.of("Yeti");
+        click(at("Hub"), PointerEvent.LEFT);
+        assertEquals(List.of(), sent);
+        assertEquals(0, closed);
+        assertTrue(says("Yeti cocooned · press again to warp"));
+        assertEquals("Yeti cocooned · press again to warp", at("Hub").valueText());
+        click(at("Hub"), PointerEvent.LEFT);
+        assertEquals(List.of("hub"), sent);
+    }
+
+    @Test
+    void aLockedWarpIsNotAskedAboutTwice() {
+        mob = Optional.of("Yeti");
+        var locked = at("Void Sepulture, The End");
+        click(locked, PointerEvent.LEFT);
+        assertTrue(says("Locked when last seen. Press again to try anyway"));
+        click(locked, PointerEvent.LEFT);
+        assertTrue(says("Yeti cocooned · press again to warp"));
+        click(locked, PointerEvent.LEFT);
+        assertEquals(List.of("void"), sent);
+    }
+
+    @Test
+    void theAnswerGoesWhenTheKeyboardMovesOn() {
+        root.focus(at("Void Sepulture, The End"));
+        key(Key.ENTER);
+        root.focus(at("Castle, Hub"));
+        assertFalse(says("Locked when last seen"));
+        assertTrue(says("Castle · Hub"));
     }
 
     @Test

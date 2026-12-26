@@ -3277,7 +3277,7 @@ read more than 20 ticks after it appeared: its timer starts from its real age. A
 as a hatch only when a same-name mob appears within three blocks within one second.
 
 While a rare mob of yours (rare sea creatures, Diana's rare mobs) or your slayer boss is in a cocoon, our own
-command keys, the wheel and quick navigation ask before a warp: press the same one again within five
+command keys, the wheel, quick navigation and the warp screen ask before a warp: press the same one again within five
 seconds. Commands you type always go, and so do buttons that already asked. The hold ends when the mob hatches, a second after it
 should have, or when you leave. A warp behind your own `/sbu alias` word is not recognized.
 
@@ -3871,11 +3871,13 @@ Hypixel's own `/pity` text (Fandom wiki, *RNG Meter/UI/Pity*, 2026-02-24) and on
 - The card also has the last fish you caught, `Vanille: Gold within 37 · Diamond within 412`. The same line stands under
   each fish in Odger's list and under the mouse on the count behind a catch message.
 - **"Within" is the most it can take, never the exact number.** The mod counts what it saw. Catches from before it was
-  installed or from another PC are missing until Odger is read: a tier he shows as never caught counts every catch, a tier
-  not caught since his last reading adds the catches missed, and a Gold or Diamond the mod did not see starts at zero.
+  installed or from another PC are missing until Odger is read. He adds them to a tier with no catch since he was last read. If the
+  mod saw a Gold since then, they may have come before it and add nothing (`<fish>.gold_fresh`), and a Gold it did not see starts at zero.
+- **Where it can still be too low:** a Gold caught without the mod is unknown until Odger is read, and a double catch the mod missed
+  or counted before #1522 is in the totals as two.
 - A count past the limit contradicts the rule, so nothing is shown for that tier until it is caught.
-- `x2` in a catch line is two in the totals and one here: whether the game's pity counts both is not known. Double catches
-  from before the mod was installed are in Odger's counts as two, so "within" can be too low by those.
+- `x2` in a catch line is two fish in the totals but one catch here: whether the game's pity counts both is not known. A Gold counts as a
+  catch without a Diamond and the other way round, as the rule is worded; no recording shows it.
 - Kept per profile in the tracker (`<fish>.gold_since`, `<fish>.diamond_since`), so warps and restarts change nothing.
 
 The game's `/pity` menu has the exact numbers. We do not read it: no recording of ours shows it, and the only mods that read it
@@ -3979,7 +3981,9 @@ Nothing is shared or sent to the server.
 **Next pity** works as for [Trophy Fish](#pity-1522), but only for tiers you never caught: Gold after 50 catches and
 Diamond after 150, a Common Frog after 100 and 300. The Minecraft Wiki's Trophy Frog page gives the rule, patch 0.28
 (2026-12-08) halved the Diamond numbers, and its table still has the old ones. Whether the count starts again for a tier you own is
-written nowhere, so nothing is shown there. A frog first seen in your inventory is no catch for this count.
+written nowhere, so nothing is shown there. A frog first seen in your inventory is no catch for this count, nor is the second of an `x2`
+line. A save from before this count does not know which tiers came from the inventory, so it leaves out one catch for each tier you own
+until the collection is opened.
 
 The first missing frog on the card and in the menu panel says how to catch it, commonest first
 (NotEnoughUpdates-REPO item texts).

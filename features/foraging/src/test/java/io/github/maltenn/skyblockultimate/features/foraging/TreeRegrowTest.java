@@ -141,7 +141,8 @@ class TreeRegrowTest {
         for (int round = 0; round < 3; round++) {
             fell(FIG, "FIG", ONE, true);
             pass(2);
-            assertTrue(labels().stream().anyMatch(l -> l.startsWith("~")), "about: " + labels());
+            String word = round == 0 ? "Back within " : "~";
+            assertTrue(labels().stream().anyMatch(l -> l.startsWith(word)), word + labels());
             assertTrue(labels().contains("Next tree"));
             assertTrue(line(), "a way to the next one");
             assertEquals(1L, values.get(TreeRegrow.GROWING).orElseThrow());
@@ -160,10 +161,98 @@ class TreeRegrowTest {
         assertTrue(labels().stream().anyMatch(l -> l.matches("\\d+s")), "exact now: " + labels());
     }
 
-    @Test void theFirstTimeIsAboutThreeQuartersOfAMinute() {
+    @Test void theFirstTimeIsTheLongest() {
         fell(FIG, "FIG", ONE, true);
         pass(3);
         assertEquals(40, left().orElseThrow(), 2);
+        assertTrue(labels().stream().anyMatch(l -> l.matches("Back within 4\\ds")), labels().toString());
+    }
+
+    private ForestTrees two() {
+        var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreePatterns.PROTECTED.compiled());
+        trees.add(new ForestTree("fig", ForestTree.Size.SMALL, ONE, true));
+        trees.add(new ForestTree("fig", ForestTree.Size.SMALL, ONE.add(10, 0, 0), true));
+        for (var log : wood(ONE)) trees.cut("fig", log, now, true);
+        trees.read(List.of(new NameTag(5, "FIG TREE 100%", ONE.add(.5, 3, .5))), feet, now, tree -> true);
+        assertTrue(trees.all().getFirst().fallen());
+        now += 5000;
+        return trees;
+    }
+
+    @Test void aNeighboursBranchLeavesTheCountdownAlone() {
+        var trees = two();
+        ForestTree down = trees.all().getFirst(), other = trees.all().getLast();
+        long fell = down.fell;
+        // Closer to the trunk that is gone than to its own.
+        var branch = ONE.add(4, 6, 0);
+        assertSame(other, trees.cut("fig", branch, now, false));
+        assertEquals(fell, down.fell);
+        assertFalse(down.standing);
+        // It comes back to the tree that lost it, too.
+        trees.grew("fig", branch, now + 100);
+        assertTrue(down.back.isEmpty() && other.gone.isEmpty());
+        // Nobody else can have had this one.
+        trees.all().remove(other);
+        assertNull(trees.cut("fig", branch, now, false));
+        assertEquals(1, trees.all().size());
+        assertEquals(fell, down.fell);
+    }
+
+    @Test void theLastLogsMoveTheFallOnlyForAMoment() {
+        var trees = two();
+        var down = trees.all().getFirst();
+        trees.all().removeLast();
+        long fell = down.fell;
+        assertSame(down, trees.cut("fig", ONE.add(1, 1, 0), fell + 2000, true));
+        assertNull(trees.cut("fig", ONE.add(2, 1, 0), fell + 4000, true), "each log would add three seconds");
+        assertEquals(fell + 2000, down.fell);
+    }
+
+    @Test void aHalfGrownTreeCutAgainIsMissing() {
+        for (boolean seen : new boolean[] {true, false}) {
+            var trees = two();
+            var down = trees.all().getFirst();
+            var logs = wood(ONE).subList(0, 6);
+            if (seen) for (var log : logs) trees.grew("fig", log, now);
+            for (var log : logs) assertSame(down, trees.cut("fig", log, now + 500, true));
+            assertFalse(down.fallen(), "nobody knows how long the rest takes");
+            assertTrue(down.missing && !down.standing);
+            for (var log : logs) trees.grew("fig", log, now + 1000);
+            trees.settle(now + 10_000, grown -> true);
+            assertTrue(down.missing && !down.standing, "until a log is seen at the trunk");
+            for (var log : logs) trees.cut("fig", log, now + 11_000, true);
+            trees.read(List.of(new NameTag(6, "FIG TREE 100%", ONE.add(.5, 3, .5))), feet, now + 11_000, tree -> true);
+            assertTrue(down.fallen() && !down.missing, "down again, with a time again");
+        }
+    }
+
+    private boolean marked(Vec3 place) {
+        return shapes().stream().anyMatch(s -> s instanceof Shape.Outline outline && outline.box().min().distanceTo(place) < 1);
+    }
+
+    @Test void aTreeCutAgainIsReadyOnceItsTrunkIsSeen() {
+        fell(FIG, "FIG", ONE, true);
+        feet = ONE.add(8.5, 0, .5);
+        pass(10);
+        back(FIG, wood(ONE).subList(0, 6));
+        pass(1);
+        go(FIG, wood(ONE).subList(0, 6), true);
+        pass(3);
+        assertTrue(left().isEmpty());
+        assertFalse(marked(ONE));
+        back(FIG, wood(ONE));
+        pass(5);
+        assertTrue(marked(ONE));
+    }
+
+    @Test void anotherServerOfTheSameIslandStartsAnew() {
+        fell(FIG, "FIG", ONE, true);
+        pass(2);
+        assertTrue(left().isPresent() && !shapes().isEmpty());
+        game.accept(new Facts.Location("mini99Z", "SKYBLOCK", null, "foraging_2", null));
+        assertTrue(left().isEmpty());
+        pass(2);
+        assertEquals(List.of(), shapes());
     }
 
     @Test void aHalfCutTreeHasNoTimer() {
@@ -251,12 +340,25 @@ class TreeRegrowTest {
         feet = ONE.add(1.5, 0, .5);
         pass(35);
         assertEquals(List.of(), game.said(), "beside it");
+        assertTrue(labels().stream().noneMatch(l -> l.startsWith("~")));
         back(FIG, wood(ONE));
         pass(4);
         fell(FIG, "FIG", ONE, true);
         feet = ONE.add(.5, 0, .5);
-        pass(40);
+        pass(25);
+        assertEquals(List.of(), game.said(), "the first log took 35 seconds");
+        pass(15);
         assertEquals(List.of("foraging.tree_regrow line: The tree grows back where you stand"), game.said(), "once");
+    }
+
+    /** Thirty seconds is the longest: the first log can come much sooner. */
+    @Test void warnsEarlyWhileNothingIsLearned() {
+        fell(FIG, "FIG", ONE, true);
+        feet = ONE.add(.5, 0, .5);
+        pass(3);
+        assertEquals(List.of(), game.said(), "time to step out");
+        pass(4);
+        assertEquals(List.of("foraging.tree_regrow line: The tree grows back where you stand"), game.said());
     }
 
     /** Slower than anybody said: the time is learned all the same, and nobody is led there meanwhile. */
@@ -280,15 +382,25 @@ class TreeRegrowTest {
         var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreePatterns.PROTECTED.compiled());
         var tree = new ForestTree("fig", ForestTree.Size.SMALL, ONE, true);
         trees.add(tree);
-        trees.read(List.of(new NameTag(5, "Tree Protection Order", ONE.add(2, 1, 0))), feet, now);
+        var order = List.of(new NameTag(5, "Tree Protection Order", ONE.add(2, 1, 0)));
+        tree.guarded = true;
+        look(trees, List.of(), feet, true, 120);
+        assertTrue(tree.guarded, "no order was ever read here, so seeing none says nothing");
+        trees.read(order, feet, now, t -> true);
         assertTrue(tree.guarded);
-        trees.read(List.of(), FAR, now);
+        look(trees, List.of(), FAR, true, 60);
         assertTrue(tree.guarded, "too far to tell");
-        trees.read(List.of(), feet, now);
-        assertTrue(tree.guarded, "a sign that is not read proves nothing, and a mistake costs 1,000 coins");
+        look(trees, List.of(), feet, false, 60);
+        assertTrue(tree.guarded, "something is in front of it");
+        look(trees, List.of(), feet, true, 15);
+        assertTrue(tree.guarded, "not yet");
+        look(trees, order, feet, true, 1);
+        look(trees, List.of(), feet, true, 15);
+        assertTrue(tree.guarded, "it was only away for a moment");
         trees.cut("fig", ONE, now, false);
-        assertTrue(tree.guarded, "somebody else may have paid the fine");
-        assertTrue(tree.elsewhere().guarded);
+        assertTrue(tree.guarded, "somebody may have paid for that");
+        look(trees, List.of(), feet, true, 6);
+        assertFalse(tree.guarded);
     }
 
     /** Right beside a listed one, with no sign read, and with every other tree further away. */
@@ -302,7 +414,7 @@ class TreeRegrowTest {
             var other = TreePlaces.GALATEA.stream().filter(p -> p.kind().equals("fig") && !p.guarded()).map(TreePlaces.Place::at)
                     .min(Comparator.comparingDouble(at::distanceTo)).orElseThrow();
             fell(FIG, "FIG", other, true);
-            pass(3);
+            pass(30);
             assertTrue(labels().contains("Next tree"), labels().toString());
             for (var shape : shapes()) {
                 if (shape instanceof Shape.Label l) assertTrue(l.position().distanceTo(at) > 4, l.toString());
@@ -311,23 +423,19 @@ class TreeRegrowTest {
         }
     }
 
-    /** Two big Fig Trees that stand 12 blocks apart: a branch of one reaches to the trunk of the other. */
-    @Test void aNeighborsBranchDoesNotEndATimer() {
-        var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreePatterns.PROTECTED.compiled());
-        var down = new ForestTree("fig", ForestTree.Size.BIG, ONE, true);
-        var next = new ForestTree("fig", ForestTree.Size.BIG, ONE.add(12, 0, 0), true);
-        trees.add(down);
-        trees.add(next);
-        for (var log : wood(ONE)) trees.cut("fig", log, now, true);
-        trees.helped("fig", feet, now);
-        assertTrue(down.fallen());
-        trees.cut("fig", ONE.add(4, 8, 0), now + 10_000, true);
-        assertTrue(down.fallen(), "still on its way back");
-        assertEquals(1, next.gone.size());
-        trees.grew("fig", ONE.add(4, 8, 0), now + 20_000);
-        assertTrue(down.back.isEmpty());
-        trees.cut("fig", ONE, now + 60_000, true);
-        assertFalse(down.fallen(), "its own log: it was back");
+    @Test void aProtectedTreeSomebodyCutHasNoCountdown() {
+        var at = TreePlaces.GALATEA.stream().filter(TreePlaces.Place::guarded).filter(p -> p.kind().equals("fig"))
+                .map(TreePlaces.Place::at).findFirst().orElseThrow();
+        fell(FIG, "FIG", at, true);
+        pass(2);
+        assertTrue(left().isEmpty(), "nobody should wait for one that costs a fine");
+        assertTrue(shapes().stream().noneMatch(s -> s instanceof Shape.Label l && l.position().distanceTo(at) < 4));
+    }
+
+    @Test void aProtectedTreeStaysSoWhenItIsKnownElsewhere() {
+        var tree = new ForestTree("helix", ForestTree.Size.ANY, ONE, false);
+        tree.guarded = true;
+        assertTrue(tree.elsewhere().guarded);
     }
 
     @Test void groundThatIsNotThereYetTellsNothing() {
@@ -335,11 +443,29 @@ class TreeRegrowTest {
         loaded = false;
         pass(3);
         loaded = true;
-        var second = TreePlaces.GALATEA.stream().filter(p -> p.kind().equals("fig") && p.at().distanceTo(ONE) > 14)
+        var second = TreePlaces.GALATEA.stream().filter(p -> p.kind().equals("fig") && !p.guarded() && p.at().distanceTo(ONE) > 14)
                 .map(TreePlaces.Place::at).min(Comparator.comparingDouble(ONE::distanceTo)).orElseThrow();
         fell(FIG, "FIG", second, true);
         pass(2);
-        assertEquals(1L, values.get(TreeRegrow.GROWING).orElseThrow());
+        assertEquals(1L, values.get(TreeRegrow.GROWING).orElseThrow(), "whether the first one fell in sight is not known");
+    }
+
+    private void look(ForestTrees trees, List<NameTag> tags, Vec3 from, boolean clear, int seconds) {
+        for (int i = 0; i < seconds * 5; i++) trees.read(tags, from, now += 200, t -> clear);
+    }
+
+    @Test void anOrderOnATextDisplayCountsAsWell() {
+        fell(FIG, "FIG", ONE, true);
+        pass(2);
+        var next = next();
+        read(new SeenEntity(78, SeenEntity.TEXT, "Tree Protection\nOrder", next.x(), next.y(), next.z(), 0, 0));
+        pass(2);
+        assertNotEquals(next, next());
+    }
+
+    private Vec3 next() {
+        return shapes().stream().filter(s -> s instanceof Shape.Label label && label.text().equals("Next tree"))
+                .map(s -> ((Shape.Label) s).position()).findFirst().orElseThrow();
     }
 
     @Test void helixHasNoTimeUntilOneWasSeen() {

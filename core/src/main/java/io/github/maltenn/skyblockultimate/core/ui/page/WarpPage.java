@@ -32,7 +32,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 
 /**
  * The islands of SkyBlock as a picture, each one the button of its own warp, with its other warps beside it
@@ -68,7 +69,7 @@ public final class WarpPage extends Component implements CloseButton.Host {
             new Level(24, 16, TextStyle.CHIP, TextStyle.CHIP, 12, 3, true, false));
 
     private final Model model;
-    private final Predicate<String> sender;
+    private final BiPredicate<String, Consumer<String>> sender;
     private final TextField search;
     private final CloseButton close = adopt(new CloseButton());
     private final List<Isle> isles = new ArrayList<>();
@@ -80,14 +81,20 @@ public final class WarpPage extends Component implements CloseButton.Host {
     /** A locked warp that was pressed once: the lock may be old news, so a second press goes. */
     private String armed = "";
     private String refused = "";
+    /** Why it did not go, in words for the player. */
+    private String reason = "";
     /** The one that was pressed last without going, and what the pointer was on then: its answer stands until that changes. */
     private Spot pressed;
     private Component under;
+    private Component from;
     private boolean gone;
     private Runnable sent = () -> { };
 
-    /** @param sender sends {@code /warp <word>} once and says whether it left */
-    public WarpPage(Model model, Predicate<String> sender) {
+    /**
+     * @param sender sends {@code /warp <word>} once and says whether it left. When it wants something from the player
+     *     first, it gives the line that says so
+     */
+    public WarpPage(Model model, BiPredicate<String, Consumer<String>> sender) {
         this.model = model;
         this.sender = sender;
         for (Island island : model.islands()) {
@@ -205,17 +212,19 @@ public final class WarpPage extends Component implements CloseButton.Host {
         pressed = spot;
         var root = uiRoot();
         under = root == null ? null : root.hovered();
+        from = root == null ? null : root.focused();
         if (spot.warp.locked() && !armed.equals(word)) {
             armed = word;
             repaint();
             return;
         }
-        armed = "";
-        if (sender.test(word)) {
+        if (!armed.equals(word)) armed = "";
+        reason = "Not sent. Try again in a moment";
+        if (sender.test(word, line -> reason = line)) {
             gone = true;
             model.sent(word);
             sent.run();
-        } else {
+        } else { // a locked one stays asked: the next press tries again
             refused = word;
         }
         repaint();
@@ -471,7 +480,8 @@ public final class WarpPage extends Component implements CloseButton.Host {
     private Spot subject() {
         var root = uiRoot();
         if (root != null) {
-            if (pressed != null && root.hovered() == under) return pressed;
+            boolean stayed = root.focused() == from || root.focused() == pressed;
+            if (pressed != null && root.hovered() == under && stayed) return pressed;
             if (root.hovered() instanceof Spot spot) return spot;
             if (root.focused() instanceof Spot spot) return spot;
         }
@@ -541,7 +551,7 @@ public final class WarpPage extends Component implements CloseButton.Host {
         }
 
         final String status() {
-            if (refused.equals(warp.word())) return "Not sent. Try again in a moment";
+            if (refused.equals(warp.word())) return reason;
             if (armed.equals(warp.word())) return "Locked when last seen. Press again to try anyway";
             if (warp.locked()) return warp.note().isEmpty() ? "Locked" : "Locked · " + warp.note();
             if (!warp.note().isEmpty()) return warp.note();
