@@ -129,3 +129,39 @@ Marc holds both, set up at the first beta. Not now.
 2. Copy the public Application ID into `DiscordApp.ID` or send it to the assistant. No token or secret is needed.
 3. Under Rich Presence > Art Assets, upload a 512 x 512 image called `logo`.
 4. Later, upload artwork named after our island ids and add those ids to `DiscordApp.IMAGES`.
+
+## 8. A steady timer for the price updates (#1277, about 10 minutes, costs nothing)
+
+**Why.** Our price job asks GitHub for a run every 15 minutes. From 2026-12-24 20:41 UTC, when the minutes were moved
+away from the busy ones, GitHub started 5 runs in 27.5 hours, with 4 to 7.5 hours between them. Auction prices in the
+mod are therefore up to 7.5 hours old. The 1-day and 3-day averages work since that day (about 2,800 items). A small
+Cloudflare Worker (`tools/prices-timer`) can start the job on time instead: every 15 minutes, 96 starts a day.
+
+**Cost.** Nothing. It uses one of the 5 timers and 96 of the 100,000 requests a day in
+[Cloudflare's free plan](https://developers.cloudflare.com/workers/platform/limits/), and GitHub runs jobs of public
+repositories free of charge. GitHub's own schedule stays on as a fallback.
+
+1. **Make the token.** On [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new):
+   - Token name: `prices-timer`. Resource owner: `Maltenn`. Expiration: the longest it offers (note the date, prices fall
+     back to GitHub's schedule after it).
+   - Repository access: **Only select repositories**, then `SkyblockUltimate-Data` alone.
+   - Permissions, Repository permissions: **Actions**, **Read and write**. Nothing else (Metadata is added by itself).
+   - **Generate token** and copy it. Do not send it to anyone, assistants included.
+2. **Put the timer online.** In PowerShell, signed in to Cloudflare as for the Discord bot:
+
+   ```powershell
+   Set-Location G:\SkyblockUltimate\tools\prices-timer
+   ```
+   ```powershell
+   npx wrangler@4 deploy
+   ```
+   ```powershell
+   npx wrangler@4 secret put GITHUB_TOKEN
+   ```
+
+   The last one asks for the value: paste the token there.
+3. **Check it.** After 15 to 30 minutes, the [prices runs](https://github.com/Maltenn/SkyblockUltimate-Data/actions/workflows/prices.yml)
+   show new ones marked "Manually run by Maltenn". In Cloudflare, the Worker's **Settings**, **Trigger Events**, **View events**
+   lists each start; a red one with 401 or 403 means that the token is wrong, has ended or lacks **Actions**.
+
+To stop it: `npx wrangler@4 delete` in the same folder, and delete the token on GitHub.

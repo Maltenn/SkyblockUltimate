@@ -442,6 +442,61 @@ class PacksTest {
         assertTrue(me.packs.trying().isEmpty());
     }
 
+    /** The next game after a crash: what this one had saved. */
+    private PackHome afterACrash() {
+        var again = new PackHome(me.backups.getParent());
+        again.settings.loadJson(me.settings.toJson());
+        again.look = me.look;
+        again.rest = me.rest;
+        again.hud.replaceWith(me.hud);
+        me.custom.widgets().forEach(again.custom::putWidget);
+        me.custom.rules().forEach(again.custom::putRule);
+        me.waypoints.all().forEach(again.waypoints::replace);
+        return again;
+    }
+
+    @Test
+    void aCrashWhileLookingAtYourOwnKeepsTheTry() {
+        full();
+        String mine = me.all();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        me.settings.set(PackHome.AT, 7L);
+        String theirs = me.all();
+        me.packs.compare(true);
+        var again = afterACrash();
+        assertEquals(mine, again.all());
+        again.packs.resume();
+        assertEquals(theirs, again.all());
+        assertTrue(again.packs.trying().isPresent());
+        assertFalse(Files.exists(again.backups.resolve("held.json")));
+        again.packs.undo();
+        assertEquals(mine, again.all());
+    }
+
+    @Test
+    void aLookThatEndedLeavesNothingToResume() throws Exception {
+        full();
+        String mine = me.all();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        Path held = me.backups.resolve("held.json");
+        me.packs.compare(true);
+        String text = Files.readString(held);
+        me.packs.compare(false);
+        assertFalse(Files.exists(held));
+        me.packs.compare(true);
+        me.packs.undo();
+        assertFalse(Files.exists(held));
+        // One that could not be removed belongs to a try that is over, or is damaged.
+        for (String left : List.of(text, "{", "{\"of\":3}")) {
+            Files.writeString(held, left);
+            me.packs.resume();
+            assertEquals(mine, me.all());
+            assertFalse(Files.exists(held));
+        }
+    }
+
     @Test
     void goingBackWhileLookingAtYourOwn() {
         full();
@@ -854,7 +909,7 @@ class PacksTest {
         String theirs = state();
         me.packs.compare(true);
         try (var files = Files.list(me.backups)) {
-            Files.writeString(files.findFirst().orElseThrow(), "{");
+            Files.writeString(files.filter(f -> f.getFileName().toString().startsWith("before-")).findFirst().orElseThrow(), "{");
         }
         assertThrows(IllegalStateException.class, me.packs::undo);
         assertFalse(me.packs.comparing());
