@@ -382,6 +382,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
+| Warp screen | [The islands as a picture with their warps](everyday.md#warp-screen-everydaywarp_screen): `/sbu warps` | `everyday.warp_screen.enabled`, `.menu_button` (off), `.favorites` |
 | Short commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint`, `.locked` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, own auctions that ran out and leading reminders | `everyday.auctions.outbid`, `.sold` (includes auctions that ran out), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -596,7 +597,7 @@ Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
 [Personal drop alerts](everyday.md#rare-drops-576-everydaychat_alerts) also use
 `pets`, `always`, `never`, `title_text`, `line`, `line_text`, `share`, `share_token`,
-`share_minutes`, `share_text` and `card_rows` under `everyday.chat_alerts.`.
+`share_minutes`, `share_text`, `animation` and `card_rows` under `everyday.chat_alerts.`.
 Type `!drop` and press Enter to fill a party draft. Review before sending.
 
 Drop values are `drop.session_count`, `drop.session_value`, `drop.total_count`,
