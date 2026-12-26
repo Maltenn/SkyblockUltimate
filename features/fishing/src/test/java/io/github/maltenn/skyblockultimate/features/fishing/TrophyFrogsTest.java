@@ -62,6 +62,22 @@ class TrophyFrogsTest {
         chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
     }
 
+    @Test
+    void pityCountsCatchesAndNotFrogsFoundInTheBag() {
+        game.kernel().events().post(new InventorySnapshot(Map.of(5, stack("COMMON_FROG_SILVER", "Common Frog", 1))));
+        assertEquals(101L, values.get(PITY_LEFT).orElseThrow());
+        now = now.plusSeconds(600);
+        game.ticks(20);
+        chat(LINE);
+        assertEquals("Common Frog Gold within 100", values.get(PITY).orElseThrow());
+        assertTrue(game.services().chatFilter().decide(LINE).inserts().getFirst().hover().orElseThrow()
+                .endsWith("\nGold within 99 · Diamond within 299 catches"));
+        game.warp("mini2", "galatea", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(100L, values.get(PITY_LEFT).orElseThrow());
+        profile(2);
+        assertTrue(values.get(PITY_LEFT).isEmpty());
+    }
+
     private List<Map<String, Object>> listen(String name) {
         List<Map<String, Object>> events = new ArrayList<>();
         game.services().triggers().listen(Id.of("trophy_frog." + name), events::add);

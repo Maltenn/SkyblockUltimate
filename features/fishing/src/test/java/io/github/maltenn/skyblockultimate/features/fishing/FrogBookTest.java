@@ -28,6 +28,24 @@ class FrogBookTest {
     }
 
     @Test
+    void pityOnlyForTiersNeverCaught() {
+        var bull = FrogCatalog.byKey("bullfrog").orElseThrow();
+        var common = FrogCatalog.byKey("common_frog").orElseThrow();
+        assertEquals(51, book.left(bull, GOLD));
+        assertEquals(151, book.left(bull, DIAMOND));
+        assertEquals(101, book.left(common, GOLD));
+        assertEquals(301, book.left(common, DIAMOND));
+        assertTrue(book.pity().isEmpty(), "nothing caught yet");
+        for (int i = 0; i < 50; i++) book.caught("bullfrog", BRONZE);
+        assertEquals("Bullfrog Gold next catch", book.pity().orElseThrow().display());
+        book.caught("bullfrog", GOLD);
+        assertEquals(0, book.left(bull, GOLD));
+        assertEquals("Bullfrog Diamond within 100", book.pity().orElseThrow().display());
+        book.unseen("bullfrog", 1);
+        assertEquals(101, book.left(bull, DIAMOND), "a frog from a chest may not be a catch");
+    }
+
+    @Test
     void unseenFirstThenMostEmpty() {
         book.found("common_frog", GOLD);
         assertEquals("Exploding Frog", book.missing(1).getFirst().name());
