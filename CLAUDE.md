@@ -164,6 +164,9 @@ Read the last one before picking up anything the other side started.
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
 
+- **Batch #1538 (2026-12-26):** what a Nucleus run still needs you to bring (on the Mining card, value `mining.nucleus_bring`), the next Museum milestone that opens
+  something with the donations that reach it, and where XP stops in the experiments.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
