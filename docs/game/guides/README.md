@@ -87,7 +87,7 @@ quests need first.
 | Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | [magic-find-pet-growth.md](magic-find-pet-growth.md) | low | current (Magic Find after 0.27.3, every source, cheap order, RNG meters, Pet Growth; open: Pet Growth stacking not measured) | 2026-12-25 |
 | Minions: best setups and upgrades | [minions.md](minions.md) | medium | current (68 minions, cheapest slot path, payback, fuels, Tier XII sellers; open: what unlocks slot 33) | 2026-12-25 |
 | Bestiary milestones | [bestiary.md](bestiary.md) | low | current (brackets, rewards, a 17-stop route to milestone 90, all 360 families; open: kills per hour) | 2026-12-25 |
-| Hoppity's Hunt and the Chocolate Factory | [hoppity.md](hoppity.md) | medium | current (factory order, egg odds, pity, best islands, residents, Hitman; open: what counts for pity) | 2026-12-25 |
+| Hoppity's Hunt and the Chocolate Factory | [hoppity.md](hoppity.md) | medium | current (factory order, egg odds, pity, best islands, residents, Hitman, what counts for pity, what a prestige costs; open: odds below factory level VI) | 2026-12-26 |
 | Events calendar: what to do at each event | [events-calendar.md](events-calendar.md) | medium | current (dates to Year 537, every event with order, brackets and costs; open: gift pile damage) | 2026-12-25 |
 | Mayors: which perks change what you should do | [mayors.md](mayors.md) | low | current (every mayor perk by perk, ministers, votes, planner to Year 536; update after the count of 2026-12-26) | 2026-12-25 |
 | Making money at each stage | [making-money.md](making-money.md) | high | current (order by budget, rates by stage with sample size, live NPC prices, death protection; open: tracked rates after 0.28) | 2026-12-25 |

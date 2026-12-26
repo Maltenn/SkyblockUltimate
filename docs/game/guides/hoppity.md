@@ -1,14 +1,15 @@
 # Hoppity's Hunt and the Chocolate Factory
 
 > **Topic:** how to run the Chocolate Factory from the first click to level VI, how to hunt eggs, and what to spend chocolate on · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (Hoppity rows only) · Related guides: [skyblock-level.md](skyblock-level.md), [jacobs-contests.md](jacobs-contests.md), [accessories.md](accessories.md), [abiphone-contacts.md](abiphone-contacts.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch **0.28** (2026-12-08); the 12-15 fixes do not touch it. Last big changes: **0.27.1** (factions, Chocobits) and **0.27.2** (twice as many shards in the shop).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2026-12-26 · **Current as of:** patch **0.28** (2026-12-08); the 12-15 fixes do not touch it. Last big changes: **0.27.1** (factions, Chocobits) and **0.27.2** (twice as many shards in the shop).
+> **Fact-checked:** 2026-12-25, second reader. Pity, prestige, offline production and Barn prices were settled on 2026-12-26 by one reader.
 > **Sources:**
-> - Patch notes on the Minecraft Wiki (MCW): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) rev 902630, 12-15 fixes 900593, 0.27.3 878636, [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) 864524, [0.27.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) 829692. On Fandom: [0.20.8](https://hypixel-skyblock.fandom.com/wiki/Changelog/2024/November_19) 555374, [0.20.2](https://hypixel-skyblock.fandom.com/wiki/Changelog/2024/May_28) 490329, 0.20.1 486595.
-> - MCW, read whole: [Chocolate Factory](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Factory) 899017, [Chocolate Eggs](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Eggs) 870074, [Chocolate Rabbits](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Rabbits) 888801, [Hoppity's Hunt](https://hypixelskyblock.minecraft.wiki/w/Hoppity's_Hunt) 813724, [Hoppity](https://hypixelskyblock.minecraft.wiki/w/Hoppity) 900759, Dark Cacao Truffle 899026, Rabbit the Fish 883163, Zorro's Cape 899034, Egglocator 899013, Enchanted Clock 900254, Hot Chocolate Mixin 899425, Fish Chocolat 899035, and the shards of the Mafioso 899018, Godfather 883149 and Chocobun 880351.
+> - Patch notes on the Minecraft Wiki (MCW): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) rev 902630, 12-15 fixes 900593, 0.27.3 878636, [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) 864524, [0.27.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) 829692, [0.23.5 release candidate](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_10) and its [release thread](https://hypixel.net/threads/hypixel-skyblock-0-23-5-dungeonbreaker-pity-system-ironman-ws-and-more.5998589/) of 2025-10-15 (pity). On Fandom: [0.20.8](https://hypixel-skyblock.fandom.com/wiki/Changelog/2024/November_19) 555374, [0.20.2](https://hypixel-skyblock.fandom.com/wiki/Changelog/2024/May_28) 490329, 0.20.1 486595.
+> - MCW, read whole: [Chocolate Factory](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Factory) 899017, [Chocolate Eggs](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Eggs) 870074, [Chocolate Rabbits](https://hypixelskyblock.minecraft.wiki/w/Chocolate_Rabbits) 888801, [Hoppity's Hunt](https://hypixelskyblock.minecraft.wiki/w/Hoppity's_Hunt) 813724, [Hoppity](https://hypixelskyblock.minecraft.wiki/w/Hoppity) 900759, Dark Cacao Truffle 899026, Rabbit the Fish 883163, Zorro's Cape 899034, Egglocator 899013, Enchanted Clock 900254, Hot Chocolate Mixin 899425, Fish Chocolat 899035, [Chocolate](https://hypixelskyblock.minecraft.wiki/w/Chocolate) (read 2026-12-26, no revision id), and the shards of the Mafioso 899018, Godfather 883149 and Chocobun 880351.
 > - MCW, the lines on this topic: Pity 900411, Attributes 898556, Rabbit Pet 902115, Chocolate Syringe 902119, Foxy 881338, Time Pocket 894139, level tasks 891108.
 > - Fandom: Hoppity 619965, Hoppity's Hunt 618655, the factory menu 618657 and [Hitman menu](https://hypixel-skyblock.fandom.com/wiki/Chocolate_Factory/UI/Hitman) 596114.
 > - Data (MIT): [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) `4ac32841` (rabbits, item text), [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `cf1cf3a` (Hitman prices, residents, egg places). Prices: SkyCofl Bazaar snapshots, 2026-12-24 08:24 UTC.
+> - Players on hypixel.net, all from 2024: [prestige guide](https://hypixel.net/threads/chocolate-factory.5647146/), [Time Tower charges](https://hypixel.net/threads/prestiging-chocolate-factory-should-not-reset-the-charges-of-time-tower.5673256/), [milestone rabbits](https://hypixel.net/threads/if-i-get-a-mythic-rabbit-from-milestones-but-i-havent-reached-chocolate-factory-5-what-happens.5675097/).
 > - Lines marked *(ours)* are our own sums or advice. YouTube showed no transcript.
 
 ## The short version
@@ -16,7 +17,7 @@
 1. **Open `/cf` on day one.** The factory is there all year; only the eggs need the Hunt.
 2. **Hire down the line.** Each employee opens the next at level 20. All five cost under 0.4M chocolate at factory level I.
 3. **Then always buy the cheapest chocolate per second.** Rule of thumb: keep Cousin 14 levels below Bro, Sis 23, Daddy 28, Granny 33, Uncle 37, Dog 40 *(ours)*.
-4. **Prestige as soon as you can.** Each level multiplies production and lets eggs hold a rarer rabbit. Empty your chocolate first.
+4. **Prestige as soon as you can.** Each level multiplies production and lets eggs hold a rarer rabbit. **Spend all your chocolate in the shop first: what is left is lost.**
 5. **During the Hunt, do one round every 40 minutes** and take all six eggs, on one small island: the Backwater Bayou, the Crystal Nucleus or the Golemforge.
 6. **Buy the first Hitman slots.** Six cost 1.3M coins and hold eggs you miss. Then feed him Mafioso Shards.
 7. **Spend on the accessory line first**, then Time Tower, Coach and Shrine.
@@ -48,6 +49,9 @@ Chocolate per second = **base** × **multiplier**. The multiplier starts at 1 an
 The wiki's maximum without Chocobits and Golden Clicks is 8,029 base and 5.395x: about 43,300 per second, 45,800 with the Time Tower
 averaged in, or **4 billion a day**. Our own recording of a grown factory in 0.28 shows 7,174 × 4.424 = 31,738 per second.
 
+**It works while you are offline.** The chocolate per second is added for the time you were away, until your storage is full (next table).
+At level VI that takes weeks. A Time Tower charge or a stray needs you there.
+
 ## Factory levels
 
 | Level | Chocolate made in this prestige | Most you can hold | Employee cap | Rarest rabbit | Opens |
@@ -59,8 +63,9 @@ averaged in, or **4 billion a day**. Our own recording of a grown factory in 0.2
 | V | 10B | 50B | 200 | Mythic | Rabbit Factions, Mythic Rabbit Pet |
 | VI | 30B | 100B | 220 | Divine | Chocobits, Chocolate Fortune |
 
-- **Prestiging resets** employees and upgrades. **It keeps** the Rabbit Barn and your rabbits. No page says what happens to unspent
-  chocolate, so spend it in the shop first.
+- **Prestiging resets** employees, upgrades, your unspent chocolate and the stored Time Tower charges. **It keeps** the Rabbit Barn and your rabbits.
+  The two losses come from players' posts of 2024, no patch note names them. So use your charges, then spend everything in the shop, then prestige.
+- **A milestone rabbit too rare for your factory level is yours anyway**, if the barn has room (tried by a player in 2024).
 - **Each of the five Divine rabbits** raises every employee's cap by 1, to 225.
 - **25 SkyBlock XP per prestige**, 125 in all.
 
@@ -106,7 +111,8 @@ Going from level L to the next costs **(216 + 144 × factory level) × i² × 1.
 | Coach Jackrabbit (IV) | 20 | 2.2M for the first, 870M for the last, 3.35B in all | Level 10 costs only 158M; compare with employees after that |
 | Rabbit Shrine (III) | 20, +2% each | 10M to 700M, 5.56B in all | Just before a Hunt, and only if you will hunt |
 
-- **The Barn never resets.** Capacity is 18 + 2 × level: 218 at level 100 (about 13M in all), 398 at 190 (1B), 458 at 220 (4.5B), 518 at 250 (20B), 578 at 280 (over 80B).
+- **The Barn never resets.** Capacity is 18 + 2 × level: 218 at level 100 (about 13M in all), 398 at 190 (1.1B), 458 at 220 (4.6B), 518 at 250 (20B), 578 at 280 (86B).
+  Level L costs 5,000 × 1.05^(L-1); our live menu shows exactly that for level 191 (53,080,722).
   A rabbit found with a full barn is crushed, and milestone rabbits cannot be claimed. Most players need the last 60 places only at the very end.
 - **Time Tower:** one charge per 8 hours (7 with Einstein), at most 3 stored, one hour each. Use one at least once a day.
 - **Shift-click** buys ten levels at once from factory II on.
@@ -178,6 +184,8 @@ The chances are for factory level VI, where everything can drop. The wiki's tabl
 - **A full Hunt of capped duplicates is worth about 57 hours of production** *(ours: 370 seconds on average, doubled, 279 times)*. That is
   nearly half again on top of the 124 hours a SkyBlock year lasts. So eggs still pay when the collection is almost full.
 - **Pity:** 250 eggs without one guarantee a new Mythic, 1,250 a new Divine. The counter drops by that amount and is not reset. With all Divines found it gives a Chocobit. **`/pity`** shows both counters.
+  - **Eggs from the Hitman count, and so do rabbits you buy from Hoppity** (0.23.5 notes; the second only in those of its release candidate). A Mythic or Divine you already own does not reset the counter.
+  - So a Hunt you mostly miss is not lost for pity, as long as Hitman slots are free to catch the eggs.
 - **Rarer rabbits:** the weight above goes up by 2% per Shrine level (Uncommon and better), by 10% with Napoleon (Rare and better), and by 1% per level of the Cat, Neighbor and Godmother attributes (Legendary, Mythic, Divine). These add up.
 - **New instead of duplicate:** within a rarity, each accessory tier makes rabbits you lack 2% to 10% more likely, and a Hotspot 50%.
 
@@ -237,6 +245,7 @@ The chances are for factory level VI, where everything can drop. The wiki's tabl
 | Zorro | eggs | opens Zorro's Cape in the shop |
 
 Each is 10 SkyBlock XP. With 279 eggs a Hunt, the six from eggs take about 4 Hunts from factory V on, 6 at worst. The five Divines take about 14 from factory VI on, 23 at worst *(ours, simulated)*.
+The Godfather Shard below shortens the worst case for the Divines to about 15 Hunts at level I and 10 at level X, if its eggs count like other Hitman eggs *(ours)*.
 
 ## Hoppity and the Hitman
 
@@ -244,7 +253,7 @@ Each is 10 SkyBlock XP. With 279 eggs a Hunt, the six from eggs take about 4 Hun
 
 | | Common | Uncommon | Rare | Epic | Legendary |
 | --- | --- | --- | --- | --- | --- |
-| Price in coins | 200k or 250k, the wikis give both | 500k | 1M | 2.5M | 5M |
+| Price in coins | 200k (250k when he rings) | 500k | 1M | 2.5M | 5M |
 
 - Slots 1 and 2 are always Common; only slot 7 can be Legendary (3%). The offer follows your factory level when the Hunt begins.
 - A rabbit you own gives chocolate instead. **Look it up in the collection before you buy.**
@@ -252,7 +261,7 @@ Each is 10 SkyBlock XP. With 279 eggs a Hunt, the six from eggs take about 4 Hun
 - **Rabbit the Fish** sometimes hides in the egg menu while it rolls. **Click it before you close the menu, or it is gone.** It can be traded, and Coral at Moonglade Marsh takes one for up to +3 SkyBlock XP.
 - He also visits the Garden during the Hunt.
 
-**The Rabbit Hitman** takes eggs you miss, one per open slot, from factory level I. You open them when you like.
+**The Rabbit Hitman** takes eggs you miss, one per open slot, from factory level I, also while you are offline. You open them when you like.
 
 | Factory level | I | II | III | IV | V | VI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -323,6 +332,7 @@ far more (1.1M for a year's 500), if the offer fills. In September the Mafioso c
 | 2024-11 | 0.20.8 | Rabbit Hitman, Hotspots, Residents, eggs stay a day longer (6 open instead of 3), guaranteed stray after an egg, Shrine and accessories +2% instead of +1%, Hot Chocolate Mixin, Chocolate Dye 4B to 40B |
 | 2024-12-10 | 0.21 | Enchanted Clock |
 | 2025-07-08 | 0.23.1 | Hoppity no longer rings with a rabbit he sold you this year |
+| 2025-10-15 | 0.23.5 | Pity: a new Mythic every 500 eggs, a new Divine every 2,500; Hitman eggs and bought rabbits count; `/pity` |
 | 2025-12-15 | 0.24 | Hoppity visits the Garden |
 | 2026-02-24 | 0.24.2 | Hoppity can take coins from the Bank |
 | 2026-08-04 | 0.27 | Rabbit Mafioso, Cat, Neighbor, Godmother and Godfather shards; Truffles give Cocoa Beans instead of Global Fortune |
@@ -336,7 +346,8 @@ far more (1.1M for a year's 500), if the offer fills. In September the Mafioso c
   an upgrade whose payback is longer than the time left to the next prestige.
 - **`world.hoppity_eggs`:** a 40-minute round timer ("six ready, next one lost in 6 min") says more than three separate meals. Its bundled places come from the data of 2026-12-22, after 0.28.
 - **Resident helper:** missing residents by island with "9 of 15 places found", from the collection menu. Listed as not done in docs/everyday.md; the table above and SkyHanni-REPO (MIT) have the data.
-- **Pity counter:** eggs until the next Mythic and Divine. `/pity` shows it; record that menu before and after a Hitman egg.
+- **Pity counter:** eggs until the next Mythic and Divine. `/pity` shows it. Between two readings add one per egg, per Hitman egg and per rabbit bought from Hoppity; record the menu around a Side Dish egg.
+- **Prestige warning:** chocolate or Time Tower charges left when the prestige button is ready ("4.2B chocolate would be lost"). Record a prestige first, the loss is known from 2024 only.
 - **Hitman:** "11 slots free by the end of the Hunt if you open them now" follows from 20 minutes per slot, less with the Hitman Cooldown attribute. Warn at Claim All, which costs golden strays.
 - **Hunt island:** the table of rounds above, from the bundled places, as a suggestion when the Hunt begins.
 - **Chocobit reminder** at the end of the SkyBlock year: keep for 1M or let go, with both numbers.
@@ -347,8 +358,7 @@ far more (1.1M for a year's 500), if the offer fills. In September the Mafioso c
 
 None of these changes what to do.
 
-1. **Pity:** do Hitman, Godfather and Side Dish eggs count, and does it count below factory level V? Compare `/pity` before and after.
-2. **Below factory level VI:** what happens to the weight of rarities you cannot find yet? The wiki marks its level column as unconfirmed.
-3. **Production while you are offline** is stated on no page we read. The wiki's daily figures and our simulation assume it.
-4. **How long a stray stays:** 15 seconds (wiki) or 20 (0.20.2 notes).
-5. **Barn prices:** the wiki's formula and its own level 2 price differ by one step, so our totals may be 5% too high.
+1. **Pity:** does a Side Dish egg count, and do the extra eggs of the Godfather Shard? Hitman eggs do, by the patch notes. Does the counter run below factory level V? Compare `/pity` before and after.
+2. **Below factory level VI:** what happens to the weight of rarities you cannot find yet? The wiki marks its level column as unconfirmed, and no thread we found has counted it.
+3. **How long a stray stays:** 15 seconds (Minecraft Wiki) or 20 (0.20.2 notes and Fandom). No patch note shortens it.
+4. **Prestige:** a recording of one would confirm that chocolate and Time Tower charges are still lost in 0.28.
