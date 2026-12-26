@@ -29,6 +29,8 @@ class SafariSceneTest {
 
     /** Places with a clear line to them. */
     private final Set<Vec3> seen = new HashSet<>();
+    /** Blocks the look at them ends on. */
+    private final Set<Vec3> standing = new HashSet<>();
     private ReplayHarness game;
     private Values values;
     private Settings settings;
@@ -50,6 +52,8 @@ class SafariSceneTest {
             @Override public boolean available() { return true; }
             @Override public List<VisibleBlock> near(Set<String> ids, int radius) { return List.of(); }
             @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+                Vec3 block = points.getLast().add(-.5, -.5, -.5);
+                if (standing.contains(block)) return Optional.of(new PathHit(0, points.getLast(), block));
                 return seen.contains(points.getLast()) ? Optional.empty()
                         : Optional.of(new PathHit(0, points.getFirst(), points.getFirst()));
             }
@@ -165,10 +169,13 @@ class SafariSceneTest {
         in("cavern", new Vec3(-140, 61, 0));
         assertEquals("5 walls", todo());
         carry("LIME_GEM", "Lime Gem");
-        assertEquals("Lime, Purple, Orange Gems to place · 5 walls", todo());
+        assertEquals("Lime Gem to place · 5 walls", todo(), "a partner may have placed the others");
+        carry("LIME_GEM", "Lime Gem", "ORANGE_GEM", "Orange Gem");
+        assertEquals("Lime, Orange Gems to place · 5 walls", todo());
         chat("You placed the Lime Gem on its podium!");
-        chat("You placed the Purple Gem on its podium!");
         assertEquals("Orange Gem to place · 5 walls", todo());
+        carry("SKYBLOCK_MENU", "SkyBlock Menu");
+        assertEquals("5 walls", todo());
         chat("A rumbling sound can be heard, and the door at the back of the chamber opens...");
         assertEquals("3 Gemzies out · 5 walls", todo());
         chat("CAPTURE! You caught a Gemzie and gained a Gemzie Shard!");
@@ -184,6 +191,10 @@ class SafariSceneTest {
         assertEquals("3 ice walls", todo());
         assertEquals(List.of("Ice wall"), labels());
         nothingThroughWalls();
+        standing.add(new Vec3(-104, 80, -95));
+        pass(250);
+        assertEquals("3 ice walls", todo());
+        standing.clear();
         seen.add(new Vec3(-103.5, 80.5, -94.5));
         seen.add(new Vec3(-108.5, 89.5, -26.5));
         pass(250);
@@ -198,8 +209,24 @@ class SafariSceneTest {
         assertEquals("Wumpa in its cave", todo());
         chat("The Wumpa has awoken.");
         assertEquals("Wumpa awake", todo());
+        chat("The Wumpa is enraged and can't be caught right now!");
+        assertEquals("Wumpa enraged", todo());
+        pass(6000);
+        assertEquals("Wumpa awake", todo());
         chat("The cave opens up again...");
         assertNull(todo());
+    }
+
+    @Test void aPlaceNeverSeenStandingIsNoBrokenWall() {
+        in("icy", new Vec3(-104, 79, -85));
+        seen.add(new Vec3(-103.5, 80.5, -94.5));
+        pass(250);
+        assertEquals("3 ice walls", todo(), "the wall may stand beside the listed block");
+        assertEquals(List.of(), labels(), "nothing is there to mark");
+        seen.clear();
+        standing.add(new Vec3(-104, 80, -95));
+        pass(250);
+        assertEquals(List.of("Ice wall"), labels());
     }
 
     @Test void moundsCountOnceSeen() {
@@ -257,6 +284,23 @@ class SafariSceneTest {
         assertNotNull(trade());
         chat("You received a Snoozle Shard!");
         assertNull(trade());
+    }
+
+    @Test void aHunterWhoRepeatsHimselfIsNoNews() {
+        in("forest", new Vec3(0, 70, 40));
+        for (int talk = 0; talk < 3; talk++) {
+            chat("[NPC] Hunter Billy: I found this really cool Snoozle Shard on the floor around here.");
+            chat("[NPC] Hunter Billy: I'll trade it to you in exchange for a Purple Gem.");
+            carry("PURPLE_GEM", "Purple Gem");
+            carry("SKYBLOCK_MENU", "SkyBlock Menu");
+            now += 1000;
+        }
+        assertEquals(1, game.said().stream().filter(a -> a.contains("Hunter Billy gives a Snoozle Shard")).count());
+        pass(121_000);
+        assertEquals(Optional.empty(), game.services().shareOffers().next().map(Next::text));
+        chat("[NPC] Hunter Billy: I found this really cool Snoozle Shard on the floor around here.");
+        chat("[NPC] Hunter Billy: I'll trade it to you in exchange for a Purple Gem.");
+        assertTrue(game.services().shareOffers().next().map(Next::text).orElse("").contains("Snoozle Shard for Purple Gem"));
     }
 
     @Test void remindsOfTheTicketOnce() {

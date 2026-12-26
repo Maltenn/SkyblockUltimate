@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Breakable walls and Rockmite mounds of one visit, by what the player has seen: a wall counts as broken, and a mound as
- * there or gone, only once nothing stands between the player and its place.
+ * Breakable walls and Rockmite mounds of one visit, by what the player has seen: a wall counts as broken only when it
+ * was seen standing and then its place was seen empty, a mound as there or gone once nothing stands before its place.
  */
 final class SafariWalls {
     private static final double SIGHT = 40;
@@ -20,19 +20,31 @@ final class SafariWalls {
     static final List<Vec3> TROODON = List.of(new Vec3(-104, 80, -95), new Vec3(-131, 78, -61), new Vec3(-109, 89, -27));
 
     private final VisibleBlocks sight;
+    private final Set<Vec3> stood = new HashSet<>();
+    /** Empty when first seen: broken by somebody before, or the wall stands beside this place. Nobody can tell. */
+    private final Set<Vec3> open = new HashSet<>();
     private final Set<Vec3> broken = new HashSet<>();
     private final Set<Vec3> mounds = new LinkedHashSet<>();
 
     SafariWalls(VisibleBlocks sight) { this.sight = sight; }
 
     void reset() {
+        stood.clear();
+        open.clear();
         broken.clear();
         mounds.clear();
     }
 
     void look(List<Vec3> walls, Vec3 feet) {
         for (var wall : walls) {
-            if (!broken.contains(wall) && sees(feet, wall.add(.5, .5, .5))) broken.add(wall);
+            Vec3 centre = wall.add(.5, .5, .5);
+            if (broken.contains(wall) || !sight.available() || feet.distanceTo(centre) > SIGHT) continue;
+            var hit = sight.pathHit(List.of(feet.add(0, 1.62, 0), centre));
+            if (hit.isEmpty()) (stood.contains(wall) ? broken : open).add(wall);
+            else if (hit.get().block().equals(wall)) {
+                stood.add(wall);
+                open.remove(wall);
+            }
         }
     }
 
@@ -47,6 +59,9 @@ final class SafariWalls {
         left.removeAll(broken);
         return left;
     }
+
+    /** Whether its place was empty from the first look on, so that nothing is there to mark. */
+    boolean open(Vec3 wall) { return open.contains(wall); }
 
     int mounds() { return mounds.size(); }
 

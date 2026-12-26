@@ -1550,11 +1550,13 @@ read from chat, your inventory and what you have seen.
 
 | Biome | Row |
 | --- | --- |
-| Cavern | Gems still to place (once you carry or placed one), Gemzies out (three per opening; catches of others count when you get a loot share), Snoozle walls left, mounds you have seen |
-| Icy | Wumpa in its cave or awake, ice walls left (they need an Icebreaker) |
+| Cavern | Gems you carry and have not placed, Gemzies out (three per opening; catches of others count when you get a loot share), Snoozle walls left, mounds you have seen |
+| Icy | Wumpa in its cave, awake or enraged (for five seconds after the game says so), ice walls left (they need an Icebreaker) |
 | Haunted | Candles lit out of 4, then the Doomspiral: seconds until a capsule can hit it, "catch now", "enraged, break the sensors" |
 
-- A wall counts as broken, and a mound as there or gone, only once you had a clear line to its place. Walls near you get an
+- A wall counts as broken only when you saw it stand and then saw its place empty. A place that was empty from the first
+  look stays in the count without an outline: somebody broke it before, or the wall stands beside the listed block.
+  A mound counts as there or gone once you had a clear line to its place. Walls near you get an
   outline that blocks hide. Walls go from the list when you catch their critter. Turn `mark` to `off` to have no outlines.
 - The words also stand over the Doomspiral itself, and one line says "Catch the Doomspiral now". It rises for 6.7 seconds
   (134 ticks, Safari Patron; a Warden climbs out as long). Enraged lasts about five seconds by the wiki; the game's own

@@ -39,8 +39,8 @@ final class SafariScene {
     private final ScrappyMeals meals = new ScrappyMeals();
     private SafariEncounters encounters = new SafariEncounters();
     private SafariTrades trades = new SafariTrades();
-    /** Offers the player was told they can pay. */
-    private final Set<SafariTrades.Offer> told = new HashSet<>();
+    /** Keys of the offers the player was told they can pay. */
+    private final Set<String> told = new HashSet<>();
     /** What the player carries, null until the first reading. Right after a warp it can still be the old one. */
     private InventorySnapshot carried;
     private long begun;
@@ -48,7 +48,7 @@ final class SafariScene {
     private Biome biome;
     private String todo, trade;
     private List<Note> notes = List.of();
-    private List<Vec3> standing = List.of();
+    private List<Vec3> standing = List.of(), marked = List.of();
 
     SafariScene(FeatureContext context, Runnable redraw) {
         settings = context.service(Settings.class);
@@ -72,7 +72,10 @@ final class SafariScene {
         lines.on(SafariScenePatterns.CANDLE, match -> encounters.candle(match.group("sign")));
         lines.on(SafariScenePatterns.SUMMONED, ignored -> encounters.summoned(clock.millis()));
         lines.on(SafariScenePatterns.STIRS, ignored -> encounters.summoned(clock.millis()));
-        lines.on(SafariScenePatterns.ENRAGED, ignored -> encounters.enraged(clock.millis()));
+        lines.on(SafariScenePatterns.ENRAGED, match -> {
+            if (match.group("critter").equals("Wumpa")) encounters.wumpaEnraged(clock.millis());
+            else encounters.enraged(clock.millis());
+        });
         lines.on(CapsulePatterns.ESCAPED, match -> {
             if (match.group("critter").strip().equals("Doomspiral")) encounters.enraged(clock.millis());
         });
@@ -102,7 +105,7 @@ final class SafariScene {
         begun = clock.millis();
         todo = trade = null;
         notes = List.of();
-        standing = List.of();
+        standing = marked = List.of();
     }
 
     /** What to do here now, or null. */
@@ -123,7 +126,7 @@ final class SafariScene {
         carried = snapshot;
         if (trades.none() || !settings.get(SafariHelper.TRADES)) return;
         for (var offer : trades.payable(this::has)) {
-            if (told.add(offer)) alerts.line(offer.npc() + " gives a " + offer.critter() + " Shard for your " + offer.item(), 6);
+            if (told.add(offer.key())) alerts.line(offer.npc() + " gives a " + offer.critter() + " Shard for your " + offer.item(), 6);
         }
     }
 
@@ -150,10 +153,10 @@ final class SafariScene {
         var offer = trades.priced(npc, item, place, clock.millis());
         if (offer == null || !settings.get(SafariHelper.TRADES)) return;
         // Who has the item now stands before the Hunter and needs no reminder.
-        if (has(item)) told.add(offer);
+        if (has(item)) told.add(offer.key());
         String where = (biome == null ? "" : biome.display + " ") + (int) Math.floor(place.x()) + " "
                 + (int) Math.floor(place.y()) + " " + (int) Math.floor(place.z());
-        share.set(new ShareOffers.Offer(npc + "|" + offer.text(), "Hunter's trade", ShareOffers.Channel.PARTY,
+        share.set(new ShareOffers.Offer(offer.key(), "Hunter's trade", ShareOffers.Channel.PARTY,
                 npc + " (" + where + "): " + offer.text(), SHARE_MS, true));
     }
 
@@ -167,10 +170,10 @@ final class SafariScene {
         biome = here;
         Vec3 feet = feet();
         long now = clock.millis();
-        var before = Arrays.asList(todo, trade, notes, standing);
+        var before = Arrays.asList(todo, trade, notes, standing, marked);
         todo = trade = null;
         notes = List.of();
-        standing = List.of();
+        standing = marked = List.of();
         if (here != Biome.HAUNTED) rising = false;
         if (feet != null) {
             if (here != null && settings.get(SafariHelper.ENCOUNTERS)) encounters(here, run, mounds, feet, now);
@@ -181,7 +184,7 @@ final class SafariScene {
                         + SafariCard.metres(offer.place().distanceTo(feet));
             }
         }
-        return !before.equals(Arrays.asList(todo, trade, notes, standing));
+        return !before.equals(Arrays.asList(todo, trade, notes, standing, marked));
     }
 
     private void encounters(Biome here, SafariRun run, List<Vec3> mounds, Vec3 feet, long now) {
@@ -189,6 +192,7 @@ final class SafariScene {
                 : here == Biome.ICY && !run.caught("Troodon") ? SafariWalls.TROODON : List.<Vec3>of();
         walls.look(places, feet);
         standing = walls.left(places);
+        marked = standing.stream().filter(wall -> !walls.open(wall)).toList();
         switch (here) {
             case CAVERN -> {
                 walls.mounds(mounds, feet);
@@ -196,7 +200,7 @@ final class SafariScene {
                 for (String gem : SafariEncounters.GEMS) if (has(gem + " Gem")) gems.add(gem);
                 todo = encounters.cavern(standing.size(), run.caught("Rockmite") ? 0 : walls.mounds(), gems);
             }
-            case ICY -> todo = encounters.icy(standing.size());
+            case ICY -> todo = encounters.icy(standing.size(), now);
             case HAUNTED -> {
                 var bodies = mobs.bodies().stream().filter(body -> body.type().equals(DOOMSPIRAL)).toList();
                 if (!bodies.isEmpty()) encounters.body(bodies.getFirst().id(), now);
@@ -235,7 +239,7 @@ final class SafariScene {
 
     /** Walls still to break. The places are always the same, and blocks in front hide the marks. */
     void draw(Vec3 here, long range, List<Shape> marks) {
-        for (var wall : standing) {
+        for (var wall : marked) {
             if (here == null || wall.distanceTo(here) > range) continue;
             var box = Box.block((int) wall.x(), (int) wall.y(), (int) wall.z()).grow(.01);
             marks.add(new Shape.Outline(box, WAIT, false, false));

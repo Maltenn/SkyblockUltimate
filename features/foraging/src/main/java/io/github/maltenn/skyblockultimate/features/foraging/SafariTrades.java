@@ -13,6 +13,9 @@ final class SafariTrades {
     private static final long NEWS_MS = 60_000;
 
     record Offer(String npc, String critter, String item, Vec3 place, long at) {
+        /** The same when the Hunter says it again. */
+        String key() { return npc + "|" + text(); }
+
         String text() { return critter + " Shard for " + item; }
     }
 
@@ -23,13 +26,13 @@ final class SafariTrades {
 
     void named(String npc, String critter) { named.put(npc, critter); }
 
-    /** The whole offer, or null when it is no news. */
+    /** The whole offer, also one heard before, or null without its shard. */
     Offer priced(String npc, String item, Vec3 place, long now) {
         String critter = named.remove(npc);
         if (critter == null) return null;
         var offer = new Offer(npc, critter, item, place, now);
-        var before = open.put(npc, offer);
-        return before != null && before.text().equals(offer.text()) ? null : offer;
+        open.put(npc, offer);
+        return offer;
     }
 
     /** @return whether an offer went with it */
