@@ -32,8 +32,7 @@ final class ChronoCard {
             rows.add(Element.row(2, icons));
         }
         if (length > end) rows.add(Ui.hint((length - end) + " more"));
-        rows.add(Ui.row("Goal", (observed ? "" : "about ") + goal,
-                board.round() > goal ? Tone.SUCCESS : Tone.NEUTRAL));
+        rows.add(ChronoGoal.AddOn.CHRONO.row(board.round(), goal, observed));
         return Ui.card(Ui.header("Chronomatron", Ui.chip(tier.label(), Tone.ACCENT)), rows);
     }
 }

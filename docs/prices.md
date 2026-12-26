@@ -3905,7 +3905,10 @@ The side card shows the round and colours seen while watching. During repeat it 
 next colour, counts consecutive copies (x2, x3), shows the current step and lists the remaining
 icons. Green marks cover every copy of that button. A lighter tint shows the next different
 colour. The goal is the last bonus chain on the played stake. Without matching lore the card
-estimates it from chains 5 and 9, plus 12 at Metaphysical, and prefixes the goal with ~.
+estimates it from chains 5 and 9, plus 12 at Metaphysical, and marks the estimate with “about”.
+Once the next round starts, Goal reads “XP until 15”. Round 15 still earns XP.
+Round 16 confirms the chain of 15 and shows “Clicks and XP full”. The goal value,
+trigger and optional chat line still refer to the click reward.
 
 Each watch starts fresh. A complete replay can correct an earlier error. When ticks merge,
 the reader can restore a missing prefix from the last trusted round if the observed beats fit
@@ -4018,6 +4021,10 @@ goal. Changes apply immediately.
 The last Series or Chain line for this stake sets the goal. Estimates show as ~7 or ~9 at
 Metaphysical. SkyHanni alerts one round earlier than the lore suggests. We keep the lore
 number because playing an extra round costs time and stopping early can cost the bonus.
+Once past that goal, the row reads “XP until 20”. The highest number on a complete
+board equals its size. Finish all 20 before stopping. The next board shows “Clicks and XP full”.
+The [add-on guide](game/guides/enchanting.md) gives both caps. Replay tests feed simulated
+watch and repeat frames through each cap at two stakes. Live frame checks are still pending.
 
 ### Values and triggers
 
@@ -5093,6 +5100,13 @@ player's profile is another player's and is never read. The footer combines Muse
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 On the first page a category with everything donated is green.
 
+After you visit the task, the panel shows the next [Museum unlock](game/guides/museum.md),
+such as “The Hex in 84 XP” at 716 XP. Each milestone takes 100 XP. After the golden emblem,
+the target is the last whole milestone in the task total. The line disappears there.
+The estimate counts down the visible list in your chosen order until the entries cover the gap.
+It adds their displayed costs, including lost resale value. A + marks a partial sum. There is
+no estimate when prices are wholly unknown or the visible XP falls short. Pieces you own that cost nothing show no sum.
+
 | Setting under `items.museum` | Default | Effect |
 | --- | --- | --- |
 | `tooltip` | on | Show missing status and XP on every island |
@@ -5117,7 +5131,7 @@ more says so with its price, and its panel row no longer comes first as "owned":
 something you would buy. Soulbound copies keep their head start. Nothing changes under NPC valuation.
 
 Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
-`xp`, `xp_total`, task `percent` (profile fraction until known), observed `missing`,
+`xp`, `xp_total`, `goal` (unlock name), `goal_xp` (XP left), task `percent` (profile fraction until known), observed `missing`,
 `cheapest` and positive `value` of directly observed donations. The rule triggers
 `items.museum_donated` and `items.museum_category_complete` require an observed
 transition since the last warp. The first reading stays quiet.

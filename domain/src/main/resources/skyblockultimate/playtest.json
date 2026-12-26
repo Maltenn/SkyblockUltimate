@@ -429,6 +429,7 @@
             "Open two category pages",
             "Hover Museum Rewards",
             "Open SkyBlock Leveling, Tasks, Core",
+            "Reopen Museum and check unlock XP and donation cost",
             "Hover an undonated item in your inventory",
             "Warp away and open the same page again",
             "Open Armor Sets and one second page",
@@ -2672,7 +2673,7 @@
           "where": "Private Island, Experimentation Table",
           "todo": [
             "Open the Stakes menu, then start Chronomatron",
-            "Watch and repeat at least six rounds",
+            "Check Goal after bonus clicks and on notes 15 and 16",
             "Watch if a button lights up when you click it",
             "Make one wrong click at the end"
           ],
@@ -2697,7 +2698,7 @@
           "where": "Private Island, Experimentation Table",
           "todo": [
             "Open the Stakes menu, then start Ultrasequencer",
-            "Play at least six rounds, clicking at normal speed",
+            "Check Goal after bonus clicks and on boards 20 and 21",
             "Watch what a pane shows after you click it",
             "Make one wrong click at the end"
           ],

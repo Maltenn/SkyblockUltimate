@@ -87,6 +87,25 @@ class ChronomatronTest {
         return canvas.toString();
     }
 
+    @Test void clickAndXpGoalsRequireFinishingTheTargetRound() {
+        checkGoals("High", 9, 15);
+        game.accept(new Facts.MenuClosed(1));
+        checkGoals("Metaphysical", 12, 15);
+    }
+
+    private void checkGoals(String stake, int clicks, int cap) {
+        open("Chronomatron (" + stake + ")");
+        for (int n = clicks - 1; n <= cap + 1; n++) {
+            for (int beat = 0; beat < n; beat++) show(n, WATCH, 1 + beat % 2);
+            show(n, TIMER, 0);
+            assertEquals((long) n, values.get(Chronomatron.LENGTH).orElseThrow());
+            assertEquals((long) n, values.get(Chronomatron.ROUND).orElseThrow());
+            String text = panel();
+            String expected = n <= clicks ? "about " + clicks : n <= cap ? "XP until " + cap : "Clicks and XP full";
+            assertTrue(text.contains(expected), stake + " " + n + " " + text);
+        }
+    }
+
     @Test void gameAndProfileHistory() {
         assertTrue(game.services().itemGuard().isEmpty());
         open("Chronomatron ➜ Stakes");

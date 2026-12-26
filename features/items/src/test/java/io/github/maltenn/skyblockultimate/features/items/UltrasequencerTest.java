@@ -61,7 +61,7 @@ class UltrasequencerTest {
     private void show(String status, int... slots) {
         var contents = new ArrayList<SlotItem>();
         contents.add(new SlotItem(0, "minecraft:clock", null, 1, GameText.of(status), List.of(), false));
-        for (int i = 20; i <= 23; i++) {
+        for (int i = 20; i <= Math.max(23, 19 + slots.length); i++) {
             String name = "Pane";
             for (int j = 0; j < slots.length; j++) if (slots[j] == i) name = Integer.toString(j + 1);
             contents.add(new SlotItem(i, "minecraft:glass_pane", null, 1, GameText.of(name), List.of(), false));
@@ -100,6 +100,25 @@ class UltrasequencerTest {
                 new ElementLayout(new FixedWidthMeasurer()));
         panels.drawList().replay(canvas);
         return canvas.toString();
+    }
+
+    @Test void clickAndXpGoalsRequireFinishingTheTargetRound() {
+        checkGoals("Supreme", 7, 20);
+        game.accept(new Facts.MenuClosed(1));
+        checkGoals("Metaphysical", 9, 20);
+    }
+
+    private void checkGoals(String stake, int clicks, int cap) {
+        open("Ultrasequencer (" + stake + ")");
+        for (int n = clicks - 1; n <= cap + 1; n++) {
+            int[] slots = java.util.stream.IntStream.range(20, 20 + n).toArray();
+            show(WATCH, slots);
+            show(TIMER);
+            assertEquals((long) slots.length, values.get(ROUND).orElseThrow());
+            String text = panel();
+            String expected = n <= clicks ? "~" + clicks : n <= cap ? "XP until " + cap : "Clicks and XP full";
+            assertTrue(text.contains(expected), stake + " " + n + " " + text);
+        }
     }
 
     @Test void threeRoundsAndHistory() {
