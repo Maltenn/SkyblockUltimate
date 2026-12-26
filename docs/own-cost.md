@@ -87,7 +87,9 @@ same rules: 36 uncounted steps, no randomness, no text from a recording. Its lim
   stops: a scene the feature ignores measures nothing. `BudgetTest` also asks for the feature by name.
 - In these scenes the observers of a value are charged to their feature, not to the value.
 - `core.menu_panels` is every panel beside the menu together, with their layout. Since #1265 the registry also names
-  each feature, here and in `/sbu cost`, and the limit holds for each of them too.
+  each feature, here and in `/sbu cost`, and the limit holds for each of them too. The `registry and layout only`
+  line in `:bench:run` subtracts all providers from the total before rounding, including those outside the printed
+  list. Only bytes can be separated this way because the fastest times can come from different rounds.
 - Not covered: opening another page, hover cards, terminals, the boss phases after Maxor's first line.
 
 Two runs on 2026-12-23 (Windows, JDK 25) gave the same bytes within 6 %. The costliest, bytes per event:
@@ -316,6 +318,17 @@ and the Fossil Excavator. Other builds ran on the machine, so no time gain is cl
 
 Powder in the tab list stays the costliest: every changed balance publishes up to three values, and Gemstone profit,
 the weight and the perk goals each follow. It happens every few seconds.
+
+### Terminal panels (Windows, JDK 25, 2026-12-26)
+
+Bytes per repaint, #1533. Two full benchmark runs each way with one icon changing at a time.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Colour / panes / order / same colour / starts with, all providers and registry | 6,816 / 6,752 / 6,480 / 6,368 / 6,344 B | 5,528 / 5,464 / 5,192 / 5,080 / 5,056 B | Storage kept the page behind the open title, which two features asked the title patterns for on every repaint (1,664 B, now 376 B). The registry walks its providers by index and creates its lists only when a card appears (40 B). |
+
+The after column is one run. These scenes produce no cards, so registry and layout alone measure 0 B and the
+6,500 B budget is all providers that returned empty. The next to save is `items.npc_shop` with 1,520 B.
 
 ### Menu results (Windows, JDK 25, 2026-12-23)
 

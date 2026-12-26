@@ -73,6 +73,9 @@ final class StorageStore {
     /** The vault on screen showed an item since it was opened. */
     private boolean filled;
     private long version;
+    /** The open menu's title and its page: every icon that changes asks again, twice. */
+    private String title;
+    private Optional<PageId> page = Optional.empty();
 
     private StorageStore() {}
 
@@ -87,7 +90,7 @@ final class StorageStore {
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(store::identify, store::hide)));
         context.own(context.service(MenuPanels.class).add(context.featureId(), store::details));
-        context.on(MenuChanged.class, event -> event.menu().ifPresentOrElse(store::read, store::emptied));
+        context.on(MenuChanged.class, event -> event.menu().ifPresentOrElse(store::read, store::closed));
         store.game.menu().ifPresent(store::read);
         return store;
     }
@@ -229,8 +232,22 @@ final class StorageStore {
             overview(menu);
             tell();
         } else {
-            StorageLayout.page(menu.title()).ifPresent(id -> capture(menu, id, Map.of()));
+            page(menu.title()).ifPresent(id -> capture(menu, id, Map.of()));
         }
+    }
+
+    private Optional<PageId> page(String open) {
+        if (!open.equals(title)) {
+            title = open;
+            page = StorageLayout.page(open);
+        }
+        return page;
+    }
+
+    private void closed() {
+        // Read the next menu's title anew: a corrected pattern may have arrived.
+        title = null;
+        emptied();
     }
 
     /** The vault closed without having shown an item: what was remembered of it is gone. */
@@ -265,7 +282,7 @@ final class StorageStore {
     private Element details(MenuContents contents) {
         if (!ready || contents.menu().isEmpty()) return Element.EMPTY;
         Menu menu = contents.menu().get();
-        StorageLayout.page(menu.title()).filter(id -> id.kind() != Kind.VAULT || !StorageLayout.visited(menu)).ifPresent(id -> {
+        page(menu.title()).filter(id -> id.kind() != Kind.VAULT || !StorageLayout.visited(menu)).ifPresent(id -> {
             // Asked every second while the page is open, so its age counts from the moment it closed.
             if (pages.computeIfPresent(id, (same, page) -> page.seenAt(clock.millis())) != null) visited(id);
             var known = new HashMap<Integer, Details>();

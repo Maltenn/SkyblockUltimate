@@ -181,6 +181,17 @@ public final class Bench {
                     .sorted(Comparator.comparingLong((CostMeter.Cost c) -> -c.bytes() / 4 - c.nanos())).limit(OWNERS)
                     .forEach(cost -> System.out.printf(Locale.ROOT, "%-18s %-38s %9.2f %9d%n", work, cost.owner(),
                             cost.nanos() / 1e3 / counts.get(work), cost.bytes() / counts.get(work))));
+            // The panel limit covers all providers together. Show the remainder separately so
+            // a costly provider cannot be mistaken for layout work. Sum before rounding.
+            owners.forEach((work, list) -> {
+                if (!work.endsWith(", panel")) return;
+                long bytes = 0;
+                for (var cost : list) {
+                    bytes += cost.owner().equals(AreaScenes.PANELS) ? cost.bytes() : -cost.bytes();
+                }
+                System.out.printf(Locale.ROOT, "%-18s %-38s %9s %9d%n", work, "registry and layout only",
+                        "", bytes / counts.get(work));
+            });
             // Nearly two thousand lines of chat: the costliest are enough.
             owners.entrySet().stream().filter(line -> line.getKey().startsWith(TourScenes.LINE))
                     .flatMap(line -> line.getValue().stream().filter(cost -> !cost.owner().equals(ReplayHarness.BACKGROUND))
