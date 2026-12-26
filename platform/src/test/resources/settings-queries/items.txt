@@ -18,6 +18,7 @@ auction search suggestions > items.ah_search
 what price should i list my item for > items.ah_undercut
 undercut lowest bin > items.ah_undercut
 auction fee > items.ah_undercut
+auction duration fee > items.ah_undercut
 wrong price buy order > items.order_guard
 tell me when price drops > items.price_alerts
 price alert > items.price_alerts

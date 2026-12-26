@@ -13,6 +13,11 @@ record ListingQuote(long price, double lowest, double usual, double fee, double 
 
     static ListingQuote quote(OptionalDouble unit, OptionalDouble typical, OptionalDouble npc,
                               int count, boolean bin, boolean common, String mode, long percent) {
+        return quote(unit, typical, npc, count, bin, common, mode, percent, 0);
+    }
+
+    static ListingQuote quote(OptionalDouble unit, OptionalDouble typical, OptionalDouble npc,
+                              int count, boolean bin, boolean common, String mode, long percent, long timeFee) {
         double lowest = unit.orElse(0) * count;
         double usual = typical.orElse(0) * count;
         if (!(lowest > 1) || !Double.isFinite(lowest)) {
@@ -41,8 +46,8 @@ record ListingQuote(long price, double lowest, double usual, double fee, double 
         } else if (usual > 0 && lowest * 100 > usual * (100 + percent)) {
             flag = "above_usual";
         }
-        return new ListingQuote(price, lowest, usual, ListingFees.listing(price, bin), AuctionFees.claim(price), flag,
-                stepped);
+        return new ListingQuote(price, lowest, usual, ListingFees.listing(price, bin) + timeFee,
+                AuctionFees.claim(price), flag, stepped);
     }
 
     long net() {

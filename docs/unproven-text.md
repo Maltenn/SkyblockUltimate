@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 373 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 374 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 86 texts, 45 of them among the 67 that most players meet.
+14 stops, about 67 minutes. It can settle 87 texts, 46 of them among the 68 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -52,7 +52,9 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 - Auctions Browser: search for bow
 - Show Auctions Only and hover one with bids
 - Click a Buy It Now item, open Confirm Purchase and cancel
-- Create a BIN auction for any item at a price of 1 coin, up to the button, and do not confirm
+- Create a BIN auction for any item at a price of 1 coin, up to the button
+- In Create BIN Auction set 1 day, 3 days and 7 days
+- Submit nothing
 
 **Stop 6** (5 min)
 
@@ -145,7 +147,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (53, 1 off by default)
+### Most active players, every week (54, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -159,6 +161,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Spooky Festival | 1 Green, 0 Purple (1 pts.) after Your Candy: (the start is proven) | Pick up candy in the festival, then press Tab (`hub.spooky`) | No candy count or points during the festival |
 | Clock and events | All day: Traveling Zoo (04h 36m 05s) in the month page less than some hours ahead (form of the festival lines) | Open Early Summer or Early Winter less than five hours before the zoo and hover day 1 (`hub.calendar_notes`) | No Legendary pet under day 1 shortly before a zoo |
 | Auction price check | Cost: 9,000 coins on Confirm Purchase | Click a Buy It Now item, open Confirm Purchase and cancel (`hub.auction`) | No price comparison on the confirm screen |
+| Auction listing price | Duration clock beyond 6 Hours, singular, mixed days and hours, comma fees and classic auctions | Open Create BIN Auction, set 1 day, 3 days and 7 days. Check a custom time and Create Auction too. Submit nothing (`hub.auction`) | Time fee missing from listing proceeds and sign |
 | Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
 | Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
