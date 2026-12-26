@@ -24,6 +24,7 @@ first four commissions hotm xp > mining.daily_commissions
 frozen corpse loot value > mining.corpse_profit
 vanguard corpse profit > mining.corpse_profit
 nucleus run crystals > mining.nucleus
+nucleus checklist > mining.nucleus
 which crystals am i missing > mining.nucleus
 fetchur item today > mining.fetchur
 what does fetchur want > mining.fetchur

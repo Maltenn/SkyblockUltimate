@@ -6256,7 +6256,8 @@
             "Find a chest with the Metal Detector near a Keeper",
             "Record a party structure coordinate share",
             "Check a party Jungle Temple share makes one marker",
-            "Find a crystal, keep it unplaced and press Tab"
+            "Find a crystal, keep it unplaced and press Tab",
+            "Check Still to bring for a sacked key and after hand-ins"
           ],
           "judge": [
             "Nucleus card tracks crystals",

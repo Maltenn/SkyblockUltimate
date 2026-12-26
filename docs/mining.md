@@ -169,6 +169,22 @@ The `Crystals` tab widget corrects chat progress one gem at a time. Unrecognised
 the debug report and leave progress intact. A found name must follow the header within two
 chat lines and one second. The loot bundle starts a fresh run and keeps the locations.
 
+**Still to bring** appears after the first found or placed crystal. It lists supplies for missing
+crystals. Hold details to see each requirement and whether it is ready. `mining.nucleus_bring`
+is the row text, empty when quiet and withdrawn outside the Hollows.
+
+- Wait for an inventory snapshot. Only an exact sack zero and no carried copy prove a shortage.
+  A missing entry or estimated zero is unknown. Check all five egg colours and both Sapphire
+  options. Positive sack counts work for eggs, the Apparatus and parts. Move a stored key into inventory.
+- With no parts, suggest a Precursor Apparatus. With some, count distinct parts still needed,
+  crediting those Professor Robot already accepted by name. All 13 IDs match the bundled
+  `core/src/main/resources/skyblockultimate/recipes.json`.
+- A key count drop inside the Jungle Temple counts as using it. King's Scent in Tab counts as
+  giving the egg. Professor Robot's completion or acceptance of the Apparatus covers Sapphire.
+  These observations survive returning to the same lobby in memory. The loot bundle clears them
+  for the next run. Dropping a key in the Temple can look like a hand-in, and losing the scent
+  in water does not undo the recorded hand-in. Check both cases live.
+
 Locations stay local to the last eight lobbies in memory. An area entry moves toward the
 farthest point reached from the entrance in the first minute (lowest Y in Khazad-dûm).
 A solved Wishing Compass takes priority over area entry, named party coordinates over

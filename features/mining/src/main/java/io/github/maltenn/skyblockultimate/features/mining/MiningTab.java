@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
+import java.util.stream.Stream;
 
 /** Small helpers for the mining tab-list widgets and numbers. */
 final class MiningTab {
@@ -21,6 +23,12 @@ final class MiningTab {
     static final String MINESHAFT = "mineshaft";
 
     private MiningTab() {
+    }
+
+    static boolean kingsScent(TabList tab) {
+        return Stream.concat(tab.footer().stream(), tab.widgets().stream()
+                .flatMap(w -> Stream.concat(Stream.of(w.header()), w.lines().stream())))
+                .anyMatch(line -> MiningPatterns.SCENT.compiled().matcher(line).matches());
     }
 
     /** Calls {@code reader} with the widget now and whenever it changes (empty when it is gone). */

@@ -259,8 +259,9 @@ the Golden Dragon Egg is sold in the Dragon's Lair for 500,000,000 coins, 50 Enc
 
 ## For the mod
 
-- **Run checklist:** key, egg and Apparatus in inventory or sacks before the first crystal, then one line per crystal with what is
-  missing. The tab list says Not Found, Not Placed or Placed.
+- **Run checklist** is built into the [Mining card](../../mining.md#crystal-nucleus-314). After the first crystal is found or
+  placed, **Still to bring** lists confirmed shortages for missing crystals. Move a Jungle Key out of sacks. Any egg colour,
+  an Apparatus or the six distinct parts count in sacks. Hold details to check each crystal before walking there.
 - **King's Scent timer:** 20 minutes, with a warning near water. Say "take the chests first" at the end of the Jungle Temple.
 - **[Lobby age](../../mining.md#lobby-age)** on the Mining card shows the F3 day, join time left on day 18 and the latest close
   from day 19. A quiet line marks arrival in a locked lobby and the last ten minutes. Compare with F3 in a live lobby.
