@@ -433,7 +433,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             return true;
         });
         services.installWarpScreen(model -> {
-            openPage = () -> WarpMapScreen.open(hud, model, word -> commandKeys.sender.send("warp " + word, "Warp screen", ""));
+            openPage = () -> WarpMapScreen.open(hud, model,
+                    (word, ask) -> commandKeys.sender.send("warp " + word, "Warp screen", ask));
             return true;
         });
         kernel.services().register(Links.class, new PlatformLinks());

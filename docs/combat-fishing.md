@@ -3277,7 +3277,7 @@ read more than 20 ticks after it appeared: its timer starts from its real age. A
 as a hatch only when a same-name mob appears within three blocks within one second.
 
 While a rare mob of yours (rare sea creatures, Diana's rare mobs) or your slayer boss is in a cocoon, our own
-command keys, the wheel and quick navigation ask before a warp: press the same one again within five
+command keys, the wheel, quick navigation and the warp screen ask before a warp: press the same one again within five
 seconds. Commands you type always go, and so do buttons that already asked. The hold ends when the mob hatches, a second after it
 should have, or when you leave. A warp behind your own `/sbu alias` word is not recognized.
 
