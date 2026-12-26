@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /** One triangulation session per Hollows lobby. Only a local compass use opens a trail window. */
 @RegisterFeature(id = "mining.compass", islands = {MiningTab.CRYSTAL_HOLLOWS})
@@ -217,9 +216,7 @@ public final class WishingCompass implements Feature {
         }
         var answer = result.get();
         var tab = context.service(SkyblockState.class).tabList();
-        boolean scent = Stream.concat(tab.footer().stream(), tab.widgets().stream()
-                .flatMap(w -> Stream.concat(Stream.of(w.header()), w.lines().stream())))
-                .anyMatch(line -> MiningPatterns.SCENT.compiled().matcher(line).matches());
+        boolean scent = MiningTab.kingsScent(tab);
         boolean key = context.service(InventoryQuery.class).contains(item -> item.id().equals("JUNGLE_KEY"));
         var target = CompassSolver.destination(answer.point(), key ? Optional.of(true) : Optional.empty(),
                 scent ? Optional.of(true) : Optional.empty());

@@ -25,7 +25,7 @@ final class UltraCard {
             }
             rows.add(Ui.row("Step", Math.min(board.position() + 1, round) + "/" + round));
         }
-        rows.add(Ui.row("Goal", (observed ? "" : "~") + goal, round > goal ? Tone.SUCCESS : Tone.NEUTRAL));
+        rows.add(ChronoGoal.AddOn.ULTRA.row(round, goal, observed));
         return Ui.card(Ui.header("Ultrasequencer", Ui.chip(tier.label(), Tone.ACCENT)), rows);
     }
 }

@@ -297,6 +297,8 @@ public final class MiningHud implements Feature {
                 // At none yet they are all missing: naming the five says nothing and makes the widest row.
                 values.get(CrystalNucleus.MISSING).filter(s -> found > 0 && !s.isBlank()).ifPresent(names ->
                         rows.add(Ui.row("Missing crystals", names.replaceAll(", *", " · "))));
+                values.get(CrystalNucleus.BRING).filter(s -> !s.isBlank()).ifPresent(items ->
+                        rows.add(Ui.row("Still to bring", items)));
                 values.get(CrystalNucleus.NEXT).filter(s -> !s.isBlank()).ifPresent(target ->
                         rows.add(Ui.row("Next stop", target + values.get(CrystalNucleus.NEXT_DISTANCE)
                                 .map(m -> " · " + m + " m").orElse(""),

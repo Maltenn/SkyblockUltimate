@@ -57,14 +57,12 @@ final class MuseumPanel {
                 "ahs " + label(first.getKey(), prices), MenuButtons.State.NORMAL, false));
     }
 
-    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices, long resale,
+    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, MuseumGoal goal, Prices prices, long resale,
                          Map<Element, PanelPart> parts) {
-        if (rows.isEmpty()) return Element.EMPTY;
+        if (rows.isEmpty() && goal == null) return Element.EMPTY;
         var body = new ArrayList<Element>();
-        int shown = 0;
         boolean dear = false;
         for (var row : rows) {
-            if (shown++ >= limit) break;
             Element line = Ui.itemRow(row.entry().pieces().getFirst(), row.name() + (row.owned() ? " · owned" : ""),
                     row.xp() + (row.cost().isEmpty() ? "" : " · " + row.cost()));
             body.add(line);
@@ -95,6 +93,7 @@ final class MuseumPanel {
         if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d donated", book.done, book.total));
         if (book.xp != null) footer.add(String.format(Locale.US, "%,d/%,d XP", book.xp, book.xpTotal));
         if (footer.length() > 0) body.add(Ui.hint(footer.toString()));
-        return Ui.card(Ui.header("Missing"), body);
+        if (goal != null) body.add(Ui.hint(goal.line(rows)));
+        return Ui.card(Ui.header(rows.isEmpty() ? "Museum" : "Missing"), body);
     }
 }

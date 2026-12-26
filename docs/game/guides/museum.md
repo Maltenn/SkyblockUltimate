@@ -273,10 +273,10 @@ Witch Mask and Spooky Hook (Spooky Festival). Between events they come only from
 ## For the mod
 
 - **`items.museum`** already ranks missing entries by coins per XP, puts owned items first and counts chains through `parent`. This guide adds:
-  - **Next useful milestone** instead of the next one: "Hex in 84 XP", since only 10 milestones carry something extra.
+  - **Built.** At 716 XP the panel shows “The Hex in 84 XP” and estimates donations and cost from the visible list when possible.
   - **Chain advice:** "wait, you are one upgrade away" when a higher tier is in the inventory or Storage. Chain credit to the bottom is confirmed by both wikis.
   - **NPC shops first:** the fixed prices above beat every market price per XP. Show seller and place, also on Ironman.
-  - **Milestone cap:** show 36 as the end while the total is 3,698, computed from the catalogue, not fixed.
+  - **Built.** After milestone 24 the panel targets the last whole milestone the task total allows (36 for 3,698 XP).
 - **Total:** trust the menu's 3,698 over the catalogue, which is one point off (open question 1).
 - **Set check:** say which piece is missing, equipment included.
 - **Supercraft warning** when a donated and an undonated copy of the base item are both in reach: the `donated_museum` flag tells them apart.

@@ -39,7 +39,8 @@ public final class Museum implements Feature, ItemGuard.Guard {
 
     private final Map<String, ValuePublisher<Long>> counts = new HashMap<>();
     private ValuePublisher<Double> percent, value;
-    private ValuePublisher<String> cheapest;
+    private ValuePublisher<String> cheapest, goalName;
+    private MuseumGoal goal;
     private ValuePublisher<MuseumNeeds> needs;
     private Prices prices;
     private CraftCosts crafts;
@@ -88,12 +89,13 @@ public final class Museum implements Feature, ItemGuard.Guard {
         values = ctx.service(Values.class);
         settings.get(GUARD);
         ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), this));
-        for (String key : List.of("donated", "total", "special", "milestone", "xp", "xp_total", "missing")) {
+        for (String key : List.of("donated", "total", "special", "milestone", "xp", "xp_total", "goal_xp", "missing")) {
             counts.put(key, ctx.own(values.publish(ValueKey.of("items.museum_" + key, Long.class))));
         }
         percent = ctx.own(values.publish(ValueKey.of("items.museum_percent", Double.class)));
         value = ctx.own(values.publish(ValueKey.of("items.museum_value", Double.class)));
         needs = ctx.own(values.publish(MuseumNeeds.KEY));
+        goalName = ctx.own(values.publish(ValueKey.of("items.museum_goal", String.class)));
         cheapest = ctx.own(values.publish(ValueKey.of("items.museum_cheapest", String.class)));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
@@ -267,6 +269,10 @@ public final class Museum implements Feature, ItemGuard.Guard {
         count("total", book.total);
         count("special", book.special);
         count("milestone", book.milestone);
+        goal = MuseumGoal.next(book);
+        count("goal_xp", goal == null ? null : goal.left());
+        if (goal == null) goalName.clear();
+        else goalName.set(goal.name());
         count("xp", book.xp);
         count("xp_total", book.xpTotal);
         if (book.percent != null) percent.set(book.percent);
@@ -329,16 +335,17 @@ public final class Museum implements Feature, ItemGuard.Guard {
         var rows = new ArrayList<MuseumRanking.Row>();
         MuseumRanking.Row best = null;
         long now = clock.millis();
+        long limit = settings.get(ROWS);
         for (var row : ranked) {
             String id = row.entry().id();
             if (covered.contains(id) || book.status(id, now) != MISSING) continue;
             if (Double.isFinite(row.price()) && (best == null || row.price() < best.price())) best = row;
-            if (row.entry().bound() && settings.get(HIDE)) continue;
+            if (rows.size() >= limit || (row.entry().bound() && settings.get(HIDE))) continue;
             if (openCategory == null || openCategory.equals(book.category(id))) rows.add(row);
         }
         if (best == null) cheapest.clear();
         else cheapest.set(best.name() + " · " + (best.cost().isEmpty() ? "" : best.cost() + " · ") + best.xp());
         parts.clear();
-        panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices, settings.get(RESALE), parts);
+        panel = MuseumPanel.build(rows, book, goal, prices, settings.get(RESALE), parts);
     }
 }

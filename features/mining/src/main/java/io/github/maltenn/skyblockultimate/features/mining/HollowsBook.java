@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
 final class HollowsBook {
     enum Evidence { AREA_ENTRY, COMPASS, CHAT_SHARE, NPC, MANUAL }
     record Spot(Vec3 pos, Evidence evidence, String sender) {}
-    private record Lobby(long firstSeen, EnumMap<HollowsPlace, Spot> spots, HollowsGrid explored, HollowsTerrain terrain) {}
+    private record Lobby(long firstSeen, EnumMap<HollowsPlace, Spot> spots, HollowsGrid explored, HollowsTerrain terrain,
+                         NucleusBring.HandIns handIns) {}
     private static final Pattern SERVER = Pattern.compile("[A-Za-z0-9_-]{1,24}");
     private static final Map<Values, HollowsBook> BOOKS = new WeakHashMap<>();
     private final LinkedHashMap<String, Lobby> lobbies = new LinkedHashMap<>();
@@ -109,14 +110,16 @@ final class HollowsBook {
                         || !lobbies.containsKey(fields[0]) && lobbies.size() >= 8) continue;
                 byte[] cells = Base64.getDecoder().decode(fields[2]);
                 if (cells.length > HollowsGrid.TOTAL / 8) continue;
-                var lobby = new Lobby(first, new EnumMap<>(HollowsPlace.class), new HollowsGrid(() -> exploredVersion++), new HollowsTerrain());
+                Lobby here = lobbies.get(fields[0]);
+                var lobby = new Lobby(first, new EnumMap<>(HollowsPlace.class), new HollowsGrid(() -> exploredVersion++),
+                        new HollowsTerrain(), here == null ? new NucleusBring.HandIns() : here.handIns);
                 BitSet.valueOf(cells).stream().forEach(lobby.explored::mark);
                 for (int i = 3; i < fields.length; i++) {
                     if (fields[i].startsWith("~")) caves(fields[i].substring(1), lobby.terrain);
                     else spot(fields[i], lobby.spots);
                 }
                 // Another feature may have arrived there first. What it saw since is newer.
-                Lobby here = lobbies.put(fields[0], lobby);
+                lobbies.put(fields[0], lobby);
                 if (here != null) {
                     lobby.spots.putAll(here.spots);
                     here.explored.snapshot().stream().forEach(lobby.explored::mark);
@@ -159,13 +162,21 @@ final class HollowsBook {
         if (old != null && now - old.firstSeen <= LIFETIME) return;
         lobbies.remove(server);
         lobbies.put(server, new Lobby(now, new EnumMap<>(HollowsPlace.class),
-                new HollowsGrid(() -> exploredVersion++), new HollowsTerrain()));
+                new HollowsGrid(() -> exploredVersion++), new HollowsTerrain(), new NucleusBring.HandIns()));
         // A transient blank scoreboard between two real servers must not evict a remembered lobby.
         if (lobbies.size() > 8 && !server.isEmpty()) {
             lobbies.remove("");
             if (lobbies.size() > 8) lobbies.pollFirstEntry();
         }
         version++;
+    }
+
+    NucleusBring.HandIns handIns(String server) {
+        return lobbies.get(server).handIns;
+    }
+
+    void clearHandIns() {
+        lobbies.values().forEach(lobby -> lobby.handIns.clear());
     }
 
     Map<HollowsPlace, Spot> spots(String server) {

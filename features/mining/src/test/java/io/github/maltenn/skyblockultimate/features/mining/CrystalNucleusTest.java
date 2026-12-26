@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -17,7 +20,9 @@ import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -258,6 +263,118 @@ class CrystalNucleusTest {
         chat("[NPC] Keeper of Gold: ...");
         assertEquals("Mines of Divan", markers().getFirst().name());
         assertEquals(700, markers().getFirst().x());
+    }
+
+    private static final String ALL = "Jungle Key · Goblin Egg · Precursor Apparatus";
+
+    private void inventory(String... ids) {
+        var slots = new HashMap<Integer, SkyblockItem>();
+        for (String id : ids) {
+            slots.put(slots.size(), new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "",
+                    false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()));
+        }
+        harness.kernel().events().post(new InventorySnapshot(slots));
+    }
+
+    private SackStock sacks(String... stocked) {
+        var ids = new ArrayList<>(List.of("JUNGLE_KEY", "GOBLIN_EGG", "GOBLIN_EGG_GREEN", "GOBLIN_EGG_YELLOW",
+                "GOBLIN_EGG_RED", "GOBLIN_EGG_BLUE", "PRECURSOR_APPARATUS"));
+        ids.addAll(RobotParts.IDS.values());
+        return new SackStock(ids.stream().map(id -> new SackStock.Entry(id, Optional.of(id),
+                List.of(stocked).contains(id) ? 1 : 0, true, now)).toList());
+    }
+
+    private void expectBring(String expected) {
+        assertEquals(expected, values.get(CrystalNucleus.BRING).orElseThrow());
+        String card = panel(false);
+        if (expected.isEmpty()) assertFalse(card.contains("Still to bring"), card);
+        else assertTrue(card.contains("Still to bring " + expected), card);
+    }
+
+    @Test
+    void onlyKnownShortagesDuringARun() {
+        var stock = values.publish(SackStock.STOCK);
+        stock.set(sacks("JUNGLE_KEY"));
+        chat(HEADER, "Jade Crystal");
+        expectBring("");
+        stock.clear();
+        inventory();
+        expectBring("");
+        stock.set(new SackStock(List.of(new SackStock.Entry("Jungle Key", Optional.empty(), 0, false, now),
+                new SackStock.Entry("Goblin Egg", Optional.of("GOBLIN_EGG"), 0, true, now))));
+        expectBring("");
+        stock.set(sacks());
+        expectBring(ALL);
+        stock.set(sacks("JUNGLE_KEY", "GOBLIN_EGG_GREEN", "PRECURSOR_APPARATUS"));
+        expectBring("Jungle Key from sacks");
+        assertTrue(panel(true).contains("Goblin Egg ready"));
+        inventory("JUNGLE_KEY");
+        expectBring("");
+        stock.set(sacks());
+        inventory("GOBLIN_EGG_BLUE", "PRECURSOR_APPARATUS");
+        expectBring("Jungle Key");
+        assertTrue(panel(true).contains("Precursor Apparatus ready"));
+        chat("✦ You placed the Amethyst Crystal! Keep exploring the Crystal Hollows to find the rest!");
+        expectBring("");
+    }
+
+    @Test
+    void distinctRobotPartsIncludeSacksAndNamedHandIns() {
+        values.publish(SackStock.STOCK).set(sacks("SYNTHETIC_HEART"));
+        inventory("CONTROL_SWITCH", "CONTROL_SWITCH", "FTX_3070", "ELECTRON_TRANSMITTER");
+        expectBring("");
+        chat("✦ You placed the Jade Crystal! Keep exploring the Crystal Hollows to find the rest!");
+        expectBring("Jungle Key · Goblin Egg · 2 robot parts");
+        chat("[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 5 more components to fix the giant!");
+        inventory("CONTROL_SWITCH", "ELECTRON_TRANSMITTER", "ROBOTRON_REFLECTOR");
+        expectBring("Jungle Key · Goblin Egg · 1 robot part");
+        inventory("CONTROL_SWITCH", "ELECTRON_TRANSMITTER", "ROBOTRON_REFLECTOR", "SUPERLITE_MOTOR");
+        expectBring("Jungle Key · Goblin Egg");
+        assertTrue(panel(true).contains("Robot parts ready"));
+        chat("[NPC] Professor Robot: You've brought me all of the components!");
+        inventory();
+        expectBring("Jungle Key · Goblin Egg");
+    }
+
+    @Test
+    void handInsSurviveOnlyThisLobbyAndRun() {
+        values.publish(SackStock.STOCK).set(sacks());
+        inventory("JUNGLE_KEY", "GOBLIN_EGG", "PRECURSOR_APPARATUS");
+        board("m1A", "Jungle Temple");
+        inventory("GOBLIN_EGG", "PRECURSOR_APPARATUS");
+        chat(HEADER, "Topaz Crystal");
+        expectBring("");
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.of("King's Scent I"),
+                List.of(GameText.of("               Info"), GameText.of("Area: Crystal Hollows"))));
+        harness.ticks(5);
+        inventory("PRECURSOR_APPARATUS");
+        expectBring("");
+        chat("[NPC] Professor Robot: Wait a minute. This will work just fine.");
+        inventory();
+        expectBring("");
+        assertTrue(panel(true).contains("Jungle Key used"));
+        assertTrue(panel(true).contains("Goblin Egg used"));
+        harness.accept(new Facts.Location("mini13A", "SKYBLOCK", null, "hub", null));
+        inventory();
+        assertTrue(values.get(CrystalNucleus.BRING).isEmpty());
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, ISLAND, null));
+        inventory();
+        board("m1A", "Jungle");
+        chat(HEADER, "Topaz Crystal");
+        expectBring("");
+        assertTrue(panel(true).contains("Professor Robot ready"));
+        chat("  CRYSTAL NUCLEUS LOOT BUNDLE");
+        expectBring("");
+        chat(HEADER, "Topaz Crystal");
+        expectBring(ALL);
+        board("m1A", "Jungle Temple");
+        inventory("JUNGLE_KEY");
+        inventory();
+        expectBring("Goblin Egg · Precursor Apparatus");
+        board("m2B", "Jungle");
+        inventory();
+        chat(HEADER, "Topaz Crystal");
+        expectBring(ALL);
     }
 
     private String panel(boolean expanded) {

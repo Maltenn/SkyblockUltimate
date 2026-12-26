@@ -43,6 +43,40 @@ class MuseumTest {
         return canvas.toString().contains("Missing");
     }
 
+    private void task(String progress) {
+        game.menuInTwoParts(3, "Tasks ➜ Core", List.of(new SlotItem(10, "minecraft:book", null, 1,
+                GameText.of("Museum Donations"), List.of(GameText.of(progress)))));
+    }
+
+    @Test void goalFollowsTaskAndClearsWithProfileOrCap(@TempDir Path folder) {
+        start(folder);
+        var values = game.session().values();
+        var name = ValueKey.of("items.museum_goal", String.class);
+        var left = ValueKey.of("items.museum_goal_xp", Long.class);
+        page(false);
+        assertTrue(values.get(left).isEmpty());
+        task("716/3,698 XP");
+        assertEquals("The Hex", values.get(name).orElseThrow());
+        assertEquals(84L, values.get(left).orElseThrow());
+        task("796/3,698 XP");
+        page(false);
+        var panels = game.services().menuPanels();
+        var size = panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()), 120);
+        assertTrue(size.width() <= 120);
+        var canvas = new TextCanvas(120, 300);
+        panels.drawList().replay(canvas);
+        assertTrue(canvas.toString().contains("The Hex in 4 XP"), canvas.toString());
+        profile(2);
+        assertTrue(values.get(name).isEmpty());
+        assertTrue(values.get(left).isEmpty());
+        task("2,401/3,698 XP");
+        assertEquals("Milestone 36", values.get(name).orElseThrow());
+        task("3,600/3,698 XP");
+        assertTrue(values.get(name).isEmpty());
+        assertTrue(values.get(left).isEmpty());
+    }
+
     private void home(String percent) {
         game.menuInTwoParts(2, "Your Museum", List.of(new SlotItem(10, "minecraft:stick", null, 1,
                 GameText.of("Weapons"), List.of(GameText.of("Items Donated: " + percent + "%")))));

@@ -2,17 +2,23 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Which of the six parts for Professor Robot the player has: found in chests, carried or in the sacks. */
 final class RobotParts {
+    static final Map<String, String> IDS = NucleusCosts.PARTS.stream().collect(Collectors.toUnmodifiableMap(
+            name -> name, name -> name.toUpperCase(Locale.ROOT).replace(' ', '_')));
+
     private static final String HAVE = "parts", HANDED = "parts_handed";
     private final Tracker tracker;
     private final Map<String, Long> have = new HashMap<>();
@@ -60,11 +66,19 @@ final class RobotParts {
         have.computeIfPresent(part, (name, count) -> count > 1 ? count - 1 : null);
     }
 
+    static String partName(SkyblockItem item) {
+        for (var part : IDS.entrySet()) {
+            if (part.getValue().equals(item.id())) return part.getKey();
+        }
+        String name = item.name().strip();
+        return IDS.containsKey(name) ? name : null;
+    }
+
     void inventory(InventorySnapshot snapshot) {
         var now = new HashMap<String, Long>();
         for (var item : snapshot.slots().values()) {
-            String name = item.name().strip();
-            if (NucleusCosts.PARTS.contains(name)) now.merge(name, (long) item.count(), Long::sum);
+            String name = partName(item);
+            if (name != null) now.merge(name, (long) item.count(), Long::sum);
         }
         carried = now;
     }

@@ -2,9 +2,28 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
 final class ChronoGoal {
+    // docs/game/guides/enchanting.md, Add-ons. The current round still has to be repeated.
+    enum AddOn {
+        CHRONO(15, "about "), ULTRA(20, "~");
+
+        private final int xpLimit;
+        private final String estimate;
+
+        AddOn(int xpLimit, String estimate) {
+            this.xpLimit = xpLimit;
+            this.estimate = estimate;
+        }
+
+        Element row(int round, int clicks, boolean observed) {
+            if (round <= clicks) return Ui.row("Goal", (observed ? "" : estimate) + clicks);
+            return Ui.row("Goal", round <= xpLimit ? "XP until " + xpLimit : "Clicks and XP full", Tone.SUCCESS);
+        }
+    }
+
     private final Map<SuperpairsTier, Integer> goals = new EnumMap<>(SuperpairsTier.class);
 
     ChronoGoal(Menu menu) {

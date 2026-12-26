@@ -366,7 +366,7 @@ Metaphysical game for Bits gives more XP, so use this only to finish a level. Ti
 ## For the mod
 
 - **Experiment timer:** charges come back 24 hours after the last use, bonus charges at 00:00 GMT. Show both clocks.
-- **Add-on goal line:** "clicks full at 12", less the Serums used, and "XP full at 15" (20 for Ultrasequencer).
+- **Built.** After the last extra click, Goal shows “XP until 15” in Chronomatron or “XP until 20” in Ultrasequencer. The following round confirms both rewards are full.
 - **Before Superpairs:** warn when no RNG Meter goal is set, no Guardian Pet is out or an add-on is not claimed.
 - **Bottle adviser:** cheapest bottles for the stake, and a warning before a Titanic for a small enchant.
 - **Upgrade audit:** missing enchants by price per stat; mark old Luck and Chance books (they are no longer named as missing).

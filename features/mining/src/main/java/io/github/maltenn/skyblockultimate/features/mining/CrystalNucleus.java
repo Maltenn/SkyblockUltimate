@@ -6,13 +6,17 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -50,6 +54,7 @@ public final class CrystalNucleus implements Feature {
     static final ValueKey<Long> FOUND = ValueKey.of("mining.nucleus_found", Long.class);
     static final ValueKey<Long> PLACED = ValueKey.of("mining.nucleus_placed", Long.class);
     static final ValueKey<String> MISSING = ValueKey.of("mining.nucleus_missing", String.class);
+    static final ValueKey<String> BRING = ValueKey.of("mining.nucleus_bring", String.class);
     static final ValueKey<String> NEXT = ValueKey.of("mining.nucleus_next", String.class);
     static final ValueKey<Long> NEXT_DISTANCE = ValueKey.of("mining.nucleus_next_distance", Long.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("mining.nucleus_known", Long.class);
@@ -91,7 +96,10 @@ public final class CrystalNucleus implements Feature {
     private long lastNameLine;
     private long deadline;
     private ValuePublisher<Long> found, placed, known, distance, runs;
-    private ValuePublisher<String> missing, next, details;
+    private ValuePublisher<String> missing, next, details, bring;
+    private NucleusBring checklist;
+    private NucleusBring.HandIns used;
+    private TabList lastTab;
     private ValuePublisher<Boolean> showHud;
 
     @Override
@@ -110,6 +118,7 @@ public final class CrystalNucleus implements Feature {
         found = ctx.own(values.publish(FOUND));
         placed = ctx.own(values.publish(PLACED));
         missing = ctx.own(values.publish(MISSING));
+        bring = ctx.own(values.publish(BRING));
         next = ctx.own(values.publish(NEXT));
         distance = ctx.own(values.publish(NEXT_DISTANCE));
         known = ctx.own(values.publish(KNOWN));
@@ -123,18 +132,20 @@ public final class CrystalNucleus implements Feature {
         }
         ctx.own((Subscription) this::closeMarkers);
         server = values.get(SkyblockValues.SERVER).orElse("");
-        session.locations.book.arrive(server, clock.millis());
+        arrive(false);
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
             if (server.equals(id.orElse(""))) return;
             closeMarkers();
-            if (server.isEmpty()) session.locations.forget(server);
+            boolean identifying = server.isEmpty();
+            if (identifying) session.locations.forget(server);
             server = id.orElse("");
             arriving = true;
-            session.locations.book.arrive(server, clock.millis());
+            arrive(identifying);
             reset();
         }));
         ctx.own(triggers.listen(Id.of("mining.nucleus_reset"), ignored -> {
             session.locations.forget(server);
+            used.clear();
             reset();
         }));
         ctx.own(values.observe(SkyblockValues.AREA, area -> enter(area.orElse(""))));
@@ -142,6 +153,13 @@ public final class CrystalNucleus implements Feature {
         // The compass publishes before drawing its own marker. Reconcile after its update.
         ctx.own(values.observe(WishingCompass.STATE, ignored -> compassChanged = true));
         ctx.own(settings.onChange(WishingCompass.WAYPOINT, ignored -> compassChanged = true));
+        ctx.on(InventorySnapshot.class, snapshot -> {
+            if (checklist.inventory(snapshot, values.get(SkyblockValues.AREA).orElse(""))) publishChecklist();
+        });
+        ctx.own(values.observe(SackStock.STOCK, stock -> {
+            checklist.sacks(stock.orElse(null));
+            publishChecklist();
+        }));
         listen(ctx);
         ctx.own(triggers.listen(HollowsLocations.LEARNED, fields ->
                 Crystal.byStructure((String) fields.get("place")).ifPresent(c -> {
@@ -159,6 +177,15 @@ public final class CrystalNucleus implements Feature {
         values.get(SkyblockValues.AREA).ifPresent(this::enter);
         compass();
         ctx.scheduler().every(5, this::sample);
+    }
+
+    private void arrive(boolean identifying) {
+        var book = session.locations.book;
+        book.arrive(server, clock.millis());
+        used = server.isBlank() ? new NucleusBring.HandIns() : book.handIns(server);
+        if (identifying) checklist.identify(used);
+        else checklist = new NucleusBring(used);
+        checklist.sacks(values.get(SackStock.STOCK).orElse(null));
     }
 
     private void reset() {
@@ -188,8 +215,14 @@ public final class CrystalNucleus implements Feature {
         ctx.own(chat.on(ctx.featureId(), NucleusPatterns.KEEPER, m -> update(Map.of(Crystal.JADE, Status.FOUND), false)));
         ctx.own(chat.on(ctx.featureId(), NucleusPatterns.BUNDLE, m -> {
             session.runs++;
+            session.locations.book.clearHandIns();
+            used.clear();
             reset();
             triggers.fire(Id.of("mining.nucleus_completed"), Map.of("runs", session.runs));
+        }));
+        ctx.own(chat.on(ctx.featureId(), NucleusPatterns.PROFESSOR, m -> {
+            used.professor(m);
+            publishChecklist();
         }));
         ctx.own(chat.on(ctx.featureId(), NucleusPatterns.NPC, m -> player.feet().ifPresent(p -> {
             if (session.locations.book.locationsActive) return;
@@ -280,6 +313,7 @@ public final class CrystalNucleus implements Feature {
 
     private void sample() {
         if (bookVersion != session.locations.book.version()) publish();
+        else if (readScent()) publishChecklist();
         if (compassChanged) {
             compassChanged = false;
             compass();
@@ -323,23 +357,50 @@ public final class CrystalNucleus implements Feature {
         positions.clear();
         session.locations.spots(server).forEach((c, spot) -> positions.put(c, spot.pos()));
         StringJoiner names = new StringJoiner(", ");
-        StringJoiner lines = new StringJoiner("\n");
         for (Crystal c : Crystal.values()) {
             if (run.status(c) == Status.MISSING) names.add(c.display);
-            lines.add(switch (run.status(c)) {
-                case FOUND -> "Found";
-                case PLACED -> "Placed";
-                case MISSING -> positions.containsKey(c) ? "Missing · place known" : "Missing · place not found";
-            });
         }
         missing.set(names.toString());
-        details.set(lines.toString());
+        publishChecklist();
         placed.set(run.count(Status.PLACED));
         known.set((long) positions.size());
         runs.set(session.runs);
         found.set(total());
         route(player.feet().orElse(null));
         draw();
+    }
+
+    private boolean readScent() {
+        TabList tab = state.tabList();
+        if (lastTab == tab) return false;
+        lastTab = tab;
+        if (used.egg || !MiningTab.kingsScent(tab)) return false;
+        used.egg = true;
+        return true;
+    }
+
+    private void publishChecklist() {
+        if (!MiningTab.CRYSTAL_HOLLOWS.equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))) return;
+        readScent();
+        var items = new StringJoiner(" · ");
+        var lines = new StringJoiner("\n");
+        var needs = new EnumMap<Crystal, NucleusBring.Need>(Crystal.class);
+        for (Crystal c : List.of(Crystal.AMETHYST, Crystal.AMBER, Crystal.SAPPHIRE)) {
+            if (run.status(c) != Status.MISSING) continue;
+            var need = checklist.need(c);
+            needs.put(c, need);
+            if (!need.bring().isEmpty()) items.add(need.bring());
+        }
+        for (Crystal c : Crystal.values()) {
+            lines.add(switch (run.status(c)) {
+                case FOUND -> "Found";
+                case PLACED -> "Placed";
+                case MISSING -> (positions.containsKey(c) ? "Missing · place known" : "Missing · place not found")
+                        + (needs.containsKey(c) ? " · " + needs.get(c).detail() : "");
+            });
+        }
+        bring.set(total() > 0 ? items.toString() : "");
+        details.set(lines.toString());
     }
 
     private void route(Vec3 feet) {
