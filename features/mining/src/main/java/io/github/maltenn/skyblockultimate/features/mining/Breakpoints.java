@@ -69,6 +69,7 @@ public final class Breakpoints implements Feature {
     private static final long SPEED_LATE = 5000;
     /** From the use until the blocks are gone. */
     private static final long BLAST = 3000;
+    private static final double FULL_TPS = 20;
     public static final ValueKey<String> BLOCK = ValueKey.of("mining.break_block", String.class);
     public static final ValueKey<Long> TICKS = ValueKey.of("mining.break_ticks", Long.class);
     public static final ValueKey<Long> MILLIS = ValueKey.of("mining.break_millis", Long.class);
@@ -167,7 +168,7 @@ public final class Breakpoints implements Feature {
     private void held() {
         var before = tool;
         tool = values.get(SkyblockValues.HELD_ITEM).filter(item -> TOOLS.contains(item.type()));
-        // The server starts over with another tool. The same drill with less fuel is no other tool.
+        // The server starts over with another tool. For the same drill with less fuel the dig itself starts again.
         if (!before.map(SkyblockItem::id).equals(tool.map(SkyblockItem::id))
                 || !before.flatMap(SkyblockItem::uuid).equals(tool.flatMap(SkyblockItem::uuid))) cue.spoil();
         update();
@@ -204,7 +205,9 @@ public final class Breakpoints implements Feature {
         return card != null && !card.unverified() && !card.missingPerk() && card.shortfall() == 0 && tabSpeed > 0;
     }
 
+    /** Without the Connection feature nobody measures it. Whoever typed in an extra time gets the cue at full speed. */
     private double tps() {
+        if (values.get(CONNECTION_STATE).isEmpty() && settings.get(PING_TICKS) > 0) return FULL_TPS;
         if (!STEADY.contains(values.get(CONNECTION_STATE).orElse(""))) return 0;
         return values.get(CONNECTION_TPS_NOW).or(() -> values.get(CONNECTION_TPS)).orElse(0.0);
     }

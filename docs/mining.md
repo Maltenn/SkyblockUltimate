@@ -1194,10 +1194,11 @@ thick, green and lightly filled once the server has most likely broken it. The i
 - **When:** half your ping after you began (the server hears of it that late), plus the ticks worked out above at the server's
   speed. The block vanishes for you another half a ping later, so with a low ping there is next to nothing to see.
 - **Ping** is the measured `connection.ping`. Hypixel lists no real ping, so open the F3 network chart once. Else
-  `ping_ticks` above 0 stands in for it. With neither there is no cue.
+  `ping_ticks` above 0 stands in for it. With neither there is no cue. With **Ping and server speed** (`everyday.connection`) off,
+  `ping_ticks` alone is enough: nobody measures the server then, so 20 TPS are assumed and on a slow server the cue comes early.
 - **No cue at all** for a block without a sure hardness (estimates and unknown blocks), without a Mining Speed in the tab list (a typed
   one does not count), with a tool too weak or unreadable, for a gem or Glacite metal before `/hotm` was opened, and for instant blocks.
-- **Another block or tool** starts over. A speed that changes halfway counts from then on.
+- **Another block or tool** starts over, and so does a drill whose lore changes (fuel): the game begins the block again then. A speed that changes halfway counts from then on.
 - **Mining Speed Boost and other abilities:** the tab list follows late, so the cue rests from the use and from
   "has expired!" until a new Mining Speed is read, 5 s at most. **Pickobulus** may take the block itself: 3 s of rest.
 - **Lag:** no cue while the server is silent, for the ten seconds after a freeze, below 10 TPS, or for the block during which the

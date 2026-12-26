@@ -8,6 +8,10 @@ import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -32,6 +36,7 @@ final class BreakCracksGameTest {
         var server = world.getServer();
         var original = context.computeOnClient(c -> c.level.getBlockState(pos));
         var mode = context.computeOnClient(c -> c.gameMode.getPlayerMode());
+        var held = context.computeOnClient(c -> c.player.getMainHandItem().copy());
         BreakCracks.Handle handle = context.computeOnClient(c -> mod.services().breakCracks().show());
         try {
             server.runCommand("gamemode survival @a");
@@ -67,6 +72,17 @@ final class BreakCracksGameTest {
             context.waitTicks(5);
             int other = context.computeOnClient(c -> BreakCrackHook.drawn());
             check.accept("Another block's pace changes nothing, " + other, other == SENT);
+            var before = context.computeOnClient(c -> position(mod).digging());
+            context.runOnClient(c -> {
+                var other = new ItemStack(Items.STICK);
+                other.set(DataComponents.CUSTOM_NAME, Component.literal("Fuel: 2,999"));
+                c.player.getInventory().setSelectedItem(other);
+            });
+            context.waitTicks(3);
+            var again = context.computeOnClient(c -> position(mod).digging());
+            check.accept("Another item in the hand starts the same block again, " + again,
+                    before.isPresent() && again.isPresent() && again.get().target().equals(before.get().target())
+                            && again.get().sinceMillis() > before.get().sinceMillis());
             context.getInput().releaseKey(options -> options.keyAttack);
             context.waitTicks(3);
             check.accept("Nothing is mined once the key is up",
@@ -77,6 +93,7 @@ final class BreakCracksGameTest {
             server.runCommand("gamemode " + mode.getName() + " @a");
             server.runOnServer(s -> s.overworld().setBlockAndUpdate(pos, original));
             context.runOnClient(c -> {
+                c.player.getInventory().setSelectedItem(held);
                 handle.close();
                 c.player.setXRot(pitch);
                 mod.session().accept(previous);
