@@ -6581,7 +6581,8 @@
             "Aim at Ruby, Topaz and one 0.27 gem; time one block",
             "Turn on Smooth cracks, mine a few blocks, then turn it off",
             "Open the F3 network chart, turn on Thick green outline",
-            "Mine ten blocks, use an ability, then swap the drill"
+            "Mine ten blocks, use an ability, then swap the drill",
+            "Dig one hard block and watch the drill's fuel"
           ],
           "judge": [
             "Gem name matches the glass color",
@@ -6589,7 +6590,8 @@
             "Boost changes the estimate when tab speed rises",
             "Last crack shows about when the block goes, never after",
             "Outline turns thick just before a block goes, not sooner",
-            "No thick outline right after an ability or a lag spike"
+            "No thick outline right after an ability or a lag spike",
+            "Whether the fuel in the lore drops during one dig"
           ],
           "features": [
             "mine-breakpoints"
@@ -7287,11 +7289,12 @@
             "Do the same with a Mangrove Tree",
             "Stand inside the trunk while one grows back",
             "Watch somebody else cut a tree",
-            "Look at a tree with a Tree Protection Order",
+            "Stand 20 seconds by a tree with a Protection Order",
             "Torrhus Canyon: cut a Helix Tree and wait"
           ],
           "judge": [
             "The countdown ends when the last log is back",
+            "Whether logs return one by one or all at once",
             "Whether the logs hurt or push you",
             "The line leads to a tree that stands",
             "Nothing leads to the protected tree",
