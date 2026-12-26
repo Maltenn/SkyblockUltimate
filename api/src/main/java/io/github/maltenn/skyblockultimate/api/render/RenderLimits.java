@@ -36,16 +36,25 @@ public interface RenderLimits {
      *
      * @param particles full particle ids such as {@code minecraft:bubble}
      * @param radius blocks around the camera, above 0 and at most 16
+     * @param exceptListed when true, this rule hides every kind except the listed ones
      */
     @Experimental
-    record ClearView(Set<String> particles, double radius) {
+    record ClearView(Set<String> particles, double radius, boolean exceptListed) {
+        public ClearView(Set<String> particles, double radius) {
+            this(particles, radius, false);
+        }
+
+        public static ClearView allExcept(Set<String> keep, double radius) {
+            return new ClearView(keep, radius, true);
+        }
+
         public ClearView {
             particles = Set.copyOf(particles);
             if (!(radius > 0) || radius > 16) throw new IllegalArgumentException("Radius must be above 0 and at most 16");
         }
 
         public boolean hides(String particle, double distanceSquared) {
-            return distanceSquared <= radius * radius && particles.contains(particle);
+            return distanceSquared <= radius * radius && particles.contains(particle) != exceptListed;
         }
     }
 

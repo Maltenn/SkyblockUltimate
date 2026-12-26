@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
-import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ClearView;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import net.minecraft.world.effect.MobEffects;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
@@ -626,7 +625,7 @@ public final class RenderLimitHook {
     public static String localStatus() {
         return "Room cleanup: players " + (propsAvailable() ? "applied" : "unavailable") + ", titles "
                 + (titleHookApplied() ? "applied" : "unavailable") + ", " + titlesHidden + " titles and "
-                + localParticles + " particles hidden";
+                + localParticles + " particles hidden. First-person particles hidden (including dye): " + eyeParticles;
     }
 
     public static boolean staleAvailable() {
@@ -1316,7 +1315,10 @@ public final class RenderLimitHook {
         particleIds = ids;
     }
 
-    private static ClearView clearView;
+    private static RenderLimitRegistry.ViewRules clearView;
+    private static long eyeParticles;
+
+    public static long eyeParticles() { return eyeParticles; }
 
     /** Whether a particle would be in the eyes of a player looking out of their own head. */
     private static boolean inTheEyes(ParticleOptions options, double x, double y, double z) {
@@ -1324,9 +1326,13 @@ public final class RenderLimitHook {
         if (rule == null || failed || Double.isNaN(x)) return false;
         try {
             var client = Minecraft.getInstance();
-            return client.options.getCameraType().isFirstPerson()
-                    && rule.hides(particleIds.getOrDefault(options.getType(), ""),
-                            client.gameRenderer.mainCamera().position().distanceToSqr(x, y, z));
+            if (!client.options.getCameraType().isFirstPerson()) return false;
+            double distance = client.gameRenderer.mainCamera().position().distanceToSqr(x, y, z);
+            if (!rule.inRange(distance) || !rule.hides(particleIds.getOrDefault(options.getType(), ""), distance)) {
+                return false;
+            }
+            eyeParticles++;
+            return true;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return false;

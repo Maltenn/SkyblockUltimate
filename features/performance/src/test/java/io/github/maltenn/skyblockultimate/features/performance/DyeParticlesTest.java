@@ -44,6 +44,25 @@ class DyeParticlesTest {
     }
 
     @Test
+    void eachRuleKeepsItsOwnRangeAndClosesIndependently() {
+        wear(Map.of(38, piece("DYE_SPIRIT")));
+        var close = registry.clearView(RenderLimits.ClearView.allExcept(
+                java.util.Set.of("minecraft:bubble", "minecraft:crit"), 1.5));
+        var view = registry.clearView();
+        assertTrue(view.hides("minecraft:bubble", 4));
+        assertFalse(view.hides("minecraft:bubble", 4.01));
+        assertTrue(view.hides("minecraft:flame", 2.25));
+        assertFalse(view.hides("minecraft:flame", 2.26));
+        assertFalse(view.hides("minecraft:crit", 1));
+        assertFalse(view.hides("minecraft:flame", Double.NaN));
+        close.close();
+        assertFalse(registry.clearView().hides("minecraft:flame", 1));
+        assertTrue(registry.clearView().hides("minecraft:bubble", 4));
+        wear(Map.of());
+        assertNull(registry.clearView());
+    }
+
+    @Test
     void onlyTheDyeThatIsWornAndOnlyCloseBy() {
         assertNull(registry.clearView());
         wear(Map.of(38, piece("DYE_SLUDGE")));

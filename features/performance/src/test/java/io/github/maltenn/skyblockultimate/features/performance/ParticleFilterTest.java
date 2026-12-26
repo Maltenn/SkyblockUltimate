@@ -112,8 +112,7 @@ class ParticleFilterTest {
         assertEquals(60, registry.current().particles().percent().get("minecraft:dust"));
     }
 
-    @Test
-    void watchChangesAndBlockWarningRefreshWithoutNewDrops() {
+    private void installWatchService() {
         var watched = new HashSet<String>();
         harness.services().setParticles(new Particles() {
             @Override public boolean available() { return true; }
@@ -123,6 +122,61 @@ class ParticleFilterTest {
                 return () -> watched.removeAll(ids);
             }
         });
+    }
+
+    @Test
+    void closeParticlesTracksHelpersSettingsAndReactivation() {
+        installWatchService();
+        var enabled = Setting.toggle("performance.close_particles.enabled", false);
+        assertNull(registry.clearView());
+        settings.set(enabled, true);
+        harness.kernel().features().refresh();
+        assertTrue(registry.clearView().hides("minecraft:crit", 2.25));
+        assertFalse(registry.clearView().hides("minecraft:crit", 2.26));
+        settings.set(CloseParticles.NEVER_HIDE, " CRit, , Minecraft:Flame, MOD:Star ,");
+        for (String id : List.of("minecraft:crit", "minecraft:flame", "mod:star")) {
+            assertFalse(registry.clearView().hides(id, 0));
+        }
+        settings.set(CloseParticles.DISTANCE, 0.5);
+        assertFalse(registry.clearView().hides("minecraft:dust", 0.26));
+        var watch = harness.kernel().services().get(Particles.class).watch(Set.of("minecraft:dust"));
+        harness.ticks(10);
+        var view = registry.clearView();
+        assertFalse(view.hides("minecraft:dust", 0.25));
+        harness.ticks(10);
+        assertSame(view, registry.clearView());
+        watch.close();
+        harness.ticks(10);
+        assertTrue(registry.clearView().hides("minecraft:dust", 0.25));
+        settings.set(enabled, false);
+        harness.kernel().features().refresh();
+        settings.set(CloseParticles.DISTANCE, 4.0);
+        harness.ticks(10);
+        assertNull(registry.clearView());
+        settings.set(enabled, true);
+        harness.kernel().features().refresh();
+        assertTrue(registry.clearView().hides("minecraft:dust", 16));
+        assertFalse(registry.clearView().hides("minecraft:crit", 1));
+        assertTrue(harness.errors().isEmpty());
+    }
+
+    @Test
+    void closeParticlesKeepsBothWarningFamiliesOnlyInCombat() {
+        settings.set(Setting.toggle("performance.close_particles.enabled", false), true);
+        harness.kernel().features().refresh();
+        for (String mode : List.of("dungeon", "hub", "kuudra", "garden")) {
+            harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, mode, null));
+            boolean combat = mode.equals("dungeon") || mode.equals("kuudra");
+            for (var family : List.of(ParticleCategory.DUST, ParticleCategory.SPELLS)) {
+                for (String id : family.ids) assertEquals(!combat, registry.clearView().hides(id, 1), mode + id);
+            }
+            assertTrue(registry.clearView().hides("minecraft:crit", 1));
+        }
+    }
+
+    @Test
+    void watchChangesAndBlockWarningRefreshWithoutNewDrops() {
+        installWatchService();
         settings.set(ENABLED, true);
         step(0);
         var watch = harness.kernel().services().get(Particles.class).watch(Set.of("minecraft:dust"));
