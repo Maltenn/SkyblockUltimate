@@ -157,6 +157,16 @@ class WarpPageTest {
         assertEquals(List.of("void"), sent);
     }
 
+    /** The second press of a locked warp sends it: a key that is only held down is no second press. */
+    @Test
+    void aHeldKeyDoesNotAnswerTheQuestion() {
+        root.focus(at("Void Sepulture, The End"));
+        assertTrue(root.heldPress(Key.SPACE));
+        assertTrue(root.heldPress(Key.ENTER));
+        root.focus(page.first());
+        assertFalse(root.heldPress(Key.SPACE), "typing repeats");
+    }
+
     @Test
     void unknownIsNotLocked() {
         assertEquals("Only while the Carnival is on", at("Carnival, Hub").valueText());

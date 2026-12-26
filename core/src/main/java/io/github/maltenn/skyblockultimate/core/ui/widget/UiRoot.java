@@ -364,7 +364,7 @@ public final class UiRoot {
      * question into the button that answers it. Space repeats while something is typed.
      */
     public boolean heldPress(Key key) {
-        return key == Key.ENTER || key == Key.SPACE && focused instanceof Button;
+        return key == Key.ENTER || key == Key.SPACE && focused != null && focused.role() == Role.BUTTON;
     }
 
     /** A typed character: the focused component first, then its parents, then the page. */
