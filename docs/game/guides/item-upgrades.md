@@ -293,7 +293,7 @@ separated. Therefore **buying a used, upgraded item is often as cheap as upgradi
 - **`items.reforge`** follows this guide: 500 coins a roll, stone fees by the stone's rarity, and the Mining V gate of 0.28.
 - **Skip advice:** no Master Star hint for players without a Master Mode clear, no star hint above three on items worn outside dungeons.
 - **Buy or build:** beside a plain item, compare "this plus the missing upgrades" with the lowest BIN that already has them. `items.value` has the parts.
-- **Sell check:** before an auction is created, remind the player of Flawless and Perfect gems still in the item, with the removal fee.
+- **Sell check** is built into [Auction listing price](../../prices.md#auction-listing-price-302). At 100,000 coins or more after Bazaar tax and removal fees, both create menus show which gems pay to remove, how much you keep and where to take them.
 - **Prestige check:** ten stars plus the prestige (essence, teeth, coins) against the next tier's lowest BIN.
 - **Quest steps** (progression, Lucas's design): first basic reforge at Mining V, first reforge stone, first five-star item, first gem, ten Hot Potato Books.
 

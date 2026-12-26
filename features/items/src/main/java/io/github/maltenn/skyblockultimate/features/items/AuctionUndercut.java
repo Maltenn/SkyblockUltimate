@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -46,17 +47,20 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
     public static final ValueKey<Long> PRICE = ValueKey.of(ID + "_price", Long.class);
     public static final ValueKey<Long> LOWEST_BIN = ValueKey.of(ID + "_lowest_bin", Long.class);
     public static final ValueKey<Long> NET = ValueKey.of(ID + "_net", Long.class);
+    public static final ValueKey<Long> GEMS = ValueKey.of(ID + "_gems", Long.class);
     public static final ValueKey<String> FLAG = ValueKey.of(ID + "_flag", String.class);
 
     private enum Listing { BIN, AUCTION }
 
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private ItemUpgrades upgrades;
     private InstantSource clock;
     private ValuePublisher<Long> price;
     private ValuePublisher<Long> lowest;
     private ValuePublisher<Long> net;
+    private ValuePublisher<Long> gems;
     private ValuePublisher<String> flag;
     private Suggestion suggestion;
     /** The kind of listing being made, also for an item without a price to undercut. */
@@ -72,12 +76,14 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         upgrades = ItemValue.upgrades(context);
         clock = context.service(InstantSource.class);
         Values values = context.service(Values.class);
         price = context.own(values.publish(PRICE));
         lowest = context.own(values.publish(LOWEST_BIN));
         net = context.own(values.publish(NET));
+        gems = context.own(values.publish(GEMS));
         flag = context.own(values.publish(FLAG));
         clear();
         forget();
@@ -115,6 +121,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         price.clear();
         lowest.clear();
         net.clear();
+        gems.clear();
         flag.clear();
     }
 
@@ -185,6 +192,19 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         return Optional.of(suggestion);
     }
 
+    private GemRemoval removal(SkyblockItem item) {
+        GemRemoval removal = GemRemoval.quote(item, prices, tax);
+        if (removal.net() > 0) gems.set(removal.net());
+        else gems.clear();
+        return removal;
+    }
+
+    private static void gemRows(List<Element> rows, GemRemoval removal) {
+        if (removal.net() < 100_000) return;
+        rows.add(Ui.row("Gems to take out", Format.coins(removal.net()) + (removal.partial() ? "+" : ""), Tone.SUCCESS));
+        rows.add(Ui.hint(removal.names() + " · Gemstone Grinder, Dwarven Mines (87.5 199 -115.5)"));
+    }
+
     private Element panel(MenuContents contents) {
         String type = contents.menu().map(menu -> menu.type()).orElse("");
         boolean bin = type.equals("create_bin_auction");
@@ -221,12 +241,18 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             }
             String hint = product ? "Sells on Bazaar for " + Format.coins(bazaar.getAsDouble() * item.count())
                     : "No BIN to undercut";
-            return settings.get(PANEL) ? Ui.card(label, Ui.hint(hint)) : Element.EMPTY;
+            GemRemoval removal = removal(item);
+            if (!settings.get(PANEL)) return Element.EMPTY;
+            List<Element> rows = new ArrayList<>();
+            rows.add(Ui.hint(hint));
+            gemRows(rows, removal);
+            return Ui.card(Ui.header(label), rows);
         }
         price.set(q.price());
         lowest.set(Math.round(q.lowest()));
         net.set(q.net());
         flag.set(q.flag());
+        GemRemoval removal = removal(item);
         String display = q.step() ? ListingFees.exact(q.price()) : Format.coins(q.price());
         suggestion = new Suggestion(Long.toString(q.price()), label + " " + display);
         expires = null;
@@ -265,6 +291,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             }
             rows.add(Ui.hint("Upgrades not counted"));
         }
+        gemRows(rows, removal);
         if (settings.get(SIGN)) {
             rows.add(Ui.hint("Tab in the price sign fills it in"));
         }
