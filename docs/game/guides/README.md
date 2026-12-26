@@ -105,11 +105,11 @@ quests need first.
 | The Forge: what to make and when | [forge.md](forge.md) | medium | current (all live recipes, slots, speedups, profit per slot hour, drill order; open: forged pet prices) | 2026-12-25 |
 | Diana and the Mythological Ritual | [diana.md](diana.md) | medium | current (burrows, spades, Griffin steps, 12 creatures, gear, income; open: Griffin price 5,000 or 25,000) | 2026-12-25 |
 | Dragons and The End | [dragons-and-the-end.md](dragons-and-the-end.md) | medium | current (Zealots with pity, dragons, Protector, altar, Ender Nodes; open: most End prices) | 2026-12-25 |
-| Bazaar, Auction House and Dark Auction | [trading.md](trading.md) | high | current (Bazaar, Auction House, trades, Dark Auction, nine flips, scams; open: short auction fees) | 2026-12-25 |
+| Bazaar, Auction House and Dark Auction | [trading.md](trading.md) | high | current (Bazaar, Auction House, trades, Dark Auction, nine flips, scams, time fees and how the daily limit counts; open: winning bids since January 2026) | 2026-12-26 |
 | Booster Cookies, Bits, Fame, potions and God Potions | [cookies-bits-potions.md](cookies-bits-potions.md) | medium | current (cookie, Bits, God Potion, brewing, food; the Adrenaline VI sell price is open, the guide says how to test it) | 2026-12-25 |
 | The Greenhouse: mutations and chips | [greenhouse.md](greenhouse.md) | medium | current (growth, all mutations, first layouts, analyzer, chips, upgrades; profit from one calculator) | 2026-12-25 |
 | Dojo, Melody's Harp and other skill tests | [skill-tests.md](skill-tests.md) | low | current (Dojo, Harp, five races with goals and rewards; open: Dojo ranks below S from mod code only) | 2026-12-25 |
-| Ironman, Stranded and co-op profiles | [profile-types.md](profile-types.md) | medium | current (Ironman order, Stranded, co-op rules, conversion; open: Dark Auction on Ironman) | 2026-12-25 |
+| Ironman, Stranded and co-op profiles | [profile-types.md](profile-types.md) | medium | current (Ironman order, Stranded, co-op rules, conversion; open: absence days before a kick in a two-player co-op) | 2026-12-25 |
 
 ### Announced, not in the game yet
 

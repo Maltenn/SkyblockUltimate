@@ -1,13 +1,15 @@
 # Trading: Bazaar, Auction House, player trades and the Dark Auction
 
 > **Topic:** where to sell what, every fee and limit, how to price an item, which flips are worth trying, how scams work, and the Dark Auction · **Area file:** [economy-minions.md](../economy-minions.md) · Related guides: [making-money.md](making-money.md) (income by stage, NPC prices), [minions.md](minions.md), [pets.md](pets.md) (Kat), [events-calendar.md](events-calendar.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08; the fixes of 2026-12-15 do not mention trading). The last big changes: **2026-12-07** (Darker Auctions gone, their items spread out), **0.27.2** (2026-10-06: Dark Auction books, cheaper Seal of the Family).
+> **Checked:** 2026-12-26 (open questions; the rest 2026-12-25) · **Current as of:** patch 0.28 (2026-12-08; the fixes of 2026-12-15 do not mention trading). The last big changes: **2026-12-07** (Darker Auctions gone, their items spread out), **0.27.2** (2026-10-06: Dark Auction books, cheaper Seal of the Family).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7/0) (rev 895231), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2024-10-21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_21) (rev 803239), [0.23.5](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_15) (rev 844907), [0.19.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/July_12) (rev 836715). The long ones were searched for trading words, not read whole.
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/), page (revision): Bazaar (871925), Auction House (854639), Trading (831514), Dark Auction (904657), Scams (877830), Derpy (895735), Diaz (884865), Coins (904285), Account & Profile Upgrades (896810), Kat (901455), Attribute Fusion (864825), Anvil (902030), Lucius (896917), Seal of the Family (902818), Midas' Sword (882480), Midas Staff (903335), Hegemony Artifact (899797), Zarina (899988), Stonks Auction (889016), Shen's Auction (869571), Stock of Stonks (898457), Mayor Election (894531).
 > - Fandom: [Bazaar](https://hypixel-skyblock.fandom.com/wiki/Bazaar) (rev 625233, 2026-09-17), [Auction House](https://hypixel-skyblock.fandom.com/wiki/Auction_House) (561918, 2025-01), its [menu page](https://hypixel-skyblock.fandom.com/wiki/Auction_House/UI) (391491, 2022-12), [Dark Auction](https://hypixel-skyblock.fandom.com/wiki/Dark_Auction) (624138, 2026-04), [Trading](https://hypixel-skyblock.fandom.com/wiki/Trading) (437507, 2023) and [AH flipping](https://hypixel-skyblock.fandom.com/wiki/Tutorial:AH_Flipping) (448508, 2023).
 > - Advice and prices: SkyCofl [fees and losses](https://sky.coflnet.com/guides/avoid-taxes-and-losses), [how to flip](https://sky.coflnet.com/guides/how-to-flip) and [NPC flips](https://sky.coflnet.com/guides/npc-flipping-guide) (all updated 2026-12-20), its [Kat](https://sky.coflnet.com/kat) and [fusion](https://sky.coflnet.com/fusion) lists and Bazaar snapshots (dated below); NotEnoughCoins on [AH](https://notenoughcoins.pages.dev/guides/ah-flipping-guide-2026), [craft](https://notenoughcoins.pages.dev/guides/craft-flipping-guide-2026) and [BIN](https://notenoughcoins.pages.dev/guides/bin-sniping-guide-2026) flips (2026-10-29).
+> - Players on hypixel.net, read 2026-12-26: [auction fee maths](https://hypixel.net/threads/maths-auction-fee-optimization.4622542/) (2021-10-24), the Bazaar limit in [2023](https://hypixel.net/threads/bazaar-you-reached-the-daily-limit-of-coins-you-may-create-orders-for-on-the-bazaar.5323049/) and [2024](https://hypixel.net/threads/question-about-bazaar-daily-coin-limit.5670864/), Dark Auction [prices](https://hypixel.net/threads/dark-auction-prices.5742728/) and [overpaying](https://hypixel.net/threads/why-do-people-overpay-at-the-dark-auction.5738065/) (both 2024-08), its [main problem](https://hypixel.net/threads/the-fundamental-problem-with-the-dark-auction.5927484/) (2025-06-10) and [Ironman players there](https://hypixel.net/threads/please-make-separate-dark-auctions-for-ironman-players.5870537/) (2025-03). Hypixel's own posts: [0.18.5](https://hypixel.net/threads/5380870) (BIN fees) and the [smaller lobbies](https://hypixel.net/threads/dark-auction-server-patch.6049389/) (2026-01-19).
+> - Limit rules in mod data: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) `constants/Bazaar.json` (MIT, since 2025-07-20).
 > - Video `[v]`: ["The Lazy Way to Bazaar Flip"](https://www.youtube.com/watch?v=SyJvIZL5lLM) (2026-10-31). It advertises its maker's own mod, so its profit claims are not used here.
 >
 > This is about coins in a game. Lines marked *(ours)* are our own sums or advice. Prices move every hour: use them as examples of the method, not as a shopping list.
@@ -71,7 +73,10 @@
 - Tax falls on **sales** only, instant ones too. For a sell offer it is taken **when you claim**, not when you list.
 - **Highest price:** 500 million coins per item, and never above 10 times the 7-day average.
 - **Up to 1 billion coins** of items on sell offer at once.
-- **15 billion coins of orders a day,** counted when you place them, reset at midnight GMT. Only very rich flippers meet it.
+- **15 billion coins of orders a day,** reset at midnight GMT. Only very rich flippers meet it. How it counts, as players report it:
+  - An order counts **when you place it**, filled or not. Cancelling gives nothing back (tested by a player in 2024).
+  - **Both sides count.** Buying for 30M and offering the same items for 40M uses 70M. So a day holds about 7.5B of flips *(ours)*.
+  - One huge order counts only up to a cap: 1B on the wiki, about 2.15B in SkyHanni's data.
 - **Warnings:** the menu asks again if you buy above twice the 7-day average or instantly sell below half. It does **not** ask for Sell Inventory Now and Sell Sacks Now.
 
 ## The Auction House
@@ -91,7 +96,15 @@
 - A new BIN stays hidden and cannot be bought for **20 seconds**. You can cancel any auction **without bids**, so check your price at once.
 - **Bids:** each must be 2.5% above the last. Your coins leave the purse and come back when you are outbid. A bid in the last 2 minutes sets the clock to 2 minutes.
 - A bidding auction disappears from the browser at 4 minutes 45 seconds left. Early bidders only see it in their own list.
-- **Longest time:** 14 days, for 55,200 coins. Short times cost little. A 2022 menu showed 20 coins for 1 hour, 45 for 6 hours, 100 for 12 hours, 350 for a day and 1,200 for two days.
+- **Longest time:** 14 days. The time fee does not depend on the price, and each extra hour costs more until 84 hours. From there it is **200 coins per hour minus 12,000**:
+
+| Time | 1 hour | 6 hours | 12 hours | 1 day | 2 days | 3 days | 84 hours | 5 days | 7 days | 14 days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fee | 20 | 45 | 100 | 350 | 1,200 | 2,400 to 3,600 *(ours)* | 4,800 | 12,000 | 21,600 | 55,200 |
+
+Up to 2 days from a 2022 menu, from 84 hours on by a player's formula of 2021. It gives exactly the 55,200 that the wiki still lists for 14 days, so it most likely holds today.
+**For cheap items take 2 days** *(ours)*: on a 500,000 coin item 14 days cost 11% of the price, 2 days 0.2%. Above 10M the time fee hardly matters.
+
 - **Common items** cannot start above five times their NPC price.
 
 ### What you pay
@@ -102,6 +115,8 @@
 | 1M to 10M | 1% | up to 1% | about 98% |
 | 10M to 100M | 2% | 1% | 97% |
 | Above 100M | 2.5% | 1% | 96.5% |
+
+At **exactly 10M** the fee is already 2%: Hypixel's note gives 1% only to items *below* 10M. Exactly 100M is not named there, so stay one coin under it.
 
 Two things follow *(ours)*:
 
@@ -257,7 +272,7 @@ The middle price mixes levels, so check your exact pet. A higher pet level lower
 ## The Dark Auction
 
 **When:** every 3 SkyBlock days, which is **every real hour at :55**. **Where:** Sirius's shack in the Hub wilderness, 91 75 176, or `/warp da` with its Travel Scroll (needs MVP+).
-**Entry:** no level, but **400,000 coins in your purse**. Lobbies hold 5 to 12 players and the richest get in first. Bingo profiles cannot join.
+**Entry:** no level, but **400,000 coins in your purse**. Lobbies hold 5 to 12 players and the richest get in first. Bingo profiles cannot join. **Ironman players can** (players met them there in 2024 and 2025), but they cannot sell what they win.
 
 **How it runs:** five items. Each is shown for 5 seconds, then bidding is open, and the clock goes back to 10 seconds after every bid. You can only bid the steps on offer. Coins are taken at the bid and returned when you are outbid.
 Bank, Bazaar and Auction House are closed inside, so **bring all your coins**. If you win and lose your connection, the item waits at Jerry's Lost & Found. `/claimdarewards` fetches unclaimed items.
@@ -296,10 +311,26 @@ An item appears at most once per auction. The chances are the wiki's.
 | Seal of the Family | 7 | 10M | 3% | 12 |
 
    They are Soulbound. Each one becomes the next, so the whole line costs 12.5M plus your seven wins. The discount works in most NPC shops, not at the Bazaar, the Auction House or Kat.
-3. **The lowest starting bids** are the Midas weapons (100,000), five of the six books and the Epic Turtle (500,000), then the Phone Number, the Travel Scroll, the Parrots and the Legendary Turtle (1M). Look there for cheap wins. Usual winning bids were not found.
+3. **The lowest starting bids** are the Midas weapons (100,000), five of the six books and the Epic Turtle (500,000), then the Phone Number, the Travel Scroll, the Parrots and the Legendary Turtle (1M). Look there for cheap wins. A low start does not mean a low end, see the next part.
 4. **Midas weapons grow with the bid.** The Sword reaches its highest bonus at 50M, the Staff at 100M. With Golden Fragments the limits are 250M and 500M. A Midas weapon bought for the lowest bid is weak.
    Zarina can raise the paid price later for the difference plus 3 Stocks of Stonks (about 11M on 2026-12-24). Since 0.28 she stands in the Mint, 58 101 -297.
 5. **Sirius' Phone Number** makes later wins 1% cheaper. It is only worth it if you come often.
+
+### What winners paid
+
+Only **old** numbers exist, from before the smaller lobbies (January 2026) and the cheaper Seal (0.27.2). Use the pattern, not the prices:
+
+| Item | Lowest bid today | What players reported |
+| --- | --- | --- |
+| Flower Minion | 2.5M | 33M to 50M (2024-08), never under 44M for one player (2025-06) |
+| Epic Turtle, most books | 500,000 | 10M to 20M (2024-08), though the Turtle cost 5M to 6M at the Auction House |
+| Midas' Sword | 100,000 | about 250M (2024-08) |
+| Midas Staff | 100,000 | 500M to 530M (2024-08, in the Darker Auction) |
+
+- **Valuable items end near the lowest BIN,** by one report 3% to 5% below it. After the 2% to 2.5% listing fee and 1% tax, little or nothing is left for a reseller *(ours)*.
+- **Cheap items end far above their value,** because people collect wins for the Seal. Seven wins instead of fifteen should have cooled that, but nobody has measured it.
+- **For your own seven wins** set a limit on what you *overpay*, not on the price. Players in 2024 named 8M to 10M per item. An item you can sell again costs you only the difference.
+- If it goes over your limit, wait: the next auction is an hour away.
 
 ### Where the Darker Auction items went
 
@@ -346,6 +377,7 @@ We already have the order watch, fill estimate, daily Bazaar limit, flips, sell 
 - **Derpy reminder:** one line before his term starts when filled sell offers or sold auctions wait to be claimed, and the four times higher tax in every net figure while he rules.
 - **Trade switched:** when a trade with the same player is reopened within a minute and an item changed, mark the changed slot. That is the most common scam and we can see it.
 - **Digit check:** a warning when a BIN costs many times the lowest BIN, before the player confirms.
+- **Time fee:** the listing price panel says "Duration fee not included". The table above can fill it in when the chosen time is 2 days or less, or 84 hours or more.
 - **Seal counter:** wins at the Dark Auction toward 1, 3 and 7.
 - **Kat and craft lists:** show net after fees and per day, with days from the item data: SkyCofl's are out of date.
 - **Quest steps** (Lucas's design): first Bazaar order, first BIN, Bazaar Flipper started, first Dark Auction.
@@ -355,7 +387,10 @@ We already have the order watch, fill estimate, daily Bazaar limit, flips, sell 
 
 None of these changes what you should do.
 
-1. **The 15B Bazaar limit** is marked for confirmation on the wiki, also how one order above 1B counts.
-2. **Time fees** under 14 days come from a 2022 menu. A look at the Create Auction menu settles it.
-3. **Exactly 10M and exactly 100M:** which fee applies on the step itself is not written down. We count the higher one.
-4. **Usual winning bids** at the Dark Auction since January. Recordings will tell.
+1. **The cap for one huge Bazaar order:** 1B (Minecraft Wiki, marked for confirmation) or 2,147,483,647 (SkyHanni's data, which [our limit card](../../prices.md) follows)?
+   And do instant buys and sales count? SkyHanni and we count them, but the game's own message speaks only of coins "you may create orders for".
+2. **The time fee today:** one look at the Create Auction menu with 1 day, 3 days and 7 days (we expect 350, 2,400 to 3,600, and 21,600) confirms the table. A blog of May 2026
+   lists 1,200 for 6 hours and 28,000 for 7 days, but the second breaks the formula it quotes itself, so its numbers are not used.
+3. **Winning bids since January 2026.** Our Dark Auction card keeps the last 20 per item: a few evenings with it answer this.
+
+For the organizer: [economy-minions.md](../economy-minions.md) still says that the side of exactly 10M is not written down, and lacks the time fee formula.

@@ -34,6 +34,7 @@
 | Items dropped by others | yes | only from your co-op | only from your co-op *(it uses the Ironman rules)* | no |
 | Gifts from others | yes | only from Ironman and Bingo players | only the ones you fish up during Season of Jerry | see [bingo.md](bingo.md) |
 | Shen's Auction | yes | own auction, half the stock, items become Co-op Soulbound | no | no |
+| Dark Auction | yes | yes, as players reported in 2024 and 2025 ([trading.md](trading.md#the-dark-auction)) | no, it is in the Hub | no |
 | NPC shops and selling to NPCs | yes | yes, same limits as Classic | those on your island | yes |
 | Museum | yes | yes | no | no |
 | Public islands, dungeons, Rift | yes | yes | no, only the Private Island and the Garden | yes |
@@ -331,6 +332,5 @@ We already read the mode from the sidebar title and value items at NPC prices on
 
 1. **Two-player kicks:** 35 or 7 days of absence?
 2. **The Museum in a co-op:** can two members both earn XP for the same kind of item, and does one item count for both?
-3. **The Dark Auction and Ironman:** probably open. Sirius has a line that turns Bingo players away and none for Ironman, but no page says so. Check before you save coins for it.
-4. **Stranded unlocks** such as the Desert Island promise, the Combat levels of mobs and the 1% crops come from pages with an "outdated" banner. A test profile would settle them.
-5. **V1's coin rate** at Ender Nodes is one player's word, from before 0.27.3.
+3. **Stranded unlocks** such as the Desert Island promise, the Combat levels of mobs and the 1% crops come from pages with an "outdated" banner. A test profile would settle them.
+4. **V1's coin rate** at Ender Nodes is one player's word, from before 0.27.3.
