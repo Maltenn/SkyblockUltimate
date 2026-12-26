@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -178,10 +179,7 @@ public final class DiceLedger implements Feature {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(id);
         var bin = known(prices.lowestBin(id));
         if (bin.isEmpty()) return bin;
-        double price = bin.getAsDouble();
-        double listing = price * (price < 10_000_000 ? 0.01 : price < 100_000_000 ? 0.02 : 0.025);
-        double claim = Math.min(price * 0.01, Math.max(0, price - 1_000_000));
-        return OptionalDouble.of(price - listing - claim);
+        return OptionalDouble.of(AuctionFees.afterBin(bin.getAsDouble()));
     }
 
     private static OptionalDouble known(OptionalDouble price) {
