@@ -704,7 +704,7 @@ with the line to add when a name has code words, says something twice or is take
 theirs, these are samples of ours. You see every change first, as with a friend's code.
 
 - **Try it** puts it on in the running game. **Hold to see yours** shows your own setup as long as you hold it. **Keep it** or **Go back** when you
-  know; Escape lets you play with it first. `/sbu pack` brings the question back, also after a restart. Works for a friend's code too.
+  know; Escape lets you play with it first. `/sbu pack` brings the question back, also after a restart or a crash. Works for a friend's code too.
 - **Exactly like theirs** also sets back to default what you changed and the pack does not name, so it looks as in the video. On for
   featured setups, off for a friend's code. What a pack never changes (below) stays also then, and so do your own widgets.
 - A setup never updates itself. When its maker changed it, its picture says **Updated**.

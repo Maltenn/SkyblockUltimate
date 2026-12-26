@@ -615,6 +615,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             ChatStyle.clientStarted();
+            // Before the launcher's style, which the player asked for later.
+            packs.resume();
             Styles.takeRequest(kernel.settings());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
