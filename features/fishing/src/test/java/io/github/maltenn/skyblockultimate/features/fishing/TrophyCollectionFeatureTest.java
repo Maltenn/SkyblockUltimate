@@ -104,11 +104,11 @@ class TrophyCollectionFeatureTest {
         var filter = game.services().chatFilter();
         chat(LINE);
         assertTrue(filter.decide(LINE).inserts().getFirst().hover().orElseThrow()
-                .contains("\nGold within 99 · Diamond within 599 catches\n"));
+                .endsWith("\nGold within 99 · Diamond within 599 catches"));
         chat(LINE);
         String gold = LINE.replace("BRONZE", "GOLD");
         assertTrue(filter.decide(gold).inserts().getFirst().hover().orElseThrow()
-                .contains("\nGold within 101 · Diamond within 598 catches\n"));
+                .endsWith("\nGold within 101 · Diamond within 598 catches"));
     }
 
     @Test

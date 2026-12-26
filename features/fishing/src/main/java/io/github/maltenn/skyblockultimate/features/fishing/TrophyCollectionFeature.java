@@ -301,8 +301,8 @@ public final class TrophyCollectionFeature implements Feature {
         boolean fresh = after == count;
         Fish kind = fish.get();
         return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, fresh,
-                TrophyLine.tiers(kind.name(), t -> book.count(key, t), tier, after) + pityAfter(key, tier)
-                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how());
+                TrophyLine.tiers(kind.name(), t -> book.count(key, t), tier, after)
+                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how() + pityAfter(key, tier));
     }
 
     /** What is left after the line on screen, whose catch is not in the book yet. */
