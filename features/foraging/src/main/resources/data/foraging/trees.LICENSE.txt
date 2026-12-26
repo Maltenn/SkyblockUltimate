@@ -1,9 +1,9 @@
 The tree positions in trees.csv come from Skyblock21 by sme6en (https://github.com/sme6en/Skyblock21), licensed under the
 GNU Lesser General Public License, version 3 (LGPL-3.0). The text is in COPYING.LESSER and COPYING of this project and at
 https://www.gnu.org/licenses/lgpl-3.0.html. The first regrow times in RegrowTimes.java are from the same project.
-Changed on 2026-12-25: turned into rows, without the top of each tree, and with the column "guarded".
+Changed on 2026-12-25: turned into rows, without the top of each tree, and with the columns sx, sy, sz and guarded.
 
-The column "guarded" comes from the SkyHanni data repository
+Those columns come from the SkyHanni data repository
 (https://github.com/SkyHanniStudios/SkyHanni-REPO), under this licence:
 
 MIT License

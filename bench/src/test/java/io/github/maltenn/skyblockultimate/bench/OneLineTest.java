@@ -398,8 +398,11 @@ class OneLineTest {
         breaksAndWarps(guides.get(0), guides.get(2));
     }
 
-    private Guide critters() {
-        return new Guide("foraging.critters", "Critters", Rank.CHOSEN, 0xE0AF68, () -> settings.set(Critters.SPOT_BEAM, true),
+    private Guide critters() { return critters(0xE0AF68); }
+
+    /** @param color of the kind of critter */
+    private Guide critters(int color) {
+        return new Guide("foraging.critters", "Critters", Rank.CHOSEN, color, () -> settings.set(Critters.SPOT_BEAM, true),
                 () -> settings.set(Critters.SPOT_BEAM, false));
     }
 
@@ -436,10 +439,10 @@ class OneLineTest {
             @Override public boolean available() { return true; }
             @Override public Subscription watch(Set<String> ids) { return () -> {}; }
         });
-        settings.set(Setting.text("foraging.critters.spots_data", ""), "galatea|hideonleaf|-699,120,18|1|5\n"
-                + "galatea|hideonleaf|-602,113,14|1|5");
+        settings.set(Setting.text("foraging.critters.spots_data", ""), "galatea|hideonleaf|-699,112,-68|1|5\n"
+                + "galatea|hideonleaf|-719,96,25|1|5");
         warp("foraging_2", new Vec3(-753.5, 115, -34.5));
-        var guides = List.of(byHand(), critters(), nextTree());
+        var guides = List.of(byHand(), critters(0x9ECE6A), nextTree());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }

@@ -167,6 +167,7 @@ public final class MobReader {
         catalog.observed("live recording 2026-12-17", BOSS_LINE);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
+        catalog.observed("Foraging Planner TreeWarnings.java", TreePatterns.PROTECTED);
         catalog.observed("Feesh DeployablesTimer.kt, live capture 2026-12-17", DeployablePatterns.OWNER);
         catalog.observed("Skyblocker AbilityFilter.java, SkyHanni DungeonChatFilter.kt", DeployablePatterns.REFUSED);
     }

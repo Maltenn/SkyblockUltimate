@@ -19,6 +19,8 @@ final class ForestTree {
     private final boolean listed;
     /** The lowest corner of the trunk. */
     Vec3 place;
+    /** Where a way to it ends: known ground close by, or where the player stood when they cut it. */
+    Vec3 stand;
     private double lowX, lowY, lowZ, highX, highY, highZ;
     /** Logs that went since the tree last stood whole, and those that came back after it fell. */
     final Set<Vec3> gone = new HashSet<>(), back = new HashSet<>();
@@ -45,6 +47,7 @@ final class ForestTree {
         this.kind = kind;
         this.size = size;
         this.place = place;
+        stand = place.add(.5, 0, .5);
         this.listed = listed;
         known = listed;
         lowX = highX = place.x();
@@ -76,6 +79,7 @@ final class ForestTree {
     ForestTree elsewhere() {
         var tree = new ForestTree(kind, size, place, listed);
         tree.known = true;
+        tree.stand = stand;
         tree.grow(new Vec3(lowX, lowY, lowZ));
         tree.grow(new Vec3(highX, highY, highZ));
         return tree;

@@ -10,7 +10,7 @@
   "skyblockultimate.feature.foraging.tree_regrow.words": "regrow, respawn, grow back, countdown, next tree, tree route, fig, mangrove, helix",
   "skyblockultimate.setting.foraging.tree_regrow.ready": "Mark trees that are ready",
   "skyblockultimate.setting.foraging.tree_regrow.line": "Line to the next tree",
-  "skyblockultimate.setting.foraging.tree_regrow.warn": "Warn when a tree grows back where I stand",
+  "skyblockultimate.setting.foraging.tree_regrow.warn": "Warn if a tree grows back into me",
   "skyblockultimate.feature.foraging.attributes": "Attribute levels",
   "skyblockultimate.feature.foraging.attributes.desc": "Your attribute levels and the cheapest next ones to buy.",
   "skyblockultimate.feature.foraging.attributes.words": "shards, syphon, attribute menu, max attributes, hunting, cheapest upgrade, which attribute next, attribute cost, level up attribute",

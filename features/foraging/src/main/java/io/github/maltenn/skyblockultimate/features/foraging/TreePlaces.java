@@ -8,9 +8,10 @@ import java.util.List;
 
 /** Trees that come with the mod, from trees.csv. Whether one stands right now is only known from looking at it. */
 final class TreePlaces {
-    record Place(String kind, ForestTree.Size size, Vec3 at, boolean guarded) {
+    record Place(String kind, ForestTree.Size size, Vec3 at, Vec3 stand, boolean guarded) {
         ForestTree tree() {
             var tree = new ForestTree(kind, size, at, true);
+            tree.stand = stand.add(.5, 0, .5);
             tree.guarded = guarded;
             return tree;
         }
@@ -33,14 +34,18 @@ final class TreePlaces {
         var places = new ArrayList<Place>();
         for (String line : csv.lines().toList()) {
             String[] row = line.split(",", -1);
-            if (line.startsWith("#") || row.length != 6) continue;
+            if (line.startsWith("#") || row.length != 9) continue;
             try {
                 places.add(new Place(row[0], row[1].equals("big") ? ForestTree.Size.BIG : ForestTree.Size.SMALL,
-                        new Vec3(Integer.parseInt(row[2]), Integer.parseInt(row[3]), Integer.parseInt(row[4])), row[5].equals("yes")));
+                        at(row, 2), at(row, 5), row[8].equals("yes")));
             } catch (NumberFormatException header) {
                 // The header, or a damaged row.
             }
         }
         return List.copyOf(places);
+    }
+
+    private static Vec3 at(String[] row, int from) {
+        return new Vec3(Integer.parseInt(row[from]), Integer.parseInt(row[from + 1]), Integer.parseInt(row[from + 2]));
     }
 }

@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -33,10 +32,6 @@ public final class TreeRegrow implements Feature {
     public static final ValueKey<Long> LEFT = ValueKey.of("foraging.tree_regrow_left", Long.class);
     public static final ValueKey<Long> GROWING = ValueKey.of("foraging.trees_growing", Long.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("foraging.tree_next_distance", Double.class);
-
-    /** Source: Foraging Planner TreeWarnings.java reads this sign over a tree, and SkyHanni-REPO names the places so; OBSERVED */
-    static final TextPattern ORDER = TextPattern.of("mob.foraging.tree_protected", "(?i).*tree protection order.*",
-            "Tree Protection Order");
 
     private static final Set<String> BLOCKS;
     static {
@@ -88,7 +83,7 @@ public final class TreeRegrow implements Feature {
     private String kind = "";
     private boolean begun, shown;
     private long lastOwn = -1;
-    private int turn;
+    private int turn, from;
     private Set<ForestTree> covered = Set.of();
     private long gathered;
     private List<Shape> drawn = List.of();
@@ -114,7 +109,7 @@ public final class TreeRegrow implements Feature {
         marks.meaning(0x55FF55, Tone.SUCCESS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
-        lead = new RoundLead<>(context.service(WalkedPaths.class), tree -> tree.place, tree -> tree.place.add(.5, 0, .5), AT);
+        lead = new RoundLead<>(context.service(WalkedPaths.class), tree -> tree.stand, tree -> tree.stand, AT);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::update));
         context.own(mobs.need());
         var changes = context.service(BlockChanges.class);
@@ -149,7 +144,7 @@ public final class TreeRegrow implements Feature {
 
     private ForestTrees trees() {
         var progress = state.compiled(TreePatterns.PROGRESS);
-        var order = state.compiled(ORDER);
+        var order = state.compiled(TreePatterns.PROTECTED);
         if (trees != null && trees.uses(progress, order)) return trees;
         trees = new ForestTrees(progress, order);
         if (island.equals("galatea")) for (var place : TreePlaces.GALATEA) trees.add(place.tree());
@@ -208,6 +203,7 @@ public final class TreeRegrow implements Feature {
             tree.judged = true;
             if (tree.own) {
                 begun = true;
+                if (tree.size == ForestTree.Size.ANY && tree.place.distanceTo(feet) <= 2 * AT) tree.stand = feet;
                 remember(tree);
             } else if (!sees(feet, tree, false)) {
                 // Somebody else's, out of sight: the player cannot know.
@@ -290,15 +286,20 @@ public final class TreeRegrow implements Feature {
         shown = true;
         var near = trees.all().stream().filter(tree -> tree.known && tree.kind.equals(kind) && tree.place.distanceTo(feet) <= REACH)
                 .sorted(Comparator.comparingDouble(tree -> tree.place.distanceTo(feet))).limit(ROUND).toList();
-        turn++;
-        int looks = 0;
-        for (var tree : near) {
-            if (looks == LOOKS || tree.place.distanceTo(feet) > SIGHT) break;
-            if (check(tree, feet, now)) looks++;
-        }
+        look(near, feet, now);
         var next = next(near, feet, now);
         if (settings.get(WARN)) warn(near, feet, now);
         marks(near, next, feet, now);
+    }
+
+    /** A few trees at a time, in turns, so that the far ones are looked at as well. */
+    private void look(List<ForestTree> near, Vec3 feet, long now) {
+        turn++;
+        int count = 0, looks = 0;
+        while (count < near.size() && near.get(count).place.distanceTo(feet) <= SIGHT) count++;
+        for (int i = 0; i < count && looks < LOOKS; i++) {
+            if (check(near.get((from + i) % count), feet, now) && ++looks == LOOKS) from = (from + i + 1) % count;
+        }
     }
 
     /** Looks at a tree if that can tell anything. A tree that is being cut or has time left needs no look. */

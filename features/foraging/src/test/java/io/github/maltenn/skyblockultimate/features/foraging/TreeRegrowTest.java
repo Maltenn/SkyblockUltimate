@@ -276,7 +276,7 @@ class TreeRegrowTest {
     @Test void aProtectedTreeIsNeverNext() {
         var guarded = TreePlaces.GALATEA.stream().filter(TreePlaces.Place::guarded).toList();
         assertEquals(6, guarded.size());
-        var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreeRegrow.ORDER.compiled());
+        var trees = new ForestTrees(TreePatterns.PROGRESS.compiled(), TreePatterns.PROTECTED.compiled());
         var tree = new ForestTree("fig", ForestTree.Size.SMALL, ONE, true);
         trees.add(tree);
         trees.read(List.of(new NameTag(5, "Tree Protection Order", ONE.add(2, 1, 0))), feet, now);
