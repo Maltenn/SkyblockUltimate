@@ -421,6 +421,29 @@ class OneLineTest {
         breaksAndWarps(guides.get(2), guides.get(1));
     }
 
+    /** A Fig Tree that the player cut down, with others around. */
+    private Guide nextTree() {
+        return guide("foraging.tree_regrow", "TreeRegrow", Rank.STARTED, 0x8FD694, () -> {
+            now += 1000;
+            for (int y = 115; y < 125; y++) game.kernel().events().post(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(-756, y, -35), now));
+            chat("You helped cut 100% of the Fig Tree.");
+        });
+    }
+
+    @Test
+    void galatea() {
+        game.services().setBlockChanges(new BlockChanges() {
+            @Override public boolean available() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+        });
+        settings.set(Setting.text("foraging.critters.spots_data", ""), "galatea|hideonleaf|-699,120,18|1|5\n"
+                + "galatea|hideonleaf|-602,113,14|1|5");
+        warp("foraging_2", new Vec3(-753.5, 115, -34.5));
+        var guides = List.of(byHand(), critters(), nextTree());
+        pairs(guides);
+        breaksAndWarps(guides.get(2), guides.get(1));
+    }
+
     @Test
     void theSafari() {
         warp("safari", new Vec3(-49.5, 68, 22.5));

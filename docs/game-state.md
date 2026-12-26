@@ -1564,6 +1564,7 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `foraging.tree_gift.desert` | unverified | no reference examples | Desert Whispers x75 |
 | `foraging.tree_gift.rune` | unverified | no reference examples | Rune icon before a name |
 | `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+| `mob.foraging.tree_protected` | observed | Foraging Planner TreeWarnings.java | `Tree Protection Order` · Name tag over a tree |
 
 Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.
 

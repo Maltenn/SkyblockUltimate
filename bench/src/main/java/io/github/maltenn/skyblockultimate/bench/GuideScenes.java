@@ -87,6 +87,7 @@ final class GuideScenes {
         hub();
         park();
         torrhus();
+        galatea();
         safari();
         mines();
         den();
@@ -119,6 +120,25 @@ final class GuideScenes {
             scenes.say("", "You stick your hand into the honeyhive and feel around...");
         }));
         settings.set(Critters.SPOT_BEAM, false);
+    }
+
+    private void galatea() {
+        changes(true);
+        go("foraging_2", -753.5, 115, -34.5);
+        play(new Guide("next tree", "foraging.tree_regrow", 0x8FD694, () -> {
+            for (int y = 115; y < 125; y++) {
+                game.kernel().events().post(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(-756, y, -35), scenes.millis[0]));
+            }
+            scenes.say("", "You helped cut 100% of the Fig Tree.");
+        }));
+        changes(false);
+    }
+
+    private void changes(boolean available) {
+        game.services().setBlockChanges(new BlockChanges() {
+            @Override public boolean available() { return available; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+        });
     }
 
     private void safari() {
