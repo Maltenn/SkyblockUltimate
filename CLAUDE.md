@@ -183,6 +183,8 @@ Read the last one before picking up anything the other side started.
   next upgrades for all worn gear (`items.upgrade_audit.panel`), a new mayor on the login card, the Hitman's free slots, Kuudra Basic and Hot steps, a way back for a dead player on the Next card,
   chest changes in a co-op. Rules: the Auction House collect tax is only `AuctionFees` (Derpy takes 4x). `skyblock.profile_id` is a key, not always the plain id: a second account in one co-op on one PC
   has its own (`ProfileOwners`). `skyblock.coop` says that a partner may have changed what was last seen: claim less then. Every chat line of ours goes through `OwnChat` and names its feature on [SBU].
+- **Small gaps from the paper sessions (PR #1564, #1566, 2026-12-27):** average kills to the next Special Zealot, raise or buy the next Kuudra armor tier, and the taskbar flash for your own timers, invites
+  and messages. `Alerts.attention()` is for what the player set or what a person says, never for the game world. Blacksmith coin fees are not in Hypixel's item list: they are in `PrestigeCost`.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
   `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
 

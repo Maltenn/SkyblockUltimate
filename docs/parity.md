@@ -129,8 +129,9 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 104 | museum-goal | Museum panel names the next milestone that opens something and the cheapest donations that reach it; the experiments show where XP stops. features/items. Brief: museum-goal.md | #1537 | done: PR #1538 |
 | 105 | login-card-dropped | A notice the login card withheld on a visit is no longer lost by a second warp. api, features/everyday. Brief: login-card-dropped.md | #1551 | done: PR #1553 |
 | 106 | farm-pest-cost | The Garden card says what living pests cost in fortune, and the contest reminder names the plot of your farm. features/garden. Brief: farm-pest-cost.md | #1552 | done: PR #1553 |
-| 107 | zealot-next-eye | The Zealots card counts with the pity rule: average kills to the next eye instead of 1 in 420. features/combat. Brief: zealot-next-eye.md | #1562 | codex, 2026-12-27 12:05 |
-| 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | codex, 2026-12-27 12:05 |
+| 107 | zealot-next-eye | The Zealots card counts with the pity rule: average kills to the next eye instead of 1 in 420. features/combat. Brief: zealot-next-eye.md | #1562 | done: PR #1564 |
+| 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
+| 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 
 ## Milestones
 
@@ -194,6 +195,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-27 13:05: PR #1564 merged: zealot-next-eye (#1562) and prestige-or-buy (#1563; the manager put the essence and teeth back on a line of their own at ten stars). PR #1566 merged: flash-own-calls (#1565, a leftover of the paper sessions), started and landed in this run. All three Codex. Local gates (15,437 tests for the first), GitHub CI and its client game test green; nothing played live. No row is ready now. 618 parity features merged.
 - 2026-12-27 12:05: nothing to land, no open PR. Batch 10 (PR #1559) merged by its own session; its studies left two small gaps that can be built now. Started zealot-next-eye (#1562) and prestige-or-buy (#1563), both Codex. Its other leftovers wait: the best next minion (second drops missing), a screen for a second SkyBlock mod (no 26.4 build of the big two), dragons and Voidgloom, Bingo community goals (both need a look in the game).
 - 2026-12-27 01:05: PR #1553 merged: login-card-dropped (#1551, a fix found after PR #1550) and farm-pest-cost (#1552, from the paper sessions of batch 9), both Codex. Local gate (15,251 tests), GitHub CI and its client game test green; not played live. The worktrees of these two and of farm-mayor-badge are removed. Nothing further started. 615 parity features merged.
 - 2026-12-26 20:22: PR #1547 merged: farm-mayor-badge (#1546, Codex). Local gate (15,122 tests), GitHub CI and its client game test green; mayors in the Visitor's Logbook are not recorded yet. Nothing started: every open row waits for Marc, Lucas, a recording or an outside service. 614 parity features merged.
