@@ -341,6 +341,8 @@ no edit with colours off. Set `descriptions` to `books` (default), `always` or `
 Hold Shift for one estimate using one maximum-level Bazaar book per below-cap normal
 enchant, instant buy first and instant sell as fallback. Missing prices give `?`. The
 estimate excludes ultimate and stacking enchants, anvil costs and missing enchants. On a profile without a market it only says how many are left.
+On gear the line is left out while [Missing upgrades](#missing-upgrades-itemsupgrade_audit) lists the enchantments on the same
+Shift (`upgrade_audit.enchants`): it names every next level with its price. Books keep the line, and the values below stay.
 
 ### Values
 
@@ -381,14 +383,20 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
   (Champion, Compact and so on) are left out.
 - **Missing enchantments** from books, with what the first level costs. Those that conflict with one on the item are left
   out, of several that exclude each other it says `Execute or Prosecute` or `Any Protection`, and an ultimate is
-  `your choice`. One For All has none missing.
-- Recombobulator, unless Hypixel's item list says it never takes one; a reforge when it has none and its lore says
+  `your choice`. One For All has none missing. A book that one job needs (`data/items/enchant_jobs.tsv`: Pesterminator,
+  Green Thumb, Ice Cold, Forest Pledge) is only missing on a piece of that job, as the reforge advice reads it; a level
+  the player put on still gets its next one. The table gives Looting V to tools as well, but a bought level is named on
+  swords, bows and gauntlets only. A farming tool lacks the Turbo book of its own crop: where the id does not say the
+  crop, the row has no price and no part to buy.
+- Recombobulator, unless Hypixel's item list says it never takes one, the piece is Very Special, or it is an accessory
+  that gains no Accessory Power from it (Mythic and Special ones); a reforge when it has none and its lore says
   `This item can be reforged!`, at the blacksmith's 500 coins a roll (which one is the reforge advice's part); Hot
   Potato Books, then Fuming ones, never the other way; Farming for Dummies, Bookworm, Wet Book, Polarvoid Book, Wood
   Singularity, Mana Disintegrator and Silex on the tools that take them; an Enrichment on Legendary and Mythic
   accessories.
 - Stars from Hypixel's item list: a dungeon item's first three, then the last two; elsewhere the next one, then the
-  rest. An item that Malik has to make a dungeon item first gets none. Open gem slots at the cheapest Fine gem that
+  rest. An item that Malik has to make a dungeon item first gets none: those are the items with a
+  `dungeon_item_conversion_cost` in the list (`ItemUpgrades.dungeonConvertible`), not those with a Catacombs level. Open gem slots at the cheapest Fine gem that
   fits, locked ones at what opening them takes.
 - **Last**, one line outside the sum: The Art of War, The Art of Peace, more master stars once begun, and everything from
   20M on. The order follows [item-upgrades.md](game/guides/item-upgrades.md).
@@ -400,9 +408,10 @@ enchantments off with `upgrade_audit.enchants`. It says what fits, not what is w
 equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, cheapest first, with the
 piece named and one purse line for all. Pieces below Rare are left out, and so is everything under **Last** and what is
 your choice. Hovering a row shows what to buy, a click puts it on the [buy list](#buy-list-itemsshopping_list) or takes it
-off again, and two pieces that need the same part add up. It sends nothing. Without a market the value is the mob that drops the
+off again, and two pieces that need the same part add up. After a restart the rows find their parts on the buy list
+again, so the first click still takes one off. It sends nothing. Without a market the value is the mob that drops the
 part, as far as the bundled list knows. Equipment is known once `/equipment` was open or a piece was put on with it in
-the inventory: its upgrades are kept with the profile (`WornFacts`). The button is not there when nothing is left to
+the inventory: its upgrades are kept with the profile (`WornFacts`); the hint to open it stands only while a slot is unread. The button is not there when nothing is left to
 do; switch it off with `upgrade_audit.panel`. The list is worked out when the inventory opens, never while playing.
 
 Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
@@ -1610,7 +1619,9 @@ Powers in Loadouts.
 
 Hold Shift on gear. The line says one of four things, and nothing when there is nothing sure to say:
 
-- `Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage` (blue): what is better, with cost and needs below it.
+- `Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage` (blue): what is better. With Shift one more line: what it
+  costs and needs, and the names of the next ones (`2.1M · Mining 30 · stone · or Renowned`). The card at the Blacksmith
+  lists every choice with its stats.
 - `Reforge: Ancient · good for damage` (green).
 - `Reforge: none · Trashy · Mining 5 required` (yellow): your Mining level opens nothing for this piece yet.
 - `Reforge: Renowned · …` (grey): only what the stone does besides its stats, no advice.
@@ -1620,7 +1631,7 @@ reforge is fine and what is better (`FITS`, `BETTER` with the options best first
 
 - **What a piece is for** comes from its own stats without the brackets (books, reforge, gems, stars), so a random roll does not
   count. Bows, farming tools and rods have one job. Mages and tanks are recognised by id, because many sets carry Intelligence or
-  only Health and Defense. Utility weapons, plain early armor, pest gear, Blossom and the like get no advice.
+  only Health and Defense (an id prefix must not catch a weapon of the same name: Zombie Soldier is a set and a Cutlass). Utility weapons, plain early armor, pest gear, Blossom and the like get no advice.
 - **What fits a job** is our own list from the guides, `data/items/reforge_jobs.tsv`, with the page named per row: the best stones, the
   good rolls, and what somebody picks for another reason (Crit Chance, a second stat). None of those is ever called worse.
 - **A stone on the piece stays.** No basic roll is suggested over it, and another stone only where the list says the one on it is a
@@ -1631,6 +1642,8 @@ reforge is fine and what is better (`FITS`, `BETTER` with the options best first
   NotEnoughUpdates-REPO, MIT). Two grow with a number we can read: Ancient gives +1 Crit Damage and Withered +1 Strength per Catacombs
   level (our recordings: +24% and 170 + 24 at Catacombs 24). The level is read from the brackets of an Ancient or Withered piece you
   wear or hold. Until then Ancient names the bonus instead of a wrong loss, and Withered is not suggested; it is from Catacombs 32.
+  With the level known, such a stone is only called better than a good roll when its numbers are no lower: Ancient gives up
+  Fierce's Crit Damage and has it back from about Catacombs 14.
   The rest depends on the place, the mob or the moment (Heated, Glacial, Coldfused, Thorny and so on) and is never counted.
 
 At the Blacksmith the card names the roll to aim for and lists what suits the piece, stones apart. With a stone on the piece it only
