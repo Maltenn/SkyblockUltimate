@@ -156,6 +156,14 @@ class TurboCropTest {
         assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin"));
     }
 
+    @Test void noDirectionsWithTheFarmMarksSwitchedOff() {
+        saveWheat();
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.farm_start.enabled", true), false);
+        settings.set(ContestWatch.WANTED, "Wheat");
+        tab("2m", "INACTIVE", "None");
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin"), game.alerts().toString());
+    }
+
     @Test void aFarmOnAnotherProfileDoesNotCount() {
         saveWheat();
         game.warp("mini2", "garden", "Pear", OTHER);

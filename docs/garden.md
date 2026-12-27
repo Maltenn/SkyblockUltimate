@@ -1994,7 +1994,8 @@ calendar** HUD card starts hidden and shows your next contest.
 On any island, the reminder can end with `Wheat on Plot 7`. It checks your crops in contest order and
 uses the first with a saved farm on the current profile. Pinned starts come first, then the most recent
 farm. It skips directions when you're already on that plot, when no crop is selected or when the
-reminder has preparation advice. A profile still loading at reminder time gets no directions.
+reminder has preparation advice. A profile still loading at reminder time gets no directions, and
+neither does a player who switched `garden.farm_start` off.
 
 Values: `garden.contest_planned_crops`, `garden.contest_planned_in` (seconds, whole minutes),
 `garden.contest_planned_boosted` and `garden.contest_known`. The reminder fires `garden.contest_soon`.
