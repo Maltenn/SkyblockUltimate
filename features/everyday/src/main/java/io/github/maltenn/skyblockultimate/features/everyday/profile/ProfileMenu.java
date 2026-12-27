@@ -45,8 +45,8 @@ final class ProfileMenu implements ClientMenus.Model {
     private ProfileSheet sheet() { return book.own(view.key).orElse(book.current()); }
     public int rows() { return 6; }
     public long version() { return version; }
-    public String title() { return sheet().name() + " · " + ProfilePages.title(view.page); }
-    public List<MenuItem> items() { return ProfilePages.render(sheet(), book.profiles(), view.page, now.getAsLong(), visible(view.key) ? net : null); }
+    public String title() { return sheet().name() + book.others().getOrDefault(view.key, "") + " · " + ProfilePages.title(view.page); }
+    public List<MenuItem> items() { return ProfilePages.render(sheet(), book.profiles(), view.page, now.getAsLong(), visible(view.key) ? net : null, book.others()); }
 
     void changed() {
         if (book.own(view.key).isEmpty()) view = new View(book.current().key(), first(book.current().key()));

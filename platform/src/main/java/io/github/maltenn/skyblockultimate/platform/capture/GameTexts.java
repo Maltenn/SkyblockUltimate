@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import java.util.ArrayList;
@@ -46,7 +47,8 @@ public final class GameTexts {
     }
 
     private static void collect(Component component, List<String> result) {
-        if (component.getStyle().getHoverEvent() instanceof HoverEvent.ShowText show) {
+        // What our own name in front of a line says is about the mod, not about the message.
+        if (component.getStyle().getHoverEvent() instanceof HoverEvent.ShowText show && !OwnChat.named(component.getStyle())) {
             String text = LEGACY_CODE.matcher(show.value().getString()).replaceAll("");
             text = text.substring(0, Math.min(4000, text.length()));
             if (!text.isBlank() && (result.isEmpty() || !result.getLast().equals(text))) {

@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.*;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -25,6 +25,8 @@ public final class EnchantLore implements Feature {
     public static final Setting<Boolean> STACKING_PROGRESS = Setting.toggle(PREFIX + "stacking_progress", true);
     public static final Setting<Boolean> UPGRADE_COST = Setting.toggle(PREFIX + "upgrade_cost", true).more();
 
+    private static final Setting<Boolean> AUDIT = Setting.toggle("items.upgrade_audit.enabled", true);
+
     public static final ValueKey<String> ULTIMATE = ValueKey.of("items.held_ultimate", String.class);
     public static final ValueKey<Long> MAX = ValueKey.of("items.held_enchants_max", Long.class);
     public static final ValueKey<Long> BELOW = ValueKey.of("items.held_enchants_below_max", Long.class);
@@ -32,12 +34,11 @@ public final class EnchantLore implements Feature {
 
     private record Key(String identity, int loreHash, Map<String, Integer> enchants, boolean shift,
                        long revision, int attributesHash) { }
-    private record Result(Optional<LoreEdit> edit, String ultimate, long max, long below, OptionalDouble cost) {
+    private record Result(Optional<LoreEdit> edit, String ultimate, long max, long below, OptionalDouble cost, boolean market) {
         List<TooltipLine> footer() {
             if (below == 0) return List.of();
-            String amount = cost.isPresent() ? Format.coins(cost.getAsDouble()) : "price unknown";
-            return List.of(new TooltipLine("To max enchantments: " + below + " left"
-                    + " · " + amount, TooltipLine.GRAY));
+            String amount = !market ? "" : cost.isPresent() ? " · " + Format.coins(cost.getAsDouble()) : " · price unknown";
+            return List.of(new TooltipLine("To max enchantments: " + below + " left" + amount, TooltipLine.GRAY));
         }
     }
 
@@ -47,6 +48,7 @@ public final class EnchantLore implements Feature {
     private SkyblockItem words, shown;
     private Settings settings;
     private EnchantPrices prices;
+    private Prices coins;
     private long revision;
     private ValuePublisher<String> ultimate;
     private ValuePublisher<Long> max, below, cost;
@@ -54,7 +56,13 @@ public final class EnchantLore implements Feature {
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
-        prices = new EnchantPrices(context.service(Prices.class));
+        coins = context.service(Prices.class);
+        prices = new EnchantPrices(coins);
+        context.on(PricesUpdated.class, event -> {
+            if (event.source() != PricesUpdated.Source.VALUATION) return;
+            revision++;
+            held(context.service(Values.class).get(SkyblockValues.HELD_ITEM));
+        });
         for (Setting<?> option : List.of(COLORS, BOLD_MAX, LAYOUT, PER_LINE, DESCRIPTIONS, SORT,
                 STACKING_PROGRESS, UPGRADE_COST)) {
             context.own(settings.onChange(option, ignored -> revision++));
@@ -63,7 +71,7 @@ public final class EnchantLore implements Feature {
         context.own(tooltips.rewriteLore(context.featureId(), (item, shift) ->
                 lore(item, shift)));
         context.own(tooltips.addWithShift(context.featureId(), (item, shift) ->
-                shift && settings.get(UPGRADE_COST) && !item.enchantments().isEmpty()
+                shift && settings.get(UPGRADE_COST) && !item.enchantments().isEmpty() && !audited(item)
                         ? result(item, true).footer() : List.of()));
         Values values = context.service(Values.class);
         ultimate = context.own(values.publish(ULTIMATE));
@@ -72,6 +80,14 @@ public final class EnchantLore implements Feature {
         cost = context.own(values.publish(COST));
         held(values.get(SkyblockValues.HELD_ITEM));
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
+    }
+
+    /**
+     * Missing upgrades names the next level of every enchantment with its price on the same Shift: a second line
+     * that counts them says nothing more, and one sum for all of them is a sum nobody pays at once.
+     */
+    private boolean audited(SkyblockItem item) {
+        return settings.get(AUDIT) && settings.get(UpgradeAudit.ENCHANTS) && !MissingUpgrades.type(item).isEmpty();
     }
 
     private Optional<LoreEdit> lore(SkyblockItem item, boolean shift) {
@@ -162,7 +178,14 @@ public final class EnchantLore implements Feature {
                     settings.get(BOLD_MAX), settings.get(LAYOUT), settings.get(PER_LINE).intValue(),
                     settings.get(DESCRIPTIONS), settings.get(SORT), settings.get(STACKING_PROGRESS)));
         });
-        return new Result(edit, label, perfect, upgrades, known ? OptionalDouble.of(total) : OptionalDouble.empty());
+        boolean market = market();
+        return new Result(edit, label, perfect, upgrades, known && market ? OptionalDouble.of(total) : OptionalDouble.empty(),
+                market);
+    }
+
+    /** Bazaar prices of books say nothing to a player who cannot buy them. */
+    private boolean market() {
+        return coins.valuation() != Valuation.NPC;
     }
 
     private void debug(String reason, String id) {

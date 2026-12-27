@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.Locale;
 
 final class KuudraSteps {
-    private static final List<String> BASIC = List.of("pre", "supplies", "build", "dps");
+    /** Basic and Hot end with the Ballista: no stun and no part for bows. */
+    private static final List<String> FUEL = List.of("pre", "supplies", "build", "fuel");
+    /** While the tier is unknown. */
+    private static final List<String> OPEN = List.of("pre", "supplies", "build", "dps");
     private static final List<String> STUN = List.of("pre", "supplies", "build", "stun");
     private static final List<String> INFERNAL = List.of("pre", "supplies", "build", "eaten", "pods", "dps", "lair");
     private static final List<String> NAMES = List.of("", "Basic", "Hot", "Burning", "Fiery", "Infernal");
@@ -29,13 +32,13 @@ final class KuudraSteps {
     String step() {
         return switch (stage) {
             case IDLE -> "";
-            case READY -> tier == 5 ? "eaten" : tier >= 3 ? "stun" : "dps";
+            case READY -> tier == 5 ? "eaten" : tier >= 3 ? "stun" : tier >= 1 ? "fuel" : "dps";
             default -> stage.name().toLowerCase(Locale.ROOT);
         };
     }
 
     private List<String> route() {
-        return tier == 5 ? INFERNAL : tier >= 3 ? STUN : BASIC;
+        return tier == 5 ? INFERNAL : tier >= 3 ? STUN : tier >= 1 ? FUEL : OPEN;
     }
 
     List<String> remaining() {

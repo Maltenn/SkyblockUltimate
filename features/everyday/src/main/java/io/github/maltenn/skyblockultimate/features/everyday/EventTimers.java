@@ -259,7 +259,7 @@ public final class EventTimers implements Feature {
                 seconds.get(event).set(left);
                 active.get(event).set(running);
                 long order = order(event, left, now, settings);
-                if (order < least) {
+                if (order < least && AuctionEntry.open(event, values)) {
                     least = order;
                     soonest = event;
                 }
@@ -279,7 +279,7 @@ public final class EventTimers implements Feature {
                 // Round 4: When active like every card; it shows around a reminded event, or pinned.
                 .show(Show.WHEN_ACTIVE)
                 .happening(reader -> soon(clock.instant(), settings, windows,
-                        reader.get(GRAND_FEAST).orElse(false)))
+                        reader.get(GRAND_FEAST).orElse(false), AuctionEntry.open(SkyblockEvent.DARK_AUCTION, reader)))
                 .rows(1) // the next event; the rest wait for the details key (round 3)
                 .content(reader -> {
                     // Closed, it draws one line, and this runs every second: no other line is made then.
@@ -306,14 +306,15 @@ public final class EventTimers implements Feature {
      * The card's countdowns change every second, so the HUD asks again every second.
      */
     static boolean soon(Instant now, Settings settings, Map<SkyblockEvent, SkyblockEvent.Window> windows,
-                        boolean grandFeast) {
+                        boolean grandFeast, boolean darkAuction) {
         long window = settings.get(SOON_MINUTES) * 60;
         if (window <= 0 || !settings.get(REMIND)) {
             return false;
         }
         for (SkyblockEvent event : EVENTS) {
             // Autumn starts nothing new while Finnegan's feast fills the year.
-            if (!settings.get(REMIND_EVENT.get(event)) || grandFeast && event == SkyblockEvent.HARVEST_FEAST) {
+            if (!settings.get(REMIND_EVENT.get(event)) || grandFeast && event == SkyblockEvent.HARVEST_FEAST
+                    || !darkAuction && event == SkyblockEvent.DARK_AUCTION) {
                 continue;
             }
             SkyblockEvent.Window w = windows.get(event);
@@ -343,7 +344,7 @@ public final class EventTimers implements Feature {
         if (earlier) announced.earlier.put(event, new EventLeads.Told(window.start(), lead));
         if (left > settings.get(REMIND_SECONDS) || window.start().equals(announced.remindedFor.get(event))) {
             // A time that only just passed: joining ten minutes before an event is no reason to say thirty.
-            if (earlier && primed && lead - left < 30) notice(event, window, left, settings, alerts, reader);
+            if (earlier && primed && lead - left < 30) notice(event, window, left, settings, alerts, voice, reader);
             return;
         }
         announced.remindedFor.put(event, window.start());
@@ -356,16 +357,18 @@ public final class EventTimers implements Feature {
         // the player does not want to hear of. A time the player typed is said all the same.
         if (event == SkyblockEvent.JACOBS_CONTEST && (voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10))
                 || voice.told(OneVoice.CONTEST_UNWANTED, Duration.ofMinutes(10)))) return;
-        notice(event, window, left, settings, alerts, reader);
+        notice(event, window, left, settings, alerts, voice, reader);
     }
 
     private static void notice(SkyblockEvent event, SkyblockEvent.Window window, long left, Settings settings, Alerts alerts,
-                               ValueReader reader) {
-        if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
+                               OneVoice voice, ValueReader reader) {
+        if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event)) && AuctionEntry.open(event, reader)) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
-                    ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.name(event, left, reader);
+                    ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.errand(event, left, reader);
             alerts.notice("minecraft:clock", name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
+            // The cake counter would send the player to the Baker a minute later.
+            if (AuctionEntry.cake(event, reader)) voice.tell(OneVoice.NEW_YEAR_CAKE);
         }
     }
 
@@ -395,7 +398,7 @@ public final class EventTimers implements Feature {
         long[] order = new long[EVENTS.size()];
         for (int i = 0; i < left.length; i++) {
             SkyblockEvent event = EVENTS.get(i);
-            left[i] = reader.get(SECONDS.get(event)).orElse(-1L);
+            left[i] = AuctionEntry.open(event, reader) ? reader.get(SECONDS.get(event)).orElse(-1L) : -1;
             // A season that has run for a while gives way to whatever starts within the hour.
             order[i] = left[i] < 0 ? Long.MAX_VALUE
                     : left[i] == 0 && event.isLong() && settled.test(event) ? 3_600 : left[i];

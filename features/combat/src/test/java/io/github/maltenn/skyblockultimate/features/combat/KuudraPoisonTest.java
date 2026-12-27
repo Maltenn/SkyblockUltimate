@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -67,6 +68,53 @@ class KuudraPoisonTest {
                 8, stack("OTHER", 64, ""))));
     }
 
+    private void tier(int tier) {
+        replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of(" \u23E3 Kuudra's Hollow (T" + tier + ")"))));
+    }
+
+    /** No tier in the sidebar: the check is made without it. */
+    private void noTier() {
+        replay.ticks(60);
+    }
+
+    @Test
+    void basicAndHotAskForArrowsOnly() {
+        var arrows = values.publish(ValueKey.of("quiver.arrows", Long.class));
+        arrows.set(100L);
+        snapshot(0);
+        replay.ticks(5);
+        assertTrue(replay.alerts().isEmpty(), "the tier is not known yet");
+        tier(1);
+        assertEquals(List.of("chat [SBU] Kuudra check: 100 arrows", "title Arrows low (100)", "sound WARNING"), replay.alerts());
+        assertEquals("warning", checks.getFirst().get("level"));
+        String card = KuudraPoison.content(values).toString();
+        assertTrue(card.contains("100") && !card.contains("oison") && !card.contains("Toxic"), card);
+        arrows.set(1000L);
+        assertEquals(Element.EMPTY, KuudraPoison.content(values));
+        replay.ticks(100);
+        snapshot(12);
+        snapshot(0);
+        assertEquals(1, checks.size());
+        assertEquals(3, replay.alerts().size());
+    }
+
+    @Test
+    void hotWithoutPoisonIsQuiet() {
+        tier(2);
+        snapshot(0);
+        noTier();
+        assertTrue(replay.alerts().isEmpty());
+        assertTrue(warnings.isEmpty());
+        assertEquals("ok", checks.getFirst().get("level"));
+        assertEquals(Element.EMPTY, KuudraPoison.content(values));
+        replay.warp("mini2A", "kuudra", "Apple", "11111111-1111-1111-1111-111111111111");
+        tier(3);
+        snapshot(0);
+        assertEquals("missing", warnings.getFirst().get("state"));
+        tone(Tone.DANGER);
+    }
+
     private void tone(Tone tone) {
         assertTrue(KuudraPoison.content(values).toString().contains(tone.text().toString()));
     }
@@ -77,6 +125,8 @@ class KuudraPoisonTest {
         assertTrue(checks.isEmpty());
         assertTrue(replay.alerts().isEmpty());
         snapshot(12);
+        assertTrue(checks.isEmpty());
+        noTier();
         snapshot(12);
         assertEquals(List.of(Map.of("poison", 12L, "toxic", 12L, "twilight", 0L, "arrows", -1L,
                 "state", "low", "level", "warning")), checks);
@@ -120,6 +170,7 @@ class KuudraPoisonTest {
         location("kuudra");
         assertTrue(checks.isEmpty());
         snapshot(40);
+        noTier();
         assertEquals("warning", checks.getFirst().get("level"));
         assertEquals(100L, warnings.getLast().get("arrows"));
         assertTrue(replay.alerts().contains("title Arrows low (100)"));
@@ -130,6 +181,7 @@ class KuudraPoisonTest {
         settings.set(KuudraPoison.PRERUN_CHECK, false);
         settings.set(KuudraPoison.TITLE, false);
         snapshot(12);
+        noTier();
         snapshot(12);
         assertTrue(checks.isEmpty());
         assertTrue(replay.alerts().isEmpty());
@@ -143,6 +195,7 @@ class KuudraPoisonTest {
     void healthySummaryAndLateQuiverReading() {
         settings.set(KuudraPoison.PRERUN_SUMMARY, true);
         replay.kernel().events().post(new InventorySnapshot(Map.of(9, stack("TWILIGHT_ARROW_POISON", 32, ""))));
+        noTier();
         assertEquals("ok", checks.getFirst().get("level"));
         assertEquals(List.of("chat [SBU] Kuudra check: 0 Toxic and 32 Twilight Arrow Poison, arrows unknown"), replay.alerts());
         var arrows = values.publish(ValueKey.of("quiver.arrows", Long.class));
@@ -177,6 +230,7 @@ class KuudraPoisonTest {
             arrows.clear();
             replay.warp(server, "kuudra", "Apple", "11111111-1111-1111-1111-111111111111");
             snapshot(40);
+            noTier();
             arrows.set(100L);
         }
         assertEquals(2, warnings.size());

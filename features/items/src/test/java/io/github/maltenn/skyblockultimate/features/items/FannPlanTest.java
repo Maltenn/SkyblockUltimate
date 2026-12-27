@@ -17,12 +17,12 @@ class FannPlanTest {
     private FannPlan turbo(String type, double exp) {
         var pet = new PetInfo(type, Rarity.LEGENDARY, OptionalInt.empty(), exp, Optional.empty(), Optional.empty());
         return FannPlan.calculate(new FannOffer("Turbo!", Optional.of(new FannOffer.Pet(pet, Optional.empty())),
-                2.5e6, 2.5e6, 3e6, 500), prices);
+                2.5e6, 2.5e6, 3e6, 500), prices, .01);
     }
 
     @Test
     void ratesWithUnknownPetOrPrice() {
-        var light = FannPlan.calculate(new FannOffer("Light", Optional.empty(), 250000, 250000, 200000, 0), prices);
+        var light = FannPlan.calculate(new FannOffer("Light", Optional.empty(), 250000, 250000, 200000, 0), prices, .01);
         assertEquals(0.8, light.coinsPerXp());
         assertEquals(0, light.level());
         assertTrue(light.net().isEmpty());

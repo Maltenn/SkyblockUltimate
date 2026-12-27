@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.api.feature;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.annotation.Internal;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
 
@@ -15,12 +17,16 @@ import java.util.function.Supplier;
  */
 @Experimental
 public final class AcrossWarps<T> {
+    private static final Set<AcrossWarps<?>> ALL = Collections.synchronizedSet(
+            Collections.newSetFromMap(new WeakHashMap<>()));
+
     private final Map<Values, T> kept = Collections.synchronizedMap(new WeakHashMap<>());
     private final Map<Values, String> profiles = Collections.synchronizedMap(new WeakHashMap<>());
     private final Supplier<T> fresh;
 
     public AcrossWarps(Supplier<T> fresh) {
         this.fresh = fresh;
+        ALL.add(this);
     }
 
     /** One instance per running game, so replays and tests stay apart. */
@@ -33,6 +39,14 @@ public final class AcrossWarps<T> {
         String previous = profiles.put(values, profile);
         if (previous != null && !previous.equals(profile)) kept.remove(values);
         return of(values);
+    }
+
+    /** The player goes on with another Minecraft account in the same running game: nothing of the last one stays. */
+    @Internal
+    public static void accountChanged(Values values) {
+        synchronized (ALL) {
+            ALL.forEach(state -> state.forget(values));
+        }
     }
 
     /** Start over at the next {@code of}, as when the player turns the feature off. */

@@ -15,6 +15,12 @@ final class KuudraPatterns {
         return match.matches() ? Long.parseLong(match.group("tier")) : 0;
     }
 
+    /** Basic and Hot, which end when the fuelled Ballista fires. False while the tier is unknown. */
+    static boolean fuelTier(ValueReader values) {
+        long tier = tier(values);
+        return tier == 1 || tier == 2;
+    }
+
     enum Drop { OPEN, FILLED, OTHER }
 
     static Drop drop(String text) {
@@ -81,10 +87,14 @@ final class KuudraPatterns {
             "recovered one of", PREFIX + PLAYER + " recovered one of Elle's supplies! "
                     + "\\((?<count>\\d{1,2})/(?<total>[1-9]\\d?)\\)\\s*",
             "[MVP+] Alex recovered one of Elle's supplies! (3/6)", "Alex recovered one of Elle's supplies! (1/6)");
-    /** Source: no reference; UNVERIFIED */
-    static final TextPattern PICKED = TextPattern.anchored("chat.combat.kuudra_supply_picked", "You ",
-            PREFIX + "You (?:have )?(?:picked up|retrieved|grabbed) [^:]*?(?i:supplies|supply chest|fuel cell)[.!]?\\s*",
-            "You picked up Elle's supplies!", "You grabbed a fuel cell!");
+    /** Source: Athen KuudraAPI.kt, IQ IQConstants.java (SUPPLY_PICKUP_MESSAGE); OBSERVED */
+    static final TextPattern PICKED = TextPattern.anchored("chat.combat.kuudra_supply_picked", "You retrieved some",
+            PREFIX + "You retrieved some of Elle's supplies from the [Ll]ava!\\s*",
+            "You retrieved some of Elle's supplies from the Lava!");
+    /** Your hands are empty again. Source: Athen KuudraAPI.kt, IQ SupplyDetector.java; OBSERVED */
+    static final TextPattern SLIPPED = TextPattern.anchored("chat.combat.kuudra_supply_slipped", "You moved and",
+            PREFIX + "You moved and the Chest slipped out of your hands!\\s*",
+            "You moved and the Chest slipped out of your hands!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern OPEN = TextPattern.of("mob.combat.kuudra_drop_open",
             "(?i)(?=.*\\bsuppl(?:y|ies)\\b).*\\bhere\\b.*", "Place a supply chest here!");
@@ -96,9 +106,17 @@ final class KuudraPatterns {
             "(?i)(?=.*sneak).*punch.*", "SNEAK + PUNCH", "Sneak and punch to build!");
     /** Source: Athen KuudraBreakdown.kt; OBSERVED */
     static final TextPattern FUEL = TextPattern.anchored("chat.combat.kuudra_fuel_recovered", "recovered a Fuel",
-            PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\(\\d{1,3}%\\)\\s*",
+            PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\((?<percent>\\d{1,3})%\\)\\s*",
             "[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)",
             "Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+    /** Source: Athen KuudraAPI.kt; OBSERVED */
+    static final TextPattern CELL = TextPattern.anchored("chat.combat.kuudra_fuel_picked", "You retrieved a Ballista",
+            PREFIX + "You retrieved a Ballista Fuel Cell from the Lava!\\s*",
+            "You retrieved a Ballista Fuel Cell from the Lava!");
+    /** What Elle says once the Ballista can fire, only known from both wikis. Source: no reference; UNVERIFIED */
+    static final TextPattern FIRE = TextPattern.of("chat.combat.kuudra_fire",
+            "(?i)[^:]*\\bkuudra has re-?emerged\\b.*",
+            "Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista!");
     /** Every death near you, your own as "You". Source: SkyHanni PlayerDeathManager.kt, live recording 2026-12-17; OBSERVED */
     static final TextPattern DEATH = TextPattern.anchored("chat.combat.kuudra_death", "☠",
             "\\s*☠ (?<player>\\w{1,16}) \\S.*\\.", " ☠ Alex was killed by Kuudra Follower.",

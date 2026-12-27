@@ -1,14 +1,18 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
 import java.util.*;
 
 final class ReforgeAdvice {
     private ReforgeAdvice() {}
 
-    record Option(Reforge reforge, double score, double gain, Map<String, Double> diff,
+    /**
+     * @param diff what changes against the reforge on the item, without a part that is not known
+     * @param extra what the stone does beyond that, empty for none
+     */
+    record Option(Reforge reforge, double score, double gain, Map<String, Double> diff, String extra,
                   OptionalDouble cost, List<String> needs, boolean allowed) {}
 
     static String autoFocus(Set<String> types) {
@@ -21,7 +25,18 @@ final class ReforgeAdvice {
     }
 
     static String focus(SkyblockItem item, String selected) {
-        return selected.equals("auto") ? autoFocus(ReforgeTable.classes(item)) : selected;
+        return selected.equals("auto") ? focusOf(ReforgeJobs.job(item), item) : selected;
+    }
+
+    static String focusOf(String job, SkyblockItem item) {
+        return switch (job) {
+            case "" -> autoFocus(ReforgeTable.classes(item));
+            case "damage" -> "damage";
+            case "mage" -> "intelligence";
+            case "tank" -> "ehp";
+            case "fishing" -> "sea_creature_chance";
+            default -> job + "_fortune";
+        };
     }
 
     static Optional<Reforge> current(SkyblockItem item) {
@@ -32,7 +47,7 @@ final class ReforgeAdvice {
     static OptionalDouble price(Reforge row, Prices prices) {
         var id = row.stone().flatMap(prices::idForName)
                 .or(() -> ReforgeFees.load().reforge(row.name()).map(ReforgeFees.Fee::stoneId));
-        if (id.isEmpty()) return OptionalDouble.empty();
+        if (id.isEmpty() || prices.valuation() == Valuation.NPC) return OptionalDouble.empty();
         var buy = prices.bazaarBuy(id.get());
         return buy.isPresent() ? buy : prices.lowestBin(id.get());
     }
@@ -51,19 +66,52 @@ final class ReforgeAdvice {
     }
 
     static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining) {
-        var rows = ReforgeTable.valid(item);
-        if (rows.isEmpty()) return List.of();
-        var rarity = item.rarity().orElseThrow();
-        var old = current(item).flatMap(r -> ReforgeTable.stats(r, rarity)).orElse(Map.of());
-        var keys = switch (focus(item, selected)) {
-            case "damage" -> List.of("strength", "crit_damage");
-            case "ehp" -> List.of("health", "defense");
-            default -> List.of(focus(item, selected));
-        };
-        boolean rod = selected.equals("auto") && item.type().endsWith("FISHING ROD");
-        var options = new ArrayList<Option>();
-        for (var row : rows) {
-            var stats = ReforgeTable.stats(row, rarity);
+        return rank(item, selected, prices, mining, OptionalInt.empty());
+    }
+
+    /** The stats a reforge gives, with the part that grows with the Catacombs level when that is known. */
+    private static Map<String, Double> grown(Reforge row, Map<String, Double> flat, OptionalInt cata) {
+        String stat = ReforgeJobs.bonus(row).map(ReforgeJobs.Bonus::stat).orElse("");
+        if (stat.isEmpty() || cata.isEmpty()) return flat;
+        var stats = new HashMap<>(flat);
+        stats.merge(stat, (double) cata.getAsInt(), Double::sum);
+        return stats;
+    }
+
+    /** The stat of a reforge that cannot be counted, empty for none. */
+    private static String open(Reforge row, OptionalInt cata) {
+        return cata.isPresent() ? "" : ReforgeJobs.bonus(row).map(ReforgeJobs.Bonus::stat).orElse("");
+    }
+
+    /** What one item is compared by. Options are worked out one at a time: a hover needs a few of the many. */
+    static final class Scale {
+        private final Rarity rarity;
+        private final Prices prices;
+        private final OptionalLong mining;
+        private final OptionalInt known;
+        private final Map<String, Double> old;
+        private final String unknown;
+        private final List<String> keys;
+
+        /** @param cata the player's Catacombs level; the one the item itself was counted with wins */
+        Scale(SkyblockItem item, String focus, Prices prices, OptionalLong mining, OptionalInt cata) {
+            this.prices = prices;
+            this.mining = mining;
+            rarity = item.rarity().orElseThrow();
+            var own = ReforgeJobs.cata(item);
+            known = own.isPresent() ? own : cata;
+            var current = current(item);
+            old = current.flatMap(r -> ReforgeTable.stats(r, rarity).map(flat -> grown(r, flat, known))).orElse(Map.of());
+            unknown = current.map(r -> open(r, known)).orElse("");
+            keys = switch (focus) {
+                case "damage" -> List.of("strength", "crit_damage");
+                case "ehp" -> List.of("health", "defense");
+                default -> List.of(focus);
+            };
+        }
+
+        Option option(Reforge row) {
+            var stats = ReforgeTable.stats(row, rarity).map(flat -> grown(row, flat, known));
             var needs = new ArrayList<String>();
             if (stats.isEmpty()) {
                 needs.add(rarity == Rarity.DIVINE ? "no stats at Divine" : "Requires " +
@@ -79,18 +127,35 @@ final class ReforgeAdvice {
                 double delta = value - old.getOrDefault(key, 0.0);
                 score += value;
                 gain += delta;
-                if (delta != 0) diff.put(key, delta);
+                if (delta != 0 && !key.equals(unknown) && !key.equals(open(row, known))) diff.put(key, delta);
             }
-            options.add(new Option(row, score, gain, Collections.unmodifiableMap(diff), cost(row, rarity, prices),
-                    List.copyOf(needs), stats.isPresent() && !blocked));
+            return new Option(row, score, gain, Collections.unmodifiableMap(diff),
+                    ReforgeJobs.bonus(row).filter(b -> b.stat().isEmpty() || known.isEmpty())
+                            .map(ReforgeJobs.Bonus::text).orElse(""), cost(row, rarity, prices),
+                    List.copyOf(needs), stats.isPresent() && !blocked);
         }
-        options.sort(Comparator.comparing(Option::allowed).reversed()
+    }
+
+    static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata) {
+        var rows = ReforgeTable.valid(item);
+        if (rows.isEmpty()) return List.of();
+        var scale = new Scale(item, focus(item, selected), prices, mining, cata);
+        var options = new ArrayList<Option>();
+        for (var row : rows) options.add(scale.option(row));
+        options.sort(order(item, selected.equals("auto")));
+        return List.copyOf(options);
+    }
+
+    /** The best first, and what costs less first when two are equal. */
+    static Comparator<Option> order(SkyblockItem item, boolean auto) {
+        var rarity = item.rarity().orElseThrow();
+        boolean rod = auto && item.type().endsWith("FISHING ROD");
+        return Comparator.comparing(Option::allowed).reversed()
                 .thenComparing(Comparator.comparingDouble(Option::score).reversed())
                 .thenComparingDouble(o -> rod ? -ReforgeTable.stats(o.reforge, rarity).orElse(Map.of())
                         .getOrDefault("fishing_speed", 0.0) : 0)
                 .thenComparingDouble(o -> o.cost.orElse(Double.POSITIVE_INFINITY))
-                .thenComparing(o -> o.reforge.name()));
-        return List.copyOf(options);
+                .thenComparing(o -> o.reforge.name());
     }
 
     static OptionalDouble expectedRolls(SkyblockItem item, Reforge target) {

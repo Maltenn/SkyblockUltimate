@@ -80,14 +80,16 @@ class ValueBreakdownTest {
                 + 5_800_000 * .6 + 18_000_000 * .9 + (2_400_000 + 250_000) * .6 + 60_000_000;
         assertEquals(total, MenuValue.lines(List.of(item), prices, catalog()).getFirst().value(), 1e-3);
         assertEquals("Est. value: 1.2B", rows.getFirst());
-        assertEquals(List.of("Stars (5 stars, Wither Essence): +2.3M", "Master stars (5 of 5): +144M",
-                "Enchants (1, Champion I): +80k", "Ultimate Wise V (Ultimate enchant): +1.6M",
-                "Potato books (10 hot, 5 fuming): +3.5M", "Gemstones (Perfect Jasper): +16.2M",
-                "Reforge (Withered (Wither Blood), 250k to apply): +1.6M",
-                "Scrolls (Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll): +60M"), rows.subList(2, 10));
-        assertEquals("Cost to build: 1.2B", rows.get(10));
+        // The three largest, and the summary's breakdown is not said again.
+        assertEquals(List.of("Master stars (5 of 5): +144M",
+                "Scrolls (Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll): +60M",
+                "Gemstones (Perfect Jasper): +16.2M", "+5 more", "Cost to build: 1.2B"), rows.subList(1, 6));
+        settings.set(ItemValue.ROWS, 20L);
+        assertTrue(lines(item, true).containsAll(List.of("Potato books (10 hot, 5 fuming): +3.5M",
+                "Stars (5 stars, Wither Essence): +2.3M", "Enchants (1, Champion I): +80k",
+                "Ultimate Wise V (Ultimate enchant): +1.6M", "Reforge (Withered (Wither Blood), 250k to apply): +1.6M")));
         settings.set(ItemValue.ROWS, 2L);
-        assertEquals("+6 more", lines(item, true).get(4));
+        assertEquals("+6 more", lines(item, true).get(3));
         settings.set(ItemValue.BREAKDOWN, false);
         assertEquals(lines(item, false), lines(item, true));
         settings.set(ItemValue.STARS, false);

@@ -34,6 +34,8 @@ final class MinionLabels {
     private static final int LIMIT = 64;
     /** Not opened for this long, it says nothing about today. */
     private static final long FORGET = 30L * 86_400_000;
+    /** In a co-op somebody else may have emptied it by then. */
+    private static final long SHARED = 86_400_000;
     /** From the click to its menu, and from closing the menu to the chat line about it. */
     private static final long CLICK = 5_000;
     /** This close every stand is loaded, so a missing one is gone. */
@@ -104,10 +106,11 @@ final class MinionLabels {
     /** A chest nobody looked into may have room, so such a minion does not count as full. */
     Fullness fullness() {
         long now = clock.millis(), known = 0, full = 0, next = 0;
+        long most = values.get(SkyblockValues.COOP).orElse(false) ? SHARED : FORGET;
         for (var minion : placed.values()) {
             long at = minion.allFullAt();
             if (at == 0 || minion.coins() != PlacedMinion.NONE || minion.chest().unread()
-                    || now - minion.readAt() > FORGET) continue;
+                    || now - minion.readAt() > most) continue;
             known++;
             if (at <= now) full++;
             else if (next == 0 || at < next) next = at;

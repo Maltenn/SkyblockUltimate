@@ -32,7 +32,7 @@ updates the line silently. A returning step after an island switch also stays si
 ### What wins
 
 Read down the table within the current stage. No waiting messages. The teammate roster
-identifies self for exact ready-name matching and suppresses guidance while dead.
+identifies self for exact ready-name matching. While you are dead the card only says [how to come back](#while-you-are-dead).
 The team death count alone cannot identify a ghost.
 
 | Stage | Rules in order | When shown |
@@ -49,6 +49,26 @@ The team death count alone cannot identify a ghost.
 | Boss | `boss_step` | Everything else in the fight, by [phase](#boss-phases-dungeonsboss_guide) |
 | Any | `class_ability` | Your ultimate is ready and fits now. Goes before all of the above, for six seconds |
 | Done | `open_chest` | Best known chest and nonzero profit |
+
+### While you are dead
+
+One line: the best way back that is open now. The first that fits wins. It goes when you are back, at the end of the run
+(Team Score included, for a lost one) and with a warp.
+
+| Step | Line | When |
+| --- | --- | --- |
+| `back_stone` | Your Revive Stone brings you back | The tab list shows one of yours. It is used by itself. |
+| `back_fairy` | Fairy room: kill a fairy to come back | Clearing, with the Fairy room opened on the map. From Floor IV on not after four fairies died, as they stop coming back there |
+| `back_healer` | Use Revive when it is ready | You are the Healer and a teammate lives |
+| `back_wait` | You come back by yourself | Clearing Entrance, F1, F2, M1 or M2. No seconds: the wiki pages disagree about them |
+| `back_ask` | Ask Alex for a Revive Stone | The tab list shows one of a living teammate. Not between Blood and the boss, which is free |
+| `back_boss` | You come back when the boss starts | Clearing, a teammate lives |
+
+In the boss with no stone in the party it stays silent. Left out: the Wandering Soul in the Blood room and the two fairies in the
+F4 arena, because no source says clearly what a ghost can do there.
+Sources: the fairy way is in SkyHanni's chat filter (`Yve the Fairy: You killed me! I'll revive you ...`), on the Fairy and Ghosts pages of both
+wikis and in our [guide](game/guides/dungeon-runs.md#death-and-coming-back). Floors and the Healer come from the Minecraft Wiki. None is
+played live. Fairies are counted from chat (`chat.dungeon.fairy_killed`) and the count survives a rejoin; it misses those that die out of your hearing.
 
 ### Sources and controls
 

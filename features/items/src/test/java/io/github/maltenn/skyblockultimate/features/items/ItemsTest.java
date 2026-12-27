@@ -202,16 +202,18 @@ class ItemsTest {
                 "Livid Dagger", 1, "This item can be reforged!", "LEGENDARY DUNGEON SWORD");
         assertTrue(tooltip(bare).stream().noneMatch(line -> line.startsWith("Missing")), "waits for Shift");
         List<String> audit = audit(bare);
-        assertEquals("Missing upgrades", audit.getFirst());
-        assertTrue(audit.containsAll(List.of("  Recombobulator", "  Reforge", "  5 Fuming Potato Books",
-                "  The Art of War", "  3 stars", "Not enchanted: from the table")), audit.toString());
+        assertTrue(audit.getFirst().startsWith("Missing upgrades"), audit.toString());
+        assertTrue(audit.get(1).startsWith("  From the table: "), audit.toString());
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(UpgradeAudit.ENCHANTS, false);
+        audit = audit(bare);
+        assertTrue(audit.containsAll(List.of("  Recombobulator · no price", "  Reforge · 500 a roll",
+                "  5 Fuming Potato Books · no price", "  Last: The Art of War", "  3 stars · no price")), audit.toString());
+        assertTrue(audit.stream().noneMatch(line -> line.contains("From the table")), audit.toString());
         harness.prices().bazaar("RECOMBOBULATOR_3000", 7e6, 6e6);
         harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         harness.ticks(1);
         assertTrue(audit(bare).contains("  Recombobulator · 7M"), audit(bare).toString());
-        Settings settings = harness.kernel().services().get(Settings.class);
-        settings.set(UpgradeAudit.ENCHANTS, false);
-        assertTrue(audit(bare).stream().noneMatch(line -> line.startsWith("Not enchanted")));
         SkyblockItem done = item("{\"id\":\"HYPERION\",\"modifier\":\"heroic\",\"rarity_upgrades\":1,\"upgrade_level\":5,"
                 + "\"hot_potato_count\":15,\"art_of_war_count\":1}", "Heroic Hyperion", 1, "a MYTHIC DUNGEON SWORD a");
         assertEquals(List.of(), audit(done));

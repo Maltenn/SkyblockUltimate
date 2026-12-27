@@ -52,6 +52,9 @@ public final class MayorPanel implements Feature {
     /** The minister under the mayor in Calendar and Events. */
     public static final Setting<Boolean> CALENDAR = Setting.toggle("everyday.mayor.calendar", true);
 
+    /** Who took office, on the login card or as one line. */
+    public static final Setting<Boolean> NEWS = Setting.toggle("everyday.mayor.news", true);
+
     @Override
     public void activate(FeatureContext context) {
         MayorPerks.READING.join(context);
@@ -73,7 +76,11 @@ public final class MayorPanel implements Feature {
         });
         context.on(MenuChanged.class, event ->
                 event.menu().flatMap(ElectionReadings::borrowed).ifPresent(session::learn));
-        context.scheduler().every(20, session::update);
+        var news = new TermNews(context, NEWS);
+        context.scheduler().every(20, () -> {
+            session.update();
+            news.update(session.current());
+        });
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.mayor").hiddenByDefault()
                 .name("Mayor and election")
                 .placement(Placement.below(Id.of("everyday.pet"), 4))

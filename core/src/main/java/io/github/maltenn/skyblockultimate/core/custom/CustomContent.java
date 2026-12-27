@@ -535,7 +535,7 @@ public final class CustomContent {
     public void attempt(Rule rule, Map<String, Object> fields, Consumer<SoundChoice> sound) {
         thread.check("CustomContent.attempt");
         act(rule, lookup(fields), sound);
-        rule.replace().ifPresent(t -> alerts.chat(t.render(lookup(fields))));
+        rule.replace().ifPresent(t -> say(rule.name(), t.render(lookup(fields))));
     }
 
     /** The fields this trigger had when it last fired, or empty when it has not yet. */
@@ -698,11 +698,17 @@ public final class CustomContent {
         }
     }
 
+    /** A chat line that names the rule it comes from. */
+    private void say(String rule, String text) {
+        if (alerts instanceof AlertCenter center) center.ruleChat(rule, text);
+        else alerts.chat(text);
+    }
+
     private void act(Rule rule, Function<String, Object> lookup, Consumer<SoundChoice> sound) {
         var look = rule.look();
         int seconds = look.seconds() > 0 ? look.seconds() : 3;
         rule.title().ifPresent(t -> alerts.title(t.render(lookup), seconds));
-        rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
+        rule.chat().ifPresent(t -> say(rule.name(), t.render(lookup)));
         rule.soundChoice().ifPresent(sound);
         rule.line().ifPresent(t -> alerts.line(t.render(lookup), seconds));
         rule.toast().ifPresent(t -> {
@@ -728,7 +734,7 @@ public final class CustomContent {
         if (!slowRules.isEmpty()) {
             List<String> names = List.copyOf(slowRules);
             slowRules.clear();
-            names.forEach(name -> alerts.chat("Rule \"" + name + "\" rests: its pattern takes too long. Change it with /sbu rule edit"));
+            names.forEach(name -> say(name, "Rule \"" + name + "\" rests: its pattern takes too long. Change it with /sbu rule edit"));
         }
         if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
             String json = toJson();

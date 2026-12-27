@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.alert;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 
 /**
  * The reviewed ways a feature or a user rule may tell the player something (docs/architecture.md
@@ -80,9 +81,15 @@ public interface Alerts {
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 
+    /** One switch for every {@link #attention()}. It stands with the alert sounds. */
+    @Experimental
+    Setting<Boolean> FLASH = Setting.toggle("everyday.sounds.flash", false);
+
     /**
      * Flashes the game's icon in the taskbar until the player comes back, for something that waits for them while they
-     * are in another window. Does nothing while the game is in front. Only behind a setting that is off by default.
+     * are in another window. Does nothing while the game is in front, nor before the player turned on {@link #FLASH}.
+     * For news the player waits for, such as a full party. Never for anything that could tell someone away from the
+     * game when to act in it, such as a mob or a full inventory (docs/research/hypixel-rules.md).
      */
     @Experimental
     default void attention() { }

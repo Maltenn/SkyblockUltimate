@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -33,7 +34,9 @@ import io.github.maltenn.skyblockultimate.features.everyday.WaitingRows.Group;
 import io.github.maltenn.skyblockultimate.features.everyday.WaitingRows.Row;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -109,12 +112,15 @@ public final class Waiting implements Feature {
         private boolean asked;
         /** The news it stood for last. It still does while the features start again after a warp. */
         private Set<String> news = Set.of();
+        /** The new mayor it names, also after that was noted as told. */
+        private TermNews.Standing term;
 
         private void go(Phase next, long now) {
             phase = next;
             since = now;
             seen = 0;
             guest = 0;
+            if (next != Phase.SHOWN) term = null;
         }
     }
 
@@ -123,7 +129,9 @@ public final class Waiting implements Feature {
     private Values values;
     private Settings settings;
     private InstantSource clock;
-    private Tracker tracker;
+    private Tracker tracker, terms;
+    /** How often each skill gained XP since the last island change. */
+    private final Map<String, Integer> gains = new HashMap<>();
     private Hud hud;
     private Alerts alerts;
     private SessionCard session;
@@ -146,7 +154,10 @@ public final class Waiting implements Feature {
         hud = context.service(Hud.class);
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(Id.of(ID));
+        terms = TermNews.tracker(context);
         session = SessionCard.of(context);
+        gains.clear();
+        context.on(SkillXpGained.class, this::skill);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         card = context.own(values.publish(CARD));
         show = context.own(values.publish(SHOW));
@@ -234,6 +245,14 @@ public final class Waiting implements Feature {
         return values.get(SkyblockValues.ALPHA).orElse(false);
     }
 
+    /** One mob on the way is no habit. */
+    private void skill(SkillXpGained gained) {
+        String skill = gained.skill().toLowerCase(Locale.ROOT);
+        if (!TermNews.HABITS.contains(skill) || gains.merge(skill, 1, Integer::sum) < (skill.equals("fishing") ? 10 : 50)) return;
+        gains.remove(skill);
+        did(skill);
+    }
+
     private void did(String what) {
         if (profile == null) return;
         habits.doneNow(what, now());
@@ -246,7 +265,22 @@ public final class Waiting implements Feature {
 
     private List<Row> rows(boolean asked) {
         return WaitingRows.of(values, habits, now(), asked || settings.get(READY), asked || settings.get(IDLE),
-                asked || settings.get(TODAY));
+                asked || settings.get(TODAY), term(asked), asked);
+    }
+
+    /** The new mayor nobody told this profile of. On request also one it knows. */
+    private TermNews.Standing term(boolean asked) {
+        var told = VISITS.of(values).term;
+        if (told != null) return told;
+        return values.get(TermNews.STANDING).filter(term -> asked || term.fresh() && TermNews.untold(terms, term)).orElse(null);
+    }
+
+    private void told(Visit visit) {
+        if (visit.term != null) return;
+        var term = term(false);
+        if (term == null) return;
+        visit.term = term;
+        TermNews.told(values, terms, term);
     }
 
     private void tick() {
@@ -259,6 +293,9 @@ public final class Waiting implements Feature {
         if (passed > JUMP) ticks = 0;
         lastTick = now;
         if (++ticks % (NOTE / 20) == 0) here(now);
+        values.get(InFight.WHAT).map(what -> what.equals(InFight.DUNGEON) ? "dungeons" : what.equals(InFight.SLAYER) ? "slayer" : "")
+                .filter(what -> !what.isEmpty() && habits.did(what, now / 1000))
+                .ifPresent(what -> tracker.setLabel("habits", habits.encode()));
         if (WaitingRows.learn(values, habits, now / 1000)) tracker.setLabel("habits", habits.encode());
         // The HUD knows it from its first frame on, which can be after the first notices of the next login.
         boolean hidden = !hud.switchedOn(Id.of(ID));
@@ -294,6 +331,9 @@ public final class Waiting implements Feature {
             visit.seen = now;
             tracker.removeLabel(OWED);
         }
+        // Under "+2 more" nobody has read it.
+        if (visible && visit.news.contains(SessionCard.MAYOR) && rows.stream().limit(visit.asked ? MOST_ASKED : MOST)
+                .anyMatch(row -> row.news().equals(SessionCard.MAYOR))) told(visit);
         if (later && visit.seen == 0) {
             // Nobody has seen it yet: it waits for its moment again, with the same limits as before.
             visit.go(Phase.PENDING, now);
@@ -337,8 +377,10 @@ public final class Waiting implements Feature {
     private void finishNotices() {
         Set<String> missed = session.finish();
         if (missed.isEmpty() || profile == null || alpha()) return;
-        for (Row row : WaitingRows.of(values, habits, now(), true, false, false)) {
-            if (missed.contains(row.news())) alerts.notice("minecraft:chest", row.label() + " · " + row.value(), 4);
+        for (Row row : WaitingRows.of(values, habits, now(), true, false, false, term(false), false)) {
+            if (!missed.contains(row.news())) continue;
+            if (row.news().equals(SessionCard.MAYOR)) TermNews.say(values, alerts, terms, term(false));
+            else alerts.notice("minecraft:chest", row.label() + " · " + row.value(), 4);
         }
     }
 
@@ -398,6 +440,7 @@ public final class Waiting implements Feature {
         rows.addAll(WaitingRows.running(values));
         if (rows.isEmpty()) return "Nothing is waiting for you";
         if (!hud.switchedOn(Id.of(ID))) {
+            values.get(TermNews.STANDING).filter(TermNews.Standing::fresh).ifPresent(term -> TermNews.told(values, terms, term));
             return rows.stream().map(row -> (row.label() + " " + row.value()).strip()).collect(Collectors.joining(" · "));
         }
         visit.asked = true;

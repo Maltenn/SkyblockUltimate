@@ -21,6 +21,11 @@ final class KuudraOverviewCard {
         return step.equals("dps") ? "DPS" : Character.toUpperCase(step.charAt(0)) + step.substring(1);
     }
 
+    /** This card is up and already says which phase it is. */
+    static boolean names(ValueReader reader) {
+        return reader.get(VISIBLE).orElse(false) && reader.get(STEP).filter(step -> !step.equals("done")).isPresent();
+    }
+
     static Element content(ValueReader reader) {
         String step = reader.get(STEP).orElse("");
         if (step.isEmpty() || !reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
@@ -42,6 +47,10 @@ final class KuudraOverviewCard {
         switch (step) {
             case "supplies" -> supplies(reader, rows, objective);
             case "build" -> build(reader, rows, tier, objective);
+            case "fuel" -> {
+                rows.add(Ui.line(objective));
+                reader.get(FUEL).filter(n -> n < 100).ifPresent(n -> rows.add(Ui.row("Loaded", n + "%")));
+            }
             case "dps", "lair" -> {
                 rows.add(Ui.line(objective));
                 if (tier >= 3) {

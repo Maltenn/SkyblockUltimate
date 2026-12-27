@@ -129,6 +129,7 @@ public final class Accessories implements Feature {
         ctx.own(settings.onChange(RECOMB, v -> compute(false)));
         ctx.own(panels.add(ctx.featureId(), this::panel, this::part));
         ctx.own(values.observe(BazaarTax.PERCENT, v -> compute(false)));
+        ctx.own(values.observe(AuctionFees.CLAIM_PERCENT, v -> compute(false)));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var state = ctx.service(SkyblockState.class);
@@ -259,7 +260,7 @@ public final class Accessories implements Feature {
         if (profile == null || book.pages.isEmpty()) kept.clear();
         else kept.set(KeptItems.of(book));
         advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
-                tax.points());
+                tax.points(), AuctionFees.claimRate(values));
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,
@@ -273,7 +274,7 @@ public final class Accessories implements Feature {
         if (advice.plain.isEmpty()) unenriched.clear(); else unenriched.set((long) advice.plain.size());
         if (book.slots.isPresent()) freeSlots.set((long) book.slots.get().free()); else freeSlots.clear();
         if (book.complete()) pagesUnread.clear(); else pagesUnread.set((long) book.count - book.pages.size());
-        var top = advice.ranked.isEmpty() ? null : advice.ranked.getFirst();
+        var top = advice.top().orElse(null);
         if (top == null) {
             best.clear();
             bestMp.clear();
@@ -288,7 +289,8 @@ public final class Accessories implements Feature {
             bestCost.set(top.coins().getAsDouble());
             bestCoinsPerMp.set(top.rate());
             long limit = settings.get(ALERT);
-            if (market && baseline && limit > 0 && top.rate() <= limit && old.ranked.getFirst().rate() > limit) {
+            if (market && baseline && limit > 0 && top.rate() <= limit
+                    && old.top().map(AccessoryAdvice.Candidate::rate).orElse(0.0) > limit) {
                 long now = clock.instant().getEpochSecond();
                 String key = profile + "/" + top.kind() + "/" + top.target();
                 String label = "alert." + top.kind() + "." + top.target();

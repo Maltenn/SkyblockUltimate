@@ -43,7 +43,8 @@ public final class ItemCatalog {
     /** Nothing on SkyBlock sells for ten trillion; a number above it is damage, and would drown every total. */
     private static final double MOST_COINS = 1e13;
 
-    static final int AUCTION_YES = 1, AUCTION_NO = 2, TRADE_YES = 4, TRADE_NO = 8, SALVAGEABLE = 16, SOLO = 32, COOP = 64;
+    static final int AUCTION_YES = 1, AUCTION_NO = 2, TRADE_YES = 4, TRADE_NO = 8, SALVAGEABLE = 16, SOLO = 32, COOP = 64,
+            CONVERTS = 128;
 
     private final Map<String, ItemAppearance> items;
     private final Map<String, String> byTexture;
@@ -242,6 +243,8 @@ public final class ItemCatalog {
                     default -> 0;
                 };
             }
+            // {@code "dungeon_item_conversion_cost":{"essence_type":"SPIDER","amount":30}}: Malik makes it a dungeon item.
+            if (item.get("dungeon_item_conversion_cost") instanceof JsonObject) bits |= CONVERTS;
             if (bits != 0) flags.put(key, (byte) bits);
         }
 

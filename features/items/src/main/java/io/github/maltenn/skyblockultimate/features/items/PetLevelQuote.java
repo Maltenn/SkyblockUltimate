@@ -10,7 +10,7 @@ import java.util.OptionalLong;
 record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, OptionalDouble buy,
                      OptionalDouble lowest, OptionalDouble median, OptionalLong net, OptionalLong gain,
                      OptionalDouble coinsPerXp, boolean rough) {
-    static PetLevelQuote step(String type, Rarity tier, int from, int to, Prices prices) {
+    static PetLevelQuote step(String type, Rarity tier, int from, int to, Prices prices, double claim) {
         String base = type + ";" + tier.ordinal();
         String start = from == 1 ? base : base + "+" + from;
         OptionalDouble buy = valid(prices.lowestBin(start));
@@ -23,7 +23,7 @@ record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, Optional
         if (sale.isPresent()) {
             // Cancel the listing helper's one-coin undercut.
             long proceeds = ListingQuote.quote(OptionalDouble.of(Math.round(sale.getAsDouble()) + 1.0),
-                    OptionalDouble.empty(), OptionalDouble.empty(), 1, true, false, "exact", 0).net();
+                    OptionalDouble.empty(), OptionalDouble.empty(), 1, true, false, "exact", 0, claim).net();
             if (proceeds > 0) net = OptionalLong.of(proceeds);
         }
         var gain = net.isPresent() && buy.isPresent()

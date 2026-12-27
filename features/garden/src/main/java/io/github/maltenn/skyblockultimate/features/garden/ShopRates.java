@@ -26,11 +26,11 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         }
     }
 
-    static ShopRates price(ShopBook book, Prices prices, String mode, long tax) {
+    static ShopRates price(ShopBook book, Prices prices, String mode, long tax, double claim) {
         boolean npc = mode.equals(NPC) || prices.valuation() == Valuation.NPC;
         var rows = new ArrayList<Row>();
         for (var sheet : book.all().values()) {
-            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, mode, npc, tax));
+            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, mode, npc, tax, claim));
         }
         rows.sort(Comparator.comparingDouble((Row r) -> r.rate.orElse(Double.NEGATIVE_INFINITY))
                 .reversed().thenComparing(r -> r.entry.name()));
@@ -40,10 +40,10 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
     }
 
     private static Row quote(ShopBook.Entry e, long seen, Prices prices, String mode, boolean npc,
-                             long tax) {
+                             long tax, double claim) {
         var none = OptionalDouble.empty();
         if (!e.readable()) return new Row(e, seen, none, none, "");
-        var value = resale(e.key(), Math.max(1, e.count()), prices, mode.equals("offer"), npc, tax);
+        var value = resale(e.key(), Math.max(1, e.count()), prices, mode.equals("offer"), npc, tax, claim);
         if (value.isEmpty()) return new Row(e, seen, none, none, "");
         double extras = e.coins();
         var costs = new ArrayList<Double>();
@@ -58,7 +58,8 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
     }
 
     /** What selling the stack pays, so that this card agrees with Resale beside the same menu. */
-    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, boolean npc, long tax) {
+    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, boolean npc, long tax,
+                                         double claim) {
         if (prices.valuation() == Valuation.NPC) return times(prices.worthOf(key), count);
         if (npc) return times(prices.npcSell(key), count);
         var bazaar = offer ? prices.bazaarBuy(key) : OptionalDouble.empty();
@@ -69,7 +70,7 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         // One overpriced listing must not win. An offer can wait for the usual price.
         var auction = bin.isEmpty() || median.isPresent() && (offer || median.getAsDouble() < bin.getAsDouble())
                 ? median : bin;
-        return auction.isPresent() ? OptionalDouble.of(AuctionFees.afterBin(auction.getAsDouble() * count))
+        return auction.isPresent() ? OptionalDouble.of(AuctionFees.afterBin(auction.getAsDouble() * count, claim))
                 : times(prices.npcSell(key), count);
     }
 

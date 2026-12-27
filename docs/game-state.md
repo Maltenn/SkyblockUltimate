@@ -47,7 +47,11 @@ All through `api`, never by reading Minecraft or raw text:
   `skyblock.alpha` true. An Alpha footer can also set it true without changing the reported environment.
 - **Profile keys** use the plain UUID on main and `alpha-<uuid>` on Alpha. A late hello updates
   `SkyblockValues.PROFILE_ID` immediately. Use `Profiles.key(values)` for a profile-name fallback
-  with the same prefix while waiting for the ID.
+  with the same prefix while waiting for the ID. A second Minecraft account on the same profile gets
+  `<uuid>_<12 hex digits>` (`ProfileOwners`), so everything kept by this key is its own. `Profiles.uuid(key)` gives the plain id.
+- **Co-op** (`SkyblockValues.COOP`, `skyblock.coop`): true after `You are playing on profile: Banana (Co-op)`, false when
+  the line has no brackets, absent for a mode such as Ironman, which hides whether others play there. The `(Co-op)` form is in
+  the live recordings beside the `Coop (3)` tab header.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
 - **Profile progress** (`skyblock.xp_tasks`, `skyblock.warp_access`, `skyblock.boss_collections`,
@@ -339,7 +343,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.hellion_reduced` | observed | `Your hit was reduced by Hellion Shield!` · SkyHanni BlazeSlayerDaggerHelper.kt · matched · Retained and tested |
 | `chat.combat.kuudra_elle` | observed | `[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt, Skyblocker Kuudra.java · matched · Retained and tested |
 | `chat.combat.kuudra_supply_recovered` | observed | Odin SupplyHelper.kt (supplyPickUpRegex) (audit 2026-12-21) · `[MVP+] Alex recovered one of Elle's supplies! (3/6)` · Record `kuudra` |
-| `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
+| `chat.combat.kuudra_supply_picked` | observed | `You retrieved some of Elle's supplies from the Lava!` · Athen KuudraAPI.kt, IQ IQConstants.java · Record `kuudra` |
+| `chat.combat.kuudra_supply_slipped` | observed | `You moved and the Chest slipped out of your hands!` · Athen KuudraAPI.kt, IQ SupplyDetector.java · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
 | `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |
@@ -347,6 +352,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.ichor_cast` | observed | `Casting Spell: Ichor Pool!` · Athen IchorPool.kt, IQ AbilityAnnounceFeature.java · Record `kuudra` |
 | `chat.combat.ichor_party` | observed | `Party > [MVP+] Alex: Ichor pool casted at -101 79 -106` · Athen IchorPool.kt · Read in Kuudra only |
 | `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
+| `chat.combat.kuudra_fuel_picked` | observed | `You retrieved a Ballista Fuel Cell from the Lava!` · Athen KuudraAPI.kt · Read on Basic and Hot only · Record `kuudra` |
+| `chat.combat.kuudra_fire` | unverified | `Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista!` · no reference, both wikis' Elle page · Record `kuudra` on Basic or Hot |
 | `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower.`, ` ☠ You were killed by Kuudra Follower.` · SkyHanni PlayerDeathManager.kt, live recording 2026-12-17 · Record `kuudra` |
 | `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
@@ -2010,6 +2017,7 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
 | `sidebar.dungeon.teammate` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `chat.dungeon.fairy_killed` | observed | SkyHanni DungeonChatFilter.kt — `Yve the Fairy: You killed me! I'll revive you so that my death is not in vain!`, `Akia the Fairy: Have a great life!` |
 | `chat.dungeon.revived` | unverified | no reference — `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
 | `tab.dungeon.ult_cooldown` | observed | Skyblocker DungeonsTabPlaceholder.java (captured tab) — ` Ultimate: N/A`, `READY` or seconds; old label `Ult Cooldown:` kept as fallback (fixed 2026-12-21). READY and seconds forms still need a live check (playtest `run`). |
 | `tab.dungeon.revive_stones` | observed | Skyblocker DungeonsTabPlaceholder.java — ` Revive Stones: 0`; old label `Revives:` kept as fallback (fixed 2026-12-21). |

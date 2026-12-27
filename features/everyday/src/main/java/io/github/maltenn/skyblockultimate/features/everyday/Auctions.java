@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.AuctionBid.State;
+import io.github.maltenn.skyblockultimate.features.everyday.AuctionClaims.Part;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -77,11 +78,12 @@ public final class Auctions implements Feature {
 
     /**
      * @param collect auctions of the player's own that are over; {@code coins} of them, 0 when not known
+     * @param old seen a day ago or more in a co-op, where another member may have collected them since
      * @param urgent whether a bid needs a look now
      */
-    private record Card(List<Row> rows, long collect, long coins, boolean urgent) {
+    record Card(List<Row> rows, Part collect, Part old, boolean urgent) {
         Element draw() {
-            if (rows.isEmpty() && collect == 0) return Element.EMPTY;
+            if (rows.isEmpty() && collect.count() + old.count() == 0) return Element.EMPTY;
             // The colours of the rows in words, so the title line says something.
             long lost = rows.stream().filter(row -> row.state == State.OUTBID).count();
             long leading = rows.stream().filter(row -> row.state == State.LEADING).count();
@@ -90,9 +92,15 @@ public final class Auctions implements Feature {
             List<Element> lines = new ArrayList<>();
             rows.forEach(row -> lines.add(row.draw()));
             // A folded card shows its first lines.
-            if (collect > 0) lines.add(urgent ? lines.size() : 0, Ui.row("To collect", collect + (collect == 1 ? " auction" : " auctions")
-                    + (coins > 0 ? " · " + Format.shortNumber(coins) : ""), Tone.SUCCESS));
+            int at = urgent ? lines.size() : 0;
+            if (old.count() > 0) lines.add(at, line("Seen " + old.days() + "d ago", old, Tone.NEUTRAL));
+            if (collect.count() > 0) lines.add(at, line("To collect", collect, Tone.SUCCESS));
             return Ui.card(Ui.header(rows.isEmpty() ? "Auctions" : "Bids", state), lines);
+        }
+
+        private static Element line(String label, Part part, Tone tone) {
+            return Ui.row(label, part.count() + (part.count() == 1 ? " auction" : " auctions")
+                    + (part.coins() > 0 ? " · " + Format.shortNumber(part.coins()) : ""), tone);
         }
     }
 
@@ -104,6 +112,7 @@ public final class Auctions implements Feature {
     private final Map<Rival, Long> duplicates = new HashMap<>();
     private final Map<String, Long> titles = new HashMap<>();
     private InstantSource clock;
+    private Values values;
     private Alerts alerts;
     private Prices prices;
     private Settings settings;
@@ -111,7 +120,7 @@ public final class Auctions implements Feature {
     private Tracker tracker;
     private SessionCard session;
     private Scheduler scheduler;
-    private ValuePublisher<Long> leading, count, next, lastBy, sold, running, collect, collectCoins;
+    private ValuePublisher<Long> leading, count, next, lastBy, sold, running, collect, collectCoins, seenDays;
     private ValuePublisher<String> lastItem;
     private ValuePublisher<Boolean> happening;
     private ValuePublisher<Card> card;
@@ -130,7 +139,7 @@ public final class Auctions implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("auctions"));
         session = SessionCard.of(context);
         scheduler = context.scheduler();
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         leading = context.own(values.publish(ValueKey.of("auctions.leading", Long.class)));
         count = context.own(values.publish(ValueKey.of("auctions.outbid", Long.class)));
         next = context.own(values.publish(ValueKey.of("auctions.next_end_seconds", Long.class)));
@@ -140,6 +149,7 @@ public final class Auctions implements Feature {
         running = context.own(values.publish(ValueKey.of("auctions.listings", Long.class)));
         collect = context.own(values.publish(ValueKey.of("auctions.to_collect", Long.class)));
         collectCoins = context.own(values.publish(ValueKey.of("auctions.to_collect_coins", Long.class)));
+        seenDays = context.own(values.publish(ValueKey.of("auctions.to_collect_seen_days", Long.class)));
         happening = context.own(values.publish(SHOW));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").name("Bids")
@@ -147,7 +157,7 @@ public final class Auctions implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, false, State.LEADING),
-                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID)), 2, 12400000, true))
+                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID)), new Part(2, 12400000, 0), Part.NONE, true))
                 .build()));
 
         SlotOverlays overlays = context.service(SlotOverlays.class);
@@ -350,6 +360,11 @@ public final class Auctions implements Feature {
         running.set((long) listings.size());
         collect.set((long) claims.size());
         claims.coins().ifPresentOrElse(collectCoins::set, collectCoins::clear);
+        // Anybody in a co-op can collect for all of them, and only the own chat line would tell.
+        boolean coop = values.get(SkyblockValues.COOP).orElse(false);
+        Part old = coop ? claims.part(true, now) : Part.NONE;
+        if (old.count() > 0) seenDays.set(old.days());
+        else seenDays.clear();
         long millis = clock.millis();
         duplicates.values().removeIf(until -> until <= millis);
         titles.values().removeIf(time -> millis - time >= 3600000);
@@ -382,8 +397,8 @@ public final class Auctions implements Feature {
         happening.set(recent || nearest <= 600 || claims.size() > 0 && settings.get(COLLECT));
         rows.sort(Comparator.comparingLong(row -> recent && recentItem.equals(row.item) ? -1
                 : row.seconds == 0 ? Long.MAX_VALUE : row.seconds));
-        card.set(new Card(rows.stream().limit(4).toList(), settings.get(COLLECT) ? claims.size() : 0,
-                claims.coins().orElse(0), recent || nearest <= 600));
+        card.set(new Card(rows.stream().limit(4).toList(), settings.get(COLLECT) ? coop ? claims.part(false, now) : claims.all() : Part.NONE,
+                settings.get(COLLECT) ? old : Part.NONE, recent || nearest <= 600));
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {

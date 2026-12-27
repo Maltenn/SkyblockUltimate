@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 375 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 376 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -389,7 +389,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dojo tests | Dojo or Dojo Arena as the area name | Look at the sidebar during a Dojo test (`crimson.dojo`) | Card and guides stop while in the arena |
 | Dojo tests | Points: -10 (below zero) and Time: 1m 30s (over a minute) | Play the Test of Force and one long test (`crimson.dojo`) | Dojo card shows no points or time in that moment |
 | Kuudra keys | Key cost lore: Enchanted Mycelium x2 / Nether Star x2 | Open your Emissary and hover every Kuudra key (`crimson.kuudra_keys`) | The key card shows no material or the wrong cost |
-| Kuudra supplies | You picked up Elle's supplies! / Place a supply chest here! / COMPLETE! | Carry two supplies and finish one build pile in Kuudra (`crimson.kuudra`) | Carrying, open drop spots and finished piles are not noticed |
+| Kuudra supplies | Place a supply chest here! / COMPLETE! | Carry two supplies and finish one build pile in Kuudra (`crimson.kuudra`) | Open drop spots and finished piles are not noticed |
 | Kuudra profit | Titles Vesuvius and Kuudra - Infernal, the tier in the run list, the coloured stars on a chest item | Open Vesuvius and two paid chests (`crimson.kuudra_profit`) | No profit, a wrong tier or no salvage hint |
 | Rift time | THE RIFT IS COLLAPSING! | Let the Rift time run out once (`rift.time`) | No alert at the end of a visit |
 | Volt strikes | Three Volt head skins, name tag Volt, 12 s charge | Hit a Volt in the Dreadfarm and watch the ring and countdown (`rift.crux_tags`) | No warning before a lightning strike |
@@ -436,7 +436,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (82, 5 off by default)
+### Rare or end-game (83, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -500,6 +500,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dojo tests | -10 pts on a zombie that costs points | Play the Test of Force and look at a zombie that costs points (`crimson.dojo`) | Force guide marks zombies that cost points as good ones |
 | Kuudra overview | Crates 178 ticks after the start line, building 102 after the thanks, swallowed 35 ticks after the title 1 | Watch the short waits on the card in one Kuudra run, best as the stunner (`crimson.kuudra_stunner`) | A countdown on the Kuudra card ends too early or too late |
 | Kuudra overview | You purchased Human Cannonball! and the titles 3, 2, 1; the three pods | Buy Human Cannonball in a tier 3 or higher Kuudra run and break a pod (`crimson.kuudra_stunner`) | No swallow countdown for the stunner, or a mark beside the pod |
+| Kuudra overview | Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista! | Play Kuudra Basic or Hot to the end (`crimson.kuudra-overview`) | Fire the Ballista then comes only from the 100% line |
 | Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
 | Kuudra pearl throws | Standing places from Skyblocker | Stand on each spot in one Kuudra run (`crimson.kuudra`) | Marks off by a few blocks |
 | Kuudra danger | Name tag Dropship | Look at a dropship in a tier 3 or higher Kuudra run (`crimson.kuudra`) | No dropship warning |
@@ -516,7 +517,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Rabbit collection | HOPPITY'S HUNT You found a rabbit (SPECIAL)! | Find a Special rabbit in Hoppity's Hunt (`events.hoppity_collection`) | A Special rabbit is not counted |
 | NPC shop profit | You can't afford this upgrade! at Lukas the Aquarist | Open Lukas the Aquarist's shop with few Fishy Treats (`events.fishy_treats`) | Items you cannot pay for are missing on the card |
 | Bingo Card | "Reach 500 Health.", "Obtain 50 Fairy Souls.", "Obtain 25 unique Minions." (public resource and wiki) | On a Bingo profile open /bingo and hover such a goal while recording (`events.bingo`) | No progress such as 342/500 beside these goals |
-| Bingo Card | Panes "Column #2" and "Diagonal", INCOMPLETE, "5 Bingo Points", "Progress to Goblin Slayer V: 45.2%" (wiki only) | On a Bingo profile open /bingo and hover a row, a column, the diagonal and a community goal while recording (`events.bingo`) | No nearest bonus on the Bingo card |
+| Bingo Card | Panes "Column #2" and "Diagonal", INCOMPLETE, "5 Bingo Points", "Progress to Goblin Slayer V: 45.2%" (wiki only) | On a Bingo profile open /bingo and hover a row, a column, the diagonal and a community goal, also one you never helped with, while recording (`events.bingo`) | No nearest bonus on the Bingo card |
 | Keep dye out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |

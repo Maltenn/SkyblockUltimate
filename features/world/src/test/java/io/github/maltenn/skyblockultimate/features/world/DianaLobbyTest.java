@@ -167,7 +167,7 @@ class DianaLobbyTest {
         tab(31000, "Me", "Old", "Dan", "Eve");
         assertEquals(3, game.alerts().size());
         assertEquals("chat [SBU] 2 strangers joined your Hub in 0 seconds", game.alerts().getLast());
-        assertEquals("", game.hovers().getLast());
+        assertEquals(1, game.hovers().size(), "without names the line has no hover text, not an empty one");
         assertEquals(1, requests);
         settings.set(HUD, false);
         assertTrue(values.get(DianaLobbyCard.CARD).isEmpty());

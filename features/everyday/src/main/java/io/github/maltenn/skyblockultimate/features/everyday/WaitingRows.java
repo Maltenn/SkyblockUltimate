@@ -11,13 +11,14 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * What waits for the player, from the values other features publish. A value that is absent is unknown, so it is left
  * out: nothing here guesses.
  */
 final class WaitingRows {
-    enum Group { READY, IDLE, TODAY, RUNNING }
+    enum Group { READY, TERM, IDLE, TODAY, RUNNING }
 
     /**
      * @param news the kind of {@link SessionCard} news this row tells, or empty
@@ -31,6 +32,7 @@ final class WaitingRows {
 
     private static final ValueKey<Long> AUCTIONS = ValueKey.of("auctions.to_collect", Long.class);
     private static final ValueKey<Long> AUCTION_COINS = ValueKey.of("auctions.to_collect_coins", Long.class);
+    private static final ValueKey<Long> AUCTION_DAYS = ValueKey.of("auctions.to_collect_seen_days", Long.class);
     private static final ValueKey<Long> BAZAAR = ValueKey.of("items.bazaar_orders_claimable", Long.class);
     private static final ValueKey<Long> FORGE_READY = ValueKey.of("mining.forge_ready", Long.class);
     private static final ValueKey<Long> FORGE_FREE = ValueKey.of("mining.forge_free", Long.class);
@@ -88,9 +90,11 @@ final class WaitingRows {
     }
 
     /** Most valuable first within its group. */
-    static List<Row> of(Values values, WaitingHabits habits, long now, boolean ready, boolean idle, boolean today) {
+    static List<Row> of(Values values, WaitingHabits habits, long now, boolean ready, boolean idle, boolean today,
+                        TermNews.Standing term, boolean asked) {
         var found = new WaitingRows(values, habits, now);
         if (ready) found.ready();
+        if (ready && term != null) found.term(term, asked);
         if (idle) found.idle();
         if (today) found.today();
         return List.copyOf(found.rows);
@@ -99,7 +103,7 @@ final class WaitingRows {
     /** The kinds of news the ready rows can tell. */
     static java.util.Set<String> news() {
         return java.util.Set.of(SessionCard.AUCTIONS, SessionCard.BAZAAR, SessionCard.FORGE, SessionCard.KAT,
-                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.CLOCK);
+                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.CLOCK, SessionCard.MAYOR);
     }
 
     private void add(Group group, String news, String label, String value, Place place) {
@@ -113,7 +117,9 @@ final class WaitingRows {
 
     private void ready() {
         long auctions = many(AUCTIONS), coins = many(AUCTION_COINS);
-        if (auctions > 0) add(Group.READY, SessionCard.AUCTIONS, "Auctions", auctions + " to collect"
+        long days = many(AUCTION_DAYS); // in a co-op somebody else may have collected them since
+        if (auctions > 0) add(Group.READY, SessionCard.AUCTIONS, "Auctions", auctions
+                + (days > 0 ? " seen " + days + "d ago" : " to collect")
                 + (coins > 0 ? " · " + Format.shortNumber(coins) : ""), Place.HUB);
         count(BAZAAR, SessionCard.BAZAAR, "Bazaar", "order to claim", "orders to claim", Place.HUB);
         count(FORGE_READY, SessionCard.FORGE, "Forge", "item ready", "items ready", Place.FORGE);
@@ -123,6 +129,22 @@ final class WaitingRows {
         count(CONTESTS, "", "Jacob's contests", "reward to claim", "rewards to claim", null);
         count(BOSSES, SessionCard.BOSS_REWARDS, "Boss Collections", "reward to claim", "rewards to claim", null);
         count(CLOCK, SessionCard.CLOCK, "Enchanted Clock", "boost ready", "boosts ready", null);
+    }
+
+    /** News takes two rows: who, and what it is good for, or what ended when only that is the player's. On request all of it. */
+    private void term(TermNews.Standing term, boolean asked) {
+        Predicate<String> does = habit -> habits.daily(habit, now) || switch (habit) {
+            case "farming" -> habits.daily("composter", now);
+            case "mining" -> habits.daily("commissions", now) || habits.daily("puzzler", now) || habits.daily("fetchur", now);
+            default -> false;
+        };
+        var actions = term.actions(does);
+        add(Group.TERM, term.fresh() ? SessionCard.MAYOR : "", term.fresh() ? "New mayor" : "Mayor", term.names(), null);
+        boolean over = term.fresh() && (asked || term.loss(does));
+        if ((asked || !over) && !actions.isEmpty()) add(Group.TERM, "", "Now", TermNews.row(actions, 0), null);
+        if (!term.fresh() && actions.size() > 2) add(Group.TERM, "", "", TermNews.row(actions, 2), null);
+        var ended = term.ended(does);
+        if (over && !ended.isEmpty()) add(Group.TERM, "", "Over", TermNews.row(ended, 0), null);
     }
 
     private void idle() {

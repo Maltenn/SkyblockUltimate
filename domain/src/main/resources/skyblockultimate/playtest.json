@@ -1287,12 +1287,14 @@
           "todo": [
             "Open a single and a double. Move a diamond and close fast",
             "Run /sbu find diamond, break one chest and search again",
-            "Visit a friend and open a chest"
+            "Visit a friend and open a chest",
+            "Co-op: a partner empties a chest you closed. Open it"
           ],
           "judge": [
             "Last move counted. Marks fit both halves and clear on break",
             "Record guest, co-op, minion and trapped chest titles",
-            "No guest chest saved or marked"
+            "No guest chest saved or marked",
+            "The card names what is gone. None beside a hopper or minion"
           ],
           "features": [
             "item-island-chests"
@@ -1587,6 +1589,7 @@
             "Open your inventory (E)",
             "Hover a weapon, then a book",
             "Hold Shift on one of them",
+            "Open /equipment, then your inventory: click Gear upgrades",
             "Check Essence in Tab and a Pickonimbus tooltip",
             "Hover an egg and larva, then check community upgrades",
             "Check labels in Dungeon Classes, Choose Pet, Bazaar books"
@@ -1595,7 +1598,8 @@
             "Enchants are grouped and colored",
             "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
-            "Shift lists what the item still lacks",
+            "Shift lists next upgrades, cheapest first",
+            "The list names every worn piece and your purse",
             "Slot numbers match the items"
           ],
           "features": [
@@ -1858,16 +1862,19 @@
             "Check Chat history is on in /sbu settings",
             "Chat a little, get a /msg from a friend if you can",
             "Scroll up past 100 lines",
-            "Quit the game, start it and join Hypixel again"
+            "Quit the game, start it and join Hypixel again",
+            "Point at [SBU] before a line of ours, then click it"
           ],
           "judge": [
             "Scrolling goes past 100 lines",
             "Earlier chat line, then old messages with colors and hovers",
             "Private messages were not restored",
-            "No alert or rule fired twice on join"
+            "No alert or rule fired twice on join",
+            "[SBU] names the feature and opens its settings"
           ],
           "features": [
-            "chat-history"
+            "chat-history",
+            "chat-own-speaker"
           ],
           "enable": [],
           "optional": true
@@ -9020,7 +9027,7 @@
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop",
-            "Turn on Flash the taskbar too, wait in another window",
+            "In Alert sounds, Flash the taskbar too. Use another window",
             "On a plot, wait for your contest's reminder"
           ],
           "judge": [
@@ -9529,6 +9536,7 @@
             "Pick up a key and open its door",
             "Leave a puzzle open and check the line",
             "Finish Blood with secrets or crypts missing",
+            "If you die, read the line and try that way back",
             "Enter the boss"
           ],
           "judge": [
@@ -9537,6 +9545,7 @@
             "Every shown step was something you could do right then",
             "No line while waiting or in the boss without an objective",
             "Score steps disappear once the target is met",
+            "The way back it named worked, and the line then went",
             "Best chest named after the run",
             "Note any step that was wrong or late"
           ],
@@ -10701,11 +10710,13 @@
           "title": "Kuudra overview",
           "todo": [
             "Play T1 and T5",
+            "On T1: bring a Fuel Cell, load and fire",
             "Check the card follows each step",
             "Note the eaten and pod lines on T3+"
           ],
           "judge": [
             "Card appears at Elle's start line and hides at completion",
+            "T1: fuel, load and fire each at the right moment",
             "Record ranks and the order of POW and the lair",
             "Check lair health and record Elle's final words"
           ],
@@ -12300,7 +12311,8 @@
             "Meal turns found on the line",
             "Exact spot learned at the egg",
             "Second click: already collected, no new spot",
-            "Wasted-egg line only when Hitman is full",
+            "Look into /cf, miss eggs: free slots go down one by one",
+            "Hitman full: one line, and /cf agrees",
             "No alert after the warp",
             "Shared egg marker appears and leaves",
             "Note the egg head texture and whether the stand is invisible"
@@ -12776,7 +12788,8 @@
             "Done goals have a tick, the count is right",
             "The tips fit the goals",
             "The nearest bonus is right",
-            "Note the lore of a pane and a community goal",
+            "Note lore of a community goal you never helped with",
+            "Note the lore of a pane",
             "The finished goal leaves the card at once"
           ],
           "features": [

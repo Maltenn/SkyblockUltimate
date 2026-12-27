@@ -182,13 +182,15 @@ public final class KuudraSupplies implements Feature {
         String count = fuel ? reader.get(PILES).orElse(0L).toString()
                 : reader.get(DONE).orElse(0L) + "/" + reader.get(TOTAL).orElse(6L);
         var rows = new ArrayList<Element>();
-        if (phase.equals("build")) rows.add(Ui.row("Phase", "Build"));
+        boolean fuelTier = KuudraPatterns.fuelTier(reader);
+        if (phase.equals("build") && !(fuelTier && KuudraOverviewCard.names(reader))) rows.add(Ui.row("Phase", "Build"));
+        boolean cells = fuel && fuelTier;
         var times = reader.get(SHOWN_TIMES).map(Times::rows).orElse(List.of());
         // Nothing is left to fetch while the times show after the last supply.
         if (times.isEmpty() || !phase.equals("build")) {
-            rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
+            rows.add(Ui.row(cells ? "Nearest fuel" : "Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
         }
-        if (carrying) rows.add(Ui.line("Carrying a crate"));
+        if (carrying) rows.add(Ui.line(cells ? "Carrying a Fuel Cell" : "Carrying a crate"));
         for (var time : times) {
             rows.add(Ui.row(time.mine() ? "You" : time.player(), FightRecords.time(time.millis()),
                     time.mine() ? Tone.ACCENT : Tone.NEUTRAL));

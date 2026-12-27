@@ -8,7 +8,8 @@ import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
 import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
-import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -29,6 +30,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -54,6 +56,8 @@ final class EquipmentReading implements Feature {
     private boolean menuSeen;
     private ValuePublisher<EquipmentSnapshot> snapshot;
     private ValuePublisher<KeptItems> kept;
+    private ValuePublisher<WornFacts.Gear> gear;
+    private List<SkyblockItem> noted = List.of();
     private final Map<WornKind, ValuePublisher<String>> ids = new EnumMap<>(WornKind.class);
     private final Map<WornKind, ValuePublisher<Long>> times = new EnumMap<>(WornKind.class);
     private SkyblockState game;
@@ -80,6 +84,7 @@ final class EquipmentReading implements Feature {
         menus = MENUS.open(context);
         snapshot = context.own(values.publish(EquipmentSnapshot.KEY));
         kept = context.own(values.publish(KeptItems.EQUIPMENT));
+        gear = context.own(values.publish(WornFacts.Gear.KEY));
         known = context.own(values.publish(Equipment.KNOWN));
         for (var kind : WornKind.values()) {
             var key = ValueKey.of("items.equipment_" + kind.name().toLowerCase(Locale.ROOT), String.class);
@@ -178,7 +183,7 @@ final class EquipmentReading implements Feature {
             tip.addAll(item.lore());
             String word = WornKind.word(item.type().isBlank() ? item.name() : item.type());
             WornKind.ofType(word).ifPresent(kind -> apply(new WornReading("chat",
-                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word).withTip(tip)))));
+                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word).withTip(tip).withFacts(WornFacts.of(item))))));
         });
     }
 
@@ -211,6 +216,8 @@ final class EquipmentReading implements Feature {
             }
         }
         known.set(count);
+        // Also with no slot read yet: Gear upgrades asks for a visit to the menu only while it knows of unread slots.
+        gear.set(WornFacts.Gear.of(book, active));
         if (count == 0) kept.clear();
         else kept.set(KeptItems.of(book, active));
         var pieces = new HashMap<String, String>();
@@ -236,6 +243,25 @@ final class EquipmentReading implements Feature {
     /** The world whose equipment is worn now. */
     String active() {
         return active;
+    }
+
+    /** Notes the upgrades of each worn piece: only the menu's own stacks carry them. */
+    void note(MenuContents contents) {
+        if (contents.menu().isEmpty() || contents.items().equals(noted)) return;
+        var reading = reader.read(contents.menu().get()).orElse(null);
+        if (reading == null) return;
+        noted = List.copyOf(contents.items());
+        boolean changed = false;
+        for (var piece : reading.slots().entrySet()) {
+            var id = piece.getValue().skyblockId();
+            // The set list holds the same piece in several sets. Then its upgrades are unclear.
+            var same = noted.stream().filter(item -> id.filter(item.id()::equals).isPresent()).toList();
+            if (same.size() != 1 || !book.slot(active, piece.getKey()).skyblockId().equals(id)) continue;
+            changed |= book.facts(active, piece.getKey(), WornFacts.of(same.getFirst()));
+        }
+        if (!changed) return;
+        save();
+        gear.set(WornFacts.Gear.of(book, active));
     }
 
     /** Notes what worn pieces are worth with their upgrades. */

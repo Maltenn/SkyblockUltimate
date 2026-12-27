@@ -6,9 +6,15 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Chest;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -19,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -33,20 +40,28 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 // Search is available across SkyBlock. Only dynamic (private_island) can supply observations.
 @RegisterFeature(id = "items.island_chests")
 public final class IslandChests implements Feature {
     static final Set<String> BLOCKS = Set.of("minecraft:chest", "minecraft:trapped_chest");
     public static final Setting<Long> STALE = Setting.wholeNumber("items.island_chests.stale_days", 7, 1, 365);
+    public static final Setting<Boolean> CHANGES = Setting.toggle("items.island_chests.changes", true);
+    public static final Setting<Long> CHANGES_WORTH = Setting.wholeNumber("items.island_chests.changes_worth", 100_000, 0, 1_000_000_000L)
+            .more().onlyIf(CHANGES);
     public static final ValueKey<Long> KNOWN = ValueKey.of("items.island_chests_known", Long.class);
     public static final ValueKey<Long> FREE = ValueKey.of("items.island_chests_free", Long.class);
     private static final Setting<Boolean> VIEW = Setting.toggle("items.storage.enabled", true);
     private static final Id SAVED = Id.of("items.island_chest_saved");
     private static final String LABEL = "chests";
+    /** The chests whose remembered contents were seen in full. */
+    private static final String WHOLE = "seen_whole";
 
     private Values values;
     private Settings settings;
@@ -69,6 +84,14 @@ public final class IslandChests implements Feature {
     private BlockUsed pending;
     private BlockUsed open;
     private Menu latest;
+    private Mobs mobs;
+    private Prices prices;
+    private ItemUpgrades upgrades;
+    private MenuPanels panels;
+    private Scheduler scheduler;
+    private final Set<Vec3> whole = new HashSet<>();
+    private ChestVisit visit;
+    private ChestLook look;
 
     @Override
     public void activate(FeatureContext context) {
@@ -79,7 +102,13 @@ public final class IslandChests implements Feature {
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
         changes = context.service(BlockChanges.class);
-        checks = new ChestChecks(context.service(Mobs.class));
+        mobs = context.service(Mobs.class);
+        prices = context.service(Prices.class);
+        upgrades = ItemValue.upgrades(context);
+        scheduler = context.scheduler();
+        panels = context.service(MenuPanels.class);
+        checks = new ChestChecks(mobs);
+        context.own(panels.add(context.featureId(), contents -> look == null ? Element.EMPTY : look.card(clock.millis())));
         context.own(ChestMarks.of(values).serve(this::mark));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
@@ -110,6 +139,7 @@ public final class IslandChests implements Feature {
             if (touches(open, pos)) {
                 open = null;
                 latest = null;
+                leave();
             }
             if (book.forget(pos)) save();
         });
@@ -141,6 +171,7 @@ public final class IslandChests implements Feature {
     private void stop() {
         pending = open = null;
         latest = null;
+        leave();
         clearMarks();
         checks.reset();
         if (watch != null) watch.close();
@@ -151,6 +182,7 @@ public final class IslandChests implements Feature {
         if (java.util.Objects.equals(profile, id)) return;
         stop();
         profile = id;
+        whole.clear();
         if (id == null) {
             chests = List.of();
             book = new ChestBook();
@@ -159,6 +191,7 @@ public final class IslandChests implements Feature {
             stock.clear();
         } else {
             book = tracker.label(LABEL).map(ChestBook::load).orElseGet(ChestBook::new);
+            tracker.label(WHOLE).ifPresent(this::loadWhole);
             publish();
             location();
         }
@@ -187,10 +220,13 @@ public final class IslandChests implements Feature {
             return;
         }
         if (change.menu().isEmpty()) {
+            boolean all = visit != null && visit.whole();
+            leave();
             if (open != null && latest != null) {
                 Chest chest = ChestBook.snapshot(open, latest, clock.millis());
                 if (chest != null && book.put(chest)) {
                     save();
+                    remember(chest, all);
                     triggers.fire(SAVED, Map.of("used", (long) chest.size() - chest.free(),
                             "free", (long) chest.free(), "double", chest.size() == 54));
                 }
@@ -203,6 +239,7 @@ public final class IslandChests implements Feature {
         if (change.opened()) {
             open = null;
             latest = null;
+            leave();
             if (use == null || clock.millis() - use.atMillis() > 3000 || clock.millis() < use.atMillis()) return;
             if (MinionChests.TITLE.compiled().matcher(menu.title()).matches()) {
                 if (book.forget(use.position()) | use.otherHalf().map(book::forget).orElse(false)) save();
@@ -210,10 +247,81 @@ public final class IslandChests implements Feature {
             }
             if (!"storage_chest".equals(menu.type()) || menu.slots() != (use.otherHalf().isPresent() ? 54 : 27)) return;
             open = use;
+            visit = new ChestVisit(mobs, before(use));
             if (marks.removeIf(hit -> hit.chest().includes(use.position()))) draw();
         } else if (open != null) {
             // The opening event has placeholder slots. Only contents updates are snapshots.
             latest = menu;
+            if (visit != null && visit.contents(menu)) scheduler.after(ChestVisit.SETTLE, settle(visit, open));
+        }
+    }
+
+    /** Only a chest that others use too, and that was seen in full last time. */
+    private Chest before(BlockUsed use) {
+        if (!settings.get(CHANGES) || !values.get(SkyblockValues.COOP).orElse(false)) return null;
+        int size = use.otherHalf().isPresent() ? 54 : 27;
+        return chests.stream().filter(c -> c.includes(use.position()) && c.size() == size && whole.contains(c.min()))
+                .findFirst().orElse(null);
+    }
+
+    private Runnable settle(ChestVisit now, BlockUsed use) {
+        return () -> {
+            if (visit != now) return;
+            Menu seen = now.settle();
+            Chest here = now.comparable() ? ChestBook.snapshot(use, seen, clock.millis()) : null;
+            var found = here == null ? Optional.<ChestLook>empty() : ChestLook.between(now.before, here,
+                    id -> prices.valueOf(id).orElse(0), this::rare, settings.get(CHANGES_WORTH));
+            found.ifPresentOrElse(look -> show(now, look), now::close);
+        };
+    }
+
+    /**
+     * A pet, or a Legendary or better item that nobody sells. The price of a pet depends on its rarity, which is not
+     * remembered. What an NPC pays for such an item says nothing about its worth.
+     */
+    private boolean rare(String id) {
+        if (id.equals("PET")) return true;
+        return upgrades != null && prices.bazaarSell(id).isEmpty() && prices.lowestBin(id).isEmpty()
+                && upgrades.facts(id).flatMap(CatalogFacts::tier).filter(t -> t.compareTo(Rarity.LEGENDARY) >= 0).isPresent();
+    }
+
+    /** As soon as the blocks around the chest are known. */
+    private void show(ChestVisit now, ChestLook found) {
+        if (visit != now) return;
+        if (now.waits(5)) {
+            scheduler.after(5, () -> show(now, found));
+            return;
+        }
+        if (now.alone()) {
+            look = found;
+            panels.refresh();
+        }
+        now.close();
+    }
+
+    private void leave() {
+        if (visit != null) visit.close();
+        visit = null;
+        look = null;
+    }
+
+    private void remember(Chest chest, boolean all) {
+        whole.removeIf(at -> chests.stream().noneMatch(c -> c.min().equals(at)));
+        if (all) whole.add(chest.min());
+        else whole.remove(chest.min());
+        tracker.setLabel(WHOLE, whole.stream().map(at -> (int) at.x() + " " + (int) at.y() + " " + (int) at.z())
+                .sorted().collect(Collectors.joining(";")));
+    }
+
+    private void loadWhole(String text) {
+        for (String corner : text.split(";", 300)) {
+            String[] at = corner.split(" ", 4);
+            if (at.length != 3) continue;
+            try {
+                whole.add(new Vec3(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])));
+            } catch (NumberFormatException damaged) {
+                // Nothing is said about that chest until it was opened once more.
+            }
         }
     }
 
@@ -227,6 +335,8 @@ public final class IslandChests implements Feature {
             stop();
             book = new ChestBook();
             tracker.removeLabel(LABEL);
+            tracker.removeLabel(WHOLE);
+            whole.clear();
             publish();
             location();
             return "Forgot this profile’s island chests.";

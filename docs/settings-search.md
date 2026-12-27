@@ -126,7 +126,8 @@ Features stay on; their loud parts start off. What Marc picked in `decisions.md`
 
 There is one line above the action bar. A new line waits until the one on screen was there for 1.5 seconds, at most three
 wait, and one that waited five seconds is dropped, or later if a long urgent line was in the way. The same words from the same feature with another number take the place of
-the old ones. The narrator reads a line when it shows. `/sbu recent` also lists what was dropped.
+the old ones. The narrator reads a line when it shows. `/sbu recent` also lists what was dropped. In chat, the mod's name in front
+of a line says [who wrote it](everyday.md#who-wrote-this-line).
 
 `Alerts.urgent` shows at once and keeps all of its time. A line it cuts off comes back after it. Use it only for:
 

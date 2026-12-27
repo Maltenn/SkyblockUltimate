@@ -36,6 +36,8 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
     public static final Setting<String> MOB = Setting.text(PREFIX + "mob", "");
     public static final Setting<String> COINS = Setting.text(PREFIX + "coins", "");
     public static final Setting<String> ROUTES = Setting.text(PREFIX + "routes", "");
+    /** Not a sound, but the same wish: to be called while another window is in front. */
+    public static final Setting<Boolean> FLASH = Alerts.FLASH;
     public static final Setting<Boolean> WARN_MISSING = Setting.toggle(PREFIX + "warn_missing", true);
 
     /** What was last reported as invalid: a warp or a move of the volume slider says it no second time. */

@@ -15,14 +15,14 @@ class KuudraStepsTest {
             assertEquals("", run.step());
             run.elle(KuudraPrePatterns.START.examples().getFirst());
             assertEquals(tier == 5 ? List.of("supplies", "build", "eaten", "pods", "dps", "lair")
-                    : List.of("supplies", "build", tier < 3 ? "dps" : "stun"), run.remaining());
+                    : List.of("supplies", "build", tier < 3 ? "fuel" : "stun"), run.remaining());
             run.phase("build");
             run.phase("supplies");
             run.eaten("TooSoon");
             run.pod();
             assertEquals("build", run.step());
             run.phase("fuel");
-            assertEquals(tier == 5 ? "eaten" : tier < 3 ? "dps" : "stun", run.step());
+            assertEquals(tier == 5 ? "eaten" : tier < 3 ? "fuel" : "stun", run.step());
             run.eaten("Alex");
             run.eaten("Other");
             if (tier >= 3) {
@@ -32,7 +32,7 @@ class KuudraStepsTest {
             run.pod();
             run.phase("fuel");
             run.eaten("Late");
-            assertEquals("dps", run.step());
+            assertEquals(tier < 3 ? "fuel" : "dps", run.step());
             run.elle(KuudraPatterns.CLEARED.examples().getFirst());
             assertEquals(tier == 5 ? "lair" : "done", run.step());
             run.phase("done");
@@ -50,5 +50,10 @@ class KuudraStepsTest {
         assertEquals("dps", run.step());
         run.tier(5);
         assertEquals("eaten", run.step());
+        run = new KuudraSteps();
+        run.elle(KuudraPrePatterns.START.examples().getFirst());
+        run.phase("fuel");
+        run.tier(2);
+        assertEquals("fuel", run.step());
     }
 }

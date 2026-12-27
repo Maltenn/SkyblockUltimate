@@ -150,4 +150,30 @@ class SkyblockCalendarTest {
                         SkyblockCalendar.ordinal(13), SkyblockCalendar.ordinal(21), SkyblockCalendar.ordinal(22),
                         SkyblockCalendar.ordinal(31)));
     }
+
+    /** Open for all of real December, so nothing about it is "in 2d" or starts again within the month. */
+    @Test
+    void jerrysWorkshopIsOpenAllDecember() {
+        var workshop = SkyblockEvent.JERRYS_WORKSHOP;
+        for (int year = 2024; year < 2036; year++) {
+            Instant from = Instant.parse(year + "-12-01T05:00:00Z");
+            Instant to = Instant.parse(year + 1 + "-01-01T05:00:00Z");
+            var december = workshop.current(from);
+            assertFalse(december.start().isAfter(from));
+            assertFalse(december.end().isBefore(to));
+            for (Instant now = from.minusSeconds(200_000); now.isBefore(to.plusSeconds(200_000)); now = now.plusSeconds(7_000)) {
+                var window = workshop.current(now);
+                assertTrue(now.isBefore(window.end()));
+                if (!now.isBefore(from) && now.isBefore(to)) assertEquals(december, window);
+                // One opening is told once: the same window as long as it runs.
+                if (december.isActive(now)) assertEquals(december, window);
+                // Late Winter alone keeps its dates, and the next opening never overlaps this one.
+                boolean lateWinter = SkyblockCalendar.at(now).date().season() == Season.LATE_WINTER;
+                if (lateWinter) assertTrue(window.isActive(now));
+                assertTrue(workshop.following(now).start().isAfter(window.end()));
+            }
+        }
+        assertEquals(Instant.parse("2027-01-04T11:35:00Z").getEpochSecond() / 86_400,
+                workshop.following(Instant.parse("2026-12-14T10:00:00Z")).start().getEpochSecond() / 86_400);
+    }
 }

@@ -342,7 +342,7 @@ class FarmAlertsTest {
     @Test void theTaskbarFlashesOncePerContestWhenAsked() {
         contest("2m");
         assertFalse(game.alerts().contains("attention"), "off by default");
-        settings.set(ContestWatch.FLASH, true);
+        settings.set(io.github.maltenn.skyblockultimate.api.alert.Alerts.FLASH, true);
         now = now.plusSeconds(3600);
         contest("2m");
         contest("1m");

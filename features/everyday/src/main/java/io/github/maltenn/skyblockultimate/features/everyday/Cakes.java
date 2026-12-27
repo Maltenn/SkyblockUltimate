@@ -282,7 +282,10 @@ public final class Cakes implements Feature {
             } else if (settings.get(REMINDER) && book.remindedYear != year) {
                 book.remindedYear = year;
                 save();
-                ctx.service(Alerts.class).line("New Year Cake: visit the Baker", 4);
+                // The clock may have sent the player there a minute ago.
+                if (!OneVoice.of(ctx).told(OneVoice.NEW_YEAR_CAKE, Duration.ofMinutes(10))) {
+                    ctx.service(Alerts.class).line("New Year Cake: visit the Baker", 4);
+                }
             }
         }
         long wait = Duration.between(now, window.start()).getSeconds();

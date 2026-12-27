@@ -60,20 +60,20 @@ class WholeRunTest {
     void fourRunsInARow(@TempDir Path folder) throws java.io.IOException {
         var screen = new RunScreen(folder);
         screen.enter("77CK", "F1");
-        clear(screen, false, false, true);
+        clear(screen, false, false, true, "Next  You come back by yourself");
         bonzo(screen);
         over(screen, 30);
         screen.enter("12AB", "F5");
-        clear(screen, false, true, false);
+        clear(screen, false, true, false, BOSS);
         livid(screen);
         over(screen, 0);
         screen.enter("80D", "F7");
-        clear(screen, true, false, true);
+        clear(screen, true, false, true, BOSS);
         necron(screen, true, false);
         end(screen, "Maxor, Storm, Goldor, and Necron");
         over(screen, 30);
         screen.enter("41F", "M7");
-        clear(screen, true, false, false);
+        clear(screen, true, false, false, BOSS);
         necron(screen, false, true);
         dragons(screen);
         over(screen, 0);
@@ -81,6 +81,8 @@ class WholeRunTest {
         java.nio.file.Files.write(Path.of("build", "whole-run.txt"), screen.log);
         assertEquals(List.of(), screen.game.errors());
     }
+
+    private static final String BOSS = "Next  You come back when the boss starts";
 
     /** What must hold for every run, then out to the Dungeon Hub. */
     private static void over(RunScreen screen, int savers) {
@@ -103,7 +105,7 @@ class WholeRunTest {
     }
 
     /** The clear as a party plays it: keys, a blessing, milestones, a death, a mask, a failed puzzle, Blood. */
-    private static void clear(RunScreen screen, boolean mimic, boolean rejoin, boolean mask) {
+    private static void clear(RunScreen screen, boolean mimic, boolean rejoin, boolean mask, String ghost) {
         screen.tab(0, 0, 0, 0);
         screen.say("Player2 is now ready!", "[MVP+] Me is now ready!",
                 "[MVP+] Me has started the dungeon countdown. The dungeon will begin in 1 minute.");
@@ -126,7 +128,7 @@ class WholeRunTest {
         screen.dead("Me", true);
         screen.tab(9, 24, 2, 1, "Water Board: [✦]", "???: [✦]");
         screen.seconds(12);
-        assertEquals("", screen.card("dungeons.copilot"), "no advice for a ghost");
+        assertEquals(ghost, screen.card("dungeons.copilot"), "the way back, and nothing else");
         assertTrue(screen.card("dungeons.teammates").contains("Dead"), screen.cards.toString());
         screen.say(" ❣ You were revived by Player5!");
         screen.dead("Me", false);
@@ -233,7 +235,7 @@ class WholeRunTest {
             screen.say(" ☠ You were crushed by Necron and became a ghost.");
             screen.dead("Me", true);
             screen.seconds(30);
-            assertEquals("", screen.card("dungeons.copilot"), "no advice for a ghost");
+            assertEquals("", screen.card("dungeons.copilot"), "nobody has a Revive Stone");
         } else {
             screen.seconds(30);
         }

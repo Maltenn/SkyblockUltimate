@@ -5,8 +5,6 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
-import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
@@ -19,7 +17,6 @@ import java.time.InstantSource;
 /** Says once that the group from the Party Finder is complete, for whoever waits in another menu or window. */
 @RegisterFeature(id = "everyday.party_full")
 public final class PartyFull implements Feature {
-    public static final Setting<Boolean> FLASH = Setting.toggle("everyday.party_full.flash", false);
     private static final int CATACOMBS = 5, KUUDRA = 4;
     /** Without news from the Party Finder for this long, the group is no longer waiting. */
     static final long OPEN_MILLIS = 60 * 60_000;
@@ -40,7 +37,6 @@ public final class PartyFull implements Feature {
     @Override
     public void activate(FeatureContext context) {
         var values = context.service(Values.class);
-        var settings = context.service(Settings.class);
         var alerts = context.service(Alerts.class);
         var chat = context.service(ChatPatterns.class);
         clock = context.service(InstantSource.class);
@@ -75,7 +71,7 @@ public final class PartyFull implements Feature {
             group.told = true;
             alerts.line("Party full · " + here + " of " + group.size, 6);
             alerts.sound(Alerts.Sound.BELL);
-            if (settings.get(FLASH)) alerts.attention();
+            alerts.attention();
         });
     }
 

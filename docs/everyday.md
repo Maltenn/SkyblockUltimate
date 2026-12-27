@@ -108,7 +108,8 @@ cover the pages you have opened, and the entries say so. Another profile shows t
 the viewer on it, with one line per entry.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
-example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other profiles
+example `/sbu pv alpha-Apple`. Two profiles of one name, such as those of two accounts in one co-op, are `Apple` for the
+account you play and `Apple-other` for the other one. The current profile keeps a tracker sheet. Other profiles
 retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
 setting. The viewer defaults on and `everyday.profile.profiles_kept` defaults to 12 (1–30).
 
@@ -213,6 +214,8 @@ names it as the game does, by the year the ballot closes (`Derpy Y537` opens in 
 Jerry's timer runs without a Calendar visit. His borrowed perks change every six hours,
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
 mayor for that step, also after a warp. The order is random, so the name clears at each rotation.
+
+**A new mayor** is told on the login card ([Waiting for you](#waiting-for-you-everydaywaiting)). Jerry's six hour steps are not.
 
 **Minister in the calendar** (`everyday.mayor.calendar`, on): Calendar and Events lists only the mayor's
 perks, so the minister and their one perk follow under them in the same tooltip. The lines stay away while the
@@ -696,9 +699,11 @@ Reindrake tracking belong to separate features.
 ## Jerry's Workshop (#856, `everyday.winter`)
 
 Event Timers reminds you before Late Winter 1. Its `event.jerrys_workshop.seconds` and
-`.active` follow Late Winter 1–31 only. On the island the tab countdown takes priority,
+`.active` follow Late Winter 1–31 and all of real December: one opening, joined with every Late Winter that touches it, so nothing
+counts down to an island that is open. December is counted in US Eastern, as the Advent Calendar is; its first and last hours
+were never watched. On the island the tab countdown takes priority,
 including bonus openings. Without it we use the calendar end during Late Winter except
-in real December (UTC). Arriving inside the warning window stays quiet.
+in real December. Arriving inside the warning window stays quiet.
 
 The card shows closing time in the last 30 minutes, the latest Reindrake summoner for
 90 seconds and defense after your total damage becomes positive. A double counts twice.
@@ -956,7 +961,11 @@ and Skysoft get them from a server of their own.
 **Dark Auction and the purse** (`AuctionEntry`, #1437): the door asks for 400,000 coins in the purse. With less, the event's
 name says so from five minutes before the start, on the card and in the one reminder: `Dark Auction · bring 400k in 4m 10s`.
 No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest
-(in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
+(in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. On those two the event has no reminder and no place on the card; its
+values and triggers go on. The amount is from both wikis; nobody has recorded being turned away at the door.
+
+**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m 0s`, and the cake counter leaves its own
+line out for ten minutes. Its last call ten minutes before the end stays. On Stranded the event keeps its name.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
@@ -1188,7 +1197,8 @@ Manage Auctions is the truth: every page you open replaces what was known of it.
 for collecting, and are left out while one auction only ran out of time, as only the menu says whether it sold. No text is
 known for taking an unsold item back, so opening that auction counts as done; Manage Auctions brings it back if it was not.
 Saved per profile, forgotten after 14 days without a look. Bids you won are not counted. Values: `auctions.to_collect` and
-`auctions.to_collect_coins`.
+`auctions.to_collect_coins`. In a co-op anybody can collect for all. There those you saw a day ago or more stand in a line of
+their own, "Seen 2d ago" instead of "To collect", and `auctions.to_collect_seen_days` has the days since the last of them. Manage Auctions makes it sure again.
 
 ## Waiting for you (`everyday.waiting`)
 
@@ -1199,6 +1209,8 @@ Waiting for you
 Auctions      3 to collect · 12.4M
 Forge             2 items ready
 Forge               3 free slots
+New mayor         Cole + Paul
+Now    Mining Fiesta, Forge 25% faster
 Composter              Empty
 Minions            ~7 of 12 full
 Open today   Fetchur, Experiments
@@ -1212,6 +1224,12 @@ Open today   Fetchur, Experiments
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
   Collection rewards, Enchanted Clock boosts.
+- **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, and one row more: two things their perks are
+  good for, or what ended when that is this player's and nothing new is. Under Jerry, perks he brings back for six hours do not count as ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
+  14 days (50 XP gains of a skill on one island, 10 in Fishing), and perks that matter to everybody. While none of it is known, the two biggest. Playing when it changes, or
+  back within half an hour: one line, `New mayor · Cole + Paul · /sbu today`, after a run or fight, on one profile only. The first mayor a profile meets is
+  no news, and neither is the old one under the new year's date, which the election data can show for a while.
+  `/sbu today` always names the mayor with up to four uses, and what ended while it is news.
 - **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
 - **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
   last three count as open again 24 hours after the last time, whatever hour they reset at.
@@ -1234,7 +1252,7 @@ With the feature or the card switched off they all speak as before.
 
 **What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the
 clock while you are away; minions say `~`, since somebody may have emptied one, and only minions you opened in the last 30 days
-count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
+(one day in a co-op) count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
 once. Kat counts as free from the moment you collect a pet until you open her menu again: no text says that she took one. Things given up are left out: the
 Composter after a week, the Forge after two, shop upgrades after a month. Visitors are left out, as they are only known in the Garden.
 
@@ -1297,7 +1315,21 @@ game's: only Fabric's screen events are used, and on any error the first click l
 is at stake, taken from `player.fight`. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
 run stats and Kuudra splits; with those switched off it still asks after the run.
 
+## Who wrote this line
+
+Every chat line of the mod starts with `[SBU]`. Point at that name with the chat open: it says which feature wrote the line. A click
+opens the settings of that feature, where it can be changed or turned off. A line of your own rule names the rule, and a click opens
+the rule editor. Answers to a command and other lines of the mod itself have nothing to open. Buttons and hover texts a feature puts
+into its line work as before. The click runs `/sbu settings <feature>` on your own client: nothing goes to the server.
+
+For developers: a feature gets this by itself, through its `Alerts`, `Links`, `HelpOffers` or `ModCommands`. In `platform` a line is
+written with `OwnChat` (`mod(...)` for the mod itself) or `alerts().forFeature(id)`; `OwnChatTest` and `AlertSpeakerTest` stop
+anything else. Not checked in the game yet (`chat` game test, `speaker`).
+
 ## Recent alerts (`/sbu recent`)
+
+Also behind **Recent** beside **Changed** in the settings (in a small window: search the settings for `alerts`). `/sbu alerts` names
+both this list and the price alerts; with more words after it, it is about prices as before.
 
 What the mod told you this session, newest first, up to 120: the words, how long ago and which feature said it. A sound stands
 there only when it came without words. Beside the chosen one are the feature's own switch and up to six of its settings, those
@@ -3197,6 +3229,9 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
   `dungeons.quiz=file:quiz.ogg 0.7; rule:drop=game:entity.player.levelup`.
   Invalid entries are skipped and named in chat.
 - `warn_missing` defaults on. Turn it off to hide missing sound warnings.
+- `flash` (off) flashes the taskbar icon when a party is full or a Jacob's contest is about to start and another window is in front.
+  It is one switch for every feature that calls `Alerts.attention()`. That is for news the player waits for, never for a mob, a full
+  inventory or anything else that tells someone away from the game when to act ([rules](research/hypixel-rules.md)).
 
 ### Not verified yet
 
@@ -3310,7 +3345,8 @@ This excludes lootshare against a particular mob (fishing and Diana), inferring 
 ## Party is full (`everyday.party_full`)
 
 `Party full · 5 of 5` and a soft sound, once, when your Party Finder group has everyone: five for the Catacombs, four for Kuudra. It
-also works in a group you joined. `everyday.party_full.flash` (off) flashes the taskbar icon while another window is in front.
+also works in a group you joined. **Flash the taskbar too** (`everyday.sounds.flash`, off) flashes
+the taskbar icon while another window is in front.
 
 - **The count is the official Mod API's roster,** never chat. Without it there is no line.
 - **A group is open** from Hypixel's `queued in the ... finder!` line, or from the first `joined the group!` line, until it is

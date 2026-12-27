@@ -2,12 +2,14 @@ package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import java.util.*;
+import java.util.function.Predicate;
 
 final class ProfileBook implements SheetSource {
     private final LinkedHashMap<String, ProfileSheet> sheets = new LinkedHashMap<>();
     private ProfileSheet current = ProfileSheet.empty("", "");
     private int cap;
     private boolean passing;
+    private Predicate<String> mine = key -> false;
 
     ProfileBook(String json, int cap) {
         for (var sheet : ProfileSheetCodec.summaries(json)) sheets.put(sheet.key(), sheet.summary());
@@ -51,6 +53,18 @@ final class ProfileBook implements SheetSource {
         }
         return false;
     }
+    /** What tells sheets of one name apart: see {@link ProfileCommand#others}. The account that plays keeps the plain name. */
+    Map<String, String> others() {
+        return ProfileCommand.others(profiles().stream().sorted(Comparator.comparingInt(this::rank)).toList());
+    }
+
+    private int rank(ProfileSheet sheet) {
+        return sheet.key().equals(current.key()) ? 0 : mine.test(sheet.key()) ? 1 : Profiles.isMember(sheet.key()) ? 3 : 2;
+    }
+
+    /** Which keys of a second account are those of the account that plays. */
+    void mine(Predicate<String> keys) { mine = keys; }
+
     int count() { return sheets.size(); }
     String save() { return ProfileSheetCodec.save(sheets.values().stream().map(ProfileSheet::summary).toList()); }
     @Override public Optional<ProfileSheet> own(String key) { return Optional.ofNullable(sheets.get(key)); }

@@ -40,6 +40,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     private Hover hover;
     private CraftCostLines.View view;
     private BazaarTax tax;
+    private Values values;
 
     @Override public void activate(FeatureContext context) {
         graph = context.service(CraftCosts.class);
@@ -47,7 +48,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         prices = context.service(Prices.class);
         tax = context.service(BazaarTax.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         item = context.own(values.publish(ITEM));
         last = context.own(values.publish(LAST));
         saving = context.own(values.publish(SAVING));
@@ -62,6 +63,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         context.own(settings.onChange(PROFIT, ignored -> reset()));
         context.own(settings.onChange(MIN_SAVING, ignored -> reset()));
         context.own(values.observe(BazaarTax.PERCENT, ignored -> reset()));
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> reset()));
         context.own(settings.onChange(PriceTooltips.STACK, ignored -> reset()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
     }
@@ -111,17 +113,17 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     }
 
     private double sale(String key, int count) {
-        return sale(prices, tax.points(), key, count);
+        return sale(prices, tax.points(), AuctionFees.claimRate(values), key, count);
     }
 
     /** What selling pays after Bazaar tax or auction fees, 0 without a price. */
-    static double sale(Prices prices, long tax, String key, int count) {
+    static double sale(Prices prices, long tax, double claim, String key, int count) {
         var sell = prices.bazaarSell(key);
         if (sell.isPresent()) return sell.getAsDouble() * count * (1 - tax / 10000.0);
         var clean = prices.cleanBin(key);
         var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : prices.lowestBin(key);
         return ListingQuote.quote(bin, OptionalDouble.empty(), OptionalDouble.empty(),
-                count, true, false, "exact", 0).net();
+                count, true, false, "exact", 0, claim).net();
     }
 
     private void publish(String key) {

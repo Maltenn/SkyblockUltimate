@@ -94,6 +94,7 @@ public final class Equipment implements Feature {
         var reading = reader.read(contents.menu().orElseThrow());
         var worn = worn().orElse(null);
         if (reading.isEmpty() || worn == null) return;
+        worn.note(contents);
         priced = contents.items();
         var upgraded = new EnumMap<WornKind, Double>(WornKind.class);
         for (var kind : reading.get().slots().keySet()) {

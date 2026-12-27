@@ -68,6 +68,27 @@ class CatalogItemUpgradesTest {
         assertTrue(upgrades.catacombsLevel("STICK").isEmpty());
     }
 
+    /** The two fields do not come together: the Arack has only the price, the Axe of the Shredded only the level. */
+    @Test
+    void whichItemsMalikConverts() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"ARACK","material":"IRON_SWORD","can_auction":true,
+                    "dungeon_item_conversion_cost":{"essence_type":"SPIDER","amount":30}},
+                  {"id":"AXE_OF_THE_SHREDDED","material":"DIAMOND_AXE","catacombs_requirements":[
+                    {"type":"DUNGEON_SKILL","dungeon_type":"CATACOMBS","level":25}]},
+                  {"id":"LIVID_DAGGER","material":"IRON_SWORD","dungeon_item":true},
+                  {"id":"ODD","material":"STICK","dungeon_item_conversion_cost":"x"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertTrue(upgrades.dungeonConvertible("arack"));
+        assertEquals(Optional.of(true), upgrades.auctionable("ARACK"), "the other flags stay");
+        assertFalse(upgrades.dungeonConvertible("AXE_OF_THE_SHREDDED"));
+        assertFalse(upgrades.dungeonConvertible("LIVID_DAGGER"));
+        assertFalse(upgrades.dungeonConvertible("ODD"));
+        assertFalse(upgrades.dungeonConvertible("STICK"));
+    }
+
     private static UpgradeCost gems(String id, int amount) {
         return new UpgradeCost(UpgradeCost.Kind.ITEM, id, amount);
     }

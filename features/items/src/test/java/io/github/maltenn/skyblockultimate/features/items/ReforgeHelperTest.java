@@ -74,11 +74,11 @@ class ReforgeHelperTest {
         assertEquals(8, descriptor.settings().get().size());
         open("Reforge Item");
         show(sword(""), false);
-        assertEquals("Withered", values.get(BEST).orElseThrow());
+        assertEquals("Fabled", values.get(BEST).orElseThrow());
         var level = values.publish(MINING);
         level.set(5L);
         String card = show(sword(""), false);
-        assertTrue(card.contains("Mining 30 required"), card);
+        assertTrue(card.contains("Mining 22 required"), card);
         assertEquals("Spicy", values.get(BEST).orElseThrow());
         game.kernel().settings().set(PANEL, false);
         assertFalse(show(sword(""), false).contains("Target"));
@@ -87,8 +87,11 @@ class ReforgeHelperTest {
 
     @Test void hoverAndRoll() {
         var tools = game.services().tooltips();
-        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Withered +120 Strength"));
-        assertEquals(4, tools.lines(sword(""), true).size());
+        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Fabled +45 Strength, +40 Crit Damage"));
+        var held = tools.lines(sword(""), true);
+        assertEquals(2, held.size(), "one line, and one more with Shift: " + held);
+        assertTrue(held.getLast().text().matches(".* · Mining 22 · stone · or \\S+, \\S+"), held.getLast().text());
+        assertFalse(held.getLast().text().contains("Strength"), "the stats stand in the first line already");
         assertTrue(tools.lines(pet()).isEmpty());
         open("Anvil");
         assertFalse(show(sword("gentle"), false).contains("Target"));
@@ -121,9 +124,9 @@ class ReforgeHelperTest {
         var tools = game.services().tooltips();
         var stack = sword("gentle");
         var first = tools.lines(stack);
-        assertTrue(first.getFirst().text().contains("Withered"));
+        assertTrue(first.getFirst().text().contains("Fabled"));
         assertEquals(first, tools.lines(stack));
-        assertEquals(4, tools.lines(stack, true).size());
+        assertEquals(2, tools.lines(stack, true).size());
         assertEquals(1, tools.lines(stack, false).size());
         var level = values.publish(MINING);
         level.set(5L);
@@ -192,5 +195,50 @@ class ReforgeHelperTest {
         assertFalse(show(sword("fabled"), false).contains("rolling replaces"));
         assertFalse(marked(22));
         assertEquals(1, Collections.frequency(events, "reforge.stone_overwrite"));
+    }
+
+    private static final String ANCIENT = "Strength: +65 (+25); Crit Damage: +54% (+24%)";
+
+    @Test void aStoneThatFitsIsNoReasonToRoll() {
+        var boots = ReforgeVerdictTest.piece("POWER_WITHER_BOOTS", "Ancient", "LEGENDARY DUNGEON BOOTS", ANCIENT);
+        game.prices().name("PRECURSOR_GEAR", "Precursor Gear").bazaar("PRECURSOR_GEAR", 420_000, 400_000);
+        open("Reforge Item");
+        String card = show(boots, false);
+        assertTrue(card.contains("Rolling replaces the stone reforge Ancient (~420k)"), card);
+        assertTrue(card.contains("Good for damage"), card);
+        for (String word : List.of("You want", "Fierce", "Click one", "rolls")) assertFalse(card.contains(word), card);
+        assertEquals("Ancient", values.get(BEST).orElseThrow());
+        assertEquals(0, Collections.frequency(events, "reforge.target_reached"));
+        game.kernel().settings().set(FOCUS, "crit_damage");
+        assertFalse(show(boots, false).contains("You want"));
+    }
+
+    @Test void noCoinsForStonesWithoutAMarket() {
+        var boots = ReforgeVerdictTest.piece("POWER_WITHER_BOOTS", "Ancient", "LEGENDARY DUNGEON BOOTS", ANCIENT);
+        var fierce = ReforgeVerdictTest.piece("POWER_WITHER_HELMET", "Fierce", "LEGENDARY DUNGEON HELMET",
+                "Strength: +50 (+10); Crit Damage: +48% (+18%)");
+        game.prices().name("PRECURSOR_GEAR", "Precursor Gear").bazaar("PRECURSOR_GEAR", 420_000, 400_000)
+                .valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        open("Reforge Item");
+        assertFalse(show(boots, false).contains("420k"));
+        var tools = game.services().tooltips();
+        assertTrue(tools.lines(fierce, true).toString().contains("from Necron"), tools.lines(fierce, true).toString());
+        values.publish(SackStock.STOCK).set(new SackStock(List.of(
+                new SackStock.Entry("Precursor Gear", Optional.of("PRECURSOR_GEAR"), 2, true, 0))));
+        assertTrue(tools.lines(fierce, true).toString().contains("2 in sacks"));
+        assertFalse(tools.lines(fierce, true).toString().contains("420"));
+    }
+
+    @Test void theCatacombsLevelComesFromWhatIsWorn() {
+        var tools = game.services().tooltips();
+        var fierce = ReforgeVerdictTest.piece("POWER_WITHER_HELMET", "Fierce", "LEGENDARY DUNGEON HELMET",
+                "Strength: +50 (+10); Crit Damage: +48% (+18%)");
+        assertTrue(tools.lines(fierce).getFirst().text().contains("per Catacombs level"));
+        var boots = values.publish(SkyblockValues.ARMOR_BOOTS);
+        boots.set(ReforgeVerdictTest.piece("POWER_WITHER_BOOTS", "Ancient", "LEGENDARY DUNGEON BOOTS", ANCIENT));
+        assertEquals("Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage", tools.lines(fierce).getFirst().text());
+        game.warp("mini2", "combat_1", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage", tools.lines(fierce).getFirst().text());
+        boots.close();
     }
 }

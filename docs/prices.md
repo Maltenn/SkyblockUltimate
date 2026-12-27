@@ -212,15 +212,15 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
-| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: what gear can still take, cheapest first with today's cost, and the enchantments it has no level of | `upgrade_audit.enchants` (on) |
+| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, cheapest first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
-| `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
-| `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
+| `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
+| `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
@@ -340,7 +340,9 @@ no edit with colours off. Set `descriptions` to `books` (default), `always` or `
 
 Hold Shift for one estimate using one maximum-level Bazaar book per below-cap normal
 enchant, instant buy first and instant sell as fallback. Missing prices give `?`. The
-estimate excludes ultimate and stacking enchants, anvil costs and missing enchants.
+estimate excludes ultimate and stacking enchants, anvil costs and missing enchants. On a profile without a market it only says how many are left.
+On gear the line is left out while [Missing upgrades](#missing-upgrades-itemsupgrade_audit) lists the enchantments on the same
+Shift (`upgrade_audit.enchants`): it names every next level with its price. Books keep the line, and the values below stay.
 
 ### Values
 
@@ -351,7 +353,7 @@ Player rules can read these on held-item changes. All clear when the hand is emp
 | `items.held_ultimate` | Shown name and numeral, or title-cased ID without lore. Absent without an ultimate |
 | `items.held_enchants_max` | Count graded maximum |
 | `items.held_enchants_below_max` | Below-cap normal enchants with known caps |
-| `items.held_enchant_cost_to_max` | Whole coins, absent if any required price or cap is unknown |
+| `items.held_enchant_cost_to_max` | Whole coins, absent if any required price or cap is unknown, or without a market |
 
 ### Not verified yet
 
@@ -368,25 +370,49 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 
 ## Missing upgrades (`items.upgrade_audit`)
 
-Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
-the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
+Hold Shift on gear: what it can take next, cheapest first, with the sum in the title (`+` when a part has no price, is
+your choice, or several fit) and how far the purse goes down the list (`purse: first 3 of 9`). Five rows, then
+`+N more` with their sum. A part without a price says `no price` and is never counted as free.
 
-- everything: Recombobulator, unless Hypixel's item list says it never takes one (Book of Progression, Runebook, Voter's
-  Badges and others), and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
-  vacuum says so, so none of them is missing one);
-- weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
-- Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
-  Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
-- stars, master stars once the item has its first (they only count in Master Mode), and gem slots that are open and empty or still locked, from Hypixel's item list, with the
-  cost of the essence, gems and coins.
+- **From the table**: enchantments the Enchantment Table still gives, missing or below its top level. They cost
+  experience only, so they come first and have no price.
+- **Next level** of every enchantment on the item. The price is the cheapest of four ways: the book of that level, lower
+  books combined (`4 V books`), one more book of the level the item has (`1 IV book`), or the item that gives the last
+  level (`Critical VII (Pointy Eye)`, Turbo Gourds for Turbo crops). Books only combine where a source says so
+  (`EnchantTable`), and only offers count: a buy order nobody answers is no price. Enchantments that grow by use
+  (Champion, Compact and so on) are left out.
+- **Missing enchantments** from books, with what the first level costs. Those that conflict with one on the item are left
+  out, of several that exclude each other it says `Execute or Prosecute` or `Any Protection`, and an ultimate is
+  `your choice`. One For All has none missing. A book that one job needs (`data/items/enchant_jobs.tsv`: Pesterminator,
+  Green Thumb, Ice Cold, Forest Pledge) is only missing on a piece of that job, as the reforge advice reads it; a level
+  the player put on still gets its next one. The table gives Looting V to tools as well, but a bought level is named on
+  swords, bows and gauntlets only. A farming tool lacks the Turbo book of its own crop: where the id does not say the
+  crop, the row has no price and no part to buy.
+- Recombobulator, unless Hypixel's item list says it never takes one, the piece is Very Special, or it is an accessory
+  that gains no Accessory Power from it (Mythic and Special ones); a reforge when it has none and its lore says
+  `This item can be reforged!`, at the blacksmith's 500 coins a roll (which one is the reforge advice's part); Hot
+  Potato Books, then Fuming ones, never the other way; Farming for Dummies, Bookworm, Wet Book, Polarvoid Book, Wood
+  Singularity, Mana Disintegrator and Silex on the tools that take them; an Enrichment on Legendary and Mythic
+  accessories.
+- Stars from Hypixel's item list: a dungeon item's first three, then the last two; elsewhere the next one, then the
+  rest. An item that Malik has to make a dungeon item first gets none: those are the items with a
+  `dungeon_item_conversion_cost` in the list (`ItemUpgrades.dungeonConvertible`), not those with a Catacombs level. Open gem slots at the cheapest Fine gem that
+  fits, locked ones at what opening them takes.
+- **Last**, one line outside the sum: The Art of War, The Art of Peace, more master stars once begun, and everything from
+  20M on. The order follows [item-upgrades.md](game/guides/item-upgrades.md).
 
-The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
-books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
-several that exclude each other (Luck and Chance are part of Looting since 0.27.3 and never named) it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
-missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
+On Ironman, Stranded and Bingo there are no market prices and no ways to compare, only the parts. Switch the
+enchantments off with `upgrade_audit.enchants`. It says what fits, not what is worth having for a build.
 
-On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
-advice.
+**Gear upgrades**, a small button beside the player's own inventory, opens the same steps for the worn armor, the
+equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, cheapest first, with the
+piece named and one purse line for all. Pieces below Rare are left out, and so is everything under **Last** and what is
+your choice. Hovering a row shows what to buy, a click puts it on the [buy list](#buy-list-itemsshopping_list) or takes it
+off again, and two pieces that need the same part add up. After a restart the rows find their parts on the buy list
+again, so the first click still takes one off. It sends nothing. Without a market the value is the mob that drops the
+part, as far as the bundled list knows. Equipment is known once `/equipment` was open or a piece was put on with it in
+the inventory: its upgrades are kept with the profile (`WornFacts`); the hint to open it stands only while a slot is unread. The button is not there when nothing is left to
+do; switch it off with `upgrade_audit.panel`. The list is worked out when the inventory opens, never while playing.
 
 Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
 read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebuild it with
@@ -1530,6 +1556,9 @@ the old item sells at its quoted value.
 
 ### Not done yet
 
+**Full bag.** Upgrades and recombobulators come first. New accessories follow under **Needs a slot**, without a rank number on their grey
+dye, and `best` and the price trigger only name what can be done now. What Jacobus asks for more slots is left out: his menu is in no recording.
+
 **Rows.** Point at one to compare its tiers and light up its slot in the bag. The list turns to its next rows on a click on
 `1–6 of 43 · more`. On NPC profiles a click asks to open the wiki page set in Wiki lookup. **Not enriched** names what has no enrichment.
 
@@ -1554,9 +1583,10 @@ for fresh numbers if AP was zero or unknown when the page was read.
 In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
 requirement if shown and focus comparison if known. The panel counts learned and missing
 powers across visited pages. It shows the cheapest priced power and a total only when all
-missing stones have prices. The three cheapest are listed: click one to open the Bazaar on its stone
+missing stones have prices. The three cheapest are listed, in plain colour, because cheap is no advice: click one to open the Bazaar on its stone
 (`bazaar_click`, on), one command per click. Each quote uses Bazaar instant buy first, then lowest BIN.
-A stone without a quote shows no price row. Slot Text still owns the learned marks.
+A stone without a quote shows no price row. On a profile without a market there are no coins: the hover card says `9 stones · 4 in sacks`,
+`in storage` or the mob that drops them, where known. Slot Text still owns the learned marks.
 
 ### Settings
 
@@ -1588,18 +1618,45 @@ Powers in Loadouts.
 
 ## Reforge advice (#631, `items.reforge`)
 
-Hover supported gear to compare the current modifier with the highest ranked eligible
-option. Shift shows gains, costs and requirements. In Reforge Item, the card separates
-random rolls from stones. The Hex mixes both and marks a visible target stone blue.
-The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
-Green marks the target on the item. Red warns that rolling will replace a stone reforge.
-The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
+Hold Shift on gear. The line says one of four things, and nothing when there is nothing sure to say:
 
-Auto uses Strength + Crit Damage for weapons, armour, equipment and gauntlets, Mining
-Fortune for drills and pickaxes, Foraging Fortune for axes, Farming Fortune for hoes and
-vacuums, and Sea Creature Chance for rods with Fishing Speed breaking ties. Damage and
-EHP (Health + Defense) are simple sums of flat stats. Neither models actual combat.
-Options with equal scores sort by lower total cost, unknown last, then name.
+- `Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage` (blue): what is better. With Shift one more line: what it
+  costs and needs, and the names of the next ones (`2.1M · Mining 30 · stone · or Renowned`). The card at the Blacksmith
+  lists every choice with its stats.
+- `Reforge: Ancient · good for damage` (green).
+- `Reforge: none · Trashy · Mining 5 required` (yellow): your Mining level opens nothing for this piece yet.
+- `Reforge: Renowned · …` (grey): only what the stone does besides its stats, no advice.
+
+**Advice is right or silent.** `ReforgeVerdict.of(item, prices, mining, cata)` is the one place in `features/items` to ask whether a
+reforge is fine and what is better (`FITS`, `BETTER` with the options best first, `UNSURE`).
+
+- **What a piece is for** comes from its own stats without the brackets (books, reforge, gems, stars), so a random roll does not
+  count. Bows, farming tools and rods have one job. Mages and tanks are recognised by id, because many sets carry Intelligence or
+  only Health and Defense (an id prefix must not catch a weapon of the same name: Zombie Soldier is a set and a Cutlass). Utility weapons, plain early armor, pest gear, Blossom and the like get no advice.
+- **What fits a job** is our own list from the guides, `data/items/reforge_jobs.tsv`, with the page named per row: the best stones, the
+  good rolls, and what somebody picks for another reason (Crit Chance, a second stat). None of those is ever called worse.
+- **A stone on the piece stays.** No basic roll is suggested over it, and another stone only where the list says the one on it is a
+  step (Bustling to Mossy, Moil to Moonglade, Blooming to Rooted). With a stat of your own as `focus` another stone has to win by a
+  quarter in that stat, and only over a stone that does nothing besides its stats.
+- **Stones are suggested from Epic up**, and not on items with a reforge of their own (Midas, Blaze daggers).
+- **What a stone does besides its stats** is in `data/items/reforge_bonuses.tsv` (62 of the 93, after `reforgeAbility` in
+  NotEnoughUpdates-REPO, MIT). Two grow with a number we can read: Ancient gives +1 Crit Damage and Withered +1 Strength per Catacombs
+  level (our recordings: +24% and 170 + 24 at Catacombs 24). The level is read from the brackets of an Ancient or Withered piece you
+  wear or hold. Until then Ancient names the bonus instead of a wrong loss, and Withered is not suggested; it is from Catacombs 32.
+  With the level known, such a stone is only called better than a good roll when its numbers are no lower: Ancient gives up
+  Fierce's Crit Damage and has it back from about Catacombs 14.
+  The rest depends on the place, the mob or the moment (Heated, Glacial, Coldfused, Thorny and so on) and is never counted.
+
+At the Blacksmith the card names the roll to aim for and lists what suits the piece, stones apart. With a stone on the piece it only
+warns in red that a roll replaces it, and says when the stone is good. The Hex mixes both and marks a visible target stone blue.
+The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
+Green marks the target on the item. The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
+
+**Without a market** (`prices.valuation` NPC, as on Ironman) stones have no coin price. The line says `2 in sacks`, `1 in storage` or
+the mob that drops the stone, where our source table has it.
+
+Without a clear job the card lists everything by the stat in its corner and wants nothing. Damage and EHP (Health + Defense) are
+simple sums. Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
 The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
@@ -1622,7 +1679,7 @@ nine available basic rolls imply nine attempts on average.
 Under `items.reforge.`, `tooltip`, `panel`, `highlight`, `stones_at_blacksmith` and
 `warn_stone_overwrite` default on. `rows` defaults to 3 (1–8). Choose `focus` from
 auto, damage, ehp or an individual stat. Set `target` to a name or modifier, ignoring
-case. Empty picks the best basic at the Blacksmith and the best overall at The Hex. Click a reforge on
+case. Empty picks the right roll at the Blacksmith and the best overall at The Hex. Click a reforge on
 the card to aim for it with this one item, and click it again to go back. The click wins over `target`,
 needs an eligible reforge and lasts until the game closes.
 
@@ -1645,7 +1702,8 @@ Confirm modifier IDs and panel fit at smaller GUI sizes.
 
 ### Not done yet
 
-Ability text, conditional bonuses and Catacombs scaling are outside the ranking.
+Bonuses that depend on the place, the mob or the moment are named but not counted. Which stone suits a piece without a clear job,
+mining equipment (Royal, Blazing or Oxidizing) and pest gear is left to the player.
 
 ## NPC shop resale (#603, `items.npc_shop`)
 
@@ -1805,9 +1863,20 @@ the menu or switching worlds or profiles discards the watch. Catch totals and go
 are tracked per profile, with the current session shown in the panel.
 
 The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
-until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
+and rests its slot for 20 minutes, after those already resting, until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
 at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
+
+<a id="hitman-slots-after-the-last-look"></a>
+**After the last look** each meal egg that is replaced without a find takes one open slot off, as the
+[guide](game/guides/hoppity.md#hoppity-and-the-hitman) has it. When the last one goes, one line: `Hitman is full · eggs from now on are lost · /cf`,
+after a run or boss fight as `Hitman is full · /cf`, and not at a login later than five minutes. `Hitman should be full` and `about` stand for eggs
+somebody may have found while this game was not running on the profile. The next look into `/cf` replaces all of it. A look from before
+the end of the last Hunt says nothing about free slots any more, and its eggs count as `at least`. With Hoppity eggs off nobody follows the
+eggs, so the same goes for a look from before the last replaced egg of the running Hunt.
+
+Not checked live: that an egg goes to him at the moment it is replaced, and whether the extra eggs of the Rabbit Godfather Shard take slots
+too (then he is full earlier than we say). In a co-op we count your own finds.
 
 Open both milestone menus to learn their requirements. Claimable rewards light up.
 Factory targets use all-time production, shop targets use spending from Chocolate Shop.
@@ -1817,7 +1886,7 @@ Returning after a timer expired or a target was reached produces no catch-up ale
 
 ### Settings
 
-Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line`
+Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line` (ready or full)
 and `milestone_line` default on. `panel` defaults off: Chocolate Factory upgrades has that side of `/cf`. Choose `off`, `golden` or `all` (default) for `stray_alert`.
 `stray_sound` defaults to `ping` and `golden_sound` to `rare`. Both accept `ping`, `level_up`,
 `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` or `none`, with optional volume and pitch.
@@ -1831,12 +1900,12 @@ All names below start with `items.`.
 | Readout | Values |
 | --- | --- |
 | Strays | `strays_session`, `strays_total`, `strays_golden_session`, `strays_escaped_session`, `stray_chocolate_session`, `stray_seconds_session`, `stray_last` |
-| Hitman | `hitman_eggs`, `hitman_slots`, `hitman_slots_max`, `hitman_open_slots`, `hitman_next_slot_seconds`, `hitman_all_slots_seconds`, `hitman_cost_left`, `hitman_next_cost` |
+| Hitman | `hitman_eggs`, `hitman_slots`, `hitman_slots_max`, `hitman_open_slots`, `hitman_taken_since`, `hitman_full_since` (epoch seconds), `hitman_about`, `hitman_next_slot_seconds`, `hitman_all_slots_seconds`, `hitman_cost_left`, `hitman_next_cost` |
 | Milestones | `chocolate_all_time`, `chocolate_milestones_claimable`, `chocolate_next_milestone`, `chocolate_next_milestone_seconds`, `shop_next_milestone_left` |
 
 `stray_seen` supplies golden, kind and slot. `stray_caught` supplies rabbit, kind, chocolate,
 seconds and session count. `stray_escaped` supplies golden and count. `hitman_ready` gives
-eggs and open_slots even with its line muted. `hitman_claimed` reports count after two
+eggs and, when known, open_slots even with its line muted. `hitman_claimed` reports count after two
 quiet seconds. `chocolate_milestone_ready` gives kind and number when known. Only requirements
 are restored from saved menus. Reopen them to refresh claimable counts.
 
@@ -1948,8 +2017,10 @@ full star lists and prestige ingredients once each. For example, Hot Crimson Che
 555 Crimson Essence and nine Heavy Pearls for the original stars, then 150 essence and ten Kuudra
 Teeth for prestige, plus the Hot stars. This assumes the star count resets on prestige.
 
-Hovering a three-star Hyperion shows the next 900 Wither and the remaining 2,400 Wither for
-five stars. Dungeon items with five catalog entries then switch to the five master star items.
+Hovering a three-star Hyperion shows the next 900 Wither and how much of it you have. The way to the last star is
+said once: by Missing upgrades, with the essence it takes, or here when that is off, does not cover the item, or the
+stars take more than essence (then without the price). What the stars are worth is in the estimated value. Ironman,
+Stranded and Bingo see no coins. Dungeon items with five catalog entries then switch to the five master star items.
 At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
 use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
 and a cost without a price is left out. A known balance comes from the Essence tab widget first, then the
@@ -2007,13 +2078,13 @@ Hold Shift for normal stars with essence and materials, master stars, earlier pr
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
 Dyes, gear skins and runes are shown separately and never raise the estimate. Missing prices
 for counted upgrades or enchants mark the tooltip total with `+`. The red row names and counts
-unpriced parts. The gem slots row names the slots, and Shift lists the coins and gems they took. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
+unpriced parts. The gem slots row names the slots; the coins and gems they took are in the price card. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
 The last hover is reused until the item, star setting or price revision changes.
 
 ### Settings
 
 Under `items.value`, `stars` includes star and prestige investment (gem slots always count), `breakdown` enables Shift rows
-and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 8 (1–20).
+and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 3 (1–20), the largest first.
 Changes apply on the next hover. No values or triggers are added.
 
 ### Not verified yet
@@ -3286,7 +3357,8 @@ The panel omits missing rates and prices. Time to full uses remaining item capac
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
 The opened minions also give `items.minions_known` (those that can fill up), `items.minions_full` and
-`items.minions_next_full_seconds`, on every island, also with the labels off.
+`items.minions_next_full_seconds`, on every island, also with the labels off. On a co-op profile only minions opened
+in the last day count, as somebody else may have emptied the others.
 
 ### Labels over minions
 
@@ -4230,7 +4302,18 @@ the quadrupled rate, and that `1.1%` is how it writes 1.125%. Derpy may rule aga
 
 Use `points()` or `rate()`, `BazaarTax.points(values)` where only the values are at hand, and observe
 `BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Stonks and custom profit
-lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`; they do not follow Quad Taxes yet.
+lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`.
+
+### Collecting an auction under Quad Taxes
+
+Derpy's `QUAD TAXES!!!` also makes collecting a sold auction cost 4% instead of 1%; the listing and time fees stay, and a payout still never falls
+below 1M ([trading guide](game/guides/trading.md#mayors-and-taxes), [mayors guide](game/guides/mayors.md)). Every figure after auction fees takes the
+rate from one place, `AuctionFees.claimRate(values)` (value `prices.auction_tax_percent`): the listing panel, the price sign and `/sbu fee`, crafting
+profit, the recipe book, NPC and chocolate shops, George, Kat, pet leveling, Fann, dice, Starlyn coupons and Garden shops. `claim` and `afterBin` cannot
+be called without a rate, so a new caller cannot forget it. Observe `CLAIM_PERCENT` where a figure stays on screen.
+Net worth, item values and Selling prices show prices before auction fees, so nothing changes there. Where at least 100,000 coins hang on it, the listing
+panel and `/sbu fee` add **Quad Taxes: +1.5M if you collect after this term**.
+**Not checked live:** the 4%, and whether the 1M floor also holds under Derpy. He may rule again from 2027-01-11.
 
 **Free order slots are not shown.** The guide gives 14, 21 and 28 orders for Bazaar Flipper 0, I and II, but no reference
 mod and none of our recordings has a line with the limit, and nothing says whether filled orders you have not claimed
@@ -5184,6 +5267,27 @@ tracker JSON took 1.98 ms median and 14.16 ms at the 95th percentile in one load
 two-worker build measured 0.80 ms median and 1.53 ms at the 95th percentile. The tracker
 normally produces the JSON later after changes settle. This is a synthetic client-thread
 measurement, not live frame timing.
+
+### Since your last look
+
+On a co-op profile a small card beside an open chest shows what is gone (−) and new (+) since you closed that chest
+last, with how long ago that was. `items.island_chests.changes` (on) switches it. It is not an alert and is gone when the
+chest closes. It never says who, because nobody can know from here.
+
+It shows only when what is gone was worth 100,000 coins together (`changes_worth`), or when the chest is 18 slots
+fuller or emptier. A pet that is gone, or a Legendary or better item that neither the Bazaar nor the Auction House has a
+price for, shows whatever the sum is, first in the list. Other items without a price count as nothing, and an upgraded item
+counts as a plain one, so a book or what went into a sword can go unnoticed. A new reforge or name is no change. The card compares the contents on opening with your last look, so what
+you move while it is open is never listed.
+
+It says nothing when it cannot be sure:
+
+- the profile is not known as a co-op. Only `You are playing on profile: … (Co-op)` proves one (`skyblock.coop`). An Ironman or
+  Stranded profile names its mode there instead, so a co-op of that kind stays without the card.
+- your last look was partial (closed within a fifth of a second), or from before this was added;
+- the chest became a double or a single one since;
+- a hopper touches it, a minion stands beside it, or the blocks around it could not be read. Hopper minecarts are not seen;
+- something was taken out before the contents had settled.
 
 ## Pet gear, Pocket Sacks and calendar times
 

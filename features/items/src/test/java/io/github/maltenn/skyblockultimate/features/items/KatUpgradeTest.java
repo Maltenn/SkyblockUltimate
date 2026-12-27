@@ -88,7 +88,7 @@ class KatUpgradeTest {
     }
 
     @Test void costTimeAndProfitOfAFreshPet() {
-        double gain = AuctionFees.afterBin(5e6) - AuctionFees.afterBin(1.5e6) - 498_500 - 64_000;
+        double gain = AuctionFees.afterBin(5e6, .01) - AuctionFees.afterBin(1.5e6, .01) - 498_500 - 64_000;
         assertEquals(List.of("Kat: Legendary for 498.5k coins · 7d", "+ 64 Enchanted Raw Fish",
                 "Upgrade, then sell: +" + Format.coins(Math.round(gain)) + " (" + Format.coins(Math.round(gain / 7)) + " a day)"),
                 lines(pet("FLYING_FISH", "EPIC", 0)));

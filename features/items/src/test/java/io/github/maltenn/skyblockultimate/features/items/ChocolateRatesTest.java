@@ -11,7 +11,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ShopTradeTest.tr
 
 class ChocolateRatesTest {
     private final FixedPrices prices = new FixedPrices().bazaar("A", 200, 100).npc("A", 20).npc("P", 5);
-    private final ChocolateRates rates = new ChocolateRates(prices, new ShopPricer(prices, "instant", 125));
+    private final ChocolateRates rates = new ChocolateRates(prices, new ShopPricer(prices, "instant", 125, .01));
 
     private Product product(String name, String... costs) {
         return Product.from(ChocolateRead.entry(trade("A", name, costs),

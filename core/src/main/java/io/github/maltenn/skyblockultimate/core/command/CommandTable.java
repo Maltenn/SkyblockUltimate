@@ -441,7 +441,9 @@ public final class CommandTable {
             cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("pause", "Stop counting, or go on")
-                    .form("reset <tracker>", "Its session back to zero", "reset skills"),
+                    .form("reset <tracker>", "Its session back to zero", "reset skills")
+                    .form("copy", "Second account in a co-op: copy the first one's numbers")
+                    .form("copy no", "Keep your own after all"),
             cmd("diana", Group.TRACK, "Past Diana events").also("mythological", "burrows")
                     .needs("world.diana_history", SKYBLOCK).same(Map.of("share", "copy"))
                     .form("", "Open or close them").form("<year>", "One year", "412")
@@ -544,7 +546,7 @@ public final class CommandTable {
                     .form("remove <name>", "Take one away", "remove widget1")
                     .form("share <name>", "Copy it for a friend", "share widget1")
                     .form("import", "Look at the one you copied").form("import <code>", "Look at one", "import SBU-WIDGET1:..."),
-            cmd("rule", Group.LISTS, "Your own alerts").also("rules", "alert", "alerts", "notify")
+            cmd("rule", Group.LISTS, "Your own alerts").also("rules", "notify")
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <name> <rule>", "Make one", "add drop chat \"RARE DROP\" do sound bell")
                     .form("remove <name>", "Take one away", "remove drop")
@@ -588,7 +590,7 @@ public final class CommandTable {
             cmd("note", Group.TROUBLE, "Save a remark with a picture").also("feedback", "remark", "screenshot")
                     .form("", "Open the note box").form("<text>", "Save it now", "the clock is too big"),
             cmd("notes", Group.TROUBLE, "Open the folder with your notes").form("", "Say how many there are"),
-            cmd("recent", Group.TROUBLE, "What the mod told you lately").also("missed", "said")
+            cmd("recent", Group.TROUBLE, "What the mod told you lately").also("missed", "said", "alerts", "notification", "notifications", "messages", "popups")
                     .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link").form("notes", "What the last updates changed"),

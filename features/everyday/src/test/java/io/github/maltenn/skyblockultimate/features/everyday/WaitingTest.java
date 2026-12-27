@@ -565,6 +565,17 @@ class WaitingTest {
     }
 
     @Test
+    void auctionsACoopMemberMayHaveCollected() {
+        game.warp("coop1", "hub", "Apple (Co-op)", APPLE);
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 812,000,000 coins CLICK"), false));
+        seconds(5);
+        away(2 * 24 * 60);
+        game.warp("coop2", "hub", "Apple (Co-op)", APPLE);
+        seconds(7);
+        assertTrue(card().contains("Auctions 1 seen 2d ago · 812M"), card());
+    }
+
+    @Test
     void eightLinesAtMost() {
         for (String key : List.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
                 "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting",

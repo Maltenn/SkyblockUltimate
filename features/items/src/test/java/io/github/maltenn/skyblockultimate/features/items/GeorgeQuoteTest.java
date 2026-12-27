@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class GeorgeQuoteTest {
     private static GeorgeQuote quote(long george, double bin, double median) {
         return GeorgeQuote.quote(OptionalLong.of(george), OptionalDouble.of(bin), OptionalDouble.of(median),
-                0, new GeorgeQuote.Extras(OptionalDouble.empty(), OptionalDouble.empty()), 5);
+                0, new GeorgeQuote.Extras(OptionalDouble.empty(), OptionalDouble.empty()), 5, .01);
     }
 
     @Test
@@ -31,7 +31,7 @@ class GeorgeQuoteTest {
         assertEquals("unknown", quote(100, 0, Double.NaN).best());
         assertTrue(quote(Long.MAX_VALUE, Double.MAX_VALUE, 0).gain() > 0);
         var extras = new GeorgeQuote.Extras(OptionalDouble.of(22), OptionalDouble.of(44));
-        var q = GeorgeQuote.quote(OptionalLong.empty(), OptionalDouble.empty(), OptionalDouble.of(100), 1, extras, 5);
+        var q = GeorgeQuote.quote(OptionalLong.empty(), OptionalDouble.empty(), OptionalDouble.of(100), 1, extras, 5, .01);
         assertEquals("unknown", q.best());
         assertTrue(q.levelled());
         assertEquals(99, q.ahNet().orElseThrow());

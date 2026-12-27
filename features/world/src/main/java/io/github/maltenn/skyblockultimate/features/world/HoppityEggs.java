@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -45,6 +46,10 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> WARP_COUNT = Setting.toggle(PREFIX + "warp_count", true);
 
     static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_open_slots", Long.class);
+    /** How many eggs the slots above were reduced by: present means that nobody has read them so. */
+    static final ValueKey<Long> TAKEN = ValueKey.of("items.hitman_taken_since", Long.class);
+    static final ValueKey<Long> FULL = ValueKey.of("items.hitman_full_since", Long.class);
+    static final ValueKey<Boolean> ABOUT = ValueKey.of("items.hitman_about", Boolean.class);
     static final ValueKey<Long> READY = ValueKey.of("world.hoppity_eggs_ready", Long.class);
     static final ValueKey<Long> NEXT = ValueKey.of("world.hoppity_next_egg_seconds", Long.class);
     static final ValueKey<String> MEAL = ValueKey.of("world.hoppity_next_meal", String.class);
@@ -56,7 +61,7 @@ public final class HoppityEggs implements Feature {
     static final ValueKey<HoppityEggCard> DISPLAY = ValueKey.of("world.hoppity_egg_card", HoppityEggCard.class);
     private static final HoppityEggCard PREVIEW = new HoppityEggCard(Arrays.stream(EggMeal.values())
             .map(meal -> new HoppityEggCard.Egg(meal, meal == EggMeal.LUNCH ? EggBook.State.READY : EggBook.State.FOUND,
-                    720, false)).toList(), null, 86_400, 2, Map.of(), "");
+                    720, false)).toList(), null, 86_400, new HoppityEggCard.Hitman(2, 0, false, "24h"), Map.of(), "");
     private ValuePublisher<Long> ready;
     private ValuePublisher<Long> next;
     private ValuePublisher<String> meal;
@@ -66,6 +71,16 @@ public final class HoppityEggs implements Feature {
     private ValuePublisher<Long> known;
     private ValuePublisher<Boolean> active;
     private ValuePublisher<HoppityEggCard> display;
+    private ValuePublisher<MissedEggs> missed;
+
+    /** Since when, and until when, the game has been running on this profile, in epoch seconds. A warp is no gap. */
+    private static final class Presence {
+        private long since, last;
+    }
+
+    private static final Kept<Presence> PRESENCE = new Kept<>(Presence::new);
+    /** Seconds. Longer than a slow warp, much shorter than finding an egg elsewhere and coming back. */
+    private static final long GAP = 90;
 
     private FeatureContext context;
     private InstantSource time;
@@ -125,6 +140,8 @@ public final class HoppityEggs implements Feature {
         known = context.own(values.publish(KNOWN));
         active = context.own(values.publish(ACTIVE));
         display = context.own(values.publish(DISPLAY));
+        missed = context.own(values.publish(MissedEggs.KEY));
+        PRESENCE.open(context);
         context.own(context.service(Hud.class).add(HudWidget.builder("world.hoppity_eggs")
                 .name("Hoppity eggs").placement(Placement.below(Id.of("world.diana_loot"), 4))
                 .happening(r -> r.get(DISPLAY).isPresent())
@@ -147,6 +164,7 @@ public final class HoppityEggs implements Feature {
             load();
         }));
         context.own(values.observe(SLOTS, ignored -> refresh()));
+        context.own(values.observe(FULL, ignored -> refresh()));
         context.own(settings.onChange(LEARNED, text -> {
             if (invalidImport || !text.equals(spots.export())) readSpots();
         }));
@@ -175,8 +193,21 @@ public final class HoppityEggs implements Feature {
         lastOut = -1;
         activated = time.millis();
         book = EggBook.decode(tracker.label("meals").orElse(""));
+        missed.clear();
         readSpots();
         warps.load();
+    }
+
+    /** Writes down which eggs were replaced, once it is known whose they are. */
+    private void settle(EggClock clock) {
+        String profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        if (profile.isEmpty()) return;
+        var here = PRESENCE.of(values);
+        if (here.last == 0 || clock.now() - here.last > GAP || clock.now() < here.last) here.since = clock.now();
+        here.last = clock.now();
+        boolean changed = book.settle(clock, here.since);
+        if (changed) save();
+        if (changed || values.get(MissedEggs.KEY).isEmpty()) missed.set(new MissedEggs(profile, book.missed(clock)));
     }
 
     private void readSpots() {
@@ -221,6 +252,7 @@ public final class HoppityEggs implements Feature {
     private void chat(TextMatch match) {
         EggClock clock = EggClock.at(time.instant());
         if (clock == null) return;
+        settle(clock);
         var key = match.pattern().key();
         if (key.equals(HoppityEggPatterns.OFF.key())) {
             DISABLED.put(session, clock.start());
@@ -367,13 +399,17 @@ public final class HoppityEggs implements Feature {
             if (values.get(ACTIVE).isEmpty() && pending == null && share == null) return;
             reset();
             active.clear();
-            for (var p : List.of(ready, next, meal, waste, found, visited, known, display)) p.clear();
+            for (var p : List.of(ready, next, meal, waste, found, visited, known, display, missed)) p.clear();
             markers.draw(null, List.of(), spots, null, 0, false);
             return;
         }
         active.set(true);
+        settle(clock);
         if (share != null && (!eggIsland || !settings.get(SHARED) || clock.now() >= share.until)) clearShare();
         long slots = values.get(SLOTS).orElse(-1L);
+        boolean fighting = InFight.now(values);
+        // Worked out slots never bring calls that the slots as read kept quiet.
+        boolean quiet = slots > 0 || values.get(TAKEN).isPresent();
         long total = 0, soonest = clock.end(), replacement = clock.end();
         EggMeal upcoming = null;
         for (var m : EggMeal.values()) {
@@ -384,13 +420,14 @@ public final class HoppityEggs implements Feature {
             }
             if (book.state(m, clock) != EggBook.State.READY) continue;
             total++;
-            if (slots > 0 || spawn == 0) continue;
+            if (quiet || spawn == 0) continue;
             replacement = Math.min(spawn, replacement);
             long seconds = spawn - clock.now();
             if (seconds <= settings.get(WARN_MINUTES) * 60
                     && time.millis() - activated >= 10000 && book.warn(m, clock)) {
                 save();
-                if (settings.get(WARN)) {
+                // In a run or boss fight nobody can look for it, and afterwards it is gone.
+                if (settings.get(WARN) && !fighting) {
                     var alerts = context.service(Alerts.class);
                     alerts.line(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
                     if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.PING);
@@ -398,7 +435,7 @@ public final class HoppityEggs implements Feature {
                 fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
             }
         }
-        if (total == EggMeal.values().length && lastOut >= 0 && lastOut < total && settings.get(ALL_OUT))
+        if (total == EggMeal.values().length && lastOut >= 0 && lastOut < total && settings.get(ALL_OUT) && !fighting)
             context.service(Alerts.class).line("All " + total + " eggs are out", 4);
         lastOut = total;
         number(ready, total);
@@ -411,7 +448,8 @@ public final class HoppityEggs implements Feature {
         else meal.set(upcoming.label);
         if (total > 0 && settings.get(CARD)) {
             String progress = here.isEmpty() ? "" : "Spots here · " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size());
-            var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
+            var card = HoppityEggCard.create(clock, book, upcoming, new HoppityEggCard.Hitman(slots, values.get(FULL).orElse(0L),
+                    values.get(ABOUT).orElse(false), settings.get(ClockFormat.STYLE)), counts, progress);
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();
         // While it is known where to look, the other places are in the way.

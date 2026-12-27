@@ -1,0 +1,68 @@
+# What a reforge stone does beyond the stats in reforges.tsv, in our own short words. Most of it is no flat number, so a
+# stone in this list is never called worse than another one.
+# Source: reforgeAbility in constants/reforgestones.json and the stones' lore, NotEnoughUpdates-REPO (MIT, see
+# reforge_fees.LICENSE.txt) 6090d986ce36000ed976c28c8b347372e2d40868. Ancient and Withered also in our recordings:
+# Mythic Ancient shows +24% Crit Damage, Mythic Withered +194 Strength (170 + 24), both at Catacombs 24.
+# reforge	grows with:stat	what it does
+Ambered		finds Goblins 40% more often
+Ancient	catacombs:crit_damage	+1 Crit Damage per Catacombs level
+Auspicious		+1% Mining Fortune
+Beady		+100 Farming Fortune toward Pests
+Blazing		Worms more often with Heat
+Blessed		0.25% for enchanted crops
+Blood-Soaked		+1 level of Life Steal, Drain and Vampirism
+Bloodshot		2.5% to cocoon a kill for a second one
+Bountiful		+0.2 coins per crop
+Buzzing		double damage to Pests
+Calcified		+25 Defense against sea creatures
+Candied		+1% candy in the Spooky Festival
+Chomp		weakens Lava Sea Creatures, up to 20%
+Coldfused		+75 Strength, +55 Crit Damage with a Wisp out
+Cubic		-2% damage from Infernal mobs
+Deep Fried		Seasonings 25% more often in the Feast
+Dimensional		+10 Mithril Powder from Titanium
+Earthy		+5% Sowdust
+Empowered		+10 Mending in Dungeons
+Erudite		2 more burrows in a chain
+Fabled		crits deal up to 15% more
+Fanged		every 7th hit deals double
+Fleet		+50 Mining Spread toward Blocks
+Fruitful		+75 Defense on Mining Islands
+Geometric		+5% for a second trophy in Wormholes
+Gilded		kills can give coins to a player nearby
+Glacial		+2 Mining Fortune per Cold
+Headstrong		+8% damage on headshots
+Heated		+1 Mining Fortune, +4 Mining Speed per Heat
+Hyper		+5 Speed for 5s after a teleport
+Knowledgeable		+10 Fishing Wisdom without sea creatures
+Lively		ores you break come back twice as fast
+Loving		+5% Ability Damage
+Lucky		treasure catches are better more often
+Lustrous		+25 Mining Spread in Mining Fiesta
+Magnetic		double XP orbs when mining
+Majestic		+50 Speed in the Critter Safari
+Mantid		more Bonus Pest Chance per Pest killed
+Marshy		+1% Forest Whispers
+Mithraic		+50 Mining Fortune toward Mithril and Titanium
+Oxidizing		+25 Speed while mining
+Perfect		+2% Defense
+Precise		+10% damage on headshots
+Refined		0.25% for enchanted ores
+Renowned		+1% to all combat stats
+Ridiculous		a burst of Defense and Mana
+Royal		+15% Mithril Powder from Mining Events
+Salty		double stats on Jerry's Workshop
+Scraped		+25 Mining Fortune at equal Breaking Power
+Slippery		XP that counts for no Slayer quest
+Spiritual		10% for a Spirit Decoy per dungeon kill
+Squeaky		Pests spawn 2.5% faster
+Stellar		+20% Mithril Powder, more near Fallen Stars
+Sticky		+2.5 Hunting Fortune toward Water Shards
+Stiff		+1 Chum per sea creature
+Suspicious		+15 Damage
+Tangled		XP that counts for no Slayer quest
+Thorny		+0.1 Overbloom per tier of Thorns worn
+Trashy		+1 Treasure Chance in the Backwater Bayou
+Treacherous		+20% Ice Essence from treasure
+Undead		-2% damage from undead
+Withered	catacombs:strength	+1 Strength per Catacombs level

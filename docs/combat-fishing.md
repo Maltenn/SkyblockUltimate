@@ -57,6 +57,10 @@ Missing poison, fewer than 32 poison or fewer than 256 arrows prompt a chat brea
 `sound` add a banner and a sound, both start off). Unknown arrows show as `?` on the card and never cause a warning. Hold the HUD
 details key to see the full breakdown.
 
+Kuudra Basic and Hot end with the Ballista, so poison is not asked for there: no warning, no numbers. Low arrows still
+count, since mobs have to be shot too, and the card shows only then. The check waits up to three seconds for the tier
+in the sidebar. Without one it checks everything, as on Burning and up.
+
 - Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
   for missing poison. The arrow threshold applies only in Kuudra and leaves Quiver's own alert alone.
 - The default `scope` is `kuudra`. Choose `bow_held` to also see the card and poison
@@ -83,7 +87,8 @@ run (from Odin, BSD-3-Clause, not checked live by us). Each counts as open until
 
 The **Supplies** card shows the party count, phase, distance to the target and whether
 you're carrying. During build the markers disappear. The **Fuel** card counts visible
-cells. Carrying fuel points you to the middle of the ballista.
+cells. Carrying fuel points you to the middle of the ballista. On Basic and Hot it says **Nearest fuel** and **Carrying a
+Fuel Cell**, from the game's own pickup line until your own charge line.
 A dash means there's no known target. All guidance is display only.
 
 - Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
@@ -153,14 +158,18 @@ Quiver feature. The game does not say how many arrows a teammate shot. It counts
 Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdown_to` (`supplies`, `build` or
 `swallowed`). Lengths and pod places come from Athen (BSD-3-Clause) and IQ (Apache-2.0); none is checked live.
 
-Every route opens with `pre`, `supplies` and `build`. Basic and Hot go to `dps`.
+Every route opens with `pre`, `supplies` and `build`. Basic and Hot end with
+`fuel`: **Bring fuel to the Ballista**, **Load the Ballista** while you carry a Fuel Cell and **Fire the Ballista** once
+the chat says 100% (or Elle says Kuudra has re-emerged, a line only the wikis have). **Loaded** shows the last percentage from
+chat and is left out until one was read. On these two tiers the phase stands on this card alone: the Supplies and Kuudra
+cards leave their Phase row out while it is up.
 Burning and Fiery combine stun and damage under `stun` unless chat confirms
 `pods` or `dps`. Infernal continues through `eaten`, `pods`, `dps` and `lair`.
-POW keeps the shared phase at `boss` on T5 until Elle's farewell. Unknown tier
-uses the Basic route. KUUDRA DOWN also ends the overview.
+POW keeps the shared phase at `boss` on T5 until Elle's farewell. While the tier is
+unknown the route ends with `dps`. KUUDRA DOWN also ends the overview.
 
 Widgets can read `combat.kuudra_step`, `combat.kuudra_objective`,
-`combat.kuudra_step_seconds`, `combat.kuudra_tier_name` and
+`combat.kuudra_step_seconds`, `combat.kuudra_fuel_percent` (Basic and Hot), `combat.kuudra_tier_name` and
 `combat.kuudra_steps_left` (remaining objectives excluding `done`). All clear on exit.
 The `combat.kuudra_step` trigger carries `step`, numeric `tier` (0 if unknown),
 `previous`, `seconds` spent in that previous step and, for pods, `player`.
@@ -191,7 +200,7 @@ When the body disappears, shapes vanish immediately and the card says “Out of 
 The last readings expire after ten seconds. A failed reader shows “Cannot find Kuudra right now”.
 
 The card reads the shared `combat.kuudra_phase`. It shows Supplies, Build, DPS during
-`fuel`, Lair during `boss`, or Done. The row is left out until the phase is known. The sidebar
+`fuel` (Fuel on Basic and Hot), Lair during `boss`, or Done. The row is left out until the phase is known. The sidebar
 supplies the tier when known. Returning to `arrival` or changing islands resets the run.
 
 #### Settings
@@ -4621,9 +4630,14 @@ finds and warnings across warps and restarts. Details show unknown meals as **no
 Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A server rejection suspends the clock for this session.
 
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
-Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
+Open Hitman slots suppress it, and so do slots [worked out as full](prices.md#hitman-slots-after-the-last-look): one line said so already.
+In a dungeon run, Kuudra or a slayer boss fight neither this line nor `all_out` comes, also not afterwards; the trigger does. Missing slot data gives no assurance of cover. The last spawn
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
 and `warn_sound` (off). `all_out` (off) adds one line when the last of the six eggs has come out.
+
+**Missed eggs.** The profile keeps what became of each egg of this Hunt: found, missed, or not sure. Sure means that the game ran on this
+profile from the spawn to the replacement without a find. A gap of over 90 seconds, a login or another profile in between leaves it at not sure;
+a warp does not. The Hitman uses them (`api.skyblock.MissedEggs`). The card adds `Hitman · full since 20:40` once he is.
 
 **Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
 with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.

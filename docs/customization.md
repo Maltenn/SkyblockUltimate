@@ -1011,7 +1011,7 @@ Triggers use the same prefix. `upgrade_affordable` supplies upgrade, cost, gain 
 once per best target level. `upgrade_bought` supplies upgrade, level, cost and gain on a level
 rise since the previous reading, using the previous single-step quote. `prestige_ready`
 supplies level once per prestige. Initial readings after login, island or profile changes are silent.
-Stray and Hitman rules can use `items.strays_session`, `items.strays_total`, `items.strays_golden_session`, `items.strays_escaped_session`, `items.stray_chocolate_session`, `items.stray_seconds_session`, `items.stray_last`, `items.hitman_eggs`, `items.hitman_slots`, `items.hitman_slots_max`, `items.hitman_open_slots`, `items.hitman_next_slot_seconds`, `items.hitman_all_slots_seconds`, `items.hitman_cost_left`, `items.hitman_next_cost`, `items.chocolate_all_time`, `items.chocolate_milestones_claimable`, `items.chocolate_next_milestone`, `items.chocolate_next_milestone_seconds`, `items.shop_next_milestone_left` and the triggers `items.stray_seen`, `items.stray_caught`, `items.stray_escaped`, `items.hitman_ready`, `items.hitman_claimed` and `items.chocolate_milestone_ready`.
+Stray and Hitman rules can use `items.strays_session`, `items.strays_total`, `items.strays_golden_session`, `items.strays_escaped_session`, `items.stray_chocolate_session`, `items.stray_seconds_session`, `items.stray_last`, `items.hitman_eggs`, `items.hitman_slots`, `items.hitman_slots_max`, `items.hitman_open_slots`, `items.hitman_taken_since`, `items.hitman_full_since`, `items.hitman_about`, `items.hitman_next_slot_seconds`, `items.hitman_all_slots_seconds`, `items.hitman_cost_left`, `items.hitman_next_cost`, `items.chocolate_all_time`, `items.chocolate_milestones_claimable`, `items.chocolate_next_milestone`, `items.chocolate_next_milestone_seconds`, `items.shop_next_milestone_left` and the triggers `items.stray_seen`, `items.stray_caught`, `items.stray_escaped`, `items.hitman_ready`, `items.hitman_full` (`eggs`, `sure`), `items.hitman_claimed` and `items.chocolate_milestone_ready`.
 
 [Auction search](prices.md#auction-search-472-itemsah_search) publishes
 `items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
@@ -2172,6 +2172,17 @@ Party fires `party.joined`, `party.left`, `party.ended`, `party.leader_changed`,
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
 
+**Two Minecraft accounts in one co-op** share the profile id but not their numbers. The first account that joins the
+profile keeps the plain file; `<profile id>.owner` beside it holds its uuid. Any other account gets
+`<profile id>_<start of its uuid>.json`, and its pets, quivers and everything else kept per profile go by that key too. An
+account that is unknown or offline uses the plain file and never becomes its owner. When a second account comes for the
+first time, a chat line offers **Copy theirs** (`/sbu tracker copy`): its next game start begins with a copy of the first
+one's numbers, and its own file stays beside it as `….before-<time>.json`. `/sbu tracker copy no` takes that back.
+The first account's file is only read.
+While the `.owner` note cannot be read (another program holds it), the profile counts as unknown and is asked for again every
+second. After half a minute a player without any trace of a second account on this PC gets the plain file as usual. With a
+second account nothing is counted until the note can be read, and one chat line names the file.
+
 ### Bloodfiend rules
 
 Prefix each value and trigger with `slayer.vampire_`. For example, `slayer.vampire_steak`
@@ -2429,7 +2440,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 
 | Value or trigger | Meaning |
 | --- | --- |
-| `dungeon.copilot_step` | Current action id (string) |
+| `dungeon.copilot_step` | Current action id (string). Those that begin with `back_` are for a dead player |
 | `dungeon.copilot_text` | Current instruction (string) |
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
@@ -2618,7 +2629,8 @@ defaults to 7 and dims only the age. `items.island_chests_known` counts remember
 while the profile is unknown. A saved observation fires `items.island_chest_saved` with
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
-There is no HUD card or alert.
+There is no HUD card or alert. `items.island_chests.changes` (on) shows what changed in a co-op chest
+[since your last look](prices.md#since-your-last-look); `changes_worth` is the least worth of what is gone (100,000).
 
 [Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
 lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.

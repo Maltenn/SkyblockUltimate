@@ -391,6 +391,27 @@ class AuctionsTest {
     }
 
     @Test
+    void inACoopTheyMayBeCollectedAlready() {
+        game.warp("mini2", "hub", "Apple (Co-op)", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        chat("[Auction] Sky bought Book for 5,000 coins CLICK");
+        advance(3600);
+        assertEquals(null, value("to_collect_seen_days"));
+        advance(2 * 86_400);
+        assertEquals(1L, value("to_collect"));
+        assertEquals(2L, value("to_collect_seen_days"));
+        chat("[Auction] Sky bought Hyperion for 870,000,000 coins CLICK");
+        advance(60);
+        var claims = new AuctionClaims();
+        claims.restore(game.services().trackers().tracker(Id.of("auctions")).label("to_collect").orElse(""));
+        assertEquals(new AuctionClaims.Part(1, 870_000_000, 0), claims.part(false, now.getEpochSecond()), "a sale from a minute ago");
+        assertEquals(new AuctionClaims.Part(1, 5_000, 2), claims.part(true, now.getEpochSecond()));
+        assertEquals(2L, value("to_collect_seen_days"));
+        game.warp("mini3", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        advance(1);
+        assertEquals(null, value("to_collect_seen_days"), "nobody else could");
+    }
+
+    @Test
     void whatWaitsAtTheAuctionHouseStaysUntilItIsCollected() {
         chat(FIRST);
         chat("[Auction] Sky bought Hyperion for 870,000,000 coins CLICK");

@@ -60,6 +60,7 @@ public final class PowerStones implements Feature {
     private Triggers triggers;
     private MenuPanels panels;
     private BazaarClick bazaar;
+    private StoneSource source;
     private SlotOverlays overlays;
     private final List<Subscription> displays = new ArrayList<>();
     private PowerStoneBook book;
@@ -77,6 +78,7 @@ public final class PowerStones implements Feature {
         triggers = context.service(Triggers.class);
         panels = context.service(MenuPanels.class);
         bazaar = new BazaarClick(prices);
+        source = new StoneSource(prices, values);
         overlays = context.service(SlotOverlays.class);
         context.own((Subscription) this::removeDisplays);
         learnedValue = context.own(values.publish(LEARNED));
@@ -99,6 +101,9 @@ public final class PowerStones implements Feature {
         context.own(values.observe(MP, ignored -> refresh()));
         context.own(values.observe(MULTIPLIER, ignored -> refresh()));
         context.on(PricesUpdated.class, ignored -> refresh());
+        for (var key : List.of(SackStock.STOCK, StorageStock.STOCK)) context.own(values.observe(key, ignored -> {
+            if (page != null && source.noMarket()) refresh();
+        }));
         for (var option : List.of(PANEL, HOVER, HIGHLIGHT, GUIDE_PRICES, FOCUS, FAVORITES))
             context.own(settings.onChange(option, ignored -> refresh()));
         context.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
@@ -161,6 +166,7 @@ public final class PowerStones implements Feature {
 
     private Map<String, Double> costs() {
         Map<String, Double> result = new TreeMap<>();
+        if (source.noMarket()) return result;
         for (var entry : book.guide.values()) {
             if (entry.learned()) continue;
             entry.stone().flatMap(prices::idForName).ifPresent(id -> {
@@ -168,6 +174,17 @@ public final class PowerStones implements Feature {
                 if (price.isEmpty()) price = prices.lowestBin(id);
                 price.ifPresent(value -> result.put(entry.power(), 9 * value));
             });
+        }
+        return result;
+    }
+
+    /** Where the stones of the missing powers are, on a profile without a market. */
+    private Map<String, String> sources() {
+        Map<String, String> result = new TreeMap<>();
+        for (var entry : book.guide.values()) {
+            if (entry.learned()) continue;
+            entry.stone().map(source::ofName).filter(text -> !text.isEmpty())
+                    .ifPresent(text -> result.put(entry.power(), text));
         }
         return result;
     }
@@ -219,7 +236,7 @@ public final class PowerStones implements Feature {
         removeDisplays();
         if (page == null) return;
         var card = new PowerStoneCard(powers, approximate, selected, focus, best, lead, labels, count,
-                total, costs, sum, cheapest, settings.get(GUIDE_PRICES));
+                total, costs, sum, settings.get(GUIDE_PRICES), source.noMarket() ? sources() : Map.of());
         refreshDisplays(card, labels.keySet());
     }
 

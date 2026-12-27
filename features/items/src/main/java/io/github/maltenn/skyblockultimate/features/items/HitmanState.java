@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MissedEggs;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.time.*;
 import java.util.*;
@@ -19,14 +20,61 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
                 || claims < 0 || slotCosts.stream().anyMatch(c -> c <= 0)) throw new IllegalArgumentException();
     }
 
-    HitmanState claim() {
-        return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, allSlotsAt, slotCosts, claims + 1);
+    /** The slot of an opened egg rests, after those that rest already. The factory page then gives the real time. */
+    HitmanState claim(Instant now) {
+        var rested = allSlotsAt.filter(now::isBefore).orElse(now).plusSeconds(SLOT_SECONDS);
+        return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, Optional.of(rested), slotCosts, claims + 1);
     }
 
     long eggsNow() { return Math.max(0, eggs - claims); }
 
     long openSlots(Instant now) {
         return Math.max(0, purchased - eggsNow() - Math.ceilDiv(secondsToAllSlots(now), SLOT_SECONDS));
+    }
+
+    /**
+     * What the Hitman took since this reading. He takes a missed egg when the next one of its meal comes, one per open
+     * slot (docs/game/guides/hoppity.md). Nobody has watched the moment live.
+     *
+     * @param full when the last slot went, empty while one is open or only resting
+     * @param about whether somebody may have found one of these eggs after all
+     */
+    record Fill(long taken, Optional<Instant> full, boolean about) {
+        static final Fill NONE = new Fill(0, Optional.empty(), false);
+    }
+
+    Fill fill(List<MissedEggs.Egg> missed) {
+        if (eggs < 0 || purchased < 0) return Fill.NONE;
+        long taken = 0;
+        boolean about = false;
+        for (var egg : missed) {
+            if (!egg.at().isAfter(readAt) || openSlots(egg.at()) <= taken) continue;
+            taken++;
+            about |= !egg.sure();
+            if (eggsNow() + taken >= purchased) return new Fill(taken, Optional.of(egg.at()), about);
+        }
+        return new Fill(taken, Optional.empty(), about);
+    }
+
+    /** Whether a Hunt nobody followed has ended since: its eggs may have filled what was open. */
+    boolean before(Instant lastHuntEnd) {
+        return readAt.isBefore(lastHuntEnd) && eggsNow() < purchased;
+    }
+
+    /**
+     * Whether a meal egg of the running Hunt came again since this reading. With nobody following the eggs he may have
+     * taken any of them, so what was open says nothing now.
+     */
+    boolean unfollowed(Instant huntStart, Instant now) {
+        return eggsNow() < purchased && replaced(huntStart, readAt) < replaced(huntStart, now);
+    }
+
+    /** From the third day of a Hunt on, each of its three meals replaces an egg (docs/game/guides/hoppity.md). */
+    private static long replaced(Instant huntStart, Instant at) {
+        long seconds = Duration.between(huntStart, at).getSeconds() - 2 * SkyblockCalendar.DAY_SECONDS;
+        if (seconds < 0) return 0;
+        long hour = seconds % SkyblockCalendar.DAY_SECONDS / SkyblockCalendar.HOUR_SECONDS;
+        return seconds / SkyblockCalendar.DAY_SECONDS * 3 + (hour >= 21 ? 3 : hour >= 14 ? 2 : hour >= 7 ? 1 : 0);
     }
 
     private static long left(Instant now, Optional<Instant> end) {

@@ -152,7 +152,10 @@ public final class CommandHelp {
         for (Entry entry : CommandTable.ALL) {
             entry.other().forEach(word -> words.putIfAbsent(word, entry));
         }
-        if (words.containsKey(text)) return List.of(words.get(text));
+        if (words.containsKey(text)) {
+            return words.get(text).word().equals(text) ? List.of(words.get(text))
+                    : CommandTable.ALL.stream().filter(e -> e.other().contains(text)).toList();
+        }
         var found = new LinkedHashSet<Entry>();
         for (Entry entry : CommandTable.ALL) {
             String all = entry.word() + " " + entry.does().toLowerCase(Locale.ROOT) + " " + String.join(" ", entry.other());
@@ -219,6 +222,13 @@ public final class CommandHelp {
             // Minecraft reads our own words only in small letters.
             return new Answer("No command /sbu " + parts[0] + ". Did you mean /sbu " + word + "?",
                     "/sbu " + word + (parts.length > 1 ? " " + parts[1] : ""));
+        }
+        var fits = CommandTable.ALL.stream().filter(e -> e.other().contains(word)).toList();
+        // One word for two things: say both. With more words after it, the player has used the first one before.
+        if (fits.size() > 1 && parts.length == 1) {
+            var both = new StringBuilder("No command /sbu " + word);
+            for (Entry entry : fits) both.append(". /sbu ").append(entry.word()).append(": ").append(entry.does());
+            return new Answer(both.toString(), "/sbu " + fits.getFirst().word());
         }
         var meant = meant(word);
         if (meant.isEmpty()) return new Answer("No command /sbu " + word + ". See /sbu help", "/sbu help");

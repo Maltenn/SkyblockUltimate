@@ -115,6 +115,20 @@ final class KuudraPhase implements Feature {
             session.run.picked(clock.instant());
             publish();
         }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.SLIPPED, match -> {
+            session.run.emptyHands();
+            publish();
+        }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.CELL, match -> {
+            if (!KuudraPatterns.fuelTier(values)) return;
+            session.run.picked(clock.instant());
+            publish();
+        }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.FUEL, match -> {
+            if (!KuudraPatterns.fuelTier(values) || !match.group("player").equalsIgnoreCase(self)) return;
+            session.run.emptyHands();
+            publish();
+        }));
         context.own(chat.on(context.featureId(), KuudraPatterns.RECOVERED, match -> {
             session.run.recovered(match.group("player"), match.number("count"), match.number("total"), self);
             publish();

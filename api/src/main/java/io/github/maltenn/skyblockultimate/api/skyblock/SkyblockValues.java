@@ -84,8 +84,17 @@ public final class SkyblockValues {
     public static final ValueKey<String> TAB_AREA = ValueKey.of("skyblock.tab.area", String.class);
     /** Profile name, for example {@code Banana}. Also read from chat when joining. */
     public static final ValueKey<String> PROFILE = ValueKey.of("skyblock.profile", String.class);
-    /** Profile UUID from chat, published as {@code alpha-<uuid>} on Alpha. */
+    /**
+     * Profile UUID from chat, published as {@code alpha-<uuid>} on Alpha. A second account on this computer that plays
+     * in the same co-op as the first gets a key of its own ({@link Profiles#member}).
+     */
     public static final ValueKey<String> PROFILE_ID = ValueKey.of("skyblock.profile_id", String.class);
+    /**
+     * Whether other members play on this profile too, from the line at joining. Absent when that line does not tell, as
+     * on an Ironman profile.
+     */
+    @Experimental
+    public static final ValueKey<Boolean> COOP = ValueKey.of("skyblock.coop", Boolean.class);
     /** SkyBlock level. */
     public static final ValueKey<Long> SKYBLOCK_LEVEL = ValueKey.of("skyblock.level", Long.class);
     /** Gems. */

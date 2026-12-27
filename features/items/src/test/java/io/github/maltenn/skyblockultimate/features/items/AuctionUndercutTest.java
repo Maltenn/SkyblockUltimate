@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
@@ -99,6 +100,28 @@ class AuctionUndercutTest {
         close();
         assertEquals(Size.ZERO, open("auction_house", "GEM"));
         assertEquals("", sign());
+    }
+
+    private String drawn() {
+        var canvas = new TextCanvas(400, 60);
+        harness.services().menuPanels().drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    /** A big sale in Derpy's term: what is left, and what waiting for the next mayor brings. */
+    @Test
+    void quadTaxes() {
+        harness.prices().lowestBin("BLADE", 800_000);
+        open("create_bin_auction", "BLADE");
+        var values = harness.session().values();
+        assertEquals(49_567_000L, values.get(AuctionUndercut.NET).orElseThrow());
+        assertFalse(drawn().contains("Quad Taxes"));
+        close();
+        harness.election(Optional.of(new Election.Snapshot("Derpy", "key", List.of(new Election.Perk("QUAD TAXES!!!", "")),
+                Optional.empty(), Election.Term.at(now).year(), now, List.of(), false)));
+        open("create_bin_auction", "BLADE");
+        assertEquals(48_034_000L, values.get(AuctionUndercut.NET).orElseThrow());
+        assertTrue(drawn().contains("Quad Taxes: +1.5M"), this::drawn);
     }
 
     @Test
