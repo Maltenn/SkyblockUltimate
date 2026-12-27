@@ -134,4 +134,15 @@ class EarningsTest {
         assertEquals(5_000_000, days.on(eve).orElseThrow());
         assertTrue(days.today(eve.plusDays(1), 0, ""), "the last day can still go back to nothing");
     }
+
+    @Test void gatheringCounts() {
+        tracker("foraging_wood").add("coins", 4_000_000);
+        tracker("foraging.tree_gifts").add("coins", 3_000_000);
+        tracker("foraging_shards").add("coins", 2_000_000);
+        tracker("mining_chest_loot").add("coins", 1_000_000);
+        game.ticks(40);
+        assertEquals(10_000_000, value("earned.today"));
+        assertEquals(List.of("Wood", "Tree Gifts", "Shards", "Treasure chests"),
+                card().rows().stream().map(Earnings.Row::name).toList());
+    }
 }

@@ -208,13 +208,13 @@ public final class KuudraProfit implements Feature {
         // Only what is a reward here: not the buttons, the glass or an item of your own.
         if (name.isEmpty() || current == null || current.drops().stream().noneMatch(d -> d.name().equals(name)
                 || d.name().contains("(" + name + ")") || d.name().equals(event.name().strip()))) {
-            alerts.line("Point at a reward", 2);
+            alerts.urgent("Point at a reward", 2);
             return;
         }
         var next = favorites.toggle(name);
         boolean added = next.names().size() > favorites.names().size();
         settings.set(FAVORITES, next.text());
-        alerts.line((added ? "★ " : "No longer a favorite: ") + name, 2);
+        alerts.urgent((added ? "★ " : "No longer a favorite: ") + name, 2);
     }
 
     private Optional<SlotDecoration> favorite(MenuItem item, Menu shown) {

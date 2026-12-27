@@ -252,7 +252,8 @@ public final class GardenHud implements Feature {
         String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " without upgrades";
         values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
                 Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
-        values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Composter empty in",
+        // Nothing left to work with: the row above says that it stands still.
+        values.get(ComposterCost.EMPTY_IN).filter(s -> s > 0).ifPresent(s -> lines.add(Ui.row("Composter empty in",
                 SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
                 values.get(ComposterCost.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL)));
         if (values.get(Greenhouse.READY).filter(r -> !r).isPresent()) {

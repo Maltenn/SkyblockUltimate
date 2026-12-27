@@ -431,7 +431,7 @@ public final class Deployables implements Feature {
                 if (settings.get(WARN_TITLE)) {
                     alerts.title(text, 2);
                 } else {
-                    alerts.line(text, 3);
+                    alerts.urgent(text, 3);
                 }
                 if (settings.get(WARN_SOUND)) {
                     alerts.sound(Alerts.Sound.WARNING);
@@ -442,7 +442,7 @@ public final class Deployables implements Feature {
                 triggers.fire(Id.of("deployable.left_range"), Map.of("kind", kind.label,
                         "category", kind.category, "distance", seen.distance()));
                 if (settings.get(RANGE_WARNING)) {
-                    alerts.line("Out of " + kind.label + " range", 3);
+                    alerts.urgent("Out of " + kind.label + " range", 3);
                 }
             }
         }

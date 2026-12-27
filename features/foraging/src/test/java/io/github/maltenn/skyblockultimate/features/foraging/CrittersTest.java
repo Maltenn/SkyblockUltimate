@@ -354,6 +354,7 @@ class CrittersTest {
         assertTrue(CritterCard.render(values).toString().contains("10 m ←"));
         read(FISH, LEAF);
         assertEquals(2, events.size());
+        game.readLines();
         assertEquals(List.of("Birries · 10 m", "Hideonleaf · 14 m"), alerts);
         game.kernel().settings().set(Critters.HIDEONLEAF, false);
         assertEquals(2, marks().size());

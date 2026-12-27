@@ -210,7 +210,7 @@ final class SafariScene {
                         text.equals("Catch now") ? READY : WAIT)).toList();
                 boolean stillRising = encounters.rising(now);
                 if (rising && !stillRising && text != null) {
-                    alerts.line("Catch the Doomspiral now", 3);
+                    alerts.urgent("Catch the Doomspiral now", 3);
                     if (settings.get(SafariHelper.SOUND)) alerts.sound(Alerts.Sound.BELL);
                 }
                 rising = stillRising;
@@ -255,7 +255,7 @@ final class SafariScene {
         else if (waited >= REMIND_MS && carried != null) {
             ticketDone = true;
             if (!settings.get(SafariHelper.TICKET)) return;
-            alerts.line("Give the Safari Manager your ticket, or you are sent out", 8);
+            alerts.urgent("Give the Safari Manager your ticket, or you are sent out", 8);
             if (settings.get(SafariHelper.SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }

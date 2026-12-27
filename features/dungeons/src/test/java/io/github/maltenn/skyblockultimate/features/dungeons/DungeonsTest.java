@@ -140,8 +140,32 @@ class DungeonsTest {
         harness.ticks(10);
         harness.accept(chat("Team Score: 287 (S)"));
         assertEquals(390L, settings.get(DungeonStats.best("F7")));
-        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"));
-        assertEquals(Optional.of(2L), values.get(DungeonStats.RUNS));
+        assertTrue(harness.alerts().contains("sound LEVEL_UP"));
+        assertFalse(harness.alerts().contains("chat [SBU] New best on F7: 6:30"), "the run card says it");
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("dungeons.score.enabled", true), false);
+        harness.kernel().features().refresh();
+        harness.accept(sidebar("06m 00s", "100% (300)"));
+        harness.ticks(10);
+        harness.accept(chat("Team Score: 287 (S)"));
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:00"));
+        assertEquals(Optional.of(3L), values.get(DungeonStats.RUNS));
+    }
+
+    @Test
+    void theBestIsSaidInChatWhileTheRunCardDoesNotRun(@TempDir Path other) {
+        var module = new GeneratedModule().modules().getFirst();
+        harness = ReplayHarness.withServices(other, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
+                new ModuleDescriptor(module.id(), module.dependsOn(),
+                        module.features().stream().filter(f -> f.id().value().equals("dungeons.stats")).toList()));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+        for (String time : List.of("07m 00s", "06m 30s")) {
+            harness.accept(sidebar(time, "100% (300)"));
+            harness.ticks(10);
+            harness.accept(chat("Team Score: 300 (S+)"));
+        }
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"), harness.alerts().toString());
+        assertEquals(List.of(), harness.errors());
     }
 
     @Test

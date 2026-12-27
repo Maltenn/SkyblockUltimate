@@ -199,7 +199,7 @@ class ChatCoordsTest {
         assertEquals(List.of("sound PING"), harness.alerts());
         feet = null;
         chat("From Bob: 20 70 -30");
-        assertEquals("Marker from Bob", values.get(line).orElseThrow());
+        assertEquals("Marker from Bob", harness.lastLine());
     }
 
     @Test

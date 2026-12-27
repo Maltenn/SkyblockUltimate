@@ -1,7 +1,9 @@
 # Guides for new players (`world.guides`)
 
 `/sbu guides`, or the key "Open the guides" in Controls: a searchable list of short step-by-step guides. Issue #54. Nothing shows until
-one is started. Part of the free mod ([client.md](client.md) section 2). Quests, experience, rewards and the ghost guide are not.
+one is started. A new player hears of it once, not again on another profile: below SkyBlock Level 5, after a minute of walking on the own island or in the Hub,
+one chat line with a button that opens the list. Not on Stranded or Alpha, and not once the list was opened or a guide begun. The last page of the
+setup tour names the command too. Part of the free mod ([client.md](client.md) section 2). Quests, experience, rewards and the ghost guide are not.
 
 | Guide | Steps | From |
 | --- | --- | --- |
@@ -53,6 +55,8 @@ Take facts from those notes only, and leave out what they call disputed. When a 
 places, goals and that every source heading exists.
 
 ## Not checked live
+
+The line for new players and its button.
 
 Every place and text. The names NPCs speak under come from SkyHanni-REPO's map and may differ in chat; then the step waits for `next`.
 The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Tavern: the Slayer guide leads to the first place.

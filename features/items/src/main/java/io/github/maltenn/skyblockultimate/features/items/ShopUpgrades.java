@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -13,7 +14,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
-import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -40,7 +41,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * The account and the profile upgrade that run in the Community Shop. Only one of each can run, and a finished one blocks
@@ -59,8 +59,6 @@ public final class ShopUpgrades implements Feature {
 
     /** Elizabeth calls when an upgrade is done: leave her this many seconds before saying the same. */
     static final long CALL = 60;
-    /** The player cannot leave for the shop there without losing something. */
-    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts");
 
     private static final ValueKey<Card> CARD = ValueKey.of(ID + "_card", Card.class);
 
@@ -103,7 +101,9 @@ public final class ShopUpgrades implements Feature {
     private Tracker tracker;
     private SkyblockState state;
     private ValuePublisher<Card> card;
-    private ValuePublisher<Long> next, ready;
+    private ValuePublisher<Long> next, ready, free;
+    private FeatureContext context;
+    private SessionCard session;
     private final Map<String, ValuePublisher<String>> names = new HashMap<>();
     private final Map<String, ValuePublisher<Long>> seconds = new HashMap<>();
     private Values values;
@@ -127,6 +127,9 @@ public final class ShopUpgrades implements Feature {
         card = context.own(values.publish(CARD));
         next = context.own(values.publish(ValueKey.of(ID + "_next_seconds", Long.class)));
         ready = context.own(values.publish(ValueKey.of(ID + "_ready", Long.class)));
+        free = context.own(values.publish(ValueKey.of("items.shop_upgrades_free", Long.class)));
+        this.context = context;
+        session = SessionCard.of(context);
         // Ids written out in full: the build finds the names of values for the widget editor this way.
         names.put("account", context.own(values.publish(ValueKey.of("upgrades.account", String.class))));
         names.put("profile", context.own(values.publish(ValueKey.of("upgrades.profile", String.class))));
@@ -195,18 +198,33 @@ public final class ShopUpgrades implements Feature {
         settings.set(ACCOUNTS, String.join("\n", lines));
     }
 
+    /** The kinds the shop last had something to start for. */
+    private List<String> open() {
+        String saved = tracker.label("free").orElse("");
+        return KINDS.stream().filter(List.of(saved.split(","))::contains).toList();
+    }
+
+    private void open(List<String> kinds) {
+        if (kinds.isEmpty()) tracker.removeLabel("free");
+        else tracker.setLabel("free", String.join(",", kinds));
+    }
+
     private static String kind(Offer offer) {
         return offer.account() ? "account" : "profile";
     }
 
     private void started(String name) {
         Offer offer = offers.get(name);
+        if (offer == null) open(List.of()); // one of the two runs now
         if (offer == null || offer.seconds() <= 0) return; // the shop tells the next time it is open
         put(kind(offer), new Upgrade(name, now() + offer.seconds(), false, 0));
+        // Free again only once the shop offers another one.
+        open(open().stream().filter(kind -> !kind.equals(kind(offer))).toList());
         update();
     }
 
     private void claimed(String name) {
+        alerts.settled("done/" + name);
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
             if (upgrade != null && upgrade.name.equals(name)) put(kind, null);
@@ -216,13 +234,16 @@ public final class ShopUpgrades implements Feature {
 
     private void menu(Menu menu) {
         if (!menu.type().equals("community_shop")) return;
+        alerts.settled("done");
         Map<String, Offer> active = new HashMap<>();
+        List<String> startable = new ArrayList<>();
         List<String> shown = new ArrayList<>();
         for (MenuItem item : menu.items()) {
             if (item.slot() >= menu.slots()) continue;
             ShopUpgradePatterns.read(item).ifPresent(offer -> {
                 offers.put(offer.name(), offer);
                 shown.add(kind(offer));
+                if (offer.status() == Status.STARTABLE) startable.add(kind(offer));
                 if (offer.active()) active.put(kind(offer), offer);
             });
         }
@@ -230,6 +251,9 @@ public final class ShopUpgrades implements Feature {
             Offer offer = active.get(kind);
             if (offer != null) put(kind, seen(running.get(kind), offer));
             else if (shown.contains(kind)) put(kind, null); // claimed by a co-op member, or on another computer
+        }
+        if (!shown.isEmpty()) {
+            open(KINDS.stream().filter(kind -> !active.containsKey(kind) && startable.contains(kind)).toList());
         }
         update();
         panels.refresh();
@@ -250,7 +274,8 @@ public final class ShopUpgrades implements Feature {
         long now = now();
         long nearest = Long.MAX_VALUE, done = 0;
         List<Line> lines = new ArrayList<>();
-        boolean busy = BUSY.contains(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")));
+        // In the Rift or a mineshaft the news waits here. In a fight it is kept for the card after it.
+        boolean busy = InFight.leavingCosts(values) && !InFight.now(values);
         boolean shop = state.menu().filter(menu -> menu.type().equals("community_shop")).isPresent();
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
@@ -280,11 +305,17 @@ public final class ShopUpgrades implements Feature {
             // Elizabeth said it herself.
             if (upgrade.told == 0 && called >= upgrade.end - CALL) continue;
             if (settings.get(ALERT)) {
-                alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
+                session.unlessCarried(context.scheduler(), SessionCard.SHOP_UPGRADES, () -> {
+                    if (!alerts.hold("done/" + upgrade.name, upgrade.name + " is done at Elizabeth", false)) {
+                        alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
+                    }
+                });
             }
         }
         card.set(new Card(List.copyOf(lines)));
         ready.set(done);
+        // The shop offered one to start, and none has run since.
+        free.set(open().stream().filter(kind -> !running.containsKey(kind)).count());
         if (nearest == Long.MAX_VALUE) next.clear();
         else next.set(nearest);
     }

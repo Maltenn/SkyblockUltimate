@@ -125,6 +125,24 @@ class ShopUpgradesTest {
     }
 
     @Test
+    void aKindIsFreeWhileTheShopOffersOneAndNoneRuns() {
+        assertEquals(0L, value("free"), "never been there");
+        open(upgrade(27, "Minion Slots V", "Profile", "2d", IDLE), upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        assertEquals(1L, value("free"));
+        warp();
+        assertEquals(1L, value("free"));
+        open(upgrade(27, "Minion Slots V", "Profile", "2d", IDLE), upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        chat("You started the Minion Slots V upgrade!");
+        close();
+        assertEquals(0L, value("free"));
+        advance(2 * 86_400);
+        assertEquals(0L, value("free"), "both wait to be claimed");
+        chat("You claimed the Minion Slots V upgrade!");
+        advance(1);
+        assertEquals(0L, value("free"), "whether another one is left only the shop knows");
+    }
+
+    @Test
     void lookingAgainDoesNotStartTheTimeOver() {
         open(upgrade(27, "Minion Slots V", "Profile", "2d", RUNNING));
         close();
@@ -186,7 +204,8 @@ class ShopUpgradesTest {
         advance(90_000);
         assertEquals(List.of(), game.alerts());
         warp();
-        assertEquals(List.of(DONE), game.alerts());
+        game.ticks(100);
+        assertEquals(List.of("title While you fought · Minion Slots V is done at Elizabeth"), game.alerts());
 
         open(upgrade(27, "Minion Slots V", "Profile", "1h", RUNNING));
         close();
@@ -197,6 +216,17 @@ class ShopUpgradesTest {
         assertEquals(2, fired.size());
         advance(12 * 3_600);
         assertEquals(2, game.alerts().size(), "still not claimed");
+    }
+
+    @Test
+    void inAMineshaftItWaitsForTheWayOut() {
+        open(upgrade(27, "Minion Slots V", "Profile", "1d", RUNNING));
+        close();
+        game.warp("mini3", "mineshaft", "Apple", "00000000-0000-0000-0000-000000000001");
+        advance(90_000);
+        assertEquals(List.of(), game.alerts());
+        warp();
+        assertEquals(List.of(DONE), game.alerts());
     }
 
     @Test

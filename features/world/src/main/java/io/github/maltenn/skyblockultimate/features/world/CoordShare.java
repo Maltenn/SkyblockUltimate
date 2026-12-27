@@ -270,10 +270,10 @@ public final class CoordShare implements Feature {
         KeepName result = KeepName.resolve(entry, waypoints.savedOn(island));
         book.kept(entry);
         if (result.already()) {
-            alerts.line("Already a waypoint here", 2);
+            alerts.urgent("Already a waypoint here", 2);
         } else {
             waypoints.put(island, new Waypoint(result.name(), entry.x(), entry.y(), entry.z(), entry.channel().color));
-            alerts.line("Kept " + result.name() + " as a waypoint", 2);
+            alerts.urgent("Kept " + result.name() + " as a waypoint", 2);
             triggers.fire(Id.of("world.coord_share_kept"), Map.of("sender", entry.sender(), "name", result.name()));
         }
         refresh();

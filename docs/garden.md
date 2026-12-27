@@ -1979,6 +1979,10 @@ falls on one, and counts how many of the contests left this year have been read.
 crops are marked. Your crops are the ones in Jacob's contest (`garden.contest.crops`); without a
 choice nothing is marked. Nothing is downloaded or shared: a month you did not open is not known.
 
+The clock's own reminder follows these choices. A contest known to be without your crops, from the tab list or the calendar, stays
+silent there too, and so does every contest while you are in the Garden with the reminder at 0 minutes. Otherwise the clock still speaks.
+A time you added to the clock yourself is always said.
+
 Settings under `garden.contest_calendar` are `panel` and `marks` (on) and `remind` (off). With
 `remind` and chosen crops, the reminder of Jacob's contest also comes outside the Garden, with the
 same `garden.contest.warn_minutes`. The two never announce one contest twice. The **Contest

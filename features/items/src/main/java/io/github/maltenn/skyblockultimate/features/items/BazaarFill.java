@@ -77,6 +77,8 @@ public final class BazaarFill implements Feature {
     private SkyblockState sky;
     private Tracker watch, own;
     private Alerts alerts;
+    /** Keys of the open orders at the last reading. */
+    private final HashSet<String> open = new HashSet<>();
     private Triggers triggers;
     private ValuePublisher<Long> estimated, likely, filling, queued, priceAge, eta, ahead;
     private ValuePublisher<String> text;
@@ -186,6 +188,10 @@ public final class BazaarFill implements Feature {
                 keys.add(FillHistory.key(order));
             }
             state.history().forget(keys);
+            keys.forEach(open::remove);
+            open.forEach(gone -> alerts.settled("fill/" + gone));
+            open.clear();
+            open.addAll(keys);
             for (var order : book.orders)
                 state.history().entry(FillHistory.key(order)).read(order.filled, order.seenAt);
         }
@@ -295,6 +301,7 @@ public final class BazaarFill implements Feature {
         if (bestAt == 0 && to == Status.UNKNOWN && from != Status.READ) return;
         entry.status = to;
         Tracked o = result.order;
+        if (from == Status.LIKELY_FILLED) alerts.settled("fill/" + FillHistory.key(o));
         if (from != Status.READ && to != Status.READ)
             triggers.fire(Id.of(ID + "_status"), Map.of("side", o.side(), "item", o.product, "from", from.name(),
                     "to", to.name(), "low", result.estimate.low(), "high", result.estimate.high()));
@@ -303,6 +310,7 @@ public final class BazaarFill implements Feature {
         if (!entry.alerted && settings.get(ALERT_LIKELY_FILLED)) {
             entry.alerted = true;
             recentUntil = now + 60000;
+            if (alerts.hold("fill/" + FillHistory.key(o), "Probably filled: " + o.product, settings.get(SOUND))) return;
             alerts.line("Probably filled · " + o.product, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }

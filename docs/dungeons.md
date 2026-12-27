@@ -449,8 +449,8 @@ run before changes nothing in the next.
 
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
-`dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
-(`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
+`dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and plays a sound when it improves
+(`dungeons.stats.pb_alert`). The run card says "New best"; the chat line `New best on F7: 6:30` comes only without that card. Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score` and `dungeon.run_lag`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 Both triggers still come with the statistics off (`best` is then always false), as the Croesus count, the arrow check
 and to-dos wait for them.
@@ -480,6 +480,12 @@ F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
   between them. Queueing and Croesus count.
 - The newest 100 runs are kept per profile on this PC and sent nowhere. Best and typical time are over these runs;
   `dungeons.stats` keeps the lasting best.
+- **Played before** (`dungeons.run_log.together`, on): the names of your teammates at the end of each kept run. Hover a run in `/sbu runs`
+  to see them. The [Party Finder](#party-finder-dungeonsparty_finder) hover shows `2 runs together · last F7 S+` under a name you know, with your own
+  [tag](combat-fishing.md#player-tags-combatplayer_tags) in front, and a shorter `2 runs · last F7 S+` stands behind the line when someone joins through the Party Finder.
+  Facts only, no rating. `/sbu runs forget` clears the names of this profile, on the disk and in the backup at once, and keeps the runs; the switch off stops noting them.
+  The names are in your local save alone: not a setting, so no pack, share code or diagnostics report has them. Streamer mode hides them and your tags there.
+  Whoever left before the end is missing, and Kuudra runs are not counted. A renamed player is a new one.
 - **No chest profit.** Croesus names a run by floor and age only and the end-room chest does not say that you bought it, so matching
   coins to a run would be a guess.
 

@@ -263,7 +263,7 @@ public final class ChatConfirm implements Feature {
         if (!state.current().hoppity() && !reminded && seconds <= settings.get(REMIND_SECONDS) && seconds < settings.get(WINDOW_SECONDS)) {
             reminded = true;
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-            alerts.line(state.current().subject() + " · " + seconds + "s left", 2);
+            alerts.urgent(state.current().subject() + " · " + seconds + "s left", 2);
         }
     }
 

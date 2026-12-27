@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
@@ -51,17 +52,16 @@ public final class DungeonStats implements Feature {
     /** A run that ended with its boss dead; {@code dungeon.run_finished} also fires for failed runs. */
     static final Id BOSS_DEFEATED = Id.of("dungeon.boss_defeated");
 
-    /** Source: Skyblocker DungeonManager.java, Odin ExtraStats.kt; OBSERVED */
-    public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
-            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)\\s?(?:\\(NEW RECORD!\\))?\\s*$",
-            "                         Team Score: 287 (S)", "Team Score: 300 (S+)", "  Team Score: 317 (S+) (NEW RECORD!)");
+    public static final TextPattern TEAM_SCORE = InFight.TEAM_SCORE;
 
     /** The personal best setting for a floor such as {@code F7}. */
     static Setting<Long> best(String floor) {
         return Setting.wholeNumber("dungeons.stats.best." + floor.toLowerCase(Locale.ROOT), 0, 0, 86_400);
     }
 
+
     private Settings settings;
+    private Values values;
     private Alerts alerts;
     /** Read here, not from the score card, which the player can switch off. */
     private final RunClock clock = new RunClock();
@@ -80,7 +80,7 @@ public final class DungeonStats implements Feature {
     @Override
     public void activate(FeatureContext context) {
         DungeonClock.READING.join(context);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
@@ -194,7 +194,8 @@ public final class DungeonStats implements Feature {
         settings.set(setting, seconds);
         best.set(seconds);
         if (old > 0 && settings.get(PB_ALERT)) {
-            alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
+            // The run card has the row "New best". The line is for players without that card.
+            if (!values.get(DungeonCard.HOST).orElse(false)) alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
             alerts.sound(Alerts.Sound.LEVEL_UP);
         }
         return old > 0;

@@ -190,7 +190,7 @@ public final class ArmorStacks implements Feature {
             }
         } else if (change == StackClock.Change.EMPTY && previous >= 3) {
             triggers.fire(Id.of("combat.stacks_lost"), Map.of("set", set.name(), "from", previous));
-            if (settings.get(LOST_ALERT)) alerts.line(set.name() + " stacks lost", 2);
+            if (settings.get(LOST_ALERT)) alerts.urgent(set.name() + " stacks lost", 2);
         }
         tick();
     }
@@ -204,7 +204,7 @@ public final class ArmorStacks implements Feature {
             if (clock.full() && !warned && remaining <= settings.get(WARN_SECONDS) * 1000) {
                 warned = true;
                 triggers.fire(Id.of("combat.stacks_dropping"), Map.of("set", set.name(), "seconds", remaining / 1000.0));
-                if (settings.get(DROPPING_ALERT)) alerts.line(set.name() + " stacks dropping", 2);
+                if (settings.get(DROPPING_ALERT)) alerts.urgent(set.name() + " stacks dropping", 2);
             }
         }
         render();

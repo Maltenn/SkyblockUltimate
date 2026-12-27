@@ -190,6 +190,7 @@ class BazaarLimitTest {
         assertEquals(Map.of("percent", 80.0, "left", 200000000L), crossings.getFirst());
         buy("200M");
         buy("1");
+        game.readLines();
         assertEquals("Bazaar limit reached · resets in 5h 12m", lines.getLast());
         assertEquals(Map.of("used", 1000000001L, "resets_seconds", 18720L), crossings.getLast());
         assertEquals(2, game.alerts().size());

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.track.CountedOnce;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.amount;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
@@ -182,6 +183,7 @@ public final class NucleusProfit implements Feature {
             refreshSession();
         }));
         ChatPatterns chat = context.service(ChatPatterns.class);
+        CountedOnce counted = CountedOnce.of(context);
         for (var pattern : List.of(NucleusProfitPatterns.LOOT, NucleusProfitPatterns.REWARD, ChestPatterns.END)) {
             context.own(chat.on(context.featureId(), pattern, this::line));
         }
@@ -190,8 +192,11 @@ public final class NucleusProfit implements Feature {
             context.own(chat.on(context.featureId(), pattern, ignored -> timer.activity(clock.instant())));
         }
         context.own(chat.on(context.featureId(), NucleusPatterns.BUNDLE, ignored -> timer.bundle(clock.instant())));
-        context.own(chat.on(context.featureId(), NucleusProfitPatterns.BAL_SHARD, line -> bal("Bal Shard",
-                ProductNames.shard("Bal"), line.group("count") == null ? 1 : line.number("count"))));
+        context.own(chat.on(context.featureId(), NucleusProfitPatterns.BAL_SHARD, line -> {
+            long count = line.group("count") == null ? 1 : line.number("count");
+            counted.claim(ProductNames.shard("Bal"), count);
+            bal("Bal Shard", ProductNames.shard("Bal"), count);
+        }));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(5, () -> {
             Instant now = clock.instant();

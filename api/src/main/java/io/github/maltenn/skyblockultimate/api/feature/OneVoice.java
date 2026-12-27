@@ -29,6 +29,8 @@ public final class OneVoice {
     public static final String PROTECTOR_SOON = "protector soon";
     /** A Jacob's contest is about to start. */
     public static final String CONTEST_SOON = "contest soon";
+    /** The player asked the Garden not to tell of the contest that is about to start. */
+    public static final String CONTEST_UNWANTED = "contest unwanted";
     /** The rank a Dojo faction quest asks for was reached. */
     public static final String DOJO_QUEST = "dojo quest";
 
@@ -64,6 +66,11 @@ public final class OneVoice {
     /** All of an item that the player wanted to craft is there, by the item's name. */
     public static String crafted(String item) {
         return "crafted " + item.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** A caught shard that reached the player's goal, by its price key. */
+    public static String shardGoal(String key) {
+        return "shard goal " + key;
     }
 
     /**

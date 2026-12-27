@@ -170,6 +170,12 @@ Read the last one before picking up anything the other side started.
 - **Batch #1538 (2026-12-26):** what a Nucleus run still needs you to bring (on the Mining card, value `mining.nucleus_bring`), the next Museum milestone that opens
   something with the donations that reach it, and where XP stops in the experiments.
 
+- **Batch 9 (#1549, 2026-12-26), what sits between the features:** typical sessions played on paper instead of comparing mods. New: the card "Waiting for you" at login and
+  `/sbu today` (`everyday.waiting`), `everyday.pet_check`, `everyday.party_full`, played-before notes from the last runs, a pointer to `/sbu guides` for new players, wood, shards,
+  Tree Gifts and treasure chests in Earnings. Rules for every feature that speaks: `Alerts.line` waits its turn, `Alerts.urgent` is only for danger, countdowns of seconds and answers
+  to a key; news that can wait asks `Alerts.hold(key, ...)` first and calls `settled(key)` when it is dealt with; "in a run or boss fight" is `api.skyblock.InFight`; a notice for
+  something that already waited at login goes through `SessionCard.unlessCarried` with a row in `WaitingRows`. One loot in two sums: claim it with `CountedOnce`.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.

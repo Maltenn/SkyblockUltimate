@@ -184,7 +184,7 @@ class VisitorStockTest {
         assertEquals(List.of(Map.of("name", "Sam")), covered);
         assertEquals(List.of(Map.of()), all);
         assertEquals(List.of("sound PING"), game.alerts());
-        assertEquals("You have everything for your visitors", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("You have everything for your visitors", game.lastLine());
         assertTrue(values.get(CARD).isEmpty());
         game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
         assertTrue(values.get(TEXT).isEmpty());

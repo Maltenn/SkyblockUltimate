@@ -79,7 +79,8 @@ final class CritiqueSheets {
     /** A HUD someone could really have. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"), Id.of("everyday.coin_tracker"),
             Id.of("everyday.inventory_hud"), Id.of("everyday.inventory_hud.armor"), Id.of("everyday.inventory_hud.equipment"),
-            Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"));
+            Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"),
+            Id.of("everyday.waiting"));
 
     /** {@code -PsbuEverything}: every feature on and every card on the HUD at once. */
     static final boolean EVERYTHING = Boolean.getBoolean("sbu.gametest.everything");

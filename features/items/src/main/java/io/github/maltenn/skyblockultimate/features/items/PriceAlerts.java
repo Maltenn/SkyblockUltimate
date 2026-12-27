@@ -62,7 +62,9 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         met.clear();
         list = AlertList.parse(settings.get(LIST));
         context.own(settings.onChange(LIST, text -> {
+            var before = list;
             list = AlertList.parse(text);
+            before.stream().filter(old -> !list.contains(old)).forEach(old -> alerts.settled(old.saved()));
             check();
         }));
         context.on(PricesUpdated.class, ignored -> check());
@@ -88,20 +90,23 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
                 boolean old = news.again(key);
                 if (!met.add(key) || old) continue;
                 String name = AlertList.name(alert.id(), prices);
-                reached.add(name + " is " + Format.coins(now));
+                String words = name + " is " + Format.coins(now);
+                if (!alerts.hold(key, words, true)) reached.add(words);
                 fired.add(new AlertLog.Fired(clock.instant().getEpochSecond(), alert.id(), alert.below(), now));
                 triggers.fire(Id.of("items.price_alert"), Map.of("item", name, "item_id", alert.id(),
                         "price", now, "target", alert.target(), "side", alert.below() ? "below" : "above"));
             } else if (alert.left(now)) {
                 // Also when it was reached before a warp, which this activation knows only through the news.
                 met.remove(key);
+                alerts.settled(key);
                 news.over(key);
             }
         }
         met.retainAll(keys);
-        if (reached.isEmpty()) return;
+        if (fired.isEmpty()) return;
         fired.addAll(AlertLog.parse(settings.get(LOG)));
         settings.set(LOG, AlertLog.save(fired));
+        if (reached.isEmpty()) return;
         var text = new StringJoiner(" · ");
         reached.stream().limit(2).forEach(text::add);
         if (reached.size() > 2) text.add("+" + (reached.size() - 2) + " more");

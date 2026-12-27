@@ -107,6 +107,12 @@ What a feature may do before the player asked for anything:
      News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
      longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
      Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
+   - A feature that stays silent because the player asked for it says so too, when another one would speak instead: the
+     Garden tells `CONTEST_UNWANTED`, and the clock leaves that contest out. What it does not know, it does not silence.
+   - A sound belongs to its words: both stand behind the same check.
+   - A notice for something that was already waiting when the player logs in goes through `SessionCard.unlessCarried`, with a
+     row in `WaitingRows` (everyday): after a real absence the card [Waiting for you](everyday.md#waiting-for-you-everydaywaiting)
+     tells all of them at once.
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
      Packs and their backups hold old ids too, without the settings around them: decide in `SettingMoves.pack` and `backup` what the
@@ -115,6 +121,35 @@ What a feature may do before the player asked for anything:
 7. **Too early is noise:** a feature about gear, a quest or an area the player has not reached stays silent.
 
 Features stay on; their loud parts start off. What Marc picked in `decisions.md` is not changed here.
+
+### One line at a time
+
+There is one line above the action bar. A new line waits until the one on screen was there for 1.5 seconds, at most three
+wait, and one that waited five seconds is dropped, or later if a long urgent line was in the way. The same words from the same feature with another number take the place of
+the old ones. The narrator reads a line when it shows. `/sbu recent` also lists what was dropped.
+
+`Alerts.urgent` shows at once and keeps all of its time. A line it cuts off comes back after it. Use it only for:
+
+1. a boss's move, or another thing to react to within seconds;
+2. a countdown of seconds;
+3. danger to the player;
+4. the answer to a key or command the player just used.
+
+News, drops, records, progress and "ready" are never urgent: they use `Alerts.line`.
+
+### News that can wait
+
+`InFight` (`api.skyblock`) is the one answer to "in a dungeon run, a Kuudra run or a slayer boss fight" (value `player.fight`).
+A run ends with its score, not with the warp away. Do not keep a list of busy islands in a feature.
+
+- News nobody can act on in a fight goes through `Alerts.hold(key, words, sound)`. In a fight it is kept and `hold` returns true;
+  outside it returns false and the feature speaks as always. Three seconds after the fight one card tells all of it:
+  "While you fought", three pieces at most and how many more there are. It makes one sound if a piece asked for one.
+- Call `Alerts.settled(key)` when the news is over: collected, claimed, bid again, price gone, menu opened.
+- The words must still be true half an hour later: no "in 40m". A feature with a running number waits itself with `InFight.now`.
+- It is kept per profile and through warps, and while the connection is gone, not when the game closes. What must not be lost also stands on a card.
+- Not held: a timer the player set, an auction the player leads that is ending, and everything about the fight itself.
+- Hypixel's own line said it already: outside a fight stay silent, in a fight `hold` it.
 
 ## 5. Checking it
 

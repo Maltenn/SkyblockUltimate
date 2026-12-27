@@ -221,4 +221,33 @@ class ShardGoalsTest {
         assertTrue(shard("clear").contains("/sbu shard clear confirm"), "asks first");
         assertEquals("1 goal removed", shard("clear confirm"));
     }
+
+    @Test void oneShardGetsOneLine() {
+        var settings = game.kernel().settings();
+        settings.set(HuntingBox.ALERT_READY, true);
+        settings.set(HuntingBox.SOUND, true);
+        List<String> lines = new ArrayList<>();
+        game.services().alerts().log().listen(entry -> {
+            if (entry.kind().equals("line")) lines.add(entry.text());
+        });
+        List<Map<String, Object>> ready = new ArrayList<>();
+        game.services().triggers().listen(Id.of("foraging.box_level_ready"), ready::add);
+        box(4, 5);
+        shard("add Cinderbat 5");
+        chat(SENT);
+        assertEquals(1, ready.size(), "ready to level by the same shard");
+        assertEquals(List.of("Cinderbat goal reached"), lines);
+        assertEquals(List.of(), game.alerts(), "the sound goes with its line");
+    }
+
+    @Test void withoutAGoalTheBoxStillSpeaks() {
+        game.kernel().settings().set(HuntingBox.ALERT_READY, true);
+        List<String> lines = new ArrayList<>();
+        game.services().alerts().log().listen(entry -> {
+            if (entry.kind().equals("line")) lines.add(entry.text());
+        });
+        box(4, 5);
+        chat(SENT);
+        assertEquals(List.of("Cinderbat ready to level"), lines);
+    }
 }

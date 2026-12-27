@@ -32,6 +32,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.hud.CardIcons;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -71,7 +72,11 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     /** The feature whose alert is being shown right now, or empty for the mod itself. */
     private String speaker = "";
     private int shownSlots;
-    private String current;
+    private final HeldNews held;
+    /** Lines that wait until the one on screen can be read, the next one first. */
+    private final ArrayDeque<Line> waiting = new ArrayDeque<>();
+    private Line current;
+    private long shownAt;
     private long repeats;
     private long expires;
     private long tick;
@@ -92,6 +97,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         line = values.publish(LINE);
         count = values.publish(COUNT);
         slots = SLOTS.stream().map(values::publish).toList();
+        held = new HeldNews(values, scheduler, this::tellHeld);
     }
 
     /** What was said lately and by which feature, for {@code /sbu note}. */
@@ -165,18 +171,127 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
     }
 
+    /** A line stays this long before another takes its place, if that one is not urgent. */
+    private static final int READABLE_TICKS = 30;
+    /** News older than this is not shown any more. */
+    private static final int STALE_TICKS = 100;
+    private static final int MOST_WAITING = 3;
+    /** At most this much of an urgent line makes news wait longer. */
+    private static final int LONG_TICKS = 200;
+
+    /**
+     * @param until when it is too old to show
+     * @param spoken whether the narrator read it already
+     */
+    private record Line(String feature, String text, int ticks, boolean urgent, long until, boolean spoken) {
+        /** The same news with a new number, such as a countdown: it takes the place of the one before. */
+        boolean updates(Line before) {
+            return text.equals(before.text) || feature.equals(before.feature) && words(text).equals(words(before.text));
+        }
+    }
+
+    private static String words(String text) {
+        return DIGITS.matcher(text).replaceAll("");
+    }
+
     @Override
     public void line(String text, double seconds) {
         thread.check("Alerts.line");
+        line(text, seconds, false);
+    }
+
+    @Override
+    public void urgent(String text, double seconds) {
+        thread.check("Alerts.urgent");
+        line(text, seconds, true);
+    }
+
+    private void line(String text, double seconds, boolean urgent) {
+        // Also what is never shown is in /sbu missed.
         log.add(speaker, "line", limit(text));
-        say(text);
         startExpiry();
-        String shown = limit(text);
-        repeats = shown.equals(current) ? repeats + 1 : 1;
-        current = shown;
-        expires = tick + duration(seconds);
-        line.set(shown);
+        Line next = new Line(speaker, limit(text), duration(seconds), urgent,
+                current != null && current.urgent() ? patience(expires) : tick + STALE_TICKS, false);
+        boolean update = current != null && next.updates(current);
+        boolean readable = current == null || read();
+        if (urgent && !update && !readable && !current.urgent()) {
+            Line cut = current;
+            waiting.addFirst(new Line(cut.feature(), cut.text(), cut.ticks(), false,
+                    Math.max(cut.until(), patience(tick + next.ticks())), true));
+        }
+        if (urgent || update || readable && waiting.isEmpty()) {
+            waiting.removeIf(next::updates);
+            show(next, update);
+        } else if (waiting.stream().anyMatch(next::updates)) {
+            waiting.addAll(takeWaiting().stream().map(line -> next.updates(line) ? next : line).toList());
+        } else {
+            waiting.addLast(next);
+        }
+        while (waiting.size() > MOST_WAITING) waiting.removeFirst();
+    }
+
+    /** News that has to wait for an urgent line gets its turn after it, unless that stays very long. */
+    private long patience(long urgentUntil) {
+        return Math.max(tick + STALE_TICKS, Math.min(urgentUntil, tick + LONG_TICKS) + MOST_WAITING * READABLE_TICKS);
+    }
+
+    private List<Line> takeWaiting() {
+        List<Line> all = List.copyOf(waiting);
+        waiting.clear();
+        return all;
+    }
+
+    private void show(Line next, boolean update) {
+        // An update does not hold up what waits, unless it is a countdown the player has to follow.
+        if (!update || next.urgent()) shownAt = tick;
+        repeats = current != null && next.text().equals(current.text()) ? repeats + 1 : 1;
+        current = next;
+        expires = tick + next.ticks();
+        if (!next.spoken()) say(next.text());
+        line.set(next.text());
         count.set(repeats);
+    }
+
+    /** News makes room as soon as it could be read. An urgent line keeps all of its time. */
+    private boolean read() {
+        return tick >= expires || !current.urgent() && tick - shownAt >= READABLE_TICKS;
+    }
+
+    private void nextLine() {
+        if (current == null) return;
+        waiting.removeIf(line -> tick >= line.until());
+        if (!waiting.isEmpty() && read()) {
+            show(waiting.removeFirst(), false);
+        } else if (tick >= expires) {
+            current = null;
+            line.clear();
+            count.clear();
+        }
+    }
+
+    @Override
+    public boolean hold(String key, String words, boolean sound) {
+        thread.check("Alerts.hold");
+        return held.hold(speaker, key, limit(words), sound);
+    }
+
+    @Override
+    public void settled(String key) {
+        thread.check("Alerts.settled");
+        held.settled(speaker, key);
+    }
+
+    /** One card for all that waited. Each piece has its own entry in the log, also the ones the card only counts. */
+    private void tellHeld(List<HeldNews.Piece> news) {
+        news.forEach(piece -> log.add(piece.feature(), "notice", piece.words()));
+        String words = HeldNews.words(news);
+        say(HeldNews.TITLE + ": " + words);
+        startExpiry();
+        output.notice(HeldNews.TITLE + " · " + words);
+        stack.offer(tick, "minecraft:clock", HeldNews.TITLE, words, HeldNews.TICKS);
+        publishCards();
+        news.stream().filter(HeldNews.Piece::sound).findFirst()
+                .ifPresent(piece -> play(piece.feature(), SoundChoice.of(Sound.BELL)));
     }
 
     @Override
@@ -214,7 +329,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
 
     /** Out loud, once: a countdown or a repeat says nothing new for a few seconds. */
     private void say(String text) {
-        String words = DIGITS.matcher(text).replaceAll("");
+        String words = words(text);
         long now = System.nanoTime();
         if (words.equals(said) && now - saidAt < QUIET_NANOS) return;
         said = words;
@@ -247,11 +362,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
 
     private void expire() {
         tick += 5;
-        if (current != null && tick >= expires) {
-            current = null;
-            line.clear();
-            count.clear();
-        }
+        nextLine();
         stack.advance(tick);
         publishCards();
         if (shownSlots == 0 && current == null) {
@@ -317,7 +428,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         output.chat(CHAT_PREFIX + text, hover);
     }
 
-    /** A line in the player's own chat that ends in a button. Only {@code HelpRegistry} makes these. */
+    /** A line in the player's own chat that ends in a button. Only {@code HelpRegistry} and {@code ModCommandRegistry} make these. */
     public void button(String text, String button, String command) {
         thread.check("Alerts.button");
         log.add(speaker, "chat", limit(text));
@@ -483,6 +594,13 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             public void chat(String text) { as(id, () -> AlertCenter.this.chat(text)); }
             public void chat(String text, String hover) { as(id, () -> AlertCenter.this.chat(text, hover)); }
             public void line(String text, double seconds) { as(id, () -> AlertCenter.this.line(text, seconds)); }
+            public void urgent(String text, double seconds) { as(id, () -> AlertCenter.this.urgent(text, seconds)); }
+            public boolean hold(String key, String words, boolean sound) {
+                boolean[] kept = {false};
+                as(id, () -> kept[0] = AlertCenter.this.hold(key, words, sound));
+                return kept[0];
+            }
+            public void settled(String key) { as(id, () -> AlertCenter.this.settled(key)); }
             public void toast(String title, String text, double seconds) { as(id, () -> AlertCenter.this.toast(title, text, seconds)); }
             public void notice(String itemId, String text, double seconds) { as(id, () -> AlertCenter.this.notice(itemId, text, seconds)); }
             public void attention() { as(id, AlertCenter.this::attention); }

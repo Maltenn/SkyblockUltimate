@@ -403,7 +403,10 @@ Before the mod has seen the bank (tab list or menu), the line goes by the purse 
 
 **Coins lost on death** (`death`): a death takes 10% of the purse. One line when that is at least `min_loss` (500k), on
 arrival somewhere dangerous, or anywhere at the moment the Cookie Buff ends. Then quiet until the purse was emptied, and
-at most once a day. Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
+at most once a day, and not while a slayer boss is up, as the interest line. A player with fewer coins hears of it too while nearly everything they own (purse and bank) is in the
+purse: from a loss of a twelfth of it on, 2,000 coins at least ("A death costs up to 6k of your purse · the bank is safe").
+For them the Hub counts as dangerous, because of its Graveyard. That needs a known bank balance, `min_loss` at its default,
+and a profile with a banker (not Stranded). Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
 Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
 the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
 `items.cookie_bits`).
@@ -1145,6 +1148,9 @@ leading, red with the word **Outbid** means outbid and a dash means unknown. Ope
 Placing a bid, a leading status, a bidder marked You or a matching top and personal bid
 establishes the lead. A named bidder alone leaves it uncertain.
 
+In a run or slayer fight an outbid, a sale and a listing that ran out [wait](settings-search.md#news-that-can-wait) and come on
+one card after it. What you collected or bid on again meanwhile is left out. The end of an auction you lead is always on time.
+
 Hypixel's own chat line names the bidder, so ours stays out of chat until it can add something:
 with your bid and the lowest BIN known, one line gives the increase, the top bid and how it
 compares. Leading close to the end shows a pop-up notice without a sound.
@@ -1167,8 +1173,62 @@ await live verification.
 **Your own auctions.** Hypixel says when an auction sells, not when its time runs out. Manage Auctions is
 remembered per profile with every listing on its own, also two of one name. When the time of one is up, a small
 notice says so once, also at the next login, and `auction.listing_ended` fires. It never comes early: with a rough
-countdown it waits for the latest end. A sale in chat takes the listing out. An auction you cancel stays known
+countdown it waits for the latest end. A sale in chat takes the listing out. Hypixel's line has the button, so ours adds nothing to a sale unless you were in a fight. An auction you cancel stays known
 until you open Manage Auctions again. The notice does not say unsold, since it may have sold while you were away.
+
+**To collect** (`to_collect`, on). What is over and still waits at the Auction House stands on the card until you collect
+it: "2 auctions · 12.4M". A sale in chat and a listing whose time ran out add to it, the "You collected" line takes one off.
+Manage Auctions is the truth: every page you open replaces what was known of it. The coins are the prices before the 1% tax
+for collecting, and are left out while one auction only ran out of time, as only the menu says whether it sold. No text is
+known for taking an unsold item back, so opening that auction counts as done; Manage Auctions brings it back if it was not.
+Saved per profile, forgotten after 14 days without a look. Bids you won are not counted. Values: `auctions.to_collect` and
+`auctions.to_collect_coins`.
+
+## Waiting for you (`everyday.waiting`)
+
+One card for the first minute of a session, so that logging in is one look instead of several notices:
+
+```
+Waiting for you
+Auctions      3 to collect · 12.4M
+Forge             2 items ready
+Forge               3 free slots
+Composter              Empty
+Minions            ~7 of 12 full
+Open today   Fetchur, Experiments
+/warp hub
+```
+
+- **When.** After at least 30 minutes away from this profile (`away_minutes`). A warp, a crash, Limbo or a look into the lobby
+  are shorter, and somebody back from those still knows. It stands for 60 seconds on screen (`seconds`), goes on through a warp, and goes
+  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Its 60
+  seconds stand still in a run or fight; on a visit they run out, unless the card was not on screen yet: then it comes after the visit.
+  Never on the Alpha network, and never the first time on a profile.
+- **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
+  Collection rewards, Enchanted Clock boosts.
+- **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
+- **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
+  last three count as open again 24 hours after the last time, whatever hour they reset at.
+- At most eight lines, the most valuable first, then "+2 more". Nothing waits: no card.
+
+**`/sbu today`** shows it at any time and hides it again, then also with what still runs ("Before you leave": the best Forge job
+for a free slot, the next Forge item, when the Composter is empty, when the next minion is full). Put it on a key with
+`/sbu key set 1 sbu today`. With the card switched off in the HUD editor it answers in chat.
+
+The last line is the warp for the first row that has one, not while you are there already or in a place a warp would end. With
+**Do what is offered** bound it shows that key, and one press sends that one warp ([help key](#help-key)).
+
+**One voice.** While the card waits or stands, these notices stay silent: Forge ready, shop upgrade done, Kat done, Bazaar orders
+ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). What the card does not tell in the end still
+comes as a notice, and after five minutes on another player's island the notices no longer wait for it. An absence whose card was never
+on screen counts at the next login. Their triggers fire as always. With the
+feature or the card switched off they all speak as before.
+
+**What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the
+clock while you are away; minions say `~`, since somebody may have emptied one, and only minions you opened in the last 30 days
+count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
+once. Kat counts as free from the moment you collect a pet until you open her menu again: no text says that she took one. Things given up are left out: the
+Composter after a week, the Forge after two, shop upgrades after a month. Visitors are left out, as they are only known in the Garden.
 
 ## Copy chat (286)
 
@@ -1226,7 +1286,7 @@ In a dungeon or Kuudra run, or with your slayer boss up, the first click on Disc
 (`Leave the dungeon run?`) and only a second click leaves. The question goes away after six seconds, and the second half of a double-click
 does not count, nor does a key held down. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
 game's: only Fabric's screen events are used, and on any error the first click leaves. The value `everyday.leave_stake` holds what
-is at stake. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
+is at stake, taken from `player.fight`. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
 run stats and Kuudra splits; with those switched off it still asks after the run.
 
 ## Recent alerts (`/sbu recent`)
@@ -2390,7 +2450,7 @@ at Foraging 57 the bar plus the XP up to level 57 is the total in Your Skills.
 today, this week (from Monday), this month, this mayor, this session or all time. Click the card to change the time
 (`everyday.earnings.period`), hold the details key for every row. `/sbu earned week` says the same in chat.
 
-Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, gemstones, corpses, fossils, Crystal Nucleus,
+Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, wood, Tree Gifts, shards, gemstones, treasure chests, corpses, fossils, Crystal Nucleus,
 Dark Monoliths, Bazaar flips, experiments, crops, Diana, dungeon chests and gifts, each with the prices and rules of its own feature, at the price of the
 moment. A counter whose feature is off adds nothing. **Purse change** stands apart and is not in the sum, as sold loot would
 count twice. My profit lists are left out for the same reason.
@@ -2398,6 +2458,17 @@ count twice. My profit lists are left out for the same reason.
 - **Crops** are the farming tool's own counter times what one crop brings at that moment, with the parts of
   [Farming income](garden.md#farming-income) that are switched on. Pest loot is not in it.
 - **Diana** takes each drop and each coin line when it comes. The Diana card prices its loot anew, so the two can differ later.
+- **Wood** counts each log once: what a compactor makes of logs, or what goes from the inventory to a sack, adds nothing. Logs of a
+  Tree Gift are wood. A sack message soon after the Bazaar was open is left out, also after a warp, as claimed orders fill the sacks too,
+  and what you chopped in those seconds with it.
+- **Tree Gifts** are everything but the logs. An amount the gift gives as a range counts once the item arrives.
+- **Shards** are income when you find them: hunting, traps, salt, charms, loot share and so on. A shard you bought or moved to the
+  Hunting Box is none. One out of a fusion is none either, as it is made of shards that counted already, and one you put into a
+  fusion or an attribute takes nothing off. What fishing, pests, Diana or a Nucleus run count themselves is in their row alone.
+  What else a hunt brings (**Other drops** on the Shards card) is not in the sum: no message proves where it came from.
+- **Treasure chests** are the items and gems, not the powder. With **Count gems from chests** on in Gemstone profit, the gems are
+  in that row instead.
+- These four begin with the version that brought them. Without a price nothing is added: the row is then too low, never a guess.
 - **Dungeon chests** count once each: when a reward line in chat names something that was in the chest you just had open, or when
   the chest shows as opened after it was seen closed. Coins, key and Kismet Feather are taken off as in
   [Chest profit](dungeons.md#chest-profit-dungeonschest_profit). A chest with an item that has no price is left out.
@@ -2508,6 +2579,26 @@ and one with a Griffin, and capture a chain finish. Let Autopet swap if possible
 compare its delay with `grace`. Check both burrow messages, tab Pet rarity, spade names
 and the proposed ids `ANCESTRAL_SPADE`, `ARCHAIC_SPADE` and `DEIFIC_SPADE`. Record a
 right-click outside the ritual to confirm the inactive reply.
+
+## Wrong pet still out (`everyday.pet_check`)
+
+One line when a pet for gathering is still out from before:
+`Elephant is still out · your usual dungeon pet: Ender Dragon`. On by default, its switch is the only setting.
+
+- **When:** 8 seconds into a dungeon or Kuudra, 8 seconds after the first Slayer quest of a stretch, and after a steady minute of XP
+  in Farming, Mining, Foraging or Fishing (at least four gains, never more than 40 seconds apart). Autopet and your own swap come first.
+- **Learned from you:** the pet that is out 90 seconds into a round is noted for that activity, the last ten rounds per profile. There
+  is no line before the first noted round, and none for a pet you had out there in one of them. A pet you keep out after the line is
+  noted too, so the line does not come again.
+- **Quiet for** every pet that is not a gathering pet, for one of the skill you train, for one that gains from every skill, for one with
+  Exp Share, for a pet we do not know, and while two skills are trained at once and the pet fits one of them. Also when your usual
+  pet there is itself a gathering pet of another skill: you level them on purpose.
+- **Once per round.** A run is one round, also after a rejoin. Slayer quests and gathering go on after a pause under ten minutes.
+
+The skill of each pet is `api.item.PetSkills`. Nothing is switched for you.
+
+**Not verified yet.** The pet is read from the lines, menu and tab widget the [pet card](#active-pet) uses. How long Autopet takes on entering a run was not
+measured: 8 seconds is a guess on the safe side.
 
 ## SkyBlock XP (#415)
 
@@ -3206,6 +3297,19 @@ Use `/sbu record` with three players across login, a join, a leave, a transfer, 
 
 This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, kick or transfer clicks, party chat sharing and world outlines.
 
+## Party is full (`everyday.party_full`)
+
+`Party full · 5 of 5` and a soft sound, once, when your Party Finder group has everyone: five for the Catacombs, four for Kuudra. It
+also works in a group you joined. `everyday.party_full.flash` (off) flashes the taskbar icon while another window is in front.
+
+- **The count is the official Mod API's roster,** never chat. Without it there is no line.
+- **A group is open** from Hypixel's `queued in the ... finder!` line, or from the first `joined the group!` line, until it is
+  de-listed, the party ends, a run starts or an hour passes without news. Parties made by invites alone say nothing.
+- Someone leaving makes the next filling news again. Never in a run.
+
+**Not verified yet.** The queued and de-listed lines come from SBO (the Catacombs one also from Odin). If they are different, a
+group you list yourself counts from the first player who joins.
+
 ## Short party commands (`everyday.party_commands`)
 
 | Type | Sends |
@@ -3395,7 +3499,8 @@ ahead. The answer names both, such as "in 1h 30m · 20:00". Unlike `/sbu timer`,
 
 Reminders are saved for all profiles and work anywhere on Hypixel. One that came due while the game was closed is told
 when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
-still lasts as long and a time of day keeps its hour. Set ahead, a length ends early: that looks the same as a PC that slept.
+still lasts as long and a time of day keeps its hour. In a run or slayer fight a length still rings on time, a time of day
+comes on the card right after it (the Reminders card shows it at once). Set ahead, a length ends early: that looks the same as a PC that slept.
 
 **Repeating:** `/sbu remind every 1h Drink water` or `every 20:00 Dailies`. `done` waits for the next time, `remove` ends it.
 Left undone, it tells you again at its next time. Several missed ones are told as one. `snooze` adds one extra reminder and
@@ -3981,8 +4086,9 @@ An offer lasts at most ten minutes, a press within 0.4 s of a new offer does not
 `help.next` holds what the key would do and `help.sent` fires after it. Used by
 [Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
 [factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests), the
-[Stonks Auction](prices.md#stonks-auction-itemsstonks) reminder and
-[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards).
+[Stonks Auction](prices.md#stonks-auction-itemsstonks) reminder,
+[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) and
+[Waiting for you](#waiting-for-you-everydaywaiting).
 
 ## Share key (`everyday.share`)
 

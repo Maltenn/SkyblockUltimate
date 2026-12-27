@@ -1,25 +1,21 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Shared pet XP: worked out from the skill XP while playing, then held against the exact XP the next look
  * into the menu shows. That comparison corrects everything the formula cannot know, such as pet items.
  */
 final class ExpShareMeter {
-    private static final Map<String, String> SKILLS = UpgradeTable.resource("pet_skills.tsv").stream()
-            .map(line -> line.split("\t"))
-            .collect(Collectors.toUnmodifiableMap(row -> row[0], row -> row[1]));
     /** Below this, rounding and the level bar's delay weigh too much to learn from. */
     private static final double ENOUGH = 2_000;
     private static final Set<String> PAYING = Set.of("Combat", "Farming", "Fishing", "Mining", "Foraging",
@@ -44,7 +40,7 @@ final class ExpShareMeter {
     }
 
     static Optional<String> skill(String type) {
-        return Optional.ofNullable(SKILLS.get(type.toUpperCase(Locale.ROOT).replace(' ', '_')));
+        return PetSkills.of(type);
     }
 
     /**

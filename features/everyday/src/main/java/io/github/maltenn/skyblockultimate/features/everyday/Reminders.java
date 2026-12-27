@@ -45,6 +45,7 @@ public final class Reminders implements Feature, ModCommands.Command {
 
     private FeatureContext context;
     private Settings settings;
+    private Alerts alerts;
     private InstantSource clock;
     private ValuePublisher<Card> card;
     private ValuePublisher<Long> due, count, nextSeconds;
@@ -55,6 +56,7 @@ public final class Reminders implements Feature, ModCommands.Command {
     @Override public void activate(FeatureContext context) {
         this.context = context;
         settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         var values = context.service(Values.class);
         card = context.own(values.publish(CARD));
@@ -97,7 +99,10 @@ public final class Reminders implements Feature, ModCommands.Command {
         if (!fresh.isEmpty()) {
             fresh.forEach(r -> book.told(r.id()));
             save();
-            tell(fresh, now);
+            fire(fresh, now);
+            // A length is a timer and always on time. A time of day can wait for the end of a fight.
+            tell(fresh.stream().filter(r -> r.length()
+                    || !alerts.hold("due/" + r.id(), r.text(), settings.get(SOUND))).toList());
         }
         var waiting = book.due(now);
         if (waiting.isEmpty()) card.clear();
@@ -125,12 +130,15 @@ public final class Reminders implements Feature, ModCommands.Command {
         save();
     }
 
-    private void tell(List<Reminder> fresh, Instant now) {
+    private void tell(List<Reminder> fresh) {
+        if (fresh.isEmpty()) return;
         var first = fresh.getFirst();
-        var alerts = context.service(Alerts.class);
         String text = fresh.size() > 1 ? fresh.size() + " reminders · " + first.text() + " and more" : first.text();
         alerts.notice("minecraft:clock", text, 6);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
+    }
+
+    private void fire(List<Reminder> fresh, Instant now) {
         var triggers = context.service(Triggers.class);
         for (var r : fresh) {
             triggers.fire(Id.of("reminders.due"), Map.of("text", r.text(),
@@ -158,6 +166,7 @@ public final class Reminders implements Feature, ModCommands.Command {
             case "remove", "delete" -> {
                 var gone = pick(rest);
                 book.remove(gone.id());
+                alerts.settled("due/" + gone.id());
                 save();
                 yield "Removed " + gone.text();
             }
@@ -188,7 +197,10 @@ public final class Reminders implements Feature, ModCommands.Command {
 
     private String done(String which) {
         var gone = which.isEmpty() ? waiting() : List.of(pick(which));
-        gone.forEach(r -> book.done(r.id(), clock.instant(), ZoneId.systemDefault()));
+        gone.forEach(r -> {
+            book.done(r.id(), clock.instant(), ZoneId.systemDefault());
+            alerts.settled("due/" + r.id());
+        });
         save();
         return gone.size() == 1 ? "Done: " + gone.getFirst().text() : gone.size() + " reminders done";
     }
@@ -203,6 +215,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         Instant now = clock.instant();
         var until = ReminderTime.in(by, now, "");
         for (var r : waiting) {
+            alerts.settled("due/" + r.id());
             if (r.every() == 0) {
                 book.move(r.id(), until);
             } else {

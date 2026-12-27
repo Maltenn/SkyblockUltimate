@@ -132,7 +132,7 @@ class SlayerBestTest {
         int alerts = game.alerts().size();
         fight(44100);
         assertEquals(alerts, game.alerts().size());
-        assertEquals("Fight 44.1s · best 34.5s (+9.6s) · quest 1:04", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Fight 44.1s · best 34.5s (+9.6s) · quest 1:04", game.lastLine());
         assertEquals(false, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(1, records.size());
         assertEquals(3, starts.size());
@@ -156,7 +156,7 @@ class SlayerBestTest {
         now = now.plusSeconds(2);
         chat(KILL);
         assertTrue(values.get(SlayerBest.FIGHT_DELTA).isEmpty());
-        assertEquals("Fight ~2s · start not seen", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Fight ~2s · start not seen", game.lastLine());
         sidebar(PROGRESS);
         assertEquals(41.0, values.get(SlayerBest.FIGHT_BEST).orElseThrow());
         assertEquals(41.0, values.get(SlayerBest.FIGHT_AVERAGE).orElseThrow());

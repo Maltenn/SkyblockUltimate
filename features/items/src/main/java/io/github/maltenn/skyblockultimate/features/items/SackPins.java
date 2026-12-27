@@ -209,15 +209,15 @@ public final class SackPins implements Feature {
         boolean listed = PinList.parse(settings.get(ITEMS)).pins().stream()
                 .anyMatch(p -> p.query().equalsIgnoreCase(name) || p.query().equalsIgnoreCase(id));
         if (entry.isEmpty() && !listed) {
-            alerts.line(name.isEmpty() ? "Point at an item" : name + " is in no sack you opened", 2);
+            alerts.urgent(name.isEmpty() ? "Point at an item" : name + " is in no sack you opened", 2);
             return;
         }
         boolean first = pins.pins().isEmpty();
         PinList.toggle(settings.get(ITEMS), entry.flatMap(SackBook.Entry::id).orElse(id), name).ifPresentOrElse(next -> {
             settings.set(ITEMS, next.text());
-            alerts.line((next.pinned() ? "Pinned " : "Unpinned ") + name
+            alerts.urgent((next.pinned() ? "Pinned " : "Unpinned ") + name
                     + (next.pinned() && first ? " · card in /sbu hud" : ""), 2);
-        }, () -> alerts.line("No room for more than " + PinList.MOST + " pins", 2));
+        }, () -> alerts.urgent("No room for more than " + PinList.MOST + " pins", 2));
     }
 
     private void receive(ChatReceived event) {

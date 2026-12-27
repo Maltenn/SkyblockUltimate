@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatAlerts;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionLog;
+import io.github.maltenn.skyblockultimate.features.garden.ContestWatch;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -186,6 +187,27 @@ class OneVoiceTest {
     void elsewhereTheClockWarns() {
         contest(false);
         assertEquals(1, said("ontest"), game.alerts()::toString);
+    }
+
+    @Test
+    void aContestThePlayerSilencedStaysSilent() {
+        settings.set(ContestWatch.WARN_MINUTES, 0L);
+        contest(true);
+        assertEquals(0, said("ontest"), game.alerts()::toString);
+    }
+
+    @Test
+    void aContestWithoutThePlayersCropsStaysSilent() {
+        settings.set(ContestWatch.WANTED, "Wheat");
+        contest(true);
+        assertEquals(0, said("ontest"), game.alerts()::toString);
+    }
+
+    @Test
+    void anUnknownContestIsNotLostElsewhere() {
+        settings.set(ContestWatch.WANTED, "Wheat");
+        contest(false);
+        assertEquals(1, said("ontest"), "the crops are not known there, so the clock speaks");
     }
 
     private void contest(boolean garden) {

@@ -250,14 +250,15 @@ public final class Invincibility implements Feature {
         long tenths = tenths(clock.invincibleLeft(saver, now));
         long cooldown = seconds(clock.cooldownMillis(saver));
         String message = saver.label + " saved you · safe for " + duration(tenths);
-        if (settings.get(TITLE)) alerts.title(message, 1.5);
-        else alerts.line(message, 3);
+        String swap = saver == PHOENIX || !settings.get(SWAP_HINT) ? "" : carried.stream()
+                .filter(other -> other != saver && other != helmet && clock.ready(other, now))
+                .map(other -> other.display + " ready: swap helmets").findFirst().orElse("");
+        // The swap has to happen while the player is safe: it never waits for another line.
+        if (settings.get(TITLE)) {
+            alerts.title(message, 1.5);
+            if (!swap.isEmpty()) alerts.urgent(swap, 3);
+        } else alerts.urgent(swap.isEmpty() ? message : message + " · " + swap, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
-        if (saver != PHOENIX && settings.get(SWAP_HINT)) {
-            for (Saver other : carried) {
-                if (other != saver && other != helmet && clock.ready(other, now)) alerts.line(other.display + " ready: swap helmets", 3);
-            }
-        }
         tick();
         if (shortened) triggers.fire(Id.of("dungeon.saver_learned"), Map.of("saver", saver.key, "seconds", cooldown));
         triggers.fire(Id.of("dungeon.saver_proc"), Map.of("saver", saver.key, "island", island,

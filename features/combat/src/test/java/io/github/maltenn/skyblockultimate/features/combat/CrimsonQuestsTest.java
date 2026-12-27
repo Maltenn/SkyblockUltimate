@@ -170,7 +170,8 @@ class CrimsonQuestsTest {
         assertEquals("Trusted", titles.getFirst().get("title"));
         assertEquals(1, ready.size());
         assertEquals(100, get(REP_TODAY));
-        game.ticks(100);
+        // The new title and the finished quest, one after the other.
+        game.ticks(200);
         assertTrue(values.get(LINE).isEmpty());
         visit("hub");
         assertTrue(values.get(FACTION).isEmpty());

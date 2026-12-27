@@ -62,6 +62,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
@@ -105,6 +106,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.FightWatch;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
@@ -298,6 +300,10 @@ public final class StandardServices {
             kernel.settings().onEffect(cards::invalidateAll);
         }
         services.register(Alerts.class, alerts);
+        var fights = new FightWatch(values, triggers, () -> services.get(SkyblockState.class));
+        kernel.events().subscribe(OWNER, SidebarChanged.class, EventPriority.EARLY, change -> fights.sidebar(change.sidebar()));
+        kernel.events().subscribe(OWNER, io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived.class,
+                EventPriority.EARLY, line -> fights.chat(line.text()));
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
@@ -659,6 +665,7 @@ public final class StandardServices {
         });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
                 () -> kernel.pause().paused());
+        modCommands.installOffers(offer -> alerts.button(offer.line(), offer.button(), offer.command()));
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {

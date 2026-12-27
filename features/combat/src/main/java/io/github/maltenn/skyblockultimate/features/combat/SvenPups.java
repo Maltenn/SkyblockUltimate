@@ -94,7 +94,7 @@ public final class SvenPups implements Feature {
             } else if (shown > 0 && !now.isBefore(lastSeen.plusMillis(GONE_MILLIS))) {
                 show(0);
                 triggers.fire(Id.of("slayer.sven_pups_dead"), Map.of());
-                if (settings.get(ALERT)) alerts.line("Pups dead · hit the boss", 2);
+                if (settings.get(ALERT)) alerts.urgent("Pups dead · hit the boss", 2);
             }
         });
     }

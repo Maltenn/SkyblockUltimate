@@ -134,7 +134,7 @@ class DailyChecksTest {
         assertEquals(9_650_000L, values.get(NpcLimit.USED).orElseThrow());
         assertEquals(490_350_000L, values.get(NpcLimit.LEFT).orElseThrow());
         assertEquals("18:48", values.get(NpcLimit.SINCE).orElseThrow());
-        assertTrue(panel(shop));
+        assertTrue(panel(shop), "over 1% of the limit");
         assertTrue(panel(menu("Farm Merchant", button("Coal", "Click to buyback!"))));
         assertFalse(panel(menu("Bazaar")));
         assertFalse(panel(menu("Farming ➜ Wheat", button("Sell Inventory"))));

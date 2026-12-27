@@ -374,6 +374,20 @@ class BankInterestTest {
     }
 
     @Test
+    void aBossFightComesFirst() {
+        tab("0");
+        purse("6,000,000");
+        before(58);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 6,000,000"), GameText.of("Slay the boss!"))));
+        settle();
+        assertEquals(List.of(), lines());
+        before(55);
+        purse("6,000,000");
+        settle();
+        assertEquals(List.of("Interest in 55m · 6M adds at least 120k"), lines());
+    }
+
+    @Test
     void aDeathIsWorthALineOnlyWithoutProtection() {
         cookie.set(0L);
         tab("1B");
@@ -384,7 +398,7 @@ class BankInterestTest {
         warp("mini2", "combat_3");
         purse("6,000,000");
         settle();
-        assertEquals(List.of("A death costs up to 600k of your purse"), lines());
+        assertEquals(List.of("A death costs up to 600k of your purse · the bank is safe"), lines());
         warp("mini3", "combat_1");
         purse("7,000,000");
         settle();
@@ -400,6 +414,94 @@ class BankInterestTest {
         now = now.plusSeconds(86_400 + 3600);
         settle();
         assertEquals(2, lines().size(), "the same large purse is no news the next day");
+    }
+
+    /** The first evening: all coins in the purse, none in the bank. */
+    @Test
+    void aNewPlayerHearsOfTheBankOnce() {
+        cookie.set(0L);
+        tab("0");
+        purse("15,000");
+        settle();
+        assertEquals(List.of(), lines(), "1,500 coins are no news");
+        purse("60,000");
+        settle();
+        assertEquals(List.of("A death costs up to 6k of your purse · the bank is safe"), lines());
+        assertEquals(6_000L, values.get(BankInterest.LOSS).orElseThrow());
+        warp("mini2", "combat_1");
+        tab("0");
+        purse("90,000");
+        settle();
+        assertEquals(1, lines().size());
+        now = now.plusSeconds(86_400 + 3600);
+        settle();
+        assertEquals(1, lines().size(), "still the same purse");
+        tab("90,000");
+        purse("500");
+        settle();
+        assertTrue(values.get(BankInterest.LOSS).isEmpty());
+        tab("0");
+        purse("90,000");
+        settle();
+        assertEquals(2, lines().size(), "banked before, and another day");
+        purse("8,000,000");
+        settle();
+        assertEquals(2, lines().size(), "once a day");
+        now = now.plusSeconds(86_400 + 3600);
+        settle();
+        assertEquals(3, lines().size(), "a large purse is other news than a small one");
+        now = now.plusSeconds(86_400 + 3600);
+        settle();
+        assertEquals(3, lines().size());
+    }
+
+    @Test
+    void fewCoinsAreQuietWhenMostAreBankedOrTheBankIsUnknown() {
+        cookie.set(0L);
+        purse("60,000");
+        settle();
+        assertEquals(List.of(), lines(), "the bank is not known");
+        tab("...");
+        settle();
+        assertEquals(List.of(), lines());
+        tab("60,000");
+        settle();
+        assertEquals(List.of(), lines(), "half of it is safe");
+        tab("0 / ...");
+        settle();
+        assertEquals(List.of(), lines(), "one account is not known");
+        assertTrue(values.get(BankInterest.LOSS).isEmpty());
+        game.kernel().settings().set(BankInterest.MIN_LOSS, 400_000L);
+        tab("0");
+        settle();
+        assertEquals(List.of(), lines(), "a limit of the player's own");
+    }
+
+    @Test
+    void fewCoinsAreSafeWithoutABankerOrWithACookie() {
+        tab("0");
+        purse("60,000");
+        settle();
+        assertEquals(List.of(), lines(), "the Cookie Buff runs");
+        cookie.set(0L);
+        soloBank("0", "0");
+        settle();
+        assertEquals(List.of(), lines(), "at the bank already");
+        game.accept(new Facts.MenuClosed(container));
+        warp("mini2", "hub", 2);
+        cookie.set(0L);
+        tab("0");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("☀ Stranded"), GameText.of("Purse: 60,000"))));
+        settle();
+        assertEquals(List.of(), lines());
+    }
+
+    @Test
+    void theLimitFollowsWhatAPlayerOwns() {
+        assertEquals(500_000, DeathCoins.limit(500_000, -1));
+        assertEquals(2_000, DeathCoins.limit(500_000, 5_000));
+        assertEquals(5_000, DeathCoins.limit(500_000, 60_000));
+        assertEquals(500_000, DeathCoins.limit(500_000, 1e9));
     }
 
     @Test

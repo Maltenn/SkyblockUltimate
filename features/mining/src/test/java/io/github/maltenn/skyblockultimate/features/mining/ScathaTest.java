@@ -88,7 +88,7 @@ class ScathaTest {
         var types = listen("worm_type");
         chat(SPAWN);
         mob(1, "[Lv10] Scatha 10,000/10,000❤");
-        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING", "title Scatha!", "sound MOB"), game.alerts());
+        assertEquals(List.of("sound WARNING", "title Scatha!", "sound MOB"), game.alerts());
         assertEquals(List.of(Map.of("kind", "unknown")), spawned);
         assertEquals(List.of(Map.of("kind", "scatha", "streak", 0L)), types);
         assertEquals(1L, get(Scatha.SCATHAS_SESSION));
@@ -99,7 +99,7 @@ class ScathaTest {
     void wormsAndRepeatedId() {
         chat(SPAWN);
         mob(1, "[Lv5] Worm 5,000/5,000❤");
-        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING", "title Worm"), game.alerts());
+        assertEquals(List.of("sound WARNING", "title Worm"), game.alerts());
         assertEquals(1L, get(Scatha.WORMS_SINCE_SCATHA));
         chat(SPAWN);
         mob(1, "[Lv5] Worm 5,000/5,000❤");
@@ -116,7 +116,7 @@ class ScathaTest {
         mob(2, "Scatha");
         assertEquals(List.of(Map.of("kind", "unknown", "streak", 0L)), types);
         assertEquals("unknown", get(Scatha.WORM_LAST));
-        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING"), game.alerts());
+        assertEquals(List.of("sound WARNING", "title Worm or Scatha coming"), game.alerts());
     }
 
     @Test
@@ -271,5 +271,23 @@ class ScathaTest {
         chat("JACKPOT! You just DOUBLED a [Lvl 1] Scatha!");
         assertEquals(2L, get(Scatha.SCATHA_PETS_TOTAL));
         assertEquals("legendary", pets.getFirst().get("rarity"));
+    }
+
+    @Test
+    void theFirstNoticeComesAtOnceWhileTheScathaCardDoesNotRun(@TempDir Path other) {
+        game = MiningAlone.game(other, () -> now, "mining.events");
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island(MiningTab.CRYSTAL_HOLLOWS);
+        chat(SPAWN);
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING"), game.alerts());
+    }
+
+    @Test
+    void withoutTheTypeTheFirstNoticeComesAtOnce() {
+        game.kernel().settings().set(Scatha.TYPE_ALERT, false);
+        chat(SPAWN);
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING"), game.alerts());
+        advance(3);
+        assertEquals(2, game.alerts().size());
     }
 }

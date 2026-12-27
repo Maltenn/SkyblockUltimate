@@ -317,8 +317,9 @@ public final class RiftMotes implements Feature {
                 "spent", Math.round(visit.spent()), "per_hour", visit.perHour(now), "minutes", minutes,
                 "orbs", Math.round(visit.orbs()), "sold", Math.round(visit.sold())));
         if (!settings.get(SUMMARY)) return;
-        String text = "Rift visit: +" + display.compact(visit.earned()) + " Motes · "
-                + display.compact(visit.perHour(now)) + "/h · spent " + display.compact(visit.spent());
+        String text = "Rift visit: +" + display.compact(visit.earned()) + " Motes"
+                + (visit.perHour(now) > 0 ? " · " + display.compact(visit.perHour(now)) + "/h" : "")
+                + (visit.spent() > 0 ? " · spent " + display.compact(visit.spent()) : "");
         context.service(Alerts.class).chat(text, split(visit.orbs(), visit.sold(), visit.other())
                 + " · " + minutes + "m " + visit.elapsed(now) / 1000 % 60 + "s");
     }

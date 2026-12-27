@@ -181,7 +181,7 @@ class HoppityAlertsTest {
             close();
             String meal = EggMeal.parse(title.split(" ")[1]).label;
             assertEquals("fish_left" + meal, events.getLast());
-            assertEquals("Rabbit the Fish left in the " + meal + " egg", game.session().values().get(LINE).orElseThrow());
+            assertEquals("Rabbit the Fish left in the " + meal + " egg", game.lastLine());
             assertFalse(panel());
         }
         assertEquals(14, events.size());

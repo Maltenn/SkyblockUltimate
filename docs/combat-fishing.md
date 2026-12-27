@@ -2933,7 +2933,7 @@ falling body and a sidebar that still says `Slay the boss!` start no new fight.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default to on, the rest to off.
+Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
@@ -2942,7 +2942,7 @@ Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default t
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
-| `every_kill` | A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
+| `every_kill` | Off by default since 2026-12-26, as it spoke after every kill. A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
 
 ##### Values and triggers
 
@@ -3358,7 +3358,8 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
 - Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
-  `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
+  `others_sound` and `despawn_alert` separately. A creature a party line told of a moment ago gets
+  neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
 - `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those
@@ -4055,7 +4056,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     Jumping straight to full gives only the full alert.
   - The selected drop is also read from the RNG Meter button in Maddox's menus, so opening the meter itself
     is not needed. Other bosses' meters are remembered without bringing their rows up.
-  - **No drop selected** (`rng_empty`, on): after a boss, one line such as "No RNG drop selected · Zombie",
+  - **No drop selected** (`rng_empty`, on): after a boss, one line such as "Zombie RNG meter · no drop chosen, see Maddox",
     once a day per boss type, and only when a menu has shown that nothing is selected. An unknown selection
     stays silent. The memory survives warps and restarts, and a selection ends it. Trigger `slayer.rng.empty`
     (`type`). `rng_hide_chat` (off) hides the stored XP line while the card shows that meter.

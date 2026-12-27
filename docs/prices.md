@@ -1221,7 +1221,7 @@ gained, and the difference is kept per profile (apart for Diana's time) as a cor
 XP so far keeps the old correction and that stretch teaches nothing. So pet items,
 the Pet XP Buff and whatever a patch changes need no table of ours, and the `~` goes. Each pet shows what it
 gained since the look before and how long its next level takes. `items.exp_share_xp_per_hour` holds the sum.
-A pet's own skill comes from `data/items/pet_skills.tsv`, built with
+A pet's own skill comes from `api.item.PetSkills` (`pet_skills.tsv`), built with
 `python3 -I tools/recipes/build_pet_skills.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice beside it),
 with nine pets it leaves out (Hedgehog, Mole, Spinosaurus and others) added in that script.
 
@@ -1324,6 +1324,8 @@ Upgrade, then sell: +1.2M (170k a day)
 
 - **+1 Pet Score** when the step makes the best copy of that kind better. Only once your pets are known, see below.
 
+Values: `items.kat_waiting` (the pet that is done) and `items.kat_free` (after you collected one, until her menu is opened again).
+
 **Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more to reach +11 Magic
 Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
 your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
@@ -1343,8 +1345,9 @@ The Rock is left out: since patch 0.28 Kat takes Andesite Chunks for it and the 
 **Not verified yet:** the menu title (from Feesh), whether Kat's price equals ours to the coin, the Taming steps and the
 level after the upgrade (wiki). Kiwi Shards, Kat Flowers and Bouquets are not counted, so the time is the longest it can be.
 
-**Line when Kat is done** (on): "Kat is done: Guardian" above the action bar when she calls on the Abiphone, without a
-sound. Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
+**Tell me after a fight that Kat is done** (on): when she calls on the Abiphone during a run or slayer fight, "Kat is done:
+Guardian" is on the [card after it](settings-search.md#news-that-can-wait). Outside a fight her own chat line is enough.
+Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
 lines come from Feesh and are not recorded yet. Without her contact there is no call, and the text of her tab line is
 unknown, so there is no line then.
 
@@ -3279,6 +3282,9 @@ how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
+The opened minions also give `items.minions_known` (those that can fill up), `items.minions_full` and
+`items.minions_next_full_seconds`, on every island, also with the labels off.
+
 ### Labels over minions
 
 `labels` (off by default) writes over each minion you opened on your own island, so you see which one is worth the walk:
@@ -4066,9 +4072,9 @@ that table's lore in the optional Guardian check to find a reliable way to suppr
 
 ## Daily NPC sales (items.npc_limit)
 
-After a sale, NPC shops show confirmed net sales against the 500 million coin daily
-limit. Buyback confirmations subtract from the total, down to zero. The panel goes
-away at zero and outside shops. Only sales seen by this client count. A late start
+From 1% of the 500 million coin daily limit on, NPC shops show confirmed net sales against it: below, the number
+says nothing to a player who sells a few stacks. Buyback confirmations subtract from the total, down to zero. The panel goes
+away below that and outside shops. Only sales seen by this client count. A late start
 shows “since HH:MM UTC” from the first observation, including on the warning line.
 Earlier sales and trades made elsewhere are unknown.
 
@@ -5202,7 +5208,8 @@ also after a restart. It waits a minute for Elizabeth's own call and leaves the 
 quiet while the shop is open and in a dungeon, Kuudra, the Rift or a Mineshaft. An upgrade first seen while it runs shows `<` and the
 latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden. Beside
 the open shop a small panel (`panel`, on) shows the time left, "Ready" or "Free" for each kind.
-Values are `items.shop_upgrades_next_seconds`, `items.shop_upgrades_ready`, and `upgrades.account` and `upgrades.profile`
+Values are `items.shop_upgrades_next_seconds`, `items.shop_upgrades_ready`, `items.shop_upgrades_free` (kinds the shop last
+had something to start for, with none started since), and `upgrades.account` and `upgrades.profile`
 with `_seconds` for the time left; the trigger is
 `items.shop_upgrades_done` (`name`, `kind`). A profile upgrade is kept with its SkyBlock
 profile, an account upgrade with the Minecraft account, so every profile knows it.

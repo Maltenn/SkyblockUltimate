@@ -53,7 +53,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class SlayerBest implements Feature {
     private static final String PREFIX = "combat.slayer_best.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", true);
+    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", false);
     public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ANNOUNCE);

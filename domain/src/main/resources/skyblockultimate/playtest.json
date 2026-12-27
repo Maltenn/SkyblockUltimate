@@ -1177,7 +1177,7 @@
             "Sell exactly one Cobblestone"
           ],
           "judge": [
-            "Total follows both chat confirmations and hides at zero",
+            "A cheap stack shows nothing, the total comes from 5M on",
             "Check UTC start, clear tooltips and no repeated warning"
           ],
           "enable": [
@@ -2858,7 +2858,7 @@
             "Coins, items and time match what Kat asks",
             "Level after the upgrade is right, if you go through with it",
             "The list beside Kat has the pets you carry",
-            "Her call shows one small line, Kat is done",
+            "Her call in a run is on the card after it, Kat is done",
             "Useless items have a note, and a ! on the pet you have out",
             "Note anything Kat takes that the tooltip leaves out"
           ],
@@ -3503,6 +3503,32 @@
           ],
           "enable": [
             "items.shop_upgrades"
+          ],
+          "optional": true
+        },
+        {
+          "id": "waiting",
+          "title": "Waiting for you",
+          "where": "Hub, first thing after a night away",
+          "todo": [
+            "Stay in the Hub for a minute and read the card",
+            "Collect an auction or claim a Bazaar order on it",
+            "Take back an auction that did not sell, if you have one",
+            "Type /sbu today before you leave"
+          ],
+          "judge": [
+            "Every row is true, and nothing it lists was also a notice",
+            "A row goes once it is done, the card after a minute",
+            "Auctions to collect matches Manage Auctions",
+            "Before you leave shows what still runs"
+          ],
+          "features": [
+            "hud-waiting",
+            "ah-to-collect"
+          ],
+          "enable": [
+            "everyday.waiting",
+            "everyday.auctions"
           ],
           "optional": true
         },
@@ -6864,7 +6890,7 @@
             "Keep mining until the next one"
           ],
           "judge": [
-            "Worm or Scatha changes to Worm or Scatha! to match the mob",
+            "A sound, then one notice that matches: Worm or Scatha!",
             "Panel Worm row counts 30s down to Ready",
             "Scatha row counts the worm you killed",
             "Note the worm tag: [Lv5] Stoneworm 5/5❤ or other"
@@ -9320,6 +9346,37 @@
           "enable": [
             "dungeons.party_finder"
           ]
+        },
+        {
+          "id": "party_full",
+          "title": "Full group and forgotten pet",
+          "where": "Dungeon Hub, after one run with your usual pet",
+          "todo": [
+            "List a Catacombs group and wait until five are in",
+            "Close a second group again",
+            "List a Kuudra group and wait until four are in",
+            "Hover the group of someone you ran with before",
+            "Summon a gathering pet and start a run"
+          ],
+          "judge": [
+            "One line and one sound at the last player, none before",
+            "Nothing after the group was closed",
+            "Runs stand under the right name and behind the join line",
+            "About eight seconds into the run a line names your usual pet",
+            "/sbu runs: hover a run for the names"
+          ],
+          "features": [
+            "party-full",
+            "pet-check",
+            "played-before"
+          ],
+          "enable": [
+            "everyday.party_full",
+            "everyday.pet_check",
+            "dungeons.party_finder",
+            "dungeons.run_log"
+          ],
+          "optional": true
         },
         {
           "id": "races",

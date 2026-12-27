@@ -100,6 +100,7 @@ class RiftSuitTest {
         game.kernel().settings().set(RiftSuit.HUD, true);
         assertTrue(values.get(RiftSuit.CARD).isPresent());
         boots.set(piece("Living Metal Boots", 100));
+        game.readLines();
         assertEquals("Living Metal suit full", lines.getLast());
         assertTrue(values.get(RiftSuit.CARD).isEmpty());
         assertEquals(100L, values.get(RiftSuit.PERCENT).orElseThrow());

@@ -228,7 +228,7 @@ public final class Tarantula implements Feature {
         marks = next;
         if (changed) draw(true);
         if (announce && read.added() > 0) {
-            if (settings.get(SAC_ALERT)) alerts.line("Egg sac", 1.5);
+            if (settings.get(SAC_ALERT)) alerts.urgent("Egg sac", 1.5);
             triggers.fire(Id.of("slayer.tarantula_egg_sac"),
                     Map.of("count", read.added(), "total", total, "seconds", read.lowest()));
         }

@@ -14,6 +14,7 @@ final class RunLogBook {
     static final long PAUSE_MILLIS = 15 * 60_000;
     private static final String VERSION = "1";
     private static final Pattern FLOOR = Pattern.compile("E|[FM][1-7]|-");
+    private static final Pattern MATES = Pattern.compile("\\w{1,16}(?:,\\w{1,16}){0,3}");
     private static final Pattern RANK = Pattern.compile("S\\+|[SABCD]");
 
     /**
@@ -22,12 +23,21 @@ final class RunLogBook {
      * @param exact whether Hypixel's summary gave the secrets, and not our count
      * @param deaths the player's own, -1 when the mod did not see the run from its start
      * @param cls the letter of the class, empty when unknown
+     * @param mates the names of the teammates at the end, empty when unknown or not to be kept
      */
     record Run(long end, String floor, long seconds, long score, String rank, boolean won, long secrets, boolean exact,
-               long deaths, String cls) {
-        Run victory() { return new Run(end, floor, seconds, score, rank, true, secrets, exact, deaths, cls); }
+               long deaths, String cls, List<String> mates) {
+        Run { mates = List.copyOf(mates); }
+        Run(long end, String floor, long seconds, long score, String rank, boolean won, long secrets, boolean exact,
+            long deaths, String cls) {
+            this(end, floor, seconds, score, rank, won, secrets, exact, deaths, cls, List.of());
+        }
+        Run victory() { return new Run(end, floor, seconds, score, rank, true, secrets, exact, deaths, cls, mates); }
         Run secrets(long count, boolean sure) {
-            return new Run(end, floor, seconds, score, rank, won, count, sure, deaths, cls);
+            return new Run(end, floor, seconds, score, rank, won, count, sure, deaths, cls, mates);
+        }
+        Run with(List<String> names) {
+            return new Run(end, floor, seconds, score, rank, won, secrets, exact, deaths, cls, names);
         }
     }
 
@@ -43,6 +53,8 @@ final class RunLogBook {
 
     /** Hypixel may tell the rest a moment after the score. */
     void complete(UnaryOperator<Run> change) { runs.set(0, change.apply(runs.getFirst())); }
+
+    void forgetMates() { runs.replaceAll(run -> run.with(List.of())); }
 
     /** Runs from before the profile was known are newer than the saved ones. */
     void merge(RunLogBook early) {
@@ -82,6 +94,7 @@ final class RunLogBook {
                     .append(' ').append(r.score).append(' ').append(r.rank).append(' ').append(r.won ? 1 : 0).append(' ')
                     .append(r.secrets).append(' ').append(r.exact ? 1 : 0).append(' ').append(r.deaths).append(' ')
                     .append(r.cls.isEmpty() ? "-" : r.cls);
+            if (!r.mates.isEmpty()) out.append(' ').append(String.join(",", r.mates));
         }
         return out.toString();
     }
@@ -99,11 +112,13 @@ final class RunLogBook {
     }
 
     private static Run row(String[] f) {
-        if (f.length != 10 || !FLOOR.matcher(f[1]).matches() || !RANK.matcher(f[4]).matches()) return null;
+        // Runs without known teammates, and those from before they were kept, end after the class.
+        if (f.length != 10 && (f.length != 11 || !MATES.matcher(f[10]).matches()) || !FLOOR.matcher(f[1]).matches() || !RANK.matcher(f[4]).matches()) return null;
         boolean known = f[9].equals("-") || Arrays.stream(DungeonClass.values()).anyMatch(c -> c.letter.equals(f[9]));
         try {
             var run = new Run(Long.parseLong(f[0]), f[1].equals("-") ? "" : f[1], Long.parseLong(f[2]), Long.parseLong(f[3]), f[4],
-                    f[5].equals("1"), Long.parseLong(f[6]), f[7].equals("1"), Long.parseLong(f[8]), f[9].equals("-") ? "" : f[9]);
+                    f[5].equals("1"), Long.parseLong(f[6]), f[7].equals("1"), Long.parseLong(f[8]), f[9].equals("-") ? "" : f[9],
+                    f.length == 11 ? List.of(f[10].split(",")) : List.of());
             boolean sane = known && run.end > 0 && run.seconds >= 0 && run.seconds <= 86_400 && run.score >= 0 && run.score <= 1000
                     && run.secrets >= -1 && run.secrets <= 1000 && run.deaths >= -1 && run.deaths <= 1000;
             return sane ? run : null;

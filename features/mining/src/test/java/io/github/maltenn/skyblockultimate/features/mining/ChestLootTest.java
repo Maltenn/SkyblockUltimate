@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -228,5 +229,35 @@ class ChestLootTest {
         trackers.setPaused(false);
         chestSaying("CHEST LOCKPICKED", "Fine Ruby Gemstone");
         assertEquals(1L, values.get(ChestLoot.CHESTS).orElseThrow());
+    }
+
+    private double coins() {
+        return game.kernel().services().get(Trackers.class).tracker(Id.of("mining_chest_loot")).session("coins");
+    }
+
+    @Test
+    void coinsAtThePriceOfTheMomentForTheEarnings() {
+        chest("Goblin Egg", "Treasurite", "⸕ Rough Amber Gemstone x24");
+        assertEquals(2_240, coins());
+        game.prices().bazaar("GOBLIN_EGG", 9_000, 8_000);
+        chest("Goblin Egg");
+        assertEquals(10_240, coins(), "what was earned stays earned");
+        game.kernel().settings().set(GemProfit.LOOT_GEMS, true);
+        chest("⸕ Rough Amber Gemstone x24", "Goblin Egg");
+        assertEquals(18_240, coins(), "Gemstone profit counts these gems now");
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("mining.gem_profit.enabled", true), false);
+        game.kernel().features().refresh();
+        chest("⸕ Rough Amber Gemstone x24");
+        assertEquals(18_480, coins(), "Gemstone profit is off and counts nothing");
+    }
+
+    @Test
+    void gemsCountHereWhileGemstoneProfitDoesNotRun(@TempDir Path other) {
+        game = MiningAlone.game(other, () -> now, "mining.chest_loot");
+        game.warp("mini1A", MiningTab.CRYSTAL_HOLLOWS, "Apple", PROFILE);
+        game.prices().bazaar("ROUGH_AMBER_GEM", 12, 10);
+        game.kernel().settings().set(GemProfit.LOOT_GEMS, true);
+        chest("⸕ Rough Amber Gemstone x24");
+        assertEquals(240, coins(), "switched on, but not running");
     }
 }

@@ -40,6 +40,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.SwitchPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -245,6 +246,7 @@ public final class GameSession {
         patterns.observed("SkyHanni SlayerApi.kt", GuidePatterns.SLAYER_STARTED);
         patterns.observed("Skyblocker SlayerManager.java", GuidePatterns.SLAYER_DONE);
         patterns.observed("SkyHanni KuudraApi.kt chat.complete", GuidePatterns.KUUDRA_DOWN);
+        patterns.observed("Skyblocker DungeonManager.java, Odin ExtraStats.kt", InFight.TEAM_SCORE);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);

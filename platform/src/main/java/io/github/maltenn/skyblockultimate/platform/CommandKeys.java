@@ -126,14 +126,14 @@ final class CommandKeys {
         var choice = book.plan(first).choose(lookup);
         if (choice.isEmpty()) {
             if (settings.get(KeyBook.FEEDBACK)) {
-                alerts.line("Key " + first + ": nothing set for here", 2);
+                alerts.urgent("Key " + first + ": nothing set for here", 2);
             }
         } else {
             var selected = choice.orElseThrow();
             var filled = KeyTemplate.fill(selected.command(), lookup);
             if (filled.missing() != null) {
                 if (settings.get(KeyBook.FEEDBACK)) {
-                    alerts.line("Key " + first + ": no " + filled.missing() + " now", 2);
+                    alerts.urgent("Key " + first + ": no " + filled.missing() + " now", 2);
                 }
                 return;
             }

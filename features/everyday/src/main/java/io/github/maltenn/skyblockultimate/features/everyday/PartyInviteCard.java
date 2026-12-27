@@ -166,7 +166,7 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
         var invite = invites().newest(now).orElse(null);
         if (invite == null) return Optional.empty();
         if (now - invite.at() < PartyInvites.READ_MILLIS) {
-            alerts.line(invite.player() + " just invited you, type it again to join", 3);
+            alerts.urgent(invite.player() + " just invited you, type it again to join", 3);
             return Optional.empty();
         }
         return Optional.of("party accept " + invite.player());

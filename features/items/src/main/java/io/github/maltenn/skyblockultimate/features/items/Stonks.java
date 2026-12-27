@@ -26,7 +26,6 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 @RegisterFeature(id = "items.stonks")
 public final class Stonks implements Feature {
@@ -152,6 +151,7 @@ public final class Stonks implements Feature {
         }
         offered = false;
         help.clear();
+        alerts.settled("round");
         var read = StonksReading.parse(paper.lore());
         long now = now();
         if (round.ended(now)) tick();
@@ -213,17 +213,14 @@ public final class Stonks implements Feature {
         // A reading that only corrects an estimate names the same round again.
         if (before == 0 || now < before || now - before > 600) return;
         triggers.fire(Id.of(ID + "_started"), Map.of("seconds", end - now));
-        if (settings.get(NEW_ROUND)) alerts.line("New Stonks round", 3);
+        if (settings.get(NEW_ROUND) && !alerts.hold("round", "New Stonks round", false)) alerts.line("New Stonks round", 3);
     }
-
-    /** A warp from here ends a run or a paid visit. */
-    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift");
 
     /** One press or click warps there, for as long as a bid can still be placed. */
     private void offer(Long left, String line) {
         String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         boolean elsewhere = !island.isEmpty() && !island.equals("hub");
-        if (BUSY.contains(island) || left == null || left <= 0 || profile == null || !round.reminded() || round.hasBid()
+        if (InFight.leavingCosts(values) || left == null || left <= 0 || profile == null || !round.reminded() || round.hasBid()
                 || settings.get(REMIND_MINUTES) == 0 || !offered && !elsewhere) {
             help.clear();
             return;
@@ -241,6 +238,7 @@ public final class Stonks implements Feature {
         long now = now();
         if (round.ended(now)) {
             help.clear();
+            alerts.settled("round/ending");
             if (!round.told()) {
                 bid.clear();
                 position.clear();
@@ -248,7 +246,9 @@ public final class Stonks implements Feature {
                 if (profile != null) change(round.markResult());
                 if (profile != null && round.hasBid() && now - round.late() <= 600) {
                     triggers.fire(Id.of(ID + "_over"), Map.of("bid", round.bid()));
-                    if (settings.get(RESULT_LINE)) alerts.line("Stonks Auction over · claim at Richard", 3);
+                    if (settings.get(RESULT_LINE) && !alerts.hold("round/over", "Stonks Auction over, claim at Richard", false)) {
+                        alerts.line("Stonks Auction over · claim at Richard", 3);
+                    }
                 }
             }
             ranks = List.of();
@@ -269,10 +269,12 @@ public final class Stonks implements Feature {
                 change(round.markReminder());
                 triggers.fire(Id.of(ID + "_ending"), Map.of("seconds", left));
                 if (minutes > 0) {
-                    alerts.line("Stonks Auction ends soon · you have no bid", 3);
                     line = "Stonks Auction · no bid yet";
                     offered = true;
-                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+                    if (!alerts.hold("round/ending", "Stonks Auction ends soon, no bid", settings.get(SOUND))) {
+                        alerts.line("Stonks Auction ends soon · you have no bid", 3);
+                        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+                    }
                 }
             }
         }

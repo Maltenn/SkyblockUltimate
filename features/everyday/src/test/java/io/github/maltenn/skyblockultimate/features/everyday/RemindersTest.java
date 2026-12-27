@@ -261,4 +261,26 @@ class RemindersTest {
         list.set(id, "when", "every 1h");
         assertTrue(list.entries().getFirst().detail().endsWith(" · every 1h"), list.entries().toString());
     }
+
+    @Test
+    void inARunATimerRingsAndATimeOfDayWaits() {
+        game.warp("mini1", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        String later = java.time.LocalTime.ofInstant(now.plusSeconds(600), java.time.ZoneId.systemDefault())
+                .truncatedTo(java.time.temporal.ChronoUnit.MINUTES).toString();
+        run(later + " Dailies");
+        run("10m Tea");
+        advance(660);
+        assertEquals(1, told().stream().filter(s -> s.contains("Tea")).count(), told().toString());
+        assertEquals(0, told().stream().filter(s -> s.contains("Dailies")).count(), told().toString());
+        assertNotEquals(Element.EMPTY, card(), "the card shows both at once");
+        assertEquals(2, fired.size());
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+        assertEquals(1, told().stream().filter(s -> s.contains("Dailies")).count(), told().toString());
+        game.warp("mini3", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        run("done");
+        game.warp("mini4", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+        assertEquals(1, told().stream().filter(s -> s.contains("Dailies")).count());
+    }
 }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -30,6 +31,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -85,6 +87,8 @@ public final class WoodRate implements Feature {
     private final Map<String, Batch> pending = new LinkedHashMap<>();
     /** Hotbar and main storage: see {@link InventorySnapshot}. */
     private static final int SLOTS = 36;
+    /** A sack message can come this many seconds after what it sums up. */
+    private static final long SACK_LAG = 5;
     private final SkyblockItem[] stacks = new SkyblockItem[SLOTS];
     private final Woods.Hit[] hits = new Woods.Hit[SLOTS];
     /** Logs by wood, in the order of {@link Woods#ALL}: now, and when the ledger last looked. */
@@ -93,6 +97,11 @@ public final class WoodRate implements Feature {
     private boolean counted;
     /** A menu was open since the last reading, which waits until menus are closed: new logs came out of it. */
     private boolean menuSeen;
+    /** That menu was one of the sacks. */
+    private boolean sacksSeen;
+    /** When the Bazaar was last open: what is claimed there can go straight to the sacks, also right before a warp. */
+    private static final AcrossWarps<AtomicLong> BAZAAR = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE));
+    private AtomicLong bazaar;
     private WoodLedger ledger = new WoodLedger();
     private boolean running;
     private Values values;
@@ -125,6 +134,7 @@ public final class WoodRate implements Feature {
         prices = context.service(Prices.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        bazaar = BAZAAR.of(values);
         trackers = context.service(Trackers.class);
         tracker = trackers.tracker(Id.of("foraging_wood"));
         triggers = context.service(Triggers.class);
@@ -173,7 +183,15 @@ public final class WoodRate implements Feature {
             tracker.count("xp", event.gained());
             publish();
         });
-        context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
+        context.on(MenuChanged.class, event -> {
+            menuSeen |= event.menu().isPresent();
+            var menu = event.menu().or(event::previous);
+            sacksSeen |= menu.filter(open -> open.type().equals("sack")).isPresent();
+            // Its order list has no type of its own.
+            if (menu.filter(open -> open.type().startsWith("bazaar") || open.title().contains("Bazaar")).isPresent()) {
+                bazaar.set(clock.millis());
+            }
+        });
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
         context.scheduler().every(20, () -> {
@@ -206,8 +224,8 @@ public final class WoodRate implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         // A stack stays the same object until it changes, so only a changed one is looked up.
         var slots = snapshot.slots();
-        boolean menu = menuSeen;
-        menuSeen = false;
+        boolean menu = menuSeen, stored = sacksSeen;
+        menuSeen = sacksSeen = false;
         Arrays.fill(reading, 0);
         for (int slot = 0; slot < SLOTS; slot++) {
             var item = slots.get(slot);
@@ -226,13 +244,15 @@ public final class WoodRate implements Feature {
         for (int i = 0; i < reading.length; i++) {
             if (reading[i] != 0) totals.put(Woods.ALL.get(i).type(), reading[i]);
         }
-        var gains = ledger.inventory(totals, clock.millis());
-        if (!menu) count(gains, "inventory");
+        count(ledger.inventory(totals, clock.millis(), menu, stored), "inventory");
     }
 
     private void sacks(ChatReceived chat) {
-        if (!settings.get(COUNT_SACKS) || chat.hover().isEmpty() || !ledger.sackGate(clock.millis())
-                || !state.compiled(SackPatterns.SUMMARY).matcher(chat.text()).matches()) return;
+        if (!settings.get(COUNT_SACKS) || chat.hover().isEmpty() || !ledger.sackGate(clock.millis())) return;
+        var summary = state.compiled(SackPatterns.SUMMARY).matcher(chat.text());
+        if (!summary.matches()) return;
+        long since = clock.millis() - (Long.parseLong(summary.group("seconds")) + SACK_LAG) * 1000;
+        if (bazaar.get() >= since) return;
         var net = new LinkedHashMap<String, Long>();
         var pattern = state.compiled(SackPatterns.ROW);
         for (String part : chat.hover()) {
@@ -245,7 +265,7 @@ public final class WoodRate implements Feature {
                         .ifPresent(hit -> hit.add(net, delta));
             }
         }
-        count(ledger.sack(net), "sacks");
+        count(ledger.sack(net, since), "sacks");
     }
 
     private void count(Map<String, Long> gains, String source) {
@@ -253,6 +273,7 @@ public final class WoodRate implements Feature {
         long now = clock.millis();
         if (tracker.session("logs") == 0) clearSession();
         flush(now);
+        String sold = SellSource.of(settings, PRICE_SOURCE, prices);
         for (var entry : gains.entrySet()) {
             String type = entry.getKey();
             long amount = entry.getValue();
@@ -261,6 +282,8 @@ public final class WoodRate implements Feature {
             long oldGoal = progress(target);
             tracker.count("logs", amount);
             tracker.count(Woods.counter(type), amount);
+            // At the price of this moment: the Earnings card adds up days and weeks over every wood.
+            price(Woods.byType(type).baseId(), sold).ifPresent(each -> tracker.count("coins", amount * each));
             tracker.setLabel("wood_type", type);
             ledger.record(type, amount, now);
             pending.merge(type, new Batch(now, amount, source, progress(type)),

@@ -143,7 +143,7 @@ public final class CellsAlignment implements Feature {
             triggers.fire(Id.of("combat.alignment_ending"), Map.of("seconds", state.left() / 1000.0));
             if (!settings.get(WARN)) return;
             if (settings.get(TITLE)) alerts.title("Alignment ending", 1.5);
-            else alerts.line("Alignment ending", 1.5);
+            else alerts.urgent("Alignment ending", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }

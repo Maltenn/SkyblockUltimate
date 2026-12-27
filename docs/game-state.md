@@ -3532,6 +3532,8 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.member_joined` | observed | SkyHanni PartyApi.kt (others.joined), SBO PartyFinderManager.kt · `[MVP+] Throwpo joined the party.` |
 | `chat.party.partying_with` | observed | SkyHanni PartyApi.kt (others.inparty) · `You'll be partying with: [VIP] FungalBeatle550` |
 | `chat.party.finder_joined` | observed | SkyHanni PartyApi.kt (dungeonfinder.join, kuudrafinder.join) · `Party Finder > GhostsTM joined the dungeon group! (Archer Level 9)` |
+| `chat.party.finder_queued` | observed | SBO HypixelPartyFinder.kt (queued), Odin PartyUtils.kt (dungeon finder) · `Party Finder > Your party has been queued in the dungeon finder!` |
+| `chat.party.finder_delisted` | observed | SBO HypixelPartyFinder.kt (de-listed) · `Party Finder > Your group has been de-listed!` |
 | `chat.party.member_left` | observed | SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt · `246sweets has left the party.` |
 | `chat.party.member_offline` | observed | SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt · `Kicked [MVP+] Throwpo because they were offline.` |
 | `chat.party.transferred` | observed | SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt · `The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left` |

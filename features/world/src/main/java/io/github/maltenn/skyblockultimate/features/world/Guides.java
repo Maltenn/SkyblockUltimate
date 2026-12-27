@@ -75,6 +75,7 @@ public final class Guides implements Feature, ModCommands.Command {
     static final Id STEP_BEGAN = Id.of("world.guides_step_began");
     static final Id FINISHED = Id.of("world.guides_finished");
     static final Id TRACKER = Id.of("world_guides");
+    private static final String KNOWN = "known";
     static final int COLOR = 0xFF7AA2F7;
     /** Close enough to count as having been there, and entrances compared by the way to them. */
     private static final double THERE = 5;
@@ -97,12 +98,15 @@ public final class Guides implements Feature, ModCommands.Command {
     private PlayerPosition player;
     private Waypoints waypoints;
     private Tracker tracker;
+    /** Whoever knows the guides knows them on every profile. */
+    private Tracker account;
     private WalkedPaths paths;
     private WalkedPaths.Trail trail;
     private AreaReach reach;
     private GuideLines.Line ground;
     private LeadLine line;
     private GuideProgress progress;
+    private GuideHint hint;
     private Map<String, Integer> skills;
     private AtomicReference<String> shown;
     private ValuePublisher<String> name, step;
@@ -126,6 +130,7 @@ public final class Guides implements Feature, ModCommands.Command {
         waypoints = context.service(Waypoints.class);
         paths = context.service(WalkedPaths.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
+        account = context.service(Trackers.class).account(TRACKER);
         progress = new GuideProgress(GuideCatalog.bundled(), key -> tracker.label(key).orElse(""), this::save);
         skills = SKILLS.open(context);
         shown = SHOWN.open(context);
@@ -138,6 +143,11 @@ public final class Guides implements Feature, ModCommands.Command {
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::walk));
         context.own(context.service(Hud.class).add(GuideCard.widget(this::open)));
         context.own(context.service(ModCommands.class).add(context.featureId(), "guides", this));
+        hint = new GuideHint(context, this::known, () -> {
+            account.setLabel(KNOWN, "1");
+            context.service(ModCommands.class).offer(context.featureId(),
+                    "New to SkyBlock? The guide First days leads you step by step", "Open guides", "guides", "");
+        });
         context.on(FeatureKeyPressed.class, key -> {
             if (key.feature().equals(context.featureId())) open();
         });
@@ -166,7 +176,9 @@ public final class Guides implements Feature, ModCommands.Command {
             shown = SHOWN.of(values);
             closeList();
             settle();
+            hint.look();
         }));
+        context.own(values.observe(SkyblockValues.SKYBLOCK_LEVEL, ignored -> hint.look()));
         context.own(settings.onChange(WAY, ignored -> show()));
         context.own(settings.onChange(AUTO, ignored -> settle()));
         context.own(() -> {
@@ -175,6 +187,13 @@ public final class Guides implements Feature, ModCommands.Command {
         });
         state.tabList().widget("Skills").ifPresent(this::tab);
         settle();
+        hint.look();
+    }
+
+    /** Whether the player opened the list, began a guide or was told of them. */
+    private boolean known() {
+        return account.label(KNOWN).isPresent() || progress.following() != null
+                || GuideCatalog.bundled().stream().anyMatch(progress::begun);
     }
 
     private void save(String key, String value) {
@@ -417,12 +436,14 @@ public final class Guides implements Feature, ModCommands.Command {
     }
 
     private void follow(Guide guide) {
+        account.setLabel(KNOWN, "1");
         progress.follow(guide);
         settle();
     }
 
     private void open() {
         if (screen != null) return;
+        account.setLabel(KNOWN, "1");
         list = new GuideList(GuideCatalog.bundled(), progress, new GuideList.Host() {
             @Override public void follow(Guide guide) { Guides.this.follow(guide); }
             @Override public void pick(Guide guide, int step) {

@@ -104,6 +104,8 @@ public final class MiningEvents implements Feature {
     private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
             "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
 
+    /** A worm was heard and not named yet. */
+    private boolean worm;
     private String event;
     private String ended = "";
     /** The {@code Ends in} row the times come from. Other widgets refresh while it still says the same. */
@@ -130,6 +132,7 @@ public final class MiningEvents implements Feature {
         left = context.own(values.publish(LEFT));
         ValuePublisher<String> soon = context.own(values.publish(SOON));
         event = null;
+        worm = false;
 
         Id eventTrigger = Id.of("mining.event");
         context.own(chat.on(context.featureId(), SOON_LINE, m -> {
@@ -174,11 +177,21 @@ public final class MiningEvents implements Feature {
                 }
                 triggers.fire(Id.of("mining.rare"), Map.of("what", title));
                 if (settings.get(RARE_ALERTS)) {
-                    alerts.notice("minecraft:clock", title, 2.5);
+                    // Worms and Scathas names the worm a moment later, so the first news is only a sound.
+                    // Its count is there only while it runs, not after it stopped with errors.
+                    boolean named = rare.pattern() == WORM && settings.get(Scatha.TYPE_ALERT)
+                            && values.get(Scatha.WORMS_SESSION).isPresent();
+                    worm |= named;
+                    if (!named) alerts.notice("minecraft:clock", title, 2.5);
                     alerts.sound(rare.sound());
                 }
             }));
         }
+        context.own(triggers.listen(Id.of("mining.worm_type"), fields -> {
+            // It never came into sight: then this is all there is to say.
+            if (worm && "unknown".equals(fields.get("kind"))) alerts.notice("minecraft:clock", "Worm or Scatha coming", 2.5);
+            worm = false;
+        }));
         context.scheduler().every(20, () -> {
             long now = clock.instant().getEpochSecond();
             if (values.get(SOON).isPresent() && now - soonAt > 30) {

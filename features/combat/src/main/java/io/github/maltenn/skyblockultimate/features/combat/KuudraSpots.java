@@ -360,7 +360,7 @@ public final class KuudraSpots implements Feature {
             pending = new Flight(event.atMillis() + Math.round(hit.ticks() * 50), range, miss,
                     dx * event.look().x() + dz * event.look().z() < 0);
             boolean ok = miss <= settings.get(TOLERANCE);
-            if (!ok && settings.get(LANDING_LINE)) alerts.line("Pearl " + missText(), 2);
+            if (!ok && settings.get(LANDING_LINE)) alerts.urgent("Pearl " + missText(), 2);
             triggers.fire(Id.of("combat.kuudra_pearl_thrown"), Map.of("distance", range,
                     "flight_seconds", hit.ticks() / 20, "miss", miss, "on_target", ok));
         });

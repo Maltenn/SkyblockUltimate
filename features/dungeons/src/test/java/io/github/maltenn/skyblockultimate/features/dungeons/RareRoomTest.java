@@ -176,6 +176,7 @@ class RareRoomTest {
         assertTrue(values.get(FOUND).isEmpty());
         enter("Trinity");
         assertEquals("Trinity", values.get(FOUND).orElseThrow());
+        game.readLines();
         assertEquals(List.of("Possible Trinity · 5 puzzles", "Trinity room"), lines);
         assertEquals(List.of(Map.of("room", "Trinity", "type", "normal", "floor", "F7", "seconds", 20L,
                 "expected", true)), found);
@@ -184,6 +185,7 @@ class RareRoomTest {
         assertEquals(2, lines.size());
         enter("Tomioka");
         enter("Duncan");
+        game.readLines();
         assertEquals(List.of("Tomioka room", "Duncan room"), lines.subList(2, 4));
         assertEquals(false, found.getLast().get("expected"));
         settings.set(ROOMS, "sand dragon");
@@ -194,6 +196,7 @@ class RareRoomTest {
         assertTrue(values.get(FOUND).isEmpty());
         settings.set(ROOMS, "Trinity");
         enter("Trinity");
+        game.readLines();
         assertEquals(6, lines.size());
     }
 

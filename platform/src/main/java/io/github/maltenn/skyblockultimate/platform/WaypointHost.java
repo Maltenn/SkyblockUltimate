@@ -65,7 +65,7 @@ final class WaypointHost implements WaypointsPage.Host {
     }
 
     private void say(String text) {
-        mod.services().alerts().forFeature(FEATURE).line(text, 3);
+        mod.services().alerts().forFeature(FEATURE).urgent(text, 3);
     }
 
     private WaypointStore store() {

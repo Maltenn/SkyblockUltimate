@@ -152,6 +152,13 @@ public final class HelpRegistry implements HelpOffers {
             // Source: SkyHanni StonksAuctionTimer.kt.
             case Warp warp -> switch (warp.place()) {
                 case STONKS -> "warp stonks";
+                // Warp words of WarpCatalog.
+                case FORGE -> "warp forge";
+                case GARDEN -> "warp garden";
+                case DUNGEON_HUB -> "warp dungeon_hub";
+                case ELIZABETH -> "warp elizabeth";
+                case HUB -> "warp hub";
+                case HOME -> "warp home";
             };
         };
     }

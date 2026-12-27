@@ -119,6 +119,7 @@ class RiftBacteTest {
         assertEquals(1, Collections.frequency(events, DOWN));
         assertEquals(1, Collections.frequency(events, NEW));
         fight(2, 1000);
+        game.readLines();
         assertEquals("Bacte down · 5s · fastest yet", lines.getLast());
         settings.set(PHASE_LINE, true);
         read("Bac", 3, body(9, ""));

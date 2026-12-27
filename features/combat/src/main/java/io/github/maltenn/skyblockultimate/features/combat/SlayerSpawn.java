@@ -297,7 +297,8 @@ final class SlayerSpawn {
             }
             String title = nearTime && !nearKills ? "Boss in ~" + seconds + "s"
                     : count > 0 ? "Boss in " + killsLabel(count) : "Boss soon (" + (int) completion + "%)";
-            alerts.line(title, 3);
+            if (nearTime && !nearKills) alerts.urgent(title, 3);
+            else alerts.line(title, 3);
         }
     }
 

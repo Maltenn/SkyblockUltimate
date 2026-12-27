@@ -58,6 +58,10 @@ final class Woods {
         return type.equals("all") ? "logs" : COUNTERS.getOrDefault(type, "logs_" + type);
     }
 
+    static Wood byType(String type) {
+        return ALL.stream().filter(wood -> wood.type().equals(type)).findFirst().orElseThrow();
+    }
+
     static Optional<Hit> byId(String id) {
         return IDS.getOrDefault(id.toUpperCase(Locale.ROOT), Optional.empty());
     }

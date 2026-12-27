@@ -84,7 +84,7 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.commission_target`, `mining.commission_target_kind`, `mining.commission_targets`,
 `mining.commission_target_near`, `mining.commission_target_unknown`,
 `mining.powder_<mithril|gemstone|glacite>[_session|_per_hour]`, `mining.forge`, `mining.forge_ready`,
-`mining.forge_next`, `mining.forge_best`, `mining.forge_best_hour`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
+`mining.forge_free`, `mining.forge_next`, `mining.forge_best`, `mining.forge_best_hour`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.commission_target_changed` (`target`, `kind`, `commission`),
 `mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).
@@ -1147,6 +1147,8 @@ to twelve kinds and the profile's total. It shows for three minutes after a ches
 - **Robot parts**, `4/6`, once a chest gave one this session: found in chests, carried or in the sacks, minus what Professor
   Robot took. An exact sack count wins over what was found earlier. From four of six on, the missing ones are named. A part
   sold from a chest or traded away cannot be seen until the sacks say so.
+- The coins also go to [Earnings](everyday.md#earnings), at the price of the moment. Gems are left out there while
+  `mining.gem_profit.loot_gems` counts them.
 - `mining.chest_loot.structure_chests` (off) also counts `LOOT CHEST COLLECTED`, the chests inside structures.
 
 Values start with `mining.chest_loot_`: `coins`, `per_hour`, `per_chest`, `chests`, `chests_per_hour`, `total`, `chests_total`,
@@ -1481,8 +1483,9 @@ one step per day and the assumed midnight US Eastern reset.
 ## Worms and Scatha
 
 `mining.scatha` (#593, SAFE, on by default) runs only in the Crystal Hollows. The approaching
-sound message starts the countdown. For three seconds the nearest new visible Worm or Scatha
-can replace the generic mining title. Only Scatha adds a sound. The panel counts identified
+sound message starts the countdown with a warning sound. For three seconds the nearest new visible Worm or Scatha
+gives the one notice, **Worm** or **Scatha!**. If none comes into sight, it says **Worm or Scatha coming**. With `type_alert`
+off that notice comes at once. Only Scatha adds a second sound. The panel counts identified
 spawns in this session. Your own kills are counted separately, also with a bow or an ability once
 Combat XP shows (#1360).
 

@@ -77,6 +77,14 @@ public interface Tracker {
         return period == TrackPeriod.SESSION ? activeTime() : Duration.ZERO;
     }
 
+    /**
+     * Writes the profile's counters and labels to the disk before it returns, the backup of the file included. For
+     * text the player asked to forget: a removed label otherwise stays in the backup until the save after the next.
+     */
+    @Experimental
+    default void erase() {
+    }
+
     /** Clears the session amounts and active time. Totals stay. */
     void resetSession();
 

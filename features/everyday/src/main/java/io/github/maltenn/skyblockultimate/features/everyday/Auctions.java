@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -55,6 +57,8 @@ public final class Auctions implements Feature {
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber("everyday.auctions.outbid_cooldown", 30, 0, 3600).onlyIf(OUTBID);
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.auctions.ending_warn", 60, 1, 3600);
 
+    public static final Setting<Boolean> COLLECT = Setting.toggle("everyday.auctions.to_collect", true);
+
     private static final ValueKey<Card> CARD = ValueKey.of("auctions.card", Card.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of("auctions.happening", Boolean.class);
 
@@ -71,21 +75,31 @@ public final class Auctions implements Feature {
         }
     }
 
-    private record Card(List<Row> rows) {
+    /**
+     * @param collect auctions of the player's own that are over; {@code coins} of them, 0 when not known
+     * @param urgent whether a bid needs a look now
+     */
+    private record Card(List<Row> rows, long collect, long coins, boolean urgent) {
         Element draw() {
-            if (rows.isEmpty()) return Element.EMPTY;
+            if (rows.isEmpty() && collect == 0) return Element.EMPTY;
             // The colours of the rows in words, so the title line says something.
             long lost = rows.stream().filter(row -> row.state == State.OUTBID).count();
             long leading = rows.stream().filter(row -> row.state == State.LEADING).count();
             Element state = lost > 0 ? Ui.value(lost + " outbid", Tone.DANGER)
                     : leading > 0 ? Ui.value(leading + " leading", Tone.SUCCESS) : Element.EMPTY;
-            return Ui.card(Ui.header("Bids", state), rows.stream().map(Row::draw).toList());
+            List<Element> lines = new ArrayList<>();
+            rows.forEach(row -> lines.add(row.draw()));
+            // A folded card shows its first lines.
+            if (collect > 0) lines.add(urgent ? lines.size() : 0, Ui.row("To collect", collect + (collect == 1 ? " auction" : " auctions")
+                    + (coins > 0 ? " · " + Format.shortNumber(coins) : ""), Tone.SUCCESS));
+            return Ui.card(Ui.header(rows.isEmpty() ? "Auctions" : "Bids", state), lines);
         }
     }
 
     private record Rival(String item, String bidder) {}
 
     private final AuctionListings listings = new AuctionListings();
+    private final AuctionClaims claims = new AuctionClaims();
     private final Map<String, AuctionBid> bids = new LinkedHashMap<>();
     private final Map<Rival, Long> duplicates = new HashMap<>();
     private final Map<String, Long> titles = new HashMap<>();
@@ -95,12 +109,16 @@ public final class Auctions implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Tracker tracker;
-    private ValuePublisher<Long> leading, count, next, lastBy, sold, running;
+    private SessionCard session;
+    private Scheduler scheduler;
+    private ValuePublisher<Long> leading, count, next, lastBy, sold, running, collect, collectCoins;
     private ValuePublisher<String> lastItem;
     private ValuePublisher<Boolean> happening;
     private ValuePublisher<Card> card;
     private long recentUntil;
     private String recentItem = "";
+    /** The open page of one auction was counted already. */
+    private boolean viewed;
 
     @Override
     public void activate(FeatureContext context) {
@@ -110,6 +128,8 @@ public final class Auctions implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("auctions"));
+        session = SessionCard.of(context);
+        scheduler = context.scheduler();
         Values values = context.service(Values.class);
         leading = context.own(values.publish(ValueKey.of("auctions.leading", Long.class)));
         count = context.own(values.publish(ValueKey.of("auctions.outbid", Long.class)));
@@ -118,6 +138,8 @@ public final class Auctions implements Feature {
         lastBy = context.own(values.publish(ValueKey.of("auctions.last_outbid_by", Long.class)));
         sold = context.own(values.publish(ValueKey.of("auctions.sold_coins", Long.class)));
         running = context.own(values.publish(ValueKey.of("auctions.listings", Long.class)));
+        collect = context.own(values.publish(ValueKey.of("auctions.to_collect", Long.class)));
+        collectCoins = context.own(values.publish(ValueKey.of("auctions.to_collect_coins", Long.class)));
         happening = context.own(values.publish(SHOW));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").name("Bids")
@@ -125,7 +147,7 @@ public final class Auctions implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, false, State.LEADING),
-                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID))))
+                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID)), 2, 12400000, true))
                 .build()));
 
         SlotOverlays overlays = context.service(SlotOverlays.class);
@@ -136,12 +158,19 @@ public final class Auctions implements Feature {
         context.own(chat.on(context.featureId(), AuctionPatterns.BID_PLACED, this::placed));
         context.own(chat.on(context.featureId(), AuctionPatterns.OUTBID, this::outbid));
         context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, this::sale));
-        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m ->
-                triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")))));
+        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m -> {
+            alerts.settled("sold/" + m.group("item"));
+            alerts.settled("over/" + m.group("item"));
+            if (claims.collected(m.group("item"), m.number("coins"))) saveClaims();
+            triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")));
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> restore())));
         restore();
         context.service(SkyblockState.class).menu().ifPresent(this::menu);
-        context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, change -> {
+            if (change.menu().filter(m -> m.type().equals("auction_view")).isEmpty()) viewed = false;
+            change.menu().ifPresent(this::menu);
+        });
         context.scheduler().every(20, () -> update(false));
     }
 
@@ -153,6 +182,7 @@ public final class Auctions implements Feature {
         lastBy.clear();
         AuctionBid.restore(tracker.label("bids").orElse(""), bids);
         listings.restore(tracker.label("listings").orElse(""));
+        claims.restore(tracker.label("to_collect").orElse(""));
         update(false);
     }
 
@@ -170,6 +200,7 @@ public final class Auctions implements Feature {
         AuctionBid bid = current(match.group("item"), clock.instant().getEpochSecond());
         bid.top = bid.mine = match.number("coins");
         bid.state = State.LEADING;
+        alerts.settled("outbid/" + bid.item);
         update(true);
     }
 
@@ -199,6 +230,7 @@ public final class Auctions implements Feature {
         Long previous = titles.get(item);
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
+        if (alerts.hold("outbid/" + item, "Outbid on " + item, true)) return;
         alerts.notice(Ui.COIN, "Outbid on " + item, 3);
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
@@ -220,11 +252,15 @@ public final class Auctions implements Feature {
     private void sale(TextMatch match) {
         String item = match.group("item");
         long amount = match.number("coins");
+        alerts.settled("over/" + item);
         tracker.add("sold_coins", amount);
         sold.set((long) tracker.session("sold_coins"));
         if (listings.sold(item, amount)) saveListings();
+        claims.sold(item, amount, clock.instant().getEpochSecond());
+        saveClaims();
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
-        if (settings.get(SOLD)) alerts.notice(Ui.COIN, "Sold " + item + " · " + coins(amount), 3);
+        // Hypixel's own line says it with a button. Ours only says it again after a fight, where that line is long gone.
+        if (settings.get(SOLD)) alerts.hold("sold/" + item + "/" + amount, "Sold " + item + " for " + Format.shortNumber(amount), true);
     }
 
     /** Green: coins or an item wait to be claimed. Red: an expired auction to take back. Orange: outbid. */
@@ -243,7 +279,17 @@ public final class Auctions implements Feature {
         if (!menu.type().equals("your_bids") && !menu.type().equals("manage_auctions")
                 && !menu.type().equals("auction_view")) return;
         long now = clock.instant().getEpochSecond();
-        if (menu.type().equals("manage_auctions") && listings.read(menu, now)) saveListings();
+        if (menu.type().equals("manage_auctions")) {
+            alerts.settled("sold");
+            alerts.settled("over");
+            if (listings.read(menu, now)) saveListings();
+        }
+        if (menu.type().equals("manage_auctions")) {
+            if (claims.read(menu, now)) saveClaims();
+        } else if (menu.type().equals("auction_view") && !viewed && claims.opened(menu, now)) {
+            viewed = true;
+            saveClaims();
+        }
         boolean changed = false;
         for (MenuItem slot : menu.items()) {
             String item = slot.name().strip();
@@ -252,6 +298,8 @@ public final class Auctions implements Feature {
             if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
             if (!bid.read(slot, menu.type(), now)) continue;
             changed = true;
+            // Read in a menu: the player knows how this bid stands.
+            alerts.settled("outbid/" + item);
             // An auction page can be anybody's. Your own expired ones are in Manage Auctions.
             if (bid.state == State.EXPIRED && menu.type().equals("auction_view")) {
                 bids.remove(item);
@@ -268,24 +316,40 @@ public final class Auctions implements Feature {
         running.set((long) listings.size());
     }
 
+    private void saveClaims() {
+        if (claims.size() == 0) tracker.removeLabel("to_collect");
+        else tracker.setLabel("to_collect", claims.encode());
+        update(false);
+    }
+
     /** Hypixel says when an auction sells, not when its time runs out. Sold while you were away also waits there. */
     private void ended(long now) {
         List<AuctionListings.Listing> over = listings.ended(now);
         if (over.isEmpty()) return;
         saveListings();
+        over.forEach(listing -> claims.ended(listing, now));
+        saveClaims();
         for (var listing : over) {
             triggers.fire(Id.of("auction.listing_ended"), Map.of("item", listing.item(), "price", listing.price()));
         }
         if (settings.get(SOLD)) {
-            alerts.notice("minecraft:gold_ingot", (over.size() == 1 ? over.getFirst().item() + ": auction"
-                    : over.size() + " auctions") + " over, collect at the Auction House", 4);
+            var ended = over;
+            session.unlessCarried(scheduler, SessionCard.AUCTIONS, () -> {
+                var left = ended.stream().filter(l -> !alerts.hold("over/" + l.item(), l.item() + ": auction over", false)).toList();
+                if (left.isEmpty()) return;
+                alerts.notice("minecraft:gold_ingot", (left.size() == 1 ? left.getFirst().item() + ": auction"
+                        : left.size() + " auctions") + " over, collect at the Auction House", 4);
+            });
         }
     }
 
     private void update(boolean changed) {
         long now = clock.instant().getEpochSecond();
         ended(now);
+        if (claims.forgetOld(now)) saveClaims();
         running.set((long) listings.size());
+        collect.set((long) claims.size());
+        claims.coins().ifPresentOrElse(collectCoins::set, collectCoins::clear);
         long millis = clock.millis();
         duplicates.values().removeIf(until -> until <= millis);
         titles.values().removeIf(time -> millis - time >= 3600000);
@@ -315,10 +379,11 @@ public final class Auctions implements Feature {
         if (nearest == Long.MAX_VALUE) next.clear();
         else next.set(nearest);
         boolean recent = millis < recentUntil;
-        happening.set(recent || nearest <= 600);
+        happening.set(recent || nearest <= 600 || claims.size() > 0 && settings.get(COLLECT));
         rows.sort(Comparator.comparingLong(row -> recent && recentItem.equals(row.item) ? -1
                 : row.seconds == 0 ? Long.MAX_VALUE : row.seconds));
-        card.set(new Card(rows.stream().limit(4).toList()));
+        card.set(new Card(rows.stream().limit(4).toList(), settings.get(COLLECT) ? claims.size() : 0,
+                claims.coins().orElse(0), recent || nearest <= 600));
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {

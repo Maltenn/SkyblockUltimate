@@ -105,6 +105,83 @@ class GuidesTest {
         assertTrue(type("flying").contains("No guide"));
     }
 
+    private static final String HINT = "New to SkyBlock? The guide First days leads you step by step";
+
+    private void level(int level) { tab("Info", "Area: Hub", "SB Level: [" + level + "] 10/100 XP"); }
+
+    private void walk(int seconds) {
+        for (int i = 0; i < seconds; i++) {
+            feet = new Vec3(feet.x() + (i % 2 == 0 ? 1 : -1), feet.y(), feet.z());
+            game.ticks(20);
+        }
+    }
+
+    private long hints() { return game.said().stream().filter(said -> said.contains(HINT)).count(); }
+
+    @Test
+    void aNewPlayerHearsOfTheGuidesOnce() {
+        level(1);
+        game.ticks(20 * 300);
+        assertEquals(0, hints(), "nobody walks while the setup is open");
+        walk(GuideHint.SECONDS / 2);
+        assertEquals(0, hints());
+        warp("dynamic", 1);
+        level(1);
+        walk(GuideHint.SECONDS / 2 + 3);
+        assertEquals(1, hints(), "a warp keeps the minute");
+        assertTrue(game.alerts().contains("button [SBU] " + HINT + " [Open guides]"), game.alerts().toString());
+        assertTrue(card().isEmpty());
+        walk(GuideHint.SECONDS + 5);
+        warp("hub", 1);
+        level(2);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(1, hints());
+        warp("hub", 2);
+        level(1);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(1, hints(), "nor on a second profile");
+    }
+
+    @Test
+    void nobodyElseHearsOfTheGuides() {
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "the level is not known");
+        level(5);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints());
+        warp("combat_1", 1);
+        level(1);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "not among mobs");
+        warp("hub", 1);
+        level(1);
+        sidebar("☀ Stranded");
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "a Stranded profile never sees the Hub");
+    }
+
+    @Test
+    void whoBeganAGuideKnowsThem() {
+        level(1);
+        type("first days");
+        type("stop");
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "began one");
+        warp("hub", 2);
+        level(1);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "on another profile too");
+    }
+
+    @Test
+    void whoFoundTheListKnowsThem() {
+        level(1);
+        open();
+        screen.closed();
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "found the list");
+    }
+
     @Test
     void anNpcStepLeadsThereAndEndsWhenTheNpcSpeaks() {
         type("first days");

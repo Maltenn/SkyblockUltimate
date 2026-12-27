@@ -225,7 +225,7 @@ public final class FarmLane implements Feature {
 
     private void remind(FarmLaneWalk.View v) {
         long left = (long) Math.ceil(v.seconds());
-        if (settings.get(LINE)) alerts.line("Lane end in " + left + "s · then " + v.next(), 2);
+        if (settings.get(LINE)) alerts.urgent("Lane end in " + left + "s · then " + v.next(), 2);
         if (settings.get(TITLE)) alerts.title("Lane end", 2);
         switch (settings.get(SOUND)) {
             case "ping" -> alerts.play(SoundChoice.of(Alerts.Sound.PING));

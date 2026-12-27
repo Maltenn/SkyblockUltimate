@@ -437,6 +437,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | done | #497, PR #518; needs recording. `everyday.timers`; three slots, card click, settings and trigger control (features cannot register /sbu commands yet). Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | done | #492, PR #495. Done 2026-12-17. Needs recording. `everyday.skyblock_level_bar`, widget docked by the XP bar (no vanilla-bar override api). Reuse the chat-xp reader; fall back to vanilla XP when unknown. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | done | #565, PR #572 (batch; experimental party api from the Mod API packet). Needs recording. |
+| party-full | Notice when the Party Finder group is complete | own | missing | med | S | done | 2026-12-26, `everyday.party_full`. Needs a live check. |
+| pet-check | Gathering pet still out in a run, Slayer or another skill | own | missing | med | S | done | 2026-12-26, `everyday.pet_check`. Needs a live check. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
 | hud-real-time | Local real-time clock | SS | done | low | S | done | PR #1039 (#1024). Hidden Local time card and `clock.local` values in `everyday.event_timers`. |
@@ -786,8 +788,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-drop-outcome | Doubled and deleted drops | Feesh | missing | med | M | done | #1389, in Rare drops and the collection log. Needs a recording: the helmet's lines. |
 | hud-drop-dye | Dyes: own, party and lootshared | Feesh | missing | low | S | done | #1389. |
 | hud-bank-interest | Bank interest: when, how much, worth a deposit | own | missing | med | M | done | #1409, `everyday.bank_interest`. Needs a recording: a payout after a reminder. |
-| hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank_interest`. |
+| hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank_interest`. Also for a new player with nearly all coins in the purse (#1549). |
 | hud-skill-goals | A goal per skill with time left | SH | missing | med | M | done | #1404, `everyday.skill_tracker`, `/sbu skill`. |
+| hud-waiting | One card at login: ready, idle and open today | own | missing | high | M | done | #1549, `everyday.waiting`, `/sbu today`. Needs a login after a night. |
+| ah-to-collect | Auctions to collect stay on the Bids card | own | missing | med | S | done | #1549, `everyday.auctions.to_collect`. |
 | hud-tracker-periods | Trackers by day, week, month and mayor | SH | missing | med | M | done | #1404, `everyday.earnings`. |
 
 ### Mining
@@ -1020,6 +1024,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | done | #870, PR #876 (2026-12-22 01:02 run): `dungeons.devices`, learned target and lever layout, adds the experimental `Mobs.blockPowered`; needs a recording (plate reset, lever powered states, Active tags). |
 | dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | done | PR #396. Display only; needs recording. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | done | #943, PR #947 (batch 2026-12-22 08:22). `dungeons.party_finder`, display only, native menu kept. Needs recording. |
+| played-before | Runs together with a player, in the Party Finder and at the join line | own | missing | med | S | done | 2026-12-26, `dungeons.run_log.together`. Needs a live check. |
 | dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | done | PR #398. Needs recording (sidebar, revives). |
 | dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | done | #399, merged in batch PR #409 (2026-12-17). Needs recording. |
 | dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | done | #372, PR #387; needs recording. Key pickup alerts exist without location guidance. |
@@ -1244,7 +1249,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-barn-data | Bundled places for the 23 Treasure Hunter riddles | SB | done | med | S | done | PR #1293 (#1291). From Skyblocker's `TreasureHunter.java` (LGPL-3.0-or-later). Not checked live. |
 | nav-graph | Ways around walls on islands you have not walked yet | SH | done | high | M | done | PR #1301 (#1296). `world.walked_paths.mapped`: ready-made ways on 15 islands from SkyHanni-REPO's island graphs (MIT), dashed; own ground wins. Not walked live. Left: Crystal Hollows, Lotus Atoll and Safari, and no way between the Mines and the Glacite Base Camp. |
 | nav-graph-collect | Collectible guides that lead around walls | SH | done | med | S | done | PR #1303 (#1302). One place at a time, held on a detour (`collect/Lead`). Not walked live. Behind: SkyHanni plans the whole round by walking distance. No ready-made way to 12 of 52 Enigma Souls and relic 24. |
-| nav-new-player-guides | Step-by-step guides for new players | own | done | high | M | done | `world.guides`, ten guides (#54, #1490), [guides-menu.md](guides-menu.md). Not walked live. |
+| nav-new-player-guides | Step-by-step guides for new players | own | done | high | M | done | `world.guides`, ten guides (#54, #1490), [guides-menu.md](guides-menu.md). Not walked live. New players hear of it once, with a button (#1549). |
 | nav-area | Island and area navigation guide | SH | missing | high | L | done | #1051, PR #1062. `world.areas`, `/sbu area`, learned from the own walk; no path around walls. Needs recording. |
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
 | nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
@@ -1358,3 +1363,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | done | low | S | done | PR #1008 (#1004). `performance.sludge`, off by default. Name tag and crowd size need a recording; FPS not measured. |
 | perf-air-fog | Less haze on chosen islands | SB | missing | med | S | done | #1411, `performance.air_fog`, off by default. |
 | facts-0-28 | Numbers and items that patches 0.24 to 0.28 changed | own | missing | high | M | done | #1490. Stacking goals, Mining pet XP, Bingo tips, Fishing Minion, golem pet and Abiphone prices, HotM tiers of the Forge, Diana sources, upgrade audit, Mole Problems, Galatea lobby cap. Kept by overrides in `tools/recipes`, `tools/bingo` and `tools/world`, with tests. |
+| earnings-gathering | Wood, Tree Gifts, shards and treasure chests in Earnings | own | missing | med | M | done | #1549, `everyday.earnings`. Adds the experimental `CountedOnce`: one shard in one row. |
+| one-voice-gathering | One message per contest, worm, shard and rare sea creature | own | missing | med | S | done | #1549. Clock and Garden contest reminder, `mining.scatha`, `foraging.shard_goals`, `fishing.rare_highlight`. |
+| mining-friend-shaft | A friend in the party opens a mineshaft | own | missing | low | M | blocked | #1549. Not built: no recording or mod shows what a party member sees, how to join, or when the minute starts. Needs one shaft recorded by the friend who follows. |
+| every-calm-news | News waits for the end of a run or boss fight, lines wait their turn | own | missing | high | M | done | #1549. `Alerts.hold`, `Alerts.urgent`, `InFight` (`player.fight`). Fight time after every kill is off by default; a sale and Kat's call are not repeated beside Hypixel's own line. |

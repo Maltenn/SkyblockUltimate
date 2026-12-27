@@ -213,11 +213,11 @@ class DianaTimesTest {
         settings.set(DianaRare.ALERT_END, true);
         start();
         kill(4000);
-        assertTrue(values.get(MESSAGE).orElseThrow().startsWith("4.0s"));
+        assertTrue(game.lastLine().startsWith("4.0s"));
         settings.set(Setting.toggle("world.diana_rare.enabled", true), false);
         start();
         kill(3000);
-        assertTrue(values.get(MESSAGE).orElseThrow().startsWith("Inquisitor 3.0s"));
+        assertTrue(game.lastLine().startsWith("Inquisitor 3.0s"));
     }
 
     private final List<String> sent = new ArrayList<>();
