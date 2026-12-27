@@ -245,5 +245,8 @@ class ChestLootTest {
         game.kernel().settings().set(GemProfit.LOOT_GEMS, true);
         chest("⸕ Rough Amber Gemstone x24", "Goblin Egg");
         assertEquals(18_240, coins(), "Gemstone profit counts these gems now");
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("mining.gem_profit.enabled", true), false);
+        chest("⸕ Rough Amber Gemstone x24");
+        assertEquals(18_480, coins(), "Gemstone profit is off and counts nothing");
     }
 }
