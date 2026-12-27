@@ -227,7 +227,8 @@ class TermNewsTest {
         next();
         warp("hub", APPLE);
         seconds(8);
-        assertEquals("New mayor Cole + Paul", rows().get(8), "the ninth of eight");
+        assertEquals(8, rows().size());
+        assertFalse(rows().contains("New mayor Cole + Paul"), () -> "the ninth of eight: " + rows());
         frame();
         seconds(80);
         counts.forEach(count -> count.set(0L));
