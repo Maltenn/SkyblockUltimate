@@ -126,6 +126,7 @@ public final class SafariHelper implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        ShardCatches.SHARED.join(context);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_safari"));

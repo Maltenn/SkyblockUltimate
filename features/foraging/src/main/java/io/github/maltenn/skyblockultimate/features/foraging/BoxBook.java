@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.features.foraging.ShardLevels.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.HuntingBoxStock;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -197,6 +198,21 @@ final class BoxBook {
         Map<String, Long> out = new HashMap<>();
         entries.forEach((id, e) -> out.put(id, e.shard.owned() + e.pending));
         return out;
+    }
+
+    /** Shards sent since the box was last read. */
+    long pending() {
+        return entries.values().stream().mapToLong(entry -> entry.pending).sum();
+    }
+
+    /** Writes what changed and returns the labels that now hold this box. */
+    Set<String> save(Tracker tracker, Set<String> before) {
+        var labels = encode();
+        for (String key : before) if (!labels.containsKey(key)) tracker.removeLabel(key);
+        labels.forEach((key, text) -> {
+            if (tracker.label(key).filter(text::equals).isEmpty()) tracker.setLabel(key, text);
+        });
+        return labels.keySet();
     }
 
     /** The same for other features, with when each was read. */

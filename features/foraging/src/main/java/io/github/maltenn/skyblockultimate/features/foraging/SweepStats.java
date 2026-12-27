@@ -321,20 +321,27 @@ public final class SweepStats implements Feature {
     }
 
     private void tab(TabWidget widget) {
-        for (String line : widget.lines()) {
-            var match = TAB.compiled().matcher(line);
-            if (!match.matches()) continue;
-            try {
-                tabReading = SweepBlock.number(match.group("sweep"));
-            } catch (NumberFormatException ignored) {
-                continue;
-            }
+        read(widget).ifPresent(sweep -> {
+            tabReading = sweep;
             if (clock.millis() - detailsAt > 2000 || Math.abs(tabReading - detailsReading) > 1) {
                 newerTab = true;
                 reading(tabReading, "tab");
             }
-            return;
+        });
+    }
+
+    /** The Sweep in the Stats part of the tab list. */
+    static Optional<Double> read(TabWidget widget) {
+        for (String line : widget.lines()) {
+            var match = TAB.compiled().matcher(line);
+            if (!match.matches()) continue;
+            try {
+                return Optional.of(SweepBlock.number(match.group("sweep")));
+            } catch (NumberFormatException ignored) {
+                // Another line may be whole.
+            }
         }
+        return Optional.empty();
     }
 
     private void reading(double amount, String from) {

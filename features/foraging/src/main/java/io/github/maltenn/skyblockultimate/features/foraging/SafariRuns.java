@@ -59,6 +59,7 @@ public final class SafariRuns implements Feature, ModCommands.Command {
 
     @Override
     public void activate(FeatureContext context) {
+        ShardCatches.SHARED.join(context);
         settings = context.service(Settings.class);
         settings.get(SUMMARY);
         values = context.service(Values.class);
