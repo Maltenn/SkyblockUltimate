@@ -118,9 +118,9 @@ moves it to the table above as `todo` with the priority here, or sets the named 
 
 | Topic | Planned for | What is known | Then |
 | --- | --- | --- | --- |
-| Pale Citadel | Q1 2027, the next major update | Only the name; more focus on combat through the year | New guide, high |
-| Skeleton Slayer | Q1 2027 | Fought in an instance, built around ranged damage | [slayers.md](slayers.md) `stale`, high |
-| Dojo and Mirrorverse changes | Q1 2027 | Lower requirements or another way to progress, for players with a high ping | [skill-tests.md](skill-tests.md) and [rift.md](rift.md) `stale`, medium |
+| Pale Citadel | Q1 2027, the next major update | A combat island with a raid, custom mobs, a queue instead of the Party Finder and coins as a direct reward, as developers described it during 2026 ([Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Pale_Citadel), read 2026-12-27; it may change). Older names: Castle Ashwood, Ashwood Citadel. No entry requirement or date yet | New guide, high |
+| Skeleton Slayer | Q1 2027 | Fought in an instance, with custom models, built around ranged damage. The Minecraft Wiki names the boss Dreaded Occultist | [slayers.md](slayers.md) `stale`, high |
+| Dojo and Mirrorverse changes | Q1 2027 | Lower requirements or another way to progress, for players with a high ping. The Minecraft Wiki's roadmap also names the Chicken Race | [skill-tests.md](skill-tests.md) and [rift.md](rift.md) `stale`, medium |
 | Quest system, first steps | Q1 2027 | No quest named | [npc-quests.md](npc-quests.md) `stale`, medium |
 | Mobdoku | Q1 2027 | Optional daily puzzle in Torrhus Canyon | New guide or a part of [skill-tests.md](skill-tests.md), low |
 
