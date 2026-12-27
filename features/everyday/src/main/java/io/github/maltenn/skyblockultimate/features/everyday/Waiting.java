@@ -265,7 +265,7 @@ public final class Waiting implements Feature {
 
     private List<Row> rows(boolean asked) {
         return WaitingRows.of(values, habits, now(), asked || settings.get(READY), asked || settings.get(IDLE),
-                asked || settings.get(TODAY), term(asked));
+                asked || settings.get(TODAY), term(asked), asked);
     }
 
     /** The new mayor nobody told this profile of. On request also one it knows. */
@@ -280,7 +280,7 @@ public final class Waiting implements Feature {
         var term = term(false);
         if (term == null) return;
         visit.term = term;
-        TermNews.told(terms, term);
+        TermNews.told(values, terms, term);
     }
 
     private void tick() {
@@ -331,7 +331,9 @@ public final class Waiting implements Feature {
             visit.seen = now;
             tracker.removeLabel(OWED);
         }
-        if (visible && visit.news.contains(SessionCard.MAYOR)) told(visit);
+        // Under "+2 more" nobody has read it.
+        if (visible && visit.news.contains(SessionCard.MAYOR) && rows.stream().limit(visit.asked ? MOST_ASKED : MOST)
+                .anyMatch(row -> row.news().equals(SessionCard.MAYOR))) told(visit);
         if (later && visit.seen == 0) {
             // Nobody has seen it yet: it waits for its moment again, with the same limits as before.
             visit.go(Phase.PENDING, now);
@@ -375,9 +377,9 @@ public final class Waiting implements Feature {
     private void finishNotices() {
         Set<String> missed = session.finish();
         if (missed.isEmpty() || profile == null || alpha()) return;
-        for (Row row : WaitingRows.of(values, habits, now(), true, false, false, term(false))) {
+        for (Row row : WaitingRows.of(values, habits, now(), true, false, false, term(false), false)) {
             if (!missed.contains(row.news())) continue;
-            if (row.news().equals(SessionCard.MAYOR)) TermNews.say(alerts, terms, term(false));
+            if (row.news().equals(SessionCard.MAYOR)) TermNews.say(values, alerts, terms, term(false));
             else alerts.notice("minecraft:chest", row.label() + " · " + row.value(), 4);
         }
     }
@@ -438,7 +440,7 @@ public final class Waiting implements Feature {
         rows.addAll(WaitingRows.running(values));
         if (rows.isEmpty()) return "Nothing is waiting for you";
         if (!hud.switchedOn(Id.of(ID))) {
-            values.get(TermNews.STANDING).filter(TermNews.Standing::fresh).ifPresent(term -> TermNews.told(terms, term));
+            values.get(TermNews.STANDING).filter(TermNews.Standing::fresh).ifPresent(term -> TermNews.told(values, terms, term));
             return rows.stream().map(row -> (row.label() + " " + row.value()).strip()).collect(Collectors.joining(" · "));
         }
         visit.asked = true;

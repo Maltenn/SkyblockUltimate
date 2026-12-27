@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -120,13 +121,12 @@ class TermNewsTest {
         warp("hub", APPLE);
         seconds(8);
         // Nobody knows yet what this player does: the biggest two.
-        assertEquals(List.of("New mayor Cole + Paul", "Now Mining Fiesta, Forge 25% faster",
-                "Over Half-price slayer quests, Grand Feast"), rows());
+        assertEquals(List.of("New mayor Cole + Paul", "Now Mining Fiesta, Forge 25% faster"), rows(), "two rows, no more");
         frame();
         seconds(3);
         warp("garden", APPLE);
         seconds(8);
-        assertEquals(3, rows().size(), "its minute goes on after a warp");
+        assertEquals(2, rows().size(), "its minute goes on after a warp");
         seconds(70);
         assertEquals(List.of(), rows());
         assertEquals(List.of(), mayorLines(), "the card told it");
@@ -146,6 +146,96 @@ class TermNewsTest {
         warp("hub", APPLE);
         seconds(8);
         assertEquals(List.of("New mayor Cole + Paul", "Over Grand Feast"), rows());
+    }
+
+    @Test
+    void onRequestTheNewsAlsoSaysWhatEnded() {
+        now = now.plusSeconds(3 * 86_400);
+        next();
+        warp("hub", APPLE);
+        seconds(8);
+        game.services().modCommands().run("today");
+        assertEquals(List.of("New mayor Cole + Paul", "Now Mining Fiesta, Forge 25% faster",
+                "Over Half-price slayer quests, Grand Feast"), rows());
+    }
+
+    @Test
+    void whatThePlayerLosesComesBeforeWhatEverybodyGets() {
+        skill("Farming", 50);
+        now = now.plusSeconds(3 * 86_400);
+        office("Diaz", List.of("Shopping Spree"), "Paul", "EZPZ");
+        warp("hub", APPLE);
+        seconds(8);
+        assertEquals(List.of("New mayor Diaz + Paul", "Over Grand Feast"), rows());
+    }
+
+    /** The election data can carry the new date before the new mayor. */
+    @Test
+    void theOldMayorUnderANewDateIsNoNews() {
+        now = HANDOVER.minusSeconds(20);
+        warp("hub", APPLE);
+        seconds(40);
+        lines.clear();
+        old();
+        seconds(5);
+        assertEquals(List.of(), mayorLines());
+        next();
+        seconds(5);
+        assertEquals(List.of("New mayor · Cole + Paul · /sbu today"), mayorLines(), "and the real one is still told");
+    }
+
+    @Test
+    void whatJerryBringsBackIsNotOver() {
+        now = now.plusSeconds(3 * 86_400);
+        office("Jerry", List.of("Perkpocalypse", "Statspocalypse", "Jerrypocalypse"), "", "");
+        warp("hub", APPLE);
+        seconds(8);
+        game.services().modCommands().run("today");
+        assertTrue(rows().contains("Over Grand Feast"), rows()::toString);
+    }
+
+    @Test
+    void theLineComesOnOneProfileOnly() {
+        warp("hub", PEAR);
+        seconds(3);
+        now = HANDOVER.minusSeconds(60);
+        warp("hub", PEAR);
+        seconds(40);
+        warp("hub", APPLE);
+        seconds(40);
+        lines.clear();
+        next();
+        seconds(3);
+        assertEquals(1, mayorLines().size(), lines::toString);
+        warp("hub", PEAR);
+        seconds(20);
+        assertEquals(1, mayorLines().size(), lines::toString);
+        assertEquals(List.of(), rows());
+    }
+
+    @Test
+    void behindMoreItIsNotToldYet() {
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 812,000,000 coins CLICK"), false));
+        var counts = Stream.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
+                "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting")
+                .map(key -> game.session().values().publish(ValueKey.of(key, Long.class))).toList();
+        var kat = game.session().values().publish(ValueKey.of("items.kat_waiting", String.class));
+        counts.forEach(count -> count.set(2L));
+        kat.set("Tiger");
+        seconds(5);
+        now = now.plusSeconds(3 * 86_400);
+        next();
+        warp("hub", APPLE);
+        seconds(8);
+        assertEquals("New mayor Cole + Paul", rows().get(8), "the ninth of eight");
+        frame();
+        seconds(80);
+        counts.forEach(count -> count.set(0L));
+        kat.clear();
+        now = now.plusSeconds(3_600);
+        warp("hub", APPLE);
+        seconds(8);
+        assertTrue(!mayorLines().isEmpty() || rows().contains("New mayor Cole + Paul"), () -> lines + " " + rows());
     }
 
     @Test

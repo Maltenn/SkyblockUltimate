@@ -702,7 +702,7 @@ Event Timers reminds you before Late Winter 1. Its `event.jerrys_workshop.second
 counts down to an island that is open. December is counted in US Eastern, as the Advent Calendar is; its first and last hours
 were never watched. On the island the tab countdown takes priority,
 including bonus openings. Without it we use the calendar end during Late Winter except
-in real December (UTC). Arriving inside the warning window stays quiet.
+in real December. Arriving inside the warning window stays quiet.
 
 The card shows closing time in the last 30 minutes, the latest Reindrake summoner for
 90 seconds and defense after your total damage becomes positive. A double counts twice.
@@ -1204,7 +1204,6 @@ Forge             2 items ready
 Forge               3 free slots
 New mayor         Cole + Paul
 Now    Mining Fiesta, Forge 25% faster
-Over            Grand Feast
 Composter              Empty
 Minions            ~7 of 12 full
 Open today   Fetchur, Experiments
@@ -1218,11 +1217,12 @@ Open today   Fetchur, Experiments
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
   Collection rewards, Enchanted Clock boosts.
-- **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, up to two things their perks are
-  good for, and what ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
+- **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, and one row more: two things their perks are
+  good for, or what ended when that is this player's and nothing new is. Under Jerry, perks he brings back for six hours do not count as ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
   14 days (50 XP gains of a skill on one island, 10 in Fishing), and perks that matter to everybody. While none of it is known, the two biggest. Playing when it changes, or
-  back within half an hour: one line, `New mayor · Cole + Paul · /sbu today`, after a run or fight. The first mayor a profile meets is
-  no news. `/sbu today` always names the mayor with up to four uses.
+  back within half an hour: one line, `New mayor · Cole + Paul · /sbu today`, after a run or fight, on one profile only. The first mayor a profile meets is
+  no news, and neither is the old one under the new year's date, which the election data can show for a while.
+  `/sbu today` always names the mayor with up to four uses, and what ended while it is news.
 - **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
 - **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
   last three count as open again 24 hours after the last time, whatever hour they reset at.

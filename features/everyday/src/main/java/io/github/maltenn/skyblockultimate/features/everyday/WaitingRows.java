@@ -91,10 +91,10 @@ final class WaitingRows {
 
     /** Most valuable first within its group. */
     static List<Row> of(Values values, WaitingHabits habits, long now, boolean ready, boolean idle, boolean today,
-                        TermNews.Standing term) {
+                        TermNews.Standing term, boolean asked) {
         var found = new WaitingRows(values, habits, now);
         if (ready) found.ready();
-        if (ready && term != null) found.term(term);
+        if (ready && term != null) found.term(term, asked);
         if (idle) found.idle();
         if (today) found.today();
         return List.copyOf(found.rows);
@@ -131,8 +131,8 @@ final class WaitingRows {
         count(CLOCK, SessionCard.CLOCK, "Enchanted Clock", "boost ready", "boosts ready", null);
     }
 
-    /** News: two things to do and one that ended. On request also the other perks, and without the news just those. */
-    private void term(TermNews.Standing term) {
+    /** News takes two rows: who, and what it is good for, or what ended when only that is the player's. On request all of it. */
+    private void term(TermNews.Standing term, boolean asked) {
         Predicate<String> does = habit -> habits.daily(habit, now) || switch (habit) {
             case "farming" -> habits.daily("composter", now);
             case "mining" -> habits.daily("commissions", now) || habits.daily("puzzler", now) || habits.daily("fetchur", now);
@@ -140,10 +140,11 @@ final class WaitingRows {
         };
         var actions = term.actions(does);
         add(Group.TERM, term.fresh() ? SessionCard.MAYOR : "", term.fresh() ? "New mayor" : "Mayor", term.names(), null);
-        if (!actions.isEmpty()) add(Group.TERM, "", "Now", TermNews.row(actions, 0), null);
+        boolean over = term.fresh() && (asked || term.loss(does));
+        if ((asked || !over) && !actions.isEmpty()) add(Group.TERM, "", "Now", TermNews.row(actions, 0), null);
         if (!term.fresh() && actions.size() > 2) add(Group.TERM, "", "", TermNews.row(actions, 2), null);
         var ended = term.ended(does);
-        if (term.fresh() && !ended.isEmpty()) add(Group.TERM, "", "Over", TermNews.row(ended, 0), null);
+        if (over && !ended.isEmpty()) add(Group.TERM, "", "Over", TermNews.row(ended, 0), null);
     }
 
     private void idle() {
