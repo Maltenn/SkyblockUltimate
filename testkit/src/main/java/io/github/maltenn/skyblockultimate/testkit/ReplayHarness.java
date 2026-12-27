@@ -116,6 +116,7 @@ public final class ReplayHarness {
             kernel.services().register(Hud.class, hud);
             standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
                     ReplayHarness::background, problem -> errors.add("problem: " + problem));
+            session.profileKeys(standard::profileKey);
             standard.setOutput(new ClientOutput() {
                 @Override
                 public void chat(String text) {

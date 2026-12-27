@@ -150,6 +150,18 @@ class MinionLabelsTest {
     }
 
     @Test
+    void inACoopSomebodyElseMayHaveEmptiedThem() {
+        visit(A, 4);
+        assertEquals(List.of(1L, 1L), fullness());
+        game.warp("mini2", "hub", "Apple (Co-op)", PROFILE);
+        assertEquals(List.of(1L, 1L), fullness());
+        now += 25 * HOUR;
+        assertEquals(List.of(), fullness());
+        game.warp("mini3", "hub", "Apple", PROFILE);
+        assertEquals(List.of(1L, 1L), fullness());
+    }
+
+    @Test
     void aHopperNeverStopsAndAnUnreadChestMayHaveRoom() {
         visit(A, 0, "Held Coins: 0");
         click(B, "minecraft:chest");

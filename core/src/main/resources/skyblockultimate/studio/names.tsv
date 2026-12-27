@@ -61,6 +61,7 @@ auctions.outbid	Times you were outbid this session
 auctions.sold_coins	Coins from auctions sold this session
 auctions.to_collect	Auctions you can collect
 auctions.to_collect_coins	Coins of the auctions you can collect
+auctions.to_collect_seen_days	Days since you saw the auctions to collect
 bank.interest_expected	Expected bank interest
 bank.interest_last	Last bank interest
 bank.interest_seconds	Time until bank interest
@@ -2695,6 +2696,7 @@ skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks
 skyblock.armor_stacks	Armour stacks in the action bar
+skyblock.coop	Your profile is a co-op
 skyblock.date	SkyBlock date in the sidebar
 skyblock.environment	Kind of Hypixel server
 skyblock.fairy_souls	Fairy Souls you have

@@ -400,7 +400,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.textRewrites().account(Minecraft.getInstance().getUser().getProfileId());
-        services.trackers().setAccount(Minecraft.getInstance().getUser().getProfileId());
+        services.account(Minecraft.getInstance().getUser().getProfileId());
+        session.profileKeys(services::profileKey);
+        // Some launchers and mods change the account while the game runs.
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
+                (handler, sender, client) -> services.account(client.getUser().getProfileId()));
         hud.setParts(services.hudParts());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);

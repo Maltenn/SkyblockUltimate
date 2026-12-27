@@ -94,6 +94,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 /**
@@ -378,6 +379,11 @@ public final class GameSession {
                 return menus.struckLore(slot);
             }
         });
+    }
+
+    /** Turns a profile's id into the key its readings are kept under. Set it before the first join. */
+    public void profileKeys(UnaryOperator<String> keys) {
+        profile.keys(keys);
     }
 
     /** Applies one fact. Must run on the client thread. */

@@ -31,6 +31,7 @@ final class WaitingRows {
 
     private static final ValueKey<Long> AUCTIONS = ValueKey.of("auctions.to_collect", Long.class);
     private static final ValueKey<Long> AUCTION_COINS = ValueKey.of("auctions.to_collect_coins", Long.class);
+    private static final ValueKey<Long> AUCTION_DAYS = ValueKey.of("auctions.to_collect_seen_days", Long.class);
     private static final ValueKey<Long> BAZAAR = ValueKey.of("items.bazaar_orders_claimable", Long.class);
     private static final ValueKey<Long> FORGE_READY = ValueKey.of("mining.forge_ready", Long.class);
     private static final ValueKey<Long> FORGE_FREE = ValueKey.of("mining.forge_free", Long.class);
@@ -113,7 +114,9 @@ final class WaitingRows {
 
     private void ready() {
         long auctions = many(AUCTIONS), coins = many(AUCTION_COINS);
-        if (auctions > 0) add(Group.READY, SessionCard.AUCTIONS, "Auctions", auctions + " to collect"
+        long days = many(AUCTION_DAYS); // in a co-op somebody else may have collected them since
+        if (auctions > 0) add(Group.READY, SessionCard.AUCTIONS, "Auctions", auctions
+                + (days > 0 ? " seen " + days + "d ago" : " to collect")
                 + (coins > 0 ? " · " + Format.shortNumber(coins) : ""), Place.HUB);
         count(BAZAAR, SessionCard.BAZAAR, "Bazaar", "order to claim", "orders to claim", Place.HUB);
         count(FORGE_READY, SessionCard.FORGE, "Forge", "item ready", "items ready", Place.FORGE);

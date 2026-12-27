@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 /**
  * The SkyBlock profile: its name from the join message or the tab list, and its UUID from the
@@ -41,6 +42,9 @@ public final class ProfileState {
     private String id;
     private boolean onSkyblock;
     private boolean alpha;
+    /** From the join line. Null when it does not tell. */
+    private Boolean coop;
+    private UnaryOperator<String> keys = UnaryOperator.identity();
 
     public ProfileState(PublishedValues values, SimpleEventBus events) {
         this.values = Objects.requireNonNull(values);
@@ -53,7 +57,13 @@ public final class ProfileState {
 
     /** Listens for the join lines. The subscriptions live as long as the session. */
     public void listen(ChatPatterns chat) {
-        chat.on(OWNER, JOINED, match -> seen(match.group("profile")));
+        chat.on(OWNER, JOINED, match -> {
+            seen(match.group("profile"));
+            String kind = match.group("kind");
+            // An Ironman co-op may well say "Ironman" here, so another word leaves it open.
+            coop = kind == null ? Boolean.FALSE : kind.equals("Co-op") ? Boolean.TRUE : null;
+            publishCoop();
+        });
         chat.on(OWNER, PROFILE_ID, match -> {
             id = match.group("id");
             publishId();
@@ -70,6 +80,8 @@ public final class ProfileState {
         if (previous.isPresent()) {
             id = null;
             values.clear(SkyblockValues.PROFILE_ID);
+            coop = null;
+            publishCoop();
         }
         name = profileName;
         if (onSkyblock) {
@@ -87,7 +99,18 @@ public final class ProfileState {
         if (name != null) {
             values.set(SkyblockValues.PROFILE, name);
         }
+        publishCoop();
         publishId();
+    }
+
+    /** Turns the id into the key everything of this player is kept under. Set it before the first join. */
+    public void keys(UnaryOperator<String> next) {
+        keys = Objects.requireNonNull(next);
+    }
+
+    private void publishCoop() {
+        if (onSkyblock && coop != null) values.set(SkyblockValues.COOP, coop);
+        else values.clear(SkyblockValues.COOP);
     }
 
     public void network(boolean alpha) {
@@ -99,7 +122,7 @@ public final class ProfileState {
 
     private void publishId() {
         if (onSkyblock && id != null) {
-            values.set(SkyblockValues.PROFILE_ID, alpha ? Profiles.ALPHA_PREFIX + id : id);
+            values.set(SkyblockValues.PROFILE_ID, keys.apply(alpha ? Profiles.ALPHA_PREFIX + id : id));
         }
     }
 
@@ -113,6 +136,7 @@ public final class ProfileState {
         leaveSkyblock();
         name = null;
         alpha = false;
+        coop = null;
         id = null;
     }
 }

@@ -3283,7 +3283,8 @@ The panel omits missing rates and prices. Time to full uses remaining item capac
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
 The opened minions also give `items.minions_known` (those that can fill up), `items.minions_full` and
-`items.minions_next_full_seconds`, on every island, also with the labels off.
+`items.minions_next_full_seconds`, on every island, also with the labels off. On a co-op profile only minions opened
+in the last day count, as somebody else may have emptied the others.
 
 ### Labels over minions
 
@@ -5181,6 +5182,26 @@ tracker JSON took 1.98 ms median and 14.16 ms at the 95th percentile in one load
 two-worker build measured 0.80 ms median and 1.53 ms at the 95th percentile. The tracker
 normally produces the JSON later after changes settle. This is a synthetic client-thread
 measurement, not live frame timing.
+
+### Since your last look
+
+On a co-op profile a small card beside an open chest shows what is gone (−) and new (+) since you closed that chest
+last, with how long ago that was. `items.island_chests.changes` (on) switches it. It is not an alert and is gone when the
+chest closes. It never says who, because nobody can know from here.
+
+It shows only when what is gone was worth 100,000 coins together (`changes_worth`), or when the chest is 18 slots
+fuller or emptier. An item without a price counts as nothing, so a single pet, book or upgraded item without a market price can
+go unnoticed. A new reforge or name is no change. The card compares the contents on opening with your last look, so what
+you move while it is open is never listed.
+
+It says nothing when it cannot be sure:
+
+- the profile is not known as a co-op. Only `You are playing on profile: … (Co-op)` proves one (`skyblock.coop`). An Ironman or
+  Stranded profile names its mode there instead, so a co-op of that kind stays without the card.
+- your last look was partial (closed within a fifth of a second), or from before this was added;
+- the chest became a double or a single one since;
+- a hopper touches it, a minion stands beside it, or the blocks around it could not be read. Hopper minecarts are not seen;
+- something was taken out before the contents had settled.
 
 ## Pet gear, Pocket Sacks and calendar times
 

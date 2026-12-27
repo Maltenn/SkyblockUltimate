@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -61,6 +62,7 @@ public final class TrackerStore implements Trackers {
     private String profile;
     private String lastMain = UNKNOWN;
     private boolean alpha;
+    private UUID accountId;
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
@@ -136,8 +138,17 @@ public final class TrackerStore implements Trackers {
         return () -> pauseListeners.remove(own);
     }
 
-    /** Whose {@link #account} trackers these are. Call it once, before features start. */
+    /**
+     * Whose {@link #account} trackers these are: before features start, and again when the player changed the account
+     * without closing the game. What is counted until the new account's profile is known goes to no profile then.
+     */
     public void setAccount(UUID id) {
+        thread.check("TrackerStore.setAccount");
+        if (accountId != null && !accountId.equals(id)) {
+            lastMain = UNKNOWN;
+            setProfile(Optional.empty());
+        }
+        accountId = id;
         account.setProfile(Optional.of(ACCOUNT + "-" + id));
     }
 
@@ -180,8 +191,11 @@ public final class TrackerStore implements Trackers {
         }
         flush();
         profile = next;
+        if (Profiles.isMember(next)) takeCopy(next);
         totals = load(next);
         sessions.clear();
+        // From the first moment on this account has a file, which says that it keeps its own numbers.
+        if (Profiles.isMember(next) && !Files.exists(fileOf(next))) dirty = true;
     }
 
     /**
@@ -216,6 +230,48 @@ public final class TrackerStore implements Trackers {
         labels.entrySet().forEach(group -> group.getValue().getAsJsonObject().entrySet()
                 .forEach(label -> all.put(group.getKey() + "@" + label.getKey(), label.getValue().toString())));
         return all;
+    }
+
+    /**
+     * A second account in a co-op starts with nothing. On its wish it takes over what the first account has saved, the
+     * next time its file is loaded, which is the next start of the game: features have read the present one already.
+     *
+     * @return false for an account whose numbers are the profile's first ones
+     */
+    public boolean copyOther(boolean wanted) throws IOException {
+        thread.check("TrackerStore.copyOther");
+        if (!Profiles.isMember(profile)) return false;
+        if (wanted) AtomicFiles.write(wish(profile), new byte[0]);
+        else Files.deleteIfExists(wish(profile));
+        return true;
+    }
+
+    /** Whether this profile key has a save. */
+    public boolean saved(String key) {
+        return Files.exists(fileOf(key));
+    }
+
+    private Path wish(String name) {
+        return folder.resolve(name + ".copy");
+    }
+
+    /** Whatever goes wrong here, this account's own numbers stay on disk. */
+    private void takeCopy(String name) {
+        if (!Files.exists(wish(name))) return;
+        Path own = fileOf(name);
+        try {
+            var other = AtomicFiles.read(fileOf(Profiles.first(name)), TrackerStore::isReadable);
+            if (other.isEmpty()) {
+                problems.accept("The other account's numbers could not be read, so nothing was copied");
+                return;
+            }
+            // First, so that it never happens a second time.
+            Files.delete(wish(name));
+            if (Files.exists(own)) Files.copy(own, folder.resolve(name + ".before-" + clock.millis() + ".json"));
+            AtomicFiles.write(own, other.get());
+        } catch (IOException e) {
+            problems.accept("The other account's numbers could not be copied: " + e.getClass().getSimpleName());
+        }
     }
 
     /** The profile counters currently go to. */

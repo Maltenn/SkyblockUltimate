@@ -47,7 +47,11 @@ All through `api`, never by reading Minecraft or raw text:
   `skyblock.alpha` true. An Alpha footer can also set it true without changing the reported environment.
 - **Profile keys** use the plain UUID on main and `alpha-<uuid>` on Alpha. A late hello updates
   `SkyblockValues.PROFILE_ID` immediately. Use `Profiles.key(values)` for a profile-name fallback
-  with the same prefix while waiting for the ID.
+  with the same prefix while waiting for the ID. A second Minecraft account on the same profile gets
+  `<uuid>_<12 hex digits>` (`ProfileOwners`), so everything kept by this key is its own. `Profiles.uuid(key)` gives the plain id.
+- **Co-op** (`SkyblockValues.COOP`, `skyblock.coop`): true after `You are playing on profile: Banana (Co-op)`, false when
+  the line has no brackets, absent for a mode such as Ironman, which hides whether others play there. The `(Co-op)` form is in
+  the live recordings beside the `Coop (3)` tab header.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
 - **Profile progress** (`skyblock.xp_tasks`, `skyblock.warp_access`, `skyblock.boss_collections`,
