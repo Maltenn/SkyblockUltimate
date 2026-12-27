@@ -335,6 +335,13 @@ class WaitingTest {
 
     @Test
     void whatGetsReadyInTheFirstMinuteOfAVisitIsToldAfterIt() {
+        startVisit();
+        seconds(150);
+        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
+                () -> game.alerts().toString());
+    }
+
+    private void startVisit() {
         manage("Buy it now: 870,000,000 coins", "Ends in: 1h 0m 30s");
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
         seconds(5);
@@ -343,11 +350,128 @@ class WaitingTest {
         seconds(8);
         frame();
         seconds(2);
+        guest();
+    }
+
+    private void guest() {
         warp("dynamic", APPLE);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+    }
+
+    private long auctionNotices() {
+        return game.alerts().stream().filter(a -> a.contains("auction over") || a.contains("Auctions · ")).count();
+    }
+
+    private void secondVisit() {
+        startVisit();
+        seconds(30);
+        assertEquals(0, auctionNotices());
+        guest();
+    }
+
+    @Test
+    void aSecondVisitDoesNotLoseTheAuctionNotice() {
+        secondVisit();
         seconds(150);
-        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
-                () -> game.alerts().toString());
+        assertEquals(1, auctionNotices(), () -> game.alerts().toString());
+        join(APPLE);
+        seconds(8);
+        assertEquals(false, shown());
+        assertEquals(1, auctionNotices());
+    }
+
+    @Test
+    void aThirdVisitStillTellsItOnce() {
+        secondVisit();
+        seconds(5);
+        guest();
+        seconds(150);
+        join(APPLE);
+        seconds(8);
+        assertEquals(false, shown());
+        assertEquals(1, auctionNotices());
+    }
+
+    @Test
+    void homeInTimeForTheCard() {
+        startVisit();
+        seconds(30);
+        join(APPLE);
+        seconds(5);
+        assertTrue(card().contains("Auctions 2 to collect"), card());
+        frame();
+        seconds(70);
+        join(APPLE);
+        seconds(8);
+        assertEquals(false, shown());
+        assertEquals(0, auctionNotices());
+    }
+
+    @Test
+    void collectedBeforeTheMinuteEnds() {
+        secondVisit();
+        game.accept(new Facts.Chat(GameText.of("You collected 861,300,000 coins from selling Hyperion to Sky in an auction!"), false));
+        game.accept(new Facts.Chat(GameText.of("You collected 5,000 coins from selling Book to Sky in an auction!"), false));
+        assertEquals(0L, game.session().values().get(Id.of("auctions.to_collect")).orElseThrow());
+        seconds(150);
+        join(APPLE);
+        seconds(8);
+        assertEquals(false, shown());
+        assertEquals(0, auctionNotices());
+    }
+
+    @Test
+    void aDifferentProfileDoesNotInheritTheNotice() {
+        secondVisit();
+        join(PEAR);
+        seconds(150);
+        assertEquals(false, shown());
+        assertEquals(0, auctionNotices());
+        manage("Buy it now: 870,000,000 coins", "Ends in: 10m 0s");
+        away(11);
+        join(PEAR);
+        seconds(8);
+        assertEquals(1, auctionNotices(), "Pear still hears its own news");
+    }
+
+    @Test
+    void disablingAfterTheWarpReleasesTheNews() {
+        secondVisit();
+        seconds(5);
+        settings.set(Setting.toggle("everyday.waiting.enabled", true), false);
+        seconds(90);
+        assertEquals(1, auctionNotices());
+        assertEquals(false, shown());
+    }
+
+    @Test
+    void hidingAfterTheWarpReleasesTheNews() {
+        secondVisit();
+        seconds(5);
+        var layout = game.hud();
+        layout.layout().put(null, Id.of("everyday.waiting"), layout.defaultLayout(Id.of("everyday.waiting")).withHidden(true));
+        frame();
+        seconds(90);
+        assertEquals(1, auctionNotices());
+        assertEquals(false, shown());
+    }
+
+    @Test
+    void visitsWithoutNewsDoNotBringAnotherCard() {
+        other("mining.forge_ready", 1L);
+        away(60);
+        join(APPLE);
+        seconds(8);
+        frame();
+        seconds(2);
+        guest();
+        seconds(30);
+        guest();
+        seconds(150);
+        join(APPLE);
+        seconds(8);
+        assertEquals(false, shown());
+        assertEquals(List.of(), game.alerts());
     }
 
     @Test
