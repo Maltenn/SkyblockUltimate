@@ -59,6 +59,8 @@ auctions.listings	Your running auctions
 auctions.next_end_seconds	Time until your next auction ends
 auctions.outbid	Times you were outbid this session
 auctions.sold_coins	Coins from auctions sold this session
+auctions.to_collect	Auctions you can collect
+auctions.to_collect_coins	Coins of the auctions you can collect
 bank.interest_expected	Expected bank interest
 bank.interest_last	Last bank interest
 bank.interest_seconds	Time until bank interest
@@ -944,6 +946,7 @@ everyday.time_tower_max	Most Time Tower charges
 everyday.time_tower_next_charge	Seconds until the next charge
 everyday.time_tower_state	Time Tower state
 everyday.time_tower_wasted	Charges wasted
+everyday.waiting_shown	The card of what waits is up
 everyday.warp_alias_count	Short warps you have
 everyday.warp_alias_last	Last short warp you used
 everyday.zoom_level	Zoom level
@@ -1906,6 +1909,12 @@ items.chrono_phase	Watch or repeat
 items.chrono_round	Round
 items.chrono_step	Step you are at
 items.chrono_tier	Kind of experiment
+items.kat_free	Kat has no pet
+items.kat_waiting	Pet that is done at Kat
+items.minions_full	Minions that are full by now
+items.minions_known	Minions you have opened that can fill up
+items.minions_next_full_seconds	Time until the next minion is full
+items.shop_upgrades_free	Shop upgrades that can start
 items.shop_upgrades_next_seconds	Time until a shop upgrade is done
 items.shop_upgrades_ready	Finished shop upgrades to claim
 items.city_project_missing	Items missing for the project
@@ -2293,6 +2302,7 @@ mining.flowstate_streak	Blocks in a row
 mining.forge	Forge slots as text
 mining.forge_best	Best Forge job for an open slot
 mining.forge_best_hour	Coins an hour of that Forge job
+mining.forge_free	Free Forge slots
 mining.forge_next	Seconds until the next item is ready
 mining.forge_warp	Warp name while the Forge has something ready
 mining.fossil_best	Best excavation

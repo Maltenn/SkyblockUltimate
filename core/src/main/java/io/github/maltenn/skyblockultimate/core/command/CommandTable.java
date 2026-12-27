@@ -346,6 +346,9 @@ public final class CommandTable {
                     .form("today", "Today").form("week", "This week").form("month", "This month")
                     .form("mayor", "Under this mayor").form("total", "In all")
                     .form("days", "Each of the past days"),
+            cmd("today", Group.TRACK, "What is ready, idle and open today").also("waiting", "ready", "idle", "claim", "agenda")
+                    .needs("everyday.waiting", SKYBLOCK)
+                    .form("", "Show the card for a minute, or hide it"),
             cmd("remind", Group.TRACK, "Remind me at a time").also("reminder", "reminders", "remindme")
                     .needs("everyday.reminders", HYPIXEL)
                     .form("", "Show them").form("list", "Show them").form("edit", "Open the editor")

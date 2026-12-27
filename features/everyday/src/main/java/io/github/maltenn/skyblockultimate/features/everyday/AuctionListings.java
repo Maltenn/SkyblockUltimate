@@ -23,13 +23,17 @@ final class AuctionListings {
         return listings.size();
     }
 
+    /** The page of Manage Auctions and how many there are. */
+    static int[] pages(Menu menu) {
+        Matcher title = PAGE.matcher(menu.title());
+        return title.find() ? new int[] {Integer.parseInt(title.group(1)), Integer.parseInt(title.group(2))} : new int[] {1, 1};
+    }
+
     /** Replaces what is known of this page. Returns whether anything changed. */
     boolean read(Menu menu, long now) {
         if (menu.items().isEmpty()) return false; // still filling
-        Matcher title = PAGE.matcher(menu.title());
-        boolean paged = title.find();
-        int page = paged ? Integer.parseInt(title.group(1)) : 1;
-        int pages = paged ? Integer.parseInt(title.group(2)) : 1;
+        int page = pages(menu)[0];
+        int pages = pages(menu)[1];
         List<Listing> next = new ArrayList<>();
         for (MenuItem slot : menu.items()) {
             if (slot.slot() >= menu.slots() || slot.name().isBlank()) continue;

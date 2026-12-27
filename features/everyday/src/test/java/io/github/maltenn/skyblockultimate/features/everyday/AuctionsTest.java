@@ -346,4 +346,60 @@ class AuctionsTest {
         menu("Manage Auctions", "Status: Expired!");
         assertEquals(List.of(), game.alerts(), "the player is looking at it");
     }
+
+    @Test
+    void whatWaitsAtTheAuctionHouseStaysUntilItIsCollected() {
+        chat(FIRST);
+        chat("[Auction] Sky bought Hyperion for 870,000,000 coins CLICK");
+        chat("[Auction] Sky bought Book for 5,000 coins CLICK");
+        assertEquals(2L, value("to_collect"));
+        assertEquals(870_005_000L, value("to_collect_coins"));
+        assertEquals(true, value("happening"));
+        game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        advance(3600);
+        assertEquals(2L, value("to_collect"), "an hour and a warp later");
+        chat("You collected 861,300,000 coins from selling Hyperion to Sky in an auction!");
+        assertEquals(1L, value("to_collect"));
+        assertEquals(5_000L, value("to_collect_coins"));
+        chat(SECOND);
+        assertEquals(0L, value("to_collect"), "another profile's auctions");
+        chat(FIRST);
+        assertEquals(1L, value("to_collect"));
+        advance(14 * 86_400);
+        assertEquals(0L, value("to_collect"), "too long ago to be sure");
+        assertEquals(false, value("happening"));
+    }
+
+    @Test
+    void manageAuctionsIsTheTruthForWhatWaits() {
+        chat("[Auction] Sky bought Hyperion for 870,000,000 coins CLICK");
+        manage("Manage Auctions", listing(10, "Hyperion", "Buy it now: 870,000,000 coins", "Status: Sold!"),
+                listing(11, "Book", "Buy it now: 5,000 coins", "Status: Expired!"),
+                listing(12, "Bow", "Buy it now: 9,000 coins", "Ends in: 5m 0s"), listing(48, "Go Back", "To Auction House"));
+        assertEquals(2L, value("to_collect"));
+        assertEquals(870_000_000L, value("to_collect_coins"), "an expired one brings nothing");
+        advance(301);
+        assertEquals(3L, value("to_collect"));
+        assertEquals(null, value("to_collect_coins"), "the menu has to say whether the bow sold");
+        chat("[Auction] Sky bought Bow for 9,000 coins CLICK");
+        assertEquals(3L, value("to_collect"), "one bow, not two");
+        assertEquals(870_009_000L, value("to_collect_coins"));
+        manage("BIN Auction View", listing(13, "Book", "Status: Expired!"));
+        assertEquals(2L, value("to_collect"), "taken back, as far as anybody can tell");
+        manage("Manage Auctions", listing(48, "Go Back", "To Auction House"));
+        assertEquals(0L, value("to_collect"));
+    }
+
+    @Test
+    void pagesOfManageAuctionsKeepTheirOwn() {
+        manage("(1/2) Manage Auctions", listing(10, "Hyperion", "Top bid: 7 coins", "Status: Ended!"));
+        manage("(2/2) Manage Auctions", listing(10, "Book", "Top bid: 5 coins", "Status: Sold!"));
+        assertEquals(12L, value("to_collect_coins"));
+        manage("(1/2) Manage Auctions", listing(11, "Bow", "Ends in: 5m 0s"));
+        assertEquals(1L, value("to_collect"));
+        settings.set(Auctions.COLLECT, false);
+        advance(1);
+        assertEquals(false, value("happening"));
+        assertEquals(1L, value("to_collect"), "the other cards still know");
+    }
 }

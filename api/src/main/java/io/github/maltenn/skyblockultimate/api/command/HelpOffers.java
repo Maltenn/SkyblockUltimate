@@ -114,7 +114,15 @@ public interface HelpOffers {
     @Experimental
     enum Place {
         /** Richard at the Trade Center in the Hub. */
-        STONKS("Stonks");
+        STONKS("Stonks"),
+        FORGE("Forge"),
+        GARDEN("Garden"),
+        DUNGEON_HUB("Dungeon Hub"),
+        /** Elizabeth and the Community Shop in the Hub. */
+        ELIZABETH("Elizabeth"),
+        HUB("Hub"),
+        /** The player's own island. */
+        HOME("your island");
 
         private final String display;
 

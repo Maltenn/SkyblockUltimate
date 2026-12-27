@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -80,6 +82,8 @@ public final class BazaarWatch implements Feature {
     /** Profiles already reminded since the game started. */
     private static final AcrossWarps<Set<String>> JOINED = new AcrossWarps<>(HashSet::new);
     private Set<String> joined;
+    private SessionCard session;
+    private Scheduler scheduler;
     private InstantSource clock;
     private Settings settings;
     private Tracker tracker;
@@ -106,6 +110,8 @@ public final class BazaarWatch implements Feature {
         state = context.service(SkyblockState.class);
         Values values = context.service(Values.class);
         joined = JOINED.of(values);
+        session = SessionCard.of(context);
+        scheduler = context.scheduler();
         open = context.own(values.publish(OPEN));
         claimable = context.own(values.publish(CLAIMABLE));
         outbid = context.own(values.publish(OUTBID));
@@ -163,7 +169,10 @@ public final class BazaarWatch implements Feature {
         saved = OrderCodec.encode(book);
         long now = clock.millis();
         long ready = book.totals(now, settings.get(STALE_HOURS)).claimable();
-        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert(ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim");
+        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) {
+            session.unlessCarried(scheduler, SessionCard.BAZAAR, () ->
+                    alert(ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim"));
+        }
         for (Pending event : pending) {
             if (now - event.at() <= 120000) apply(event.match(), event.at());
         }

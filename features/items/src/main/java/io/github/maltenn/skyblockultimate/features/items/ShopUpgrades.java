@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -103,7 +104,9 @@ public final class ShopUpgrades implements Feature {
     private Tracker tracker;
     private SkyblockState state;
     private ValuePublisher<Card> card;
-    private ValuePublisher<Long> next, ready;
+    private ValuePublisher<Long> next, ready, free;
+    private FeatureContext context;
+    private SessionCard session;
     private final Map<String, ValuePublisher<String>> names = new HashMap<>();
     private final Map<String, ValuePublisher<Long>> seconds = new HashMap<>();
     private Values values;
@@ -127,6 +130,9 @@ public final class ShopUpgrades implements Feature {
         card = context.own(values.publish(CARD));
         next = context.own(values.publish(ValueKey.of(ID + "_next_seconds", Long.class)));
         ready = context.own(values.publish(ValueKey.of(ID + "_ready", Long.class)));
+        free = context.own(values.publish(ValueKey.of("items.shop_upgrades_free", Long.class)));
+        this.context = context;
+        session = SessionCard.of(context);
         // Ids written out in full: the build finds the names of values for the widget editor this way.
         names.put("account", context.own(values.publish(ValueKey.of("upgrades.account", String.class))));
         names.put("profile", context.own(values.publish(ValueKey.of("upgrades.profile", String.class))));
@@ -195,14 +201,28 @@ public final class ShopUpgrades implements Feature {
         settings.set(ACCOUNTS, String.join("\n", lines));
     }
 
+    /** The kinds the shop last had something to start for. */
+    private List<String> open() {
+        String saved = tracker.label("free").orElse("");
+        return KINDS.stream().filter(List.of(saved.split(","))::contains).toList();
+    }
+
+    private void open(List<String> kinds) {
+        if (kinds.isEmpty()) tracker.removeLabel("free");
+        else tracker.setLabel("free", String.join(",", kinds));
+    }
+
     private static String kind(Offer offer) {
         return offer.account() ? "account" : "profile";
     }
 
     private void started(String name) {
         Offer offer = offers.get(name);
+        if (offer == null) open(List.of()); // one of the two runs now
         if (offer == null || offer.seconds() <= 0) return; // the shop tells the next time it is open
         put(kind(offer), new Upgrade(name, now() + offer.seconds(), false, 0));
+        // Free again only once the shop offers another one.
+        open(open().stream().filter(kind -> !kind.equals(kind(offer))).toList());
         update();
     }
 
@@ -217,12 +237,14 @@ public final class ShopUpgrades implements Feature {
     private void menu(Menu menu) {
         if (!menu.type().equals("community_shop")) return;
         Map<String, Offer> active = new HashMap<>();
+        List<String> startable = new ArrayList<>();
         List<String> shown = new ArrayList<>();
         for (MenuItem item : menu.items()) {
             if (item.slot() >= menu.slots()) continue;
             ShopUpgradePatterns.read(item).ifPresent(offer -> {
                 offers.put(offer.name(), offer);
                 shown.add(kind(offer));
+                if (offer.status() == Status.STARTABLE) startable.add(kind(offer));
                 if (offer.active()) active.put(kind(offer), offer);
             });
         }
@@ -230,6 +252,9 @@ public final class ShopUpgrades implements Feature {
             Offer offer = active.get(kind);
             if (offer != null) put(kind, seen(running.get(kind), offer));
             else if (shown.contains(kind)) put(kind, null); // claimed by a co-op member, or on another computer
+        }
+        if (!shown.isEmpty()) {
+            open(KINDS.stream().filter(kind -> !active.containsKey(kind) && startable.contains(kind)).toList());
         }
         update();
         panels.refresh();
@@ -280,11 +305,14 @@ public final class ShopUpgrades implements Feature {
             // Elizabeth said it herself.
             if (upgrade.told == 0 && called >= upgrade.end - CALL) continue;
             if (settings.get(ALERT)) {
-                alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
+                session.unlessCarried(context.scheduler(), SessionCard.SHOP_UPGRADES, () ->
+                        alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4));
             }
         }
         card.set(new Card(List.copyOf(lines)));
         ready.set(done);
+        // The shop offered one to start, and none has run since.
+        free.set(open().stream().filter(kind -> !running.containsKey(kind)).count());
         if (nearest == Long.MAX_VALUE) next.clear();
         else next.set(nearest);
     }

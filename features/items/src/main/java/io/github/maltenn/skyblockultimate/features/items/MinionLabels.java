@@ -32,6 +32,8 @@ final class MinionLabels {
     static final Setting<Boolean> SHOW = MinionStorage.LABELS;
     private static final String SAVED = "placed";
     private static final int LIMIT = 64;
+    /** Not opened for this long, it says nothing about today. */
+    private static final long FORGET = 30L * 86_400_000;
     /** From the click to its menu, and from closing the menu to the chat line about it. */
     private static final long CLICK = 5_000;
     /** This close every stand is loaded, so a missing one is gone. */
@@ -94,6 +96,23 @@ final class MinionLabels {
 
     private boolean home() {
         return identified && IslandChests.home(values);
+    }
+
+    /** The opened minions, by what is known of them now. Without a hopper only: that one never stops. */
+    record Fullness(long known, long full, long nextAt) {}
+
+    /** A chest nobody looked into may have room, so such a minion does not count as full. */
+    Fullness fullness() {
+        long now = clock.millis(), known = 0, full = 0, next = 0;
+        for (var minion : placed.values()) {
+            long at = minion.allFullAt();
+            if (at == 0 || minion.coins() != PlacedMinion.NONE || minion.chest().unread()
+                    || now - minion.readAt() > FORGET) continue;
+            known++;
+            if (at <= now) full++;
+            else if (next == 0 || at < next) next = at;
+        }
+        return new Fullness(known, full, next);
     }
 
     /** The saved minions of this profile, or none while it is not known. */
