@@ -40,10 +40,10 @@ class AccessoryCardsTest {
     @Test void aFullBagPutsWhatFitsFirst() {
         var prices = new FixedPrices().lowestBin("A", 60).lowestBin(AccessoryAdvice.RECOMBOBULATOR, 4_000_000);
         var book = book(List.of(owned(12, RING, Rarity.UNCOMMON)), dye(14, "A"));
-        assertEquals("A", new AccessoryAdvice(book, prices, ITEMS, true, 125).top().orElseThrow().target());
+        assertEquals("A", new AccessoryAdvice(book, prices, ITEMS, true, 125, .01).top().orElseThrow().target());
         book.put(new Page(List.of(owned(12, RING, Rarity.UNCOMMON)), List.of(dye(14, "A")),
                 Optional.of(new Slots(3, 3)), 1, 1, ""), 20);
-        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125, .01);
         assertEquals(AccessoryAdvice.Kind.RECOMB, advice.top().orElseThrow().kind());
         var marks = marks(advice, 1, 5);
         assertEquals("1", marks.get(12).text().orElseThrow());
@@ -52,7 +52,7 @@ class AccessoryCardsTest {
         assertTrue(card.indexOf("Recomb") < card.indexOf("Needs a slot") && card.indexOf("Needs a slot") < card.indexOf("text=A,"), card);
         assertFalse(card.contains("Full"));
         book.put(new Page(List.of(), List.of(dye(14, "A")), Optional.of(new Slots(3, 3)), 1, 1, ""), 30);
-        assertTrue(new AccessoryAdvice(book, prices, ITEMS, true, 125).top().isEmpty(), "nothing can be done now");
+        assertTrue(new AccessoryAdvice(book, prices, ITEMS, true, 125, .01).top().isEmpty(), "nothing can be done now");
     }
 
     @Test void status() {
