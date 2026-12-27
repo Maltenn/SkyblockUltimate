@@ -3507,6 +3507,32 @@
           "optional": true
         },
         {
+          "id": "waiting",
+          "title": "Waiting for you",
+          "where": "Hub, first thing after a night away",
+          "todo": [
+            "Stay in the Hub for a minute and read the card",
+            "Collect an auction or claim a Bazaar order on it",
+            "Take back an auction that did not sell, if you have one",
+            "Type /sbu today before you leave"
+          ],
+          "judge": [
+            "Every row is true, and nothing it lists was also a notice",
+            "A row goes once it is done, the card after a minute",
+            "Auctions to collect matches Manage Auctions",
+            "Before you leave shows what still runs"
+          ],
+          "features": [
+            "hud-waiting",
+            "ah-to-collect"
+          ],
+          "enable": [
+            "everyday.waiting",
+            "everyday.auctions"
+          ],
+          "optional": true
+        },
+        {
           "id": "cake-counter",
           "title": "Cake Counter",
           "where": "Your island, with a Cake Counter placed",

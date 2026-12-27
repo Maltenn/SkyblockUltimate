@@ -107,6 +107,9 @@ What a feature may do before the player asked for anything:
      News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
      longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
      Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
+   - A notice for something that was already waiting when the player logs in goes through `SessionCard.unlessCarried`, with a
+     row in `WaitingRows` (everyday): after a real absence the card [Waiting for you](everyday.md#waiting-for-you-everydaywaiting)
+     tells all of them at once.
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
      Packs and their backups hold old ids too, without the settings around them: decide in `SettingMoves.pack` and `backup` what the
