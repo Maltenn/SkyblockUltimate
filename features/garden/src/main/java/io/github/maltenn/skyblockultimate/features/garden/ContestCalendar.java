@@ -150,12 +150,18 @@ public final class ContestCalendar implements Feature {
 
     private void tick() {
         refresh();
-        if (!settings.get(REMIND) || chosen.isEmpty()) return;
+        if (chosen.isEmpty()) return;
         long warn = settings.get(ContestWatch.WARN_MINUTES) * 60;
         Instant now = clock.instant();
         var next = schedule.ahead(now).stream().findFirst().orElse(null);
-        if (next == null || next.mine(chosen).isEmpty()) return;
+        if (next == null) return;
         long seconds = Duration.between(now, next.start()).toSeconds();
+        if (next.mine(chosen).isEmpty()) {
+            // Before the profile is known the medals are missing, and with them some of the player's crops.
+            if (values.get(SkyblockValues.PROFILE_ID).isPresent()) ContestWatch.unwanted(ctx, seconds);
+            return;
+        }
+        if (!settings.get(REMIND)) return;
         if (seconds > 0 && seconds <= warn) ContestWatch.remind(ctx, next.start().toEpochMilli(), seconds, next.crops());
     }
 

@@ -172,4 +172,31 @@ class PartyCatchesTest {
         assertEquals("title Thunder nearby", game.alerts().getLast());
         assertEquals("Finch caught Thunder · 24 m", lines.getLast());
     }
+
+    @Test
+    void theSoundGoesWithTheNews() {
+        game.kernel().settings().set(RareHighlight.OTHERS_SOUND, true);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        party("Finch: I caught a Thunder!");
+        var told = List.copyOf(game.alerts());
+        thunder();
+        now = now.plusMillis(1500);
+        thunder();
+        assertEquals(told, game.alerts(), "no second sound for the same creature");
+    }
+
+    @Test
+    void aSoundAloneStillPlaysForACreatureNobodyNamed() {
+        game.kernel().settings().set(RareHighlight.OTHERS_TITLE, false);
+        game.kernel().settings().set(RareHighlight.OTHERS_SOUND, true);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        thunder();
+        now = now.plusMillis(1500);
+        thunder();
+        assertEquals(List.of("sound MOB"), game.alerts());
+        party("Finch: I caught a Thunder!");
+        assertTrue(game.alerts().contains("title Finch caught Thunder · 24 m"), "a sound named nobody");
+    }
 }

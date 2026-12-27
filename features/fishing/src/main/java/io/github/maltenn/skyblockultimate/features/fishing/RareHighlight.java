@@ -185,9 +185,14 @@ public final class RareHighlight implements Feature {
                 triggers.fire(Id.of("fishing.rare_seen"), Map.of("species", s.key(), "name", s.name(),
                         "rarity", s.rarity(), "own", mine));
                 // A party line can have told about this one a moment ago.
-                if (!mine && settings.get(OTHERS_TITLE)
-                        && SameCatch.of(values).news(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
-                if (!mine && settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.MOB);
+                if (mine) return;
+                SameCatch same = SameCatch.of(values);
+                boolean title = settings.get(OTHERS_TITLE);
+                // A sound names nobody, so on its own it does not count as told.
+                if (title ? !same.news(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())
+                        : same.known(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())) return;
+                if (title) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
+                if (settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.MOB);
             }
             case RareCreatures.Soon(Species s, long left) -> {
                 triggers.fire(Id.of("fishing.rare_despawn_soon"), Map.of("species", s.key(),

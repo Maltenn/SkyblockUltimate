@@ -33,13 +33,21 @@ final class SameCatch {
 
     /** Whether this is news. False when the other source just told about the same creature. */
     boolean news(Source source, String species, int count, Instant now) {
+        if (known(source, species, count, now)) return false;
         Told before = told.get(species);
-        boolean recent = before != null && !now.isBefore(before.at) && now.isBefore(before.at.plus(WINDOW));
-        if (recent && before.source != source && before.left > 0) {
-            before.left -= Math.min(before.left, count);
-            return false;
-        }
-        told.put(species, new Told(source, now, count + (recent && before.source == source ? before.left : 0)));
+        told.put(species, new Told(source, now, count + (recent(before, now) && before.source == source ? before.left : 0)));
         return true;
+    }
+
+    /** Whether the other source just told about the same creature. This one is not remembered as told. */
+    boolean known(Source source, String species, int count, Instant now) {
+        Told before = told.get(species);
+        if (!recent(before, now) || before.source == source || before.left == 0) return false;
+        before.left -= Math.min(before.left, count);
+        return true;
+    }
+
+    private static boolean recent(Told before, Instant now) {
+        return before != null && !now.isBefore(before.at) && now.isBefore(before.at.plus(WINDOW));
     }
 }

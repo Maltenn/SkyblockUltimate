@@ -349,8 +349,10 @@ public final class EventTimers implements Feature {
             return;
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
-        // The Garden's contest alert comes earlier and names the crops. A time the player typed is said all the same.
-        if (event == SkyblockEvent.JACOBS_CONTEST && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10))) return;
+        // The Garden's contest alert comes earlier and names the crops, and it knows which crops
+        // the player does not want to hear of. A time the player typed is said all the same.
+        if (event == SkyblockEvent.JACOBS_CONTEST && (voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10))
+                || voice.told(OneVoice.CONTEST_UNWANTED, Duration.ofMinutes(10)))) return;
         notice(event, window, left, settings, alerts, reader);
     }
 

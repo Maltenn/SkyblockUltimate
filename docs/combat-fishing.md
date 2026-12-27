@@ -3358,7 +3358,8 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
 - Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
-  `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
+  `others_sound` and `despawn_alert` separately. A creature a party line told of a moment ago gets
+  neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
 - `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those

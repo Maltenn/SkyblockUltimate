@@ -58,6 +58,8 @@ public final class ContestWatch implements Feature {
     private static final Set<String> NOTHING = Set.of("-");
     /** Contests start an hour apart and the tab list rounds to minutes: closer than this is the same one. */
     private static final long SAME_CONTEST = 10 * 60_000;
+    /** The clock reminds ten minutes before at the earliest. */
+    private static final long CLOCK_SECONDS = 11 * 60;
     /** Start of the contest last warned about, so coming back to the Garden does not repeat it. */
     private static final AcrossWarps<AtomicLong> WARNED = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE / 2));
 
@@ -111,6 +113,7 @@ public final class ContestWatch implements Feature {
         long s = (start - now) / 1000;
         long warnAt = settings.get(WARN_MINUTES) * 60;
         Set<String> mine = mine(settings, context.service(Values.class));
+        if (warnAt == 0 || !next.isEmpty() && !wanted(mine, next)) unwanted(context, s);
         if (warnAt == 0 || s < 0 || s > warnAt || !wanted(mine, next)) return;
         due = start;
         own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
@@ -147,6 +150,11 @@ public final class ContestWatch implements Feature {
     private static String name(String crop) {
         String known = ContestPace.crop(crop);
         return known.isEmpty() ? crop : known;
+    }
+
+    /** The clock reminds of every contest. It stays quiet about one the player does not want to hear of. */
+    static void unwanted(FeatureContext context, long seconds) {
+        if (seconds >= 0 && seconds <= CLOCK_SECONDS) OneVoice.of(context).tell(OneVoice.CONTEST_UNWANTED);
     }
 
     /** Announces a contest once, whichever feature sees it first. */
