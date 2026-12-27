@@ -1,7 +1,7 @@
 # What to do at each event
 
 > **Topic:** every SkyBlock event, when it runs and what is worth doing there · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 1 to 4) · Own guides: [mayors](mayors.md), [Diana](diana.md), [Hoppity's Hunt](hoppity.md), [Jacob's contests](jacobs-contests.md), [fishing](fishing.md), [foraging](foraging.md), [SkyBlock Level](skyblock-level.md)
-> **Checked:** 2026-12-25 · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
+> **Checked:** 2026-12-27 (dates and mayor) · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2026-10-14](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_14) (858918), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
@@ -21,7 +21,7 @@
 1. **A SkyBlock year is 5 days and 4 hours.** So a yearly event comes back at the same distance, four hours later in the day.
 2. **Never miss the New Year Cake.** It is free, takes a minute, and that year's cake is never given out again.
 3. **Next, the Spooky Festival** on 12-28 23:35 UTC (one hour, up to 225 SkyBlock XP in all) and **Season of Jerry** on 12-30 15:15 (one hour, free gifts).
-4. **Harvest Feast runs for 31 hours.** You take part by farming the four crops in season.
+4. **The Grand Feast runs now, until 12-31 23:15 UTC,** because Finnegan is minister. Farm the four crops in season for Seasoning and Kernels. In other years the Harvest Feast lasts 31 hours.
 5. **Until 31 December only:** Jerry's Workshop is open all day, Einary sells the gift talismans, and Generow pays for gifting.
 6. **Year of the Witch** gives 105 SkyBlock XP but comes only every 62 days. The next starts on **4 January 2027**.
 7. **The rest depends on the mayor.** Read the perks when a term starts ([mayors](mayors.md)), then plan the year.
@@ -38,7 +38,7 @@ Year 534 began on 12-25 13:55. It is the **[Year of the Seal](#seal)**, until 12
 | Traveling Zoo, summer | 1 h | 12-26 20:55 | 01-01 00:55 | 01-06 04:55 | 01-11 08:55 |
 | Extra Event (Foxy only) | 1 h | 12-28 00:35 | 01-02 04:35 | 01-07 08:35 | 01-12 12:35 |
 | Voting opens | 93 h | 12-28 02:15 | 01-02 06:15 | 01-07 10:15 | 01-12 14:15 |
-| Harvest Feast | 31 h | 12-28 03:55 | 01-02 07:55 | 01-07 11:55 | 01-12 15:55 |
+| Harvest Feast | 31 h | all term (Grand Feast) | 01-02 07:55 | 01-07 11:55 | 01-12 15:55 |
 | Spooky Festival | 1 h | 12-28 23:35 | 01-03 03:35 | 01-08 07:35 | 01-13 11:35 |
 | Traveling Zoo, winter | 1 h | 12-29 10:55 | 01-03 14:55 | 01-08 18:55 | 01-13 22:55 |
 | Jerry's Workshop opens | 10 h 20 min | open all December | 01-04 11:35 | 01-09 15:35 | 01-14 19:35 |
