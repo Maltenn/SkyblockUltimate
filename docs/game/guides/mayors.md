@@ -1,7 +1,7 @@
 # Mayors and ministers
 
 > **Topic:** what each mayor and minister changes, what to do and what to hold back in each term, voting, and a planner to Year 536 · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (section 4) · Neighbours: [events calendar](events-calendar.md), [Diana](diana.md), [trading](trading.md)
-> **Checked:** 2026-12-26 (votes only) · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
+> **Checked:** 2026-12-27 (election result, perk rules, mayor visits) · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). The [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7) page (895240) is only a stub.
@@ -10,14 +10,16 @@
 > - MCW, what the perks open: [Mining Fiesta](https://hypixelskyblock.minecraft.wiki/w/Mining_Fiesta) (889332), [Brynmor](https://hypixelskyblock.minecraft.wiki/w/Brynmor) (897496), [Stonks Auction](https://hypixelskyblock.minecraft.wiki/w/Stonks_Auction) (889016), [Trade Center](https://hypixelskyblock.minecraft.wiki/w/Trade_Center) (902299), [Shen's Auction](https://hypixelskyblock.minecraft.wiki/w/Shen's_Auction) (869571), [Pesthunter Phillip](https://hypixelskyblock.minecraft.wiki/w/Pesthunter_Phillip) (898061), [Hidden Jerry](https://hypixelskyblock.minecraft.wiki/w/Hidden_Jerry) (881778), [Fiesta Flask](https://hypixelskyblock.minecraft.wiki/w/Fiesta_Flask) (898239), [Packrat Shard](https://hypixelskyblock.minecraft.wiki/w/Packrat_Shard) (898268), [Shops](https://hypixelskyblock.minecraft.wiki/w/Shop) (897902), [Fishing Festival](https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival) (903097), [Party Chest](https://hypixelskyblock.minecraft.wiki/w/Party_Chest) (882830), [Party Gift](https://hypixelskyblock.minecraft.wiki/w/Party_Gift) (888572), [Aura](https://hypixelskyblock.minecraft.wiki/w/Candidate_Aura) (900292), [Derpy tutorial](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Derpy) (837091).
 > - Fandom, all from before 0.27: [Mayor Election](https://hypixel-skyblock.fandom.com/wiki/Mayor_Election) (619476), [Derpy](https://hypixel-skyblock.fandom.com/wiki/Derpy) (615488), [Jerry](https://hypixel-skyblock.fandom.com/wiki/Candidate_Jerry) (615456), [Foxy](https://hypixel-skyblock.fandom.com/wiki/Candidate_Foxy) (618823), [Diaz](https://hypixel-skyblock.fandom.com/wiki/Diaz) (619474), [Paul](https://hypixel-skyblock.fandom.com/wiki/Paul) (614981).
 > - Live data: [Hypixel's election API](https://api.hypixel.net/v2/resources/skyblock/election), a stored copy of 2026-12-24 02:11 UTC. Past terms and Bazaar prices: SkyCofl ([mayors](https://sky.coflnet.com/api/mayor)), read 2026-12-24. Item text (badges, flask): [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`.
+> - Read 2026-12-27, without revision ids: MCW Mayor Elections, Garden Visitors, [their list](https://hypixelskyblock.minecraft.wiki/w/Garden_Visitors/List), [Bachelor's Rose](https://hypixelskyblock.minecraft.wiki/w/Bachelor%27s_Rose), Clerk Seraphine, Voter's Badge. Who rules now: MCW, [skyflip.bz](https://skyflip.bz/mayor), [skyblock.events](https://skyblock.events/). Last votes: [crafty.gg](https://crafty.gg/skyblock/calendar), stored copy of 2026-12-26 04:41 UTC.
+> - Perk rules: Hypixel's [0.20.3 notes](https://hypixel.net/threads/5692280), and a player's [table of every candidate's perk count](https://hypixel.net/threads/the-mayor-election-has-been-rigged-against-finnegan.6145545/) for the terms that ended in Years 490 to 512 (August 2026).
 > - Not read: YouTube. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
 
 1. **Look at the calendar menu** (`/calendar`) when a term starts. Read the **perks**, not only the name: a mayor may come with one perk or with all of them.
 2. **Read the minister too.** Second place adds one perk, and it can be the big one: Cole in second place can bring the whole Mining Fiesta, Diana the burrows.
-3. **Now, to 2026-12-26 19:15 UTC:** Paul with all three perks, and Diana as minister with the Mythological Ritual. Run dungeons and dig burrows.
-4. **Next, almost surely Aatrox:** he had 62% of the votes on 26 December at 03:27 UTC, 16 hours before the count, with half-price slayer quests and Pathfinder. Finnegan was second with the Grand Feast.
+3. **Now, to 2026-12-31 23:15 UTC:** Aatrox with two perks, half-price slayer quests and Pathfinder, and Finnegan as minister with the **Grand Feast**. Hunt slayer drops, and farm crops for Kernels.
+4. **Use the Feast now.** Kernels are earned only in a Grand Feast, and Finnegan cannot stand in the next election. 750 Seasoning in this term pay for the whole Freshly Baked line ([events](events-calendar.md)).
 5. **Save the fitting work for the fitting mayor:** slayers for Aatrox, long forges for Cole, sharks for Marina, a new dungeon floor for Paul, NPC shopping for Diaz.
 6. **Do not wait for a mayor to do your daily things.** Most of them come back after about eight terms, which is six weeks *(ours)*.
 7. **Vote every year.** It is free and takes a minute. With Clerk Seraphine in your Abiphone you can vote by phone, and she calls you when voting opens.
@@ -176,9 +178,10 @@ These chests and gifts also hold the Party equipment, Party the Fish and Candy t
 
 - An election is named after the year in which it **opens**. The winner of the Year 533 election rules from Late Spring 27 of Year 534.
 - **Candidates:** five of the eight regular ones, drawn at random. The mayor in office cannot stand, and neither can the minister, unless Diaz has Long Term Investment.
-- **Perks grow:** a candidate who did not win keeps the perks and gains another with a 50% chance before the next election, or surely if the last time brought none. **A mayor falls back to one** random perk.
+- **Perks grow:** a candidate who did not win keeps the perks and gains another with a 50% chance before the next election. The wiki says surely, if the last time brought none; in the player's table 20 of 31 such candidates gained one *(ours)*, so call it likely.
+  With three perks the chance of the fourth is only 8% (0.20.3 notes and Clerk Seraphine). **A mayor falls back to one** random perk.
   So a candidate who lost several times is a stronger one.
-- **Minister:** the second place. Only the perk with the star (✯) counts, and it is chosen at random for each election. The wiki says a minister keeps the perks for later; Clerk Seraphine says in the game that ministers, too, come back with one *(disputed)*.
+- **Minister:** the second place. Only the perk with the star (✯) counts, and it is chosen at random for each election. **A minister most likely keeps the perks for later.** The wiki says so, and the table fits: 15 times we can follow both people who sat out together. 14 times exactly one of them came back with a single perk and the other with as many as before or more; the 15th time both had one, which fits either rule *(ours)*. Clerk Seraphine says in the game that both come back with one.
 - **Tie:** decided by the order of the candidates, says a developer.
 
 ### Special mayors
@@ -205,8 +208,10 @@ One vote per **account**, and you can change it until the end. Go through the te
 The most possible is **224** votes: 100 and 12, doubled.
 
 - **Fame** comes from Bits (1 each) and Gems (200 each) in the Community Shop, and 200 per City Project contribution. It counts for the whole account.
-- **The badge costs you nothing extra.** From Garden level III the mayor in office can come as a visitor. Serve 1, 3, 5 and 8 **different** mayors for the four badges.
-  Eight means every regular mayor once, so **never turn a mayor away that you have not served.** For most players +12 is more than their rank gives. Keep the badge in the Accessory Bag.
+- **Do not wait for the mayor's visit, invite them.** From Garden level III the mayor in office can come as a **Legendary** visitor. That is a matter of luck: one player saw none in 14 hours of visitors. A **Bachelor's Rose** given to the mayor in the Community Center brings them to your Garden.
+  It works on the mayor in office only, not on ministers or candidates, since 2026-01-27. The rose is on the Bazaar, or crafted from 8 Compacted Wild Rose and 64 Poppy (Wild Rose VII). It sells to an NPC for 409,664 coins, so expect to pay at least about that.
+- **Four badges for eight mayors.** Serve 1, 3, 5 and 8 **different** mayors for the four badges.
+  Eight means every regular mayor once, so **never turn a mayor away that you have not served,** and in a term whose mayor you still miss, spend one rose. For most players +12 is more than their rank gives. Keep the badge in the Accessory Bag.
 - **Never buy Fame for the votes.** The Year 532 election had 1.46 million of them *(ours)*.
 
 ## What terms do to prices
@@ -253,27 +258,27 @@ The same for every mayor. Add the hours to the start of the term *(ours)*.
 
 | Term | Voting | Rules | Known so far | Do this |
 | --- | --- | --- | --- | --- |
-| Year 532 election | over | now to **2026-12-26 19:15** | Paul (all three), minister Diana (ritual) | S+ runs on a new floor, burrows. Do not start a big slayer series. Buy the spade now if you have none |
-| Year 533 | now to 12-26 19:15 | 12-26 19:15 to **12-31 23:15** | Likely Aatrox (see below) | Slayers. Have coins and gear ready on the evening of the 26th |
-| Year 534 | 12-28 02:15 to 12-31 23:15 | 12-31 23:15 to **2027-01-06 03:15** | Regular. The winner and the minister of Year 533 cannot stand | Read the perks from the 28th on |
+| Year 533 election | over | now to **2026-12-31 23:15** | Aatrox (SLASHED Pricing, Pathfinder), minister Finnegan (Grand Feast) | Slayer bosses for their drops, crops in season for Kernels. A Bachelor's Rose for Aatrox if his visit is missing for your badge |
+| Year 534 | 12-28 02:15 to 12-31 23:15 | 12-31 23:15 to **2027-01-06 03:15** | Five of these six: Cole, Diana, Diaz, Foxy, Marina, Paul. Aatrox and Finnegan cannot stand | Read the perks from the 28th on ([what to expect](#the-ballot-of-year-534-ours)) |
 | Year 535 | 01-02 06:15 to 01-06 03:15 | 01-06 03:15 to **01-11 07:15** | Regular | Save Alchemy and Enchanting for Derpy only if you would not miss them |
 | **Year 536** | **01-07 10:15** to 01-11 07:15 | 01-11 07:15 to **01-16 11:15** | **Special: Derpy by the old order** | Look at the ballot on 7 January. If he leads, prepare as listed below by the 11th |
 
-**The ballot of Year 533** at 2026-12-26 03:27 UTC, of 1,319,330 votes (Hypixel's election data, 16 hours before the count):
-
-| Candidate | Votes | Perks shown (✯ minister perk) |
-| --- | --- | --- |
-| Aatrox | 817,461 (62%) | SLASHED Pricing, ✯ Pathfinder |
-| Finnegan | 245,955 (19%) | ✯ Grand Feast |
-| Marina | 187,168 (14%) | ✯ Double Trouble |
-| Cole | 43,289 (3%) | ✯ Mining XP Buff |
-| Foxy | 25,457 (2%) | ✯ A Time for Giving |
-
-Finnegan is the likely minister: his lead over Marina grew from 36,000 votes on the 24th to 59,000 on the 26th. It is not final before the count. With Finnegan you can earn and spend Kernels for a whole year. Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price bosses for their drops and do not count on extra XP.
+**How Year 533 ended:** Aatrox is mayor and Finnegan minister (Minecraft Wiki and two election trackers, read 2026-12-27). The last votes we could read are from the final morning, 1,326,175 in all:
+Aatrox 822,010 (62%), Finnegan 247,282 (19%), Marina 187,971 (14%), Cole 43,451 (3%), Foxy 25,461 (2%).
+Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price bosses for their drops and do not count on extra XP.
 
 **Before Derpy** (by 2027-01-11 07:15 UTC): do the list in [his section](#derpy-special-always-4-perks), claim every sold auction and filled sell offer, and finish slayers and dungeon goals that are already hard for you.
 
 **How often each one ruled** in the 63 terms from the Year 470 to the Year 532 election *(ours, SkyCofl)*: Aatrox, Diana, Marina and Paul 8 each, Cole 7, Diaz and Finnegan 6, Foxy 5, Jerry 3, Derpy and Scorpius 2.
+
+### The ballot of Year 534 *(ours)*
+
+It opens on 2026-12-28 at 02:15 UTC. What the rules and the last two ballots say about it, before anybody has seen it:
+
+- **Diana may be back at once.** She was minister in the Year 532 term, sat out one election, and is one of six for five places. A minister most likely keeps her perks ([above](#how-an-election-works)), so the ritual should be among them. Burrows could then run again from 12-31 23:15 UTC.
+- **Paul** was mayor and comes back with one perk.
+- **Marina and Foxy** showed one perk each in both of the last two elections (Double Trouble, A Time for Giving). A second one is likely.
+- **Cole** showed one perk last time, Mining XP Buff. **Diaz** showed two in Year 532, Shopping Spree and Stock Exchange, and keeps them.
 
 ## What changed when
 
@@ -285,6 +290,7 @@ Finnegan is the likely minister: his lead over Marina grew from 36,000 votes on 
 | 2025-11-04 | 0.23.6 | Diana: Huntress' Intuition replaces Lucky |
 | 2025-11-28 to 2026-01-19 | | Aura and the player ministers; no normal elections |
 | 2025-12-15 | 0.24 | Mayors visit the Garden, Voter's Badges |
+| 2026-01-27 | 0.24.1 | Bachelor's Rose works on the mayor in office. Only different mayors count for the badges |
 | 2026-04-28 | 0.24.4 | Finnegan: Grand Feast replaces Pelt-pocalypse |
 | 2026-06-19 | | Jerry no longer borrows the Grand Feast |
 | 2026-10-06 | 0.27.2 | **Mining Fiesta lasts the whole term,** weaker: Wisdom +75 to +25, +25% Fortune instead of double drops, minerals five times rarer (Breaking Power in 10,000, before in 2,000). Fiesta Flask, Packrat Shard. Extra Event is never a Fiesta |
@@ -299,16 +305,16 @@ Finnegan is the likely minister: his lead over Marina grew from 36,000 votes on 
 - **Term-start card:** the active perks as actions ("slayers half price"), minister included, once per term. `everyday.mayor` knows the perks.
 - **Last-hour reminder,** only when it applies: a free Forge slot under Molten Forge, unspent Stocks of Stonks, unclaimed sales before Derpy.
 - **Vote reminder** once per election, with the number of perks per candidate. Never vote for the player.
-- **Badge progress:** which of the eight mayors have been served. A line on the visitor card when the mayor in the Garden is a new one.
+- **Badge progress:** which of the eight mayors have been served. A line on the visitor card when the mayor in the Garden is a new one, and once per term, if that mayor is still missing: a Bachelor's Rose brings them.
 - **Never predict a special winner.** `election.special_candidate` names who stands, not who wins. Year 552 stays empty.
 - **Diana's shop** must not be suggested in Jerry's Diana step, nor Kernels in his Finnegan step.
 
 ## Open questions
 
 1. **Who takes Scorpius' turn** in Year 552, and does the old order hold for Years 536 and 544? MCW still marks its table as speculated.
-2. **Who won on 2026-12-26?** The votes here are from 03:27 UTC that day, before the count. Update the planner after the count.
+2. **Who stands in Year 534?** Our forecast is from before the ballot. Read it after 2026-12-28 02:15 UTC and correct the planner; the final votes of Year 533 are also still missing.
 3. **Does Marauder depend on when you run or when you open?** No page says it, so do not save runs at Croesus for Paul.
-4. **Mayor visitors:** how often they come is not written anywhere.
+4. **Mayor visitors:** how often they come on their own is not written anywhere. The rose makes it matter less.
 5. **Jerry and burrows:** Fandom says burrows cannot be reset in his Diana step. MCW no longer has that line, and no patch note explains it.
-6. **Do ministers keep their perks?** Watch how many Diana shows when she next stands.
+6. **Do ministers keep their perks?** Very likely (see above). Diana settles it when she next stands: one perk means Clerk Seraphine is right. The area file states the reset for mayors and leaves ministers open.
 7. **Price table:** one season of data that the second reader could not repeat, with 0.27.2 and 0.27.3 inside it. Repeat it after ten more terms.

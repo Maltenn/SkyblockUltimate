@@ -221,7 +221,7 @@ Declining frees the place in the queue.
 
 **Special ways in:**
 
-- A **Bachelor's Rose** given to an NPC makes them your next visitor (5 roses a day, one for each NPC). It costs 8 Compacted Wild Rose
+- A **Bachelor's Rose** given to an NPC, or to the mayor in office ([for the Voter's Badges](mayors.md#your-vote)), makes them your next visitor (5 roses a day, one for each NPC). It costs 8 Compacted Wild Rose
   and 64 Poppy, unlocked at Wild Rose VII, or the Bazaar price. It does not work on Mythic visitors or Beth.
 - **Special visitors come only with a rose.** Spaceman wants Garden XV, 75 different visitors and 3,000 accepted offers, and then goods
   worth about 1 billion coins to an NPC. Taylor wants Garden XIV, 75 different visitors and a Diamond medal in every crop. Neither counts
