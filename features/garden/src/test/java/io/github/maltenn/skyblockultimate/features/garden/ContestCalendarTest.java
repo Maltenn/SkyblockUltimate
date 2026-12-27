@@ -111,6 +111,7 @@ class ContestCalendarTest {
     }
 
     @Test void remindsOnceOnAnyIslandAndOnlyWhenAsked() {
+        game.services().trackers().tracker(Id.of("garden.farm_start")).setLabel("pin_potato_7", "-96,68,96,100");
         game.kernel().settings().set(ContestWatch.WANTED, "Potato");
         month();
         game.accept(new Facts.MenuClosed(1));
@@ -120,6 +121,8 @@ class ContestCalendarTest {
         game.ticks(21);
         assertEquals(1, soon.size());
         assertEquals("Sugar Cane, Potato, Sunflower", soon.getFirst().get("crops"));
+        assertTrue(game.alerts().contains("title Jacob's contest in 1m · Sugar Cane, Potato, Sunflower · Potato on Plot 7"),
+                game.alerts().toString());
         game.warp("mini2", "garden", "Apple", PROFILE);
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Jacob's Contest:", " Starts In: 1m", " ○ Sugar Cane", " ○ Potato", "  Sunflower")
                 .stream().map(GameText::of).toList()));

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.feature;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -30,6 +31,10 @@ public final class SessionCard {
     private static final class State {
         private boolean deciding, pending;
         private Set<String> kinds = Set.of();
+        private String profile;
+        // Only kinds survive a warp. A notice itself owns services of the feature that stopped.
+        private final Set<String> waiting = new HashSet<>();
+        private final Set<String> dropped = new HashSet<>();
     }
 
     private static final AcrossWarps<State> STATE = new AcrossWarps<>(State::new);
@@ -50,15 +55,35 @@ public final class SessionCard {
         state.deciding = true;
     }
 
-    /** For the card: the kinds of news it carries from now on. None ends it. */
+    /** On identifying the profile after a warp, the previous schedulers can no longer deliver their notices. */
+    public void resume(String profile) {
+        if (profile.equals(state.profile)) state.dropped.addAll(state.waiting);
+        else state.dropped.clear();
+        state.waiting.clear();
+        state.profile = profile;
+    }
+
+    /** For the card: the kinds actually told. */
     public void carries(Set<String> kinds) {
         state.deciding = state.pending = false;
         state.kinds = Set.copyOf(kinds);
+        if (!state.waiting.isEmpty()) state.waiting.removeAll(kinds);
+        if (!state.dropped.isEmpty()) state.dropped.removeAll(kinds);
+    }
+
+    /** Release live notices and return the kinds only the card can still tell. */
+    public Set<String> finish() {
+        carries(Set.of());
+        Set<String> missed = Set.copyOf(state.dropped);
+        state.dropped.clear();
+        state.waiting.clear();
+        return missed;
     }
 
     /** For the card: it will probably come and tell these. If it does not in the end, the notices still come. */
     public void withholds(Set<String> kinds) {
-        carries(kinds);
+        state.deciding = false;
+        state.kinds = Set.copyOf(kinds);
         state.pending = true;
     }
 
@@ -76,7 +101,14 @@ public final class SessionCard {
         // While it decides, its kinds can still be those of the profile the player just left.
         if (state.deciding && tries > 0) scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries - 1, pending));
         else if (state.pending && pending > 0 && carries(kind)) {
+            // A repeat after a warp is covered by the same current row, even if the card never returns.
+            if (state.dropped.contains(kind)) return;
+            state.waiting.add(kind);
             scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries, pending - 1));
-        } else if (!carries(kind)) notice.run();
+        } else if (!carries(kind)) {
+            state.waiting.remove(kind);
+            state.dropped.remove(kind);
+            notice.run();
+        }
     }
 }

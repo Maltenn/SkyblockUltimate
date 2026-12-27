@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Place;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
@@ -124,6 +125,7 @@ public final class Waiting implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private Hud hud;
+    private Alerts alerts;
     private SessionCard session;
     private HelpOffers.Handle help;
     private ValuePublisher<Card> card;
@@ -142,6 +144,7 @@ public final class Waiting implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         hud = context.service(Hud.class);
+        alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(Id.of(ID));
         session = SessionCard.of(context);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
@@ -161,7 +164,7 @@ public final class Waiting implements Feature {
                 .build(), now -> visible = now));
         var enabled = Setting.toggle(ID + ".enabled", true);
         context.own(() -> {
-            if (!settings.get(enabled)) session.carries(Set.of());
+            if (!settings.get(enabled)) finishNotices();
         });
         deciding();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::between)));
@@ -202,6 +205,7 @@ public final class Waiting implements Feature {
     private void identify(String id) {
         if (id.equals(profile)) return;
         profile = id;
+        session.resume(id);
         long now = clock.millis();
         settledAt = now + SETTLE;
         ticks = 0;
@@ -217,8 +221,9 @@ public final class Waiting implements Feature {
             tracker.setLabel(OWED, "1");
         }
         here(now);
-        if (visit.phase == Phase.SHOWN) session.carries(visit.news);
-        else carry(visit, List.of());
+        if (visit.phase == Phase.SHOWN) session.withholds(visit.news);
+        else if (visit.phase == Phase.PENDING) withhold(visit);
+        else session.finish();
     }
 
     private void here(long now) {
@@ -274,7 +279,7 @@ public final class Waiting implements Feature {
             if (later) visit.since = now;
             if (!later || InFight.now(values)) visit.guest = 0;
             else if (visit.guest == 0) visit.guest = now;
-            carry(visit, List.of());
+            withhold(visit);
             if (now - visit.since < SETTLE) return;
             if (rows.isEmpty()) {
                 if (now - visit.since >= NOTHING) end(visit, now);
@@ -292,7 +297,7 @@ public final class Waiting implements Feature {
         if (later && visit.seen == 0) {
             // Nobody has seen it yet: it waits for its moment again, with the same limits as before.
             visit.go(Phase.PENDING, now);
-            carry(visit, List.of());
+            withhold(visit);
             hide();
             return;
         }
@@ -303,13 +308,14 @@ public final class Waiting implements Feature {
             end(visit, now);
             return;
         }
-        carry(visit, rows);
+        visit.news = rows.stream().map(Row::news).filter(news -> !news.isEmpty()).collect(Collectors.toSet());
         if (later) {
             // What it cannot tell before its minute is over still comes as a notice.
             session.withholds(visit.news);
             hide();
             return;
         }
+        session.carries(visit.news);
         draw(visit, rows);
     }
 
@@ -323,20 +329,24 @@ public final class Waiting implements Feature {
         visit.go(Phase.DONE, now);
         visit.asked = false;
         tracker.removeLabel(OWED);
-        session.carries(Set.of());
+        finishNotices();
         hide();
     }
 
-    /** Before it shows, the card stands for all it can tell; from then on for what it lists. */
-    private void carry(Visit visit, List<Row> rows) {
-        visit.news = switch (visit.phase) {
-            case DONE -> Set.of();
-            case PENDING -> settings.get(READY) && hud.switchedOn(Id.of(ID))
-                    && (visit.guest == 0 || clock.millis() - visit.guest < VISIT) ? WaitingRows.news() : Set.of();
-            case SHOWN -> rows.stream().map(Row::news).filter(news -> !news.isEmpty()).collect(Collectors.toSet());
-        };
-        if (visit.phase == Phase.PENDING) session.withholds(visit.news);
-        else session.carries(visit.news);
+    /** A second warp cancelled the original notice. Only tell what is still ready on this profile. */
+    private void finishNotices() {
+        Set<String> missed = session.finish();
+        if (missed.isEmpty() || profile == null || alpha()) return;
+        for (Row row : WaitingRows.of(values, habits, now(), true, false, false)) {
+            if (missed.contains(row.news())) alerts.notice("minecraft:chest", row.label() + " · " + row.value(), 4);
+        }
+    }
+
+    /** Before it shows, the card stands for all it can tell. */
+    private void withhold(Visit visit) {
+        visit.news = settings.get(READY) && hud.switchedOn(Id.of(ID))
+                && (visit.guest == 0 || clock.millis() - visit.guest < VISIT) ? WaitingRows.news() : Set.of();
+        session.withholds(visit.news);
     }
 
     private void draw(Visit visit, List<Row> rows) {

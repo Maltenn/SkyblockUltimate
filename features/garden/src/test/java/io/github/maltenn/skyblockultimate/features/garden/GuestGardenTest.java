@@ -70,6 +70,8 @@ class GuestGardenTest {
         game.ticks(40);
         assertEquals(List.of(), game.alerts());
         assertTrue(values.get(Pests.ALIVE).isEmpty());
+        assertTrue(values.get(Fortune.PENALTY).isEmpty());
+        assertFalse(GardenHud.content(values).toString().contains("% Fortune"));
         assertTrue(values.get(Visitors.COUNT).isEmpty());
         assertTrue(values.get(Composter.FUEL).isEmpty());
         assertTrue(values.get(SkyblockValues.GUEST).orElseThrow());

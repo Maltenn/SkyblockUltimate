@@ -1220,9 +1220,11 @@ The last line is the warp for the first row that has one, not while you are ther
 
 **One voice.** While the card waits or stands, these notices stay silent: Forge ready, shop upgrade done, Kat done, Bazaar orders
 ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). What the card does not tell in the end still
-comes as a notice, and after five minutes on another player's island the notices no longer wait for it. An absence whose card was never
-on screen counts at the next login. Their triggers fire as always. With the
-feature or the card switched off they all speak as before.
+comes as a notice. If another warp interrupts that wait, only the kind of news follows the player on the same profile.
+Returning in time lets the card tell it. Otherwise a notice shows the current row once when the card ends, even during
+a visit. A row that is gone by then stays silent. After five minutes on another player's island new notices no longer
+wait for the card. An absence whose card was never on screen counts at the next login. Their triggers fire as always.
+With the feature or the card switched off they all speak as before.
 
 **What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the
 clock while you are away; minions say `~`, since somebody may have emptied one, and only minions you opened in the last 30 days

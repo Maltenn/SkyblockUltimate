@@ -210,6 +210,26 @@ public final class FarmStart implements Feature {
         return position.feet().orElseGet(() -> mobs.player().orElse(null));
     }
 
+    static String contestFarm(FeatureContext context, List<String> crops) {
+        Values values = context.service(Values.class);
+        if (crops.isEmpty() || values.get(SkyblockValues.PROFILE_ID).filter(id -> !id.isBlank()).isEmpty()) return "";
+        Tracker saved = context.service(Trackers.class).tracker(Id.of("garden.farm_start"));
+        for (String crop : crops) {
+            if (!ContestPace.CROPS.contains(crop)) continue;
+            var plot = FarmStartBook.savedPlot(crop, saved::label);
+            if (plot.isEmpty()) continue;
+            if (values.get(SkyblockValues.ISLAND).map(Islands::id).filter("garden"::equals).isPresent()
+                    && !values.get(SkyblockValues.GUEST).orElse(false)) {
+                Vec3 feet = context.service(PlayerPosition.class).feet()
+                        .orElseGet(() -> context.service(Mobs.class).player().orElse(null));
+                String here = feet == null ? values.get(PlotBorders.NUMBER).map(Object::toString).orElse("") : number(feet);
+                if (plot.get().equals(here)) return "";
+            }
+            return crop + " on Plot " + plot.get();
+        }
+        return "";
+    }
+
     private static String number(Vec3 p) {
         return p == null ? null : PlotGrid.locate(p.x(), p.z()).flatMap(PlotGrid::number).orElse(null);
     }

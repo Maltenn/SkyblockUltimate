@@ -128,7 +128,44 @@ class TurboCropTest {
                 4, tool("SPRAYONATOR", "none", 1))));
     }
 
+    private void saveWheat() {
+        var tracker = game.services().trackers().tracker(Id.of("garden.farm_start"));
+        tracker.setLabel("pin_wheat_7", "-96,68,96,100");
+        tracker.setLabel("start_wheat_3", "96,68,0,200");
+    }
+
+    @Test void firstChosenFarmPrefersAPinOverANewerRun() {
+        saveWheat();
+        game.services().trackers().tracker(Id.of("garden.farm_start")).setLabel("pin_potato_2", "-96,68,0,300");
+        settings.set(ContestWatch.WANTED, "Potato, Wheat");
+        tab("2m", "INACTIVE", "None");
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin · Wheat on Plot 7"),
+                game.alerts().toString());
+    }
+
+    @Test void skipAnUnknownFarmAndUseTheFirstLearnedOne() {
+        game.services().trackers().tracker(Id.of("garden.farm_start")).setLabel("start_potato_2", "-96,68,0,300");
+        settings.set(ContestWatch.WANTED, "Wheat, Potato");
+        tab("2m", "INACTIVE", "None");
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin · Potato on Plot 2"));
+    }
+
+    @Test void noCropChosenGivesNoDirections() {
+        saveWheat();
+        tab("2m", "INACTIVE", "None");
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin"));
+    }
+
+    @Test void aFarmOnAnotherProfileDoesNotCount() {
+        saveWheat();
+        game.warp("mini2", "garden", "Pear", OTHER);
+        settings.set(ContestWatch.WANTED, "Wheat");
+        tab("2m", "INACTIVE", "None");
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin"));
+    }
+
     @Test void theReminderNamesOnlyWhatIsMissing() {
+        saveWheat();
         var soon = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("garden.contest_soon"), soon::add);
         settings.set(ContestWatch.WANTED, "Wheat");

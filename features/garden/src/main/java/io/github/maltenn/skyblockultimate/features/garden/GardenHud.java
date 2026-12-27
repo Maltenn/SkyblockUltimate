@@ -77,6 +77,7 @@ public final class GardenHud implements Feature {
                 .preview(FarmingRate.ETA, 152L)
                 .preview(FarmingRate.BEST, "Carrot in 1m 30s")
                 .preview(Pests.ALIVE, 4L)
+                .preview(Fortune.PENALTY, 5L)
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
                 .preview(Visitors.COUNT, 3L)
@@ -142,8 +143,10 @@ public final class GardenHud implements Feature {
         Optional<Long> pests = shown(values, PESTS_VISIBLE, Pests.ALIVE);
         // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 8: an icon
         // never stands alone for a number, the row says what it counts.
-        pests.filter(n -> n > 0).ifPresent(n ->
-                lines.add(Ui.itemRow(PEST_ICON, "Pests", Long.toString(n), Tone.WARNING)));
+        pests.filter(n -> n > 0).ifPresent(n -> {
+            String loss = Pests.loss(values);
+            lines.add(Ui.itemRow(PEST_ICON, "Pests", n + loss, loss.isEmpty() ? Tone.WARNING : Tone.DANGER));
+        });
         values.get(Sprays.ENDED).ifPresent(p -> lines.add(Ui.row("Spray ended", p, Tone.WARNING)));
         if (values.get(Greenhouse.READY).orElse(false)) {
             lines.add(Ui.row("Greenhouse", "Ready", Tone.SUCCESS));
