@@ -6,12 +6,14 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -100,6 +102,8 @@ public final class EnchantedClock implements Feature {
     private Values values;
     private InstantSource clock;
     private Settings settings;
+    private SessionCard session;
+    private Scheduler scheduler;
     private Alerts alerts;
     private Triggers triggers;
     private Tracker tracker;
@@ -111,6 +115,8 @@ public final class EnchantedClock implements Feature {
     public void activate(FeatureContext ctx) {
         clock = ctx.service(InstantSource.class);
         settings = ctx.service(Settings.class);
+        session = SessionCard.of(ctx);
+        scheduler = ctx.scheduler();
         alerts = ctx.service(Alerts.class);
         triggers = ctx.service(Triggers.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
@@ -258,9 +264,11 @@ public final class EnchantedClock implements Feature {
         for (String name : news) triggers.fire(Id.of("everyday.clock_ready"), Map.of("boost", name));
         if (!news.isEmpty() && settings.get(ALERT)) {
             AGAIN.of(values)[0] = now + settings.get(REPEAT) * 60_000;
-            if (alerts.hold("ready", "Enchanted Clock ready", settings.get(SOUND))) return;
-            alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            session.unlessCarried(scheduler, SessionCard.CLOCK, () -> {
+                if (alerts.hold("ready", "Enchanted Clock ready", settings.get(SOUND))) return;
+                alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            });
         }
     }
 

@@ -790,6 +790,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-bank-interest | Bank interest: when, how much, worth a deposit | own | missing | med | M | done | #1409, `everyday.bank_interest`. Needs a recording: a payout after a reminder. |
 | hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank_interest`. Also for a new player with nearly all coins in the purse (#1549). |
 | hud-skill-goals | A goal per skill with time left | SH | missing | med | M | done | #1404, `everyday.skill_tracker`, `/sbu skill`. |
+| hud-waiting | One card at login: ready, idle and open today | own | missing | high | M | done | #1549, `everyday.waiting`, `/sbu today`. Needs a login after a night. |
+| ah-to-collect | Auctions to collect stay on the Bids card | own | missing | med | S | done | #1549, `everyday.auctions.to_collect`. |
 | hud-tracker-periods | Trackers by day, week, month and mayor | SH | missing | med | M | done | #1404, `everyday.earnings`. |
 
 ### Mining

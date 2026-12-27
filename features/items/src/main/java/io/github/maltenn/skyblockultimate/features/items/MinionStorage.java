@@ -60,6 +60,10 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> LABEL_NAME = Setting.toggle(PREFIX + "label_name", false).more().onlyIf(LABELS);
     public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 24, 4, 48).more().onlyIf(LABELS);
 
+    /** Of the player's minions that were opened: how many can fill up, how many are full by now, seconds to the next. */
+    static final ValueKey<Long> FILLING = ValueKey.of("items.minions_known", Long.class);
+    static final ValueKey<Long> FULL = ValueKey.of("items.minions_full", Long.class);
+    static final ValueKey<Long> NEXT_FULL = ValueKey.of("items.minions_next_full_seconds", Long.class);
     static final ValueKey<Double> XP = ValueKey.of("items.minion_storage_xp", Double.class);
     /** With the table's share, so apart from what was learned: a rule on the learned XP never fires on a guess. */
     static final ValueKey<Double> ESTIMATE = ValueKey.of("items.minion_storage_xp_estimate", Double.class);
@@ -114,6 +118,7 @@ public final class MinionStorage implements Feature {
     private boolean identified;
     private long readAt, heldCoins = PlacedMinion.NONE;
     private MinionLabels labels;
+    private ValuePublisher<Long> filling, full, nextFull;
 
     @Override
     public void activate(FeatureContext context) {
@@ -139,6 +144,9 @@ public final class MinionStorage implements Feature {
         learned = context.own(values.publish(LEARNED));
         context.own(this::closeCards);
         labels = new MinionLabels(context, tracker);
+        filling = context.own(values.publish(FILLING));
+        full = context.own(values.publish(FULL));
+        nextFull = context.own(values.publish(NEXT_FULL));
         watch = new CollectWatch(rates, settings.get(WINDOW));
         context.own(settings.onChange(WINDOW, millis -> {
             watch.window(millis);
@@ -183,12 +191,28 @@ public final class MinionStorage implements Feature {
         });
         context.scheduler().every(20, () -> {
             if (reading != null) settle(clock.millis());
+            fullness();
         });
+    }
+
+    private void fullness() {
+        var now = labels.fullness();
+        if (now.known() == 0) {
+            filling.clear();
+            full.clear();
+        } else {
+            filling.set(now.known());
+            full.set(now.full());
+        }
+        // Whole minutes, so nothing that shows it is rebuilt every second.
+        if (now.nextAt() == 0) nextFull.clear();
+        else nextFull.set(Math.ceilDiv(now.nextAt() - clock.millis(), 60_000L) * 60);
     }
 
     private void reset(boolean hasProfile) {
         identified = hasProfile;
         labels.profile(hasProfile);
+        fullness();
         watch.onReading(null, 0);
         rates.restore(identified ? tracker.label("rates").orElse("") : "");
         if (identified) learned.set((long) rates.size());

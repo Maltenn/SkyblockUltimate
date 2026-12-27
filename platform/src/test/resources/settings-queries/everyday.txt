@@ -339,3 +339,7 @@ warp map > everyday.warp_screen
 fast travel screen > everyday.warp_screen
 picture of the islands > everyday.warp_screen
 rare drop animation > everyday.chat_alerts
+what is ready to claim > everyday.waiting
+what did i miss while away > everyday.waiting
+dailies when i log in > everyday.waiting
+auctions to collect > everyday.auctions

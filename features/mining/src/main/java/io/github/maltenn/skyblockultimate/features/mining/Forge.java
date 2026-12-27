@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -67,6 +68,8 @@ public final class Forge implements Feature {
     public static final ValueKey<String> SLOTS = ValueKey.of("mining.forge", String.class);
     public static final ValueKey<Long> READY = ValueKey.of("mining.forge_ready", Long.class);
     public static final ValueKey<Long> NEXT = ValueKey.of("mining.forge_next", Long.class);
+    /** Slots without a process, the locked ones left out. Absent until the tab list told. */
+    public static final ValueKey<Long> FREE = ValueKey.of("mining.forge_free", Long.class);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.forge.ready_alert", true);
     /** The command named in the alert: Fred when he is a contact, the warp, or nothing. */
     public static final Setting<String> GO = Setting.choice("mining.forge.go", "auto", "auto", "warp", "none");
@@ -96,6 +99,7 @@ public final class Forge implements Feature {
     private boolean known;
     /** Empty slots in the last tab list, without the locked ones. */
     private long free;
+    private boolean freeKnown;
     /** What the last advice was worked out from. */
     private boolean stale;
     private long recipesSeen;
@@ -110,6 +114,8 @@ public final class Forge implements Feature {
         ValuePublisher<String> text = context.own(values.publish(SLOTS));
         ValuePublisher<Long> ready = context.own(values.publish(READY));
         ValuePublisher<Long> next = context.own(values.publish(NEXT));
+        ValuePublisher<Long> unused = context.own(values.publish(FREE));
+        SessionCard card = SessionCard.of(context);
         ValuePublisher<String> warp = context.own(values.publish(WARP));
         // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
@@ -121,6 +127,7 @@ public final class Forge implements Feature {
         ValuePublisher<String> best = context.own(values.publish(BEST));
         ValuePublisher<Double> bestHour = context.own(values.publish(BEST_HOUR));
         free = 0;
+        freeKnown = false;
         stale = true;
         slots.clear();
         calledReady.clear();
@@ -131,7 +138,7 @@ public final class Forge implements Feature {
         Runnable save = () -> {
             if (known) {
                 tracker.setLabel("slots", encode(slots));
-                tracker.setLabel("free", Long.toString(free));
+                if (freeKnown) tracker.setLabel("free", Long.toString(free));
             } else settings.set(SAVED, encode(slots));
         };
         Runnable load = () -> {
@@ -141,7 +148,9 @@ public final class Forge implements Feature {
             slots.clear();
             calledReady.clear();
             slots.putAll(decode(saved));
-            free = tracker.label("free").filter(n -> n.matches("\\d{1,2}")).map(Long::valueOf).orElse(0L);
+            var saidFree = tracker.label("free").filter(n -> n.matches("\\d{1,2}")).map(Long::valueOf);
+            free = saidFree.orElse(0L);
+            freeKnown = saidFree.isPresent();
             settings.reset(SAVED);
             context.service(SkyblockState.class).tabList().widget("Forges")
                     .ifPresent(widget -> read(widget, clock.instant()));
@@ -179,6 +188,8 @@ public final class Forge implements Feature {
         };
         Runnable tick = () -> {
             advise.run();
+            if (freeKnown) unused.set(free);
+            else unused.clear();
             if (slots.isEmpty()) {
                 text.set("");
                 ready.set(0L);
@@ -223,8 +234,10 @@ public final class Forge implements Feature {
             }
             String go = there || shaft ? "" : go(values, settings.get(GO));
             if (!news.isEmpty() && settings.get(READY_ALERT)) {
-                alerts.notice("minecraft:furnace", items(news) + " ready" + go, go.isEmpty() ? 3 : 5);
-                alerts.sound(Alerts.Sound.BELL);
+                card.unlessCarried(context.scheduler(), SessionCard.FORGE, () -> {
+                    alerts.notice("minecraft:furnace", items(news) + " ready" + go, go.isEmpty() ? 3 : 5);
+                    alerts.sound(Alerts.Sound.BELL);
+                });
             } else if (!left.isEmpty()) {
                 alerts.notice("minecraft:furnace", "Still in the Forge: " + items(left) + go, 5);
             }
@@ -250,6 +263,7 @@ public final class Forge implements Feature {
             } else {
                 known = false;
                 free = 0;
+                freeKnown = false;
                 slots.clear();
                 calledReady.clear();
             }
@@ -353,6 +367,7 @@ public final class Forge implements Feature {
             this.free = open;
             changed = true;
         }
+        if (any && !freeKnown) freeKnown = changed = true;
         return changed;
     }
 

@@ -1324,6 +1324,8 @@ Upgrade, then sell: +1.2M (170k a day)
 
 - **+1 Pet Score** when the step makes the best copy of that kind better. Only once your pets are known, see below.
 
+Values: `items.kat_waiting` (the pet that is done) and `items.kat_free` (after you collected one, until her menu is opened again).
+
 **Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more to reach +11 Magic
 Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
 your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
@@ -3280,6 +3282,9 @@ how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
+The opened minions also give `items.minions_known` (those that can fill up), `items.minions_full` and
+`items.minions_next_full_seconds`, on every island, also with the labels off.
+
 ### Labels over minions
 
 `labels` (off by default) writes over each minion you opened on your own island, so you see which one is worth the walk:
@@ -5203,7 +5208,8 @@ also after a restart. It waits a minute for Elizabeth's own call and leaves the 
 quiet while the shop is open and in a dungeon, Kuudra, the Rift or a Mineshaft. An upgrade first seen while it runs shows `<` and the
 latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden. Beside
 the open shop a small panel (`panel`, on) shows the time left, "Ready" or "Free" for each kind.
-Values are `items.shop_upgrades_next_seconds`, `items.shop_upgrades_ready`, and `upgrades.account` and `upgrades.profile`
+Values are `items.shop_upgrades_next_seconds`, `items.shop_upgrades_ready`, `items.shop_upgrades_free` (kinds the shop last
+had something to start for, with none started since), and `upgrades.account` and `upgrades.profile`
 with `_seconds` for the time left; the trigger is
 `items.shop_upgrades_done` (`name`, `kind`). A profile upgrade is kept with its SkyBlock
 profile, an account upgrade with the Minecraft account, so every profile knows it.

@@ -5,6 +5,13 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
@@ -62,6 +69,17 @@ public final class KatUpgrade implements Feature {
     /** The best copy of every pet, from the pages of the Pets menu. */
     private static final Kept<PetScore> SCORES = new Kept<>(PetScore::new);
 
+    /** The pet that waits at Kat. */
+    static final ValueKey<String> WAITING = ValueKey.of("items.kat_waiting", String.class);
+    /** True while the last pet was collected and her menu was not opened since: no text says that she took one. */
+    static final ValueKey<Boolean> FREE = ValueKey.of("items.kat_free", Boolean.class);
+    private static final String SAVED = "kat";
+    /** After two weeks it is no news any more. */
+    private static final long FORGET = 14 * 86_400;
+
+    private Tracker tracker;
+    private ValuePublisher<String> waiting;
+    private ValuePublisher<Boolean> free;
     private Recipes recipes;
     private Prices prices;
     private Settings settings;
@@ -98,22 +116,32 @@ public final class KatUpgrade implements Feature {
         context.on(InventorySnapshot.class, snapshot -> carried = upgradable(snapshot.slots().values()));
         TOLD.open(context);
         SCORES.open(context);
+        var session = SessionCard.of(context);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        waiting = context.own(values.publish(WAITING));
+        free = context.own(values.publish(FREE));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> publish()));
+        publish();
         var alerts = context.service(Alerts.class);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PetItemPatterns.DONE, call -> {
             String pet = call.group("pet");
+            remember("done\t" + pet);
             // She says it herself in chat. After a fight that line is long gone, so then it is told once more.
-            if (settings.get(DONE) && TOLD.of(values).add(pet)) alerts.hold("done/" + pet, "Kat is done: " + pet, false);
+            if (settings.get(DONE) && TOLD.of(values).add(pet)) session.unlessCarried(context.scheduler(),
+                    SessionCard.KAT, () -> alerts.hold("done/" + pet, "Kat is done: " + pet, false));
         }));
         context.own(chat.on(context.featureId(), PetItemPatterns.COLLECTED, answer -> {
             TOLD.of(values).remove(answer.group("pet"));
             alerts.settled("done/" + answer.group("pet"));
+            remember("free\t");
         }));
         context.on(MenuChanged.class, change -> {
             // The next pet goes in through her menu, and it may be one of the same kind.
             if (change.menu().filter(menu -> menu.type().equals("pet_sitter")).isPresent()) {
                 TOLD.of(values).clear();
                 alerts.settled("done");
+                remember(null);
             }
             if (change.menu().isEmpty()) closed = clock.instant();
             else if (!change.menu().get().type().equals("pets")
@@ -128,6 +156,23 @@ public final class KatUpgrade implements Feature {
                 menu.type().equals("pets") && item.name().equals(PetScore.ICON) && settings.get(SCORE)
                         ? score(item) : List.of()));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+    }
+
+    /** What is known of her: {@code done} and a pet, {@code free} after it was collected, or nothing. */
+    private void remember(String state) {
+        if (state == null) tracker.removeLabel(SAVED);
+        else tracker.setLabel(SAVED, clock.instant().getEpochSecond() + "\t" + state);
+        publish();
+    }
+
+    private void publish() {
+        String[] saved = tracker.label(SAVED).orElse("").split("\t", 3);
+        boolean known = saved.length == 3 && SavedNumbers.whole(saved[0])
+                .filter(at -> clock.instant().getEpochSecond() - at < FORGET).isPresent();
+        if (known && saved[1].equals("done")) waiting.set(saved[2]);
+        else waiting.clear();
+        if (known && saved[1].equals("free")) free.set(true);
+        else free.clear();
     }
 
     private static List<SkyblockItem> upgradable(Collection<SkyblockItem> items) {

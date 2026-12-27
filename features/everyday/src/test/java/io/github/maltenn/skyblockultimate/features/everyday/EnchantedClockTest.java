@@ -188,6 +188,8 @@ class EnchantedClockTest {
         game.services().flush();
         now = now.plusSeconds(100);
         start();
+        // The card of a new session would tell it instead: WaitingTest and SessionCardTest.
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("everyday.waiting.enabled", true), false);
         advance(1);
         assertEquals(1, lines().size());
         now = now.plusSeconds(3000);

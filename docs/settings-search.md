@@ -110,6 +110,9 @@ What a feature may do before the player asked for anything:
    - A feature that stays silent because the player asked for it says so too, when another one would speak instead: the
      Garden tells `CONTEST_UNWANTED`, and the clock leaves that contest out. What it does not know, it does not silence.
    - A sound belongs to its words: both stand behind the same check.
+   - A notice for something that was already waiting when the player logs in goes through `SessionCard.unlessCarried`, with a
+     row in `WaitingRows` (everyday): after a real absence the card [Waiting for you](everyday.md#waiting-for-you-everydaywaiting)
+     tells all of them at once.
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
      Packs and their backups hold old ids too, without the settings around them: decide in `SettingMoves.pack` and `backup` what the

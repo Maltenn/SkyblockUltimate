@@ -84,7 +84,7 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.commission_target`, `mining.commission_target_kind`, `mining.commission_targets`,
 `mining.commission_target_near`, `mining.commission_target_unknown`,
 `mining.powder_<mithril|gemstone|glacite>[_session|_per_hour]`, `mining.forge`, `mining.forge_ready`,
-`mining.forge_next`, `mining.forge_best`, `mining.forge_best_hour`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
+`mining.forge_free`, `mining.forge_next`, `mining.forge_best`, `mining.forge_best_hour`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.commission_target_changed` (`target`, `kind`, `commission`),
 `mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).

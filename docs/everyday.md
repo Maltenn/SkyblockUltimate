@@ -1176,6 +1176,57 @@ notice says so once, also at the next login, and `auction.listing_ended` fires. 
 countdown it waits for the latest end. A sale in chat takes the listing out. Hypixel's line has the button, so ours adds nothing to a sale unless you were in a fight. An auction you cancel stays known
 until you open Manage Auctions again. The notice does not say unsold, since it may have sold while you were away.
 
+**To collect** (`to_collect`, on). What is over and still waits at the Auction House stands on the card until you collect
+it: "2 auctions · 12.4M". A sale in chat and a listing whose time ran out add to it, the "You collected" line takes one off.
+Manage Auctions is the truth: every page you open replaces what was known of it. The coins are the prices before the 1% tax
+for collecting, and are left out while one auction only ran out of time, as only the menu says whether it sold. No text is
+known for taking an unsold item back, so opening that auction counts as done; Manage Auctions brings it back if it was not.
+Saved per profile, forgotten after 14 days without a look. Bids you won are not counted. Values: `auctions.to_collect` and
+`auctions.to_collect_coins`.
+
+## Waiting for you (`everyday.waiting`)
+
+One card for the first minute of a session, so that logging in is one look instead of several notices:
+
+```
+Waiting for you
+Auctions      3 to collect · 12.4M
+Forge             2 items ready
+Forge               3 free slots
+Composter              Empty
+Minions            ~7 of 12 full
+Open today   Fetchur, Experiments
+/warp hub
+```
+
+- **When.** After at least 30 minutes away from this profile (`away_minutes`). A warp, a crash, Limbo or a look into the lobby
+  are shorter, and somebody back from those still knows. It stands for 60 seconds on screen (`seconds`), goes on through a warp, and goes
+  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Never on the
+  Alpha network, and never the first time on a profile.
+- **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
+  Collection rewards, Enchanted Clock boosts.
+- **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
+- **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
+  last three count as open again 24 hours after the last time, whatever hour they reset at.
+- At most eight lines, the most valuable first, then "+2 more". Nothing waits: no card.
+
+**`/sbu today`** shows it at any time and hides it again, then also with what still runs ("Before you leave": the best Forge job
+for a free slot, the next Forge item, when the Composter is empty, when the next minion is full). Put it on a key with
+`/sbu key set 1 sbu today`. With the card switched off in the HUD editor it answers in chat.
+
+The last line is the warp for the first row that has one, not while you are there already or in a place a warp would end. With
+**Do what is offered** bound it shows that key, and one press sends that one warp ([help key](#help-key)).
+
+**One voice.** While the card waits or stands, these notices stay silent: Forge ready, shop upgrade done, Kat done, Bazaar orders
+ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). Their triggers fire as always. With the
+feature or the card switched off they all speak as before.
+
+**What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the
+clock while you are away; minions say `~`, since somebody may have emptied one, and only minions you opened in the last 30 days
+count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
+once. Kat counts as free from the moment you collect a pet until you open her menu again: no text says that she took one. Things given up are left out: the
+Composter after a week, the Forge after two, shop upgrades after a month. Visitors are left out, as they are only known in the Garden.
+
 ## Copy chat (286)
 
 Open chat and right-click visible message text to copy it locally, even outside SkyBlock.
@@ -4031,8 +4082,9 @@ An offer lasts at most ten minutes, a press within 0.4 s of a new offer does not
 `help.next` holds what the key would do and `help.sent` fires after it. Used by
 [Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
 [factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests), the
-[Stonks Auction](prices.md#stonks-auction-itemsstonks) reminder and
-[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards).
+[Stonks Auction](prices.md#stonks-auction-itemsstonks) reminder,
+[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) and
+[Waiting for you](#waiting-for-you-everydaywaiting).
 
 ## Share key (`everyday.share`)
 

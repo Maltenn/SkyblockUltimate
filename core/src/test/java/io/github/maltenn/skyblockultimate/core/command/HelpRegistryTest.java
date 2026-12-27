@@ -141,6 +141,14 @@ class HelpRegistryTest {
     }
 
     @Test
+    void everyPlaceHasItsOwnWarp() {
+        var warps = java.util.Arrays.stream(HelpOffers.Place.values())
+                .map(place -> HelpRegistry.command(new HelpOffers.Warp(place))).toList();
+        assertEquals(List.of("warp stonks", "warp forge", "warp garden", "warp dungeon_hub", "warp elizabeth", "warp hub",
+                "warp home"), warps);
+    }
+
+    @Test
     void aSecondPressForAnotherErrandDoesNotWarp() {
         npc.set(new HelpOffers.Warp(HelpOffers.Place.STONKS), "", 60_000);
         slayer.set(MADDOX, "", 60_000);

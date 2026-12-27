@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
@@ -65,6 +66,7 @@ public final class BossRewards implements Feature {
     private Alerts alerts;
     private Tracker tracker;
     private Scheduler scheduler;
+    private SessionCard session;
     private Subscription soon;
     private SlotOverlays overlays;
     private ValuePublisher<Long> waiting;
@@ -77,6 +79,7 @@ public final class BossRewards implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("boss_rewards"));
         overlays = context.service(SlotOverlays.class);
         scheduler = context.scheduler();
+        session = SessionCard.of(context);
         waiting = context.own(values.publish(WAITING));
         context.own(overlays.addMenuSlots(context.featureId(), this::decorate));
         context.own(settings.onChange(MARKS, ignored -> overlays.refreshMarks()));
@@ -128,9 +131,9 @@ public final class BossRewards implements Feature {
         int total = book.total();
         var bosses = book.waiting().keySet();
         String rewards = total == 1 ? " reward" : " rewards";
-        alerts.line(bosses.size() == 1
+        session.unlessCarried(scheduler, SessionCard.BOSS_REWARDS, () -> alerts.line(bosses.size() == 1
                 ? "Boss Collections: " + total + " " + bosses.iterator().next() + rewards + " to claim"
-                : "Boss Collections: " + total + rewards + " to claim (" + String.join(", ", bosses) + ")", 4);
+                : "Boss Collections: " + total + rewards + " to claim (" + String.join(", ", bosses) + ")", 4));
     }
 
     /** 0 without the line: Hypixel leaves it out once everything is claimed. */
