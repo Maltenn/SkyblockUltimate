@@ -49,6 +49,10 @@ final class ReforgeTable {
 
     static List<Reforge> all() { return Data.ROWS; }
 
+    static Optional<Reforge> named(String name) {
+        return all().stream().filter(r -> r.name().equals(name)).findFirst();
+    }
+
     static Optional<Reforge> byModifier(String modifier) {
         var stone = ReforgeStones.stone(modifier);
         return all().stream().filter(r -> r.modifier().equalsIgnoreCase(modifier)

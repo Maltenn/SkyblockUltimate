@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.features.items.ReforgeAdvice.Option;
 import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
@@ -12,12 +11,17 @@ final class ReforgeCard {
 
     private ReforgeCard() {}
 
-    private static String title(String focus) {
+    static String title(String focus) {
         return switch (focus) {
             case "damage" -> "Strength + Crit Damage";
             case "ehp" -> "Health + Defense";
             default -> Character.toUpperCase(focus.charAt(0)) + focus.substring(1).replace('_', ' ');
         };
+    }
+
+    /** A job as in "good for damage"; a stat the player picked already has its name. */
+    private static String label(String job) {
+        return job.equals("mage") || job.equals("tank") ? job + "s" : job;
     }
 
     static String stat(String key, double delta) {
@@ -34,46 +38,62 @@ final class ReforgeCard {
         return price.isPresent() ? Format.shortNumber(price.getAsDouble()) : "no price";
     }
 
-    private static String details(Option option) {
-        return coins(option.cost()) + (option.reforge().stone().isEmpty() ? " per roll" : "")
-                + " · " + String.join(" · ", option.needs());
+    private static String details(Option option, StoneSource source) {
+        String price = option.reforge().stone().isPresent() && source.noMarket() ? source.of(option.reforge())
+                : coins(option.cost()) + (option.reforge().stone().isEmpty() ? " per roll" : "");
+        return (price.isEmpty() ? "" : price + " · ") + String.join(" · ", option.needs());
     }
 
     private static String diff(Option option) {
-        if (option.diff().isEmpty()) return "same stats";
-        return String.join(", ", option.diff().entrySet().stream().map(e -> stat(e.getKey(), e.getValue())).toList());
+        String stats = String.join(", ", option.diff().entrySet().stream().map(e -> stat(e.getKey(), e.getValue())).toList());
+        if (option.extra().isEmpty()) return stats.isEmpty() ? "same stats" : stats;
+        return stats.isEmpty() ? option.extra() : stats + ", " + option.extra();
     }
 
-    static List<TooltipLine> tooltip(SkyblockItem item, String selected, Prices prices, int rows, OptionalLong mining) {
-        var options = ReforgeAdvice.rank(item, selected, prices, mining);
-        if (options.isEmpty()) return List.of();
-        var best = options.getFirst();
-        var current = ReforgeAdvice.current(item);
+    static List<TooltipLine> tooltip(ReforgeVerdict verdict, StoneSource source, int rows) {
         var lines = new ArrayList<TooltipLine>();
-        String prefix = "Reforge: " + current.map(Reforge::name).orElse("none");
-        if (!best.allowed()) {
-            lines.add(new TooltipLine(prefix + " · " + best.needs().getFirst(), TooltipLine.YELLOW));
-        } else if (current.filter(best.reforge()::equals).isPresent()) {
-            lines.add(new TooltipLine(prefix + " · best for " + title(ReforgeAdvice.focus(item, selected)), TooltipLine.GREEN));
-        } else {
-            lines.add(new TooltipLine(prefix + " → " + best.reforge().name() + " " + diff(best), TooltipLine.AQUA));
-        }
-        for (var option : options.subList(0, Math.min(rows, options.size()))) {
-            lines.add(new TooltipLine(option.reforge().name() + " · " + (option.allowed()
-                    ? diff(option) + " · " + details(option) : String.join(" · ", option.needs())),
-                    option.allowed() ? TooltipLine.GRAY : TooltipLine.YELLOW));
+        String prefix = "Reforge: " + verdict.current().map(Reforge::name).orElse("none");
+        switch (verdict.state()) {
+            case FITS -> lines.add(new TooltipLine(prefix + good(verdict.job()), TooltipLine.GREEN));
+            case BETTER -> {
+                var best = verdict.better().getFirst();
+                lines.add(new TooltipLine(prefix + " → " + best.reforge().name() + " " + diff(best), TooltipLine.AQUA));
+                for (var option : verdict.better().subList(0, Math.min(rows, verdict.better().size()))) {
+                    lines.add(new TooltipLine(option.reforge().name() + " · " + diff(option) + " · "
+                            + details(option, source), TooltipLine.GRAY));
+                }
+            }
+            // No advice, only what the stone does, which no stat shows.
+            case UNSURE -> verdict.locked().map(o -> new TooltipLine(prefix + " · " + o.reforge().name() + " · "
+                            + o.needs().getFirst(), TooltipLine.YELLOW))
+                    .or(() -> verdict.current().flatMap(ReforgeJobs::bonus)
+                            .map(bonus -> new TooltipLine(prefix + " · " + bonus.text(), TooltipLine.GRAY)))
+                    .ifPresent(lines::add);
         }
         return lines;
     }
 
-    static Element panel(SkyblockItem item, String current, String focus, List<Option> options,
-                         boolean blacksmith, boolean stones, Optional<Reforge> target, OptionalDouble expected,
+    private static String good(String job) {
+        return job.isEmpty() ? "" : " · good for " + label(job);
+    }
+
+    /**
+     * @param listed what to choose from
+     * @param aim whether the player chooses here at all; not with a stone applied at the Blacksmith
+     */
+    static Element panel(SkyblockItem item, ReforgeVerdict verdict, String focus, List<Option> listed,
+                         boolean blacksmith, boolean stones, boolean aim, Optional<Reforge> target, OptionalDouble expected,
                          long rollCost, long rolls, double spent, Optional<String> warning,
-                         boolean picked, Map<Element, Reforge> parts) {
+                         boolean picked, Map<Element, Reforge> parts, StoneSource source) {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
-        rows.add(Ui.row(item.name(), current.equals("none") ? "" : current));
-        target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
+        rows.add(Ui.row(item.name(), verdict.current().map(Reforge::name).orElse("")));
+        if (!picked && verdict.state() == ReforgeVerdict.State.FITS && !verdict.job().isEmpty()) {
+            rows.add(Ui.hint("Good for " + label(verdict.job())));
+        } else {
+            target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
+        }
+        if (!aim) return Ui.card(Ui.header("Reforge"), rows);
         if (!picked) rows.add(Ui.hint("Click one to aim for it"));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
@@ -82,33 +102,34 @@ final class ReforgeCard {
         }
         if (rolls > 0) rows.add(Ui.row(rolls + (rolls == 1 ? " roll" : " rolls"), Format.shortNumber(spent) + " coins spent"));
         boolean one = !focus.equals("damage") && !focus.equals("ehp");
-        best(rows, options.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one, parts);
-        var stoned = options.stream().filter(o -> o.reforge().stone().isPresent()).toList();
+        best(rows, listed.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one, parts, source);
+        var stoned = listed.stream().filter(o -> o.reforge().stone().isPresent()).toList();
         if (blacksmith && stones && !stoned.isEmpty()) {
             rows.add(Ui.header("Stones"));
-            best(rows, stoned, true, one, parts);
+            best(rows, stoned, true, one, parts, source);
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
     }
 
     /** The best few; a reforge with the stats the item already has is no choice. */
     private static void best(List<Element> rows, List<Option> options, boolean costs, boolean one,
-                             Map<Element, Reforge> parts) {
-        var useful = options.stream().filter(o -> !o.allowed() || !o.diff().isEmpty()).toList();
-        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one, parts);
+                             Map<Element, Reforge> parts, StoneSource source) {
+        var useful = options.stream().filter(o -> !o.allowed() || !o.diff().isEmpty() || !o.extra().isEmpty()).toList();
+        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one, parts, source);
         if (useful.size() > SHOWN) rows.add(Ui.hint("+" + (useful.size() - SHOWN) + " more"));
     }
 
     /** One stat is named by the card's chip. Two are named on a line of their own. */
     private static void add(List<Element> rows, Option option, boolean costs, boolean one,
-                             Map<Element, Reforge> parts) {
+                             Map<Element, Reforge> parts, StoneSource source) {
         String name = option.reforge().name();
         if (!option.allowed()) {
             rows.add(Ui.row(name, option.needs().getFirst(), Tone.WARNING));
             return;
         }
         // A roll costs the same for every basic reforge, so only a stone's price tells them apart.
-        String cost = costs && option.cost().isPresent() ? Format.shortNumber(option.cost().getAsDouble()) : "";
+        String cost = !costs ? "" : option.cost().isPresent() ? Format.shortNumber(option.cost().getAsDouble())
+                : option.reforge().stone().isPresent() && source.noMarket() ? source.of(option.reforge()) : "";
         var spans = new ArrayList<Span>();
         option.diff().forEach((key, value) -> spans.add(Span.of((spans.isEmpty() ? "" : "  ")
                 + (one ? number(value) : stat(key, value)), (value > 0 ? Tone.SUCCESS : Tone.DANGER).text())));
