@@ -342,6 +342,6 @@ class BazaarWatchTest {
         game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         game.ticks(100);
         assertEquals(List.of(), lines, "he looked at his orders");
-        assertEquals(0, game.said().stream().filter(s -> s.contains("While you fought")).count(), game.said().toString());
+        assertEquals(0, game.said().stream().filter(s -> s.contains("Outbid") || s.contains("Undercut")).count(), game.said().toString());
     }
 }

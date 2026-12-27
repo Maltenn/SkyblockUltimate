@@ -185,6 +185,7 @@ class RareRoomTest {
         assertEquals(2, lines.size());
         enter("Tomioka");
         enter("Duncan");
+        game.readLines();
         assertEquals(List.of("Tomioka room", "Duncan room"), lines.subList(2, 4));
         assertEquals(false, found.getLast().get("expected"));
         settings.set(ROOMS, "sand dragon");

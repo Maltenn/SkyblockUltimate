@@ -210,8 +210,7 @@ class StonksTest {
         assertEquals(List.of(), lines);
         warp("hub");
         game.ticks(100);
-        assertEquals(1, game.said().stream().filter(s -> s.contains("While you fought · Stonks Auction over, claim at Richard")
-                || s.contains("While you fought: Stonks Auction over, claim at Richard")).count(), game.said().toString());
+        assertEquals(1, game.said().stream().filter(s -> s.contains("Stonks Auction over, claim at Richard")).count(), game.said().toString());
     }
 
     @Test
