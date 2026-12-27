@@ -347,6 +347,25 @@ class WoodRateTest {
     }
 
     @Test
+    void ordersClaimedRightBeforeAWarpAreNoWood() {
+        String id = "691d6a3b-23ea-4541-80b5-771facc73b11";
+        now = Instant.ofEpochMilli(1_800_000_000_000L);
+        game.prices().bazaar("FIG_LOG", 4, 2);
+        game.warp("mini2A", "hub", "Banana", id);
+        game.accept(new Facts.MenuOpened(2, GameText.of("Your Bazaar Orders"), 36));
+        game.accept(new Facts.MenuClosed(2));
+        now = now.plusSeconds(4);
+        game.warp("mini3A", "galatea", "Banana", id);
+        xp("Foraging");
+        sack("+640 Fig Log (Foraging Sack)");
+        assertEquals(0, coins(), "bought in the Hub");
+        now = now.plusSeconds(20);
+        xp("Foraging");
+        sack("+2 Fig Log (Foraging Sack)");
+        assertEquals(4, coins());
+    }
+
+    @Test
     void woodWithoutAPriceAddsNoCoins() {
         xp("Foraging");
         fig(0);

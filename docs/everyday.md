@@ -2456,8 +2456,8 @@ count twice. My profit lists are left out for the same reason.
   [Farming income](garden.md#farming-income) that are switched on. Pest loot is not in it.
 - **Diana** takes each drop and each coin line when it comes. The Diana card prices its loot anew, so the two can differ later.
 - **Wood** counts each log once: what a compactor makes of logs, or what goes from the inventory to a sack, adds nothing. Logs of a
-  Tree Gift are wood. A sack message soon after the Bazaar was open is left out, as claimed orders fill the sacks too, and what
-  you chopped in those seconds with it.
+  Tree Gift are wood. A sack message soon after the Bazaar was open is left out, also after a warp, as claimed orders fill the sacks too,
+  and what you chopped in those seconds with it.
 - **Tree Gifts** are everything but the logs. An amount the gift gives as a range counts once the item arrives.
 - **Shards** are income when you find them: hunting, traps, salt, charms, loot share and so on. A shard you bought or moved to the
   Hunting Box is none. One out of a fusion is none either, as it is made of shards that counted already, and one you put into a
@@ -2588,7 +2588,8 @@ One line when a pet for gathering is still out from before:
   is no line before the first noted round, and none for a pet you had out there in one of them. A pet you keep out after the line is
   noted too, so the line does not come again.
 - **Quiet for** every pet that is not a gathering pet, for one of the skill you train, for one that gains from every skill, for one with
-  Exp Share, for a pet we do not know, and while two skills are trained at once and the pet fits one of them.
+  Exp Share, for a pet we do not know, and while two skills are trained at once and the pet fits one of them. Also when your usual
+  pet there is itself a gathering pet of another skill: you level them on purpose.
 - **Once per round.** A run is one round, also after a rejoin. Slayer quests and gathering go on after a pause under ten minutes.
 
 The skill of each pet is `api.item.PetSkills`. Nothing is switched for you.

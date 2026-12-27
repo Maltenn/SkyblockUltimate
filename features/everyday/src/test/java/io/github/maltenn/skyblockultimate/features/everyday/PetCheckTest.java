@@ -101,6 +101,12 @@ class PetCheckTest {
     }
 
     @Test
+    void whoLevelsGatheringPetsInRunsIsLeftAlone() {
+        for (String pet : List.of("Elephant", "Scatha", "Squid")) run("dungeon", pet);
+        assertEquals(List.of(), said());
+    }
+
+    @Test
     void nothingToCompareWithIsNoNews() {
         summon("Elephant");
         go("dungeon");

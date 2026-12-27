@@ -159,7 +159,11 @@ public final class PetCheck implements Feature {
                 || values.get(PetPanel.ITEM).filter(SHARE::equalsIgnoreCase).isPresent()) return;
         var habits = habits(activity);
         if (habits.used(pet)) return;
-        habits.usual().ifPresent(usual ->
+        // Whose usual pet there is for gathering too levels pets on purpose.
+        habits.usual().filter(usual -> {
+            String own = PetSkills.of(usual).orElse("");
+            return own.equals(activity) || !GATHERING.contains(own);
+        }).ifPresent(usual ->
                 alerts.line(pet + " is still out · your usual " + activity + " pet: " + usual, 6));
     }
 

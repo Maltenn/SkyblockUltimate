@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -30,6 +31,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -97,8 +99,9 @@ public final class WoodRate implements Feature {
     private boolean menuSeen;
     /** That menu was one of the sacks. */
     private boolean sacksSeen;
-    /** When the Bazaar was last open: what is claimed there can go straight to the sacks. */
-    private long bazaar = Long.MIN_VALUE;
+    /** When the Bazaar was last open: what is claimed there can go straight to the sacks, also right before a warp. */
+    private static final AcrossWarps<AtomicLong> BAZAAR = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE));
+    private AtomicLong bazaar;
     private WoodLedger ledger = new WoodLedger();
     private boolean running;
     private Values values;
@@ -131,6 +134,7 @@ public final class WoodRate implements Feature {
         prices = context.service(Prices.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        bazaar = BAZAAR.of(values);
         trackers = context.service(Trackers.class);
         tracker = trackers.tracker(Id.of("foraging_wood"));
         triggers = context.service(Triggers.class);
@@ -185,7 +189,7 @@ public final class WoodRate implements Feature {
             sacksSeen |= menu.filter(open -> open.type().equals("sack")).isPresent();
             // Its order list has no type of its own.
             if (menu.filter(open -> open.type().startsWith("bazaar") || open.title().contains("Bazaar")).isPresent()) {
-                bazaar = clock.millis();
+                bazaar.set(clock.millis());
             }
         });
         context.on(InventorySnapshot.class, this::inventory);
@@ -248,7 +252,7 @@ public final class WoodRate implements Feature {
         var summary = state.compiled(SackPatterns.SUMMARY).matcher(chat.text());
         if (!summary.matches()) return;
         long since = clock.millis() - (Long.parseLong(summary.group("seconds")) + SACK_LAG) * 1000;
-        if (bazaar >= since) return;
+        if (bazaar.get() >= since) return;
         var net = new LinkedHashMap<String, Long>();
         var pattern = state.compiled(SackPatterns.ROW);
         for (String part : chat.hover()) {
