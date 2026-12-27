@@ -11,13 +11,14 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * What waits for the player, from the values other features publish. A value that is absent is unknown, so it is left
  * out: nothing here guesses.
  */
 final class WaitingRows {
-    enum Group { READY, IDLE, TODAY, RUNNING }
+    enum Group { READY, TERM, IDLE, TODAY, RUNNING }
 
     /**
      * @param news the kind of {@link SessionCard} news this row tells, or empty
@@ -88,9 +89,11 @@ final class WaitingRows {
     }
 
     /** Most valuable first within its group. */
-    static List<Row> of(Values values, WaitingHabits habits, long now, boolean ready, boolean idle, boolean today) {
+    static List<Row> of(Values values, WaitingHabits habits, long now, boolean ready, boolean idle, boolean today,
+                        TermNews.Standing term) {
         var found = new WaitingRows(values, habits, now);
         if (ready) found.ready();
+        if (ready && term != null) found.term(term);
         if (idle) found.idle();
         if (today) found.today();
         return List.copyOf(found.rows);
@@ -99,7 +102,7 @@ final class WaitingRows {
     /** The kinds of news the ready rows can tell. */
     static java.util.Set<String> news() {
         return java.util.Set.of(SessionCard.AUCTIONS, SessionCard.BAZAAR, SessionCard.FORGE, SessionCard.KAT,
-                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.CLOCK);
+                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.CLOCK, SessionCard.MAYOR);
     }
 
     private void add(Group group, String news, String label, String value, Place place) {
@@ -123,6 +126,21 @@ final class WaitingRows {
         count(CONTESTS, "", "Jacob's contests", "reward to claim", "rewards to claim", null);
         count(BOSSES, SessionCard.BOSS_REWARDS, "Boss Collections", "reward to claim", "rewards to claim", null);
         count(CLOCK, SessionCard.CLOCK, "Enchanted Clock", "boost ready", "boosts ready", null);
+    }
+
+    /** News: two things to do and one that ended. On request also the other perks, and without the news just those. */
+    private void term(TermNews.Standing term) {
+        Predicate<String> does = habit -> habits.daily(habit, now) || switch (habit) {
+            case "farming" -> habits.daily("composter", now);
+            case "mining" -> habits.daily("commissions", now) || habits.daily("puzzler", now) || habits.daily("fetchur", now);
+            default -> false;
+        };
+        var actions = term.actions(does);
+        add(Group.TERM, term.fresh() ? SessionCard.MAYOR : "", term.fresh() ? "New mayor" : "Mayor", term.names(), null);
+        if (!actions.isEmpty()) add(Group.TERM, "", "Now", TermNews.row(actions, 0), null);
+        if (!term.fresh() && actions.size() > 2) add(Group.TERM, "", "", TermNews.row(actions, 2), null);
+        var ended = term.ended(does);
+        if (term.fresh() && !ended.isEmpty()) add(Group.TERM, "", "Over", TermNews.row(ended, 0), null);
     }
 
     private void idle() {
