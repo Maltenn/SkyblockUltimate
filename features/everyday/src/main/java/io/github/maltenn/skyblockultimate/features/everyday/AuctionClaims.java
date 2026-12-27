@@ -90,6 +90,11 @@ final class AuctionClaims {
         return false;
     }
 
+    /** Whole days since the one seen longest ago was seen. */
+    long days(long now) {
+        return claims.stream().mapToLong(c -> now - c.seen).max().orElse(0) / 86_400;
+    }
+
     boolean forgetOld(long now) {
         return claims.removeIf(c -> now - c.seen >= OLD);
     }

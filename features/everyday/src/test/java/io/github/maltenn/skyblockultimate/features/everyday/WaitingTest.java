@@ -565,6 +565,18 @@ class WaitingTest {
     }
 
     @Test
+    void auctionsACoopMemberMayHaveCollected() {
+        other("auctions.to_collect", 1L);
+        other("auctions.to_collect_coins", 812_000_000L);
+        other("auctions.to_collect_seen_days", 2L);
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(7);
+        assertTrue(card().contains("Auctions 1 seen 2d ago · 812M"), card());
+    }
+
+    @Test
     void eightLinesAtMost() {
         for (String key : List.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
                 "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting",
