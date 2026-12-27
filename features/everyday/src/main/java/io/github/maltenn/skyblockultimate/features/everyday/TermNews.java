@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -31,6 +33,8 @@ final class TermNews {
     private static final Id TRACKER = Id.of("everyday.mayor");
     private static final String LABEL = "term_told";
     private static final String ANY = "";
+    /** The mayor is the same on every profile: the one line about a term is for the first of them. */
+    private static final AcrossWarps<AtomicReference<String>> SAID = new AcrossWarps<>(() -> new AtomicReference<>(""));
 
     /**
      * A perk as the player would use it.
@@ -99,13 +103,26 @@ final class TermNews {
         List<String> ended(Predicate<String> habit) {
             return pick(gone, habit, true);
         }
+
+        /** What ended is this player's thing and nothing new is. */
+        boolean loss(Predicate<String> habit) {
+            return actions(habit).isEmpty() || !touches(perks, habit) && touches(gone, habit);
+        }
+
+        private static boolean touches(List<String> perks, Predicate<String> habit) {
+            return uses(perks).anyMatch(use -> !use.habit.equals(ANY) && habit.test(use.habit));
+        }
+    }
+
+    private static Stream<Use> uses(List<String> perks) {
+        // Extra Event stands with its festival in brackets.
+        return perks.stream().map(name -> name.replaceFirst(" \\(.*", ""))
+                .flatMap(name -> USES.stream().filter(use -> new Perk(name, "").named(use.perk)));
     }
 
     private static List<String> pick(List<String> perks, Predicate<String> habit, boolean ended) {
         boolean unknown = HABITS.stream().noneMatch(habit);
-        // Extra Event stands with its festival in brackets.
-        return perks.stream().map(name -> name.replaceFirst(" \\(.*", "")).flatMap(name -> USES.stream().filter(use -> new Perk(name, "").named(use.perk)))
-                .filter(use -> unknown || use.habit.equals(ANY) || habit.test(use.habit))
+        return uses(perks).filter(use -> unknown || use.habit.equals(ANY) || habit.test(use.habit))
                 // What this player does comes before what everybody can use.
                 .sorted(Comparator.comparing((Use use) -> unknown || use.habit.equals(ANY)).thenComparing(use -> -use.weight))
                 .map(use -> ended ? use.ended : use.action).filter(text -> !text.isEmpty()).toList();
@@ -150,9 +167,16 @@ final class TermNews {
             if (!told.equals(word)) tracker.setLabel(LABEL, word);
             told = word;
         }
+        // Nobody rules twice in a row, so this is the last term's answer under a new date.
+        if (!told.equals(word) && mayor(told).equals(mayor(word)) && next(told, word)) {
+            standing.clear();
+            return;
+        }
         boolean fresh = !told.equals(word);
         List<String> gone = new ArrayList<>(fresh ? Arrays.stream(told.split("\\|")).skip(2).toList() : List.of());
         gone.removeAll(perks);
+        // Jerry brings these back for six hours at a time, so they are not over.
+        if (perks.contains("Perkpocalypse")) gone.removeIf(TermNews::borrowed);
         var next = new Standing(word, names, perks, List.copyOf(gone), fresh);
         if (!next.equals(values.get(STANDING).orElse(null))) standing.set(next);
         if (fresh && !asked.equals(profile + word)) {
@@ -169,13 +193,34 @@ final class TermNews {
         return word.substring(0, Math.max(0, word.indexOf('|')));
     }
 
-    private void tell(String profile, Standing news) {
-        if (values.get(SkyblockValues.PROFILE_ID).filter(profile::equals).isEmpty() || !untold(tracker, news)) return;
-        say(alerts, tracker, news);
+    private static String mayor(String word) {
+        String[] parts = word.split("\\|");
+        return parts.length < 2 ? "" : parts[1].split(" \\+ ")[0];
     }
 
-    static void say(Alerts alerts, Tracker tracker, Standing news) {
-        told(tracker, news);
+    private static boolean next(String told, String word) {
+        try {
+            return Integer.parseInt(year(told)) + 1 == Integer.parseInt(year(word));
+        } catch (NumberFormatException damaged) {
+            return false;
+        }
+    }
+
+    /** docs/game/guides/mayors.md: Diaz and Foxy are not in his rotation, and the Grand Feast does not run. */
+    private static boolean borrowed(String perk) {
+        return !perk.equals("Grand Feast") && Stream.of("Aatrox", "Cole", "Diana", "Finnegan", "Marina", "Paul")
+                .anyMatch(mayor -> ElectionReadings.BORROWED.get(mayor).contains(perk));
+    }
+
+    private void tell(String profile, Standing news) {
+        if (values.get(SkyblockValues.PROFILE_ID).filter(profile::equals).isEmpty() || !untold(tracker, news)) return;
+        say(values, alerts, tracker, news);
+    }
+
+    static void say(Values values, Alerts alerts, Tracker tracker, Standing news) {
+        boolean known = SAID.of(values).get().equals(news.word);
+        told(values, tracker, news);
+        if (known) return;
         String words = "New mayor · " + news.names;
         if (!alerts.hold("mayor", words, false)) alerts.line(words + " · /sbu today", 4);
     }
@@ -188,7 +233,8 @@ final class TermNews {
         return !tracker.label(LABEL).orElse("").equals(news.word);
     }
 
-    static void told(Tracker tracker, Standing news) {
+    static void told(Values values, Tracker tracker, Standing news) {
+        SAID.of(values).set(news.word);
         tracker.setLabel(LABEL, news.word);
     }
 

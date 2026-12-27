@@ -140,7 +140,7 @@ class SupplyRunTest {
 
     @Test
     void examplesAndChatBoundaries() {
-        for (var pattern : List.of(KuudraPatterns.ELLE, KuudraPatterns.PICKED, KuudraPatterns.RECOVERED,
+        for (var pattern : List.of(KuudraPatterns.ELLE, KuudraPatterns.PICKED, KuudraPatterns.SLIPPED, KuudraPatterns.RECOVERED,
                 KuudraPatterns.OPEN, KuudraPatterns.DONE, KuudraPatterns.BUILD)) {
             for (String example : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(example).matches());

@@ -277,6 +277,16 @@ class HoppityRabbitsTest {
     }
 
     @Test
+    void eggsReadBeforeAHuntNobodyFollowedAreTheLeast() {
+        factory(timer());
+        show(null);
+        assertFalse(RabbitCards.hud(values).toString().contains("at least"));
+        now = SkyblockEvent.HOPPITYS_HUNT.current(now).end().plusSeconds(60);
+        advance(1);
+        assertTrue(RabbitCards.hud(values).toString().contains("at least 5 eggs to claim"), RabbitCards.hud(values).toString());
+    }
+
+    @Test
     void readyOnlyOnLiveTransition() {
         var ready = listen("hitman_ready");
         factory(timer());

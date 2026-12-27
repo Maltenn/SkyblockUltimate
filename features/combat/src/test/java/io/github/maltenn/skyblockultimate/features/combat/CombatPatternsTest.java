@@ -143,6 +143,7 @@ class CombatPatternsTest {
                 KuudraPatterns.ELLE,
                 KuudraPatterns.RECOVERED,
                 KuudraPatterns.PICKED,
+                KuudraPatterns.SLIPPED,
                 KuudraPatterns.OPEN,
                 KuudraPatterns.CANNONBALL,
                 AbilityHits.HIT,

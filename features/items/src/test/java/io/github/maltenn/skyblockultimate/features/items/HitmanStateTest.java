@@ -20,8 +20,10 @@ class HitmanStateTest {
         assertEquals(3, state.openSlots(start.plusSeconds(8)));
         assertEquals(4, state.openSlots(start.plusSeconds(1208)));
         assertEquals(0, state.secondsToAllSlots(start.plusSeconds(1300)));
-        assertEquals(1, state.claim().eggsNow());
-        assertEquals(0, state.claim().claim().claim().eggsNow());
+        assertEquals(1, state.claim(start).eggsNow());
+        assertEquals(state.secondsToAllSlots(start) + 1200, state.claim(start).secondsToAllSlots(start));
+        assertEquals(1200, state.claim(start.plusSeconds(5000)).secondsToAllSlots(start.plusSeconds(5000)));
+        assertEquals(0, state.claim(start).claim(start).claim(start).eggsNow());
     }
 
     /** Two slots open now, one more after 8 seconds, the last after 1,208. */
@@ -46,7 +48,7 @@ class HitmanStateTest {
     void labelsAndCosts() {
         assertEquals(100, state.nextCost());
         assertEquals(300, state.costLeft());
-        assertEquals(state.claim(), HitmanState.decode(state.claim().encode()).orElseThrow());
+        assertEquals(state.claim(start), HitmanState.decode(state.claim(start).encode()).orElseThrow());
         for (String bad : List.of("", "x", state.encode() + "|", state.encode().replace("6|8", "9|8"),
                 state.encode().replace("100,200", "100,-1"))) assertTrue(HitmanState.decode(bad).isEmpty());
     }

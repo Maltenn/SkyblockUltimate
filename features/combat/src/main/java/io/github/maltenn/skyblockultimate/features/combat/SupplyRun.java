@@ -178,8 +178,8 @@ final class SupplyRun {
         return mine;
     }
 
-    /** Your own Fuel Cell is in the Ballista. */
-    void charged() {
+    /** Your own Fuel Cell is in the Ballista, or the crate slipped away. */
+    void emptyHands() {
         expires = null;
         previousPlayer = null;
     }

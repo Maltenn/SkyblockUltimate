@@ -89,7 +89,11 @@ class KuudraSuppliesTest {
         assertEquals(SupplyRun.PILE_BLOCKS, game.session().mobs().watchedBlocks());
         assertEquals(1L, values.get(PILES).orElseThrow());
         assertEquals(10.0, values.get(DISTANCE).orElseThrow());
-        chat("You grabbed supplies!");
+        chat("You retrieved some of Elle's supplies from the Lava!");
+        assertTrue(values.get(CARRYING).orElseThrow());
+        chat("You moved and the Chest slipped out of your hands!");
+        assertFalse(values.get(CARRYING).orElseThrow());
+        chat("You retrieved some of Elle's supplies from the Lava!");
         chat("Alex recovered one of Elle's supplies! (3/6)");
         assertTrue(values.get(CARRYING).orElseThrow());
         assertEquals(20.0, values.get(DISTANCE).orElseThrow());
@@ -130,7 +134,7 @@ class KuudraSuppliesTest {
         scan();
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(Shape.Line.class::isInstance));
         assertEquals(Element.EMPTY, content(values));
-        chat("You retrieved supplies!");
+        chat("You retrieved some of Elle's supplies from the Lava!");
         seconds = 60;
         scan();
         assertFalse(values.get(CARRYING).orElseThrow());
@@ -139,7 +143,7 @@ class KuudraSuppliesTest {
         assertTrue(game.session().mobs().watchedBlocks().isEmpty());
         location("kuudra");
         game.accept(new Facts.Entities("Me", 100, 64, 0, List.of()));
-        chat("You picked up supplies!");
+        chat("You retrieved some of Elle's supplies from the Lava!");
         assertEquals(80.0, values.get(DISTANCE).orElseThrow());
     }
 

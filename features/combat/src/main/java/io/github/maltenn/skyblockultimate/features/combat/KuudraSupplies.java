@@ -132,6 +132,10 @@ public final class KuudraSupplies implements Feature {
             run.picked(clock.instant());
             refresh();
         }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.SLIPPED, match -> {
+            run.emptyHands();
+            refresh();
+        }));
         context.own(chat.on(context.featureId(), KuudraPatterns.CELL, match -> {
             if (!KuudraPatterns.fuelTier(values)) return;
             run.picked(clock.instant());
@@ -139,7 +143,7 @@ public final class KuudraSupplies implements Feature {
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.FUEL, match -> {
             if (!KuudraPatterns.fuelTier(values) || !match.group("player").equalsIgnoreCase(self)) return;
-            run.charged();
+            run.emptyHands();
             refresh();
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.RECOVERED, match -> {

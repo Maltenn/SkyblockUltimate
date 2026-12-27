@@ -343,7 +343,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.hellion_reduced` | observed | `Your hit was reduced by Hellion Shield!` · SkyHanni BlazeSlayerDaggerHelper.kt · matched · Retained and tested |
 | `chat.combat.kuudra_elle` | observed | `[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt, Skyblocker Kuudra.java · matched · Retained and tested |
 | `chat.combat.kuudra_supply_recovered` | observed | Odin SupplyHelper.kt (supplyPickUpRegex) (audit 2026-12-21) · `[MVP+] Alex recovered one of Elle's supplies! (3/6)` · Record `kuudra` |
-| `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
+| `chat.combat.kuudra_supply_picked` | observed | `You retrieved some of Elle's supplies from the Lava!` · Athen KuudraAPI.kt, IQ IQConstants.java · Record `kuudra` |
+| `chat.combat.kuudra_supply_slipped` | observed | `You moved and the Chest slipped out of your hands!` · Athen KuudraAPI.kt, IQ SupplyDetector.java · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
 | `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |

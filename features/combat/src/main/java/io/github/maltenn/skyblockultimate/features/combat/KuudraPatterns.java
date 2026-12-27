@@ -87,10 +87,14 @@ final class KuudraPatterns {
             "recovered one of", PREFIX + PLAYER + " recovered one of Elle's supplies! "
                     + "\\((?<count>\\d{1,2})/(?<total>[1-9]\\d?)\\)\\s*",
             "[MVP+] Alex recovered one of Elle's supplies! (3/6)", "Alex recovered one of Elle's supplies! (1/6)");
-    /** Source: no reference; UNVERIFIED */
-    static final TextPattern PICKED = TextPattern.anchored("chat.combat.kuudra_supply_picked", "You ",
-            PREFIX + "You (?:have )?(?:picked up|retrieved|grabbed) [^:]*?(?i:supplies|supply chest|fuel cell)[.!]?\\s*",
-            "You picked up Elle's supplies!", "You grabbed a fuel cell!");
+    /** Source: Athen KuudraAPI.kt, IQ IQConstants.java (SUPPLY_PICKUP_MESSAGE); OBSERVED */
+    static final TextPattern PICKED = TextPattern.anchored("chat.combat.kuudra_supply_picked", "You retrieved some",
+            PREFIX + "You retrieved some of Elle's supplies from the [Ll]ava!\\s*",
+            "You retrieved some of Elle's supplies from the Lava!");
+    /** Your hands are empty again. Source: Athen KuudraAPI.kt, IQ SupplyDetector.java; OBSERVED */
+    static final TextPattern SLIPPED = TextPattern.anchored("chat.combat.kuudra_supply_slipped", "You moved and",
+            PREFIX + "You moved and the Chest slipped out of your hands!\\s*",
+            "You moved and the Chest slipped out of your hands!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern OPEN = TextPattern.of("mob.combat.kuudra_drop_open",
             "(?i)(?=.*\\bsuppl(?:y|ies)\\b).*\\bhere\\b.*", "Place a supply chest here!");

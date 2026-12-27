@@ -1849,7 +1849,7 @@ the menu or switching worlds or profiles discards the watch. Catch totals and go
 are tracked per profile, with the current session shown in the panel.
 
 The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
-until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
+and rests its slot for 20 minutes, after those already resting, until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
 at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
 
@@ -1858,7 +1858,7 @@ cooldown ends with eggs waiting, unless you're already looking at Hitman.
 [guide](game/guides/hoppity.md#hoppity-and-the-hitman) has it. When the last one goes, one line: `Hitman is full · eggs from now on are lost · /cf`,
 after a run or boss fight as `Hitman is full · /cf`, and not at a login later than five minutes. `Hitman should be full` and `about` stand for eggs
 somebody may have found while this game was not running on the profile. The next look into `/cf` replaces all of it. A look from before
-the end of the last Hunt says nothing about free slots any more.
+the end of the last Hunt says nothing about free slots any more, and its eggs count as `at least`.
 
 Not checked live: that an egg goes to him at the moment it is replaced, and whether the extra eggs of the Rabbit Godfather Shard take slots
 too (then he is full earlier than we say). In a co-op we count your own finds.

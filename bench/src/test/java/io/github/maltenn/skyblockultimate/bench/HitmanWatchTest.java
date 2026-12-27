@@ -167,6 +167,21 @@ class HitmanWatchTest {
         assertEquals(Optional.of(true), value("items.hitman_about"));
     }
 
+    /** Six eggs opened in his own menu, which shows no times: their slots rest 20 minutes each, one after the other. */
+    @Test
+    void theSlotsOfOpenedEggsRest() {
+        until(60);
+        look(6);
+        for (int i = 0; i < 6; i++) chat("HOPPITY'S HUNT You found a Hitman Egg!");
+        game.ticks(20);
+        assertEquals(Optional.of(0L), value("items.hitman_eggs"));
+        assertEquals(Optional.of(0L), value("items.hitman_open_slots"));
+        until(1_300);
+        assertEquals(Optional.of(1L), value("items.hitman_open_slots"), "the first is back");
+        until(SIXTH + 10);
+        assertEquals(0, said("Hitman is full"), "six more eggs were lost, but he does not hold six: " + lines);
+    }
+
     @Test
     void theNextHuntStartsWithoutAnOldReading() {
         until(60);
@@ -176,6 +191,7 @@ class HitmanWatchTest {
         warp("hub", 1);
         game.ticks(40);
         assertEquals(Optional.empty(), value("items.hitman_open_slots"), "31 hours of eggs nobody followed");
+        assertEquals(Optional.empty(), value("items.hitman_eggs"), "nor that he holds none");
         now = HUNT.plusSeconds(SkyblockCalendar.YEAR_SECONDS + 100);
         warp("hub", 1);
         game.ticks(40);
