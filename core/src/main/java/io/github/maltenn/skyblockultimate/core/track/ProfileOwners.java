@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.track;
 
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
@@ -57,7 +58,7 @@ public final class ProfileOwners {
         Path note = folder.resolve(profile + ".owner");
         UUID owner;
         try {
-            owner = parse(Files.readString(note, UTF_8));
+            owner = parse(text(note));
         } catch (NoSuchFileException none) {
             owner = null;
         } catch (IOException held) {
@@ -76,7 +77,7 @@ public final class ProfileOwners {
                 // Fails when a second game on this computer was a moment faster.
                 Files.writeString(note, account.toString(), UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             } catch (FileAlreadyExistsException there) {
-                UUID other = parse(Files.readString(note, UTF_8));
+                UUID other = parse(text(note));
                 if (other != null) return other;
                 AtomicFiles.write(note, account.toString().getBytes(UTF_8));
             }
@@ -84,6 +85,11 @@ public final class ProfileOwners {
             problems.accept("Cannot note whose profile this is: " + e.getClass().getSimpleName());
         }
         return account;
+    }
+
+    /** Every byte is a letter here. As UTF-8 a damaged note could not be read at all, and so never be written again. */
+    private static String text(Path note) throws IOException {
+        return Files.readString(note, ISO_8859_1);
     }
 
     private static UUID parse(String text) {

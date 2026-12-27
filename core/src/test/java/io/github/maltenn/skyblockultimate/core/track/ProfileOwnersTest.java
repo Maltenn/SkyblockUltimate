@@ -178,6 +178,16 @@ class ProfileOwnersTest {
     }
 
     @Test
+    void aNoteOfBytesThatAreNoTextIsWrittenAgain() throws Exception {
+        played(FIRST, 50);
+        played(SECOND, 7);
+        Files.write(file(PROFILE + ".owner"), new byte[] {(byte) 0xFF, (byte) 0xFE, 0, (byte) 0x80});
+        assertEquals(50, saved(FIRST));
+        assertEquals(FIRST.toString(), Files.readString(file(PROFILE + ".owner")));
+        assertEquals(7, saved(SECOND));
+    }
+
+    @Test
     void theOwnFileCountsAlsoWhenOnlyItsBackupIsLeft() throws Exception {
         played(FIRST, 50);
         played(SECOND, 7);
