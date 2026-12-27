@@ -71,7 +71,7 @@ public final class TreeGifts implements Feature {
         context.on(PricesUpdated.class, ignored -> reprice());
         context.on(ChatReceived.class, this::chat);
         context.on(ItemGained.class, item -> {
-            if (loot.inventory(item, clock.millis())) reprice();
+            if (loot.inventory(item, clock.millis(), source())) reprice();
         });
         context.scheduler().every(10, () -> {
             count(facts.expire(clock.millis()), true);
@@ -109,7 +109,7 @@ public final class TreeGifts implements Feature {
     private void chat(ChatReceived chat) {
         long now = clock.millis();
         count(facts.expire(now), true);
-        if (loot.sacks(chat, now, facts.open())) reprice();
+        if (loot.sacks(chat, now, facts.open(), source())) reprice();
         boolean reading = facts.open();
         count(facts.accept(chat.text(), chat.hover(), now), true);
         if (!reading && facts.open()) bonus.clear();
@@ -118,11 +118,11 @@ public final class TreeGifts implements Feature {
     private void count(TreeGiftBlock.Gift gift, boolean notify) {
         if (gift == null) return;
         String type = gift.type();
-        tracker.add("gifts", 1);
-        tracker.add("gifts:" + type, 1);
-        tracker.add("share", gift.share);
-        tracker.add("share:" + type, gift.share);
-        double value = loot.record(gift, clock.millis(), SellSource.of(settings, WoodRate.PRICE_SOURCE, prices));
+        tracker.count("gifts", 1);
+        tracker.count("gifts:" + type, 1);
+        tracker.count("share", gift.share);
+        tracker.count("share:" + type, gift.share);
+        double value = loot.record(gift, clock.millis(), source());
         String names = gift.bonusText();
         if (names.isEmpty()) bonus.clear();
         else bonus.set(names);
@@ -133,6 +133,10 @@ public final class TreeGifts implements Feature {
             var rare = gift.bonuses.stream().filter(name -> loot.rare(type, name)).toList();
             if (!rare.isEmpty()) alerts.chat("Tree Gift · " + String.join(", ", rare));
         }
+    }
+
+    private String source() {
+        return SellSource.of(settings, WoodRate.PRICE_SOURCE, prices);
     }
 
     static String hint(double percent) {
@@ -186,7 +190,7 @@ public final class TreeGifts implements Feature {
 
     private void reprice() {
         if (tracker.session("gifts") == 0) return;
-        String source = SellSource.of(settings, WoodRate.PRICE_SOURCE, prices);
+        String source = source();
         var missing = new TreeSet<String>();
         double rate = 0;
         for (String key : tracker.sessionCounters()) {

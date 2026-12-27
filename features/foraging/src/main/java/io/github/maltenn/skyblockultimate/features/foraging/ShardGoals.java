@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
@@ -59,6 +60,8 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     static final ValueKey<Long> COST = ValueKey.of("foraging.goals_cost", Long.class);
     /** The key over a shard, see the platform's item keys. */
     static final String KEY_ACTION = "shard_goal";
+    /** By then a goal reached with this catch has had its line: {@link #soon} looks one tick after it. */
+    static final int TOLD_TICKS = 2;
     private static final int SUGGESTIONS = 20;
     /** The chat and the inventory tell of one catch this close together. */
     private static final long SAME_CATCH_MILLIS = 2_000;
@@ -81,6 +84,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     private Alerts alerts;
     private InstantSource clock;
     private Scheduler scheduler;
+    private OneVoice voice;
     private MenuPanels panels;
     private ListEditor editor;
     private Tracker tracker, boxTracker, fusionTracker;
@@ -104,6 +108,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
+        voice = OneVoice.of(context);
         panels = context.service(MenuPanels.class);
         editor = context.service(ListEditor.class);
         var trackers = context.service(Trackers.class);
@@ -329,7 +334,10 @@ public final class ShardGoals implements Feature, ModCommands.Command {
 
     private void reached(GoalPlan.Row row) {
         String name = row.goal().name();
-        if (settings.get(REACHED)) alerts.line(row.goal().max() ? "Enough " + name + " to max" : name + " goal reached", 3);
+        if (settings.get(REACHED)) {
+            alerts.line(row.goal().max() ? "Enough " + name + " to max" : name + " goal reached", 3);
+            voice.tell(OneVoice.shardGoal(row.goal().id()));
+        }
         triggers.fire(Id.of("foraging.goal_reached"),
                 Map.of("name", name, "id", row.goal().id(), "have", row.have(), "need", row.need()));
     }

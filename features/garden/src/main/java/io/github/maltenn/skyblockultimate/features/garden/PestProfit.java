@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.CountedOnce;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -127,6 +128,7 @@ public final class PestProfit implements Feature {
     private Long bits;
     private Set<String> skipped = Set.of();
     private HelmetDrops helmet;
+    private CountedOnce counted;
 
     @Override
     public void activate(FeatureContext context) {
@@ -167,6 +169,7 @@ public final class PestProfit implements Feature {
         profitByPest = context.own(values.publish(PROFIT_BY_PEST));
         profitUnpriced = context.own(values.publish(PROFIT_UNPRICED));
 
+        counted = CountedOnce.of(context);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PestLootPatterns.LOOT, this::loot));
         context.own(chat.on(context.featureId(), PestLootPatterns.RARE, this::rare));
@@ -305,6 +308,7 @@ public final class PestProfit implements Feature {
         var drop = new Drop(ProductNames.shard(line.group("pest")), name, count,
                 clock.millis(), false);
         value(drop);
+        counted.claim(drop.id, count);
         book(drop, owner, true);
         publish();
     }

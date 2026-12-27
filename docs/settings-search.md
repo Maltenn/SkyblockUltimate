@@ -107,6 +107,9 @@ What a feature may do before the player asked for anything:
      News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
      longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
      Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
+   - A feature that stays silent because the player asked for it says so too, when another one would speak instead: the
+     Garden tells `CONTEST_UNWANTED`, and the clock leaves that contest out. What it does not know, it does not silence.
+   - A sound belongs to its words: both stand behind the same check.
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
      Packs and their backups hold old ids too, without the settings around them: decide in `SettingMoves.pack` and `backup` what the

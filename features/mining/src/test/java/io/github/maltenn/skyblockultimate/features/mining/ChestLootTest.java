@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -228,5 +229,21 @@ class ChestLootTest {
         trackers.setPaused(false);
         chestSaying("CHEST LOCKPICKED", "Fine Ruby Gemstone");
         assertEquals(1L, values.get(ChestLoot.CHESTS).orElseThrow());
+    }
+
+    private double coins() {
+        return game.kernel().services().get(Trackers.class).tracker(Id.of("mining_chest_loot")).session("coins");
+    }
+
+    @Test
+    void coinsAtThePriceOfTheMomentForTheEarnings() {
+        chest("Goblin Egg", "Treasurite", "⸕ Rough Amber Gemstone x24");
+        assertEquals(2_240, coins());
+        game.prices().bazaar("GOBLIN_EGG", 9_000, 8_000);
+        chest("Goblin Egg");
+        assertEquals(10_240, coins(), "what was earned stays earned");
+        game.kernel().settings().set(GemProfit.LOOT_GEMS, true);
+        chest("⸕ Rough Amber Gemstone x24", "Goblin Egg");
+        assertEquals(18_240, coins(), "Gemstone profit counts these gems now");
     }
 }

@@ -282,4 +282,24 @@ class TreeGiftsTest {
             assertTrue(loot.rare(tree, "Hummingbird"), tree);
         }
     }
+
+    @Test void coinsWithoutLogsAndNotWhilePaused() {
+        game.prices().bazaar("ESSENCE_FOREST", 6, 5).bazaar("FIG_LOG", 4, 2).bazaar("TENDER_WOOD", 90, 80)
+                .name("TENDER_WOOD", "Tender Wood");
+        open("Fig", "100");
+        line(REWARD, "Forest Essence x4", "Fig Log x5", "Tender Wood x0-2");
+        line(EDGE);
+        assertEquals(20, tracker.session("coins"), "logs count as wood, a range only once it arrives");
+        game.kernel().events().post(new ItemGained("TENDER_WOOD", "TENDER_WOOD", "Tender Wood", 1));
+        assertEquals(100, tracker.session("coins"));
+        var trackers = game.kernel().services().get(Trackers.class);
+        trackers.setPaused(true);
+        now = now.plusSeconds(30);
+        open("Fig", "100");
+        line(REWARD, "Forest Essence x4");
+        line(EDGE);
+        assertEquals(100, tracker.session("coins"));
+        assertEquals(1, tracker.session("gifts"));
+        trackers.setPaused(false);
+    }
 }

@@ -167,6 +167,7 @@ class HuntingBoxTest {
         assertEquals(2L, values.get(SENT_PENDING).orElseThrow());
         assertEquals(1, ready.size());
         assertEquals(3L, ready.getFirst().get("owned"));
+        game.ticks(2);
         assertEquals(List.of("sound PING"), game.alerts());
         assertEquals(40L, values.get(VALUE).orElseThrow());
         game.prices().bazaar("SHARD_CINDER_BAT", 30, 15);

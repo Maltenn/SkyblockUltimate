@@ -15,7 +15,7 @@ class WoodLedgerTest {
         var totals = new HashMap<String, Long>();
         Woods.byId("FIG_LOG").orElseThrow().add(totals, base);
         Woods.byId("ENCHANTED_FIG_LOG").orElseThrow().add(totals, enchanted);
-        return ledger.inventory(totals, 0);
+        return ledger.inventory(totals, 0, false, false);
     }
 
     @Test
@@ -47,7 +47,7 @@ class WoodLedgerTest {
         Woods.byName("Enchanted Fig Log").orElseThrow().add(net, 2);
         Woods.byName("Fig Log").orElseThrow().add(net, -10);
         net.put("oak", -1L);
-        assertEquals(Map.of("fig", 630L), ledger.sack(net));
+        assertEquals(Map.of("fig", 630L), ledger.sack(net, 0));
     }
 
     @Test
@@ -60,5 +60,27 @@ class WoodLedgerTest {
         assertTrue(ledger.liveTotal(36_000).isEmpty());
         ledger.record("fig", 1, 60_000);
         assertEquals(180, ledger.liveTotal(60_000).orElseThrow());
+    }
+
+    private Map<String, Long> at(long now, long fig, boolean menu, boolean sacks) {
+        return ledger.inventory(Map.of("fig", fig), now, menu, sacks);
+    }
+
+    @Test
+    void logsThatOnlyMoveCountOnce() {
+        ledger.configure(0, 60, 20);
+        at(0, 0, false, false);
+        assertEquals(Map.of("fig", 200L), at(1_000, 200, false, false));
+        // A compactor takes 160 and gives one enchanted log a moment later.
+        assertTrue(at(2_000, 40, false, false).isEmpty());
+        assertTrue(at(2_100, 200, false, false).isEmpty());
+        // Put into a sack by hand, then named by the sack message with 30 chopped ones.
+        assertTrue(at(10_000, 0, true, true).isEmpty());
+        assertEquals(Map.of("fig", 30L), ledger.sack(Map.of("fig", 230L), 0));
+        assertEquals(Map.of("fig", 50L), ledger.sack(Map.of("fig", 50L), 0), "used up");
+        // Sold in a shop: what the sack gets then is new.
+        at(20_000, 100, false, false);
+        at(21_000, 0, true, false);
+        assertEquals(Map.of("fig", 60L), ledger.sack(Map.of("fig", 60L), 0));
     }
 }

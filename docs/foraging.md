@@ -537,6 +537,10 @@ Details also shows each visible shard's hourly rate. The latest gain hint includ
 the shard's lifetime count when `lifetime_row` is on (default). The newest row is
 green for three seconds, checked when the HUD rebuilds.
 
+One shard gets one line: when it reaches a [goal](#shard-goals-foragingshard_goals) that says so, the value line and
+**ready to level** of the Hunting Box stay silent with their sounds. The coins of found shards go to
+[Earnings](everyday.md#earnings), which says what counts.
+
 The `foraging_shards` tracker stores session and lifetime counts per profile for
 each product and source. Published values use the `foraging.` prefix.
 

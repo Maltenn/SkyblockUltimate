@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -82,6 +84,8 @@ public final class HuntingBox implements Feature {
     private Prices prices;
     private Triggers triggers;
     private Alerts alerts;
+    private Scheduler scheduler;
+    private OneVoice voice;
     private InstantSource clock;
     private Values values;
     private MenuPanels panels;
@@ -114,6 +118,8 @@ public final class HuntingBox implements Feature {
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        scheduler = context.scheduler();
+        voice = OneVoice.of(context);
         clock = context.service(InstantSource.class);
         panels = context.service(MenuPanels.class);
         values = context.service(Values.class);
@@ -243,8 +249,10 @@ public final class HuntingBox implements Feature {
         if (!row.ready() || !notified.add(id + ":" + shard.level())) return;
         long amount = row.amount();
         if (settings.get(ALERT_READY)) {
-            alerts.line(shard.name() + " ready to level", 2);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            voice.unlessTold(scheduler, OneVoice.shardGoal(id), ShardGoals.TOLD_TICKS, () -> {
+                alerts.line(shard.name() + " ready to level", 2);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            });
         }
         triggers.fire(LEVEL_READY, Map.of("name", shard.name(), "id", id, "owned", amount,
                 "need", (long) shard.need().orElseThrow(), "level", (long) shard.level()));

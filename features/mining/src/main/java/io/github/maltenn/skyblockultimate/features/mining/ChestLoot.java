@@ -40,8 +40,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What treasure chests gave besides powder. Counts are kept, never coins, so the worth follows the prices of now and the
- * profile's own. Gems from chests are in Gemstone profit too: two views of the same gems, never one sum.
+ * What treasure chests gave besides powder. The card works with counts, so the worth follows the prices of now and the
+ * profile's own; only the Earnings card adds up coins. Gems from chests are in Gemstone profit too: two views of the
+ * same gems, never one sum.
  */
 @RegisterFeature(id = "mining.chest_loot", islands = {MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES})
 public final class ChestLoot implements Feature {
@@ -166,6 +167,7 @@ public final class ChestLoot implements Feature {
         boolean grown = false;
         for (var item : reward.items().entrySet()) {
             tracker.count(COUNT + item.getKey(), item.getValue());
+            earned(item.getKey(), item.getValue());
             parts.found(item.getKey(), item.getValue());
             grown |= names.add(item.getKey());
         }
@@ -174,9 +176,17 @@ public final class ChestLoot implements Feature {
         publish();
     }
 
+    /** Coins at the price of this moment, for the Earnings card. Gems that Gemstone profit counts are left to it. */
+    private void earned(String name, long count) {
+        if (settings.get(GemProfit.LOOT_GEMS) && Gem.parse(name).filter(gem -> gem.tier() != Gem.Tier.PERFECT).isPresent()) return;
+        double each = ChestLootPrices.price(prices, name);
+        if (each > 0) tracker.count("coins", count * each);
+    }
+
     /** The stone between two chests, made smaller by the tool. Only a player who opens chests gets it on this card. */
     private void stone() {
         if (clock.millis() >= until || !tracker.count(COUNT + ChestLootPrices.STONE, 1)) return;
+        earned(ChestLootPrices.STONE, 1);
         var names = names();
         if (names.add(ChestLootPrices.STONE)) tracker.setLabel(NAMES, String.join("\n", names));
         until = clock.millis() + RECENT_MILLIS;

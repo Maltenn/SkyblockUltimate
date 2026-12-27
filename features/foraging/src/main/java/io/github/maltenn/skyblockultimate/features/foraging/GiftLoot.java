@@ -65,16 +65,16 @@ final class GiftLoot {
         waiting.clear();
     }
 
-    boolean inventory(ItemGained item, long now) {
+    boolean inventory(ItemGained item, long now, String source) {
         String name = switch (item.id()) {
             case "TENDER_WOOD" -> "Tender Wood";
             case "VINESAP" -> "Vinesap";
             default -> item.name();
         };
-        return gain(name, item.count(), now, 4000, true);
+        return gain(name, item.count(), now, 4000, true, source);
     }
 
-    boolean sacks(ChatReceived chat, long now, boolean open) {
+    boolean sacks(ChatReceived chat, long now, boolean open, String source) {
         if (!open && waiting.isEmpty()) return false;
         if (chat.hover().isEmpty() || !SackPatterns.SUMMARY.compiled().matcher(chat.text()).matches()) return false;
         boolean changed = false;
@@ -83,16 +83,16 @@ final class GiftLoot {
             if (!row.matches()) continue;
             long count = Long.parseLong(row.group("delta").replace(",", ""));
             if (count > 0 && count <= Integer.MAX_VALUE)
-                changed |= gain(row.group("item").strip(), (int) count, now, 30_000, open);
+                changed |= gain(row.group("item").strip(), (int) count, now, 30_000, open, source);
         }
         return changed;
     }
 
-    private boolean gain(String name, int count, long now, long window, boolean keepEarly) {
+    private boolean gain(String name, int count, long now, long window, boolean keepEarly, String source) {
         if (count <= 0) return false;
         var range = waiting.remove(name);
         if (range != null && now - range.at <= window && count <= range.max) {
-            tracker.add("item:" + name, count);
+            found(name, count, source);
             return true;
         }
         // Only keep early evidence briefly. A sack summary can cover unrelated earlier cuts.
@@ -101,6 +101,14 @@ final class GiftLoot {
             recent.put(name, new Gain(now, count));
         }
         return false;
+    }
+
+    /** Coins at the price of this moment, for the Earnings card. Without a price they stay unknown. */
+    private double found(String name, int count, String source) {
+        double coins = price(name, source) * count;
+        tracker.count("item:" + name, count);
+        if (coins > 0) tracker.count("coins", coins);
+        return coins;
     }
 
     double record(TreeGiftBlock.Gift gift, long now, String source) {
@@ -121,13 +129,12 @@ final class GiftLoot {
             String name = entry.getKey();
             int count = entry.getValue();
             switch (name) {
-                case "Forest Whispers", "Desert Whispers" -> tracker.add("whispers", count);
-                case "HOTF Experience" -> tracker.add("hotf", count);
-                case "Foraging Experience" -> tracker.add("foraging_xp", count);
+                case "Forest Whispers", "Desert Whispers" -> tracker.count("whispers", count);
+                case "HOTF Experience" -> tracker.count("hotf", count);
+                case "Foraging Experience" -> tracker.count("foraging_xp", count);
                 default -> {
                     if (log(name)) continue;
-                    tracker.add("item:" + name, count);
-                    value += price(name, source) * count;
+                    value += found(name, count, source);
                 }
             }
         }

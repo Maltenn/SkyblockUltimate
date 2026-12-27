@@ -306,4 +306,52 @@ class WoodRateTest {
         game.warp("mini3", "foraging_2", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals("npc", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
     }
+
+    private double coins() {
+        return game.kernel().services().get(Trackers.class).tracker(Id.of("foraging_wood")).session("coins");
+    }
+
+    private void sack(String row) {
+        game.kernel().events().post(new ChatReceived("[Sacks] +1 item. (Last 5s.)", List.of(row)));
+    }
+
+    @Test
+    void coinsStayAtThePriceOfTheMomentAndMovedLogsAddNone() {
+        game.prices().bazaar("FIG_LOG", 4, 2);
+        xp("Foraging");
+        fig(0);
+        fig(10);
+        assertEquals(20, coins());
+        game.prices().bazaar("FIG_LOG", 40, 20);
+        fig(11);
+        assertEquals(40, coins());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Large Foraging Sack"), 54));
+        game.accept(new Facts.MenuClosed(1));
+        fig(0);
+        sack("+11 Fig Log (Foraging Sack)");
+        assertEquals(40, coins(), "moved, not chopped");
+        now = now.plusSeconds(10);
+        xp("Foraging");
+        game.accept(new Facts.MenuOpened(2, GameText.of("Your Bazaar Orders"), 36));
+        game.accept(new Facts.MenuClosed(2));
+        sack("+640 Fig Log (Foraging Sack)");
+        assertEquals(40, coins(), "bought, not chopped");
+        now = now.plusSeconds(20);
+        xp("Foraging");
+        sack("+2 Fig Log (Foraging Sack)");
+        assertEquals(80, coins());
+        game.kernel().services().get(Trackers.class).setPaused(true);
+        fig(9);
+        assertEquals(80, coins());
+        game.kernel().services().get(Trackers.class).setPaused(false);
+    }
+
+    @Test
+    void woodWithoutAPriceAddsNoCoins() {
+        xp("Foraging");
+        fig(0);
+        fig(10);
+        assertEquals(10L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
+        assertEquals(0, coins());
+    }
 }
