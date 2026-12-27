@@ -61,7 +61,6 @@ are counted with Sack contents off as long as Pinned sacks or Sack watch is on. 
 - The Collection log hears kills and some drops from the tracker of that activity (Slayer, corpses, pests, treasure). With that tracker off, they are not logged.
 - With both Kuudra splits and Kuudra history off, nobody says that a run is done: the Collection log does not note it, and Quiver does not check after it.
 - `BossRoom` forgets the phase when the feature that runs it is switched off in the middle of a fight, until the next line.
-
 - With Hoppity eggs off, nobody says that the Hitman is full.
 - With the Dungeon map off, the Next card does not know an open Fairy room. A dead player still reads the other ways back.
 - With Mayor and election or Auction alerts off, the login card has no rows about them.
