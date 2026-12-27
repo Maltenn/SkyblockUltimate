@@ -90,9 +90,25 @@ final class AuctionClaims {
         return false;
     }
 
-    /** Whole days since the one seen longest ago was seen. */
-    long days(long now) {
-        return claims.stream().mapToLong(c -> now - c.seen).max().orElse(0) / 86_400;
+    /**
+     * Some of them for the card.
+     *
+     * @param coins 0 while one price is unknown
+     * @param days since the last of them was seen
+     */
+    record Part(long count, long coins, long days) {
+        static final Part NONE = new Part(0, 0, 0);
+    }
+
+    /** Those seen a day ago or more, or the others. */
+    Part part(boolean old, long now) {
+        var some = claims.stream().filter(c -> now - c.seen >= 86_400 == old).toList();
+        return new Part(some.size(), some.stream().anyMatch(c -> c.coins == UNKNOWN) ? 0 : some.stream().mapToLong(Claim::coins).sum(),
+                some.stream().mapToLong(c -> now - c.seen).min().orElse(0) / 86_400);
+    }
+
+    Part all() {
+        return new Part(claims.size(), coins().orElse(0), 0);
     }
 
     boolean forgetOld(long now) {
