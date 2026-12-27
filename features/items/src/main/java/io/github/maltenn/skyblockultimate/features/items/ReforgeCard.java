@@ -50,6 +50,12 @@ final class ReforgeCard {
         return stats.isEmpty() ? option.extra() : stats + ", " + option.extra();
     }
 
+    /**
+     * One line, and with Shift one more: what the best one costs and needs, and the names of the next ones. The item
+     * has many other lines on Shift, and the card at the Blacksmith and the Anvil lists every choice with its stats.
+     *
+     * @param rows how many reforges to name with Shift held, 0 without it
+     */
     static List<TooltipLine> tooltip(ReforgeVerdict verdict, StoneSource source, int rows) {
         var lines = new ArrayList<TooltipLine>();
         String prefix = "Reforge: " + verdict.current().map(Reforge::name).orElse("none");
@@ -58,9 +64,11 @@ final class ReforgeCard {
             case BETTER -> {
                 var best = verdict.better().getFirst();
                 lines.add(new TooltipLine(prefix + " → " + best.reforge().name() + " " + diff(best), TooltipLine.AQUA));
-                for (var option : verdict.better().subList(0, Math.min(rows, verdict.better().size()))) {
-                    lines.add(new TooltipLine(option.reforge().name() + " · " + diff(option) + " · "
-                            + details(option, source), TooltipLine.GRAY));
+                if (rows > 0) {
+                    var others = verdict.better().subList(1, Math.min(rows, verdict.better().size())).stream()
+                            .map(option -> option.reforge().name()).toList();
+                    lines.add(new TooltipLine(details(best, source)
+                            + (others.isEmpty() ? "" : " · or " + String.join(", ", others)), TooltipLine.GRAY));
                 }
             }
             // No advice, only what the stone does, which no stat shows.
