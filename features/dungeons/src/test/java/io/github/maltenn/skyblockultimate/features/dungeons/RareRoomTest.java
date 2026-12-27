@@ -196,6 +196,7 @@ class RareRoomTest {
         assertTrue(values.get(FOUND).isEmpty());
         settings.set(ROOMS, "Trinity");
         enter("Trinity");
+        game.readLines();
         assertEquals(6, lines.size());
     }
 
