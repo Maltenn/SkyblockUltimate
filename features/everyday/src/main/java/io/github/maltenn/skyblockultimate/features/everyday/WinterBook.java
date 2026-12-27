@@ -1,12 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.Month;
-import java.time.ZoneOffset;
 import java.util.List;
 
 final class WinterBook {
+    private static final long LATE_WINTER = SkyblockCalendar.DAYS_PER_MONTH * SkyblockCalendar.DAY_SECONDS;
     private Long tabEnd;
     private boolean warned;
     Long left;
@@ -21,9 +22,10 @@ final class WinterBook {
 
     private Long remaining(Instant now) {
         if (tabEnd != null && tabEnd > now.getEpochSecond()) return tabEnd - now.getEpochSecond();
-        if (now.atZone(ZoneOffset.UTC).getMonth() == Month.DECEMBER) return null;
         var window = SkyblockEvent.JERRYS_WORKSHOP.current(now);
-        return window.isActive(now) ? window.end().getEpochSecond() - now.getEpochSecond() : null;
+        // Open all of December: its exact end was never seen, so there is no countdown to it.
+        boolean december = Duration.between(window.start(), window.end()).toSeconds() > LATE_WINTER;
+        return !december && window.isActive(now) ? window.end().getEpochSecond() - now.getEpochSecond() : null;
     }
 
     boolean crossing(Instant now, long threshold) {
