@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -285,5 +286,24 @@ class QuiverTest {
         lore("2,000");
         game.services().triggers().fire(Id.of("kuudra.run_done"), Map.of());
         assertEquals(2, warnings.size());
+    }
+
+    /** Kuudra's arrow check and the ready-made Arrows line of the scoreboard ask for the count. */
+    @Test
+    void othersStillKnowTheArrowsWithoutTheQuiver() {
+        game.kernel().settings().set(Setting.toggle("everyday.quiver.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        lore("1,440");
+        assertEquals(1440, count());
+        lore("150");
+        assertEquals(150, count());
+        chat("QUIVER! You have run out of Flint Arrows!");
+        assertEquals(0, count());
+        game.services().triggers().fire(Id.of("dungeon.run_finished"), java.util.Map.of());
+        game.ticks(20);
+        assertEquals(List.of(), warnings);
+        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), game.said());
     }
 }

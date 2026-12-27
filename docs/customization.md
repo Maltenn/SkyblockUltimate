@@ -911,7 +911,7 @@ Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_previe
 [Inventory HUD](everyday.md#inventory-hud) supplies `inventory.main_free` (0 to 27, excluding
 the hotbar) and `inventory.helmet_id`, `inventory.chestplate_id`, `inventory.leggings_id`,
 `inventory.boots_id` even when the cards are quiet. Empty slots have no ID.
-With `items.equipment` enabled, use `items.equipment_necklace_id` and
+Use `items.equipment_necklace_id` and
 `items.equipment_necklace_seen_ms` for the last menu ID and observation time in Unix
 milliseconds. Replace `necklace` with `cloak`, `belt` or `gloves` (includes bracelets).
 An empty slot keeps its observation time. An unknown slot has neither value.
