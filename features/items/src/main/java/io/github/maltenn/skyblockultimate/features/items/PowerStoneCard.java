@@ -15,7 +15,7 @@ import java.util.function.BiFunction;
 
 record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power selected, String focus,
                       Power best, Double lead, Map<String, String> favorites, long learned, long total,
-                      Map<String, Double> costs, Double sum, String cheapest, boolean prices) {
+                      Map<String, Double> costs, Double sum, boolean prices, Map<String, String> sources) {
     private static String label(String key) {
         if (key.isEmpty()) return "Focus";
         return Character.toUpperCase(key.charAt(0)) + key.substring(1).replace('_', ' ');
@@ -49,10 +49,10 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
             rows.add(Ui.row("Learned powers", learned + "/" + total));
             if (prices && total > learned) {
                 if (sum != null) rows.add(Ui.row("All missing", coins(sum)));
-                if (cheapest != null) {
+                if (!costs.isEmpty()) {
                     rows.add(Ui.hint(sum == null ? "Cheapest with a price" : "Cheapest"));
                     costs.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(3).forEach(power -> rows.add(missing.apply(
-                            Ui.row(power.getKey(), coins(power.getValue()), power.getKey().equals(cheapest) ? Tone.SUCCESS : Tone.NEUTRAL),
+                            Ui.row(power.getKey(), coins(power.getValue())),
                             power.getKey())));
                 }
             }
@@ -107,6 +107,7 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
         var rows = new ArrayList<Element>();
         entry.stone().ifPresent(stone -> rows.add(Ui.row("Stone", stone)));
         if (prices && costs.get(entry.power()) != null) rows.add(Ui.row("9 stones", coins(costs.get(entry.power()))));
+        if (prices && sources.containsKey(entry.power())) rows.add(Ui.row("9 stones", sources.get(entry.power())));
         entry.combat().ifPresent(level -> rows.add(Ui.row("Needs Combat", level)));
         var p = powers.get(key(entry.power()));
         if (p != null && p.hasStats() && !focus.isEmpty()) {
