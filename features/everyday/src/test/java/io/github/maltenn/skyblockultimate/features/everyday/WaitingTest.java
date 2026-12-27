@@ -231,6 +231,92 @@ class WaitingTest {
     }
 
     @Test
+    void aFightStopsItsMinute() {
+        other("mining.forge_ready", 1L);
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(6);
+        frame();
+        seconds(10);
+        assertTrue(shown());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        seconds(90);
+        assertEquals(false, shown(), "not in a fight");
+        other("items.kat_waiting", "Tiger");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 1"))));
+        seconds(3);
+        assertTrue(card().contains("Kat Tiger done"), card());
+        frame();
+        seconds(70);
+        assertEquals(false, shown(), "its minute is over");
+    }
+
+    @Test
+    void theCardOfOneProfileDoesNotSilenceTheOther() {
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
+        seconds(2);
+        join(PEAR);
+        manage("Buy it now: 870,000,000 coins", "Ends in: 31m 10s"); // while Apple's card stands
+        seconds(2);
+        away(15);
+        join(PEAR);
+        seconds(2);
+        away(16);
+        join(APPLE);
+        seconds(8);
+        assertTrue(card().contains("Auctions 1 to collect"), card());
+        join(PEAR);
+        seconds(8);
+        assertEquals(false, shown(), "a quarter of an hour is no absence");
+        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
+                () -> game.alerts().toString());
+    }
+
+    @Test
+    void aLongVisitDoesNotSwallowNewsAndTheNextLoginHasTheCard() {
+        manage("Buy it now: 870,000,000 coins", "Ends in: 1h 40m");
+        seconds(5);
+        away(60);
+        warp("dynamic", APPLE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        seconds(310);
+        assertEquals(false, shown(), "the menus here are the owner's");
+        for (int i = 0; i < 40; i++) {
+            away(1);
+            seconds(1);
+        }
+        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
+                () -> game.alerts().toString());
+        away(2);
+        join(APPLE);
+        seconds(8);
+        assertTrue(card().contains("Auctions 1 to collect"), card());
+    }
+
+    @Test
+    void anAbsenceIsKeptWhenThePlayerLeavesBeforeTheCard() {
+        chat("[Auction] Sky bought Book for 5,000 coins CLICK");
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Bow for 5,000 coins CLICK"), false));
+        seconds(5);
+        away(60);
+        warp("dungeon", APPLE);
+        seconds(60);
+        game.services().flush();
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        away(2);
+        join(APPLE);
+        seconds(8);
+        assertTrue(card().contains("Auctions 1 to collect"), card());
+        frame();
+        seconds(3);
+        join(APPLE);
+        seconds(70);
+        assertEquals(false, shown(), "once is enough");
+    }
+
+    @Test
     void notOnAlpha() {
         other("mining.forge_ready", 1L);
         seconds(5);

@@ -94,6 +94,21 @@ class AlertCenterTest {
     }
 
     @Test
+    void newsBehindALongUrgentLineStillComes() {
+        alerts.line("Cut off", 3);
+        alerts.urgent("Give the manager your ticket", 8);
+        alerts.line("Sold Book", 3);
+        advance(155);
+        assertEquals("Give the manager your ticket", shown());
+        advance(5);
+        assertEquals("Cut off", shown());
+        advance(30);
+        assertEquals("Sold Book", shown());
+        advance(60);
+        assertEquals("", shown());
+    }
+
+    @Test
     void aLineThatWasReadMakesRoomAtOnce() {
         alerts.line("first", 5);
         advance(30);
@@ -197,6 +212,31 @@ class AlertCenterTest {
         advance(400);
         assertEquals(2, said.size());
         assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void newsWaitsWhileTheConnectionIsGoneAndALobbyMayTellIt() {
+        var what = values.publish(InFight.WHAT);
+        var island = values.publish(SkyblockValues.ISLAND);
+        var lobby = values.publish(SkyblockValues.LOBBY);
+        var said = listen();
+        for (boolean back : new boolean[] {true, false}) {
+            island.set("dungeon");
+            what.set(InFight.DUNGEON);
+            String news = back ? "Sold Book" : "Kat is done";
+            alerts.hold("news", news, false);
+            what.clear();
+            island.clear();
+            advance(6000);
+            assertEquals(List.of(), said, "five minutes on the title screen");
+            if (back) island.set("hub");
+            else lobby.set("mainlobby");
+            advance(220);
+            assertEquals(List.of("While you fought: " + news), said);
+            said.clear();
+            lobby.clear();
+            said.clear();
+        }
     }
 
     @Test

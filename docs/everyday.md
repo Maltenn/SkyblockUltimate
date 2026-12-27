@@ -1201,7 +1201,8 @@ Open today   Fetchur, Experiments
 
 - **When.** After at least 30 minutes away from this profile (`away_minutes`). A warp, a crash, Limbo or a look into the lobby
   are shorter, and somebody back from those still knows. It stands for 60 seconds on screen (`seconds`), goes on through a warp, and goes
-  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Never on the
+  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits, and
+  its 60 seconds stand still. Never on the
   Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
   Collection rewards, Enchanted Clock boosts.
@@ -1218,7 +1219,9 @@ The last line is the warp for the first row that has one, not while you are ther
 **Do what is offered** bound it shows that key, and one press sends that one warp ([help key](#help-key)).
 
 **One voice.** While the card waits or stands, these notices stay silent: Forge ready, shop upgrade done, Kat done, Bazaar orders
-ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). Their triggers fire as always. With the
+ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). What the card does not tell in the end still
+comes as a notice, and after five minutes on another player's island the notices no longer wait for it. An absence whose card was never
+on screen counts at the next login. Their triggers fire as always. With the
 feature or the card switched off they all speak as before.
 
 **What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the

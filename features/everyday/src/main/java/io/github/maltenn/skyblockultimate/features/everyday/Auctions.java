@@ -160,6 +160,7 @@ public final class Auctions implements Feature {
         context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, this::sale));
         context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m -> {
             alerts.settled("sold/" + m.group("item"));
+            alerts.settled("over/" + m.group("item"));
             if (claims.collected(m.group("item"), m.number("coins"))) saveClaims();
             triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")));
         }));
@@ -251,6 +252,7 @@ public final class Auctions implements Feature {
     private void sale(TextMatch match) {
         String item = match.group("item");
         long amount = match.number("coins");
+        alerts.settled("over/" + item);
         tracker.add("sold_coins", amount);
         sold.set((long) tracker.session("sold_coins"));
         if (listings.sold(item, amount)) saveListings();
@@ -282,8 +284,9 @@ public final class Auctions implements Feature {
             alerts.settled("over");
             if (listings.read(menu, now)) saveListings();
         }
-        if (menu.type().equals("manage_auctions") ? claims.read(menu, now)
-                : menu.type().equals("auction_view") && !viewed && claims.opened(menu, now)) {
+        if (menu.type().equals("manage_auctions")) {
+            if (claims.read(menu, now)) saveClaims();
+        } else if (menu.type().equals("auction_view") && !viewed && claims.opened(menu, now)) {
             viewed = true;
             saveClaims();
         }

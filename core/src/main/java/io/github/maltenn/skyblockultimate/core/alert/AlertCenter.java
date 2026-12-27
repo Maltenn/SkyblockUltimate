@@ -176,12 +176,14 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     /** News older than this is not shown any more. */
     private static final int STALE_TICKS = 100;
     private static final int MOST_WAITING = 3;
+    /** At most this much of an urgent line makes news wait longer. */
+    private static final int LONG_TICKS = 200;
 
     /**
-     * @param at when it was said
+     * @param until when it is too old to show
      * @param spoken whether the narrator read it already
      */
-    private record Line(String feature, String text, int ticks, boolean urgent, long at, boolean spoken) {
+    private record Line(String feature, String text, int ticks, boolean urgent, long until, boolean spoken) {
         /** The same news with a new number, such as a countdown: it takes the place of the one before. */
         boolean updates(Line before) {
             return text.equals(before.text) || feature.equals(before.feature) && words(text).equals(words(before.text));
@@ -208,12 +210,14 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         // Also what is never shown is in /sbu missed.
         log.add(speaker, "line", limit(text));
         startExpiry();
-        Line next = new Line(speaker, limit(text), duration(seconds), urgent, tick, false);
+        Line next = new Line(speaker, limit(text), duration(seconds), urgent,
+                current != null && current.urgent() ? patience(expires) : tick + STALE_TICKS, false);
         boolean update = current != null && next.updates(current);
         boolean readable = current == null || read();
         if (urgent && !update && !readable && !current.urgent()) {
             Line cut = current;
-            waiting.addFirst(new Line(cut.feature(), cut.text(), cut.ticks(), false, cut.at(), true));
+            waiting.addFirst(new Line(cut.feature(), cut.text(), cut.ticks(), false,
+                    Math.max(cut.until(), patience(tick + next.ticks())), true));
         }
         if (urgent || update || readable && waiting.isEmpty()) {
             waiting.removeIf(next::updates);
@@ -224,6 +228,11 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             waiting.addLast(next);
         }
         while (waiting.size() > MOST_WAITING) waiting.removeFirst();
+    }
+
+    /** News that has to wait for an urgent line gets its turn after it, unless that stays very long. */
+    private long patience(long urgentUntil) {
+        return Math.max(tick + STALE_TICKS, Math.min(urgentUntil, tick + LONG_TICKS) + MOST_WAITING * READABLE_TICKS);
     }
 
     private List<Line> takeWaiting() {
@@ -250,7 +259,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
 
     private void nextLine() {
         if (current == null) return;
-        waiting.removeIf(line -> tick - line.at() >= STALE_TICKS);
+        waiting.removeIf(line -> tick >= line.until());
         if (!waiting.isEmpty() && read()) {
             show(waiting.removeFirst(), false);
         } else if (tick >= expires) {

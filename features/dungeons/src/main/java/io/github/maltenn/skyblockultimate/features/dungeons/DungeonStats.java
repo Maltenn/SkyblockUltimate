@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
@@ -51,10 +52,7 @@ public final class DungeonStats implements Feature {
     /** A run that ended with its boss dead; {@code dungeon.run_finished} also fires for failed runs. */
     static final Id BOSS_DEFEATED = Id.of("dungeon.boss_defeated");
 
-    /** Source: Skyblocker DungeonManager.java, Odin ExtraStats.kt; OBSERVED */
-    public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
-            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)\\s?(?:\\(NEW RECORD!\\))?\\s*$",
-            "                         Team Score: 287 (S)", "Team Score: 300 (S+)", "  Team Score: 317 (S+) (NEW RECORD!)");
+    public static final TextPattern TEAM_SCORE = InFight.TEAM_SCORE;
 
     /** The personal best setting for a floor such as {@code F7}. */
     static Setting<Long> best(String floor) {

@@ -67,6 +67,10 @@ public final class Waiting implements Feature {
      * the connection is lost, and those must not hide that it slept.
      */
     private static final int NOTE = 1_200;
+    /** On somebody else's island this long, the notices do not wait for the card any more. */
+    private static final long VISIT = 300_000;
+    /** An absence whose card was not on screen yet: the next login still gets it. */
+    private static final String OWED = "owed";
     private static final long JUMP = 60_000;
     /** A warp from here ends a run or a paid visit. */
     private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts");
@@ -99,6 +103,8 @@ public final class Waiting implements Feature {
         private Phase phase = Phase.DONE;
         /** When the phase began, and when the card was first on screen. */
         private long since, seen;
+        /** Since when the player is on somebody else's island while the card waits, or 0. */
+        private long guest;
         private boolean asked;
         /** The news it stood for last. It still does while the features start again after a warp. */
         private Set<String> news = Set.of();
@@ -107,6 +113,7 @@ public final class Waiting implements Feature {
             phase = next;
             since = now;
             seen = 0;
+            guest = 0;
         }
     }
 
@@ -203,9 +210,11 @@ public final class Waiting implements Feature {
         Visit visit = VISITS.of(values);
         // Without a note this is the first time with the card, which is no absence.
         long away = tracker.label("seen").flatMap(SavedNumbers::whole).map(seen -> now / 1000 - seen).orElse(0L);
-        if (away >= settings.get(AWAY) * 60 && !alpha() && tracker.label("hidden").isEmpty()) {
+        boolean owed = visit.phase == Phase.DONE && tracker.label(OWED).isPresent();
+        if ((away >= settings.get(AWAY) * 60 || owed) && !alpha() && tracker.label("hidden").isEmpty()) {
             visit.asked = false;
             visit.go(Phase.PENDING, now);
+            tracker.setLabel(OWED, "1");
         }
         here(now);
         if (visit.phase == Phase.SHOWN) session.carries(visit.news);
@@ -241,7 +250,8 @@ public final class Waiting implements Feature {
             if (now >= decideUntil) session.carries(Set.of());
             return;
         }
-        if (now - lastTick > JUMP) ticks = 0;
+        long passed = now - lastTick;
+        if (passed > JUMP) ticks = 0;
         lastTick = now;
         if (++ticks % (NOTE / 20) == 0) here(now);
         if (WaitingRows.learn(values, habits, now / 1000)) tracker.setLabel("habits", habits.encode());
@@ -262,6 +272,9 @@ public final class Waiting implements Feature {
         List<Row> rows = rows(visit.asked);
         if (visit.phase == Phase.PENDING) {
             if (later) visit.since = now;
+            if (!later || InFight.now(values)) visit.guest = 0;
+            else if (visit.guest == 0) visit.guest = now;
+            carry(visit, List.of());
             if (now - visit.since < SETTLE) return;
             if (rows.isEmpty()) {
                 if (now - visit.since >= NOTHING) end(visit, now);
@@ -272,8 +285,13 @@ public final class Waiting implements Feature {
             end(visit, now); // all of it is done
             return;
         }
-        if (visible && visit.seen == 0) visit.seen = now;
+        if (visible && visit.seen == 0) {
+            visit.seen = now;
+            tracker.removeLabel(OWED);
+        }
+        // Its minute goes on after the fight: what gets ready meanwhile is told by the card alone.
         if (later && visit.seen == 0) visit.since = now;
+        else if (later) visit.seen = Math.min(now, visit.seen + passed);
         if (visit.seen > 0 ? now - visit.seen >= settings.get(SECONDS) * 1000 : now - visit.since >= UNSEEN) {
             end(visit, now);
             return;
@@ -291,6 +309,7 @@ public final class Waiting implements Feature {
     private void end(Visit visit, long now) {
         visit.go(Phase.DONE, now);
         visit.asked = false;
+        tracker.removeLabel(OWED);
         session.carries(Set.of());
         help.clear();
         card.clear();
@@ -301,10 +320,12 @@ public final class Waiting implements Feature {
     private void carry(Visit visit, List<Row> rows) {
         visit.news = switch (visit.phase) {
             case DONE -> Set.of();
-            case PENDING -> settings.get(READY) && hud.switchedOn(Id.of(ID)) ? WaitingRows.news() : Set.of();
+            case PENDING -> settings.get(READY) && hud.switchedOn(Id.of(ID))
+                    && (visit.guest == 0 || clock.millis() - visit.guest < VISIT) ? WaitingRows.news() : Set.of();
             case SHOWN -> rows.stream().map(Row::news).filter(news -> !news.isEmpty()).collect(Collectors.toSet());
         };
-        session.carries(visit.news);
+        if (visit.phase == Phase.PENDING) session.withholds(visit.news);
+        else session.carries(visit.news);
     }
 
     private void draw(Visit visit, List<Row> rows) {

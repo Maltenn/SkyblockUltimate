@@ -24,9 +24,11 @@ public final class SessionCard {
     private static final int WAIT = 10;
     /** 20 seconds: a card that broke while deciding must not swallow a notice. */
     private static final int TRIES = 40;
+    /** 20 minutes: the same for a card that broke while it waited for its moment. */
+    private static final int PENDING_TRIES = 2_400;
 
     private static final class State {
-        private boolean deciding;
+        private boolean deciding, pending;
         private Set<String> kinds = Set.of();
     }
 
@@ -50,8 +52,14 @@ public final class SessionCard {
 
     /** For the card: the kinds of news it carries from now on. None ends it. */
     public void carries(Set<String> kinds) {
-        state.deciding = false;
+        state.deciding = state.pending = false;
         state.kinds = Set.copyOf(kinds);
+    }
+
+    /** For the card: it will probably come and tell these. If it does not in the end, the notices still come. */
+    public void withholds(Set<String> kinds) {
+        carries(kinds);
+        state.pending = true;
     }
 
     /** Whether the card tells this kind of news now, or will in a moment. */
@@ -61,12 +69,14 @@ public final class SessionCard {
 
     /** Shows a notice of this kind, unless the card tells it. */
     public void unlessCarried(Scheduler scheduler, String kind, Runnable notice) {
-        ask(scheduler, kind, notice, TRIES);
+        ask(scheduler, kind, notice, TRIES, PENDING_TRIES);
     }
 
-    private void ask(Scheduler scheduler, String kind, Runnable notice, int tries) {
-        if (carries(kind)) return;
-        if (!state.deciding || tries == 0) notice.run();
-        else scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries - 1));
+    private void ask(Scheduler scheduler, String kind, Runnable notice, int tries, int pending) {
+        // While it decides, its kinds can still be those of the profile the player just left.
+        if (state.deciding && tries > 0) scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries - 1, pending));
+        else if (state.pending && pending > 0 && carries(kind)) {
+            scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries, pending - 1));
+        } else if (!carries(kind)) notice.run();
     }
 }

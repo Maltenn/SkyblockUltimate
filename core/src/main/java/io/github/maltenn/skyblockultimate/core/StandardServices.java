@@ -302,6 +302,8 @@ public final class StandardServices {
         services.register(Alerts.class, alerts);
         var fights = new FightWatch(values, triggers, () -> services.get(SkyblockState.class));
         kernel.events().subscribe(OWNER, SidebarChanged.class, EventPriority.EARLY, change -> fights.sidebar(change.sidebar()));
+        kernel.events().subscribe(OWNER, io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived.class,
+                EventPriority.EARLY, line -> fights.chat(line.text()));
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
