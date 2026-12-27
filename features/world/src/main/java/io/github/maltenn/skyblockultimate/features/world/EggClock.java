@@ -15,7 +15,7 @@ record EggClock(long start, long end, long now) {
                 hunt.end().getEpochSecond(), time.getEpochSecond()) : null;
     }
 
-    private long first(EggMeal meal) {
+    long first(EggMeal meal) {
         return start + (meal.alternate ? DAY : 0) + meal.hour * SkyblockCalendar.HOUR_SECONDS;
     }
 

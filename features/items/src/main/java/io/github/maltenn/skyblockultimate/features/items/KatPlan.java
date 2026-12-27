@@ -43,7 +43,8 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
             .thenComparing(Comparator.comparingDouble(KatPlan::perDay).reversed())
             .thenComparing(KatPlan::time).thenComparing(KatPlan::type);
 
-    static KatPlan of(PetInfo pet, KatTable.Step step, Prices prices, Optional<SackStock> sacks, OptionalLong taming) {
+    static KatPlan of(PetInfo pet, KatTable.Step step, Prices prices, Optional<SackStock> sacks, OptionalLong taming,
+                      double claim) {
         double exp = Double.isFinite(pet.exp()) ? Math.max(0, pet.exp()) : 0;
         int level = new PetLeveling(pet.type(), pet.tier()).levelAt(exp).level();
         int after = new PetLeveling(pet.type(), step.tier()).levelAt(exp).level();
@@ -69,7 +70,7 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
         double now = Math.max(valid(prices.lowestBin(from)).orElse(0), valid(prices.averageBin(from, 1)).orElse(0));
         // Prices are for a pet of any level, so they say nothing about a trained one.
         var profit = level == 1 && cost.isPresent() && Double.isFinite(sale) && now > 0
-                ? OptionalDouble.of(AuctionFees.afterBin(sale) - AuctionFees.afterBin(now) - cost.getAsDouble())
+                ? OptionalDouble.of(AuctionFees.afterBin(sale, claim) - AuctionFees.afterBin(now, claim) - cost.getAsDouble())
                 : OptionalDouble.empty();
         long needed = taming(step.tier());
         return new KatPlan(pet.type(), step.tier(), coins, List.copyOf(needs), step.time(), cost, level, after,

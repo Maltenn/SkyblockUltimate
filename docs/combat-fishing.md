@@ -4625,9 +4625,14 @@ finds and warnings across warps and restarts. Details show unknown meals as **no
 Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A server rejection suspends the clock for this session.
 
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
-Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
+Open Hitman slots suppress it, and so do slots [worked out as full](prices.md#hitman-slots-after-the-last-look): one line said so already.
+In a dungeon run, Kuudra or a slayer boss fight neither this line nor `all_out` comes, also not afterwards; the trigger does. Missing slot data gives no assurance of cover. The last spawn
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
 and `warn_sound` (off). `all_out` (off) adds one line when the last of the six eggs has come out.
+
+**Missed eggs.** The profile keeps what became of each egg of this Hunt: found, missed, or not sure. Sure means that the game ran on this
+profile from the spawn to the replacement without a find. A gap of over 90 seconds, a login or another profile in between leaves it at not sure;
+a warp does not. The Hitman uses them (`api.skyblock.MissedEggs`). The card adds `Hitman · full since 20:40` once he is.
 
 **Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
 with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.

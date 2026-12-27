@@ -20,6 +20,7 @@ public final class SessionCard {
     public static final String SHOP_UPGRADES = "shop_upgrades";
     public static final String BOSS_REWARDS = "boss_rewards";
     public static final String CLOCK = "clock";
+    public static final String MAYOR = "mayor";
 
     /** Ticks a notice waits when the card is about to decide: both learn of the profile in the same moment. */
     private static final int WAIT = 10;

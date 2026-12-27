@@ -538,7 +538,7 @@
   "skyblockultimate.setting.items.hoppity_rabbits.highlight": "Mark the rabbit",
   "skyblockultimate.setting.items.hoppity_rabbits.slot_text": "Hitman prices on slots",
   "skyblockultimate.setting.items.hoppity_rabbits.panel": "Panel with strays and Hitman",
-  "skyblockultimate.setting.items.hoppity_rabbits.hitman_line": "Small line when Hitman eggs are ready",
+  "skyblockultimate.setting.items.hoppity_rabbits.hitman_line": "Line when the Hitman is ready or full",
   "skyblockultimate.setting.items.hoppity_rabbits.milestone_line": "Small line when a milestone is ready",
   "skyblockultimate.feature.items.inferno_minion": "Inferno Minion",
   "skyblockultimate.feature.items.inferno_minion.desc": "Shows fuel cost, daily profit and rare drop chances of an Inferno Minion.",

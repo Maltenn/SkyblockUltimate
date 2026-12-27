@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** What the player keeps of any price they choose, and the price it takes to keep an amount. A time adds a flat fee. */
@@ -12,6 +13,7 @@ final class ListingFees {
     private static final long[] STEPS = {9_999_999, 100_000_000};
     // Wiki rate, unverified.
     private static final double CLASSIC = .05;
+    private static final double WORTH_WAITING = 100_000;
     private static final Pattern AMOUNT = Pattern.compile("(?<n>[0-9][0-9,]{0,18}(?:[.][0-9]{1,9})?)(?<unit>[kmb]?)");
 
     private ListingFees() {}
@@ -20,27 +22,28 @@ final class ListingFees {
         return bin ? AuctionFees.binListing(price) : price * CLASSIC;
     }
 
-    static double keep(double price, boolean bin) {
-        return price - listing(price, bin) - AuctionFees.claim(price);
+    /** @param claim what collecting costs, {@link AuctionFees#claimRate} */
+    static double keep(double price, boolean bin, double claim) {
+        return price - listing(price, bin) - AuctionFees.claim(price, claim);
     }
 
     /** Just above a step of the BIN fee, the last price below it sells easier and keeps as much or more. */
-    static long best(long price) {
+    static long best(long price, double claim) {
         for (long step : STEPS) {
-            if (price > step && keep(step, true) >= keep(price, true)) return step;
+            if (price > step && keep(step, true, claim) >= keep(price, true, claim)) return step;
         }
         return price;
     }
 
     /** The lowest whole BIN price that keeps at least this much. */
-    static long priceToKeep(double amount) {
+    static long priceToKeep(double amount, double claim) {
         long low = 0;
         for (long high : new long[] {STEPS[0], STEPS[1], Long.MAX_VALUE / 1024}) {
             double rate = AuctionFees.binListing(high) / high;
             // Without the claim tax, then with all of it. In between the tax eats whatever the price adds.
-            for (double share : new double[] {1 - rate, 1 - rate - .01}) {
+            for (double share : new double[] {1 - rate, 1 - rate - claim}) {
                 long price = (long) Math.ceil(amount / share - 1e-6);
-                if (price > low && price <= high && keep(price, true) >= amount - .01) return price;
+                if (price > low && price <= high && keep(price, true, claim) >= amount - .01) return price;
             }
             low = high;
         }
@@ -70,7 +73,7 @@ final class ListingFees {
                 + "like /sbu fee 500k 14d, /sbu fee 5m auction 6h or /sbu fee keep 10m");
     }
 
-    static String command(String input) {
+    static String command(String input, double claim) {
         String[] words = input.strip().toLowerCase(Locale.ROOT).split("\\s+");
         boolean target = words[0].equals("keep");
         int index = target ? 1 : 0;
@@ -98,18 +101,26 @@ final class ListingFees {
             fee = estimate.getAsLong();
             time = " · " + ListingTime.label(hours) + " ~" + exact(fee);
         }
-        long price = target ? priceToKeep(amount + fee) : amount;
+        long price = target ? priceToKeep(amount + fee, claim) : amount;
         if (price > MAX) throw new IllegalArgumentException("No price up to 50B keeps that much. Try /sbu fee keep 10m");
         double total = listing(price, bin) + fee;
         String cost = hours == 0 ? Format.coins(total) : exact(Math.round(total));
         if (target) {
             return "List a BIN for " + exact(price) + " to keep " + Format.coins(amount) + " · fee to list "
-                    + cost + time;
+                    + cost + time + later(price, claim).map(more -> " · " + more).orElse("");
         }
-        String line = "You keep " + exact(Math.round(keep(price, bin) - fee)) + " of " + Format.coins(price)
-                + " · fee to list " + cost + ", to collect " + Format.coins(AuctionFees.claim(price)) + time;
-        long best = bin ? best(price) : price;
-        return best == price ? line : line + " · " + exact(best) + " keeps " + exact(Math.round(keep(best, true) - fee));
+        String line = "You keep " + exact(Math.round(keep(price, bin, claim) - fee)) + " of " + Format.coins(price)
+                + " · fee to list " + cost + ", to collect " + Format.coins(AuctionFees.claim(price, claim)) + time;
+        long best = bin ? best(price, claim) : price;
+        if (best != price) line += " · " + exact(best) + " keeps " + exact(Math.round(keep(best, true, claim) - fee));
+        return line + later(price, claim).map(more -> " · " + more).orElse("");
+    }
+
+    /** What waiting for the next mayor saves, while Quad Taxes make collecting dear and only when it is worth the wait. */
+    static Optional<String> later(double price, double claim) {
+        double saved = AuctionFees.claim(price, claim) - AuctionFees.claim(price, AuctionFees.USUAL_CLAIM);
+        return saved < WORTH_WAITING ? Optional.empty()
+                : Optional.of("Quad Taxes: +" + Format.coins(saved) + " if you collect after this term");
     }
 
     static String exact(long value) {

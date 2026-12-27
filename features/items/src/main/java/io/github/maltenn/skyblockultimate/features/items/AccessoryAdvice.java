@@ -40,12 +40,15 @@ final class AccessoryAdvice {
     private final Prices prices;
     private final ItemUpgrades items;
     private final long tax;
+    private final double claim;
     private final AccessoryChains chains = AccessoryChains.bundled();
 
-    AccessoryAdvice(AccessoryBook book, Prices prices, ItemUpgrades items, boolean recombs, long tax) {
+    AccessoryAdvice(AccessoryBook book, Prices prices, ItemUpgrades items, boolean recombs, long tax,
+                    double claim) {
         this.prices = prices;
         this.items = items;
         this.tax = tax;
+        this.claim = claim;
         npc = prices.valuation() == Valuation.NPC;
         var latest = new HashMap<String, Position>();
         for (var page : book.pages.values()) {
@@ -174,7 +177,7 @@ final class AccessoryAdvice {
     }
 
     private OptionalDouble sell(String id) {
-        double sale = npc ? 0 : CraftCost.sale(prices, tax, id, 1);
+        double sale = npc ? 0 : CraftCost.sale(prices, tax, claim, id, 1);
         return sale > 0 ? OptionalDouble.of(sale) : OptionalDouble.empty();
     }
 

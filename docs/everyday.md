@@ -214,6 +214,8 @@ Jerry's timer runs without a Calendar visit. His borrowed perks change every six
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
 mayor for that step, also after a warp. The order is random, so the name clears at each rotation.
 
+**A new mayor** is told on the login card ([Waiting for you](#waiting-for-you-everydaywaiting)). Jerry's six hour steps are not.
+
 **Minister in the calendar** (`everyday.mayor.calendar`, on): Calendar and Events lists only the mayor's
 perks, so the minister and their one perk follow under them in the same tooltip. The lines stay away while the
 election data is unknown, from an older term or about another mayor, and if the game ever names the minister itself.
@@ -696,7 +698,9 @@ Reindrake tracking belong to separate features.
 ## Jerry's Workshop (#856, `everyday.winter`)
 
 Event Timers reminds you before Late Winter 1. Its `event.jerrys_workshop.seconds` and
-`.active` follow Late Winter 1–31 only. On the island the tab countdown takes priority,
+`.active` follow Late Winter 1–31 and all of real December: one opening, joined with every Late Winter that touches it, so nothing
+counts down to an island that is open. December is counted in US Eastern, as the Advent Calendar is; its first and last hours
+were never watched. On the island the tab countdown takes priority,
 including bonus openings. Without it we use the calendar end during Late Winter except
 in real December (UTC). Arriving inside the warning window stays quiet.
 
@@ -950,7 +954,11 @@ and Skysoft get them from a server of their own.
 **Dark Auction and the purse** (`AuctionEntry`, #1437): the door asks for 400,000 coins in the purse. With less, the event's
 name says so from five minutes before the start, on the card and in the one reminder: `Dark Auction · bring 400k in 4m 10s`.
 No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest
-(in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
+(in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. On those two the event has no reminder and no place on the card; its
+values and triggers go on. The amount is from both wikis; nobody has recorded being turned away at the door.
+
+**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m 0s`, and the cake counter leaves its own
+line out for ten minutes. Its last call ten minutes before the end stays. On Stranded the event keeps its name.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
@@ -1194,6 +1202,9 @@ Waiting for you
 Auctions      3 to collect · 12.4M
 Forge             2 items ready
 Forge               3 free slots
+New mayor         Cole + Paul
+Now    Mining Fiesta, Forge 25% faster
+Over            Grand Feast
 Composter              Empty
 Minions            ~7 of 12 full
 Open today   Fetchur, Experiments
@@ -1207,6 +1218,11 @@ Open today   Fetchur, Experiments
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
   Collection rewards, Enchanted Clock boosts.
+- **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, up to two things their perks are
+  good for, and what ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
+  14 days (50 XP gains of a skill on one island, 10 in Fishing), and perks that matter to everybody. While none of it is known, the two biggest. Playing when it changes, or
+  back within half an hour: one line, `New mayor · Cole + Paul · /sbu today`, after a run or fight. The first mayor a profile meets is
+  no news. `/sbu today` always names the mayor with up to four uses.
 - **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
 - **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
   last three count as open again 24 hours after the last time, whatever hour they reset at.

@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.api.time;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate.Season;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Objects;
 
 /**
@@ -21,7 +23,10 @@ public enum SkyblockEvent {
     TRAVELING_ZOO("traveling_zoo", "Traveling Zoo", Cycle.TWICE_A_YEAR, 0, 3_600, Season.EARLY_SUMMER.ordinal(), 1),
     /** Autumn 29-31. */
     SPOOKY_FESTIVAL("spooky_festival", "Spooky Festival", Cycle.YEARLY, 0, 3_600, Season.AUTUMN.ordinal(), 29),
-    /** Late Winter 1-31. Real December and short bonus openings are not modelled. */
+    /**
+     * Late Winter 1-31, and all of real December (docs/game/guides/events-calendar.md). December is counted in
+     * Hypixel's own time, US Eastern, like the Advent Calendar; its first and last hours were never seen live.
+     */
     JERRYS_WORKSHOP("jerrys_workshop", "Jerry's Workshop", Cycle.YEARLY, 0, 31 * 1_200, Season.LATE_WINTER.ordinal(), 1),
     /** Late Winter 24-26. */
     SEASON_OF_JERRY("season_of_jerry", "Season of Jerry", Cycle.YEARLY, 0, 3_600, Season.LATE_WINTER.ordinal(), 24),
@@ -43,6 +48,8 @@ public enum SkyblockEvent {
     YEAR_OF_THE_PIG("year_of_the_pig", "Year of the Pig", 539),
     /** Days 1 to 3 of every month, but only while Marina's perk of that name holds. */
     FISHING_FESTIVAL("fishing_festival", "Fishing Festival", Cycle.MONTHLY, 0, 3_600, 0, 1);
+
+    private static final ZoneId HYPIXEL = ZoneId.of("America/New_York");
 
     private enum Cycle { EVERY_THIRD_DAY, MONTHLY, TWICE_A_YEAR, YEARLY, EVERY_TWELFTH_YEAR }
 
@@ -120,7 +127,33 @@ public enum SkyblockEvent {
                 : (long) month0 * SkyblockCalendar.DAYS_PER_MONTH + day - 1;
         long startDay = today - Math.floorMod(today - first, period);
         Window window = window(startDay);
-        return now.isBefore(window.end()) ? window : window(startDay + period);
+        if (!now.isBefore(window.end())) window = window(startDay + period);
+        return this == JERRYS_WORKSHOP ? withDecember(window, now) : window;
+    }
+
+    private Window withDecember(Window lateWinter, Instant now) {
+        int year = now.atZone(HYPIXEL).getYear();
+        // A Late Winter over New Year's Eve still belongs to the December before.
+        Window last = december(year - 1);
+        if (last.isActive(now)) return last;
+        Window december = december(year);
+        return lateWinter.end().isBefore(december.start()) ? lateWinter : december;
+    }
+
+    /** December and every Late Winter that touches it are one opening. */
+    private Window december(int year) {
+        Instant from = LocalDate.of(year, 12, 1).atStartOfDay(HYPIXEL).toInstant();
+        Instant to = LocalDate.of(year + 1, 1, 1).atStartOfDay(HYPIXEL).toInstant();
+        Window early = latest(from);
+        Window late = latest(to);
+        return new Window(this, early.end().isBefore(from) ? from : early.start(), late.end().isAfter(to) ? late.end() : to);
+    }
+
+    /** The yearly window that began last at this moment. */
+    private Window latest(Instant now) {
+        long day0 = (long) month0 * SkyblockCalendar.DAYS_PER_MONTH + day - 1;
+        long today = SkyblockCalendar.dayIndex(now);
+        return window(today - Math.floorMod(today - day0, (long) SkyblockCalendar.DAYS_PER_YEAR));
     }
 
     /** The window that starts after the one {@link #current} returns. */

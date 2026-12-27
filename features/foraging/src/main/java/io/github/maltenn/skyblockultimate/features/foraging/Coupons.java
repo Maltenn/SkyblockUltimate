@@ -101,6 +101,7 @@ public final class Coupons implements Feature {
         context.own(values.observe(SackStock.STOCK, ignored -> refresh(context)));
         context.on(PricesUpdated.class, ignored -> refresh(context));
         context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> refresh(context)));
         for (var setting : List.of(PANEL, ROWS, PRICE, BASELINE))
             context.own(settings.onChange(setting, ignored -> refresh(context)));
     }
@@ -148,7 +149,8 @@ public final class Coupons implements Feature {
     }
 
     private void update() {
-        var rates = CouponRates.price(page, prices, settings.get(PRICE).equals("offer"), tax.points(), balance());
+        var rates = CouponRates.price(page, prices, settings.get(PRICE).equals("offer"), tax.points(),
+                AuctionFees.claimRate(values), balance());
         parts.clear();
         card = settings.get(PANEL) && !page.trades().isEmpty()
                 ? CouponCard.build(rates, settings.get(ROWS).intValue(), settings.get(BASELINE), parts) : Element.EMPTY;

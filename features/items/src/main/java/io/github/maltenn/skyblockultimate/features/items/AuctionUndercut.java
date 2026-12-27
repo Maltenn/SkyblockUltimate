@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -54,6 +55,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
 
     private Settings settings;
     private Prices prices;
+    private Values values;
     private BazaarTax tax;
     private ItemUpgrades upgrades;
     private InstantSource clock;
@@ -79,7 +81,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         tax = context.service(BazaarTax.class);
         upgrades = ItemValue.upgrades(context);
         clock = context.service(InstantSource.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         price = context.own(values.publish(PRICE));
         lowest = context.own(values.publish(LOWEST_BIN));
         net = context.own(values.publish(NET));
@@ -92,7 +94,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         context.own(context.service(SignSuggestions.class).add(context.featureId(), this::suggest));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::typed));
         context.own(context.service(ModCommands.class).add(context.featureId(), "fee", new ModCommands.Command() {
-            @Override public String run(String input) { return ListingFees.command(input); }
+            @Override public String run(String input) { return ListingFees.command(input, claim()); }
             @Override public List<String> suggest(String typed) {
                 return List.of("12.5m", "12.5m auction", "keep 10m", "500k 14d", "12.5m auction 6h", "keep 10m 2d");
             }
@@ -151,6 +153,10 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
                 percent, clock.instant());
     }
 
+    private double claim() {
+        return AuctionFees.claimRate(values);
+    }
+
     private void expire() {
         if (expires != null && !clock.instant().isBefore(expires)) {
             clear();
@@ -166,8 +172,8 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         long price = Long.parseLong(text);
         if (price < 1000 || price > ListingFees.MAX) return Optional.empty();
         boolean bin = listing == Listing.BIN;
-        long best = bin ? ListingFees.best(price) : price;
-        double proceeds = ListingFees.keep(price, bin) - timeFee;
+        long best = bin ? ListingFees.best(price, claim()) : price;
+        double proceeds = ListingFees.keep(price, bin, claim()) - timeFee;
         String label = "You keep " + amount(proceeds) + " · fee to list "
                 + amount(ListingFees.listing(price, bin) + timeFee);
         return Optional.of(best == price ? new TextInputs.Hint(label,
@@ -227,7 +233,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         var unit = prices.lowestBin(key);
         var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
-                settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT), timeFee);
+                settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT), timeFee, claim());
         String label = bin ? "List for" : "Start at";
         listing = bin ? Listing.BIN : Listing.AUCTION;
         if (q.price() == 0) {
@@ -273,6 +279,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             } else {
                 rows.add(Ui.hint("Duration fee not included"));
             }
+            ListingFees.later(q.price(), claim()).ifPresent(hint -> rows.add(Ui.hint(hint)));
         }
         if (q.step()) {
             rows.add(Ui.hint("Lower fee here, you keep more"));

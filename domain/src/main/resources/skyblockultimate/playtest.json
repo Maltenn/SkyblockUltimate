@@ -12309,7 +12309,8 @@
             "Meal turns found on the line",
             "Exact spot learned at the egg",
             "Second click: already collected, no new spot",
-            "Wasted-egg line only when Hitman is full",
+            "Look into /cf, miss eggs: free slots go down one by one",
+            "Hitman full: one line, and /cf agrees",
             "No alert after the warp",
             "Shared egg marker appears and leaves",
             "Note the egg head texture and whether the stand is invisible"
@@ -12785,7 +12786,8 @@
             "Done goals have a tick, the count is right",
             "The tips fit the goals",
             "The nearest bonus is right",
-            "Note the lore of a pane and a community goal",
+            "Note lore of a community goal you never helped with",
+            "Note the lore of a pane",
             "The finished goal leaves the card at once"
           ],
           "features": [

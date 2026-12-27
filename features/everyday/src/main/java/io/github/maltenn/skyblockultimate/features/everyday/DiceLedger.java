@@ -79,6 +79,7 @@ public final class DiceLedger implements Feature {
     private Tracker tracker;
     private String profile = "";
     private Prices prices;
+    private Values values;
     private Triggers triggers;
 
     @Override
@@ -86,7 +87,7 @@ public final class DiceLedger implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         for (ValueKey<?> key : List.of(LAST, ROLLS, SIXES, SEVENS, COINS_IN, COINS_OUT, NET, NET_TEXT,
                 TOTAL_ROLLS, TOTAL_NET, TOTAL_TEXT, NORMAL, HIGH, BREAK_EVEN)) {
             out.put(key, context.own(values.publish(key)));
@@ -174,12 +175,12 @@ public final class DiceLedger implements Feature {
         return bin.isPresent() ? bin : known(prices.bazaarBuy(id));
     }
 
-    /** What a sale leaves: the auction house takes a listing fee and one percent of a claim above 1M. */
+    /** What a sale leaves: the auction house takes a listing fee and a part of a claim above 1M. */
     private OptionalDouble sell(String id) {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(id);
         var bin = known(prices.lowestBin(id));
         if (bin.isEmpty()) return bin;
-        return OptionalDouble.of(AuctionFees.afterBin(bin.getAsDouble()));
+        return OptionalDouble.of(AuctionFees.afterBin(bin.getAsDouble(), AuctionFees.claimRate(values)));
     }
 
     private static OptionalDouble known(OptionalDouble price) {

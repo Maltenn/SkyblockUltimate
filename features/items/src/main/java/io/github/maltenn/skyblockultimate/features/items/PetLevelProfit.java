@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -138,6 +139,7 @@ public final class PetLevelProfit implements Feature {
             refresh();
         });
         context.own(settings.onChange(PetXp.SHIFT_ONLY, ignored -> cache.clear()));
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> cache.clear()));
         context.on(InventorySnapshot.class, snapshot -> remember(snapshot.slots().values()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this::tooltip));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
@@ -183,7 +185,7 @@ public final class PetLevelProfit implements Feature {
     }
 
     private PetLevelQuote full(String type, Rarity tier) {
-        return PetLevelQuote.step(type, tier, 1, new PetLeveling(type, tier).cap(), prices);
+        return PetLevelQuote.step(type, tier, 1, new PetLeveling(type, tier).cap(), prices, AuctionFees.claimRate(values));
     }
 
     private void refreshActive() {
@@ -302,7 +304,7 @@ public final class PetLevelProfit implements Feature {
 
     private List<TooltipLine> lines(PetInfo pet, boolean shift) {
         var curve = new PetLeveling(pet.type(), pet.tier());
-        var first = PetLevelQuote.step(pet.type(), pet.tier(), 1, 100, prices);
+        var first = PetLevelQuote.step(pet.type(), pet.tier(), 1, 100, prices, AuctionFees.claimRate(values));
         if (first.net().isEmpty() && curve.cap() == 100) {
             // Keep the compact Shift-only XP view clean for pets with no market data at all.
             if (!shift || first.buy().isEmpty() && settings.get(PetXp.SHIFT_ONLY)) return List.of();
@@ -315,7 +317,7 @@ public final class PetLevelProfit implements Feature {
         boolean max = progress.level() == curve.cap();
         var last = first;
         if (curve.cap() == 200 && (shift || max)) {
-            last = PetLevelQuote.step(pet.type(), pet.tier(), 100, 200, prices);
+            last = PetLevelQuote.step(pet.type(), pet.tier(), 100, 200, prices, AuctionFees.claimRate(values));
             if (shift) step(lines, last, true);
         }
         if (max) {

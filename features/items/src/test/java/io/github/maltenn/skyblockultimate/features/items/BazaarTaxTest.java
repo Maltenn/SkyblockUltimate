@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -146,6 +148,24 @@ class BazaarTaxTest {
         page("Bazaar \u279c Farming", "1.25");
         derpy(true);
         rate(5);
+    }
+
+    /** The Auction House has its own rate: it follows the mayor, not the Bazaar page or the Bazaar setting. */
+    @Test
+    void collectingAnAuctionCostsFourTimesAsMuchToo() {
+        var values = game.session().values();
+        game.kernel().settings().set(SellMethod.TAX_PERCENT, 0L);
+        assertEquals(1.0, values.get(AuctionFees.CLAIM_PERCENT).orElseThrow());
+        var seen = new ArrayList<Double>();
+        values.observe(AuctionFees.CLAIM_PERCENT, percent -> seen.add(percent.orElseThrow()));
+        derpy(true);
+        assertEquals(.04, AuctionFees.claimRate(values), 1e-12);
+        game.warp("mini2", "hub", "Pear", SECOND);
+        assertEquals(.04, AuctionFees.claimRate(values), 1e-12);
+        // His term ends before anybody knows the next mayor.
+        game.election(Optional.empty());
+        assertEquals(.01, AuctionFees.claimRate(values), 1e-12);
+        assertEquals(List.of(4.0, 1.0), seen);
     }
 
     @Test

@@ -121,6 +121,7 @@ magic power > everyday.magical_power
 tuning points > everyday.magical_power
 mp > everyday.magical_power
 who is mayor > everyday.mayor
+tell me about a new mayor > everyday.mayor
 election > everyday.mayor
 party list > everyday.party
 party finder group is full > everyday.party_full

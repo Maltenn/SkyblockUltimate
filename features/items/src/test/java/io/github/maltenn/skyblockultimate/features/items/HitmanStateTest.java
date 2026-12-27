@@ -24,6 +24,24 @@ class HitmanStateTest {
         assertEquals(0, state.claim().claim().claim().eggsNow());
     }
 
+    /** Two slots open now, one more after 8 seconds, the last after 1,208. */
+    @Test
+    void missedEggsFillOpenSlotsOnly() {
+        assertEquals(HitmanState.Fill.NONE, state.fill(eggs(-5, 0)), "seen by the reading already");
+        assertEquals(new HitmanState.Fill(2, Optional.empty(), false), state.fill(eggs(1, 2, 3)), "the third is lost");
+        assertEquals(new HitmanState.Fill(4, Optional.of(start.plusSeconds(1300)), false),
+                state.fill(eggs(1, 2, 3, 9, 1300, 1400)));
+        var unsure = new ArrayList<>(eggs(1));
+        unsure.add(new MissedEggs.Egg(start.plusSeconds(2), false));
+        assertTrue(state.fill(unsure).about());
+        assertTrue(state.before(start.plusSeconds(1)));
+        assertFalse(state.before(start));
+    }
+
+    private List<MissedEggs.Egg> eggs(int... seconds) {
+        return Arrays.stream(seconds).mapToObj(s -> new MissedEggs.Egg(start.plusSeconds(s), true)).toList();
+    }
+
     @Test
     void labelsAndCosts() {
         assertEquals(100, state.nextCost());

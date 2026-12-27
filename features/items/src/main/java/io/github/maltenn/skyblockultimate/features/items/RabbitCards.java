@@ -46,7 +46,7 @@ final class RabbitCards {
     }
 
     private static void eggs(ValueReader r, List<Element> lines) {
-        r.get(EGGS).ifPresent(n -> lines.add(Ui.row("Hitman", n + (n == 1 ? " egg" : " eggs") + " to claim"
+        r.get(EGGS).ifPresent(n -> lines.add(Ui.row("Hitman", (r.get(ABOUT).orElse(false) ? "about " : "") + n + (n == 1 ? " egg" : " eggs") + " to claim"
                 + r.get(OPEN).map(o -> " · " + o + " free").orElse(""), Tone.NEUTRAL)));
     }
 

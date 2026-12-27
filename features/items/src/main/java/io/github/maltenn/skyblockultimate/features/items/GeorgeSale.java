@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -54,6 +55,7 @@ public final class GeorgeSale implements Feature {
 
     private Settings settings;
     private Prices prices;
+    private Values values;
     private Tracker tracker;
     private GeorgeBook book;
     private InstantSource clock;
@@ -84,7 +86,7 @@ public final class GeorgeSale implements Feature {
                 tracker.setLabel(key, value);
             }
         });
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         offer = context.own(values.publish(OFFER));
         net = context.own(values.publish(AH_NET));
         best = context.own(values.publish(BEST));
@@ -156,7 +158,8 @@ public final class GeorgeSale implements Feature {
         return GeorgeQuote.quote(price(key), compare ? prices.lowestBin(key) : OptionalDouble.empty(),
                 compare ? prices.averageBin(key, 1) : OptionalDouble.empty(), pet.exp(),
                 new GeorgeQuote.Extras(extras ? value(pet.heldItem()) : OptionalDouble.empty(),
-                        extras ? value(skin(pet)) : OptionalDouble.empty()), settings.get(MIN_GAIN_PERCENT));
+                        extras ? value(skin(pet)) : OptionalDouble.empty()), settings.get(MIN_GAIN_PERCENT),
+                AuctionFees.claimRate(values));
     }
 
     private OptionalDouble value(Optional<String> id) {

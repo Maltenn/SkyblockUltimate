@@ -609,7 +609,7 @@ public final class StandardServices {
         // After the trackers' own observer, so its label is already the new profile's.
         var tax = new BazaarTaxReader(kernel.settings(), trackers.tracker(Id.of("core.bazaar_tax")),
                 () -> election.office(clock.instant()).flatMap(s -> s.perk("QUAD TAXES!!!")).isPresent(),
-                values.publish(BazaarTax.PERCENT));
+                values.publish(BazaarTax.PERCENT), values.publish(AuctionFees.CLAIM_PERCENT));
         services.register(BazaarTax.class, tax);
         values.observe(SkyblockValues.PROFILE_ID, tax::profile);
         kernel.events().subscribe(OWNER, MenuChanged.class, EventPriority.EARLY, tax::menu);

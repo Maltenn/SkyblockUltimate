@@ -8,8 +8,8 @@ import static io.github.maltenn.skyblockultimate.features.items.ShopTradeTest.*;
 
 class ShopPricerTest {
     private final FixedPrices prices = new FixedPrices();
-    private final ShopPricer instant = new ShopPricer(prices, "instant", 125);
-    private final ShopPricer offer = new ShopPricer(prices, "offer", 125);
+    private final ShopPricer instant = new ShopPricer(prices, "instant", 125, .01);
+    private final ShopPricer offer = new ShopPricer(prices, "offer", 125, .01);
 
     @Test
     void bazaarAndFallback() {
@@ -33,7 +33,7 @@ class ShopPricerTest {
 
     private long net(long price) {
         return ListingQuote.quote(OptionalDouble.of(price + 1), OptionalDouble.empty(), OptionalDouble.empty(),
-                1, true, false, "exact", 0).net();
+                1, true, false, "exact", 0, .01).net();
     }
 
     @Test
@@ -64,7 +64,7 @@ class ShopPricerTest {
     @Test
     void theSoulboundCurrencyGetsTheRestThoughAnNpcBuysIt() {
         prices.npc("A", 1000).name("B", "Candy").npc("B", 10).name("T", "Treat").npc("T", 5);
-        var pricer = new ShopPricer(prices, "instant", 125, "T"::equals);
+        var pricer = new ShopPricer(prices, "instant", 125, .01, "T"::equals);
         var both = ShopTrade.read(trade("A", "A", "Candy x10", "100 Coins", "Treat x4"), prices::idForName).orElseThrow();
         var q = pricer.quote(both);
         assertEquals(new ShopPricer.PerUnit("Treat", 200, OptionalDouble.of(5), true), q.perUnit().orElseThrow());

@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -207,7 +208,8 @@ public final class KatUpgrade implements Feature {
     private Optional<KatPlan> plan(SkyblockItem item) {
         var pet = item.pet().orElseThrow();
         var taming = values.get(ExpShare.TAMING).map(OptionalLong::of).orElseGet(OptionalLong::empty);
-        return table().from(pet).map(step -> KatPlan.of(pet, step, prices, values.get(SackStock.STOCK), taming));
+        return table().from(pet).map(step -> KatPlan.of(pet, step, prices, values.get(SackStock.STOCK), taming,
+                AuctionFees.claimRate(values)));
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
