@@ -379,7 +379,9 @@ public final class HoppityRabbits implements Feature {
         var lastEnd = SkyblockEvent.HOPPITYS_HUNT.current(now).end().minusSeconds(SkyblockCalendar.YEAR_SECONDS);
         boolean old = hitman.before(lastEnd);
         long eggs = hitman.eggsNow() + fill.taken();
-        if (hitman.eggs() >= 0) numbers.get(EGGS).set(eggs);
+        // After a Hunt nobody followed, the eggs last read are the least he can hold, and none read says nothing.
+        if (old && eggs == 0) numbers.get(EGGS).clear();
+        else if (hitman.eggs() >= 0) numbers.get(EGGS).set(eggs);
         if (hitman.purchased() >= 0) {
             numbers.get(SLOTS).set(hitman.purchased());
             numbers.get(MAX).set(hitman.max());

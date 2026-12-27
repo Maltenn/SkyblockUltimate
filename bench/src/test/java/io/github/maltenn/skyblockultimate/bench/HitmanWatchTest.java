@@ -176,6 +176,7 @@ class HitmanWatchTest {
         warp("hub", 1);
         game.ticks(40);
         assertEquals(Optional.empty(), value("items.hitman_open_slots"), "31 hours of eggs nobody followed");
+        assertEquals(Optional.empty(), value("items.hitman_eggs"), "nor that he holds none");
         now = HUNT.plusSeconds(SkyblockCalendar.YEAR_SECONDS + 100);
         warp("hub", 1);
         game.ticks(40);
