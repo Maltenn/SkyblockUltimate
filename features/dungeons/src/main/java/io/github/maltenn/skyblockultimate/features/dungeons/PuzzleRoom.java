@@ -6,7 +6,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Set;
 
 /**
- * The room of one puzzle, once {@link DungeonRooms} knows it. Its frame turns a place in the room into a
+ * The room of one puzzle, once {@link RoomReading} knows it. Its frame turns a place in the room into a
  * place in the world, so a solver need not search for it. Empty without room detection.
  */
 final class PuzzleRoom {

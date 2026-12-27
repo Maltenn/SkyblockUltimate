@@ -51,6 +51,7 @@ public final class RareRoom implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        RoomReading.READING.join(context);
         game = context.service(SkyblockState.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);

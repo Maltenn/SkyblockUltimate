@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -251,5 +252,65 @@ class SpeedrunRolesTest {
             wait(50);
             assertEquals("Right crystal again", next());
         }
+    }
+
+    private void off(String feature) {
+        settings.set(Setting.toggle("dungeons." + feature + ".enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+    }
+
+    /** The Team card is a card. Who plays what is known without it. */
+    @Test void theTeamCardOffKeepsTheRole() {
+        off("teammates");
+        team("Archer");
+        board("5s");
+        in(0, IN_ZERO);
+        assertEquals("rush", values.get(SpeedrunRoles.CURRENT).orElse(""));
+        assertEquals("Go to the key room", next());
+        assertEquals("archer", values.get(Teammates.MY_CLASS).orElseThrow());
+        assertTrue(values.get(TeamCard.KEY).isEmpty());
+        // Whoever keeps the reading going can go off, too.
+        off("copilot");
+        wait(5);
+        assertEquals("rush", values.get(SpeedrunRoles.CURRENT).orElse(""));
+        off("roles");
+        off("map");
+        wait(5);
+        assertTrue(values.get(MapMarks.ROSTER).isEmpty(), "nobody asks any more");
+    }
+
+    @Test void theDoorMarksOffStillCountsKeys() {
+        off("door_keys");
+        command("door");
+        team("Healer");
+        board("5s");
+        in(1, IN_ONE);
+        assertEquals("Wait at the Wither door", next());
+        // One key, two lines.
+        game.accept(chat("A Wither Key was picked up!"));
+        game.accept(chat("Player1 has obtained Wither Key!"));
+        wait(50);
+        assertEquals("Open the Wither door", next());
+        game.accept(chat("Player1 opened a WITHER door!"));
+        wait(50);
+        assertEquals("Wait at the Wither door", next());
+        assertTrue(values.get(DoorKeys.WITHER_KEYS).isEmpty());
+    }
+
+    /** The split times are a card, too. These tests run without them. */
+    @Test void bossJobsWithoutTheSplits() {
+        team("Berserk");
+        board("5m");
+        wait(10);
+        game.accept(chat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!"));
+        wait(50);
+        assertEquals("Right crystal, twice", next());
+        game.accept(chat(SplitCues.MAXOR.cue().examples().getFirst()));
+        wait(50);
+        assertEquals("Prepare the lights", next());
+        game.accept(chat(SplitCues.STORM.cue().examples().getFirst()));
+        wait(50);
+        assertEquals("", next());
     }
 }

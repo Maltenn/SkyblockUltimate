@@ -124,7 +124,7 @@ class ScoreCardOffTest {
         settings.set(Setting.toggle("dungeons.score.enabled", true), false);
         game.kernel().features().refresh();
         game.ticks(10);
-        assertEquals(Optional.empty(), values.get(DungeonRun.SCORE), "the score card is off");
+        assertEquals(Optional.empty(), values.get(DungeonCard.HOST), "the score card is off");
         assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR));
         sidebar("F5", "02m 01s");
         game.ticks(10);
@@ -145,6 +145,7 @@ class ScoreCardOffTest {
     void theCopilotStillSaysToEnterTheBoss() {
         play("dungeons.copilot");
         sidebar("F5", "04m 00s");
+        game.accept(DungeonsTest.tab("100", 50, 5, 0));
         game.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
         for (int i = 0; i < 40; i++) {
             now = now.plusMillis(50);

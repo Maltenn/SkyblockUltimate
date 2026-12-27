@@ -165,4 +165,28 @@ class CopilotReplayTest {
         off("copilot");
         expect("");
     }
+
+    /** Without the score card the run is not finished any sooner. */
+    @Test void theScoreCardOff() {
+        off("score");
+        board("10s");
+        game.accept(tab("50", 4, 3, 0));
+        game.accept(chat("The BLOOD DOOR has been opened!"));
+        game.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
+        expect("Find 4 more secrets");
+        game.accept(tab("100", 8, 3, 0));
+        expect("Enter the boss");
+        assertTrue(values.get(DungeonCard.HOST).isEmpty());
+        assertTrue(game.said().stream().noneMatch(s -> s.contains("reached")), "S and S+ are the card's own lines");
+    }
+
+    @Test void theTeamCardOff() {
+        off("teammates");
+        game.accept(tab("100", 8, 5, 0));
+        key();
+        expect("Open the Wither door · 4 m");
+        game.accept(chat(" ☠ Player2 was killed by Crypt Lurker and became a ghost."));
+        expect("");
+        assertTrue(values.get(TeamCard.KEY).isEmpty());
+    }
 }

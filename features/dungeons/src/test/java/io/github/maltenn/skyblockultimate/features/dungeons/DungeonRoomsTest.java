@@ -44,11 +44,10 @@ class DungeonRoomsTest {
                 hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 2, 0));
         var module = new GeneratedModule().modules().getFirst();
         var desc = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))).findFirst().orElseThrow();
-        var only = new FeatureDescriptor(desc.id(), desc.scope(), desc.rating(), desc.enabledByDefault(),
-                () -> new DungeonRooms(catalog), desc.settings());
         game = ReplayHarness.withServices(folder, InstantSource.system(),
-                new ModuleDescriptor(module.id(), Set.of(), List.of(only)));
+                new ModuleDescriptor(module.id(), Set.of(), List.of(desc)));
         values = game.kernel().services().get(Values.class);
+        RoomReading.CATALOGS.put(values, catalog);
         settings = game.kernel().services().get(Settings.class);
         settings.set(HUD, true);
         game.services().triggers().listen(Id.of("dungeons.room_entered"), events::add);

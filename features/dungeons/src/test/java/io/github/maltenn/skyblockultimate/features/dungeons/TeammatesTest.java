@@ -126,7 +126,7 @@ class TeammatesTest {
         settings.set(Setting.toggle("dungeons.teammates.enabled", true), false);
         game.kernel().features().refresh();
         assertEquals(Element.EMPTY, TeamCard.render(values));
-        assertTrue(values.get(SIZE).isEmpty());
+        assertEquals(4L, values.get(SIZE).orElseThrow(), "the map and the Next card still know the team");
         location("hub");
         settings.set(Setting.toggle("dungeons.teammates.enabled", true), true);
         game.kernel().features().refresh();
