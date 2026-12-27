@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -16,11 +15,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
-import java.util.Comparator;
 
+/** What a storage page holds, over its icon. */
 @RegisterFeature(id = "items.storage_preview")
 public final class StoragePreview implements Feature {
     private static final String ID = "items.storage_preview";
@@ -38,10 +35,6 @@ public final class StoragePreview implements Feature {
     private Prices prices;
     private InstantSource clock;
     private StorageStore store;
-    private ValuePublisher<Long> known;
-    private ValuePublisher<Long> free;
-    private ValuePublisher<Double> base;
-    private ValuePublisher<StorageStock> stock;
 
     @Override
     public void activate(FeatureContext context) {
@@ -52,17 +45,9 @@ public final class StoragePreview implements Feature {
         context.own(() -> hover.close());
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
-        Values values = context.service(Values.class);
-        known = context.own(values.publish(KNOWN));
-        free = context.own(values.publish(FREE));
-        base = context.own(values.publish(BASE));
-        stock = context.own(values.publish(StorageStock.STOCK));
-        context.on(PricesUpdated.class, event -> {
-            rehover();
-            publish();
-        });
+        StorageReading.READING.join(context);
+        context.on(PricesUpdated.class, event -> rehover());
         store = StorageStore.open(context, this::changed);
-        publish();
     }
 
     private void rehover() {
@@ -71,27 +56,8 @@ public final class StoragePreview implements Feature {
     }
 
     private void changed() {
-        if (store == null) return;
         // Identical overview icons can otherwise replay the old profile's card for a second.
-        if (!store.ready()) rehover();
-        publish();
-    }
-
-    private void publish() {
-        if (!store.ready()) {
-            known.clear();
-            free.clear();
-            base.clear();
-            stock.clear();
-            return;
-        }
-        // Rift Storage and the vault hold other things than the storage these values describe, so they are left out.
-        var pages = store.pages().stream().filter(page -> page.id().kind().storage()).toList();
-        known.set((long) pages.size());
-        free.set(pages.stream().mapToLong(StoragePage::free).sum());
-        base.set(pages.stream().mapToDouble(page -> page.value(prices::worthOf).coins()).sum());
-        stock.set(new StorageStock(pages.stream().sorted(Comparator.comparing(page -> page.id().key()))
-                .map(StoragePage::stock).toList()));
+        if (store != null && !store.ready()) rehover();
     }
 
     private Element hover(Menu menu, MenuItem item, boolean shift) {

@@ -169,6 +169,8 @@ public final class CollectionLog implements Feature {
         // Last: what the other features still held arrives first.
         context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> bookWithoutName());
         context.scheduler().every(10, this::tick);
+        // Last, so that it closes first: what it still holds belongs in the log.
+        RareDrops.READING.join(context);
     }
 
     private void drops(FeatureContext context, String trigger, String itemField, String countField) {

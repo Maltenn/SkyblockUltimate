@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns.Entry;
+import io.github.maltenn.skyblockultimate.api.item.AbilityTimers;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -27,7 +27,7 @@ class CooldownSlotsTest {
     private final SkyblockItem staff = ItemReader.read(ItemReader.parseJson("{\"id\":\"STAFF\"}"),
             "Staff", List.of(), 1).orElseThrow();
     private ReplayHarness harness;
-    private ValuePublisher<AbilityCooldowns> timers;
+    private AbilityTimers timers;
     private long now;
 
     @BeforeEach
@@ -36,8 +36,8 @@ class CooldownSlotsTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
-        timers = harness.session().values().publish(AbilityCooldowns.COOLDOWNS);
-        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 0, 10000))));
+        timers = AbilityTimers.READING.running(harness.session().values()).orElseThrow();
+        timers.show(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 0, 10000))));
     }
 
     private void dropCache() {
@@ -74,7 +74,7 @@ class CooldownSlotsTest {
         assertTrue(values.get(CooldownSlots.HELD).isEmpty());
         assertTrue(values.get(CooldownSlots.LEFT).isEmpty());
         assertEquals(true, values.get(CooldownSlots.READY).orElseThrow());
-        timers.set(new AbilityCooldowns(List.of()));
+        timers.show(new AbilityCooldowns(List.of()));
         dropCache();
         assertEquals(new ItemBar(1, SlotText.GREEN), slots.bar(staff).orElseThrow());
         assertEquals(List.of(new TooltipLine("Wave: ready", TooltipLine.GREEN)),
@@ -101,7 +101,7 @@ class CooldownSlotsTest {
         assertEquals("9s", slots.decoration(staff, Optional.empty()).orElseThrow().text().orElseThrow());
         // A new cast shows in the next frame.
         now = 1010;
-        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 1010, 31010))));
+        timers.show(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 1010, 31010))));
         assertEquals("30s", slots.decoration(staff, Optional.empty()).orElseThrow().text().orElseThrow());
         assertEquals(0, slots.bar(staff).orElseThrow().fill());
     }
@@ -117,15 +117,15 @@ class CooldownSlotsTest {
         harness.ticks(2);
         assertTrue(!slots.hasMovingBars());
         now = 20_000;
-        timers.set(new AbilityCooldowns(List.of(new Entry("Swing", "STAFF", 20_000, 20_500))));
+        timers.show(new AbilityCooldowns(List.of(new Entry("Swing", "STAFF", 20_000, 20_500))));
         assertTrue(!slots.hasMovingBars(), "below min_seconds");
-        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 20_000, 25_000))));
+        timers.show(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 20_000, 25_000))));
         assertTrue(slots.hasMovingBars());
         harness.kernel().settings().set(CooldownSlots.BAR, false);
         assertTrue(!slots.hasMovingBars());
         harness.kernel().settings().reset(CooldownSlots.BAR);
         assertTrue(slots.hasMovingBars());
-        timers.clear();
+        timers.show(null);
         assertTrue(!slots.hasMovingBars());
         assertTrue(harness.errors().isEmpty());
     }
@@ -163,11 +163,11 @@ class CooldownSlotsTest {
     @Test
     void unheldExpirySurvivesAnEmptySnapshotButNotAStoppedTracker() {
         now = 10000;
-        timers.set(new AbilityCooldowns(List.of()));
+        timers.show(new AbilityCooldowns(List.of()));
         var values = harness.session().values();
         values.publish(SkyblockValues.HELD_ITEM).set(staff);
         assertEquals(true, values.get(CooldownSlots.READY).orElseThrow());
-        timers.clear();
+        timers.show(null);
         assertTrue(values.get(CooldownSlots.READY).isEmpty());
         assertTrue(harness.services().tooltips().lines(staff).isEmpty());
     }
@@ -177,11 +177,11 @@ class CooldownSlotsTest {
         var values = harness.session().values();
         values.publish(SkyblockValues.HELD_ITEM).set(staff);
         now = 1250;
-        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 0, 4000))));
+        timers.show(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 0, 4000))));
         assertEquals(2.8, values.get(CooldownSlots.LEFT).orElseThrow());
         harness.kernel().settings().set(CooldownSlots.READY_FLASH, false);
         now = 4000;
-        timers.set(new AbilityCooldowns(List.of()));
+        timers.show(new AbilityCooldowns(List.of()));
         assertTrue(values.get(CooldownSlots.READY).isEmpty());
         assertTrue(harness.services().slotOverlays().bar(staff).isEmpty());
     }

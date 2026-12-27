@@ -397,7 +397,7 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
 and `generic_warn` default off. An empty hand counts as the right tool while Sun's Grasp is worn, known once
-Stats & Equipment was open with `items.equipment` on. `generic_warn` adds a suggestion for general-purpose Garden tools. Warnings repeat
+Stats & Equipment was open. `generic_warn` adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
 
 **Farming Toolkit.** Each tool in that menu carries a small picture of its crop, since all hoes look alike

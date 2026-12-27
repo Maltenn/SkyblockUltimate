@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -85,6 +84,7 @@ class SackPinsTest {
     private void enabled(String feature, boolean on) {
         settings.set(Setting.toggle(feature + ".enabled", true), on);
         game.kernel().features().refresh();
+        game.ticks(2);
     }
 
     private void cleared() {
@@ -234,22 +234,21 @@ class SackPinsTest {
     }
 
     @Test
-    void mirrorNeverWritesEvenWhileOwnerIsOff() {
+    void countsGoOnWhileSackContentsIsOff() {
         mining(42);
         enabled("items.sack_contents", false);
-        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("items.sack_contents"));
-        String slug = tracker.label("sacks").orElseThrow();
-        var keys = List.of("sacks", "meta", "sack." + slug);
-        var before = keys.stream().map(tracker::label).toList();
-        enabled("items.sack_pins", false);
-        enabled("items.sack_pins", true);
         assertEquals("Coal 42", values.get(TEXT).orElseThrow());
         mining(120);
         move("+4");
         assertEquals("Coal 124", values.get(TEXT).orElseThrow());
+        enabled("items.sack_pins", false);
+        enabled("items.sack_pins", true);
+        assertEquals("Coal 124", values.get(TEXT).orElseThrow(), "what was counted meanwhile is saved");
         game.services().triggers().fire(Id.of("items.sacks_forget"), Map.of());
         cleared();
-        assertEquals(before, keys.stream().map(tracker::label).toList());
+        enabled("items.sack_pins", false);
+        enabled("items.sack_pins", true);
+        assertEquals("", values.get(TEXT).orElseThrow(), "and forgotten on request");
     }
 
     @Test

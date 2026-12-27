@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -125,6 +126,7 @@ public final class BankInterest implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        CookieBuff.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Entry;
@@ -45,6 +46,10 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
     @Override
     public void activate(FeatureContext context) {
         this.context = context;
+        // Ready-made lines show these, whether or not their own cards are on.
+        AccessoryReading.READING.join(context);
+        CookieBuff.READING.join(context);
+        QuiverReading.READING.join(context);
         settings = context.service(Settings.class);
         lines = context.service(SidebarLines.class);
         editor = context.service(ListEditor.class);

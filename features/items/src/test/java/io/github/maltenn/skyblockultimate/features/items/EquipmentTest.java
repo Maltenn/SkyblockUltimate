@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static io.github.maltenn.skyblockultimate.features.items.WornReaderTest.*;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -266,5 +267,20 @@ class EquipmentTest {
         assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Value", Format.coins(1_000_000 + coins)).toString()), "kept");
         game.kernel().settings().set(Equipment.VALUES, false);
         assertFalse(feature.panel(INVENTORY).toString().contains("Value"));
+    }
+
+    /** The inventory card, the farming tool check and the ready check read the same pieces. */
+    @Test
+    void othersStillKnowThePiecesWithoutThePanel() {
+        start();
+        profile("Apple", 1);
+        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        open(stats());
+        var worn = game.session().values().get(EquipmentSnapshot.KEY).orElseThrow();
+        assertEquals("MOLTEN_NECKLACE", worn.ids().get("necklace"));
+        assertEquals("MANTICORE_CLAW", worn.ids().get("gloves"));
+        assertEquals(Size.ZERO, panelSize());
     }
 }

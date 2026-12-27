@@ -93,9 +93,6 @@ public final class SackPins implements Feature {
     private PinBoard board = new PinBoard();
     /** Rates cover up to an hour of changes. */
     private static final AcrossWarps<PinBoard> BOARDS = new AcrossWarps<>(PinBoard::new);
-    /** The counts go on here while Sack contents is off and saves none. */
-    private static final class Mirror { private SackBook book; }
-    private static final AcrossWarps<Mirror> MIRRORS = new AcrossWarps<>(Mirror::new);
     private final List<SackMessage.Early> early = new ArrayList<>();
     private SkyblockState state;
     private Values values;
@@ -104,6 +101,8 @@ public final class SackPins implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        // It saves the counts that the pins start from.
+        SackCounts.READING.join(context);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
@@ -111,7 +110,7 @@ public final class SackPins implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         state = context.service(SkyblockState.class);
-        saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
+        saved = context.service(Trackers.class).tracker(SackCounts.TRACKER);
         values = context.service(Values.class);
         value = context.own(values.publish(VALUE));
         count = context.own(values.publish(COUNT));
@@ -139,7 +138,6 @@ public final class SackPins implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
             if (board != null) board.forget();
-            MIRRORS.of(values).book = null;
             reset(profile);
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
@@ -173,10 +171,7 @@ public final class SackPins implements Feature {
         var waiting = List.copyOf(early);
         reset(id);
         board = BOARDS.of(values, id);
-        var mirror = MIRRORS.of(values, id);
-        if (mirror.book != null && !settings.get(SackBook.SAVED)) book = mirror.book;
-        else restore();
-        mirror.book = book;
+        restore();
         refresh(Map.of());
         for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
         state.menu().ifPresent(this::menu);

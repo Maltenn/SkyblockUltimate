@@ -62,8 +62,8 @@ class EverydayPatternsTest {
         for (var owner : List.of(
                 NavPatterns.class, AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
                 BridgePatterns.class, CalcSigns.class, ChatAlerts.class, PetLinePatterns.class, ChatChannelPatterns.class, PartyPatterns.class, ProfileIconPatterns.class,
-                ChatFormatPatterns.class, CompactPatterns.class, CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
-                io.github.maltenn.skyblockultimate.api.item.AbilityLore.class,
+                ChatFormatPatterns.class, CompactPatterns.class, EffectPatterns.class, ElectionReadings.class,
+                io.github.maltenn.skyblockultimate.api.item.AbilityLore.class, io.github.maltenn.skyblockultimate.api.item.AbilityTimers.class,
                 ExtraStatPatterns.class, FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class, SpookyPatterns.class,
                 FrozenTreasurePatterns.class, GiftPatterns.class, BeachBallPatterns.class,
                 DicePatterns.class, BankPatterns.class,

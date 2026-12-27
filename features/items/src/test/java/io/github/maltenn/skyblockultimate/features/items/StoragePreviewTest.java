@@ -252,4 +252,23 @@ class StoragePreviewTest {
         open("Storage", 54, icon(10, "ender_chest"), icon(11, "ender_chest"));
         assertTrue(hover(10, false).contains("NPC"));
     }
+
+    /** Net worth, shopping lists and Mineshaft supplies count on the pages. */
+    @Test
+    void othersStillKnowThePagesWithoutTheHover() {
+        start();
+        profile("Apple", 1);
+        game.kernel().settings().set(Setting.toggle("items.storage_preview.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        open("Ender Chest (2/9)", 54, diamonds(2));
+        assertEquals("DIAMOND", entries().getFirst().priceKey());
+        assertEquals(16.0, values.get(StoragePreview.BASE).orElseThrow());
+        contents(diamonds(32));
+        now += 5000;
+        contents(icon(0, "arrow"), diamonds(32));
+        assertEquals(32, entries().getFirst().count());
+        open("Storage", 54, icon(9, "ender_chest"), icon(10, "ender_chest"));
+        assertEquals("", hover(10, false).strip());
+    }
 }

@@ -335,7 +335,7 @@ class NpcShopProfitTest {
 
     @Test
     void profileLineAfterAWarpKeepsTheStock() {
-        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
+        sacksOff();
         game.warp("mini2B", "hub", "Apple", "11111111-1111-1111-1111-111111111111");
         // The inventory of the new connection is read before the server names the profile.
         game.accept(new Facts.Connection(true));
@@ -355,6 +355,12 @@ class NpcShopProfitTest {
         game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false));
     }
 
+    private void sacksOff() {
+        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch")) {
+            settings.set(Setting.toggle("items." + feature + ".enabled", true), false);
+        }
+    }
+
     @Test
     void countsWhatIsOnHand() {
         var shop = menu(Menu.UNKNOWN, "Fear Mongerer", ring);
@@ -363,7 +369,7 @@ class NpcShopProfitTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(3, candy(50))));
         // Sacks not read yet: too few in the inventory proves nothing.
         assertFalse(lines(ring, false).stream().anyMatch(line -> line.startsWith("Missing")));
-        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
+        sacksOff();
         game.kernel().features().refresh();
         try (var sacks = game.session().values().publish(SackStock.STOCK)) {
             sacks.set(new SackStock(List.of(new SackStock.Entry("Green Candy", Optional.of("GREEN_CANDY"), 10, true, 0))));

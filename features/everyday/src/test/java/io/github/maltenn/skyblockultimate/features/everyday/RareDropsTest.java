@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import static io.github.maltenn.skyblockultimate.features.everyday.ChatAlerts.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -171,5 +172,35 @@ class RareDropsTest {
         chat("RARE DROP! (2x Coal)");
         assertEquals(20, values.get(VALUE).orElseThrow());
         assertTrue(values.get(DropCard.VIEW).orElseThrow().content().toString().contains("NPC"));
+    }
+
+    /** Diana's loot, Diana Magic Find and the Collection log count the same drops. */
+    @Test
+    void dropsStillCountForOthersWithTheAlertsOff() {
+        settings.set(ANIMATION, true);
+        settings.set(LINE, true);
+        settings.set(CollectionLog.BANNER, "off");
+        chat(CORE);
+        game.ticks(20);
+        drops.clear();
+        var before = List.copyOf(game.said());
+        int alerts = game.alerts().size();
+        settings.set(Setting.toggle("everyday.chat_alerts.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        long filled = values.get(CollectionLog.FILLED).orElseThrow();
+        chat("CRAZY RARE DROP! (Scythe Blade) (+140% ✯ Magic Find)");
+        game.ticks(20);
+        assertEquals(1, drops.size());
+        assertEquals("Scythe Blade", drops.getFirst().get("item"));
+        assertEquals(1L, drops.getFirst().get("count"));
+        assertEquals(140L, drops.getFirst().get("magic_find"));
+        assertEquals(false, drops.getFirst().get("lootshare"));
+        assertEquals(filled + 1, values.get(CollectionLog.FILLED).orElseThrow());
+        assertEquals(before, game.said(), "no title, line or chat");
+        assertEquals(alerts, game.alerts().size(), "and no sound");
+        assertTrue(values.get(SESSION).isEmpty());
+        assertTrue(values.get(DropCard.VIEW).isEmpty());
+        assertEquals(1.0, game.services().trackers().tracker(Id.of("everyday_drops")).total("drops"));
     }
 }

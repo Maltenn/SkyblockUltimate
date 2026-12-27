@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.PiggyPatterns;
@@ -21,7 +22,6 @@ import java.util.Set;
  */
 final class DeathCoins {
     private static final double SHARE = 0.1;
-    private static final ValueKey<Long> COOKIE = ValueKey.of("cookie.seconds_left", Long.class);
     /** Dying costs nothing here (docs/game/economy-minions.md, Coins and purse). */
     private static final Set<String> FREE = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts", "safari");
     private static final Set<String> CALM = Set.of("hub", "dungeon_hub", "private_island", "garden");
@@ -68,7 +68,7 @@ final class DeathCoins {
 
     /** Whether the Cookie Buff runs, or null while the game has not said. */
     Boolean cookie() {
-        Long seconds = values.get(COOKIE).orElse(null);
+        Long seconds = values.get(CookieBuff.SECONDS).orElse(null);
         return seconds == null ? null : seconds > 0;
     }
 

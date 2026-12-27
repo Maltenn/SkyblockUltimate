@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
-import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -33,10 +32,11 @@ public final class LevelCost implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SkillReading.READING.join(context);
         values = context.service(Values.class);
         player = context.service(PlayerPosition.class);
         prices = context.service(Prices.class);
-        skills = new SkillBook(context.service(Trackers.class).tracker(Id.of("skill_levels")));
+        skills = new SkillBook(context.service(Trackers.class).tracker(SkillReading.LEVELS));
         icon = null;
         context.own(context.service(Tooltips.class).addMenu(context.featureId(), (menu, item) -> lines(item)));
     }

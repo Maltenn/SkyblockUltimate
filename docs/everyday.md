@@ -820,6 +820,9 @@ limit. The end of a dungeon or Kuudra run repeats the reminder if still low. The
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
 
+The arrows are counted with the feature off too: Kuudra's arrow check and the ready-made Arrows line of the scoreboard
+ask for them. Then there is no card, no slot count, no warning and no `quiver.low`.
+
 While a bow is held the last hotbar slot shows arrows as a stack of 64 at most. `everyday.quiver.slot` (on)
 writes the whole quiver there, such as **1.9k**, in red from `warn_at` down.
 
@@ -867,6 +870,9 @@ after a game start is the baseline for the first and third. A warp between two r
 Check which of the two names stands on the bag and breakdown, the Redstone lock, the selected
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
 dungeon doubling appears in the menus. See [the pattern list](game-state.md#accessory-power).
+
+The bag and Maxwell are read with the feature off too, for Power Stones, the profile and the scoreboard: the values and
+triggers stay, the card, the alert, the tooltip line and the slot marks go.
 
 [What to buy next: items.accessories](prices.md#accessory-helper-926-itemsaccessories)
 
@@ -1604,13 +1610,14 @@ and `cooldowns.next_seconds_left` (Double, zero when idle). `cooldowns.state` is
 `api.item.AbilityCooldowns.COOLDOWNS` snapshot, updated on start, correction and expiry.
 `forItem(id)` returns the soonest entry with ability, item ID, start and ready times in
 milliseconds. `cooldowns.used` carries `ability`, `item`, `seconds` and `cooldowns.ready`
-carries `ability`, `item`. Display limits do not filter these. The optional mining row reads
+carries `ability`, `item`. Display limits do not filter these, and they go on with the card off while
+[Cooldowns on slots](prices.md#ability-cooldowns-on-slots-365) is on. The optional mining row reads
 `mining.ability` and `mining.ability_left` and measures progress from the first observed
 remaining time. Mining owns its alerts. It contributes no item values or triggers.
 
 | Setting under `everyday.cooldowns` | Default | Effect |
 | --- | --- | --- |
-| `enabled` | true | Track item cooldowns |
+| `enabled` | true | Show the card and the ready alerts |
 | `title` | false | One-second ready title |
 | `sound` | false | Ready ping |
 | `alert_min_seconds` | 10 | Minimum total duration for title and sound (0–600) |
@@ -2920,7 +2927,7 @@ Equipment independently in `/sbu hud`. Each has a preview. The vanilla hotbar an
   card stays hidden. The first reading after a warp sets a baseline.
 - Armor and Equipment start side by side under the chat, Inventory beside the hotbar at the right; on a
   screen too narrow for that it moves up, never over the bars.
-- Keep `items.equipment` on and open Stats & Equipment or the equipped set in Equipment
+- Open Stats & Equipment or the equipped set in Equipment
   Sets. These are the last menu readings, so reopen after a change. Unknown slots never
   count as missing. Readings follow the equipment island settings and clear on profile
   change. The HUD ignores equipment inferred from chat.
@@ -3003,7 +3010,8 @@ parentheses stays part of the item. Lines containing a colon are ignored.
 All settings below start with `everyday.chat_alerts.`. Set `drops` to `off`, `rare`,
 `very_rare` (default) or `crazy_rare`. Pets have their own `pets` switch (on).
 `always` and `never` take comma-separated exact item names, ignoring case. Both start
-empty. A name on both lists stays silent. These settings gate the title, sound and
+empty. With the feature off, the Collection log and Diana still count every drop.
+A name on both lists stays silent. These settings gate the title, sound and
 local line together. Rules still receive every drop.
 
 - `title_text` defaults to `{name}{doubled_text}`. The title lasts three seconds. Pets and CRAZY RARE

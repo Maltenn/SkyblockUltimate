@@ -277,8 +277,9 @@ class ItemsWarpTest {
         settings.set(SackPins.ITEMS, "Coal");
         settings.set(SackWatch.ITEMS, "Coal");
         coalSack();
-        settings.set(SackBook.SAVED, false);
+        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
         game.kernel().features().refresh();
+        game.ticks(2);
         sacks(50);
         assertTrue(get(SackPins.TEXT).contains("150"), get(SackPins.TEXT));
         String watch = get(SackWatch.TEXT);
