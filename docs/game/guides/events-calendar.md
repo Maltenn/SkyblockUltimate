@@ -62,12 +62,12 @@ Year 534 began on 12-25 13:55. It is the **[Year of the Seal](#seal)**, until 12
 
 | Legendary at | Pet | Coins | Items | Skill it levels with |
 | --- | --- | --- | --- | --- |
-| 2026-12-26 20:55 | Lion | 15M | 1,024 Enchanted Raw Beef | Foraging |
 | 2026-12-29 10:55 | Monkey | 18M | 512 Enchanted Jungle Log | Foraging |
 | 2027-01-01 00:55 | Elephant | 15M | 512 Enchanted Dark Oak Log | Farming |
 | 2027-01-03 14:55 | Giraffe | 10M | 512 Enchanted Acacia Log | Foraging |
 | 2027-01-06 04:55 | Blue Whale | 10M | 8 Enchanted Cooked Cod | Fishing |
 | 2027-01-08 18:55 | Tiger | 15M | 1,024 Enchanted Raw Chicken | Combat |
+| 2027-01-11 08:55 | Lion | 15M | 1,024 Enchanted Raw Beef | Foraging |
 
 Each one returns after three years (15.5 days). Lower rarities cost 10,000 (Common), 25,000, 100,000 and 1M coins (Epic) plus fewer items.
 **Compare with the Auction House first,** and buy the items before he comes. As an Abiphone contact (64 Silent Pearls) Oringo tells you the three pets one hour early.

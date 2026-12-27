@@ -35,7 +35,7 @@
 | 7. Long goals | Everything in "Skill, progress or rare drops" | the rest |
 
 **Three clocks to watch:**
-- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2026-12-26 20:55 and 2026-12-29 10:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
+- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2026-12-29 10:55 and 2027-01-01 00:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
 - **Dalir** needs cult meetings of 5 real minutes, see below.
 - **Einary's hoodie** is free from Generow until 31 December if you have gifted 350 different players.
 

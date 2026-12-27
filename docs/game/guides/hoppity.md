@@ -23,7 +23,7 @@
 7. **Spend on the accessory line first**, then Time Tower, Coach and Shrine.
 8. **The real reward is 285 SkyBlock XP**, a Legendary accessory and Zorro's Cape. As a coin source it is weak: at most about half a million a day.
 
-**The next Hunts (UTC):** 2026-12-25 13:55, 12-30 17:55, 2027-01-04 21:55, 01-10 01:55, 01-15 05:55. Each lasts 31 hours, one starts every 5 days and 4 hours.
+**The next Hunts (UTC):** 2026-12-30 17:55, 2027-01-04 21:55, 01-10 01:55, 01-15 05:55, 01-20 09:55. Each lasts 31 hours, one starts every 5 days and 4 hours.
 
 ## How the factory makes chocolate
 
