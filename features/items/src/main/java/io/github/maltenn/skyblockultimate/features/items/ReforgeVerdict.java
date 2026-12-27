@@ -65,8 +65,8 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         }
         if (current.flatMap(Reforge::stone).isPresent()) return stone(item, current.get(), job, row, options, cata, card);
         var picks = row.get();
-        var stones = stones(item, picks, options, cata);
         var rolls = usable(picks.rolls().stream(), options, cata);
+        var stones = stones(item, picks, options, cata).stream().filter(stone -> grownEnough(stone, current, picks, options, cata)).toList();
         var roll = rolls.stream().map(Option::reforge).findFirst();
         boolean good = current.filter(picks::good).isPresent();
         boolean replace = picks.stoneFirst() && !stones.isEmpty()
@@ -145,6 +145,17 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
                     Optional.empty(), Optional.empty());
         }
         return unsure(Optional.of(current), Optional.empty());
+    }
+
+    /**
+     * A stone whose stat grows with the Catacombs level is below a good roll at a low level: Ancient gives up Fierce's
+     * Crit Damage and has it back from about level 14. With the level known it has to be no worse in numbers.
+     */
+    private static boolean grownEnough(Option stone, Optional<Reforge> current, Row picks, Options options, OptionalInt cata) {
+        if (cata.isEmpty() || current.flatMap(picks::pick).isEmpty()
+                || ReforgeJobs.bonus(stone.reforge()).filter(bonus -> !bonus.stat().isEmpty()).isEmpty()) return true;
+        var now = options.get(current.get());
+        return now == null || stone.score() >= now.score();
     }
 
     private static ReforgeVerdict unsure(Optional<Reforge> current, Optional<Option> locked) {

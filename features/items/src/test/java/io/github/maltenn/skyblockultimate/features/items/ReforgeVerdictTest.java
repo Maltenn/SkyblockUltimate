@@ -60,6 +60,11 @@ class ReforgeVerdictTest {
             Berserk Guide, middle | SHADOW_ASSASSIN_CHESTPLATE | EPIC DUNGEON CHESTPLATE | Fierce | 30 | 24 | Strength: +33 (+8); Crit Damage: +41% (+16%) | Ancient
             Berserk Guide, late | POWER_WITHER_LEGGINGS | LEGENDARY DUNGEON LEGGINGS | Ancient | 40 | 35 | Strength: +65 (+25); Crit Damage: +65% (+35%) | fits
             Berserk Guide, cloak | VANQUISHED_BLAZE_BELT | LEGENDARY BELT | Blended | 30 | 24 | Strength: +12 (+2) | fits
+            ours: item-upgrades.md, a mage's belt | MOLTEN_BELT | EPIC BELT | Brilliant | 10 | 3 | Health: +58 (+3); Strength: +20; Intelligence: +6 (+6) | -
+            ours: item-upgrades.md, a tank's belt | MOLTEN_BELT | EPIC BELT | Colossal | 10 | 3 | Health: +63 (+8); Defense: +43 (+8); Strength: +20 | fits
+            ours: gear-progression.md, F6 tank | NECROMANCER_LORD_CHESTPLATE | LEGENDARY DUNGEON CHESTPLATE | none | 10 | 12 | Health: +320; Defense: +250; Intelligence: +40 | Titanic
+            A sword, not a staff | ZOMBIE_SOLDIER_CUTLASS | EPIC DUNGEON SWORD | none | 5 | 5 | Damage: +110; Strength: +60 | Spicy
+            Berserk Guide, Catacombs too low for Ancient | SHADOW_ASSASSIN_CHESTPLATE | EPIC DUNGEON CHESTPLATE | Fierce | 24 | 5 | Strength: +33 (+8); Crit Damage: +39% (+14%) | fits
             Ultimate Guide, equipment | ARACHNE_BELT | EPIC BELT | none | 10 | 3 | Strength: +10 | Menacing
             Reforging Guide, first sword | UNDEAD_SWORD | COMMON SWORD | none | 5 | 0 | Strength: +10 | Spicy
             Reforging Guide, early Catacombs | LIVID_DAGGER | LEGENDARY DUNGEON SWORD | Spicy | 25 | 20 | Strength: +70 (+10) | Fabled
@@ -212,6 +217,16 @@ class ReforgeVerdictTest {
         assertFalse(none.toString().contains("670k"), none.toString());
         assertFalse(none.toString().contains("no price"), none.toString());
         assertTrue(none.get(1).text().contains("from Necron"), none.toString());
+    }
+
+    /** Hypixel's item list writes FROGGLES_DIAMOND where the data's source writes DIAMOND_FROGGLES. */
+    @Test void aReforgeOfOneItemGoesByTheIdTheGameUses() {
+        var geometric = ReforgeTable.named("Geometric").orElseThrow();
+        for (String id : List.of("FROGGLES", "FROGGLES_SILVER", "FROGGLES_GOLD", "FROGGLES_DIAMOND")) {
+            assertTrue(ReforgeTable.specific(id), id);
+            assertTrue(ReforgeTable.valid(piece(id, "none", "LEGENDARY HELMET", "Fishing Speed: +10")).contains(geometric), id);
+        }
+        assertFalse(ReforgeTable.valid(piece("DIVER_HELMET", "none", "EPIC HELMET", "Defense: +90")).contains(geometric));
     }
 
     @Test void everyRowOfTheTablesIsUsable() {
