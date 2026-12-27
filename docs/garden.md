@@ -1530,6 +1530,24 @@ means Overbloom or Farming Fortune. Check which tools still give tier lines outs
 fever, CRAZY RARE and PRAY TO RNGESUS, and saved labels after restarting the game.
 There is no current reference for “Dicer dropped” and no pattern for it.
 
+## Voter's Badge progress (garden.mayor_badge)
+
+Serve 1, 3, 5 and 8 different mayor visitors for badges worth +3, +6, +9 and +12 votes.
+The offer panel shows whether the mayor is new, how many you have served and the next
+target. The Visitor's Logbook lists **Not served** (zero accepted) separately from
+**Not seen** (no count yet). At eight, the next target disappears.
+
+The eight are Aatrox, Cole, Diana, Diaz, Finnegan, Foxy, Marina and Paul. If the current
+mayor has a confirmed zero, hover their icon in Calendar and Events. Give them a
+Bachelor's Rose at the Community Center to invite them. Only the mayor in office can
+take the invitation. [Your vote](game/guides/mayors.md) covers the badges and rose.
+
+Progress stays with the profile across warps. A positive offer count or a legendary
+acceptance in your Garden confirms service permanently. The Logbook reader also
+uses positive counts across pages, pending a recording of a mayor entry. Neither
+an unread page nor refusing an offer proves a zero. The feature starts on and works
+independently of Visitor log and offer prices.
+
 ## Visitor log (garden.visitor_log)
 
 Enabled by default in the Garden. Each server confirmation counts one acceptance, even
