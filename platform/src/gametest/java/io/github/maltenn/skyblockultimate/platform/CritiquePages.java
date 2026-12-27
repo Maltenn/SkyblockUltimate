@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
-import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -468,7 +467,6 @@ final class CritiquePages {
     }
 
     private void rooms() {
-        var info = new Subscription[1];
         context.runOnClient(c -> {
             settings().set(ROOMS, false);
             settings().set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||;"
@@ -480,9 +478,8 @@ final class CritiquePages {
             mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                     List.of(GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: 1m 12s"))));
             mod.kernel().features().refresh();
-            var room = mod.kernel().services().get(Values.class).publish(DungeonRooms.INFO);
-            info[0] = room;
-            room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
+            DungeonRooms.show(mod.kernel().services().get(Values.class),
+                    new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
         });
         context.waitTicks(10);
         try {
@@ -492,7 +489,7 @@ final class CritiquePages {
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(c -> {
-                info[0].close();
+                DungeonRooms.show(mod.kernel().services().get(Values.class), null);
                 settings().reset(RoomMarks.SAVED);
                 settings().set(ROOMS, true);
                 purse();

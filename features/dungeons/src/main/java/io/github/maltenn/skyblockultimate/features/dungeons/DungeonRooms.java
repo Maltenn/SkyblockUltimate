@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.annotation.Internal;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
@@ -53,6 +54,14 @@ public final class DungeonRooms implements Feature {
         context.own(values.observe(SECRETS, _ -> draw()));
         context.own(values.observe(RoomReading.SEEN, _ -> draw()));
         draw();
+    }
+
+    /** Names this room instead of the one that was found, until null: for tests and pictures. */
+    @Internal
+    public static void show(Values values, RoomInfo room) {
+        var reading = RoomReading.READING.running(values);
+        if (room == null) reading.ifPresent(r -> r.show(null));
+        else reading.orElseThrow().show(room);
     }
 
     private void draw() {

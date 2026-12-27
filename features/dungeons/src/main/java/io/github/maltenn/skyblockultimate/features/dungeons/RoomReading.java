@@ -49,6 +49,8 @@ final class RoomReading implements Feature {
     private RoomCore.Core last;
     private int baseline;
     private long tick;
+    /** A made-up room of a test or a picture. */
+    private RoomInfo shown;
 
     @Override public void activate(FeatureContext context) {
         mobs = context.service(Mobs.class);
@@ -92,6 +94,11 @@ final class RoomReading implements Feature {
         dirty = true;
     }
 
+    void show(RoomInfo room) {
+        shown = room;
+        reset(boss);
+    }
+
     private void checkRun() {
         String now = values.get(SkyblockValues.SERVER).orElse(null);
         String level = values.get(DungeonRun.FLOOR).orElse(null);
@@ -122,6 +129,7 @@ final class RoomReading implements Feature {
         dirty = true;
         for (var output : List.of(name, type, shape, rotation, secrets, crypts, count, core, info, table))
             output.clear();
+        if (shown != null) info.set(shown);
     }
 
     private boolean available() {
@@ -129,6 +137,7 @@ final class RoomReading implements Feature {
     }
 
     private void update() {
+        if (shown != null) return;
         tick += 5;
         checkRun();
         if (boss) return;
