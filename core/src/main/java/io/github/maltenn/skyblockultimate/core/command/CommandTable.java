@@ -441,7 +441,9 @@ public final class CommandTable {
             cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("pause", "Stop counting, or go on")
-                    .form("reset <tracker>", "Its session back to zero", "reset skills"),
+                    .form("reset <tracker>", "Its session back to zero", "reset skills")
+                    .form("copy", "Second account in a co-op: copy the first one's numbers")
+                    .form("copy no", "Keep your own after all"),
             cmd("diana", Group.TRACK, "Past Diana events").also("mythological", "burrows")
                     .needs("world.diana_history", SKYBLOCK).same(Map.of("share", "copy"))
                     .form("", "Open or close them").form("<year>", "One year", "412")

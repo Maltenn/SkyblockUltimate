@@ -316,6 +316,8 @@ final class SbuCommands {
                 .then(ClientCommands.literal("tracker").executes(ctx -> listTrackers(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listTrackers(ctx, mod)))
                         .then(ClientCommands.literal("pause").executes(ctx -> pauseTrackers(ctx, mod)))
+                        .then(ClientCommands.literal("copy").executes(ctx -> copyTrackers(ctx, mod, true))
+                                .then(ClientCommands.literal("no").executes(ctx -> copyTrackers(ctx, mod, false))))
                         .then(ClientCommands.literal("reset")
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
@@ -1360,6 +1362,19 @@ final class SbuCommands {
         trackers.setPaused(!trackers.paused());
         say(ctx, trackers.paused() ? "Trackers paused. Go on with /sbu tracker pause" : "Trackers go on");
         return 1;
+    }
+
+    private static int copyTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, boolean wanted) {
+        try {
+            boolean second = mod.services().trackers().copyOther(wanted);
+            say(ctx, !second ? "Only for a second account in the same co-op. This profile's numbers are yours already"
+                    : wanted ? "Restart the game to start from a copy of their numbers. Changed your mind? /sbu tracker copy no"
+                    : "You keep your own numbers");
+            return second ? 1 : 0;
+        } catch (IOException e) {
+            say(ctx, "That could not be saved. Try again in a moment");
+            return 0;
+        }
     }
 
     private static int listTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {

@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
@@ -61,6 +62,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -162,6 +164,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
 import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
+import io.github.maltenn.skyblockultimate.core.track.ProfileOwners;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
@@ -177,6 +180,7 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -184,6 +188,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
@@ -201,6 +206,10 @@ public final class StandardServices {
     private final TriggerRegistry triggers;
     private final AlertCenter alerts;
     private final TrackerStore trackers;
+    private final ProfileOwners owners;
+    private final Values values;
+    private final Set<String> toldApart = new HashSet<>();
+    private UUID account;
     private Particles particles;
     private Sounds sounds;
     private TooltipScroll tooltipScroll;
@@ -289,6 +298,7 @@ public final class StandardServices {
     public StandardServices(Kernel kernel, Values values, Hud hud, InstantSource clock, Path configDir, Executor io,
                             Consumer<String> problems) {
         Objects.requireNonNull(kernel);
+        this.values = Objects.requireNonNull(values);
         ServiceRegistry services = kernel.services();
         services.register(InstantSource.class, Objects.requireNonNull(clock));
         ErrorSink errors = (owner, during, error) -> kernel.features().report(owner, during, error);
@@ -305,6 +315,7 @@ public final class StandardServices {
         kernel.events().subscribe(OWNER, io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived.class,
                 EventPriority.EARLY, line -> fights.chat(line.text()));
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
+        owners = new ProfileOwners(configDir.resolve("trackers"), problems);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
         services.register(DungeonMaps.class, new DungeonMaps() {
@@ -872,6 +883,25 @@ public final class StandardServices {
 
     public AlertCenter alerts() {
         return alerts;
+    }
+
+    /** Who plays: before the first join, and at every join after it, in case the player changed the account. */
+    public void account(UUID id) {
+        boolean other = account != null && !account.equals(id);
+        account = id;
+        owners.account(id);
+        trackers.setAccount(id);
+        if (other) AcrossWarps.accountChanged(values);
+    }
+
+    /** The key for what is kept of this profile: its id, or one of its own for a second account in the same co-op. */
+    public String profileKey(String id) {
+        String key = owners.key(id);
+        if (Profiles.isMember(key) && !trackers.saved(key) && toldApart.add(key)) {
+            alerts.button("Another account on this PC has the saved numbers of this profile. Yours start now.",
+                    "Copy theirs", "/sbu tracker copy");
+        }
+        return key;
     }
 
     public TrackerStore trackers() {
