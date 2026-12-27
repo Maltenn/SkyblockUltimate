@@ -984,7 +984,7 @@
   "skyblockultimate.setting.items.island_chests.changes": "What changed in a co-op chest",
   "skyblockultimate.setting.items.island_chests.changes.desc": "Beside an open chest: what is gone or new since you closed it last. Only when it matters.",
   "skyblockultimate.setting.items.island_chests.changes_worth": "Show from this much gone, coins",
-  "skyblockultimate.setting.items.island_chests.changes_worth.desc": "A chest that is 18 slots fuller or emptier shows as well.",
+  "skyblockultimate.setting.items.island_chests.changes_worth.desc": "Pets, Legendary items without a price and a chest 18 slots fuller or emptier show as well.",
   "skyblockultimate.feature.items.last_storage": "Last storage page",
   "skyblockultimate.feature.items.last_storage.desc": "/last opens the backpack or Ender Chest page you used last, /last 2 the one before.",
   "skyblockultimate.feature.items.last_storage.words": "reopen last opened backpack enderchest ec bp again shortcut",
