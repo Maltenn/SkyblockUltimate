@@ -139,18 +139,23 @@ final class ReforgeAdvice {
     static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata) {
         var rows = ReforgeTable.valid(item);
         if (rows.isEmpty()) return List.of();
-        var rarity = item.rarity().orElseThrow();
-        boolean rod = selected.equals("auto") && item.type().endsWith("FISHING ROD");
         var scale = new Scale(item, focus(item, selected), prices, mining, cata);
         var options = new ArrayList<Option>();
         for (var row : rows) options.add(scale.option(row));
-        options.sort(Comparator.comparing(Option::allowed).reversed()
+        options.sort(order(item, selected.equals("auto")));
+        return List.copyOf(options);
+    }
+
+    /** The best first, and what costs less first when two are equal. */
+    static Comparator<Option> order(SkyblockItem item, boolean auto) {
+        var rarity = item.rarity().orElseThrow();
+        boolean rod = auto && item.type().endsWith("FISHING ROD");
+        return Comparator.comparing(Option::allowed).reversed()
                 .thenComparing(Comparator.comparingDouble(Option::score).reversed())
                 .thenComparingDouble(o -> rod ? -ReforgeTable.stats(o.reforge, rarity).orElse(Map.of())
                         .getOrDefault("fishing_speed", 0.0) : 0)
                 .thenComparingDouble(o -> o.cost.orElse(Double.POSITIVE_INFINITY))
-                .thenComparing(o -> o.reforge.name()));
-        return List.copyOf(options);
+                .thenComparing(o -> o.reforge.name());
     }
 
     static OptionalDouble expectedRolls(SkyblockItem item, Reforge target) {

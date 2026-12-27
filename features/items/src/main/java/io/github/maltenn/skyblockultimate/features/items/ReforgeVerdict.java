@@ -177,7 +177,7 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
                 .map(p -> options.get(p.reforge())).filter(o -> o != null && !o.allowed() && o.reforge().stats()
                         .containsKey(ReforgeTable.tier(item.rarity().orElseThrow()))).forEach(listed::add);
         options.valid().stream().filter(o -> row.others().contains(o.name())).map(options::get).filter(Option::allowed)
-                .sorted(Comparator.comparingDouble(Option::score).reversed()).forEach(listed::add);
+                .sorted(ReforgeAdvice.order(item, true)).forEach(listed::add);
         return List.copyOf(listed);
     }
 }
