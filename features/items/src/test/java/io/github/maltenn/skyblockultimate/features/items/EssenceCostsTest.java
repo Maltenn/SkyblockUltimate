@@ -8,6 +8,9 @@ import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -68,6 +71,122 @@ class EssenceCostsTest {
 
     private List<String> lines(SkyblockItem item) {
         return harness.services().tooltips().lines(item).stream().map(TooltipLine::text).toList();
+    }
+
+    private static final String HOT = "HOT_CRIMSON_CHESTPLATE";
+    private static final String BURNING = "BURNING_CRIMSON_CHESTPLATE";
+
+    private String tier(SkyblockItem item) {
+        var found = harness.services().tooltips().lines(item, true).stream()
+                .filter(line -> line.text().contains("To Burning:")).toList();
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().detail());
+        String text = found.getFirst().text();
+        return text.substring(text.indexOf("To Burning:"));
+    }
+
+    @Test
+    void remainingStarsIncludeOnlyUnpaidFees() throws Exception {
+        start(true);
+        prices.lowestBin("HEAVY_PEARL", 10_000).lowestBin("KUUDRA_TEETH", 10_000);
+        var p = upgrades.prestige(HOT).orElseThrow();
+        for (var entry : Map.of(0, 7_640_500, 7, 7_283_000, 10, 5_280_000).entrySet()) {
+            var piece = item(HOT, entry.getKey());
+            var path = PrestigeCost.of(piece, upgrades.starCosts(HOT), p, prices);
+            assertEquals(new EssenceCosts.Quote(entry.getValue(), false), EssenceCosts.quote(path.rows(), prices, true));
+            assertEquals("To Burning: raise " + Format.coins(entry.getValue()), tier(piece));
+        }
+        var fee = new UpgradeCost(UpgradeCost.Kind.COINS, UpgradeCost.COINS, 123);
+        var costs = new ArrayList<>(p.costs());
+        costs.add(fee);
+        var explicit = PrestigeCost.of(item(HOT, 10), upgrades.starCosts(HOT), new Prestige(BURNING, costs), prices);
+        assertEquals(280_123, EssenceCosts.quote(explicit.rows(), prices, true).coins());
+        prices.name("OTHER_II", "Other II");
+        var other = PrestigeCost.of(item("OTHER", 1), List.of(List.of(fee)), new Prestige("OTHER_II", List.of(fee)), prices);
+        assertEquals("To Other II: raise 123", other.comparison(prices, java.util.OptionalDouble.empty()));
+        assertTrue(lines(item("INFERNAL_CRIMSON_CHESTPLATE", 10)).stream()
+                .noneMatch(s -> s.startsWith("To ") || s.startsWith("Prestige")));
+    }
+
+    @Test
+    void compareNetReplacementAndRefreshOnPriceChange() throws Exception {
+        start(true);
+        prices.cleanBin(HOT, 4_000_000, 4).lowestBin(BURNING, 100_000_000)
+                .lowestBin("HEAVY_PEARL", 10_000).lowestBin("KUUDRA_TEETH", 10_000);
+        var piece = item(HOT, 7, "LEGENDARY CHESTPLATE");
+        // 4M + 70% of 1,725 essence, less 1% each for listing and collecting.
+        assertEquals(4_961_665, PrestigeCost.replacement(piece, BURNING, upgrades,
+                prices.cleanBin(BURNING, 9_000_000, 3), .01).orElseThrow(), .001);
+        assertEquals("To Burning: buy ~5M after selling this (cheaper) · raise 7.3M", tier(piece));
+        prices.cleanBin(BURNING, 11_500_000, 3);
+        assertTrue(tier(piece).startsWith("To Burning: buy"), "same frame inputs, cached");
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals("To Burning: raise 7.3M · buy ~7.5M after selling this", tier(piece));
+        prices.cleanBin(BURNING, 100_000_000, 3);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertTrue(tier(piece).startsWith("To Burning: raise 7.3M (cheaper)"));
+        assertFalse(tier(item(HOT, 7, "* Co-op Soulbound *")).contains("buy"));
+        var donated = ItemReader.read(Map.of("id", HOT, "donated_museum", 1), HOT, List.of(), 1).orElseThrow();
+        assertFalse(tier(donated).contains("buy"));
+    }
+
+    @Test
+    void saleExcludesOtherUpgradesAndHonoursCatalogRefusals() throws Exception {
+        start(true);
+        prices.lowestBin(HOT, 4_000_000).lowestBin(BURNING, 10_000_000)
+                .bazaar("HOT_POTATO_BOOK", 100_000, 90_000);
+        var piece = ItemReader.read(Map.of("id", HOT, "hot_potato_count", 10),
+                HOT, List.of(), 1).orElseThrow();
+        assertTrue(ItemEstimate.of(piece, prices, upgrades).orElseThrow().total() > 4_000_000);
+        assertEquals(6_200_000, PrestigeCost.replacement(piece, BURNING, upgrades, prices, .04).orElseThrow());
+        for (String refused : List.of(HOT, BURNING)) {
+            String json = """
+                    {"items":[{"id":"%s","material":"LEATHER_CHESTPLATE","can_auction":false}]}
+                    """.replace("%s", refused);
+            var catalog = ItemCatalog.parse(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var blocked = new CatalogItemUpgrades(() -> catalog);
+            assertTrue(PrestigeCost.replacement(piece, BURNING, blocked, prices, .01).isEmpty());
+        }
+    }
+
+    @Test
+    void partialPriceAndNonMarketProfiles() throws Exception {
+        start(true);
+        prices.lowestBin(HOT, 4_000_000).lowestBin(BURNING, 50_000_000);
+        var piece = item(HOT, 10);
+        String partial = tier(piece);
+        assertTrue(partial.contains("+") && partial.contains("buy") && !partial.contains("cheaper"), partial);
+        prices.valuation(Valuation.NPC);
+        assertEquals("To Burning: 800 Crimson + 20 Kuudra Teeth", tier(piece));
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Essence:"), GameText.of(" Crimson: 1,234"))));
+        assertEquals("To Burning: 2,130 Crimson (1,234 owned) + 12 Heavy Pearl + 20 Kuudra Teeth", tier(item(HOT, 7)));
+        assertEquals("To Burning: 800 Crimson (1,234 owned) + 20 Kuudra Teeth", tier(piece));
+    }
+
+    @Test
+    void theCapStillSaysWhatThePrestigeTakes() throws Exception {
+        start(true);
+        prices.lowestBin(HOT, 4_000_000).lowestBin(BURNING, 50_000_000);
+        var capped = lines(item(HOT, 10));
+        assertEquals(1, capped.stream().filter(s -> s.equals("Prestige: 800 Crimson + 20 Kuudra Teeth")).count(), capped.toString());
+        assertEquals(1, capped.stream().filter(s -> s.startsWith("To Burning:") && s.contains("buy")).count(), capped.toString());
+        assertTrue(lines(item(HOT, 7)).stream().noneMatch(s -> s.startsWith("Prestige")));
+    }
+
+    @Test
+    void prestigeRespectsNextAndMissingUpgrades() throws Exception {
+        start(true);
+        var piece = item(HOT, 7, "LEGENDARY CHESTPLATE");
+        var settings = harness.kernel().services().get(Settings.class);
+        var audit = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.upgrade_audit.enabled", true);
+        var comparison = tier(piece);
+        assertTrue(lines(piece).stream().noneMatch(s -> s.startsWith("To max stars")));
+        settings.set(audit, false);
+        assertEquals(comparison, tier(piece));
+        assertTrue(lines(piece).stream().anyMatch(s -> s.startsWith("To max stars")));
+        settings.set(Essence.NEXT, false);
+        assertTrue(lines(piece).stream().noneMatch(s -> s.startsWith("To Burning")));
     }
 
     @Test

@@ -91,6 +91,7 @@ hide enchant descriptions > items.enchant_lore
 show my belt and cloak > items.equipment
 necklace gloves in inventory > items.equipment
 essence cost for next star > items.essence
+kuudra prestige > items.essence
 how much essence to max > items.essence
 essence shop > items.essence
 bottle of jyrre time > items.evolving

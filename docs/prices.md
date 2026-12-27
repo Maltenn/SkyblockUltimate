@@ -2011,20 +2011,39 @@ The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from th
 item catalog. No separate cost table or extra network request is needed. A missing service leaves
 the essence feature idle and keeps existing item estimates available.
 
-The **stars** part uses the worth of each ingredient (Bazaar instant sell, lowest BIN or NPC).
-It includes the current tier's applied stars and walks back through previous tiers, counting their
+The **stars** investment breakdown walks back through previous tiers, counting their
 full star lists and prestige ingredients once each. For example, Hot Crimson Chestplate includes
 555 Crimson Essence and nine Heavy Pearls for the original stars, then 150 essence and ten Kuudra
-Teeth for prestige, plus the Hot stars. This assumes the star count resets on prestige.
+Teeth for prestige, plus the Hot stars. The resale estimate counts only the Hot stars because
+the Hot base price already covers the earlier tier.
 
 Hovering a three-star Hyperion shows the next 900 Wither and how much of it you have. The way to the last star is
 said once: by Missing upgrades, with the essence it takes, or here when that is off, does not cover the item, or the
 stars take more than essence (then without the price). What the stars are worth is in the estimated value. Ironman,
 Stranded and Bingo see no coins. Dungeon items with five catalog entries then switch to the five master star items.
-At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
-use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
+Purchase estimates use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
 and a cost without a price is left out. A known balance comes from the Essence tab widget first, then the
 last shop header on this profile. Switching profiles clears the cache.
+
+**Raise or buy.** With `next_star` on, the detail line compares the remaining stars plus one prestige
+with the next tier's clean lowest BIN (any lowest BIN if needed), less the estimated proceeds from
+selling this piece. Listing and current claim fees apply, including Quad Taxes. Duration is unknown.
+We use the item's estimated base plus the resale share of its applied stars. Prestige clears those stars.
+The guides and item list do not establish what happens to attributes, enchants, gems or potato books,
+so the comparison gives no credit for those extras on either route. Check the actual listing for upgrades.
+Only a difference of at least 10% earns a cheaper label. A subtotal can never win for raising.
+Without either price for the exchange, or with a bound piece or a catalog refusal, only raising is shown.
+Ironman, Stranded and Bingo get combined materials, with known essence and exact sack counts.
+At ten stars a line above it names the essence and teeth of the prestige.
+
+The 2026-12-27 [Hypixel item list](https://api.hypixel.net/v2/resources/skyblock/items) had 80 paths,
+all four slots of Crimson, Aurora, Terror, Fervor and Hollow from Basic through Fiery. No other items
+had prestige data. The smaller `core/src/test/resources/upgrades.json` has just Basic and Hot Crimson
+Chestplates. Other paths use the target item's name and catalog costs alone.
+Both sources omit blacksmith coin fees. For ten-star paths with Kuudra Teeth, the comparison fills
+missing fees per step from the [star table](https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor)
+and [prestige guide](game/guides/item-upgrades.md). From zero stars the [guide totals](game/guides/kuudra.md)
+are 3.935M, 6.935M, 11.935M and 21.935M before buying materials. Check the fees at the blacksmith in game.
 
 The shop panel totals one next tier per visible perk, skips unlocked and maxed perks and lists
 the cheapest first. It compares instant buy with the current top buy order for the shortfall.
