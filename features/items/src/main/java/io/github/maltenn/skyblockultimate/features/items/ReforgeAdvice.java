@@ -25,14 +25,17 @@ final class ReforgeAdvice {
     }
 
     static String focus(SkyblockItem item, String selected) {
-        if (!selected.equals("auto")) return selected;
-        return switch (ReforgeJobs.job(item)) {
+        return selected.equals("auto") ? focusOf(ReforgeJobs.job(item), item) : selected;
+    }
+
+    static String focusOf(String job, SkyblockItem item) {
+        return switch (job) {
             case "" -> autoFocus(ReforgeTable.classes(item));
             case "damage" -> "damage";
             case "mage" -> "intelligence";
             case "tank" -> "ehp";
             case "fishing" -> "sea_creature_chance";
-            case String job -> job + "_fortune";
+            default -> job + "_fortune";
         };
     }
 
@@ -80,23 +83,34 @@ final class ReforgeAdvice {
         return cata.isPresent() ? "" : ReforgeJobs.bonus(row).map(ReforgeJobs.Bonus::stat).orElse("");
     }
 
-    /** @param cata the player's Catacombs level; the one the item itself was counted with wins */
-    static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata) {
-        var rows = ReforgeTable.valid(item);
-        if (rows.isEmpty()) return List.of();
-        var rarity = item.rarity().orElseThrow();
-        var known = ReforgeJobs.cata(item).isPresent() ? ReforgeJobs.cata(item) : cata;
-        var current = current(item);
-        var old = current.flatMap(r -> ReforgeTable.stats(r, rarity).map(flat -> grown(r, flat, known))).orElse(Map.of());
-        String unknown = current.map(r -> open(r, known)).orElse("");
-        var keys = switch (focus(item, selected)) {
-            case "damage" -> List.of("strength", "crit_damage");
-            case "ehp" -> List.of("health", "defense");
-            default -> List.of(focus(item, selected));
-        };
-        boolean rod = selected.equals("auto") && item.type().endsWith("FISHING ROD");
-        var options = new ArrayList<Option>();
-        for (var row : rows) {
+    /** What one item is compared by. Options are worked out one at a time: a hover needs a few of the many. */
+    static final class Scale {
+        private final Rarity rarity;
+        private final Prices prices;
+        private final OptionalLong mining;
+        private final OptionalInt known;
+        private final Map<String, Double> old;
+        private final String unknown;
+        private final List<String> keys;
+
+        /** @param cata the player's Catacombs level; the one the item itself was counted with wins */
+        Scale(SkyblockItem item, String focus, Prices prices, OptionalLong mining, OptionalInt cata) {
+            this.prices = prices;
+            this.mining = mining;
+            rarity = item.rarity().orElseThrow();
+            var own = ReforgeJobs.cata(item);
+            known = own.isPresent() ? own : cata;
+            var current = current(item);
+            old = current.flatMap(r -> ReforgeTable.stats(r, rarity).map(flat -> grown(r, flat, known))).orElse(Map.of());
+            unknown = current.map(r -> open(r, known)).orElse("");
+            keys = switch (focus) {
+                case "damage" -> List.of("strength", "crit_damage");
+                case "ehp" -> List.of("health", "defense");
+                default -> List.of(focus);
+            };
+        }
+
+        Option option(Reforge row) {
             var stats = ReforgeTable.stats(row, rarity).map(flat -> grown(row, flat, known));
             var needs = new ArrayList<String>();
             if (stats.isEmpty()) {
@@ -115,11 +129,21 @@ final class ReforgeAdvice {
                 gain += delta;
                 if (delta != 0 && !key.equals(unknown) && !key.equals(open(row, known))) diff.put(key, delta);
             }
-            options.add(new Option(row, score, gain, Collections.unmodifiableMap(diff),
+            return new Option(row, score, gain, Collections.unmodifiableMap(diff),
                     ReforgeJobs.bonus(row).filter(b -> b.stat().isEmpty() || known.isEmpty())
                             .map(ReforgeJobs.Bonus::text).orElse(""), cost(row, rarity, prices),
-                    List.copyOf(needs), stats.isPresent() && !blocked));
+                    List.copyOf(needs), stats.isPresent() && !blocked);
         }
+    }
+
+    static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata) {
+        var rows = ReforgeTable.valid(item);
+        if (rows.isEmpty()) return List.of();
+        var rarity = item.rarity().orElseThrow();
+        boolean rod = selected.equals("auto") && item.type().endsWith("FISHING ROD");
+        var scale = new Scale(item, focus(item, selected), prices, mining, cata);
+        var options = new ArrayList<Option>();
+        for (var row : rows) options.add(scale.option(row));
         options.sort(Comparator.comparing(Option::allowed).reversed()
                 .thenComparing(Comparator.comparingDouble(Option::score).reversed())
                 .thenComparingDouble(o -> rod ? -ReforgeTable.stats(o.reforge, rarity).orElse(Map.of())

@@ -125,9 +125,8 @@ public final class ReforgeHelper implements Feature {
             // The game asks again every frame the pointer rests on the item.
             long version = prices.catalogVersion();
             if (tips == null || tipNoMarket != source.noMarket() || tipItem != item || tipShift != shift || tipVersion != version) {
-                var lines = ReforgeTable.valid(item).isEmpty() ? List.<TooltipLine>of()
-                        : ReforgeCard.tooltip(ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata), source,
-                                shift ? settings.get(ROWS).intValue() : 0);
+                var lines = ReforgeCard.tooltip(ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata), source,
+                        shift ? settings.get(ROWS).intValue() : 0);
                 tips = lines.isEmpty() ? List.of() : lines.stream().map(TooltipLine::asDetail).toList();
                 tipItem = item;
                 tipShift = shift;
@@ -212,7 +211,7 @@ public final class ReforgeHelper implements Feature {
         }
         boolean smith = reading.kind() == ReforgeMenu.Kind.BLACKSMITH;
         String selected = ReforgeAdvice.focus(item, settings.get(FOCUS));
-        var verdict = ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata);
+        var verdict = ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata, true);
         var existing = verdict.current();
         String modifier = existing.map(Reforge::name).orElse("none");
         name.set(item.name());

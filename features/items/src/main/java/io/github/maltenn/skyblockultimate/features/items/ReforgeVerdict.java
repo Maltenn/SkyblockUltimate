@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  *
  * @param job what the piece is for, as in {@code damage} or {@code farming}; empty when unsure
  * @param better what to get instead, best first; only with {@link State#BETTER}
- * @param listed what is worth a look on this piece, for the card; empty when unsure
+ * @param listed what is worth a look on this piece; only when the card asks, empty when unsure
  * @param roll the basic reforge to roll for, never while a stone is applied
  * @param locked with nothing in reach yet, the one that needs a higher Mining level
  */
@@ -35,19 +35,35 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
      * @param cata the player's Catacombs level; unknown keeps advice that needs it away
      */
     static ReforgeVerdict of(SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata) {
+        return of(item, prices, mining, cata, false);
+    }
+
+    /** The options of one item, worked out when somebody asks for them. */
+    private record Options(List<Reforge> valid, ReforgeAdvice.Scale scale, Map<Reforge, Option> made) {
+        /** Null for a reforge that does not go on the item. */
+        Option get(Reforge reforge) {
+            return valid.contains(reforge) ? made.computeIfAbsent(reforge, scale::option) : null;
+        }
+    }
+
+    private static ReforgeVerdict of(SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata, boolean card) {
+        var valid = ReforgeTable.valid(item);
+        if (valid.isEmpty()) return unsure(Optional.empty(), Optional.empty());
         var current = ReforgeAdvice.current(item);
-        var row = ReforgeJobs.row(item);
-        var options = new LinkedHashMap<Reforge, Option>();
-        for (var option : ReforgeAdvice.rank(item, "auto", prices, mining, cata)) options.put(option.reforge(), option);
-        if (options.size() == 1) {
-            var only = options.values().iterator().next();
+        String job = ReforgeJobs.job(item);
+        var row = ReforgeJobs.row(item, job);
+        if (row.isEmpty() && current.flatMap(Reforge::stone).isEmpty() && valid.size() > 1) {
+            return unsure(current, Optional.empty());
+        }
+        var options = new Options(valid, new ReforgeAdvice.Scale(item, ReforgeAdvice.focusOf(job, item), prices, mining, cata),
+                new IdentityHashMap<>());
+        if (valid.size() == 1) {
             if (current.isPresent()) return new ReforgeVerdict(State.FITS, "", current, List.of(), List.of(), Optional.empty(), Optional.empty());
+            var only = options.get(valid.getFirst());
             return only.allowed() ? new ReforgeVerdict(State.BETTER, "", current, List.of(only), List.of(only),
                     Optional.empty(), Optional.empty()) : unsure(current, Optional.of(only));
         }
-        if (current.flatMap(Reforge::stone).isPresent()) return stone(item, current.get(), row, options, cata);
-        if (row.isEmpty()) return unsure(current, Optional.empty());
-
+        if (current.flatMap(Reforge::stone).isPresent()) return stone(item, current.get(), job, row, options, cata, card);
         var picks = row.get();
         var stones = stones(item, picks, options, cata);
         var rolls = usable(picks.rolls().stream(), options, cata);
@@ -55,7 +71,7 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         boolean good = current.filter(picks::good).isPresent();
         boolean replace = picks.stoneFirst() && !stones.isEmpty()
                 && current.flatMap(picks::pick).isPresent();
-        var listed = listed(item, picks, options, cata, stones, rolls);
+        var listed = card ? listed(item, picks, options, cata, stones, rolls) : List.<Option>of();
         if (good && !replace) {
             return new ReforgeVerdict(State.FITS, picks.job(), current, List.of(), listed, current, Optional.empty());
         }
@@ -77,9 +93,18 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
                 good ? current : roll, Optional.empty());
     }
 
-    /** Judges by one stat the player picked. */
     static ReforgeVerdict by(String stat, SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata) {
-        if (stat.equals("auto")) return of(item, prices, mining, cata);
+        return by(stat, item, prices, mining, cata, false);
+    }
+
+    /**
+     * Judges by one stat the player picked, or by what the piece is for with {@code auto}.
+     *
+     * @param card whether to fill {@link #listed}
+     */
+    static ReforgeVerdict by(String stat, SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata,
+                             boolean card) {
+        if (stat.equals("auto")) return of(item, prices, mining, cata, card);
         var current = ReforgeAdvice.current(item);
         var options = ReforgeAdvice.rank(item, stat, prices, mining, cata);
         var now = options.stream().filter(o -> current.filter(o.reforge()::equals).isPresent()).findFirst();
@@ -103,8 +128,8 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
                 best ? current : roll, Optional.empty());
     }
 
-    private static ReforgeVerdict stone(SkyblockItem item, Reforge current, Optional<Row> own,
-                                        Map<Reforge, Option> options, OptionalInt cata) {
+    private static ReforgeVerdict stone(SkyblockItem item, Reforge current, String job, Optional<Row> own,
+                                        Options options, OptionalInt cata, boolean card) {
         var rows = new ArrayList<>(ReforgeJobs.rows(item));
         own.ifPresent(row -> {
             rows.remove(row);
@@ -113,10 +138,11 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         for (var row : rows) {
             boolean step = row.pick(current).filter(Pick::step).isPresent();
             if (!step && !row.good(current)) continue;
-            var next = step && ReforgeJobs.job(item).equals(row.job()) ? stones(item, row, options, cata).stream()
+            var next = step && job.equals(row.job()) ? stones(item, row, options, cata).stream()
                     .filter(o -> row.good(o.reforge())).toList() : List.<Option>of();
             return new ReforgeVerdict(next.isEmpty() ? State.FITS : State.BETTER, row.job(), Optional.of(current),
-                    next, listed(item, row, options, cata, stones(item, row, options, cata), List.of()), Optional.empty(), Optional.empty());
+                    next, card ? listed(item, row, options, cata, stones(item, row, options, cata), List.of()) : List.of(),
+                    Optional.empty(), Optional.empty());
         }
         return unsure(Optional.of(current), Optional.empty());
     }
@@ -127,23 +153,22 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
 
     /** Stones cost far more than a low piece is worth, and some items have a stone of their own. */
     private static boolean worthStones(SkyblockItem item) {
-        String id = item.id().replaceFirst("^STARRED_", "");
         return item.rarity().orElseThrow().compareTo(Rarity.EPIC) >= 0
-                && ReforgeTable.all().stream().noneMatch(r -> r.ids().contains(id));
+                && !ReforgeTable.specific(ReforgeJobs.plainId(item));
     }
 
-    private static List<Option> stones(SkyblockItem item, Row row, Map<Reforge, Option> options, OptionalInt cata) {
+    private static List<Option> stones(SkyblockItem item, Row row, Options options, OptionalInt cata) {
         if (!worthStones(item)) return List.of();
         var last = usable(row.stones().stream().filter(p -> !p.step()), options, cata);
         return last.isEmpty() ? usable(row.stones().stream(), options, cata) : last;
     }
 
-    private static List<Option> usable(Stream<Pick> picks, Map<Reforge, Option> options, OptionalInt cata) {
+    private static List<Option> usable(Stream<Pick> picks, Options options, OptionalInt cata) {
         return picks.filter(p -> cata.orElse(0) >= p.cata()).map(p -> options.get(p.reforge()))
                 .filter(o -> o != null && o.allowed()).toList();
     }
 
-    private static List<Option> listed(SkyblockItem item, Row row, Map<Reforge, Option> options, OptionalInt cata,
+    private static List<Option> listed(SkyblockItem item, Row row, Options options, OptionalInt cata,
                                        List<Option> stones, List<Option> rolls) {
         var listed = new LinkedHashSet<Option>(stones);
         listed.addAll(rolls);
@@ -151,7 +176,8 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         if (worthStones(item)) row.stones().stream().filter(p -> !p.step() && cata.orElse(0) >= p.cata())
                 .map(p -> options.get(p.reforge())).filter(o -> o != null && !o.allowed() && o.reforge().stats()
                         .containsKey(ReforgeTable.tier(item.rarity().orElseThrow()))).forEach(listed::add);
-        options.values().stream().filter(o -> o.allowed() && row.others().contains(o.reforge().name())).forEach(listed::add);
+        options.valid().stream().filter(o -> row.others().contains(o.name())).map(options::get).filter(Option::allowed)
+                .sorted(Comparator.comparingDouble(Option::score).reversed()).forEach(listed::add);
         return List.copyOf(listed);
     }
 }

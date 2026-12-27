@@ -49,6 +49,11 @@ final class ReforgeTable {
 
     static List<Reforge> all() { return Data.ROWS; }
 
+    /** Whether an item has a reforge of its own. */
+    static boolean specific(String id) {
+        return Data.SPECIFIC.contains(id);
+    }
+
     static Optional<Reforge> named(String name) {
         return all().stream().filter(r -> r.name().equals(name)).findFirst();
     }

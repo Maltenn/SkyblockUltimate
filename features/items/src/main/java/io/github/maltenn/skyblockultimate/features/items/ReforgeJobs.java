@@ -6,6 +6,8 @@ import java.util.*;
 
 /** What reforge guides give each kind of piece, and what a stone does beyond its stats. Tables with their sources. */
 final class ReforgeJobs {
+    private static final List<String> TIERS = List.of("HOT_", "BURNING_", "FIERY_", "INFERNAL_");
+
     private ReforgeJobs() {}
 
     /**
@@ -74,26 +76,21 @@ final class ReforgeJobs {
         return Data.ROWS.stream().filter(r -> kinds.contains(r.kind())).toList();
     }
 
-    /** The only row for what this piece is for. Empty when its stats leave a doubt. */
-    static Optional<Row> row(SkyblockItem item) {
-        String job = job(item);
+    /** The row of a job. Empty when the stats of the piece leave a doubt about it. */
+    static Optional<Row> row(SkyblockItem item, String job) {
+        if (job.isEmpty()) return Optional.empty();
         var rows = rows(item).stream().filter(r -> r.job().equals(job)).toList();
         return rows.size() == 1 ? Optional.of(rows.getFirst()) : Optional.empty();
     }
 
-    /** The stats that count for a job. */
-    static List<String> stats(String job) {
-        return switch (job) {
-            case "damage" -> List.of("strength", "crit_damage");
-            case "mage" -> List.of("intelligence");
-            case "tank" -> List.of("health", "defense");
-            case "fishing" -> List.of("sea_creature_chance", "fishing_speed");
-            default -> List.of(job + "_fortune");
-        };
+    /** Dungeon stars change the id, not what the piece is. */
+    static String plainId(SkyblockItem item) {
+        return item.id().startsWith("STARRED_") ? item.id().substring("STARRED_".length()) : item.id();
     }
 
     static String job(SkyblockItem item) {
-        String id = item.id().replaceFirst("^(STARRED|HOT|BURNING|FIERY|INFERNAL)_", "");
+        String id = plainId(item);
+        for (String tier : TIERS) if (id.startsWith(tier)) id = id.substring(tier.length());
         for (var known : Data.IDS.entrySet()) {
             if (id.startsWith(known.getKey())) return known.getValue().equals("quiet") ? "" : known.getValue();
         }
@@ -131,9 +128,9 @@ final class ReforgeJobs {
     /** The stats a piece has of its own, without what books, reforge, gems and stars added in brackets. */
     private static Map<String, Double> own(SkyblockItem item) {
         var stats = new HashMap<String, Double>();
+        var match = StatPatterns.STAT.compiled().matcher("");
         for (String line : item.lore()) {
-            var match = StatPatterns.STAT.compiled().matcher(line.strip());
-            if (!match.matches()) continue;
+            if (line.indexOf(':') < 0 || !match.reset(line.strip()).matches()) continue;
             double value = number(match.group("value"));
             double base = value;
             // The bracket for dungeons is larger than the value and not part of it.
@@ -169,6 +166,7 @@ final class ReforgeJobs {
     private static List<Double> brackets(String text) {
         var found = new ArrayList<Double>();
         if (text == null) return found;
+        if (text.isEmpty()) return found;
         for (String part : text.strip().split(" ")) {
             if (part.length() > 2) found.add(number(part.substring(1, part.length() - 1)));
         }
@@ -176,8 +174,13 @@ final class ReforgeJobs {
     }
 
     private static double number(String text) {
+        var digits = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '0' && c <= '9' || c == '.' || c == '-') digits.append(c);
+        }
         try {
-            return Double.parseDouble(text.replaceAll("[^0-9.-]", ""));
+            return Double.parseDouble(digits.toString());
         } catch (NumberFormatException odd) {
             return 0;
         }
