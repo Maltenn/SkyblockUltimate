@@ -77,14 +77,14 @@ final class AuctionClaims {
     }
 
     /**
-     * The page of one auction of yours that is over was opened. No text is known for taking an item back, so it counts
-     * as handled. Manage Auctions lists it again if it was not.
+     * The page of one auction of yours that ran out was opened. No text is known for taking an item back, so it counts
+     * as handled. Manage Auctions lists it again if it was not. A sold one waits for the line about its coins.
      */
     boolean opened(Menu menu, long now) {
         for (MenuItem slot : menu.items()) {
-            if (slot.slot() >= menu.slots() || !AuctionBid.Lore.read(slot, now).over()) continue;
+            if (slot.slot() >= menu.slots() || AuctionBid.Lore.read(slot, now).status() != AuctionBid.State.EXPIRED) continue;
             String item = slot.name().strip();
-            var one = claims.stream().filter(c -> c.item.equals(item)).min(Comparator.comparingLong(Claim::coins));
+            var one = claims.stream().filter(c -> c.item.equals(item) && c.coins <= 0).min(Comparator.comparingLong(Claim::coins));
             if (one.isPresent()) return claims.remove(one.get());
         }
         return false;

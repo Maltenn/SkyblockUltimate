@@ -434,6 +434,54 @@ class AuctionsTest {
     }
 
     @Test
+    void anAuctionOpenedFromManageAuctionsIsHandled() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Manage Auctions"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(listing(10, "Hyperion", "Buy it now: 7 coins", "Status: Sold!"),
+                listing(11, "Book", "Buy it now: 5 coins", "Status: Expired!"))));
+        // The game opens the next menu without closing this one.
+        manage("BIN Auction View", listing(13, "Book", "Status: Expired!"));
+        assertEquals(1L, value("to_collect"));
+    }
+
+    @Test
+    void oneOfTwoSoldAuctionsWithTheSameNameIsCollected() {
+        manage("Manage Auctions", listing(10, "Enchanted Book", "Buy it now: 7,000 coins", "Status: Sold!"),
+                listing(11, "Enchanted Book", "Buy it now: 5,000 coins", "Status: Sold!"));
+        manage("BIN Auction View", listing(13, "Enchanted Book", "Buy it now: 7,000 coins", "Status: Sold!"));
+        chat("You collected 6,930 coins from selling Enchanted Book to Sky in an auction!");
+        assertEquals(1L, value("to_collect"));
+        assertEquals(5_000L, value("to_collect_coins"));
+    }
+
+    @Test
+    void aRunEndsWithItsLastLineWithoutTheDungeonFeatures() {
+        warp("mini2", "dungeon");
+        chat("Guild > Sky: Team Score: 300 (S+)");
+        assertEquals("dungeon run", game.session().values().get(InFight.WHAT).orElse(""));
+        chat("                         Team Score: 300 (S+)");
+        assertFalse(InFight.now(game.session().values()));
+        warp("mini3", "kuudra");
+        assertEquals("Kuudra run", game.session().values().get(InFight.WHAT).orElse(""));
+        chat("                              KUUDRA DOWN!");
+        assertFalse(InFight.now(game.session().values()));
+    }
+
+    @Test
+    void anAuctionThatEndedInARunIsNotToldOnceItIsCollected() {
+        warp("mini1", "hub");
+        manage("Manage Auctions", listing(10, "Book", "Buy it now: 5,000 coins", "Ends in: 1m 0s"),
+                listing(11, "Bow", "Buy it now: 9,000 coins", "Ends in: 1m 0s"));
+        warp("mini2", "dungeon");
+        advance(70);
+        assertEquals(2L, value("to_collect"));
+        chat("[Auction] Sky bought Bow for 9,000 coins CLICK");
+        chat("You collected 4,950 coins from selling Book to Sky in an auction!");
+        warp("mini3", "hub");
+        game.ticks(100);
+        assertEquals(List.of("title While you fought · Sold Bow for 9k", "sound BELL"), game.alerts());
+    }
+
+    @Test
     void pagesOfManageAuctionsKeepTheirOwn() {
         manage("(1/2) Manage Auctions", listing(10, "Hyperion", "Top bid: 7 coins", "Status: Ended!"));
         manage("(2/2) Manage Auctions", listing(10, "Book", "Top bid: 5 coins", "Status: Sold!"));
