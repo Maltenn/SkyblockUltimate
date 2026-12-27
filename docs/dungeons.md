@@ -3397,8 +3397,9 @@ a SupplyRun fix or changes to DungeonSplits, SplitHud or SplitRecords.
 Each profile keeps the newest 100 finishes per tier plus lifetime counts, timed count,
 total time, best time and date, and unfinished count. A standalone `KUUDRA DOWN!` counts
 once in ten seconds if the sidebar gives a tier at completion or during this attempt.
-Only a same-tick, same-tier Kuudra splits result supplies time and lag. Joining late
-still counts. A dash means unknown and those measurements stay out of the statistics.
+A same-tick, same-tier Kuudra splits result supplies time and lag. With Kuudra splits off the history
+measures both itself from Elle's line and fires `kuudra.run_done` (`phase_bests` 0, `best` from the history).
+Joining late still counts. A dash means unknown and those measurements stay out of the statistics.
 Results wait in memory until the profile ID arrives.
 
 After Elle starts a run, another start, a new server, a fresh connection or 30 minutes
