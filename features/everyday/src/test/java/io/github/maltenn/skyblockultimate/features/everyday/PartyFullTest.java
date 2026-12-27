@@ -134,7 +134,7 @@ class PartyFullTest {
         chat(DUNGEON);
         roster(5);
         assertEquals(0, game.alerts().stream().filter("attention"::equals).count());
-        game.kernel().settings().set(PartyFull.FLASH, true);
+        game.kernel().settings().set(SoundBoard.FLASH, true);
         roster(4);
         roster(5);
         assertEquals(1, game.alerts().stream().filter("attention"::equals).count());

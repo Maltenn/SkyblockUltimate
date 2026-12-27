@@ -75,6 +75,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> studio;
 
+    /** What opens the list of recent alerts; it gets the screen to go back to. */
+    public static void installRecent(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
+        recent = opener;
+    }
+
+    private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> recent;
+
     private final HudHost host;
     private final SettingsPage page;
     private final UiRoot root;
@@ -118,6 +125,11 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         if (keys != null) page.setKeys(() -> {
             memory = page.memory();
             keys.accept(() -> new SettingsScreen(kernel, host, "", extra));
+        });
+        if (recent != null) page.setRecent(() -> {
+            memory = page.memory();
+            // Made again on the way back: a switch may have changed there.
+            recent.accept(() -> new SettingsScreen(kernel, host, "", extra));
         });
         if (studio != null) page.setStudio(() -> {
             memory = page.memory();

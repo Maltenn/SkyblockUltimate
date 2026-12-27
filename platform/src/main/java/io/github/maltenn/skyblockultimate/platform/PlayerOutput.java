@@ -8,17 +8,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.ChatLine;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
-import net.minecraft.ChatFormatting;
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.platform.ui.Narration;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.sdl.SDLVideo;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.sounds.SoundEvents;
 
 /**
@@ -26,31 +25,15 @@ import net.minecraft.sounds.SoundEvents;
  * Nothing is sent to the server.
  */
 final class PlayerOutput implements ClientOutput {
+    /** Only for a caller that does not say who speaks: the mod's alerts all come through {@link #write}. */
     @Override
     public void chat(String text) {
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.sendSystemMessage(Component.literal(text));
-        }
+        OwnChat.mod(text.startsWith(AlertCenter.CHAT_PREFIX) ? text.substring(AlertCenter.CHAT_PREFIX.length()) : text);
     }
 
     @Override
-    public void chat(String text, String hover) {
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.sendSystemMessage(Component.literal(text).withStyle(style ->
-                    style.withHoverEvent(new HoverEvent.ShowText(Component.literal(hover)))));
-        }
-    }
-
-    @Override
-    public void button(String text, String button, String command) {
-        var player = Minecraft.getInstance().player;
-        if (player == null) return;
-        player.sendSystemMessage(Component.literal(text + " ").append(Component.literal("[" + button + "]")
-                .withStyle(style -> style.withColor(ChatFormatting.AQUA)
-                        .withClickEvent(new ClickEvent.RunCommand(command))
-                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to do it"))))));
+    public void write(ChatLine line) {
+        OwnChat.write(line);
     }
 
     @Override

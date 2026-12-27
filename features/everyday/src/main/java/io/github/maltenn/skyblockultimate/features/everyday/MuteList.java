@@ -65,7 +65,7 @@ public final class MuteList implements EditList {
     }
 
     @Override public String title() { return "Sounds"; }
-    @Override public String hint() { return "Use /sbu mute right after you hear it, or name it."; }
+    @Override public String hint() { return "Use /sbu mute right after you hear it. The mod's own sounds: /sbu recent"; }
 
     @Override public List<Entry> entries() {
         return rows.stream().map(row -> new Entry(row.key, SoundRule.name(row.rule.id()), detail(row), true, fields(row))).toList();

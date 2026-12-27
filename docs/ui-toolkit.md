@@ -204,7 +204,7 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
 - Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show
   each area's name above its rows, with the matched letters in `accent_text`; "Nothing found"
   suggests one plain word and has a quiet Clear. `changed` (or the **Changed** button beside the list of
-  areas) lists everything that is not at its default; **HUD editor** stands beside it. A query that is exactly an area's name opens that area, and a feature id opens that
+  areas) lists everything that is not at its default; **HUD editor** stands beside it, and **Recent** (what the mod said lately) where the window has room or for a search for alerts. A query that is exactly an area's name opens that area, and a feature id opens that
   feature. Escape clears the search, then closes an open feature, then the screen.
 - At 640 gp and wider a 150 gp **preview window** sits right of the rows: a hole in the sheet
   through which the blurred world shows, tinted toward the surface with a soft vignette, with the

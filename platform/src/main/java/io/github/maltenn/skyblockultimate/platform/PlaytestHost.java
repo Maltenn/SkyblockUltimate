@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -43,7 +44,6 @@ import java.util.function.LongSupplier;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -561,9 +561,6 @@ final class PlaytestHost {
     }
 
     private static void say(String text) {
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.sendSystemMessage(Component.literal("[SBU] " + text));
-        }
+        OwnChat.mod(text);
     }
 }

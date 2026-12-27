@@ -89,6 +89,11 @@ class CommandHelpTest {
         assertEquals(new Answer("No command /sbu waypont. Did you mean /sbu waypoint?", "/sbu waypoint add My Gate"),
                 help.unknown("waypont add My Gate"));
         assertEquals("/sbu settings", help.unknown("config").fill());
+        // Two things have this name: both are said, and what works for prices still does.
+        assertEquals(new Answer("No command /sbu alerts. /sbu alert: Tell me when a price is reached. "
+                + "/sbu recent: What the mod told you lately", "/sbu alert"), help.unknown("alerts"));
+        assertEquals("/sbu alert booster cookie below 9m", help.unknown("alerts booster cookie below 9m").fill());
+        assertEquals("/sbu recent", help.unknown("notifications").fill());
         assertEquals("/sbu help", help.unknown("commands").fill());
         assertEquals("/sbu pv", help.unknown("skills").fill());
         assertEquals(new Answer("No command /sbu xyzzy. See /sbu help", "/sbu help"), help.unknown("xyzzy"));

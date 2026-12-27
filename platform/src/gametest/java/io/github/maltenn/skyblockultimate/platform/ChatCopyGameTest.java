@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Effect;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Inline;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,7 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
         String clipboard = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
         try {
             copy();
+            speaker();
             compact();
             inline();
             history();
@@ -85,7 +87,7 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
         check.accept("without the keys Shift copies the plain message",
                 clicked("Copper kettle", InputConstants.MOD_SHIFT, false).equals("Copper kettle"));
         check.accept("the copy is confirmed in chat", messages().stream().anyMatch(m -> m.getString().contains("Copied message")
-                && hover(m).equals(List.of("Copper kettle"))));
+                && hover(m).contains("Copper kettle")));
         context.waitTicks(3);
         context.takeScreenshot("sbu-chat-copy");
         context.runOnClient(c -> {
@@ -99,6 +101,27 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
             for (var setting : List.of(CONFIRM, MODIFIERS, ENABLED)) mod.kernel().settings().clearOverride(setting);
             mod.kernel().features().refresh();
         });
+        context.waitTicks(3);
+    }
+
+    /** A click on the mod's name in front of its line opens the settings of the feature that wrote it. */
+    private void speaker() {
+        clear();
+        context.runOnClient(c -> mod.services().alerts().forFeature(Id.of("chat.copy")).chat("Kettle ready"));
+        context.waitTicks(3);
+        check.accept("the line names its feature " + hover(messages().getFirst()),
+                hover(messages().getFirst()).stream().anyMatch(text -> text.endsWith("Click for its settings")));
+        context.setScreen(() -> new ChatScreen("", false));
+        context.waitTicks(3);
+        double[] at = place("Kettle ready");
+        check.accept("the line is on screen", at != null);
+        if (at == null) return;
+        press(at[0], at[1], InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
+        String opened = context.computeOnClient(c -> c.gui.screen() instanceof SettingsScreen settings
+                ? String.valueOf(settings.page().memory().feature()) : String.valueOf(c.gui.screen()));
+        check.accept("a click opens its settings: " + opened, opened.equals("chat.copy"));
+        context.setScreen(() -> null);
         context.waitTicks(3);
     }
 

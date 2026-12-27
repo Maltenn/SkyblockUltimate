@@ -845,12 +845,45 @@ class SettingsPageTest {
         }
     }
 
+    @Test
+    void recentStandsBesideChangedWhereNothingMakesWayForIt() {
+        for (float letter : new float[] {5, 6}) {
+            for (float width : new float[] {427, 480, 960}) {
+                String at = letter + " at " + width;
+                SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+                AtomicInteger opened = new AtomicInteger();
+                page.setSounds(() -> { });
+                page.setKeys(() -> { });
+                page.setStudio(() -> { });
+                page.setTour(() -> { });
+                page.setHudEditor(() -> { });
+                UiRoot root = new UiRoot(page.root(), new UiContext(new FixedWidthMeasurer(letter, 9), Themes.MODERN,
+                        new AnimationClock(), new Clipboard.Memory()));
+                root.resize(new Rect(0, 0, width, width / 16 * 9));
+                root.layout();
+                var before = List.copyOf(root.focusOrder());
+                page.setRecent(opened::incrementAndGet);
+                barFits(root, page, at);
+                assertTrue(root.focusOrder().containsAll(before), at);
+                if (width == 960) assertTrue(root.focusOrder().contains(page.recentButton()), at);
+                page.search("missed alerts");
+                barFits(root, page, at + " searched");
+                click(root, page.recentButton());
+                assertEquals(1, opened.get(), at);
+                page.search("");
+                page.selectArea("garden");
+                root.layout();
+                assertFalse(root.focusOrder().contains(page.recentButton()), at + ": only beside the list of areas");
+            }
+        }
+    }
+
     private static void barFits(UiRoot root, SettingsPage page, String when) {
         root.layout();
         Component search = root.focusOrder().stream()
                 .filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.TextField).findFirst().orElseThrow();
         List<Rect> buttons = java.util.stream.Stream.of(page.soundsButton(), page.keysButton(), page.studioButton(),
-                page.hudButton(), page.tourButton(), page.changedButton(), page.undoButton())
+                page.hudButton(), page.tourButton(), page.changedButton(), page.recentButton(), page.undoButton())
                 .filter(root.focusOrder()::contains).map(Component::bounds).toList();
         assertTrue(search.bounds().width() >= SettingsPage.LEAST_SEARCH, when + " " + search.bounds());
         for (int i = 0; i < buttons.size(); i++) {

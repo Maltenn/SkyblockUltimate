@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -44,7 +45,7 @@ public final class ItemGuardHook {
     private static ItemGuardRegistry guard;
     private static ItemBridge bridge;
     private static GameSession session;
-    private static Consumer<String> tell;
+    private static BiConsumer<Id, String> tell;
     private static boolean failed;
     private static boolean useHook;
     private static final UsePress PRESS = new UsePress();
@@ -56,7 +57,7 @@ public final class ItemGuardHook {
     }
 
     public static void install(ItemGuardRegistry registry, ItemBridge items, GameSession game,
-                               Consumer<String> chat) {
+                               BiConsumer<Id, String> chat) {
         guard = registry;
         bridge = items;
         session = game;
@@ -273,7 +274,7 @@ public final class ItemGuardHook {
                     var plain = ItemBridge.plain(stack);
                     return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
                 });
-                return show(guard.check(item, Action.MENU, ItemGuard.NO_SLOT, press(button, input)).map(r -> new ItemGuardRegistry.Warning(item, r, 1)),
+                return show(guard.warning(item, Action.MENU, ItemGuard.NO_SLOT, press(button, input)),
                         Action.MENU);
             }
             if (input == ContainerInput.SWAP) {
@@ -292,7 +293,7 @@ public final class ItemGuardHook {
                     return true;
                 }
                 SkyblockItem item = bridge.read(stack).orElseGet(() -> GuardMenus.iconItem(icon, stack.getCount()));
-                return show(guard.check(item, action).map(reason -> new ItemGuardRegistry.Warning(item, reason, 1)),
+                return show(guard.warning(item, action, ItemGuard.NO_SLOT, ItemGuard.Press.LEFT),
                         action);
             }
             if (!target.hasItem() || !GuardMenus.bulk(patterns, action, ItemBridge.plain(target.getItem()).name())) {
@@ -337,8 +338,7 @@ public final class ItemGuardHook {
     }
 
     private static boolean allowed(ItemStack stack, Action action, int slot) {
-        return show(bridge.read(stack).flatMap(item -> guard.check(item, action, slot)
-                .map(reason -> new ItemGuardRegistry.Warning(item, reason, 1))), action);
+        return show(bridge.read(stack).flatMap(item -> guard.warning(item, action, slot, ItemGuard.Press.LEFT)), action);
     }
 
     private static boolean show(Optional<ItemGuardRegistry.Warning> result, Action action) {
@@ -356,7 +356,7 @@ public final class ItemGuardHook {
         String verb = action == Action.MENU ? "click it"
                 : action == Action.USE ? "use it" : action == Action.FRAME ? "hang it up"
                 : action == Action.CLOSE ? "leave it" : action.name().toLowerCase(Locale.ROOT);
-        tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
+        tell.accept(warning.owner(), "Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
                 + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");
         return false;
     }

@@ -26,6 +26,8 @@ final class SettingMoves {
     private static final List<String> OLD_AIR = List.of(STATS + "air_alert", STATS + "air_alert_seconds", STATS + "air_sound");
     private static final String OLD_DISTANCE = "performance.name_tag_distance", OLD_SLOT = "dungeons.breaker.slot";
     private static final String OLD_TROPHY = "fishing.tracker.trophy_alerts", OLD_GOLD = "fishing.tracker.gold_alerts";
+    private static final String OLD_PARTY_FLASH = "everyday.party_full.flash", OLD_CONTEST_FLASH = "garden.contest.flash";
+    private static final String FLASH = "everyday.sounds.flash";
     private static final String OLD_COMPACT = "everyday.inventory_hud.compact";
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
     private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
@@ -47,6 +49,7 @@ final class SettingMoves {
         moves.trophyFish();
         moves.sackAlert();
         moves.inventoryLook();
+        moves.taskbar();
     }
 
     /**
@@ -144,6 +147,12 @@ final class SettingMoves {
         if (old.containsKey(id(OLD_SLOT)) && !is(old.get(id(OLD_SLOT)), false) && !old.containsKey(id(SLOTS)) && !on(SLOTS, true)) {
             lost.add(OLD_SLOT);
         }
+        for (String flash : List.of(OLD_PARTY_FLASH, OLD_CONTEST_FLASH)) {
+            if (!old.containsKey(id(flash)) || is(old.get(id(flash)), true) || !on(FLASH, false)) continue;
+            // The one switch may be on for the other of the two, which the backup knows nothing of.
+            if (old.containsKey(id(OLD_PARTY_FLASH)) && old.containsKey(id(OLD_CONTEST_FLASH))) take(FLASH);
+            else lost.add(flash);
+        }
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -231,6 +240,13 @@ final class SettingMoves {
         if (is(take(OLD_COMPACT), true)) {
             saved.putIfAbsent(id(LOOK), new JsonPrimitive("count"));
         }
+    }
+
+    /** Two switches for the same flash. One that was on for a feature that is off did nothing. */
+    private void taskbar() {
+        boolean party = is(take(OLD_PARTY_FLASH), true) && on("everyday.party_full.enabled", true);
+        boolean contest = is(take(OLD_CONTEST_FLASH), true) && on("garden.contest.enabled", true);
+        if (party || contest) saved.putIfAbsent(id(FLASH), new JsonPrimitive(true));
     }
 
     /** A code or a file made by hand can hold anything. */
