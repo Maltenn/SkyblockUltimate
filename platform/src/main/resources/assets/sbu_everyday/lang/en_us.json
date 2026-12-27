@@ -1048,7 +1048,7 @@
   "skyblockultimate.setting.everyday.todos.all_done_alert": "Tell me when all are done",
   "skyblockultimate.feature.everyday.waiting": "Waiting for you",
   "skyblockultimate.feature.everyday.waiting.desc": "After a break: what is ready, what stands idle and which dailies are open. Also /sbu today.",
-  "skyblockultimate.feature.everyday.waiting.words": "login join start session daily dailies claim collect ready idle forge kat minions composter agenda summary welcome back",
+  "skyblockultimate.feature.everyday.waiting.words": "login join start session daily dailies claim collect ready idle forge kat minions composter agenda summary welcome back what did i miss missed while away",
   "skyblockultimate.setting.everyday.waiting.away_minutes": "Only after this long away, minutes",
   "skyblockultimate.setting.everyday.waiting.away_minutes.desc": "/sbu today shows it at any time.",
   "skyblockultimate.setting.everyday.waiting.seconds": "Show it for, seconds",

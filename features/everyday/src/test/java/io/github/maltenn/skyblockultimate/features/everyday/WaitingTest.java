@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -69,6 +71,10 @@ class WaitingTest {
             now = now.plusSeconds(1);
             game.ticks(20);
         }
+    }
+
+    private void frame() {
+        game.hud().frame(new TextCanvas(400, 300), new HudSpace(1200, 900, 1, 1), Map.of(), null);
     }
 
     private void away(int minutes) {
@@ -229,8 +235,12 @@ class WaitingTest {
         other("mining.forge_ready", 1L);
         seconds(5);
         away(60);
-        game.accept(new Facts.HypixelHello("ALPHA"));
-        join(APPLE);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("BETA"));
+        game.accept(new Facts.Location("mini9", "SKYBLOCK", null, "hub", null));
+        for (String line : List.of("You are playing on profile: Apple", "Profile ID: " + APPLE)) {
+            game.accept(new Facts.Chat(GameText.of(line), false));
+        }
         seconds(10);
         assertEquals(false, shown());
     }
@@ -264,6 +274,7 @@ class WaitingTest {
     void aCardTheHudDoesNotShowSilencesNobody() {
         var layout = game.hud();
         layout.layout().put(null, Id.of("everyday.waiting"), layout.defaultLayout(Id.of("everyday.waiting")).withHidden(true));
+        frame();
         manage("Buy it now: 870,000,000 coins", "Ends in: 10m 0s");
         seconds(2);
         away(60);

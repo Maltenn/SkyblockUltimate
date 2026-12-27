@@ -57,6 +57,7 @@ public final class Waiting implements Feature {
     private static final int MOST = 8, MOST_ASKED = 12;
     /** The other features read their saved state, and the sidebar says whose island it is. */
     private static final long SETTLE = 5_000;
+    private static final long PROFILE_WAIT = 15_000;
     /** Nothing by then: nothing waits. */
     private static final long NOTHING = 30_000;
     /** Never on screen for this long, as with the HUD hidden: the moment is over. */
@@ -99,6 +100,8 @@ public final class Waiting implements Feature {
         /** When the phase began, and when the card was first on screen. */
         private long since, seen;
         private boolean asked;
+        /** The news it stood for last. It still does while the features start again after a warp. */
+        private Set<String> news = Set.of();
 
         private void go(Phase next, long now) {
             phase = next;
@@ -122,7 +125,7 @@ public final class Waiting implements Feature {
     private WaitingHabits habits;
     /** The profile this feature has looked at, or null between two islands. */
     private String profile;
-    private long settledAt;
+    private long settledAt, decideUntil;
     private int ticks;
     private long lastTick;
     private boolean visible;
@@ -155,7 +158,7 @@ public final class Waiting implements Feature {
         context.own(() -> {
             if (!settings.get(enabled)) session.carries(Set.of());
         });
-        session.deciding();
+        deciding();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::between)));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
 
@@ -182,6 +185,12 @@ public final class Waiting implements Feature {
         help.clear();
         card.clear();
         show.set(false);
+        deciding();
+    }
+
+    /** Saved news of the last profile is read before the profile is known, so their notices wait for it, but not for long. */
+    private void deciding() {
+        decideUntil = clock.millis() + PROFILE_WAIT;
         session.deciding();
     }
 
@@ -196,12 +205,13 @@ public final class Waiting implements Feature {
         Visit visit = VISITS.of(values);
         // Without a note this is the first time with the card, which is no absence.
         long away = tracker.label("seen").flatMap(SavedNumbers::whole).map(seen -> now / 1000 - seen).orElse(0L);
-        if (away >= settings.get(AWAY) * 60 && !alpha()) {
+        if (away >= settings.get(AWAY) * 60 && !alpha() && tracker.label("hidden").isEmpty()) {
             visit.asked = false;
             visit.go(Phase.PENDING, now);
         }
         here(now);
-        carry(visit, List.of());
+        if (visit.phase == Phase.SHOWN) session.carries(visit.news);
+        else carry(visit, List.of());
     }
 
     private void here(long now) {
@@ -228,15 +238,24 @@ public final class Waiting implements Feature {
     }
 
     private void tick() {
-        if (profile == null) return;
         long now = clock.millis();
+        if (profile == null) {
+            if (now >= decideUntil) session.carries(Set.of());
+            return;
+        }
         if (now - lastTick > JUMP) ticks = 0;
         lastTick = now;
         if (++ticks % (NOTE / 20) == 0) here(now);
         if (WaitingRows.learn(values, habits, now / 1000)) tracker.setLabel("habits", habits.encode());
+        // The HUD knows it from its first frame on, which can be after the first notices of the next login.
+        boolean hidden = !hud.switchedOn(Id.of(ID));
+        if (hidden != tracker.label("hidden").isPresent()) {
+            if (hidden) tracker.setLabel("hidden", "1");
+            else tracker.removeLabel("hidden");
+        }
         Visit visit = VISITS.of(values);
         if (visit.phase == Phase.DONE) return;
-        if (alpha() || !visit.asked && !hud.switchedOn(Id.of(ID))) {
+        if (alpha() || !visit.asked && hidden) {
             end(visit, now);
             return;
         }
@@ -282,11 +301,12 @@ public final class Waiting implements Feature {
 
     /** Before it shows, the card stands for all it can tell; from then on for what it lists. */
     private void carry(Visit visit, List<Row> rows) {
-        session.carries(switch (visit.phase) {
+        visit.news = switch (visit.phase) {
             case DONE -> Set.of();
             case PENDING -> settings.get(READY) && hud.switchedOn(Id.of(ID)) ? WaitingRows.news() : Set.of();
             case SHOWN -> rows.stream().map(Row::news).filter(news -> !news.isEmpty()).collect(Collectors.toSet());
-        });
+        };
+        session.carries(visit.news);
     }
 
     private void draw(Visit visit, List<Row> rows) {

@@ -22,6 +22,8 @@ public final class SessionCard {
 
     /** Ticks a notice waits when the card is about to decide: both learn of the profile in the same moment. */
     private static final int WAIT = 10;
+    /** 20 seconds: a card that broke while deciding must not swallow a notice. */
+    private static final int TRIES = 40;
 
     private static final class State {
         private boolean deciding;
@@ -59,13 +61,12 @@ public final class SessionCard {
 
     /** Shows a notice of this kind, unless the card tells it. */
     public void unlessCarried(Scheduler scheduler, String kind, Runnable notice) {
+        ask(scheduler, kind, notice, TRIES);
+    }
+
+    private void ask(Scheduler scheduler, String kind, Runnable notice, int tries) {
         if (carries(kind)) return;
-        if (!state.deciding) {
-            notice.run();
-            return;
-        }
-        scheduler.after(WAIT, () -> {
-            if (!carries(kind)) notice.run();
-        });
+        if (!state.deciding || tries == 0) notice.run();
+        else scheduler.after(WAIT, () -> ask(scheduler, kind, notice, tries - 1));
     }
 }

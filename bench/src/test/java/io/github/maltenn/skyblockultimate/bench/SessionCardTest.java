@@ -42,7 +42,7 @@ class SessionCardTest {
         tab("Forges:", " 1) Refined Diamond: 2h 5m", " 2) EMPTY", " 3) EMPTY");
         chat("[NPC] Kat: ✆ Hi! I've finished training your Tiger!");
         seconds(2);
-        tab("Area: Hub");
+        tab();
         lines.clear();
     }
 
@@ -54,7 +54,8 @@ class SessionCardTest {
     private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
 
     private void tab(String... rows) {
-        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.of(rows).map(GameText::of).toList()));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.concat(
+                Stream.of("               Info", "Area: Hub", " Server: mini1"), Stream.of(rows)).map(GameText::of).toList()));
     }
 
     private void seconds(int count) {
