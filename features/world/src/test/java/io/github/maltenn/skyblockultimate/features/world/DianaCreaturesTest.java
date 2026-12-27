@@ -97,7 +97,7 @@ class DianaCreaturesTest {
         settings.set(SOUND, true);
         now += 1000;
         dig("Sphinx");
-        assertEquals("Sphinx back to back!", values.get(LINE).orElseThrow());
+        assertEquals("Sphinx back to back!", game.lastLine());
         assertEquals(List.of("sound PING"), game.alerts());
         assertEquals(1L, streaks.getLast().get("seconds"));
         nextPage();

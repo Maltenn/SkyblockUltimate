@@ -101,7 +101,7 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
             String name = word.toLowerCase(Locale.ROOT);
             last.set(name);
             if (seen.add(AliasBook.entry(word)) && settings.get(HINT)) {
-                alerts.line("/" + name + rest + " runs /" + use.sent(), 3);
+                alerts.urgent("/" + name + rest + " runs /" + use.sent(), 3);
             }
             triggers.fire(Id.of("everyday.warp_alias_used"), Map.of("alias", name, "command", use.sent()));
         }));

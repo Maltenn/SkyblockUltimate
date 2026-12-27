@@ -190,7 +190,7 @@ public final class ArmorStacks implements Feature {
             }
         } else if (change == StackClock.Change.EMPTY && previous >= 3) {
             triggers.fire(Id.of("combat.stacks_lost"), Map.of("set", set.name(), "from", previous));
-            if (settings.get(LOST_ALERT)) alerts.line(set.name() + " stacks lost", 2);
+            if (settings.get(LOST_ALERT)) alerts.urgent(set.name() + " stacks lost", 2);
         }
         tick();
     }

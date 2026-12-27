@@ -238,7 +238,7 @@ public final class Ragnarock implements Feature {
 
     private void ended(long gain) {
         triggers.fire(Id.of("combat.ragnarock_ended"), Map.of("strength", gain));
-        if (settings.get(END_ALERT)) alerts.line("Ragnarok over", 2);
+        if (settings.get(END_ALERT)) alerts.urgent("Ragnarok over", 2);
     }
 
     private void alert(String message, Alerts.Sound sound) {
