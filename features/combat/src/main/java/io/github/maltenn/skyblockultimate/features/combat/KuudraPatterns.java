@@ -111,7 +111,7 @@ final class KuudraPatterns {
             "You retrieved a Ballista Fuel Cell from the Lava!");
     /** What Elle says once the Ballista can fire, only known from both wikis. Source: no reference; UNVERIFIED */
     static final TextPattern FIRE = TextPattern.of("chat.combat.kuudra_fire",
-            "(?i).*\\bkuudra has re-?emerged\\b.*",
+            "(?i)[^:]*\\bkuudra has re-?emerged\\b.*",
             "Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista!");
     /** Every death near you, your own as "You". Source: SkyHanni PlayerDeathManager.kt, live recording 2026-12-17; OBSERVED */
     static final TextPattern DEATH = TextPattern.anchored("chat.combat.kuudra_death", "☠",
