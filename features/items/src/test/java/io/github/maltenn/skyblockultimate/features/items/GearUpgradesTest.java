@@ -12,11 +12,13 @@ import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -167,20 +169,47 @@ class GearUpgradesTest {
         assertTrue(drawn().contains("Gear upgrades"), "the game sends the armor again after a warp");
     }
 
-    /** A visit to the Equipment menu is asked for only while it would add something. */
+    private void equipmentOff() {
+        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+    }
+
+    /** Opens the Equipment menu and draws beside it, with the stacks the game shows there. */
+    private void visit(Menu menu, SkyblockItem... stacks) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(menu.title()), 54));
+        game.accept(new Facts.MenuContents(1, menu.items().stream().map(i -> new SlotItem(i.slot(), i.itemId(),
+                i.skyblockId().orElse(null), 1, GameText.of(i.name()), i.lore().stream().map(GameText::of).toList())).toList()));
+        game.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of(stacks)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    /** A visit to the Equipment menu is asked for only while it would add something, also with Equipment off. */
     @Test
-    void theEquipmentHintGoesWhenNothingIsUnread() {
+    void theEquipmentIsReadWithItsPanelOff() {
+        equipmentOff();
         wear();
         click(0);
         assertTrue(drawn().contains("Open /equipment"), "no slot was read yet: " + drawn());
-        var empty = new WornBook();
-        var slots = new java.util.EnumMap<WornKind, WornSlot>(WornKind.class);
-        for (var kind : WornKind.values()) slots.put(kind, WornSlot.EMPTY);
-        empty.apply("main", new WornReading("menu", slots), 5);
-        assertEquals(0, WornFacts.Gear.of(empty, "main").unread(), "read, and nothing worn");
-        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
-        game.kernel().features().refresh();
-        assertFalse(drawn().contains("Open /equipment"), "nobody reads the menu now: " + drawn());
+        visit(WornReaderTest.stats(), item("MOLTEN_NECKLACE", ",\"rarity_upgrades\":1", "EPIC NECKLACE"),
+                item("DAVIDS_CLOAK", ",\"rarity_upgrades\":1", "MYTHIC CLOAK"),
+                item("IMPLOSION_BELT", "", "EPIC BELT"), item("MANTICORE_CLAW", ",\"rarity_upgrades\":1", "LEGENDARY GLOVES"));
+        String open = drawn();
+        assertFalse(open.contains("Open /equipment"), "all four are read: " + open);
+        assertTrue(open.contains("Belt: Recombobulator"), open);
+        assertFalse(open.contains("Cloak: Recombobulator"), "it has one: " + open);
+    }
+
+    @Test
+    void theEquipmentHintGoesWithNothingWorn() {
+        equipmentOff();
+        wear();
+        click(0);
+        assertTrue(drawn().contains("Open /equipment"), drawn());
+        var worn = java.util.Set.of(10, 19, 28, 37);
+        visit(WornReaderTest.with(WornReaderTest.stats().items().stream().filter(i -> !worn.contains(i.slot())).toList()));
+        assertFalse(drawn().contains("Open /equipment"), "read, and nothing worn: " + drawn());
     }
 
     /** The stack of the Equipment menu is gone when the inventory opens: its upgrades are kept in one line. */

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
@@ -180,6 +181,31 @@ class HitmanWatchTest {
         assertEquals(Optional.of(1L), value("items.hitman_open_slots"), "the first is back");
         until(SIXTH + 10);
         assertEquals(0, said("Hitman is full"), "six more eggs were lost, but he does not hold six: " + lines);
+    }
+
+    /** Nobody follows the eggs then: slots that may be gone are not called free. */
+    @Test
+    void withTheEggTimersOffFreeSlotsAreNotPromised() {
+        game.kernel().settings().set(Setting.toggle("world.hoppity_eggs.enabled", true), false);
+        game.kernel().features().refresh();
+        until(60);
+        look(2);
+        until(2_740);
+        assertEquals(Optional.of(4L), value("items.hitman_open_slots"), "no egg was replaced yet");
+        until(2_760);
+        assertEquals(Optional.empty(), value("items.hitman_open_slots"));
+        assertEquals(Optional.of(2L), value("items.hitman_eggs"), "at least");
+        assertEquals(Optional.of(0L), value("items.hitman_taken_since"));
+        look(3);
+        assertEquals(Optional.of(3L), value("items.hitman_open_slots"), "read again");
+        until(3_090);
+        assertEquals(Optional.of(3L), value("items.hitman_open_slots"));
+        until(3_110);
+        assertEquals(Optional.empty(), value("items.hitman_open_slots"), "the next meal");
+        look(6);
+        until(6_000);
+        assertEquals(Optional.of(0L), value("items.hitman_open_slots"), "a full Hitman takes no more");
+        assertEquals(List.of(), lines);
     }
 
     @Test

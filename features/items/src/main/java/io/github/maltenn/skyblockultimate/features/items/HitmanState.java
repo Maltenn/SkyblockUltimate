@@ -61,6 +61,22 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
         return readAt.isBefore(lastHuntEnd) && eggsNow() < purchased;
     }
 
+    /**
+     * Whether a meal egg of the running Hunt came again since this reading. With nobody following the eggs he may have
+     * taken any of them, so what was open says nothing now.
+     */
+    boolean unfollowed(Instant huntStart, Instant now) {
+        return eggsNow() < purchased && replaced(huntStart, readAt) < replaced(huntStart, now);
+    }
+
+    /** From the third day of a Hunt on, each of its three meals replaces an egg (docs/game/guides/hoppity.md). */
+    private static long replaced(Instant huntStart, Instant at) {
+        long seconds = Duration.between(huntStart, at).getSeconds() - 2 * SkyblockCalendar.DAY_SECONDS;
+        if (seconds < 0) return 0;
+        long hour = seconds % SkyblockCalendar.DAY_SECONDS / SkyblockCalendar.HOUR_SECONDS;
+        return seconds / SkyblockCalendar.DAY_SECONDS * 3 + (hour >= 21 ? 3 : hour >= 14 ? 2 : hour >= 7 ? 1 : 0);
+    }
+
     private static long left(Instant now, Optional<Instant> end) {
         if (end.isEmpty() || !end.get().isAfter(now)) return 0;
         var duration = Duration.between(now, end.get());

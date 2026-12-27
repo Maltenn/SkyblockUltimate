@@ -221,7 +221,7 @@ final class GearUpgrades {
                     .ifPresent(text -> body.add(Ui.row("With your purse", text)));
         }
         if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
-        // Only while a slot is unread: no equipment worn, or the reading turned off, is nothing a visit to the menu changes.
+        // Only while a slot is unread: with no equipment worn, a visit to the menu adds nothing.
         if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
         if (full) body.add(Ui.hint("The buy list holds " + PinList.MOST + " items"));
         return Ui.card(Ui.header("Gear upgrades", chip), body);

@@ -39,6 +39,14 @@ when a **different** feature stopped or said something false. A missing extra ro
 | Hunting Box | Shard goals stayed at 0 | `BoxKeeper` |
 | Sweep card | Throwing Axe marked one log | Reads Sweep from the tab list itself |
 
+The same check on batch 10 (#1559), which came in beside these fixes:
+
+| Switched off | What the player lost | Fixed by |
+| --- | --- | --- |
+| Equipment | Gear upgrades listed no equipment | It joins `EquipmentReading` |
+| Kuudra supplies | "Load the Ballista" on the Kuudra overview with a Fuel Cell in hand | `KuudraPhase` |
+| Hoppity eggs | "6 free" Hitman slots all Hunt long, though missed eggs may have filled them | The count says `at least` and no free slots once an egg was replaced |
+
 Two older faults, found in earlier reports and fixed here:
 
 - After an update over a skipped version, chat named that version's change as this one's and never told the real one. It now waits until its own notes are listed.
@@ -53,6 +61,12 @@ are counted with Sack contents off as long as Pinned sacks or Sack watch is on. 
 - The Collection log hears kills and some drops from the tracker of that activity (Slayer, corpses, pests, treasure). With that tracker off, they are not logged.
 - With both Kuudra splits and Kuudra history off, nobody says that a run is done: the Collection log does not note it, and Quiver does not check after it.
 - `BossRoom` forgets the phase when the feature that runs it is switched off in the middle of a fight, until the next line.
+
+- With Hoppity eggs off, nobody says that the Hitman is full.
+- With the Dungeon map off, the Next card does not know an open Fairy room. A dead player still reads the other ways back.
+- With Mayor and election or Auction alerts off, the login card has no rows about them.
+- Where a reforge stone lies needs sacks and storage that somebody reads. Without them the card names the mob that drops it.
+- "Flash the taskbar too" stands under Alert sounds but works without it, for a full party and a contest. Its row is grey then, so it can only be changed with Alert sounds on.
 
 ## For new features
 

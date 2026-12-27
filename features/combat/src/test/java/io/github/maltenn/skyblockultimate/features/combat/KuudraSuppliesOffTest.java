@@ -80,6 +80,43 @@ class KuudraSuppliesOffTest {
         assertEquals("fuel", values.get(KuudraSupplies.PHASE).orElseThrow());
     }
 
+    private void fuel(int tier) {
+        off("combat.kuudra_supplies");
+        enter("mini1A");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T" + tier + ")"))));
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        toBuild();
+        chat("[NPC] Elle: The ballista is ready!");
+        chat("You retrieved a Ballista Fuel Cell from the Lava!");
+    }
+
+    private void next(String step) {
+        assertEquals(step, values.get(KuudraOverview.OBJECTIVE).orElseThrow());
+        assertEquals(Element.EMPTY, KuudraSupplies.content(values), "the supplies card stays away");
+    }
+
+    @Test
+    void theOverviewStillKnowsWhoCarriesFuel() {
+        fuel(1);
+        next("Load the Ballista");
+        chat("Alex recovered a Fuel Cell and charged the Ballista! (50%)");
+        next("Load the Ballista");
+        chat("[MVP+] Me recovered a Fuel Cell and charged the Ballista! (75%)");
+        next("Bring fuel to the Ballista");
+        assertFalse(values.get(KuudraSupplies.CARRYING).orElseThrow());
+        chat("You retrieved a Ballista Fuel Cell from the Lava!");
+        next("Load the Ballista");
+        chat("You moved and the Chest slipped out of your hands!");
+        next("Bring fuel to the Ballista");
+    }
+
+    @Test
+    void higherTiersHaveNoFuelToCarry() {
+        fuel(3);
+        assertFalse(values.get(KuudraSupplies.CARRYING).orElseThrow());
+        next("Stun Kuudra");
+    }
+
     @Test
     void kuudraCloseStillWarns() {
         off("combat.kuudra_supplies");

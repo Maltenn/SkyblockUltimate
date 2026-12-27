@@ -376,8 +376,10 @@ public final class HoppityRabbits implements Feature {
             filledFrom = missed;
         }
         // The Hunt before this one, or the last one while none runs.
-        var lastEnd = SkyblockEvent.HOPPITYS_HUNT.current(now).end().minusSeconds(SkyblockCalendar.YEAR_SECONDS);
-        boolean old = hitman.before(lastEnd);
+        var hunt = SkyblockEvent.HOPPITYS_HUNT.current(now);
+        boolean old = hitman.before(hunt.end().minusSeconds(SkyblockCalendar.YEAR_SECONDS))
+                // The eggs are followed by world.hoppity_eggs, which may be off.
+                || missed == null && profile != null && hunt.isActive(now) && hitman.unfollowed(hunt.start(), now);
         long eggs = hitman.eggsNow() + fill.taken();
         // After a Hunt nobody followed, the eggs last read are the least he can hold, and none read says nothing.
         if (old && eggs == 0) numbers.get(EGGS).clear();
@@ -405,8 +407,9 @@ public final class HoppityRabbits implements Feature {
         }
         if (live && readyAt != null && !now.isBefore(readyAt) && hitman.secondsToAllSlots(now) == 0
                 && eggs > 0 && !insideHitman && hunt(now)) {
-            if (settings.get(HITMAN_LINE) && !told) alerts.line("Hitman · " + (fill.about() ? "about " : "") + eggs + (eggs == 1 ? " egg" : " eggs") + " to claim · /cf", 3);
-            triggers.fire(Id.of("items.hitman_ready"), Map.of("eggs", eggs, "open_slots", Math.max(0, hitman.openSlots(now) - fill.taken())));
+            if (settings.get(HITMAN_LINE) && !told) alerts.line("Hitman · " + (old ? "at least " : fill.about() ? "about " : "") + eggs + (eggs == 1 ? " egg" : " eggs") + " to claim · /cf", 3);
+            triggers.fire(Id.of("items.hitman_ready"), old ? Map.of("eggs", eggs)
+                    : Map.of("eggs", eggs, "open_slots", Math.max(0, hitman.openSlots(now) - fill.taken())));
         }
         readyAt = hitman.allSlotsAt().filter(at -> at.isAfter(now)).orElse(null);
     }
