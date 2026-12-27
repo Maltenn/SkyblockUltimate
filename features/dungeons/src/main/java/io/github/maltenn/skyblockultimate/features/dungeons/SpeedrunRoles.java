@@ -56,6 +56,8 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private long openedAt;
     private final CrystalCarry crystal = new CrystalCarry();
     private Triggers triggers;
+    /** The keys of the team while {@link DoorKeys} is off. */
+    private final KeyLedger keys = new KeyLedger();
     private String self = "";
     private String server;
 
@@ -77,6 +79,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
 
     @Override public void activate(FeatureContext context) {
         DungeonClock.READING.join(context);
+        TeamReading.READING.join(context);
+        ScoreReading.READING.join(context);
+        BossRoom.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
@@ -92,6 +97,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         task = new Output<>(context, TASK);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
+        context.own(chat.on(context.featureId(), DungeonCallouts.KEY_OBTAINED, m -> key(m.group("key"), m.group("player"))));
+        context.own(chat.on(context.featureId(), DungeonCallouts.KEY_PICKED, m -> key(m.group("key"), "")));
+        context.own(chat.on(context.featureId(), DoorPatterns.WITHER_DOOR_OPEN, _ -> keys.doorOpened(DoorScan.Kind.WITHER)));
         // Somebody has that relic, or a dragon is dead already: nothing left to take.
         context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> relicsTaken.add(m.group("colour"))));
         context.own(chat.on(context.featureId(), CrystalPatterns.PICKED, m ->
@@ -108,6 +116,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         });
         context.own(chat.on(context.featureId(), DragonPatterns.ADMITTED, _ -> relicDone = true));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
+            keys.doorOpened(DoorScan.Kind.BLOOD);
             if (opened) return;
             opened = true;
             openedAt = clock.millis();
@@ -128,8 +137,13 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         millis.ifPresent(ms -> triggers.fire(Id.of("dungeon.crystal_placed"), Map.of("seconds", ms / 1000.0)));
     }
 
+    private void key(String kind, String player) {
+        keys.obtained(kind.equals("Blood") ? DoorScan.Kind.BLOOD : DoorScan.Kind.WITHER, player, clock.millis());
+    }
+
     private void reset() {
         crystal.reset();
+        keys.reset();
         planner.reset();
         planned = null;
         opened = relicSeen = relicDone = false;
@@ -181,7 +195,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             openedAt = clock.millis() + BEFORE;
         }
         return new RolePlanner.Need(mine,
-                values.get(DoorKeys.WITHER_KEYS).orElse(0L) > 0 || values.get(DoorKeys.BLOOD_KEY).orElse(false),
+                values.get(DoorKeys.WITHER_KEYS).orElseGet(keys::witherKeys) > 0 || values.get(DoorKeys.BLOOD_KEY).orElseGet(keys::bloodKey),
                 doorman, opened ? clock.millis() - openedAt : -1, cleared,
                 values.get(DungeonRun.SECRETS_NEEDED).orElse(1L) > 0,
                 values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE)
@@ -233,7 +247,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             task.set(null);
             return;
         }
-        String phase = values.get(DungeonSplits.SPLIT).orElse("");
+        // The split times can be off.
+        String phase = values.get(DungeonSplits.SPLIT).or(() -> values.get(BossRoom.PLACE).map(BossRoom.Place::phase)
+                .filter(Set.of("maxor", "storm", "dragons")::contains).map(p -> Character.toUpperCase(p.charAt(0)) + p.substring(1))).orElse("");
         if (phase.equals("Dragons")) {
             // The relic is placed, or the first dragon is there: the job is over.
             boolean carried = values.get(Relics.CURRENT).isPresent();

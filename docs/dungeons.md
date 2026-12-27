@@ -289,8 +289,9 @@ the start of the run until you leave, so the blood room, the boss and a puzzle's
 with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
-`dungeon.score_reached` (`score` 270 or 300). The floor and the run time stay when the score card is
-off, so the map, the Next card, roles, Discord status and `/sbu key` contexts keep them.
+`dungeon.score_reached` (`score` 270 or 300). All but the trigger stay when the score card is
+off (`ScoreReading`, joined by the Next card, roles and the bonus kills): the Next card still counts secrets and crypts
+before it says **Enter the boss**. Floor and run time also reach the map, Discord status and `/sbu key` contexts.
 
 ### One card for the whole run
 
@@ -1215,7 +1216,7 @@ chest. Closing by key does the same as Esc either way. The game test `chest_clos
 
 ## Room marks (`dungeons.room_marks`)
 
-Start with an empty book. Stand in a confirmed room with `dungeons.rooms` on. Look at a
+Start with an empty book. Stand in a confirmed room (`dungeons.rooms` may be off). Look at a
 block and type `/sbu room add test`. The outline and name follow the room when it rotates
 in a later run. Walls hide both, even with a global waypoint style. No card, alert or sound.
 Changes go straight to the account-wide `saved` setting. Each room holds 24 entries and the
@@ -1292,7 +1293,7 @@ no open source has good places, and we do not guess them.
 | 7 | `maxor`, `storm`, `terminals`, `goldor`, `necron`, and `dragons` in M7 |
 
 A mark goes with its phase. Walls hide it. The phase comes from the boss's lines (`BossRoom`, the cues of the splits), survives a
-disconnect, and does not need the splits card. Your class comes from the team list (`dungeons.teammates`); while it is not known, the
+disconnect, and does not need the splits card. Your class comes from the team list; while it is not known, the
 marks of all classes show. Nothing here counts as a secret, is learned, or joins a route. Not checked live.
 
 ### Secrets from the first visit
@@ -1478,7 +1479,7 @@ all living teammates are here, one line says so (`alert`, on; `sound`, off). SAF
   15 seconds after the last arrival, or three seconds after the last one came. Your own leap never counts as theirs.
 - Ghosts are not waited for. Nothing says where a missing teammate is: the game only sends players near you.
 
-Needs `dungeons.teammates` and the copilot. Value `dungeon.leaped_to_you`, trigger `dungeon.all_leaped`. **Not verified yet:** no
+Needs the copilot, not the team card. Value `dungeon.leaped_to_you`, trigger `dungeon.all_leaped`. **Not verified yet:** no
 live run. A teammate who warps to you with an Aspect of the Void looks the same as one who leaps.
 
 ## Teammates (`dungeons.teammates`, #392)
@@ -1533,7 +1534,8 @@ All three triggers include `player` and `class` (id or `unknown`).
 ### Settings
 
 Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the
-card keeps rules and alerts active. `chips` shows class letters in place of the class name, `levels` adds levels,
+card keeps rules and alerts active. Turning off `enabled` ends card, outlines and alerts; who is in the team, alive and
+of which class stays known to the Next card, the map, roles and the boss guide (`TeamReading`). `chips` shows class letters in place of the class name, `levels` adds levels,
 `show_self` includes your row, `outline` and `distance` control the section above, `death_timer` shows ghost age, `deaths` shows ☠ counts
 and `class_hint` shows the pre-start advice. All start on. `meters` adds health bars
 and starts off. `sort` defaults to `class` in Spirit Leap's default order. Choose
@@ -1642,7 +1644,7 @@ jump warning and changes to `combat.boss_highlight`.
 Behind the crypt count on the dungeon card: **Crypts 2/5 · 3 here** in a room that has some, and once Blood is done
 **Crypts 2/5 · Altar 3** for the nearest room you have been in with some left. It ends at five, which is all the score counts, and in the boss room.
 
-How many a room has comes from the room list (Odin, BSD-3-Clause, `rooms.csv`), so [Dungeon rooms](#dungeon-rooms-dungeonsrooms) has to be on. Nothing is said about
+How many a room has comes from the room list (Odin, BSD-3-Clause, `rooms.csv`), so one of [Dungeon rooms](#dungeon-rooms-dungeonsrooms), room marks or rare rooms has to be on. Nothing is said about
 a room before you stood in it, and no crypt is marked: the only list of places we know is GPL. A crypt opened while you are in a room
 with crypts counts as one of them, so with a team the rest can be off by one or two. A disconnect keeps the rooms.
 
@@ -3488,7 +3490,7 @@ as unknown. Five or more puzzles is a clue from SkyHanni's
 Only Trinity has a known puzzle-count clue.
 
 **Trinity room** (or Tomioka, Duncan) follows when you enter it and [Dungeon rooms](#dungeon-rooms-dungeonsrooms)
-recognises it from its blocks, so that feature must be on. Nothing is said about rooms you have
+recognises it from its blocks, also with that feature off. Nothing is said about rooms you have
 not entered. It shows once per run, also after a rejoin, and a found Trinity stops the hint.
 Press the Share key within a minute to tell the party `Trinity room found!`. Without the key
 nothing is sent.
@@ -3571,7 +3573,8 @@ rule. `Floor: Entrance` is our variant of SkyHanni's line ending in Entrance.
 
 ## Dungeon rooms (`dungeons.rooms`)
 
-Room identification works without the Magical Map. Every five ticks the feature checks
+Room identification works without the Magical Map. It runs (`RoomReading`) while this feature, room marks or rare rooms
+is on; this feature's own switch ends its line and the names on the map. Every five ticks it checks
 which [cell](game-state.md#dungeon-room-grid) you occupy. Two identical, separate reads
 of its centre column confirm a core. The bundled table covers 140 names from Odin
 `rooms.json` at 925f086 (BSD-3-Clause, see `data/dungeons/rooms.LICENSE.txt`).
@@ -3780,6 +3783,7 @@ down 68 server ticks, marking estimates with `~`, then says **up** until that la
 goes dark. Counting resumes from the remaining lamps. The fight clears on exit.
 The `hud` and `alert` switches default on, `sound` defaults off, and `spawn_ticks`
 accepts 20 to 200. Without block changes the feature stays quiet.
+Switched off, the boss guide still knows when the bear comes and is up (`BearReading`).
 
 **Not verified yet — needs recording.** Record two rounds on each difficulty to
 check block IDs, lamp order, the final lamp, spawn delay and ring reset. Odin uses

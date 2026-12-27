@@ -111,6 +111,7 @@ public final class DungeonMap implements Feature {
 
     @Override public void activate(FeatureContext context) {
         DungeonClock.READING.join(context);
+        TeamReading.READING.join(context);
         maps = context.service(DungeonMaps.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
