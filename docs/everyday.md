@@ -108,7 +108,8 @@ cover the pages you have opened, and the entries say so. Another profile shows t
 the viewer on it, with one line per entry.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
-example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other profiles
+example `/sbu pv alpha-Apple`. Two profiles of one name, such as those of two accounts in one co-op, are `Apple` for the
+account you play and `Apple-other` for the other one. The current profile keeps a tracker sheet. Other profiles
 retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
 setting. The viewer defaults on and `everyday.profile.profiles_kept` defaults to 12 (1–30).
 
@@ -1190,8 +1191,8 @@ Manage Auctions is the truth: every page you open replaces what was known of it.
 for collecting, and are left out while one auction only ran out of time, as only the menu says whether it sold. No text is
 known for taking an unsold item back, so opening that auction counts as done; Manage Auctions brings it back if it was not.
 Saved per profile, forgotten after 14 days without a look. Bids you won are not counted. Values: `auctions.to_collect` and
-`auctions.to_collect_coins`. In a co-op anybody can collect for all. There the card says "Seen 2d ago" instead of "To collect"
-once the oldest of them was seen a day ago or more, and `auctions.to_collect_seen_days` has the days. Manage Auctions makes it sure again.
+`auctions.to_collect_coins`. In a co-op anybody can collect for all. There those you saw a day ago or more stand in a line of
+their own, "Seen 2d ago" instead of "To collect", and `auctions.to_collect_seen_days` has the days since the last of them. Manage Auctions makes it sure again.
 
 ## Waiting for you (`everyday.waiting`)
 

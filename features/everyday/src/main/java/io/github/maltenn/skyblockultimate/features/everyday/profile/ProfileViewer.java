@@ -47,6 +47,8 @@ public final class ProfileViewer implements Feature {
     private Values values;
     private InstantSource clock;
     private Tracker tracker;
+    /** Which profiles this Minecraft account has under a key of its own. Empty for a player with one account. */
+    private Tracker account;
     private ProfileBook book;
     private ProfileCapture capture;
     private Subscription screen, pending;
@@ -88,6 +90,8 @@ public final class ProfileViewer implements Feature {
         clock = ctx.service(InstantSource.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         book = new ProfileBook(settings.get(SHEETS), settings.get(KEPT).intValue());
+        account = ctx.service(Trackers.class).account(ctx.featureId());
+        book.mine(key -> account.label(key).isPresent());
         open = ctx.own(values.publish(ACTIVE));
         open.set(false);
         profiles = ctx.own(values.publish(PROFILES));
@@ -165,6 +169,7 @@ public final class ProfileViewer implements Feature {
         String key = values.get(SkyblockValues.PROFILE_ID)
                 .filter(k -> Profiles.alpha(k) == Profiles.alpha(fallback)).orElse(fallback);
         if (key.equals(book.current().key())) return;
+        if (Profiles.isMember(key) && account.label(key).isEmpty()) account.setLabel(key, "1");
         settle();
         boolean identifying = !key.equals(fallback) && book.current().key().equals(fallback);
         ProfileCapture early = identifying ? capture : null;
@@ -287,7 +292,8 @@ public final class ProfileViewer implements Feature {
         }
         ProfileSheet target = book.current();
         if (!command.profile().isEmpty() && !command.list()) {
-            target = book.profiles().stream().filter(p -> ProfileCommand.choice(p).equalsIgnoreCase(command.profile()))
+            var others = book.others();
+            target = book.profiles().stream().filter(p -> (ProfileCommand.choice(p) + others.get(p.key())).equalsIgnoreCase(command.profile()))
                     .findFirst().orElse(null);
             if (target == null) {
                 alerts.chat("No profile \"" + command.profile() + "\". See /sbu pv list");

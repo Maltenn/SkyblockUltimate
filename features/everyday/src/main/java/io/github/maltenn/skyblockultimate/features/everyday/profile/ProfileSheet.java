@@ -55,8 +55,11 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
     /** Known by name only, until the join line with the ID arrives. */
     boolean provisional() { return !key.isBlank() && Profiles.uuid(key).equals(name); }
 
-    String label() {
-        return (key.startsWith("alpha-") ? "Alpha " : "") + name + " · " + (mode.isBlank() ? "Normal" : mode);
+    String label() { return label(""); }
+
+    /** @param other what tells it from another one of its name, see {@link ProfileBook#others} */
+    String label(String other) {
+        return (key.startsWith("alpha-") ? "Alpha " : "") + name + other + " · " + (mode.isBlank() ? "Normal" : mode);
     }
 
     ProfileSheet summary() {
