@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -71,6 +73,41 @@ class DianaGearTest {
         assertTrue(values.get(UNKNOWN).orElseThrow() > count);
         draw("GOLDEN_FLEECE");
         assertEquals(1, upgrades.size());
+    }
+
+    /** Diana odds is another feature: the advice still ranks by the player's own stats. */
+    @Test void ranksWithTheOddsOff(@TempDir Path other) {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(other, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> f.id().equals(Id.of("world.diana_gear"))
+                        || f.id().equals(Id.of("world.diana_rates"))).toList()));
+        game.kernel().settings().set(Setting.toggle("world.diana_rates.enabled", true), false);
+        game.kernel().settings().set(HUD, true);
+        values = game.session().values();
+        warp("hub", 1);
+        DianaHunter.remember(values);
+        values.publish(ACTIVE).set(true);
+        values.publish(DianaCreatures.GRIFFIN).set("mythic");
+        values.publish(ATTR).set(new AttributeLevels(
+                Map.of("SHARD_SPHINX", new AttributeLevels.Level("Tracking", 8, 1, 4, true)), true, 12));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Stats & Equipment"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(25, "minecraft:paper", null, 1,
+                GameText.of("Miscellaneous Stats"), List.of(GameText.of(" \uE01A Magic Find 300"),
+                GameText.of(" \uE077 Tracking 30"))))));
+        game.accept(new Facts.MenuClosed(1));
+        warp("hub", 1);
+        double gain = values.get(GAIN).orElseThrow();
+        assertTrue(gain > 0 && gain < 100, "worked out from 300 and 30: " + gain);
+        assertTrue(values.get(CARD).isEmpty(), "no spade in hand");
+        values.publish(SkyblockValues.HELD_ITEM).set(DianaGearReadTest.item("ANCESTRAL_SPADE", "SPADE"));
+        assertTrue(values.get(CARD).isPresent(), "nor does it wait for Griffin check");
+        assertTrue(values.get(DianaRates.TIER).isEmpty());
+        assertTrue(values.get(DianaRates.CARD).isEmpty());
+
+        game.kernel().settings().set(Setting.toggle("world.diana_rates.enabled", true), true);
+        game.kernel().features().refresh();
+        assertEquals(gain, values.get(GAIN).orElseThrow());
+        assertEquals(300d, values.get(DianaRates.FIND).orElseThrow(), "kept for the odds");
     }
 
     @Test void activationAndPartialLevels() {

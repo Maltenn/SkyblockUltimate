@@ -60,6 +60,7 @@ public final class DianaGear implements Feature {
     private DianaPetRules rules = new DianaPetRules();
     private DianaSources sources = new DianaSources();
     private DianaHunter hunter;
+    private DianaRateBook rates;
     private boolean identified;
     private ValuePublisher<String> next;
     private ValuePublisher<Long> unknown, missing, mythos, cost;
@@ -69,6 +70,7 @@ public final class DianaGear implements Feature {
     private record Advice(DianaGearPlan plan, DianaGearMath math, AttributeLevels attrs, Set<String> hide, long at) {}
     private Advice waiting;
     private boolean loading;
+    private boolean spade;
     private record Carried(SkyblockItem item, Piece piece, String key) {}
     /** One reading per inventory slot. Most snapshots repeat the same items, and a warp starts over. */
     private final Map<Integer, Carried> carried = new HashMap<>();
@@ -85,6 +87,7 @@ public final class DianaGear implements Feature {
         settings = ctx.service(Settings.class);
         clock = ctx.service(InstantSource.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
+        rates = new DianaRateBook(values, settings, ctx.service(Trackers.class).tracker(DianaRates.TRACKER));
         next = output(NEXT);
         unknown = output(UNKNOWN);
         missing = output(MISSING);
@@ -109,6 +112,21 @@ public final class DianaGear implements Feature {
                 : Element.EMPTY));
         ctx.own(this::cancel);
         load();
+        ctx.own(values.observe(DianaRates.TIER, tier -> {
+            if (tier.isPresent()) return;
+            rates.load(clock.millis());
+            refresh();
+        }));
+        for (var setting : List.of(DianaRates.TRACKING, DianaRates.BURROW, DianaRates.MF))
+            ctx.own(settings.onChange(setting, ignored -> refresh()));
+        ctx.own(settings.onChange(DianaRates.GRIFFIN, ignored -> refresh()));
+        ctx.on(TabWidgetChanged.class, e -> {
+            if (e.name().equals("Stats")) e.widget().ifPresent(this::stats);
+        });
+        ctx.on(MenuChanged.class, e -> e.menu().ifPresent(this::stats));
+        var state = ctx.service(SkyblockState.class);
+        state.menu().ifPresent(this::stats);
+        state.tabList().widget("Stats").ifPresent(this::stats);
         for (var key : List.of(SkyblockValues.PROFILE_ID, SkyblockValues.PROFILE, SkyblockValues.ALPHA))
             ctx.own(values.observe(key, ignored -> load()));
         ctx.on(ServerChanged.class, ignored -> reset());
@@ -128,7 +146,14 @@ public final class DianaGear implements Feature {
         for (var slot : SLOTS.subList(4, 8)) {
             ctx.own(values.observe(equipmentKey(slot), value -> value.ifPresent(name -> equipmentName(slot, name))));
         }
-        ctx.own(values.observe(SkyblockValues.HELD_ITEM, value -> value.ifPresent(this::held)));
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, value -> {
+            value.ifPresent(this::held);
+            boolean now = DianaCreatures.holdsSpade(values);
+            if (now != spade) {
+                spade = now;
+                refresh();
+            }
+        }));
         ctx.on(InventorySnapshot.class, snapshot -> {
             if (inRift()) return;
             boolean update = false;
@@ -211,6 +236,7 @@ public final class DianaGear implements Feature {
         rules = identified ? DianaPetRules.load(tracker) : new DianaPetRules();
         sources = identified ? DianaSources.load(tracker) : new DianaSources();
         reset();
+        rates.load(clock.millis());
         armor.clear();
         if (!inRift()) for (var key : ARMOR) values.get(key).ifPresent(i -> {
             armor.wear(SLOTS.get(ARMOR.indexOf(key)), i);
@@ -359,7 +385,22 @@ public final class DianaGear implements Feature {
         else out.set(value);
     }
 
+    /** The odds always know a Griffin while they run, if only an assumed one. */
+    private boolean ratesOff() { return values.get(DianaRates.TIER).isEmpty(); }
+
+    private void stats(TabWidget widget) {
+        if (ratesOff() && rates.read(widget.lines(), true, clock.millis())) refresh();
+    }
+
+    private void stats(Menu menu) {
+        if (ratesOff() && rates.menu(menu, clock.millis())) refresh();
+    }
+
     private DianaGearMath math() {
+        if (ratesOff()) {
+            var own = rates.inputs();
+            return new DianaGearMath(own.mf(), own.tracking(), own.griffin());
+        }
         return new DianaGearMath(values.get(DianaRates.FIND).orElse(null), values.get(DianaRates.TOTAL).orElse(null),
                 values.get(DianaRates.TIER).flatMap(DianaRateInputs::rarity).orElse(null));
     }
@@ -396,7 +437,7 @@ public final class DianaGear implements Feature {
         missing.set((long) plan.rows().size());
         unknown.set(plan.unknown());
         set(mythos, book.mythos());
-        boolean show = settings.get(HUD) && active() && values.get(DianaCreatures.SPADE).orElse(false)
+        boolean show = settings.get(HUD) && active() && DianaCreatures.holdsSpade(values)
                 && values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("hub");
         set(card, show && first != null ? DianaGearCard.of(first) : null);
         waiting = new Advice(plan, math, attrs, hide, clock.millis());

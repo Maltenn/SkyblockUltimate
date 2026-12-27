@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -63,6 +64,19 @@ class DianaCreaturesTest {
         var canvas = new TextCanvas(240, 120);
         game.hud().frame(canvas, new HudSpace(1400, 1000, 1, 1), Map.of(), null);
         return canvas.toString();
+    }
+
+    /** Griffin check says when a spade is held. Without it, not even here, the item itself does. */
+    @Test
+    void theSpadeShowsTheCardWithoutGriffinCheck() {
+        now = 1750000000000L;
+        start(false);
+        dig("Minotaur");
+        now += 3_600_000;
+        game.ticks(40);
+        assertTrue(game.session().values().get(Id.of("diana.creatures_card")).isEmpty());
+        values.publish(SkyblockValues.HELD_ITEM).set(DianaGearReadTest.item("ANCESTRAL_SPADE", "SPADE"));
+        assertTrue(game.session().values().get(Id.of("diana.creatures_card")).isPresent());
     }
 
     private void nextPage() {
