@@ -168,7 +168,11 @@ public final class TradeValue implements Feature {
                 if (watch.firstSwitch()) triggers.fire(Id.of("trade.switched"), Map.of("partner", name,
                         "added", names(change.added()), "removed", names(change.removed()),
                         "value_change", change.valueDelta(), "coins_change", change.coinsDelta()));
-                if (watch.firstAlert()) alert(now, "Trade offer switched");
+                // Says more than a drop a moment ago, and comes once, so it does not wait.
+                if (watch.firstAlert()) {
+                    lastAlert = null;
+                    alert(now, "Trade offer switched");
+                }
             });
             give.set(quote.you().amount());
             get.set(quote.them().amount());

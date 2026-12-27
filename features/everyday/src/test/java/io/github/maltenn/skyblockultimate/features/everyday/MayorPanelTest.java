@@ -92,6 +92,18 @@ class MayorPanelTest {
         assertEquals(0L, value(EventTimers.secondsKey(feast).id().value()));
     }
 
+    /** In Finnegan's six hours Jerry has his other perks, but the feast keeps its dates. */
+    @Test
+    void jerryNeverBringsTheGrandFeast() {
+        start(term.start().plusSeconds(60));
+        incumbent("Jerry");
+        calendar("Perkpocalypse: Finnegan");
+        move(now.plusSeconds(1));
+        assertEquals(true, value("mayor.perk.goated.active"));
+        assertEquals(false, value("mayor.perk.grand_feast.active"));
+        assertEquals(false, value("event.harvest_feast.active"));
+    }
+
     @Test
     void tabOverridesVotesAndDisappearingWidgetRestoresThem() {
         start(term.end().minusSeconds(60));

@@ -227,12 +227,26 @@ class EverydayTest {
         assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
     }
 
+    @Test
+    void autumnOpensNoCardDuringTheGrandFeast() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.EARLY_AUTUMN, 1)).plusSeconds(60);
+        start();
+        var settings = harness.kernel().settings();
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                    "everyday.event_timers.remind." + event.id(), false), event == SkyblockEvent.HARVEST_FEAST);
+        }
+        var windows = java.util.Map.of(SkyblockEvent.HARVEST_FEAST, SkyblockEvent.HARVEST_FEAST.current(now));
+        assertTrue(EventTimers.soon(now, settings, windows, false));
+        assertFalse(EventTimers.soon(now, settings, windows, true));
+    }
+
     private static boolean soon(Instant at, io.github.maltenn.skyblockultimate.api.setting.Settings settings) {
         var windows = new java.util.EnumMap<SkyblockEvent, SkyblockEvent.Window>(SkyblockEvent.class);
         for (SkyblockEvent event : SkyblockEvent.values()) {
             if (!event.needsMayor()) windows.put(event, event.current(at));
         }
-        return EventTimers.soon(at, settings, windows);
+        return EventTimers.soon(at, settings, windows, false);
     }
 
     private void office(String name, Election.Perk perk, boolean minister) {

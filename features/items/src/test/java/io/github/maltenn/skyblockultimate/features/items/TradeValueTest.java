@@ -368,6 +368,19 @@ class TradeValueTest {
     }
 
     @Test
+    void aSwitchRightAfterADropIsStillSaid() {
+        open();
+        showOffer(item("B", "Blade", 1));
+        cancelAndReopen();
+        showOffer(item("B", "Blade", 1));
+        showOffer();
+        assertTrue(game.alerts().contains("title Their offer dropped by 12M"), game.alerts().toString());
+        now = now.plusSeconds(1);
+        showOffer(item("A", "Blade", 1));
+        assertEquals(1, Collections.frequency(game.alerts(), "title Trade offer switched"), game.alerts().toString());
+    }
+
+    @Test
     void anItemThatStaysAwayIsNamedCalmly() {
         open();
         showOffer(item("A", "First", 1), item("B", "Second", 1));
