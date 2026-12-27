@@ -319,6 +319,8 @@ bid on dark auction > items.dark_auction
 buy list > items.shopping_list
 which chest has my item > items.island_chests
 where did i put my item > items.island_chests
+something is gone from our chest > items.island_chests.changes
+what changed in a co-op chest > items.island_chests.changes
 preview sack > items.sack_contents
 sack running low alert > items.sack_pins
 pin sack items > items.sack_pins
