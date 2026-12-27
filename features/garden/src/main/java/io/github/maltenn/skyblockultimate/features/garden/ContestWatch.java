@@ -47,9 +47,6 @@ public final class ContestWatch implements Feature {
     public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
 
-    /** For a player who waits for the contest in another window. */
-    public static final Setting<Boolean> FLASH = Setting.toggle("garden.contest.flash", false).more();
-
     /** A contest also counts as yours while your best medal in one of its crops is below this one. */
     public static final Setting<String> MEDAL = Setting.choice("garden.contest.medal", "off",
             "off", "bronze", "silver", "gold", "platinum", "diamond");
@@ -171,7 +168,7 @@ public final class ContestWatch implements Feature {
                 + (detail.isEmpty() ? "" : " · " + detail), prepare.isEmpty() ? 3 : 5);
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
         alerts.sound(Alerts.Sound.BELL);
-        if (context.service(Settings.class).get(FLASH)) alerts.attention();
+        alerts.attention();
         context.service(Triggers.class).fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", seconds / 60));
     }
 

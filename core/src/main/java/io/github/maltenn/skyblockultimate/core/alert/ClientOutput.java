@@ -7,6 +7,13 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 public interface ClientOutput {
     void chat(String text);
 
+    /** Writes one line. The platform also shows who wrote it; the plain ways below only say the words. */
+    default void write(ChatLine line) {
+        if (!line.button().isEmpty()) button(line.plain(), line.button(), line.command());
+        else if (!line.hover().isEmpty()) chat(line.plain(), line.hover());
+        else chat(line.plain());
+    }
+
     /** A local line with optional plain-text detail on hover. */
     default void chat(String text, String hover) {
         chat(text);

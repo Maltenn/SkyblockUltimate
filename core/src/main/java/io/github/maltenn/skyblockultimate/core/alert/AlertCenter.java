@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -31,6 +32,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.PerFeature;
 import io.github.maltenn.skyblockultimate.core.hud.CardIcons;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,7 +44,7 @@ import java.util.Objects;
  * {@code sbu.alert.title}, so the player can move, scale and restyle them in the HUD editor like
  * anything else; chat lines and sounds go through the platform's {@link ClientOutput}.
  */
-public final class AlertCenter implements Alerts, SoundLibrary {
+public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alerts> {
     public static final ValueKey<String> TITLE = ValueKey.of("sbu.alert.title", String.class);
     public static final Id WIDGET = Id.of("sbu.alert");
     /** Chat lines from the mod start with this, so players can tell them from the server's. */
@@ -416,23 +418,29 @@ public final class AlertCenter implements Alerts, SoundLibrary {
 
     @Override
     public void chat(String text) {
-        thread.check("Alerts.chat");
-        log.add(speaker, "chat", limit(text));
-        output.chat(CHAT_PREFIX + text);
+        write("", text, "", "", "");
     }
 
     @Override
     public void chat(String text, String hover) {
-        thread.check("Alerts.chat");
-        log.add(speaker, "chat", limit(text));
-        output.chat(CHAT_PREFIX + text, hover);
+        write("", text, hover, "", "");
+    }
+
+    /** What a rule of the player's own writes: the line names the rule. */
+    public void ruleChat(String rule, String text) {
+        write(rule, text, "", "", "");
     }
 
     /** A line in the player's own chat that ends in a button. Only {@code HelpRegistry} and {@code ModCommandRegistry} make these. */
-    public void button(String text, String button, String command) {
-        thread.check("Alerts.button");
+    public void button(Id owner, String text, String button, String command) {
+        as(owner, () -> write("", text, "", button, command));
+    }
+
+    /** Every chat line goes through here, so none is without the one who wrote it. */
+    private void write(String rule, String text, String hover, String button, String command) {
+        thread.check("Alerts.chat");
         log.add(speaker, "chat", limit(text));
-        output.button(CHAT_PREFIX + text, button, command);
+        output.write(new ChatLine(speaker, rule, text, hover, button, command));
     }
 
     @Override
@@ -444,7 +452,14 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void attention() {
         thread.check("Alerts.attention");
-        output.attention();
+        if (flash.getAsBoolean()) output.attention();
+    }
+
+    private BooleanSupplier flash = () -> false;
+
+    /** Whether the player wants the taskbar icon to flash. */
+    public void setFlash(BooleanSupplier wanted) {
+        flash = Objects.requireNonNull(wanted);
     }
 
     private final SoundFolder folder;
@@ -588,6 +603,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         }
     }
 
+    @Override
     public Alerts forFeature(Id id) {
         return new Alerts() {
             public void title(String text, double seconds) { as(id, () -> AlertCenter.this.title(text, seconds)); }

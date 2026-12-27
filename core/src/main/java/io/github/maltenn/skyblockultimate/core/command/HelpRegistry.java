@@ -28,7 +28,7 @@ public final class HelpRegistry implements HelpOffers {
     public enum Result { SENT, WAIT, NOTHING }
 
     /** A chat line with its button. The number names the offer to {@link #click}. */
-    public record Line(String text, String button, int number) {}
+    public record Line(Id owner, String text, String button, int number) {}
 
     private final ClientThread thread;
     private final InstantSource clock;
@@ -206,7 +206,7 @@ public final class HelpRegistry implements HelpOffers {
             expires = clock.millis() + lifetimeMillis;
             if (fresh) number = ++numbers;
             refresh();
-            if (fresh && !line.isEmpty()) chat.accept(new Line(line, value.button(), number));
+            if (fresh && !line.isEmpty()) chat.accept(new Line(owner, line, value.button(), number));
             return true;
         }
 

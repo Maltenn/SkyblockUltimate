@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
@@ -410,6 +411,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
+        SettingsScreen.installRecent(back -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, PlayerLists.recent(this), back)));
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
@@ -441,7 +443,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     (word, ask) -> commandKeys.sender.send("warp " + word, "Warp screen", ask));
             return true;
         });
-        kernel.services().register(Links.class, new PlatformLinks());
+        kernel.services().register(Links.class, new PlatformLinks(""));
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud,
                         command -> commandKeys.sender.send(command, "Menu", "")));
@@ -655,7 +657,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new PicturesScreen(hud, kernel.settings().get(ClockFormat.STYLE), ImageClipboard.detect(), newest, () -> null)));
         DiagnosticsCommand.register(this);
         PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
-                text -> services.alerts().chat(text), kernel.settings(), () -> {
+                OwnChat::mod, kernel.settings(), () -> {
                     OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
                 }));
@@ -790,7 +792,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         signChoices = new SignChoices(services.textInputs(), hud);
         signChoices.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
-                text -> services.alerts().chat(text));
+                (owner, text) -> services.alerts().forFeature(owner).chat(text));
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
         EntityLookHook.install(services.renderLimits());
         RenderLimitHook.install(services.renderLimits(),
@@ -1030,12 +1032,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 values.get(SkyblockValues.ISLAND).orElse(""), kernel.settings().get(BazaarKey.AUCTION));
         switch (jump.kind()) {
             case COMMAND -> {
-                if (!commandKeys.sender.send(jump.text(), "Bazaar key", "")) services.alerts().chat("Too fast, press again");
+                if (!commandKeys.sender.send(jump.text(), "Bazaar key", "")) services.alerts().forFeature(BazaarKey.ID).chat("Too fast, press again");
             }
             case RECIPE -> {
-                if (event.item().isEmpty() || !openRecipe(event.item().get())) services.alerts().chat(jump.text());
+                if (event.item().isEmpty() || !openRecipe(event.item().get())) services.alerts().forFeature(BazaarKey.ID).chat(jump.text());
             }
-            case MESSAGE -> services.alerts().chat(jump.text());
+            case MESSAGE -> services.alerts().forFeature(BazaarKey.ID).chat(jump.text());
             case NONE -> {
                 return false;
             }
@@ -1051,9 +1053,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         switch (take.kind()) {
             case COMMAND -> {
                 if (commandKeys.sender.send(take.text(), "Sack key", "")) sacks.sent(take);
-                else services.alerts().chat("Too fast, press again");
+                else services.alerts().forFeature(SackKey.ID).chat("Too fast, press again");
             }
-            case MESSAGE -> services.alerts().chat(take.text());
+            case MESSAGE -> services.alerts().forFeature(SackKey.ID).chat(take.text());
             case NONE -> {
                 return false;
             }
@@ -1065,10 +1067,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private boolean openCompactRecipe(ItemKeyPressed event) {
         var command = CompactRecipe.resolve(event, prices, services.recipes());
         if (command.isEmpty()) return false;
-        if (command.get().isEmpty()) services.alerts().chat(
+        if (command.get().isEmpty()) services.alerts().forFeature(CompactRecipe.ID).chat(
                 prices.bazaarUpdated().isEmpty() ? "Prices are still loading" : "No compact form known");
         else if (!commandKeys.sender.send(command.get(), "Compact recipe key", "")) {
-            services.alerts().chat("Too fast, press again");
+            services.alerts().forFeature(CompactRecipe.ID).chat("Too fast, press again");
         }
         return true;
     }
@@ -1149,22 +1151,23 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             styleCode = null;
             client.gui.setScreen(styles);
         }
-        if (settingsQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+        // A typed command has closed the chat by now. A click on a chat line leaves it open, and the page takes its place.
+        if (settingsQuery != null) {
             String query = settingsQuery;
             settingsQuery = null;
             client.gui.setScreen(new SettingsScreen(kernel, hud, query));
         }
-        if (openPage != null && !(client.gui.screen() instanceof ChatScreen)) {
+        if (openPage != null) {
             Runnable open = openPage;
             openPage = null;
             open.run();
         }
-        if (soundQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+        if (soundQuery != null) {
             String query = soundQuery;
             soundQuery = null;
             client.gui.setScreen(new SoundPickerScreen(hud, kernel.settings(), services.alerts(), query, () -> null));
         }
-        if (collectionQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+        if (collectionQuery != null) {
             String query = collectionQuery;
             collectionQuery = null;
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
@@ -1215,7 +1218,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     PackDesk packDesk(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
         return new PackDesk(hud, packs, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("packs"), this::featured,
-                line -> new PlayerOutput().chat("[SBU] " + line), back);
+                OwnChat::mod, back);
     }
 
     private List<FeaturedPack> featured() {

@@ -59,7 +59,7 @@ class HelpRegistryTest {
         assertEquals(new Next(SLAYER, "Call Maddox", "H"), help.next().orElseThrow());
         assertEquals(Optional.of("H"), slayer.key());
         assertTrue(npc.key().isEmpty());
-        assertEquals(List.of(new Line("Pablo", "Fetch 1", 1)), chat, "No line for the second");
+        assertEquals(List.of(new Line(NPC, "Pablo", "Fetch 1", 1)), chat, "No line for the second");
         assertEquals(Result.SENT, press());
         assertEquals(List.of("call slayer"), sent);
         slayer.set(MADDOX, "", 60_000);

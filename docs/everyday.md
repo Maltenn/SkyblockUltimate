@@ -1292,7 +1292,21 @@ game's: only Fabric's screen events are used, and on any error the first click l
 is at stake, taken from `player.fight`. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
 run stats and Kuudra splits; with those switched off it still asks after the run.
 
+## Who wrote this line
+
+Every chat line of the mod starts with `[SBU]`. Point at that name with the chat open: it says which feature wrote the line. A click
+opens the settings of that feature, where it can be changed or turned off. A line of your own rule names the rule, and a click opens
+the rule editor. Answers to a command and other lines of the mod itself have nothing to open. Buttons and hover texts a feature puts
+into its line work as before. The click runs `/sbu settings <feature>` on your own client: nothing goes to the server.
+
+For developers: a feature gets this by itself, through its `Alerts`, `Links`, `HelpOffers` or `ModCommands`. In `platform` a line is
+written with `OwnChat` (`mod(...)` for the mod itself) or `alerts().forFeature(id)`; `OwnChatTest` and `AlertSpeakerTest` stop
+anything else. Not checked in the game yet (`chat` game test, `speaker`).
+
 ## Recent alerts (`/sbu recent`)
+
+Also behind **Recent** beside **Changed** in the settings (in a small window: search the settings for `alerts`). `/sbu alerts` names
+both this list and the price alerts; with more words after it, it is about prices as before.
 
 What the mod told you this session, newest first, up to 120: the words, how long ago and which feature said it. A sound stands
 there only when it came without words. Beside the chosen one are the feature's own switch and up to six of its settings, those
@@ -3190,6 +3204,9 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
   `dungeons.quiz=file:quiz.ogg 0.7; rule:drop=game:entity.player.levelup`.
   Invalid entries are skipped and named in chat.
 - `warn_missing` defaults on. Turn it off to hide missing sound warnings.
+- `flash` (off) flashes the taskbar icon when a party is full or a Jacob's contest is about to start and another window is in front.
+  It is one switch for every feature that calls `Alerts.attention()`. That is for news the player waits for, never for a mob, a full
+  inventory or anything else that tells someone away from the game when to act ([rules](research/hypixel-rules.md)).
 
 ### Not verified yet
 
@@ -3303,7 +3320,8 @@ This excludes lootshare against a particular mob (fishing and Diana), inferring 
 ## Party is full (`everyday.party_full`)
 
 `Party full · 5 of 5` and a soft sound, once, when your Party Finder group has everyone: five for the Catacombs, four for Kuudra. It
-also works in a group you joined. `everyday.party_full.flash` (off) flashes the taskbar icon while another window is in front.
+also works in a group you joined. **Flash the taskbar too** (`everyday.sounds.flash`, off) flashes
+the taskbar icon while another window is in front.
 
 - **The count is the official Mod API's roster,** never chat. Without it there is no line.
 - **A group is open** from Hypixel's `queued in the ... finder!` line, or from the first `joined the group!` line, until it is

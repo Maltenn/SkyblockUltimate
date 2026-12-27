@@ -33,7 +33,8 @@ public final class ItemGuardRegistry implements ItemGuard {
     private record Pending(boolean bulk, Press press, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
     }
 
-    public record Warning(SkyblockItem item, String reason, int protectedStacks) {
+    /** @param owner the feature that protects it */
+    public record Warning(Id owner, SkyblockItem item, String reason, int protectedStacks) {
     }
 
     private final ClientThread thread;
@@ -74,7 +75,12 @@ public final class ItemGuardRegistry implements ItemGuard {
 
     /** Only the same press confirms: a right click after a stopped left click is another action. */
     public Optional<String> check(SkyblockItem item, Action action, int slot, Press press) {
-        return evaluate(List.of(new Slotted(item, slot)), action, false, press).map(Warning::reason);
+        return warning(item, action, slot, press).map(Warning::reason);
+    }
+
+    /** As {@link #check(SkyblockItem, Action, int, Press)}, with the feature that protects it. */
+    public Optional<Warning> warning(SkyblockItem item, Action action, int slot, Press press) {
+        return evaluate(List.of(new Slotted(item, slot)), action, false, press);
     }
 
     public Optional<Warning> checkAll(List<SkyblockItem> items, Action action) {
@@ -176,6 +182,7 @@ public final class ItemGuardRegistry implements ItemGuard {
             }
         }
         pending.put(action, new Pending(bulk, press, keys, clock.instant(), confirmations));
-        return Optional.of(new Warning(stopped.values().iterator().next().getFirst(), first, count));
+        var why = stopped.entrySet().iterator().next();
+        return Optional.of(new Warning(why.getKey().owner(), why.getValue().getFirst(), first, count));
     }
 }

@@ -305,6 +305,7 @@ public final class StandardServices {
         triggers = new TriggerRegistry(kernel.clientThread(), errors);
         services.register(Triggers.class, triggers);
         alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
+        alerts.setFlash(() -> kernel.settings().get(Alerts.FLASH));
         alerts.register(hud);
         if (hud instanceof io.github.maltenn.skyblockultimate.core.hud.HudRuntime cards) {
             kernel.settings().onEffect(cards::invalidateAll);
@@ -657,7 +658,7 @@ public final class StandardServices {
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> shareOffers.worldChanged());
         kernel.events().subscribe(OWNER, PartyChanged.class, EventPriority.NORMAL, ignored -> shareOffers.refresh());
         helpOffers = new HelpRegistry(kernel.clientThread(), clock, kernel.scheduler().scopedTo(OWNER),
-                values.publish(HelpOffers.NEXT), line -> alerts.button(line.text(), line.button(), "/sbu do " + line.number()),
+                values.publish(HelpOffers.NEXT), line -> alerts.button(line.owner(), line.text(), line.button(), "/sbu do " + line.number()),
                 next -> triggers.fire(Id.of("help.sent"), Map.of("owner", next.owner().value(), "what", next.button())));
         services.register(HelpOffers.class, helpOffers);
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
@@ -676,7 +677,7 @@ public final class StandardServices {
         });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
                 () -> kernel.pause().paused());
-        modCommands.installOffers(offer -> alerts.button(offer.line(), offer.button(), offer.command()));
+        modCommands.installOffers(offer -> alerts.button(offer.owner(), offer.line(), offer.button(), offer.command()));
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {

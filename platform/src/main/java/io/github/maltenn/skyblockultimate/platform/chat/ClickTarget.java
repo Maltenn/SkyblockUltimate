@@ -69,7 +69,7 @@ public final class ClickTarget {
     static Style with(Style style) {
         HoverEvent hover = style.getHoverEvent();
         // An item or player tooltip has no room for a line of ours.
-        if (hover != null && !(hover instanceof HoverEvent.ShowText)) return style;
+        if (hover != null && !(hover instanceof HoverEvent.ShowText) || OwnChat.named(style)) return style;
         Component there = hover instanceof HoverEvent.ShowText text ? text.value() : null;
         return line(style.getClickEvent(), there == null ? "" : there.getString()).map(line -> {
             var ours = Component.literal(line.text())

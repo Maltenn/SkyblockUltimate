@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -26,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -171,9 +171,6 @@ final class NoticeHost {
     }
 
     private static void say(String text) {
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.sendSystemMessage(Component.literal("[SBU] " + text));
-        }
+        OwnChat.mod(text);
     }
 }

@@ -2,8 +2,15 @@ package io.github.maltenn.skyblockultimate.core.setting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** What a player saved keeps its effect after two settings became one (docs/settings-search.md, "One voice"). */
@@ -131,6 +138,42 @@ class SettingMovesTest {
         moves("\"fishing.tracker.enabled\":false,\"fishing.tracker.gold_alerts\":true", "\"fishing.tracker.enabled\":false");
         moves("\"items.sack_watch.alert\":\"title\"", "\"items.sack_watch.alert\":\"toast\"");
         moves("\"items.sack_watch.alert\":\"chat\"", "\"items.sack_watch.alert\":\"chat\"");
+    }
+
+    @Test
+    void twoSwitchesForTheTaskbarAreOne() {
+        String on = "\"everyday.sounds.flash\":true";
+        moves("\"everyday.party_full.flash\":true", on);
+        moves("\"garden.contest.flash\":true,\"everyday.party_full.flash\":false", on);
+        moves("\"garden.contest.flash\":false", "");
+        moves("\"everyday.sounds.flash\":false,\"garden.contest.flash\":true", "\"everyday.sounds.flash\":false");
+        // It flashed for nothing while its feature was off.
+        moves("\"garden.contest.enabled\":false,\"garden.contest.flash\":true", "\"garden.contest.enabled\":false");
+        moves("\"garden.contest.enabled\":false,\"garden.contest.flash\":true,\"everyday.party_full.flash\":true",
+                "\"garden.contest.enabled\":false," + on);
+    }
+
+    @Test
+    void aPackKeepsItsFlash() {
+        JsonElement yes = new JsonPrimitive(true);
+        assertEquals(Map.of("everyday.sounds.flash", yes), SettingMoves.pack(Map.of("garden.contest.flash", yes)));
+    }
+
+    @Test
+    void aBackupTakesTheFlashOfAPackBackOnlyWhenItIsSure() {
+        JsonElement yes = new JsonPrimitive(true);
+        var now = Map.of(Id.of("everyday.sounds.flash"), yes);
+        var party = new LinkedHashMap<String, JsonElement>();
+        party.put("everyday.party_full.flash", JsonNull.INSTANCE);
+        var one = SettingMoves.backup(party, now);
+        assertEquals(List.of("everyday.party_full.flash"), one.lost());
+        party.put("garden.contest.flash", JsonNull.INSTANCE);
+        var both = SettingMoves.backup(party, now);
+        assertEquals(List.of(), both.lost());
+        assertEquals(JsonNull.INSTANCE, both.values().get("everyday.sounds.flash"));
+        party.put("garden.contest.flash", yes);
+        var kept = SettingMoves.backup(party, now);
+        assertEquals(yes, kept.values().getOrDefault("everyday.sounds.flash", yes));
     }
 
     @Test

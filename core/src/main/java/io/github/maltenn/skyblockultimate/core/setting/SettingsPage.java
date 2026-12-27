@@ -305,6 +305,9 @@ public final class SettingsPage {
 
     /** Words of someone who wants to move a card. */
     private static final Set<String> MOVES_CARDS = Set.of("hud", "move", "position", "location", "locations", "card", "cards");
+    /** Words of someone who looks for what the mod just said. */
+    private static final Set<String> PAST_ALERTS = Set.of("recent", "missed", "history", "alert", "alerts", "notification",
+            "notifications", "message", "messages", "popup", "popups");
     private Runnable hudEditor;
     private final QuietButton hudButton = new QuietButton("HUD editor", () -> {
         if (hudEditor != null) {
@@ -333,6 +336,25 @@ public final class SettingsPage {
     /** That button, for tests. */
     public Component changedButton() {
         return changedButton;
+    }
+
+    /** Opens what the mod said lately, with the switches of whoever said it. */
+    private Runnable recent;
+    private final QuietButton recentButton = new QuietButton("Recent", () -> {
+        if (recent != null) {
+            recent.run();
+        }
+    });
+
+    /** What the Recent button beside Changed opens; without it there is no button. */
+    public void setRecent(Runnable value) {
+        recent = value;
+        sheet.relayout();
+    }
+
+    /** That button, for tests. */
+    public Component recentButton() {
+        return recentButton;
     }
 
     private Runnable studio;
@@ -1579,6 +1601,7 @@ public final class SettingsPage {
             kids.add(adopt(studioButton));
             kids.add(adopt(hudButton));
             kids.add(adopt(changedButton));
+            kids.add(adopt(recentButton));
         }
 
         @Override
@@ -1614,6 +1637,9 @@ public final class SettingsPage {
             if (c == changedButton) {
                 return showsChanged();
             }
+            if (c == recentButton) {
+                return showsRecent();
+            }
             return true;
         }
 
@@ -1639,7 +1665,7 @@ public final class SettingsPage {
             float contentRight = x + w - PAD;
             close.setBounds(new Rect(x + w - 6 - 20, top, 20, 20), ctx);
             float buttonsW = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, recentButton, changedButton)) {
                 if (visible(button)) {
                     float bw = button.measure(ctx, Constraints.UNBOUNDED).width();
                     button.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - bw, top + 1, bw, 18), ctx);
@@ -1721,11 +1747,14 @@ public final class SettingsPage {
         private boolean makesWay(QuietButton button) {
             boolean hud = showsHud();
             boolean changed = showsChanged();
-            if (context == null || !hud && !changed) {
+            // Beside the list of areas it only takes the room that is left. Who searches for it gets it.
+            boolean said = !query.isEmpty() && showsRecent();
+            if (context == null || !hud && !changed && !said) {
                 return false;
             }
             float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
-                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0) - (canUndo() ? width(undoButton) : 0);
+                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0)
+                    - (said ? width(recentButton) : 0) - (canUndo() ? width(undoButton) : 0);
             return left < (button == tourButton ? width(tourButton) : 0);
         }
 
@@ -1753,6 +1782,26 @@ public final class SettingsPage {
         private boolean showsHud() {
             return hudEditor != null && (query.isEmpty() ? area == null
                     : SettingsSearch.split(query).stream().anyMatch(MOVES_CARDS::contains));
+        }
+
+        /** Beside "Changed" where all the others leave room for it, and in any window for a search for alerts. */
+        private boolean showsRecent() {
+            if (recent == null) {
+                return false;
+            }
+            if (!query.isEmpty()) {
+                return SettingsSearch.split(query).stream().anyMatch(PAST_ALERTS::contains);
+            }
+            if (area != null || context == null) {
+                return false;
+            }
+            float left = sheetRect.width() - 2 * PAD - 24 - LEAST_SEARCH - width(recentButton);
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton, undoButton)) {
+                if (visible(button)) {
+                    left -= width(button);
+                }
+            }
+            return left >= 0;
         }
 
         private boolean showsChanged() {

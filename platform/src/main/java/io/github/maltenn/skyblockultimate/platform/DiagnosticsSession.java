@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -37,10 +38,10 @@ final class DiagnosticsSession {
             if (announced.add(id)) {
                 String label = SettingsCatalog.humanize(id.value().substring(id.value().indexOf('.') + 1));
                 var name = Component.translatableWithFallback("skyblockultimate.feature." + id, label);
-                var line = Component.literal("[SBU] ").append(name)
+                var text = Component.empty().append(name)
                         .append(" turned itself off after repeated errors. /sbu diagnostics")
                         .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/sbu diagnostics")));
-                pending.add(line);
+                pending.add(OwnChat.line(id.value(), text));
             }
         });
     }
@@ -67,10 +68,9 @@ final class DiagnosticsSession {
 
     void tick() {
         if (!pending.isEmpty()) {
-            var player = Minecraft.getInstance().player;
-            if (player != null) {
+            if (Minecraft.getInstance().player != null) {
                 try {
-                    player.sendSystemMessage(pending.removeFirst());
+                    OwnChat.show(pending.removeFirst());
                 } catch (RuntimeException | LinkageError | AssertionError e) {
                     mod.recentProblems().add("diagnostics", "failure notice", e);
                 }

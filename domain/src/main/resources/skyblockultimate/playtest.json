@@ -1860,16 +1860,19 @@
             "Check Chat history is on in /sbu settings",
             "Chat a little, get a /msg from a friend if you can",
             "Scroll up past 100 lines",
-            "Quit the game, start it and join Hypixel again"
+            "Quit the game, start it and join Hypixel again",
+            "Point at [SBU] before a line of ours, then click it"
           ],
           "judge": [
             "Scrolling goes past 100 lines",
             "Earlier chat line, then old messages with colors and hovers",
             "Private messages were not restored",
-            "No alert or rule fired twice on join"
+            "No alert or rule fired twice on join",
+            "[SBU] names the feature and opens its settings"
           ],
           "features": [
-            "chat-history"
+            "chat-history",
+            "chat-own-speaker"
           ],
           "enable": [],
           "optional": true
@@ -9022,7 +9025,7 @@
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop",
-            "Turn on Flash the taskbar too, wait in another window",
+            "In Alert sounds, Flash the taskbar too. Use another window",
             "On a plot, wait for your contest's reminder"
           ],
           "judge": [
