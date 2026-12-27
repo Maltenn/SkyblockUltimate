@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MissedEggs;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.time.*;
 import java.util.*;
@@ -27,6 +28,35 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
 
     long openSlots(Instant now) {
         return Math.max(0, purchased - eggsNow() - Math.ceilDiv(secondsToAllSlots(now), SLOT_SECONDS));
+    }
+
+    /**
+     * What the Hitman took since this reading. He takes a missed egg when the next one of its meal comes, one per open
+     * slot (docs/game/guides/hoppity.md). Nobody has watched the moment live.
+     *
+     * @param full when the last slot went, empty while one is open or only resting
+     * @param about whether somebody may have found one of these eggs after all
+     */
+    record Fill(long taken, Optional<Instant> full, boolean about) {
+        static final Fill NONE = new Fill(0, Optional.empty(), false);
+    }
+
+    Fill fill(List<MissedEggs.Egg> missed) {
+        if (eggs < 0 || purchased < 0) return Fill.NONE;
+        long taken = 0;
+        boolean about = false;
+        for (var egg : missed) {
+            if (!egg.at().isAfter(readAt) || openSlots(egg.at()) <= taken) continue;
+            taken++;
+            about |= !egg.sure();
+            if (eggsNow() + taken >= purchased) return new Fill(taken, Optional.of(egg.at()), about);
+        }
+        return new Fill(taken, Optional.empty(), about);
+    }
+
+    /** Whether a Hunt nobody followed has ended since: its eggs may have filled what was open. */
+    boolean before(Instant lastHuntEnd) {
+        return readAt.isBefore(lastHuntEnd) && eggsNow() < purchased;
     }
 
     private static long left(Instant now, Optional<Instant> end) {

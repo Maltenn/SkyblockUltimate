@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -43,6 +44,13 @@ public final class HoppityRabbits implements Feature {
     public static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_slots", Long.class);
     public static final ValueKey<Long> MAX = ValueKey.of("items.hitman_slots_max", Long.class);
     public static final ValueKey<Long> OPEN = ValueKey.of("items.hitman_open_slots", Long.class);
+    /** Eggs he took since the last look, present while the numbers are worked out and not read. */
+    public static final ValueKey<Long> TAKEN = ValueKey.of("items.hitman_taken_since", Long.class);
+    /** Epoch seconds. */
+    public static final ValueKey<Long> FULL = ValueKey.of("items.hitman_full_since", Long.class);
+    public static final ValueKey<Boolean> ABOUT = ValueKey.of("items.hitman_about", Boolean.class);
+    /** News of a full Hitman is worth a line this long: across a warp, not at the next login. */
+    private static final Duration FULL_NEWS = Duration.ofMinutes(5);
     public static final ValueKey<Long> NEXT_SLOT = ValueKey.of("items.hitman_next_slot_seconds", Long.class);
     public static final ValueKey<Long> ALL_SLOTS = ValueKey.of("items.hitman_all_slots_seconds", Long.class);
     public static final ValueKey<Double> COST = ValueKey.of("items.hitman_cost_left", Double.class);
@@ -56,6 +64,7 @@ public final class HoppityRabbits implements Feature {
     private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new LinkedHashMap<>();
     private ValuePublisher<Double> cost, nextCost;
     private ValuePublisher<String> last;
+    private ValuePublisher<Boolean> about;
     private Settings settings;
     private Subscription marks;
     private Values values;
@@ -66,6 +75,9 @@ public final class HoppityRabbits implements Feature {
     private String profile;
     private final StrayWatch watch = new StrayWatch();
     private HitmanState hitman;
+    private HitmanState.Fill fill = HitmanState.Fill.NONE;
+    private HitmanState filled;
+    private MissedEggs filledFrom;
     private ChocolateWallet wallet;
     private MilestoneBook book = new MilestoneBook();
     private final Set<String> announced = new HashSet<>();
@@ -86,12 +98,13 @@ public final class HoppityRabbits implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         for (var key : List.of(WAIT, STRAYS, TOTAL, GOLDEN, ESCAPED, CHOCOLATE, SECONDS, EGGS, SLOTS, MAX,
-                OPEN, NEXT_SLOT, ALL_SLOTS, ALL_TIME, CLAIMABLE, NEXT, ETA, SHOP_LEFT)) {
+                OPEN, TAKEN, FULL, NEXT_SLOT, ALL_SLOTS, ALL_TIME, CLAIMABLE, NEXT, ETA, SHOP_LEFT)) {
             numbers.put(key, context.own(values.publish(key)));
         }
         cost = context.own(values.publish(COST));
         nextCost = context.own(values.publish(NEXT_COST));
         last = context.own(values.publish(LAST));
+        about = context.own(values.publish(ABOUT));
         for (var setting : List.of(STRAY_ALERT, STRAY_SOUND, GOLDEN_SOUND, HIGHLIGHT, SLOT_TEXT,
                 PANEL, HITMAN_LINE, MILESTONE_LINE)) settings.get(setting);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Strays and Hitman")
@@ -193,6 +206,7 @@ public final class HoppityRabbits implements Feature {
             announced.clear();
             numbers.values().forEach(ValuePublisher::clear);
             last.clear();
+            about.clear();
             cost.clear();
             nextCost.clear();
         }
@@ -237,7 +251,10 @@ public final class HoppityRabbits implements Feature {
             if (!page.isEmpty()) readMilestones = true;
             for (var goal : page) if (goal.claimable()) announce(goal, live);
         } else if (!insideHitman) return;
-        if (factory || insideHitman) hitman = HitmanState.read(menu, factory, now, hitman);
+        if (factory || insideHitman) {
+            hitman = HitmanState.read(menu, factory, now, hitman);
+            alerts.settled("hitman_full");
+        }
         save();
         publish(now, live);
     }
@@ -352,13 +369,29 @@ public final class HoppityRabbits implements Feature {
     }
 
     private void publishHitman(Instant now, boolean live) {
-        long eggs = hitman.eggsNow();
+        var missed = values.get(MissedEggs.KEY).filter(m -> m.profile().equals(profile)).orElse(null);
+        if (filled != hitman || filledFrom != missed) {
+            fill = missed == null ? HitmanState.Fill.NONE : hitman.fill(missed.eggs());
+            filled = hitman;
+            filledFrom = missed;
+        }
+        // The Hunt before this one, or the last one while none runs.
+        var lastEnd = SkyblockEvent.HOPPITYS_HUNT.current(now).end().minusSeconds(SkyblockCalendar.YEAR_SECONDS);
+        boolean old = hitman.before(lastEnd);
+        long eggs = hitman.eggsNow() + fill.taken();
         if (hitman.eggs() >= 0) numbers.get(EGGS).set(eggs);
         if (hitman.purchased() >= 0) {
             numbers.get(SLOTS).set(hitman.purchased());
             numbers.get(MAX).set(hitman.max());
-            if (hitman.eggs() >= 0) numbers.get(OPEN).set(hitman.openSlots(now));
+            if (old) numbers.get(OPEN).clear();
+            else if (hitman.eggs() >= 0) numbers.get(OPEN).set(Math.max(0, hitman.openSlots(now) - fill.taken()));
         }
+        if (old || fill.taken() > 0) numbers.get(TAKEN).set(fill.taken());
+        else numbers.get(TAKEN).clear();
+        if (fill.about()) about.set(true);
+        else about.clear();
+        positive(FULL, fill.full().map(Instant::getEpochSecond).orElse(0L));
+        boolean told = full(now, live, eggs);
         positive(NEXT_SLOT, hitman.secondsToNextSlot(now));
         positive(ALL_SLOTS, hitman.secondsToAllSlots(now));
         if (hitman.slotCosts().isEmpty()) {
@@ -370,10 +403,27 @@ public final class HoppityRabbits implements Feature {
         }
         if (live && readyAt != null && !now.isBefore(readyAt) && hitman.secondsToAllSlots(now) == 0
                 && eggs > 0 && !insideHitman && hunt(now)) {
-            if (settings.get(HITMAN_LINE)) alerts.line("Hitman · " + eggs + (eggs == 1 ? " egg" : " eggs") + " to claim · /cf", 3);
-            triggers.fire(Id.of("items.hitman_ready"), Map.of("eggs", eggs, "open_slots", hitman.openSlots(now)));
+            if (settings.get(HITMAN_LINE) && !told) alerts.line("Hitman · " + (fill.about() ? "about " : "") + eggs + (eggs == 1 ? " egg" : " eggs") + " to claim · /cf", 3);
+            triggers.fire(Id.of("items.hitman_ready"), Map.of("eggs", eggs, "open_slots", Math.max(0, hitman.openSlots(now) - fill.taken())));
         }
         readyAt = hitman.allSlotsAt().filter(at -> at.isAfter(now)).orElse(null);
+    }
+
+    /** Says once that the last slot went, while more eggs come. Returns whether it did. */
+    private boolean full(Instant now, boolean live, long eggs) {
+        if (fill.full().isEmpty() || !live || profile == null || factory || insideHitman || !hunt(now)) return false;
+        var since = fill.full().get();
+        String word = Long.toString(since.getEpochSecond());
+        if (word.equals(tracker.label("hitman_full").orElse(""))) return false;
+        tracker.setLabel("hitman_full", word);
+        if (since.plus(FULL_NEWS).isBefore(now)) return false;
+        triggers.fire(Id.of("items.hitman_full"), Map.of("eggs", eggs, "sure", !fill.about()));
+        if (!settings.get(HITMAN_LINE)) return false;
+        String state = fill.about() ? "Hitman should be full" : "Hitman is full";
+        if (!alerts.hold("hitman_full", state + " · /cf", false)) {
+            alerts.line(state + " · eggs from now on are lost · /cf", 4);
+        }
+        return true;
     }
 
     private void announce(MilestoneBook.Goal goal, boolean live) {

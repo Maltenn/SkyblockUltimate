@@ -101,6 +101,42 @@ class HoppityEggsWarnTest {
         assertTrue(values.get(LINE).isEmpty());
     }
 
+    /** Nobody can look for it there, and afterwards it is gone. The player's own rules still hear of it. */
+    @Test void silentInARun() {
+        settings().set(HoppityEggs.WARN_SOUND, true);
+        game.warp("mini2A", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        chat(SPAWN);
+        advance(2270);
+        assertEquals(1, warnings.size());
+        assertTrue(values.get(LINE).isEmpty());
+        assertEquals(List.of(), game.alerts());
+        game.warp("mini3A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        advance(20);
+        assertEquals(1, warnings.size());
+        assertTrue(values.get(LINE).isEmpty(), "once per egg, and it was said to the rules");
+    }
+
+    @Test void theCardNamesTheTimeTheHitmanWasFull() {
+        var full = values.publish(FULL);
+        var about = values.publish(ABOUT);
+        var slots = values.publish(SLOTS);
+        slots.set(0L);
+        full.set(now);
+        about.set(true);
+        chat(SPAWN);
+        advance(1);
+        String clock = java.time.LocalTime.ofInstant(Instant.ofEpochSecond(now - 1), java.time.ZoneId.systemDefault())
+                .toString().substring(0, 5);
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Hitman · full since about " + clock));
+        about.clear();
+        full.clear();
+        slots.set(3L);
+        advance(1);
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().stream().noneMatch(row -> row.contains("Hitman")));
+        assertTrue(values.get(DISPLAY).orElseThrow().details().contains("Hitman · 3 slots free"));
+        List.of(full, about, slots).forEach(io.github.maltenn.skyblockultimate.api.value.ValuePublisher::close);
+    }
+
     @Test void activationGrace() {
         advance(2270);
         island("mining_3");

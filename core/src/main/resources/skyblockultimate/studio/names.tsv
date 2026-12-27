@@ -2006,14 +2006,17 @@ items.held_stacking_eta_seconds	Time to the next level
 items.held_stacking_left	Left to the next level
 items.held_stacking_per_hour	Progress per hour
 items.held_ultimate	Ultimate enchantment of the item
+items.hitman_about	Hitman numbers are a guess
 items.hitman_all_slots_seconds	Time until all Hitman slots are full
 items.hitman_cost_left	Price of all Hitman slots left
 items.hitman_eggs	Eggs at the Hitman
+items.hitman_full_since	When the Hitman was full
 items.hitman_next_cost	Price of the next Hitman slot
 items.hitman_next_slot_seconds	Time until the next Hitman slot is full
 items.hitman_open_slots	Free Hitman slots
 items.hitman_slots	Hitman slots you have
 items.hitman_slots_max	Most Hitman slots
+items.hitman_taken_since	Eggs the Hitman took since you looked
 items.hoppity_to_buy	Rabbits left to buy
 items.inferno_expected_high	Most coins per day to expect
 items.inferno_expected_low	Fewest coins per day to expect
@@ -2615,6 +2618,7 @@ power_stones.learned	Power Stones you know
 power_stones.missing	Stones you do not have
 power_stones.missing_cost	Price of all missing stones
 power_stones.total	All Power Stones
+prices.auction_tax_percent	Share the Auction House keeps when you collect in %
 prices.bazaar_tax_percent	Share the Bazaar keeps of a sale in %
 privacy.masked	Names hidden this session
 privacy.streamer	Streamer mode is on
@@ -3893,6 +3897,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.george_price_changed	George's offer for a pet changes
 !items.guardian_needed	You open experiments without a Guardian pet
 !items.hitman_claimed	You claim eggs from the Hitman
+!items.hitman_full	The last Hitman slot is taken
 !items.hitman_ready	The Hitman has eggs for you
 !items.inferno_collected	You collect from an Inferno Minion
 !items.inferno_fuel_added	You add fuel to an Inferno Minion
