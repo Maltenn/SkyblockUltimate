@@ -289,21 +289,34 @@ public final class Waiting implements Feature {
             visit.seen = now;
             tracker.removeLabel(OWED);
         }
-        // Its minute goes on after the fight: what gets ready meanwhile is told by the card alone.
-        if (later && visit.seen == 0) visit.since = now;
-        else if (later) visit.seen = Math.min(now, visit.seen + passed);
+        if (later && visit.seen == 0) {
+            // Nobody has seen it yet: it waits for its moment again, with the same limits as before.
+            visit.go(Phase.PENDING, now);
+            carry(visit, List.of());
+            hide();
+            return;
+        }
+        // Its minute goes on after the fight: what gets ready meanwhile is told by the card alone. A visit has no end
+        // in sight, so there the minute runs out.
+        if (InFight.now(values) && later) visit.seen = Math.min(now, visit.seen + passed);
         if (visit.seen > 0 ? now - visit.seen >= settings.get(SECONDS) * 1000 : now - visit.since >= UNSEEN) {
             end(visit, now);
             return;
         }
         carry(visit, rows);
         if (later) {
-            help.clear();
-            card.clear();
-            show.set(false);
+            // What it cannot tell before its minute is over still comes as a notice.
+            session.withholds(visit.news);
+            hide();
             return;
         }
         draw(visit, rows);
+    }
+
+    private void hide() {
+        help.clear();
+        card.clear();
+        show.set(false);
     }
 
     private void end(Visit visit, long now) {
@@ -311,9 +324,7 @@ public final class Waiting implements Feature {
         visit.asked = false;
         tracker.removeLabel(OWED);
         session.carries(Set.of());
-        help.clear();
-        card.clear();
-        show.set(false);
+        hide();
     }
 
     /** Before it shows, the card stands for all it can tell; from then on for what it lists. */

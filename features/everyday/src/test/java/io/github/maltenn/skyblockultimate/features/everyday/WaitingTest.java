@@ -295,6 +295,62 @@ class WaitingTest {
     }
 
     @Test
+    void aVisitAfterTheCardWasSeenDoesNotSwallowNews() {
+        visitWithTheCard(true);
+        assertEquals(false, shown());
+    }
+
+    @Test
+    void aVisitBeforeTheCardWasSeenDoesNotSwallowNewsAndTheCardStillComes() {
+        visitWithTheCard(false);
+        join(APPLE);
+        seconds(8);
+        assertTrue(card().contains("Auctions 2 to collect"), card());
+    }
+
+    /** The card stands, then the player visits a friend for three hours. A listing ends 100 minutes into it. */
+    private void visitWithTheCard(boolean drawn) {
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
+        manage("Buy it now: 870,000,000 coins", "Ends in: 2h 40m");
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(8);
+        assertTrue(card().contains("Auctions 1 to collect"), card());
+        if (drawn) {
+            frame();
+            seconds(2);
+        }
+        warp("dynamic", APPLE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        seconds(310);
+        assertEquals(false, shown(), "the menus here are the owner's");
+        for (int i = 0; i < 175; i++) {
+            away(1);
+            seconds(1);
+        }
+        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
+                () -> game.alerts().toString());
+    }
+
+    @Test
+    void whatGetsReadyInTheFirstMinuteOfAVisitIsToldAfterIt() {
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
+        manage("Buy it now: 870,000,000 coins", "Ends in: 1h 1m");
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(8);
+        frame();
+        seconds(2);
+        warp("dynamic", APPLE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        seconds(150);
+        assertTrue(game.alerts().contains("title Hyperion: auction over, collect at the Auction House"),
+                () -> game.alerts().toString());
+    }
+
+    @Test
     void anAbsenceIsKeptWhenThePlayerLeavesBeforeTheCard() {
         chat("[Auction] Sky bought Book for 5,000 coins CLICK");
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Bow for 5,000 coins CLICK"), false));

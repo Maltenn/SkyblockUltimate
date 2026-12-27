@@ -35,7 +35,7 @@ public final class FightWatch {
     public void chat(String line) {
         if (endedOn != null) return;
         var end = InFight.dungeon(values) ? InFight.TEAM_SCORE : InFight.kuudra(values) ? GuidePatterns.KUUDRA_DOWN : null;
-        if (end != null && end.compiled().matcher(line).matches()) ended();
+        if (end != null && sky.get().compiled(end).matcher(line).matches()) ended();
     }
 
     public void sidebar(Sidebar sidebar) {

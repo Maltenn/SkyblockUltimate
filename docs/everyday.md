@@ -1201,9 +1201,9 @@ Open today   Fetchur, Experiments
 
 - **When.** After at least 30 minutes away from this profile (`away_minutes`). A warp, a crash, Limbo or a look into the lobby
   are shorter, and somebody back from those still knows. It stands for 60 seconds on screen (`seconds`), goes on through a warp, and goes
-  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits, and
-  its 60 seconds stand still. Never on the
-  Alpha network, and never the first time on a profile.
+  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Its 60
+  seconds stand still in a run or fight; on a visit they run out, unless the card was not on screen yet: then it comes after the visit.
+  Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
   Collection rewards, Enchanted Clock boosts.
 - **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
