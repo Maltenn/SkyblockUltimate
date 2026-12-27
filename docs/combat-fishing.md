@@ -107,7 +107,11 @@ Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `b
 `combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
 `combat.kuudra_carrying` and `combat.kuudra_target_distance` (metres to one decimal,
 absent without a target). All clear on exit. The `combat.kuudra_phase` trigger reports
-`phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
+`phase` on changes. The phase, the counts and `combat.kuudra_carrying` come from the shared reading `KuudraPhase`
+and stay there with this feature off, as long as another Kuudra feature needs them (ballista, danger, health,
+Fresh Tools or overview). Switched off in the middle of a run, it goes on from the same phase. Only `arrival` needs the feature: without it the
+phase is absent until the first line of a run.
+`combat.kuudra_supply_recovered` reports `player`, `count`, `total`
 and `self` (true for your delivery) on each recovery line, plus `seconds` since the start when it is known.
 
 ### Share mana used (`combat.kuudra_mana`)
@@ -160,8 +164,8 @@ Widgets can read `combat.kuudra_step`, `combat.kuudra_objective`,
 `combat.kuudra_steps_left` (remaining objectives excluding `done`). All clear on exit.
 The `combat.kuudra_step` trigger carries `step`, numeric `tier` (0 if unknown),
 `previous`, `seconds` spent in that previous step and, for pods, `player`.
-`combat.kuudra_eaten` carries `player` and `self` (true when Supplies knows your
-name and it matches).
+`combat.kuudra_eaten` carries `player` and `self` (true when your own name is
+known and matches).
 
 Skyblocker Kuudra.java and Odin SplitsManager.kt place POW before the Infernal
 finish. Odin gives eaten and pod message shapes only. Record rank prefixes, whether
@@ -186,7 +190,7 @@ Joining late can overstate the percentage. A body without health data gets only 
 When the body disappears, shapes vanish immediately and the card says “Out of sight”.
 The last readings expire after ten seconds. A failed reader shows “Cannot find Kuudra right now”.
 
-The card reads `combat.kuudra_phase` from Supplies. It shows Supplies, Build, DPS during
+The card reads the shared `combat.kuudra_phase`. It shows Supplies, Build, DPS during
 `fuel`, Lair during `boss`, or Done. The row is left out until the phase is known. The sidebar
 supplies the tier when known. Returning to `arrival` or changing islands resets the run.
 
@@ -245,7 +249,7 @@ where to step. They never show through walls. Tiles expire after 60 seconds or b
 “Dropship overhead” means a matching mob more than two blocks above your feet is in horizontal
 range. It must leave for three continuous seconds before another warning. Only a visible body
 gets an outline and distance label. “Kuudra close” measures to the edge of the visible boss,
-using Kuudra health's body watch and Kuudra supplies' build, fuel and boss (lair) phases.
+using Kuudra health's body watch and the build, fuel and boss (lair) phases.
 Moving two blocks beyond the threshold rearms it. Kuudra health owns the only boss outline.
 
 #### Settings
@@ -274,7 +278,7 @@ All keys start with `combat.kuudra_danger.` and apply immediately.
   (Double, one decimal). Unknown readings clear. Run state resets on arrival, completion or exit.
 - `combat.kuudra_danger` fires on a new warning or a floor level rise. Fields are `kind`
   (`floor`, `dropship`, `kuudra`), `level` (Long, 0 for mobs), `distance` (Double, −1 for floor)
-  and `phase` (`unknown` without Kuudra supplies). Repeated titles do not fire it.
+  and `phase` (`unknown` while no phase is read). Repeated titles do not fire it.
 
 #### Not verified yet
 
@@ -301,7 +305,7 @@ ballista, possibly with a helper count. We group lines within 1.5 blocks horizon
 vertically and use the lowest position. The highest duplicate total wins. Without a total,
 `~` marks the rounded-down mean of visible known percentages, counting finished piles as 100.
 At least one numeric pile reading is required. Changes in visible piles can move the estimate
-and cause alerts. Without a phase from Kuudra supplies, a numeric tag keeps tracking active
+and cause alerts. While the phase is unknown (joined late with Kuudra supplies off), a numeric tag keeps tracking active
 for three seconds. The card lingers for three seconds after completion.
 
 Phase times and personal bests: [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits).
@@ -896,7 +900,7 @@ on hover. Distance is horizontal. Missing distance is omitted. With an unknown s
 said, since the game already announces the rise. With this line on, Area bosses leaves out its own
 "End Stone Protector soon". The temporary waypoint lasts from imminent through the fight.
 
-Your Zealot kills since joining this lobby or the last DOWN estimate your contribution.
+Your Zealot kills since joining this lobby or the last DOWN estimate your contribution, also with the Zealot tracker off.
 The card caps the count at 100, uses sidebar HP with the body as fallback and shows your
 sidebar damage. The summary supplies the actual contribution.
 
@@ -3481,6 +3485,7 @@ The tracker counts `shared` including `unmatched` lines, `missed` and `in_range_
 adds `own`, `in_range` and `received`. `fishing.lootshare_received` gives `matched` and
 distance. `fishing.lootshare_called` gives `in_range`, distance and creature name. Unknown
 distances use -1 and missing names are empty. No player names are published.
+With the feature off, `fishing.lootshare_received` still fires (`matched` false): Diana profit and the drop alerts need it.
 
 #### Not verified yet
 
@@ -7148,8 +7153,8 @@ It also shows a rule that brings a second Griffin with a Hephaestus item when a 
 Later the upgrade panel names a rule that is off or missing. "Missing" needs a one-page menu with at least two rules. The mod
 reads the menu and never changes a rule. Menu words from SBO's `PetRulesReader.kt`; that a rule swaps before the drop is rolled is not checked.
 
-**Reading the estimate.** M and T come directly from Diana odds, including
-its overrides and fallback assumptions. A drop's MF might include Mythological
+**Reading the estimate.** M and T are those of Diana odds, including
+its overrides and fallback assumptions, also while that feature is off. A drop's MF might include Mythological
 bonuses that the general menu omits. A live 17.5 Tracking is consistent with
 general sources and Tracking X without another 6.5 for burrows. This is an
 inference. We add neither bonus to the baseline. With p(T) the Inquisitor

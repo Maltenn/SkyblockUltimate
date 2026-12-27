@@ -120,6 +120,7 @@ class SackContentsTest {
     private void enabled(boolean enabled) {
         game.kernel().settings().set(Setting.toggle("items.sack_contents.enabled", true), enabled);
         game.kernel().features().refresh();
+        game.ticks(2);
     }
 
     @Test
@@ -293,5 +294,30 @@ class SackContentsTest {
         chat("[Sacks] +8 items. (Last 30s.)", "+4 Coal (Large Mining Sack)", "+4 Iron (Large Mining Sack)");
         assertEquals(2, fills.size());
         assertEquals(List.of("Coal, Iron sacks full"), lines);
+    }
+
+    /** Thirty features ask what lies in the sacks: the counts are not Sack contents' own. */
+    @Test
+    void theCountsGoOnForOthersWithoutAWord() {
+        enabled(false);
+        mining(20156);
+        hub();
+        now += 33_000;
+        chat("[Sacks] +4 items. (Last 30s.)", "+4 Coal (Large Mining Sack)");
+        var stock = values.get(SackStock.STOCK).orElseThrow().forItem("COAL").orElseThrow();
+        assertEquals(20160L, stock.amount());
+        assertTrue(stock.exact());
+        assertTrue(values.get(ITEMS).isEmpty());
+        assertTrue(values.get(SackCard.KEY).isEmpty());
+        assertEquals(List.of(), reads);
+        assertEquals(List.of(), fills);
+        assertEquals(List.of(), game.said().stream().filter(line -> line.contains("full")).toList());
+        assertEquals(List.of(), tips("COAL"));
+        assertEquals("", draw(-1, false).strip());
+        assertFalse(commands.containsKey("gfs"));
+        // Back on, it knows what was counted meanwhile.
+        enabled(true);
+        assertEquals(20160L, values.get(ITEMS).orElseThrow());
+        assertEquals(List.of("In sacks: 20,160 (100% full)"), tips("COAL"));
     }
 }

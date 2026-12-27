@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -79,6 +78,7 @@ class SackWatchTest {
     private void enabled(String feature, boolean on) {
         settings.set(Setting.toggle(feature + ".enabled", true), on);
         game.kernel().features().refresh();
+        game.ticks(2);
     }
 
 
@@ -223,13 +223,9 @@ class SackWatchTest {
     }
 
     @Test
-    void mirrorNeverWritesEvenWhileOwnerIsOff() {
+    void countsGoOnWhileSackContentsIsOff() {
         mining(42);
         enabled("items.sack_contents", false);
-        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("items.sack_contents"));
-        String slug = tracker.label("sacks").orElseThrow();
-        var keys = List.of("sacks", "meta", "sack." + slug);
-        var before = keys.stream().map(tracker::label).toList();
         enabled("items.sack_watch", false);
         enabled("items.sack_watch", true);
         move("+4");
@@ -237,8 +233,13 @@ class SackWatchTest {
         mining(120);
         move("+4");
         assertEquals(124L, changes.getLast().get("stored"));
+        enabled("items.sack_watch", false);
+        enabled("items.sack_watch", true);
+        move("+4");
+        assertEquals(128L, changes.getLast().get("stored"), "what was counted meanwhile is saved");
         game.services().triggers().fire(Id.of("items.sacks_forget"), Map.of());
-        assertEquals(before, keys.stream().map(tracker::label).toList());
+        move("+4");
+        assertFalse((boolean) changes.getLast().get("certain"), "and forgotten on request");
     }
 
     @Test

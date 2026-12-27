@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
@@ -176,6 +177,11 @@ class CoralFishTest {
         family();
         held.add(item("EXPERIMENT_THE_FISH", "§cExperiment the Fish"));
         game.kernel().events().post(new InventorySnapshot(Map.of(0, held.getFirst())));
+        // The test supplies the storage.
+        for (String feature : List.of("storage_preview", "storage")) {
+            game.kernel().settings().set(Setting.toggle("items." + feature + ".enabled", true), false);
+        }
+        game.kernel().features().refresh();
         var storage = game.session().values().publish(StorageStock.STOCK);
         storage.set(new StorageStock(List.of(new StorageStock.Page("backpack", 3, 0, List.of(
                 new StorageStock.Entry("NOPE_THE_FISH", Optional.empty(), "§cNope the Fish", 1, true),

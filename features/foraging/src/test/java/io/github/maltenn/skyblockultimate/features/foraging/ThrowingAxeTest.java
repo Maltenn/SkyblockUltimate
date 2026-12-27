@@ -103,6 +103,17 @@ class ThrowingAxeTest {
         assertTrue(values.get(READY).isEmpty());
     }
 
+    /** The Sweep card is another feature: the size of the cut is known without it. */
+    @Test void theCutIsKnownWithTheSweepCardOff() {
+        settings.set(Setting.toggle("foraging.sweep.enabled", true), false);
+        game.kernel().features().refresh();
+        aim();
+        assertEquals(6L, values.get(MARKED).orElseThrow());
+        var label = assertInstanceOf(Shape.Label.class, game.services().worldShapes().shapes().getLast());
+        assertEquals("About 6 logs", label.text());
+        assertTrue(values.get(SweepStats.SWEEP).isEmpty());
+    }
+
     @Test void predictionAndBudget() {
         held.set(AxeTreesTest.item("OTHER"));
         game.ticks(30);

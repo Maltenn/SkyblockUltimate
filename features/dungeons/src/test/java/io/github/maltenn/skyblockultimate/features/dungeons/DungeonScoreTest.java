@@ -121,13 +121,13 @@ class DungeonScoreTest {
 
     @Test
     void aRoomJustFinishedWaitsForItsCount() {
-        var blood = new DungeonRun.Counted();
+        var blood = new ScoreReading.Counted();
         assertEquals(1, blood.pending(100, 10));
         blood.finish(100, 10);
         assertEquals(1, blood.pending(102, 10));
         assertEquals(0, blood.pending(103, 11));
         assertEquals(0, blood.pending(104, 11));
-        var late = new DungeonRun.Counted();
+        var late = new ScoreReading.Counted();
         late.finish(100, 10);
         assertEquals(0, late.pending(106, 10));
     }

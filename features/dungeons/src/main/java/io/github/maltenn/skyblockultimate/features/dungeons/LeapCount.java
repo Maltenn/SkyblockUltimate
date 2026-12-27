@@ -41,6 +41,7 @@ public final class LeapCount implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         BossRoom.READING.join(context);
+        TeamReading.READING.join(context);
         here = context.own(values.publish(HERE));
         count = context.own(values.publish(COUNT));
         context.own((Subscription) this::release);

@@ -165,11 +165,7 @@ public final class ShardTracker implements Feature {
 
         var chat = context.service(ChatPatterns.class);
         for (Source source : Source.values()) {
-            var enabled = switch (source) {
-                case SENT -> TRACK_SENT;
-                case FUSION -> COUNT_FUSION;
-                default -> Setting.toggle(PREFIX + source.id(), true);
-            };
+            var enabled = enabled(source);
             settings.get(enabled);
             context.own(chat.on(context.featureId(), source.pattern(), match -> {
                 if (settings.get(enabled)) ShardLines.read(source, match).ifPresent(this::accept);
@@ -198,6 +194,19 @@ public final class ShardTracker implements Feature {
         context.own(context.service(Hud.class).add(ShardCard.widget()));
     }
 
+    /** Whether lines of this kind are listened to. */
+    static Setting<Boolean> enabled(Source source) {
+        return switch (source) {
+            case SENT -> TRACK_SENT;
+            case FUSION -> COUNT_FUSION;
+            default -> Setting.toggle(PREFIX + source.id(), true);
+        };
+    }
+
+    static boolean ignored(Settings settings, Gain gain) {
+        return Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()));
+    }
+
     private static String key(String id) {
         return id.toLowerCase(Locale.ROOT);
     }
@@ -217,7 +226,7 @@ public final class ShardTracker implements Feature {
     }
 
     private void accept(Gain gain) {
-        if (Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()))) return;
+        if (ignored(settings, gain)) return;
         long now = clock.millis();
         followReset();
         boolean paused = trackers.paused();
@@ -227,7 +236,7 @@ public final class ShardTracker implements Feature {
         long count = gain.count();
         if (gain.source() == Source.SENT) {
             if (tracker.count("sent", count)) sent.set((long) tracker.session("sent"));
-            triggers.fire(Id.of("foraging.shard_sent"), Map.of("name", gain.name(), "id", id, "count", count));
+            triggers.fire(ShardCatches.SENT, ShardCatches.sent(gain, id));
             return;
         }
 
@@ -253,12 +262,7 @@ public final class ShardTracker implements Feature {
             publish();
         }
         long value = worth(id, count);
-        Map<String, Object> fields = new HashMap<>(Map.of("name", gain.name(), "id", id,
-                "count", count, "source", gain.source().id(), "value", value,
-                "session_count", (long) tracker.session("n_" + suffix),
-                "total", (long) tracker.total("n_" + suffix), "first_ever", first));
-        if (!gain.by().isEmpty()) fields.put("by", gain.by());
-        triggers.fire(Id.of("foraging.shard_gained"), fields);
+        triggers.fire(ShardCatches.GAINED, ShardCatches.gained(gain, id, value, tracker, first));
         long threshold = settings.get(ALERT_VALUE);
         if (threshold > 0 && value >= threshold) {
             // One shard, one line: that it reached the player's goal says more.

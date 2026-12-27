@@ -49,6 +49,8 @@ public final class BossGuide implements Feature {
     private String hinted;
 
     @Override public void activate(FeatureContext context) {
+        TeamReading.READING.join(context);
+        BearReading.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);

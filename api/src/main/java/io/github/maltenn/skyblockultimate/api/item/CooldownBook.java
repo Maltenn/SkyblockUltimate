@@ -1,4 +1,4 @@
-package io.github.maltenn.skyblockultimate.features.everyday;
+package io.github.maltenn.skyblockultimate.api.item;
 
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns.Entry;
 import java.util.Comparator;

@@ -98,6 +98,7 @@ public final class DungeonSpecial implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        ScoreReading.READING.join(context);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);

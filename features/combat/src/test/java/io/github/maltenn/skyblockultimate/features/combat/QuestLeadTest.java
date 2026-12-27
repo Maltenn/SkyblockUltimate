@@ -375,11 +375,9 @@ class QuestLeadTest {
         tab("Mage", " ✖ Kill Kuudra Basic Tier");
         warp("mini4D", "kuudra");
         var tier = values.publish(KuudraHealth.TIER);
-        var phase = values.publish(KuudraSupplies.PHASE);
         tier.set(1L);
-        phase.set("done");
+        game.accept(new Facts.Chat(GameText.of("KUUDRA DOWN!"), false));
         assertNothing("no board in the Hollow");
-        phase.close();
         tier.close();
     }
 

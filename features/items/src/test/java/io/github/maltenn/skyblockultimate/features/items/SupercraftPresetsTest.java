@@ -277,7 +277,10 @@ class SupercraftPresetsTest {
     @Test
     void sackAndInventoryUpdatesWithoutAlert() {
         profile(1);
-        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
+        // The test supplies the sacks.
+        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch")) {
+            settings.set(Setting.toggle("items." + feature + ".enabled", true), false);
+        }
         game.kernel().features().refresh();
         var sacks = values.publish(SackStock.STOCK);
         settings.set(TARGETS, SCYTHE + ":2");

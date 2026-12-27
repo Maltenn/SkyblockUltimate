@@ -125,7 +125,6 @@ public final class BlazeFire implements Feature {
         context.own(settings.onChange(PIT_PERCENTS, ignored -> configurePits()));
         context.own(settings.onChange(WARN_PITS, ignored -> configurePits()));
         reset();
-        // BossHighlight publishes both health values at normal priority.
         context.on(MobsUpdated.class, EventPriority.LATE, ignored -> update(true));
         context.scheduler().every(2, () -> update(false));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.blaze_fire")
@@ -281,8 +280,9 @@ public final class BlazeFire implements Feature {
     private void updatePits(Instant now, boolean read, List<Shape> draw) {
         if (read) {
             pit.lead = settings.get(PIT_LEAD);
-            var crossed = pit.onHealth(values.get(BossHighlight.HEALTH).orElse(-1L),
-                    values.get(BossHighlight.MAX_HEALTH).orElse(0L), tier, now);
+            var boss = mobs.ownBoss();
+            var crossed = pit.onHealth(boss.map(Mob::health).orElse(OptionalLong.empty()).orElse(-1),
+                    boss.map(Mob::maxHealth).orElse(OptionalLong.empty()).orElse(0), tier, now);
             for (int percent : crossed) {
                 triggers.fire(Id.of("slayer.fire_pits"), Map.of("source", "health", "percent", (long) percent));
             }

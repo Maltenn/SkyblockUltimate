@@ -42,6 +42,7 @@ public final class KuudraFresh implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        KuudraPhase.READING.join(context);
         this.context = context;
         settings = context.service(Settings.class);
         values = context.service(Values.class);

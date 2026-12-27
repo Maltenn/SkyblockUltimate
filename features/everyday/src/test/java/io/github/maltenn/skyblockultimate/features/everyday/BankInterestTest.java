@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -35,20 +34,17 @@ class BankInterestTest {
     private static final Path LIVE = Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz");
     /** 2026-12-17 19:55 UTC: the tab list of that day counted down to it. */
     private static final Instant PAYOUT = Instant.parse("2026-12-17T19:55:00Z");
-    private static final ValueKey<Long> COOKIE = ValueKey.of("cookie.seconds_left", Long.class);
 
     @TempDir Path folder;
     private Instant now = PAYOUT.minusSeconds(5 * 3600);
     private ReplayHarness game;
     private Values values;
-    private ValuePublisher<Long> cookie;
+    private String cookie = "1 day";
 
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
-        cookie = values.publish(COOKIE);
-        cookie.set(86_400L);
         warp("mini1", "hub");
     }
 
@@ -59,6 +55,7 @@ class BankInterestTest {
 
     private void warp(String server, String mode, int profile) {
         game.warp(server, mode, profile == 1 ? "Apple" : "Banana", "00000000-0000-0000-0000-00000000000" + profile);
+        tabList(profile == 1 ? entries : List.of("Info"));
     }
 
     private void purse(String coins) {
@@ -66,8 +63,22 @@ class BankInterestTest {
     }
 
     private void tab(String bank) {
-        game.accept(new Facts.TabList(GameText.of(""), GameText.of(""),
-                List.of(GameText.of("Info"), GameText.of("Profile: Apple"), GameText.of(" Bank: " + bank))));
+        tabList(List.of("Info", "Profile: Apple", " Bank: " + bank));
+    }
+
+    private List<String> entries = List.of("Info");
+
+    /** The buff stands below the player list, on every island. */
+    private void tabList(List<String> entries) {
+        this.entries = entries;
+        game.accept(new Facts.TabList(GameText.of(""), GameText.of(cookie.isEmpty() ? "" : "Cookie Buff\n" + cookie),
+                entries.stream().map(GameText::of).toList()));
+    }
+
+    private void cookie(String state) {
+        cookie = state;
+        tabList(entries);
+        game.ticks(21);
     }
 
     private void before(long minutes) { now = PAYOUT.minusSeconds(minutes * 60); }
@@ -389,7 +400,7 @@ class BankInterestTest {
 
     @Test
     void aDeathIsWorthALineOnlyWithoutProtection() {
-        cookie.set(0L);
+        cookie("Not active!");
         tab("1B");
         purse("6,000,000");
         settle();
@@ -419,7 +430,7 @@ class BankInterestTest {
     /** The first evening: all coins in the purse, none in the bank. */
     @Test
     void aNewPlayerHearsOfTheBankOnce() {
-        cookie.set(0L);
+        cookie("Not active!");
         tab("0");
         purse("15,000");
         settle();
@@ -457,7 +468,7 @@ class BankInterestTest {
 
     @Test
     void fewCoinsAreQuietWhenMostAreBankedOrTheBankIsUnknown() {
-        cookie.set(0L);
+        cookie("Not active!");
         purse("60,000");
         settle();
         assertEquals(List.of(), lines(), "the bank is not known");
@@ -483,13 +494,13 @@ class BankInterestTest {
         purse("60,000");
         settle();
         assertEquals(List.of(), lines(), "the Cookie Buff runs");
-        cookie.set(0L);
         soloBank("0", "0");
+        cookie("Not active!");
         settle();
         assertEquals(List.of(), lines(), "at the bank already");
         game.accept(new Facts.MenuClosed(container));
         warp("mini2", "hub", 2);
-        cookie.set(0L);
+        cookie("Not active!");
         tab("0");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("☀ Stranded"), GameText.of("Purse: 60,000"))));
         settle();
@@ -510,17 +521,17 @@ class BankInterestTest {
         purse("12,000,000");
         settle();
         assertTrue(values.get(BankInterest.LOSS).isEmpty());
-        cookie.clear();
+        cookie("");
         settle();
         assertTrue(values.get(BankInterest.LOSS).isEmpty(), "not known is not off");
-        cookie.set(0L);
+        cookie("Not active!");
         settle();
         assertEquals(List.of("Cookie Buff ended · a death costs up to 1.2M of your purse"), lines());
     }
 
     @Test
     void whatProtectsThePurse() {
-        cookie.set(0L);
+        cookie("Not active!");
         tab("1B");
         purse("10,000,000");
         settle();

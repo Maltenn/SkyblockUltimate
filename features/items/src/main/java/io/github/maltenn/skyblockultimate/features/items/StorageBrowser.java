@@ -66,6 +66,8 @@ public final class StorageBrowser implements Feature {
     @Override
     public void activate(FeatureContext context) {
         this.context = context;
+        StorageReading.READING.join(context);
+        EquipmentReading.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);

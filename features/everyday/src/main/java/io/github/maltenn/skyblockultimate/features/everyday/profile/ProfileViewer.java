@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.features.everyday.AccessoryReading;
 import io.github.maltenn.skyblockultimate.features.everyday.PetReadings;
+import io.github.maltenn.skyblockultimate.features.everyday.SkillReading;
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileCapture.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -82,6 +84,8 @@ public final class ProfileViewer implements Feature {
 
     public void activate(FeatureContext ctx) {
         PetReadings.READING.join(ctx);
+        SkillReading.READING.join(ctx);
+        AccessoryReading.READING.join(ctx);
         context = ctx;
         settings = ctx.service(Settings.class);
         values = ctx.service(Values.class);

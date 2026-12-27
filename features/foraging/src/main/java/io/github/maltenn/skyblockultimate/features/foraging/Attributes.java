@@ -92,10 +92,11 @@ public final class Attributes implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        BoxKeeper.SHARED.join(context);
         owner = context.featureId();
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(owner);
-        boxTracker = context.service(Trackers.class).tracker(Id.of("foraging.hunting_box"));
+        boxTracker = context.service(Trackers.class).tracker(BoxKeeper.TRACKER);
         triggers = context.service(Triggers.class);
         panels = context.service(MenuPanels.class);
         overlays = context.service(SlotOverlays.class);

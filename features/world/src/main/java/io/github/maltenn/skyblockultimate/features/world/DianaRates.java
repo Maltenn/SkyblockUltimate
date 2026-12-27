@@ -1,16 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import static io.github.maltenn.skyblockultimate.features.world.DianaRateInputs.Reading;
-
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
-import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
-import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -34,6 +30,8 @@ public final class DianaRates implements Feature {
     static final ValueKey<String> TIER = ValueKey.of("diana.rate_griffin", String.class);
     static final ValueKey<DianaRateCard> CARD = ValueKey.of("diana.rates_card", DianaRateCard.class);
 
+    static final Id TRACKER = Id.of("diana_rates");
+
     private record Rare(ValueKey<Long> since, ValuePublisher<Double> chance, ValuePublisher<Double> dry,
                         ValuePublisher<Double> expected) {}
 
@@ -43,14 +41,12 @@ public final class DianaRates implements Feature {
     private InstantSource clock;
     private Settings settings;
     private Values values;
-    private Tracker tracker;
     private ValuePublisher<Double> total, find;
     private ValuePublisher<String> tier;
     private ValuePublisher<DianaRateCard> card;
     private Subscription digs, timer;
     private long huntingUntil, nextAge;
-    private Reading tracking, general;
-    private Rarity saved;
+    private DianaRateBook book;
     private DianaRateInputs inputs;
     private DianaRateMath odds;
 
@@ -68,7 +64,7 @@ public final class DianaRates implements Feature {
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("diana_rates"));
+        book = new DianaRateBook(values, settings, context.service(Trackers.class).tracker(TRACKER));
         total = output(TOTAL);
         find = output(FIND);
         tier = output(TIER);
@@ -91,7 +87,7 @@ public final class DianaRates implements Feature {
         context.own(this::stop);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
         context.on(TabWidgetChanged.class, e -> {
-            if (e.name().equals("Stats")) e.widget().ifPresent(w -> read(w.lines(), true));
+            if (e.name().equals("Stats")) e.widget().ifPresent(this::tab);
         });
         for (var key : List.of(SkyblockValues.PROFILE_ID, SkyblockValues.PROFILE, SkyblockValues.ALPHA))
             context.own(values.observe(key, ignored -> load()));
@@ -100,6 +96,9 @@ public final class DianaRates implements Feature {
             context.own(values.observe(key, ignored -> refresh()));
         for (var key : List.of(DianaCreatures.SPADE, DianaCreatures.RITUAL))
             context.own(values.observe(key, ignored -> show()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> {
+            if (values.get(DianaCreatures.SPADE).isEmpty()) show();
+        }));
         context.own(values.observe(RATE, ignored -> expected()));
         for (var setting : List.of(TRACKING, BURROW, MF, GRIFFIN))
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -108,69 +107,25 @@ public final class DianaRates implements Feature {
         load();
         var state = context.service(SkyblockState.class);
         state.menu().ifPresent(this::menu);
-        state.tabList().widget("Stats").ifPresent(w -> read(w.lines(), true));
+        state.tabList().widget("Stats").ifPresent(this::tab);
     }
 
     private void load() {
         huntingUntil = 0;
-        tracking = load("tracking", tracker.label("tracking_source").filter("tab"::equals).orElse("menu"));
-        general = load("menu_magic_find", "menu");
-        saved = DianaRateInputs.rarity(tracker.label("griffin").orElse(null)).orElse(null);
+        book.load(clock.millis());
         refresh();
-    }
-
-    private Reading load(String key, String source) {
-        if (tracker.label(key).isEmpty()) return Reading.UNKNOWN;
-        try {
-            double value = Double.parseDouble(tracker.label(key).orElseThrow());
-            long at = Long.parseLong(tracker.label(key + "_at").orElse("0"));
-            if (value >= 0 && Double.isFinite(value) && at >= 0 && at <= clock.millis())
-                return new Reading(value, at, source);
-        } catch (NumberFormatException ignored) {
-            // A damaged profile entry is replaced by the next reading.
-        }
-        return Reading.UNKNOWN;
     }
 
     private void menu(Menu menu) {
-        if (!menu.type().equals("equipment_and_stats")) return;
-        menu.item(25).filter(item -> item.name().equals("Miscellaneous Stats"))
-                .ifPresent(item -> read(item.lore(), false));
+        if (book.menu(menu, clock.millis())) refresh();
     }
 
-    private void read(List<String> lines, boolean tab) {
-        var previous = tracking;
-        var oldFind = general;
-        long now = clock.millis();
-        for (String line : lines) {
-            var stat = DianaRatePatterns.read(tab ? DianaRatePatterns.TAB_TRACKING : DianaRatePatterns.MENU_TRACKING, line);
-            if (stat.isPresent()) tracking = tracking.update(stat.getAsDouble(), now, tab ? "tab" : "menu");
-            var mf = DianaRatePatterns.read(tab ? DianaRatePatterns.TAB_MF : DianaRatePatterns.MENU_MF, line);
-            if (mf.isPresent()) general = general.update(mf.getAsDouble(), now, "menu");
-        }
-        if (previous == tracking && oldFind == general) return;
-        if (previous != tracking) {
-            save("tracking", tracking);
-            tracker.setLabel("tracking_source", tracking.source());
-        }
-        if (oldFind != general) save("menu_magic_find", general);
-        refresh();
-    }
-
-    private void save(String key, Reading reading) {
-        tracker.setLabel(key, Double.toString(reading.value()));
-        tracker.setLabel(key + "_at", Long.toString(reading.at()));
+    private void tab(TabWidget stats) {
+        if (book.read(stats.lines(), true, clock.millis())) refresh();
     }
 
     private void refresh() {
-        var active = DianaRateInputs.active(values.get(DianaCreatures.GRIFFIN).orElse(null),
-                values.get(DianaCreatures.PET).orElse(""), values.get(DianaCreatures.RARITY).orElse(null)).orElse(null);
-        if (active != null && saved != active) {
-            saved = active;
-            tracker.setLabel("griffin", saved.name().toLowerCase(Locale.ROOT));
-        }
-        var next = DianaRateInputs.choose(tracking, general, values.get(DianaMagicFind.LAST).orElse(null),
-                active, saved, settings.get(TRACKING), settings.get(BURROW), settings.get(MF), settings.get(GRIFFIN));
+        var next = book.inputs();
         boolean changed = !next.equals(inputs);
         inputs = next;
         if (changed) {
@@ -240,7 +195,7 @@ public final class DianaRates implements Feature {
         long now = clock.millis();
         if (odds == null || odds.rares().isEmpty() || !settings.get(HUD)
                 || !values.get(DianaCreatures.RITUAL).orElse(true)
-                || (now >= huntingUntil && !values.get(DianaCreatures.SPADE).orElse(false))) {
+                || (now >= huntingUntil && !DianaCreatures.holdsSpade(values))) {
             card.clear();
             if (timer != null) timer.close();
             timer = null;
@@ -255,7 +210,7 @@ public final class DianaRates implements Feature {
 
     private void expire() {
         long now = clock.millis();
-        if (now >= nextAge || (now >= huntingUntil && !values.get(DianaCreatures.SPADE).orElse(false))) show();
+        if (now >= nextAge || (now >= huntingUntil && !DianaCreatures.holdsSpade(values))) show();
     }
 
     private void stop() {

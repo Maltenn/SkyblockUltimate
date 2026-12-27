@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static io.github.maltenn.skyblockultimate.features.everyday.MagicalPower.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -311,5 +312,23 @@ class MagicalPowerTest {
         assertTrue(values.get(POWER).isEmpty());
         profile("Apple", 1);
         assertEquals("Hurtful", values.get(POWER).orElseThrow());
+    }
+
+    /** Power Stones and the profile compare with the player's own power. */
+    @Test
+    void othersStillKnowThePowerWithoutTheCard() {
+        game.kernel().settings().set(Setting.toggle("everyday.magical_power.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        menu("(1/2) Accessory Bag Thaumaturgy",
+                button(51, "Accessories Breakdown", "Total: 1,263 Accessory Power"),
+                button(9, "Strange New Power", "Lore", "Power is selected!"),
+                button(28, "Stats Tuning", "Your Tuning Points: 126", "", "Unassigned Points: 3!!"));
+        assertEquals(1263L, values.get(MP).orElseThrow());
+        assertEquals("Strange New Power", values.get(POWER).orElseThrow());
+        assertEquals(126L, values.get(POINTS).orElseThrow());
+        game.ticks(20);
+        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), game.said());
     }
 }

@@ -236,23 +236,23 @@ class DungeonMapTest {
     }
 
     @Test void namesOnlyWithALeapInHand() {
-        try (var roster = values.publish(MapMarks.ROSTER)) {
-            roster.set(new MapMarks.Roster(List.of(new TeamBook.Mate("Friend1", Optional.of(DungeonClass.MAGE),
-                    OptionalInt.empty(), false, TeamBook.State.ALIVE, OptionalLong.empty(), OptionalLong.empty(),
-                    OptionalInt.empty(), OptionalLong.empty(), 0, 0, Optional.empty(), OptionalInt.empty()))));
-            picture = f.mark(0, "player").picture(1);
-            game.ticks(5);
-            assertTrue(card().contains("player:Friend1"));
-            assertFalse(card().contains("text=Friend1"));
-            var held = values.publish(SkyblockValues.HELD_ITEM);
-            held.set(ItemReader.read(Map.of("id", "SPIRIT_LEAP"), "Spirit Leap", List.of(), 1).orElseThrow());
-            game.ticks(5);
-            assertTrue(card().contains("text=Friend1"));
-            game.kernel().services().get(Settings.class).set(DungeonMap.LEAP_NAMES, false);
-            game.ticks(5);
-            assertFalse(card().contains("text=Friend1"));
-            assertEquals("Entrance ~30 m", values.get(MapCard.KEY).orElseThrow().where("Friend1"));
-            held.close();
-        }
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, java.util.stream.Stream.of("Party (2)",
+                "Me (Tank XL)", "Friend1 (Mage XL)", "", "Dungeon: Catacombs").map(GameText::of).toList()));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F3)"),
+                GameText.of("Time Elapsed: 1m 12s"), GameText.of("[M] Friend1 12k"))));
+        game.ticks(20);
+        picture = f.mark(0, "player").picture(1);
+        game.ticks(5);
+        assertTrue(card().contains("player:Friend1"));
+        assertFalse(card().contains("text=Friend1"));
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ItemReader.read(Map.of("id", "SPIRIT_LEAP"), "Spirit Leap", List.of(), 1).orElseThrow());
+        game.ticks(5);
+        assertTrue(card().contains("text=Friend1"));
+        game.kernel().services().get(Settings.class).set(DungeonMap.LEAP_NAMES, false);
+        game.ticks(5);
+        assertFalse(card().contains("text=Friend1"));
+        assertEquals("Entrance ~30 m", values.get(MapCard.KEY).orElseThrow().where("Friend1"));
+        held.close();
     }
 }

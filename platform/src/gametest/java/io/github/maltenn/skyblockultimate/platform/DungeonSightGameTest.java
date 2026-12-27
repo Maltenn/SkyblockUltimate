@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.authlib.GameProfile;
-import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -17,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -204,15 +202,12 @@ final class DungeonSightGameTest {
 
     private void quiz() {
         var rooms = Setting.toggle("dungeons.rooms.enabled", true);
-        var info = new AtomicReference<Subscription>();
         var base = context.computeOnClient(c -> {
             mod.kernel().settings().set(rooms, false);
             mod.kernel().features().refresh();
-            var publisher = mod.kernel().services().get(Values.class).publish(DungeonRooms.INFO);
-            info.set(publisher);
             BlockPos p = c.player.blockPosition();
             // The post with the middle answer stands five blocks ahead.
-            publisher.set(new RoomInfo("Quiz", "puzzle", "1x1", Set.of(0),
+            DungeonRooms.show(mod.kernel().services().get(Values.class), new RoomInfo("Quiz", "puzzle", "1x1", Set.of(0),
                     new RoomFrame(p.getX() - 15, p.getY() + 20, p.getZ() - 4, 0)));
             return p;
         });
@@ -249,7 +244,7 @@ final class DungeonSightGameTest {
                     + (base.getX() + 7) + " 71 " + (base.getZ() + 8) + " minecraft:air");
             world.getServer().runCommand("tp @a " + (base.getX() + .5) + " " + base.getY() + " " + (base.getZ() + .5));
             context.runOnClient(c -> {
-                info.get().close();
+                DungeonRooms.show(mod.kernel().services().get(Values.class), null);
                 mod.kernel().settings().set(rooms, true);
             });
             context.waitTicks(10);

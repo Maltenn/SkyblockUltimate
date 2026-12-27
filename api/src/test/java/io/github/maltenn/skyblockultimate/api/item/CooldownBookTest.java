@@ -1,6 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.everyday;
+package io.github.maltenn.skyblockultimate.api.item;
 
-import static io.github.maltenn.skyblockultimate.features.everyday.CooldownBook.Source.MANA;
+import static io.github.maltenn.skyblockultimate.api.item.CooldownBook.Source.MANA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 

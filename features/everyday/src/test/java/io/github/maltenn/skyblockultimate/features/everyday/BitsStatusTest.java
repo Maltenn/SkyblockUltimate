@@ -83,6 +83,11 @@ class BitsStatusTest {
         menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: " + amount, "Duration: 4d"));
     }
 
+    private void cookie(String state) {
+        game.accept(new Facts.TabList(GameText.of(""), GameText.of("Cookie Buff\n" + state), List.of(GameText.of("Info"))));
+        game.ticks(21);
+    }
+
     private long count() {
         return values.get(BitsStatus.AVAILABLE).orElseThrow();
     }
@@ -140,7 +145,7 @@ class BitsStatusTest {
         menu("Community Shop", button(1, "Bits", "Bits Available: 800"));
         sidebar(0);
         sidebar(200);
-        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(0L);
+        cookie("Not active!");
         sidebar(400);
         assertEquals(List.of("+200 Bits · 800 left to earn"), lines);
         assertEquals(1, fired("gained"));
@@ -253,7 +258,7 @@ class BitsStatusTest {
         sidebar(500);
         sidebar(700);
         assertEquals(5000, count());
-        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(4 * 86400L);
+        cookie("4 days");
         sidebar(600);
         sidebar(5601);
         assertEquals(5000, count());

@@ -5,20 +5,16 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
-import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
-import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.DyePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
-import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.Outcome;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -30,9 +26,6 @@ import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.*;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,13 +33,13 @@ import java.util.OptionalDouble;
 
 /**
  * Built-in chat alerts (roadmap A5): a title and a sound for rare drops and for a server about to
- * restart. Each also fires a trigger ({@code drop.rare}, {@code server.restarting}) for rules and
- * quests. Players add their own alerts as rules ({@code /sbu rule}).
+ * restart. Both have a trigger ({@code drop.rare}, fired by {@link RareDrops} also while this is off, and
+ * {@code server.restarting}) for rules and quests. Players add their own alerts as rules ({@code /sbu rule}).
  *
  * <p>The restart notice still needs a chat recording.
  */
 @RegisterFeature(id = "everyday.chat_alerts")
-public final class ChatAlerts implements Feature {
+public final class ChatAlerts implements Feature, RareDrops.Listener {
     /** Source: SkyHanni RareDropMessages.kt and RngDropEnum.kt, Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SBO Tracker.kt; OBSERVED */
     public static final TextPattern RARE_DROP = TextPattern.of(
             "chat.everyday.rare_drop",
@@ -120,9 +113,6 @@ public final class ChatAlerts implements Feature {
     /** The dropped item across the screen, as a totem that saves you. */
     public static final Setting<Boolean> ANIMATION = DropAnimation.ON;
 
-    /** How long a book may take to arrive after its line. */
-    private static final int BOOK_TICKS = 20;
-    private static final long BOOK_MS = 1000;
     /** Announced by fishing.treasure. */
     private static final String TREASURE_DYE = "Treasure Dye";
 
@@ -148,24 +138,13 @@ public final class ChatAlerts implements Feature {
     private static final Kept<DropWords> WORDS = new Kept<>(DropWords::new);
     private DropWords words;
     private ChatDisplay display;
-    private HelmetDrops helmet;
     private DropAnimation animation;
-    /** Nothing can wait any longer: a warp ends the feature. */
-    private boolean closing;
-    private final Deque<UnnamedBook> books = new ArrayDeque<>();
-    private String lastBook;
-    private long lastBookAt;
-    /** Two unnamed books at once: which line is which book is a guess, so chat stays plain. */
-    private long crowdedUntil;
-    private Long sharedAt;
     private boolean betweenProfiles;
     private ValuePublisher<Long> session, total;
     private ValuePublisher<Double> value, lastValue, net;
     private ValuePublisher<Long> doubled, deleted;
     private ValuePublisher<String> last;
     private ValuePublisher<DropCard> card;
-
-    private record UnnamedBook(DropLine line, Outcome outcome, long at) {}
 
     private static final List<String> ORDER = List.of("RARE DROP!", "VERY RARE DROP!", "CRAZY RARE DROP!",
             "INSANE DROP!", "PRAY TO RNGESUS DROP!");
@@ -201,15 +180,11 @@ public final class ChatAlerts implements Feature {
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             // The tracker retains its last profile until a new ID arrives.
-            if (id.isEmpty() && helmet != null) {
-                helmet.settleAll();
-                while (!books.isEmpty()) unnamed();
-            }
+            if (id.isEmpty()) RareDrops.READING.running(values).ifPresent(RareDrops::settle);
             betweenProfiles = id.isEmpty();
             reload();
         }));
         context.scheduler().every(20, this::refresh);
-        context.own(triggers.listen(Id.of("fishing.lootshare_received"), ignored -> sharedAt = clock.millis()));
         display = context.service(ChatDisplay.class);
         words = WORDS.open(context);
         context.own(display.add(context.featureId(),
@@ -218,15 +193,9 @@ public final class ChatAlerts implements Feature {
         for (var pattern : PetLinePatterns.ALL) {
             context.own(chat.on(context.featureId(), pattern, m -> petWord(m, "pet")));
         }
-        var dyes = new DyeFinds(context);
         context.own(chat.on(context.featureId(), RARE_DROP, m -> {
-            DropLine line = DropLine.of(m);
-            if (line.pet()) petWord(m, m.group("item") == null ? "ditem" : "item");
-            offer(context, line, clock.millis());
+            if (DropLine.of(m).pet()) petWord(m, m.group("item") == null ? "ditem" : "item");
         }));
-        context.own(chat.on(context.featureId(), DyePatterns.FOUND, m -> dye(dyes, m, false)));
-        context.own(chat.on(context.featureId(), DyePatterns.SHARED, m -> dye(dyes, m, true)));
-        context.on(ItemGained.class, this::gained);
         context.own(chat.on(context.featureId(), SERVER_RESTART, m -> {
             triggers.fire(io.github.maltenn.skyblockultimate.api.Id.of("server.restarting"),
                     Map.of("reason", m.group("reason")));
@@ -235,89 +204,22 @@ public final class ChatAlerts implements Feature {
                 alerts.sound(Alerts.Sound.WARNING);
             }
         }));
-        books.clear();
-        lastBook = null;
-        context.own((Subscription) () -> {
-            while (!books.isEmpty()) unnamed();
-        });
-        // Last, so that it closes first: what it still holds may be a book.
-        helmet = HelmetDrops.open(context);
-        // After the helmet's own: what it held may be a book.
-        context.on(GameContextLeaving.class, ignored -> {
-            while (!books.isEmpty()) unnamed();
-        });
-        closing = false;
-        context.own((Subscription) () -> {
-            closing = true;
-            dyes.close();
-        });
+        RareDrops.ALERTS.open(context, this);
+        // What still waits is told while everything here is open. Joined last for the same reason: it closes first.
+        context.own((Subscription) () -> RareDrops.READING.running(values).ifPresent(RareDrops::settle));
+        RareDrops.READING.join(context);
     }
 
     private void petWord(TextMatch match, String group) {
         if (words.pet(match, group, clock.millis()) && settings.get(FULL_NAMES)) display.invalidate();
     }
 
-    private void dye(DyeFinds dyes, TextMatch match, boolean shared) {
-        long at = clock.millis();
-        helmet.offer(match.group("dye"), settled -> dyes.found(match.group("player"),
-                () -> drop(DropLine.dye(match), settled.outcome(), at, shared, false)));
-    }
-
-    /** Counted once the helmet and, for a book without a name, the book itself have had their say. */
-    private void offer(FeatureContext context, DropLine line, long at) {
-        helmet.offer(line.item(), settled -> {
-            DropLine named = line.as(settled.item(), line.count());
-            if (!DropNames.unnamedBook(named.item())) {
-                if (DropNames.unnamedBook(line.item())) {
-                    DropNames.bookTitle(named.item()).ifPresent(title -> bookWord(line, title, at));
-                }
-                drop(named, settled.outcome(), at, false, false);
-                return;
-            }
-            var book = new UnnamedBook(named, settled.outcome(), at);
-            // A slayer's line can come just after its book.
-            if (books.isEmpty() && lastBook != null && at >= lastBookAt && at - lastBookAt <= BOOK_MS) {
-                String key = lastBook;
-                lastBook = null;
-                name(book, key);
-                return;
-            }
-            if (!books.isEmpty()) crowdedUntil = clock.millis() + 2 * BOOK_MS;
-            books.addLast(book);
-            if (closing) return;
-            context.scheduler().after(BOOK_TICKS, () -> {
-                if (books.remove(book)) drop(book.line, book.outcome, book.at, false, false);
-            });
-        });
-    }
-
-    private void gained(ItemGained event) {
-        if (event.priceKey() == null || DropNames.titleOf(event.priceKey()).isEmpty()) return;
-        if (books.isEmpty()) {
-            lastBook = event.priceKey();
-            lastBookAt = clock.millis();
-        } else {
-            name(books.removeFirst(), event.priceKey());
-        }
-    }
-
-    private void name(UnnamedBook book, String priceKey) {
-        String title = DropNames.titleOf(priceKey).orElseThrow();
-        if (clock.millis() >= crowdedUntil) bookWord(book.line, title, book.at);
-        drop(book.line.as(DropNames.BOOK + " (" + title + ")", book.line.count()), book.outcome, book.at, false, true);
-    }
-
-    private void unnamed() {
-        var book = books.removeFirst();
-        drop(book.line, book.outcome, book.at, false, false);
-    }
-
-    private void bookWord(DropLine line, String title, long at) {
+    @Override
+    public void book(DropLine line, String title, long at) {
         if (words.book(line.raw(), title, at) && settings.get(FULL_NAMES)) display.invalidate();
     }
 
     private void reload() {
-        sharedAt = null;
         share.reset();
         book = betweenProfiles ? new DropBook() : DropBook.load(tracker.label("book").orElse(""));
         refresh();
@@ -359,70 +261,49 @@ public final class ChatAlerts implements Feature {
         card.set(new DropCard(recent.subList(0, limit), clock.millis() / 1000, drops, coins, prices.valuation() == Valuation.NPC, helmetStats));
     }
 
-    private void drop(DropLine dropped, Outcome outcome, long now, boolean lootshared, boolean namedByItem) {
-        String item = dropped.item();
-        if (betweenProfiles || item.isBlank()) return;
-        var id = DropNames.priceKey(dropped, prices);
-        var price = id.map(prices::worthOf).orElse(OptionalDouble.empty());
-        if (outcome != Outcome.KEPT) {
-            tracker.add(outcome == Outcome.DOUBLED ? "helmet_doubled" : "helmet_deleted", 1);
-            price.ifPresent(each -> tracker.add(outcome == Outcome.DOUBLED ? "helmet_won" : "helmet_lost",
-                    each * dropped.count()));
-        }
-        if (outcome == Outcome.DELETED) {
-            deleted(dropped, price);
-            return;
-        }
-        DropLine line = dropped.as(item, outcome.count(dropped.count()));
-        boolean shared = lootshared || sharedAt != null && now >= sharedAt && now - sharedAt <= 3000 && !line.dug();
-        var seen = book.record(line, price, shared, now);
+    @Override
+    public Runnable won(RareDrops.Drop drop, Map<String, Object> fields) {
+        DropLine line = drop.line();
+        var price = drop.price();
+        if (drop.doubled()) helmet("helmet_doubled", "helmet_won", line.count() / 2, price);
+        var seen = book.record(line, price, drop.shared(), drop.at());
         tracker.setLabel("book", book.save());
         tracker.add("drops", 1);
-        String counter = "item:" + item.toLowerCase(Locale.ROOT);
+        String counter = "item:" + line.item().toLowerCase(Locale.ROOT);
         tracker.add(counter, line.count());
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("kind", line.kind());
-        fields.put("item", item);
-        fields.put("name", line.name());
-        line.petRarity().ifPresent(r -> fields.put("pet_rarity", r.display()));
-        fields.put("doubled", outcome == Outcome.DOUBLED);
-        fields.put("named_by_item", namedByItem);
-        fields.put("line", line.raw());
-        fields.put("rarity", line.rarity());
-        fields.put("count", line.count());
-        line.magicFind().ifPresent(n -> fields.put("magic_find", n));
-        line.bonus().ifPresent(n -> fields.put("bonus", n));
-        id.ifPresent(key -> fields.put("item_id", key));
-        price.ifPresent(each -> {
-            double amount = each * line.count();
-            tracker.add("value", amount);
-            fields.put("price", each);
-            fields.put("value", amount);
-        });
+        price.ifPresent(each -> tracker.add("value", each * line.count()));
         fields.put("total", seen.total());
         fields.put("ls_total", seen.lsTotal());
         fields.put("session", (long) tracker.session(counter));
-        fields.put("lootshare", shared);
         fields.put("first", seen.first());
         seen.sinceMs().ifPresent(n -> fields.put("since_seconds", n / 1000));
         seen.dropsSince().ifPresent(n -> fields.put("drops_since", n));
         seen.bestMf().ifPresent(n -> fields.put("best_magic_find", n));
         seen.avgMf().ifPresent(n -> fields.put("average_magic_find", n));
         refresh();
-        triggers.fire(Id.of("drop.rare"), Map.copyOf(fields));
+        return () -> tell(drop, seen, fields);
+    }
 
+    private void helmet(String count, String coins, long lines, OptionalDouble price) {
+        tracker.add(count, 1);
+        price.ifPresent(each -> tracker.add(coins, each * lines));
+    }
+
+    private void tell(RareDrops.Drop drop, DropBook.Seen seen, Map<String, Object> fields) {
+        DropLine line = drop.line();
+        var price = drop.price();
         fields.put("count_text", line.count() > 1 ? " ×" + line.count() : "");
-        fields.put("doubled_text", outcome == Outcome.DOUBLED ? " · doubled" : "");
+        fields.put("doubled_text", drop.doubled() ? " · doubled" : "");
         fields.put("mf_text", line.magicFind().isPresent() ? " +" + fields.get("magic_find") + "% MF" : "");
-        fields.put("ls_text", shared ? " loot share" : "");
+        fields.put("ls_text", drop.shared() ? " loot share" : "");
         fields.put("value_text", price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() * line.count()) + (prices.valuation() == Valuation.NPC ? " NPC" : " coins") : "");
         fields.put("gap_text", seen.first() ? "first on this profile"
                 : "after " + DropTemplate.time(seen.sinceMs().orElseThrow() / 1000)
                         + ", " + seen.dropsSince().orElseThrow() + " drops between");
-        share.remember(fields, now);
+        share.remember(fields, drop.at());
         // Its own feature already says the Treasure Dye.
-        if (!announced(line) || item.equals(TREASURE_DYE)) return;
-        String words = text(settings, TITLE_TEXT), news = OneVoice.drop(item);
+        if (!announced(line) || line.item().equals(TREASURE_DYE)) return;
+        String words = text(settings, TITLE_TEXT), news = OneVoice.drop(line.item());
         Runnable notice = () -> {
             alerts.notice("minecraft:nether_star", DropTemplate.fill(words, fields), 3);
             voice.tell(news);
@@ -431,21 +312,21 @@ public final class ChatAlerts implements Feature {
         if (listed(ALWAYS, line) || !words.equals(TITLE_TEXT.defaultValue())) notice.run();
         else voice.unlessPromised(scheduler, news, notice);
         alerts.sound(ORDER.indexOf(line.kind()) >= 3 || line.rarity().equals(DropLine.DYE) ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
-        animation.show(DropNames.picture(line, id));
+        animation.show(DropNames.picture(line, drop.priceKey()));
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }
 
-    /** The player never had it: no history, no price, no {@code drop.rare}. */
-    private void deleted(DropLine line, OptionalDouble price) {
+    /** No history: the player never had it. */
+    @Override
+    public Runnable deleted(DropLine line, OptionalDouble price) {
+        helmet("helmet_deleted", "helmet_lost", line.count(), price);
         refresh();
-        Map<String, Object> fields = new HashMap<>(Map.of("item", line.item(), "name", line.name(),
-                "count", line.count(), "kind", line.kind()));
-        price.ifPresent(each -> fields.put("value", each * line.count()));
-        triggers.fire(Id.of("drop.deleted"), Map.copyOf(fields));
-        if (announced(line)) {
-            alerts.line(line.name() + " deleted" + (price.isPresent() ? " · "
-                    + Format.shortNumber(price.getAsDouble() * line.count()) : ""), 3);
-        }
+        return () -> {
+            if (announced(line)) {
+                alerts.line(line.name() + " deleted" + (price.isPresent() ? " · "
+                        + Format.shortNumber(price.getAsDouble() * line.count()) : ""), 3);
+            }
+        };
     }
 
     private boolean announced(DropLine line) {

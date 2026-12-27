@@ -81,6 +81,8 @@ public final class EndProtector implements Feature {
     private Settings settings;
     private Values values;
     private Mobs mobs;
+    /** Your own Zealot kills since we came here. */
+    private long zealots;
     private ProtectorBook book;
     private ProtectorStage stage;
     private ProtectorFight fight;
@@ -133,12 +135,12 @@ public final class EndProtector implements Feature {
             context.own(values.observe(key, ignored -> reset()));
         }
         WarpMemory.onProfile(context, this::refresh, this::reset);
-        context.own(values.observe(Zealots.KILLS, kills -> {
+        Zealots.onKill(context, () -> {
             if (inEnd()) {
-                kills.ifPresent(fight::zealots);
+                fight.zealots(++zealots);
                 refresh();
             }
-        }));
+        });
         context.own(settings.onChange(SHOW_LOCATION, ignored -> watch()));
         context.own(settings.onChange(WAYPOINT, ignored -> refresh()));
         context.on(BlockChanged.class, event -> {
@@ -192,7 +194,7 @@ public final class EndProtector implements Feature {
 
     private void startCounting() {
         fight = new ProtectorFight();
-        values.get(Zealots.KILLS).ifPresent(fight::zealots);
+        fight.zealots(zealots);
     }
 
     private void release() {

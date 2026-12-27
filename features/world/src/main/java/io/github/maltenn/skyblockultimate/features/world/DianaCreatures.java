@@ -48,6 +48,11 @@ public final class DianaCreatures implements Feature {
     private static final long OWN_SECONDS = 600;
     static final Id STREAK = Id.of("diana.rare_streak");
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
+    /** Griffin check says it in the Hub. Switched off, the held item does. */
+    static boolean holdsSpade(Values values) {
+        return values.get(SPADE).or(() -> values.get(SkyblockValues.HELD_ITEM).map(SpadeCheck::spade)).orElse(false);
+    }
+
     static final ValueKey<Boolean> SPADE = ValueKey.of("diana.spade_held", Boolean.class);
     static final ValueKey<String> GRIFFIN = ValueKey.of("diana.griffin_rarity", String.class);
     static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
@@ -69,6 +74,7 @@ public final class DianaCreatures implements Feature {
     private Output<String> last;
     private Output<Card> card;
     private int page;
+    private boolean spade;
 
     private record Output<T>(ValuePublisher<T> publisher, ValueKey<T> key, Values values) {
         void set(T next) {
@@ -105,6 +111,9 @@ public final class DianaCreatures implements Feature {
             context.own(values.observe(key, ignored -> reload()));
         for (var key : List.of(SkyblockValues.ISLAND, RITUAL, SPADE, GRIFFIN, PET, RARITY))
             context.own(values.observe(key, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> {
+            if (values.get(SPADE).isEmpty() && holdsSpade(values) != spade) refresh();
+        }));
         for (var setting : List.of(HUD, HUD_ALWAYS, ROWS, PERCENT, SINCE_TIME, WARN_FACTOR, GATE, STREAK_LINE, SOUND))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(settings.onChange(SCOPE, ignored -> {
@@ -232,7 +241,8 @@ public final class DianaCreatures implements Feature {
         streaks.forEach((key, output) -> output.set(Math.round(tracker.total("since." + key))));
 
         long age = book.seconds("dug_at", now);
-        if (!settings.get(HUD) || !(settings.get(HUD_ALWAYS) || values.get(SPADE).orElse(false)
+        spade = holdsSpade(values);
+        if (!settings.get(HUD) || !(settings.get(HUD_ALWAYS) || spade
                 || age >= 0 && age < 600)) {
             hide();
             card.set(null);

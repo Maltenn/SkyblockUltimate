@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -61,7 +62,7 @@ public final class BitsStatus implements Feature {
     public static final ValueKey<Long> PER_COOKIE = ValueKey.of("bits.per_cookie", Long.class);
     public static final ValueKey<String> RANK = ValueKey.of("bits.fame_rank", String.class);
     public static final ValueKey<Boolean> EARNING = ValueKey.of("bits.earning", Boolean.class);
-    private static final ValueKey<Long> COOKIE = ValueKey.of("cookie.seconds_left", Long.class);
+    private static final ValueKey<Long> COOKIE = CookieBuff.SECONDS;
     private static final ValueKey<Boolean> WAITING = ValueKey.of("bits.waiting", Boolean.class);
     private static final ValueKey<Long> LIMIT = ValueKey.of("bits.warn_at", Long.class);
 
@@ -97,6 +98,7 @@ public final class BitsStatus implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        CookieBuff.READING.join(context);
         Values values = context.service(Values.class);
         readings = values;
         pending = PENDING.open(context);

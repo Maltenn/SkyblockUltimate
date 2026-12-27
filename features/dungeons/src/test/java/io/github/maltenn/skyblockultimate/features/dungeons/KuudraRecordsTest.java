@@ -167,11 +167,12 @@ class KuudraRecordsTest {
         game.ticks(1);
         finish();
         assertEquals(3L, values.get(TIER_NUMBER).orElseThrow());
-        assertTrue(values.get(LAST).isEmpty());
+        assertEquals(151.4, values.get(LAST).orElseThrow(), "its own time, not that stray one");
         tier(3);
         game.services().triggers().fire(done, Map.of("tier", 2, "seconds", 2.0));
         finish();
         assertTrue(values.get(LAST).isEmpty());
+        assertEquals(151.4, values.get(BEST).orElseThrow());
         now += 30000;
         game.ticks(1);
         assertSame(Element.EMPTY, content(values));
@@ -292,5 +293,46 @@ class KuudraRecordsTest {
         triggers.fire(value, Map.of("tier", 5, "kind", "Paid", "complete", true, "profit", 4L));
         assertEquals(-250L, values.get(OFFER).orElseThrow());
         assertEquals(1, paid.size());
+    }
+
+    @Test
+    void timesRunsWithTheSplitsOff() {
+        open(true, false);
+        profile(1);
+        settings.set(Setting.toggle("dungeons.kuudra_splits.enabled", true), false);
+        game.kernel().features().refresh();
+        var done = new ArrayList<Map<String, Object>>();
+        var splits = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("kuudra.run_done"), done::add);
+        game.services().triggers().listen(Id.of("kuudra.split"), splits::add);
+        tier(5);
+        cue(START);
+        finish();
+        assertEquals(151.4, values.get(BEST).orElseThrow());
+        assertEquals(151.4, recorded.getFirst().get("seconds"));
+        assertEquals(1, done.size());
+        assertEquals(5, done.getFirst().get("tier"));
+        assertEquals(151.4, done.getFirst().get("seconds"));
+        assertEquals(false, done.getFirst().get("new_best"));
+        now += 20_000;
+        cue(START);
+        now -= 10_000;
+        finish();
+        assertEquals(2, done.size());
+        assertEquals(true, done.getLast().get("new_best"));
+        assertEquals(-10.0, (double) done.getLast().get("delta"), 1e-9);
+        // The splits themselves stay quiet, and keep no time of their own.
+        assertTrue(splits.isEmpty());
+        assertTrue(game.said().stream().noneMatch(said -> said.contains("Kuudra T5")), game.said()::toString);
+        assertTrue(values.get(KuudraSplits.LAST).isEmpty());
+        // One word per run, whoever says it.
+        settings.set(Setting.toggle("dungeons.kuudra_splits.enabled", true), true);
+        game.kernel().features().refresh();
+        now += 20_000;
+        cue(START);
+        game.ticks(2);
+        finish();
+        assertEquals(3, done.size());
+        assertEquals(3, recorded.size());
     }
 }

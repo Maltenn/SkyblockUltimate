@@ -1658,13 +1658,13 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
   7, 14, 21 and 28 each month. The row counts down to the start, then to the end.
   Wearing the Fallen Star Hat shows the countdown throughout the month. Dalir's
   reward supplies the game's attendance total. This timer is separate from star crashes.
-- **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
-  enables the row. The sidebar gives the remaining pool and personal deliveries.
+- **Don Expresso.** The row shows during the ten-minute Mithril Gourmand event, also with
+  `mining.events` off. The sidebar gives the remaining pool and personal deliveries.
   Deliver at least 10 for rewards. Filling him doubles rewards; how much that takes depends on the lobby (100 to 200). The panel shows
   how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 - **Raffle.** The event pays nothing below 10 tickets, and the game does not say so ([guide](game/guides/commissions.md)).
-  The event's row on the mining card becomes `Raffle 7/10 tickets · 1m 20s left`, green from 10 on. With 30 seconds left one notice says how many
+  The event's row on the mining card becomes `Raffle 7/10 tickets · 1m 20s left`, green from 10 on. With `mining.events` off the row shows without the time. With 30 seconds left one notice says how many
   are missing, once per Raffle and only if you handed in at least one. `mining.raffle_ending` (`seconds`, `tickets`) fires with it.
   The line `Tickets: 8 (17.4%)` is read by SkyHanni and Custom Scoreboard; we have no recording of it.
 

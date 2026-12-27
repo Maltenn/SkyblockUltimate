@@ -121,6 +121,7 @@ public final class Critters implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        ShardCatches.SHARED.join(context);
         this.context = context;
         news = TOLD.open(context);
         settings = context.service(Settings.class);

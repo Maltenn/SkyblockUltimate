@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
+import io.github.maltenn.skyblockultimate.api.item.AbilityTimers;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -79,7 +80,7 @@ final class SlotMarksGameTest {
             mod.kernel().features().refresh();
         });
         context.waitTicks(5);
-        var timers = context.computeOnClient(c -> mod.session().values().publish(AbilityCooldowns.COOLDOWNS));
+        var timers = context.computeOnClient(c -> AbilityTimers.READING.running(mod.session().values()).orElseThrow());
         int scale = context.computeOnClient(c -> c.options.guiScale().get());
         try {
             for (int gui : List.of(2, 3, 4)) {
@@ -87,7 +88,7 @@ final class SlotMarksGameTest {
                     c.options.guiScale().set(gui);
                     c.resizeGui();
                     long now = System.currentTimeMillis();
-                    timers.set(new AbilityCooldowns(List.of(
+                    timers.show(new AbilityCooldowns(List.of(
                             new AbilityCooldowns.Entry("Dragon Rage", "ASPECT_OF_THE_DRAGON", now - 3_000, now + 9_000),
                             new AbilityCooldowns.Entry("Speed Boost", "ROGUE_SWORD", now - 14_000, now + 16_000))));
                 });
@@ -115,7 +116,7 @@ final class SlotMarksGameTest {
             commands();
         } finally {
             context.runOnClient(c -> {
-                timers.close();
+                timers.show(new AbilityCooldowns(List.of()));
                 settings.clearOverride(TIMERS);
                 c.options.guiScale().set(scale);
                 c.resizeGui();
@@ -335,13 +336,14 @@ final class SlotMarksGameTest {
     /** The button before a dig: on the screen, off the menu, one command for one click, and gone during a dig. */
     private void scrapButton() {
         var settings = mod.kernel().settings();
-        var reader = Setting.toggle("items.sack_contents.enabled", true);
+        var readers = java.util.stream.Stream.of("sack_contents", "sack_pins", "sack_watch")
+                .map(feature -> Setting.toggle("items." + feature + ".enabled", true)).toList();
         var sent = new java.util.ArrayList<String>();
         var sink = context.computeOnClient(c -> {
             var before = mod.commandKeys().sender.sink;
             mod.commandKeys().sender.sink = sent::add;
             // The test supplies the sacks.
-            settings.override(reader, false);
+            readers.forEach(reader -> settings.override(reader, false));
             mod.kernel().features().refresh();
             return before;
         });
@@ -397,7 +399,7 @@ final class SlotMarksGameTest {
             context.runOnClient(c -> {
                 stock.close();
                 mod.commandKeys().sender.sink = sink;
-                settings.clearOverride(reader);
+                readers.forEach(settings::clearOverride);
                 c.options.guiScale().set(3);
                 c.resizeGui();
             });

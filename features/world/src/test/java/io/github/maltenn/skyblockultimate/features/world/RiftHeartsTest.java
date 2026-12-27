@@ -21,6 +21,7 @@ class RiftHeartsTest {
     private int watches;
     private long now = 1_000_000;
     private boolean wall;
+    private double hiddenWithin;
 
     @BeforeEach
     void start(@TempDir Path folder) {
@@ -45,7 +46,8 @@ class RiftHeartsTest {
         game.services().setVisibleBlocks(new VisibleBlocks() {
             public boolean available() { return true; }
             public Optional<PathHit> pathHit(List<Vec3> points) {
-                return wall ? Optional.of(new PathHit(0, FEET, FEET)) : Optional.empty();
+                double metres = points.getFirst().distanceTo(points.getLast());
+                return wall || metres < hiddenWithin ? Optional.of(new PathHit(0, FEET, FEET)) : Optional.empty();
             }
         });
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -91,6 +93,14 @@ class RiftHeartsTest {
         wall = true;
         heart(4, 3, 0);
         assertEquals(List.of(), marks());
+    }
+
+    @Test
+    void hiddenHeartsTakeNoPlaceOfOneInSight() {
+        hiddenWithin = 12;
+        for (int x = 1; x <= 9; x++) heart(x, 3, 0);
+        heart(15, 3, 0);
+        assertEquals(1, marks().size());
     }
 
     @Test

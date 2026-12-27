@@ -174,6 +174,8 @@ public final class CrimsonQuests implements Feature {
         context.own(chat.on(context.featureId(), CrimsonPatterns.DOWN, m -> {
             if (isle) CrimsonBoss.byName(m.group("name")).ifPresent(boss -> change(() -> book.kill(boss)));
         }));
+        // Counts also with every Kuudra feature off. The phase says it as well, sometimes earlier.
+        context.own(chat.on(context.featureId(), KuudraPatterns.DOWN, m -> finished()));
         for (var setting : List.of(HUD, HIDE_CLAIMED, DAILY_ROWS))
             context.own(settings.onChange(setting, ignored -> card()));
         context.own(settings.onChange(LEAD, on -> {
@@ -350,7 +352,11 @@ public final class CrimsonQuests implements Feature {
     }
 
     private void run() {
-        if (!hollow || !"done".equals(values.get(KuudraSupplies.PHASE).orElse(""))) return;
+        if ("done".equals(values.get(KuudraSupplies.PHASE).orElse(""))) finished();
+    }
+
+    private void finished() {
+        if (!hollow) return;
         var tier = KeyTier.byNumber((int) KuudraPatterns.tier(values));
         if (tier != null) change(() -> book.finish(tier));
     }

@@ -45,7 +45,7 @@ their checked patterns, so every drop pattern stays in one place (rule 14):
 
 | Trigger | Feature | Drops |
 | --- | --- | --- |
-| `drop.rare` | everyday.chat_alerts | Every RARE, VERY RARE, CRAZY RARE, INSANE, PRAY TO RNGESUS and PET DROP line |
+| `drop.rare` | everyday.chat_alerts (also while its alerts are off) | Every RARE, VERY RARE, CRAZY RARE, INSANE, PRAY TO RNGESUS and PET DROP line |
 | `cakes.soul_found` | everyday.cake_counter | A Cake Soul from a slice of cake |
 | `slayer.drop` | combat.slayer_profit | Slayer boss drops |
 | `fishing.treasure_catch`, `fishing.area_drop` | fishing | Treasure and area drops |

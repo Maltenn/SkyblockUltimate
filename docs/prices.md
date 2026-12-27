@@ -518,7 +518,8 @@ Press E on any SkyBlock island to see the last known necklace, cloak, belt and g
 or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
 vanilla inventory slots, so the card shows remembered readings. The chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
-`Empty` means a known empty slot and `Not seen` means no reading yet.
+`Empty` means a known empty slot and `Not seen` means no reading yet. With the feature off the pieces are still read for
+the inventory card, the farming tool check, the ready check and the storage search, as long as `items.storage` is on.
 
 The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
 or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
@@ -2206,9 +2207,9 @@ Holding the tool above the threshold re-arms it. Tools without UUIDs share warni
 
 ## Ability cooldowns on slots (#365)
 
-`items.cooldown_slots` works across SkyBlock. It reads only `cooldowns.state` from
-[the ability tracker](everyday.md#item-ability-cooldowns-308). The HUD and slots share
-the same deadlines, including server corrections. Lore supplies durations for new and
+`items.cooldown_slots` works across SkyBlock. It reads only `cooldowns.state`, which `api.item.AbilityTimers`
+keeps for it and for [the cooldown card](everyday.md#item-ability-cooldowns-308). Either works with the other
+off, and both share the same deadlines, including server corrections. Lore supplies durations for new and
 rebalanced items. Mana use confirms a cast, while a mana-free click can start an estimate.
 
 The durability bar fills as the next ability recovers, including on the hotbar. It is asked for
@@ -2292,7 +2293,7 @@ hover rebuild, within a second.
 
 `items.storage_pages_known` and `items.storage_free_slots` count cached pages and their free slots
 on this profile. `items.storage_stock` lists every opened page with its items for other features
-(experimental `api.item.StorageStock`; net worth reads it). `items.storage_base_value` sums their base values and refreshes when prices change.
+(experimental `api.item.StorageStock`; net worth reads it) and stays while this feature or the storage browser is on. `items.storage_base_value` sums their base values and refreshes when prices change.
 All of them clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
 once with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and the boolean `full`.
 
@@ -2353,8 +2354,8 @@ nothing changes.
 Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
 for the rest, "age unknown" for a wardrobe or bag page saved before ages were kept. The top line has the total over all places.
 An item with its own id (gear and accessories) that was seen in two places counts once, at the latest sighting. Stacks have no
-id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
-is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
+id: if you or a co-op member moved one since, both sightings count until one is opened again. The Wardrobe, the Accessory
+Bag, the Hunting Box and island chests are missing while their feature is off; sacks and equipment are known without theirs. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
 Not searched, because the contents are not remembered today: minions and Forge slots.
 Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
@@ -2598,10 +2599,12 @@ or queues commands, clicks items or opens sacks.
 ## Pinned sack items (#490, `items.sack_pins`)
 
 Add **Pinned sacks** in `/sbu hud`. The feature is on by default and the card starts hidden.
-It reads the current profile's saved Sack contents labels into a private copy. Sack menus
-and the hover rows of `[Sacks]` summaries update that copy. Forgetting sacks clears it.
-The feature never writes those labels, opens a sack, clicks or sends anything to the server.
-With Sack contents switched off, the private copy (also Sack watch's) lasts across warps until the game closes.
+It starts from the counts saved for the current profile. Sack menus and the hover rows of `[Sacks]`
+summaries update its own copy. Forgetting sacks clears it. The feature never opens a sack, clicks or
+sends anything to the server.
+The sacks are counted and saved as long as one of Sack contents, Pinned sacks and Sack watch is on
+(`SackCounts`). Some thirty other features ask what lies there, so switching off Sack contents only takes
+its card, panels, tooltips, `/gfs` suggestions, `items.sacks_*` values and alerts.
 
 ### Picking pins
 

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.BazaarPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -30,7 +31,7 @@ class ItemPatternAuditTest {
                 AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, BulkSalePatterns.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, BazaarPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,
-                ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
+                ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, CookieBuff.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetItemPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
                 ExperimentPatterns.class, SupercraftPatterns.class, SuperpairsPatterns.class, TradePatterns.class, TuningPatterns.class, PowerStonePatterns.class, ReforgePatterns.class, WikiTitles.class)) {
@@ -84,9 +85,9 @@ class ItemPatternAuditTest {
 
     @Test
     void monthsAreNotMinutes() {
-        assertEquals(319 * 86400L, CookieAndBits.cookieSeconds("", List.of("10 months, 19 days")).orElseThrow());
+        assertEquals(319 * 86400L, CookieBuff.time("", List.of("10 months, 19 days")).orElseThrow());
         assertEquals(140 * 86400L + 8 * 3600 + 35 * 60 + 36,
-                CookieAndBits.cookieSeconds("140d 8h 35m 36s", List.of()).orElseThrow());
+                CookieBuff.time("140d 8h 35m 36s", List.of()).orElseThrow());
     }
 
     @Test

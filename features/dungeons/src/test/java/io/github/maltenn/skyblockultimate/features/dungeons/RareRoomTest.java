@@ -10,8 +10,10 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.InstantSource;
@@ -25,12 +27,18 @@ class RareRoomTest {
     private ReplayHarness game;
     private Values values;
     private Settings settings;
-    private ValuePublisher<RoomInfo> room;
+    /** The rooms of these tests, each on a square of its own with one block that no other has. */
+    private static final List<String> NAMES = List.of("Altar", "Trinity", "Tomioka", "Duncan", "Sand Dragon");
+    private static final List<String> BLOCKS = List.of("dirt", "stone", "granite", "diorite", "andesite");
 
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, InstantSource.system(), withoutRoomReader());
         values = game.kernel().services().get(Values.class);
+        var catalog = new HashMap<Integer, RoomCatalog.Room>();
+        for (int i = 0; i < NAMES.size(); i++) catalog.put(RoomCore.read(column(i).ids().reversed()).orElseThrow().hash(),
+                new RoomCatalog.Room(NAMES.get(i), "normal", "1x1", 0, 0));
+        RoomReading.CATALOGS.put(values, catalog);
         settings = game.kernel().services().get(Settings.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), v -> v.ifPresent(lines::add));
         game.kernel().services().get(Triggers.class).listen(Id.of("dungeon.rare_room_possible"), events::add);
@@ -162,8 +170,20 @@ class RareRoomTest {
     }
 
     private void enter(String name) {
-        if (room == null) room = values.publish(DungeonRooms.INFO);
-        room.set(new RoomInfo(name, "normal", "1x1", Set.of(3), null));
+        int cell = NAMES.indexOf(name);
+        var p = RoomGrid.centre(cell, 70);
+        for (int i = 0; i < 4; i++) {
+            game.accept(new Facts.Entities("Me", p.x(), p.y(), p.z(), i < 2 ? List.of()
+                    : List.of(AreaFact.encode(column(cell)))));
+            game.ticks(5);
+        }
+        assertEquals(name, values.get(DungeonRooms.ROOM).orElseThrow());
+    }
+
+    private static BlockArea column(int cell) {
+        var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
+        ids.set(78, "minecraft:" + BLOCKS.get(cell));
+        return new BlockArea(RoomGrid.centre(cell, 12), 1, 129, 1, ids);
     }
 
     @Test
@@ -207,7 +227,6 @@ class RareRoomTest {
         assertEquals(List.of("Trinity room"), lines);
         location("dungeon_hub");
         assertTrue(values.get(FOUND).isEmpty());
-        room.set(new RoomInfo("Altar", "normal", "1x1", Set.of(4), null));
         location("dungeon");
         enter("Trinity");
         elapsed(210);

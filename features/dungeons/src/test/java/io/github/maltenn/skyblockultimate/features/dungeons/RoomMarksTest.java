@@ -55,12 +55,11 @@ class RoomMarksTest {
         otherRoom = name -> catalog.replaceAll((_, _) -> new RoomCatalog.Room(name, "normal", "1x1", 4, 0));
         var module = new GeneratedModule().modules().getFirst();
         var features = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))
-                || f.id().equals(Id.of("dungeons.room_marks"))).map(f -> f.id().equals(Id.of("dungeons.rooms"))
-                ? new FeatureDescriptor(f.id(), f.scope(), f.rating(), f.enabledByDefault(),
-                () -> new DungeonRooms(catalog), f.settings()) : f).toList();
+                || f.id().equals(Id.of("dungeons.rare_room")) || f.id().equals(Id.of("dungeons.room_marks"))).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), Set.of(), features));
         values = game.kernel().services().get(Values.class);
+        RoomReading.CATALOGS.put(values, catalog);
         settings = game.kernel().services().get(Settings.class);
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
@@ -148,7 +147,7 @@ class RoomMarksTest {
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
 
     @Test void lateFrameRejoinAndNewRotation() {
-        assertEquals("This room is not known yet. Walk further into it, with Dungeon room name on", command("add"));
+        assertEquals("This room is not known yet. Walk further into it", command("add"));
         visit(0);
         assertEquals("Walk further into the room first", command("add"));
         chest(P);
@@ -752,12 +751,16 @@ class RoomMarksTest {
         settings.set(Setting.toggle("dungeons.rooms.enabled", true), false);
         settings.set(Setting.toggle("dungeons.room_marks.enabled", true), true);
         game.kernel().features().refresh();
-        game.ticks(10);
+        join("2B", 100);
         chest(P);
         assertTrue(shapes().isEmpty());
         assertTrue(learned.isEmpty());
-        assertEquals("This room is not known yet. Walk further into it, with Dungeon room name on", command("add"));
-        assertFalse(game.session().mobs().wanted());
+        assertEquals("This room is not known yet. Walk further into it", command("add"));
+        settings.set(Setting.toggle("dungeons.room_marks.enabled", true), false);
+        settings.set(Setting.toggle("dungeons.rare_room.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(10);
+        assertFalse(game.session().mobs().wanted(), "nobody asks for rooms any more");
     }
     @Test void teamScoreStopsLearningAndDrawing() {
         visit(0);
@@ -982,5 +985,22 @@ class RoomMarksTest {
     @Test void aCodeWithMoreRoutesThanRoomsHoldIsNotRead() {
         clipboard = RoomMarkCode.pack("SBU-RT1:", "a\n".repeat(130_000));
         assertTrue(command("route import").startsWith("More than "), command("route import"));
+    }
+
+    /** The room's name is one feature, its secrets another. */
+    @Test void theRoomNameOffKeepsTheMarks() {
+        settings.set(RareRoom.ROOMS, "Andesite");
+        settings.set(RareRoom.ALERT, false);
+        settings.set(DungeonRooms.HUD, true);
+        settings.set(Setting.toggle("dungeons.rooms.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(5);
+        visit(0);
+        rotate(0, 90);
+        assertEquals("Mark added", command("add Here"));
+        assertEquals(List.of("Here"), names());
+        assertEquals("Andesite", values.get(RareRoom.FOUND).orElseThrow());
+        assertTrue(values.get(DungeonRooms.CARD).isEmpty());
+        assertTrue(values.get(DungeonRooms.TABLE).isEmpty(), "no names on the map");
     }
 }
