@@ -347,6 +347,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.ichor_cast` | observed | `Casting Spell: Ichor Pool!` · Athen IchorPool.kt, IQ AbilityAnnounceFeature.java · Record `kuudra` |
 | `chat.combat.ichor_party` | observed | `Party > [MVP+] Alex: Ichor pool casted at -101 79 -106` · Athen IchorPool.kt · Read in Kuudra only |
 | `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
+| `chat.combat.kuudra_fuel_picked` | observed | `You retrieved a Ballista Fuel Cell from the Lava!` · Athen KuudraAPI.kt · Read on Basic and Hot only · Record `kuudra` |
+| `chat.combat.kuudra_fire` | unverified | `Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista!` · no reference, both wikis' Elle page · Record `kuudra` on Basic or Hot |
 | `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower.`, ` ☠ You were killed by Kuudra Follower.` · SkyHanni PlayerDeathManager.kt, live recording 2026-12-17 · Record `kuudra` |
 | `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
@@ -2010,6 +2012,7 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
 | `sidebar.dungeon.teammate` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `chat.dungeon.fairy_killed` | observed | SkyHanni DungeonChatFilter.kt — `Yve the Fairy: You killed me! I'll revive you so that my death is not in vain!`, `Akia the Fairy: Have a great life!` |
 | `chat.dungeon.revived` | unverified | no reference — `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
 | `tab.dungeon.ult_cooldown` | observed | Skyblocker DungeonsTabPlaceholder.java (captured tab) — ` Ultimate: N/A`, `READY` or seconds; old label `Ult Cooldown:` kept as fallback (fixed 2026-12-21). READY and seconds forms still need a live check (playtest `run`). |
 | `tab.dungeon.revive_stones` | observed | Skyblocker DungeonsTabPlaceholder.java — ` Revive Stones: 0`; old label `Revives:` kept as fallback (fixed 2026-12-21). |

@@ -2429,7 +2429,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 
 | Value or trigger | Meaning |
 | --- | --- |
-| `dungeon.copilot_step` | Current action id (string) |
+| `dungeon.copilot_step` | Current action id (string). Those that begin with `back_` are for a dead player |
 | `dungeon.copilot_text` | Current instruction (string) |
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |

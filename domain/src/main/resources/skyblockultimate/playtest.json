@@ -9529,6 +9529,7 @@
             "Pick up a key and open its door",
             "Leave a puzzle open and check the line",
             "Finish Blood with secrets or crypts missing",
+            "If you die, read the line and try that way back",
             "Enter the boss"
           ],
           "judge": [
@@ -9537,6 +9538,7 @@
             "Every shown step was something you could do right then",
             "No line while waiting or in the boss without an objective",
             "Score steps disappear once the target is met",
+            "The way back it named worked, and the line then went",
             "Best chest named after the run",
             "Note any step that was wrong or late"
           ],
@@ -10701,11 +10703,13 @@
           "title": "Kuudra overview",
           "todo": [
             "Play T1 and T5",
+            "On T1: bring a Fuel Cell, load and fire",
             "Check the card follows each step",
             "Note the eaten and pod lines on T3+"
           ],
           "judge": [
             "Card appears at Elle's start line and hides at completion",
+            "T1: fuel, load and fire each at the right moment",
             "Record ranks and the order of POW and the lair",
             "Check lair health and record Elle's final words"
           ],
