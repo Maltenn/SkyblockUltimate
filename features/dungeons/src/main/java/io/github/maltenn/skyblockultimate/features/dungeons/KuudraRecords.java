@@ -40,6 +40,7 @@ public final class KuudraRecords implements Feature {
     private static final int NEWEST = 10;
     private final ZoneId zone = ZoneId.systemDefault();
     private final Map<Integer, KuudraRecordBook> books = new HashMap<>();
+    private final TickClock ticks = new TickClock();
     private FeatureContext context;
     private InstantSource clock;
     private Values values;
@@ -117,7 +118,9 @@ public final class KuudraRecords implements Feature {
         })));
         context.on(ConnectionSample.class, sample -> {
             if (sample.fresh()) leave();
+            ticks.accept(sample, clock.millis());
         });
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
             if (island.map(Islands::id).filter("kuudras_hollow"::equals).isEmpty()) leave();
             else refresh();
@@ -215,6 +218,7 @@ public final class KuudraRecords implements Feature {
         if (isle()) return;
         leave();
         started = clock.millis();
+        ticks.since(started, started);
         readTier();
         refresh();
     }
@@ -237,6 +241,8 @@ public final class KuudraRecords implements Feature {
         if (isle() || pending != null || (lastDown >= 0 && now - lastDown < 10000)) return;
         int tier = sidebarTier();
         if (tier == 0) tier = attempt;
+        long millis = started < 0 ? -1 : Math.max(0, now - started);
+        long lag = started < 0 ? -1 : millis(ticks.lagMillis(started, now).orElse(-1000) / 1000);
         started = -1;
         attempt = 0;
         if (tier == 0) {
@@ -246,7 +252,7 @@ public final class KuudraRecords implements Feature {
         lastDown = now;
         chestTier = settings.get(CHEST) ? tier : 0;
         reading = false;
-        pending = new KuudraRecordRun(now, tier, -1, -1, null);
+        pending = new KuudraRecordRun(now, tier, millis, lag, null);
         context.scheduler().after(1, this::finish);
     }
 
@@ -260,9 +266,11 @@ public final class KuudraRecords implements Feature {
         if (timing != null && timing.get("tier") instanceof Number n && n.intValue() == tier)
             pending = new KuudraRecordRun(pending.end(), tier, millis(timing.get("seconds")),
                     millis(timing.get("lag")), pending.coins());
+        boolean told = timing != null;
         timing = null;
         var run = pending;
         pending = null;
+        if (!told && run.millis() >= 0) done(run);
         result = run.end();
         selected = tier;
         book(tier).add(run, zone);
@@ -273,6 +281,17 @@ public final class KuudraRecords implements Feature {
                 "today", stats.today(), "seconds", secondsOrMissing(run.millis()),
                 "typical", secondsOrMissing(stats.typical())));
         if (run.coins() != null) paid(tier, run.coins());
+    }
+
+    /** Kuudra splits says it with its phases. While it is off, the end of a run is still news for others. */
+    private void done(KuudraRecordRun run) {
+        long best = Math.max(0, book(run.tier()).stats(clock.millis(), zone).best());
+        triggers.fire(Id.of("kuudra.run_done"), Map.of("tier", run.tier(), "seconds", run.millis() / 1000.0,
+                "lag", secondsOrMissing(run.lag()), "best", best / 1000.0,
+                "delta", best > 0 ? (run.millis() - best) / 1000.0 : 0.0, "new_best", best > 0 && run.millis() < best,
+                "phase_bests", 0));
+        // We heard ourselves.
+        timing = null;
     }
 
     private void closeChest() {

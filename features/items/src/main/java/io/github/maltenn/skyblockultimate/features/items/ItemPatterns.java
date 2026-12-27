@@ -29,13 +29,6 @@ final class ItemPatterns {
      *  Skyblocker AbstractContainerScreenMixin "Locked Backpack Slot N" correctly stay unmatched); OBSERVED */
     static final TextPattern PAGE_NAME = TextPattern.of("menu.items.storage_icon",
             "(?i)(?:Ender Chest Page|Backpack Slot) [0-9]+.*", "Ender Chest Page 2", "Backpack Slot 3");
-    /** Source: SkyHanni TextHelperTest.kt; OBSERVED */
-    static final TextPattern DURATION_PART = TextPattern.of("items.cookie.duration_part",
-            "(?i)(?<![0-9])([0-9]{1,9}) *(months?|years?|days?|hours?|minutes?|seconds?|[ydhms])(?![a-z])",
-            "10 months", "19 days", "140d", "8h", "35m", "36s");
-    /** Source: SkyHanni BitsApi.kt (sbmenunocookieactive, cookiemenucookieactive); OBSERVED */
-    static final TextPattern INACTIVE = TextPattern.of("items.cookie.inactive",
-            "(?i).*(?:not active|do not currently have a).*", "Status: Not active!", "You do not currently have a");
     /** Source: Skyblocker BitsHelper.java; OBSERVED */
     static final TextPattern BITS_COST = TextPattern.of("items.cookie.bits_cost",
             "([0-9][0-9,]{0,17}) Bits", "5,000 Bits", "10 Bits");

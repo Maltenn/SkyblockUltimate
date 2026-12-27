@@ -75,6 +75,7 @@ public final class KuudraBuild implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        KuudraPhase.READING.join(context);
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         settings = context.service(Settings.class);
@@ -133,7 +134,8 @@ public final class KuudraBuild implements Feature {
     }
 
     private void phaseChanged(Optional<String> next) {
-        boolean wasBuild = phase.equals("build");
+        // Without a phase the tags alone tell of a build.
+        boolean wasBuild = phase.equals("build") || phase.isEmpty() && building;
         phase = next.orElse("");
         handle.refresh();
         if (phase.equals("fuel") && wasBuild) {

@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -168,7 +170,7 @@ class DragonProfitTest {
         chat(SPAWN, DOWN, TOP, OWN);
         gain("ENDER_STONE", 1);
         gain("SUMMONING_EYE", 1);
-        game.kernel().services().get(Trackers.class).tracker(Id.of("zealots")).add("kills", 1);
+        zealot();
         game.ticks(20);
         gain("ENDER_PEARL", 2);
         gain("ENCHANTED_ENDER_PEARL", 1);
@@ -324,5 +326,15 @@ class DragonProfitTest {
         area(" Dragon: (Old)");
         assertEquals(2600000L, values.get(FIGHT_EYE_COST).orElseThrow());
         assertTrue(values.get(CARD).isPresent());
+    }
+
+    private void zealot() {
+        game.kernel().events().post(new KillCredited(
+                new MobDied(7, "Zealot", OptionalLong.empty(), List.of(), true), KillCredited.Proof.HIT));
+    }
+
+    @Test void zealotPearlsAreNoDragonLootWithTheZealotCardOff() {
+        off("zealots");
+        areaAndZealots();
     }
 }

@@ -74,6 +74,7 @@ public final class KuudraDanger implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        KuudraPhase.READING.join(context);
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         changes = context.service(BlockChanges.class);

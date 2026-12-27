@@ -55,7 +55,7 @@ class StoragePlacesTest {
     private int server;
     private List<SkyblockItem> held = List.of();
     private ValuePublisher<SackStock> sacks;
-    private ValuePublisher<KeptItems> wardrobe, bag, equipment;
+    private ValuePublisher<KeptItems> wardrobe, bag;
 
     @BeforeEach
     void start() {
@@ -88,7 +88,6 @@ class StoragePlacesTest {
         sacks = values.publish(SackStock.STOCK);
         wardrobe = values.publish(KeptItems.WARDROBE);
         bag = values.publish(KeptItems.ACCESSORIES);
-        equipment = values.publish(KeptItems.EQUIPMENT);
     }
 
     @AfterEach
@@ -169,8 +168,11 @@ class StoragePlacesTest {
         wardrobe.set(new KeptItems(List.of(piece("DIAMOND_HELMET", "Diamond Helmet", "u1", 12, false, -1)), 0));
         bag.set(new KeptItems(List.of(new KeptItems.Item("DIAMOND_RING", "", List.of(), Optional.empty(), "Page 2", 2,
                 false, false, now - 30 * HOUR)), 1));
-        equipment.set(new KeptItems(List.of(new KeptItems.Item("DIAMOND_CLOAK", "Diamond Cloak",
-                List.of("§6Diamond Cloak", "§7Warm"), Optional.empty(), "Equipment", 1, false, true, now - HOUR)), 0));
+        now -= HOUR;
+        menu("Your Equipment and Stats", 54, new SlotItem(19, "minecraft:player_head", "DIAMOND_CLOAK", 1,
+                GameText.of("§6Diamond Cloak"), List.of(GameText.of("§7Warm"), GameText.of("§6LEGENDARY CLOAK"))));
+        close();
+        now += HOUR;
     }
 
     @Test

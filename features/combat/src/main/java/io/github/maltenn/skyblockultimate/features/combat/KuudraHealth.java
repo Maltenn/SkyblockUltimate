@@ -79,6 +79,7 @@ public final class KuudraHealth implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        KuudraPhase.READING.join(context);
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         context.own(mobs.watchBodies(Set.of(KuudraBody.TYPE)));

@@ -105,6 +105,7 @@ public final class RoomMarks implements Feature {
     @Override public void activate(FeatureContext context) {
         live = true;
         BossRoom.READING.join(context);
+        RoomReading.READING.join(context);
         RUN.open(context);
         boss = context.service(Values.class).get(BossRoom.PLACE).orElse(null);
         values = context.service(Values.class);

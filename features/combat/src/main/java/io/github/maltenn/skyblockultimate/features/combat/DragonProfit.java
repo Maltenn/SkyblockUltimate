@@ -124,14 +124,11 @@ public final class DragonProfit implements Feature {
             context.own(values.observe(key, ignored -> restart()));
         }
         WarpMemory.onProfile(context, this::publishBook, this::restart);
-        context.own(values.observe(Zealots.KILLS, count -> {
-            if (fight == null || fight.down == null || count.isEmpty()) return;
-            if (count.get() > fight.kills && !fight.zealot) {
-                fight.zealot = true;
-                refresh();
-            }
-            fight.kills = count.get();
-        }));
+        Zealots.onKill(context, () -> {
+            if (fight == null || fight.down == null || fight.zealot) return;
+            fight.zealot = true;
+            refresh();
+        });
         context.own(settings.onChange(CARD_ON, ignored -> refresh()));
         context.own(settings.onChange(LOOT_SECONDS, ignored -> poll()));
         listen(AreaBosses.EYE, m -> altar.total(m.number("eyes")));
@@ -275,7 +272,6 @@ public final class DragonProfit implements Feature {
         if (fight == null || fight.down != null) return;
         altar.down();
         fight.down = clock.instant();
-        fight.kills = values.get(Zealots.KILLS).orElse(0L);
         refresh();
     }
 

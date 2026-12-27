@@ -142,7 +142,7 @@ final class RoomMarkCommand implements ModCommands.Command {
 
     private RoomInfo room() {
         RoomInfo room = current.get();
-        if (room == null) throw new IllegalArgumentException("This room is not known yet. Walk further into it, with Dungeon room name on");
+        if (room == null) throw new IllegalArgumentException("This room is not known yet. Walk further into it");
         if (room.frame() == null) throw new IllegalArgumentException("Walk further into the room first");
         return room;
     }

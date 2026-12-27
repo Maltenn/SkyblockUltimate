@@ -76,13 +76,10 @@ public final class SackWatch implements Feature {
         private final WatchBook watches = new WatchBook();
         private long missed, nextGain;
         private String island;
-        /** The counts go on here while Sack contents is off and saves none. */
-        private SackBook mirror;
 
         private void clear() {
             watches.reset();
             missed = nextGain = 0;
-            mirror = null;
         }
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
@@ -99,6 +96,8 @@ public final class SackWatch implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        // It saves the counts that a watch starts from.
+        SackCounts.READING.join(context);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
@@ -107,7 +106,7 @@ public final class SackWatch implements Feature {
         scheduler = context.scheduler();
         voice = OneVoice.of(context);
         state = context.service(SkyblockState.class);
-        saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
+        saved = context.service(Trackers.class).tracker(SackCounts.TRACKER);
         values = context.service(Values.class);
         last = context.own(values.publish(LAST));
         text = context.own(values.publish(TEXT));
@@ -134,7 +133,7 @@ public final class SackWatch implements Feature {
             if (!settings.get(ENABLED)) KEPT.of(values).clear();
         });
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
-            kept.mirror = mirror = new SackBook();
+            mirror = new SackBook();
             pending.clear();
             publish();
         }));
@@ -223,9 +222,7 @@ public final class SackWatch implements Feature {
     }
 
     private void restore() {
-        if (kept.mirror != null && !settings.get(SackBook.SAVED)) mirror = kept.mirror;
-        else load();
-        kept.mirror = mirror;
+        load();
         state.menu().ifPresent(this::menu);
         publish();
     }

@@ -313,6 +313,18 @@ class AttributesTest {
         assertEquals(1, reads.size());
     }
 
+    /** The Hunting Box is another feature: its shards are counted for the levels without it. */
+    @Test void theBoxIsReadWithItsOwnFeatureOff() {
+        settings.set(Setting.toggle("foraging.hunting_box.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        box();
+        page(5);
+        assertFalse(panel().contains("Hunting Box"), panel());
+        assertEquals(1, values.get(READY).orElseThrow(), "3 owned, 2 needed");
+        assertTrue(values.get(BoxCard.KEY).isEmpty());
+    }
+
     @Test void ageAndCompleteProfile() {
         box();
         now = now.plusSeconds(10800);

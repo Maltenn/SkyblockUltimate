@@ -64,6 +64,7 @@ public final class KuudraOverview implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        KuudraPhase.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);

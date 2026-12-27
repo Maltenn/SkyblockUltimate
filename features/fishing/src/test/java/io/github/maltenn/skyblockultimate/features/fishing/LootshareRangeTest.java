@@ -67,6 +67,25 @@ class LootshareRangeTest {
         game.accept(new Facts.Chat(GameText.of(text), false));
     }
 
+    /** Diana profit and the drop alerts tell a shared drop from an own one by this, whether the range helper is on or not. */
+    @Test
+    void aShareIsToldOnceWithTheRangeHelperOff() {
+        var received = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("fishing.lootshare_received"), received::add);
+        chat(SHARE);
+        assertEquals(1, received.size());
+        game.kernel().settings().set(Setting.toggle("fishing.lootshare.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        chat(SHARE);
+        assertEquals(2, received.size());
+        assertEquals(Map.of("matched", false, "distance", -1.0), received.getLast());
+        assertEquals(1, tracker.session("shared"), "the helper that is off counts nothing");
+        island("dungeon");
+        chat(SHARE);
+        assertEquals(2, received.size());
+    }
+
     private void read(int distance, String kind) {
         List<Facts.SeenEntity> rows = new ArrayList<>();
         if (kind != null) rows.add(new Facts.SeenEntity(2, kind, null, 0, 64, 0, .6, 2.9));

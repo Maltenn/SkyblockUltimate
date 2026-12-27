@@ -242,4 +242,19 @@ class EndProtectorTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
         assertEquals(3L, values.get(STAGE).orElseThrow());
     }
+
+    @Test
+    void countsZealotsWithTheirCardOff() {
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.zealots.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(game.session().mobs().wanted());
+        for (String name : List.of("Zealot", "Zealot Bruiser", "Enderman")) {
+            game.kernel().events().post(new KillCredited(
+                    new MobDied(7, name, OptionalLong.empty(), List.of(), true), KillCredited.Proof.HIT));
+        }
+        assertEquals(2L, values.get(ZEALOTS).orElseThrow());
+        assertTrue(values.get(Zealots.KILLS).isEmpty());
+        assertEquals(0, game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("zealots")).total("kills"));
+    }
 }

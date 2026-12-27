@@ -24,10 +24,14 @@ final class RealRooms {
         return new RoomInfo(name, "puzzle", "1x1", Set.of(0), frame);
     }
 
+    /** Who asks for the room. */
+    private static final Set<Id> DETECTION = Set.of(Id.of("dungeons.rooms"), Id.of("dungeons.room_marks"),
+            Id.of("dungeons.rare_room"));
+
     /** The whole module, with the room left for the test to name. */
     static ModuleDescriptor[] withoutDetection() {
         return new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
-                m.features().stream().filter(f -> !f.id().equals(Id.of("dungeons.rooms"))).toList()))
+                m.features().stream().filter(f -> !DETECTION.contains(f.id())).toList()))
                 .toArray(ModuleDescriptor[]::new);
     }
 

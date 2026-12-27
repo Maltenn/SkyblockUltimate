@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -93,5 +94,39 @@ class ComposterAwayTest {
         go("hub");
         pass(1);
         assertEquals(List.of(), lines);
+    }
+
+    private void composter(String matter, String fuel, String time) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.of("Info", "Composter:",
+                " Organic Matter: " + matter, " Fuel: " + fuel, " Time Left: " + time, " Stored Compost: 2")
+                .map(GameText::of).toList()));
+    }
+
+    private void refillsWithout(String... features) {
+        for (String id : features) {
+            game.kernel().settings().set(Setting.toggle(id + ".enabled", true), false);
+        }
+        game.kernel().features().refresh();
+        long before = values.get(ComposterAway.LEFT).orElseThrow();
+        composter("40000", "20000", "5m");
+        assertTrue(values.get(ComposterCost.EMPTY_IN).isEmpty());
+        long filled = values.get(ComposterAway.LEFT).orElseThrow();
+        assertTrue(filled > 3 * before, before + " then " + filled);
+        go("hub");
+        pass(before + 120);
+        assertEquals(List.of(), lines);
+        pass(filled);
+        assertEquals(List.of(EMPTY), lines);
+        assertEquals(0L, values.get(ComposterAway.LEFT).orElseThrow());
+    }
+
+    @Test
+    void aRefillCountsWithComposterCostsOff() {
+        refillsWithout("garden.composter_cost");
+    }
+
+    @Test
+    void aRefillCountsWithTheComposterFeatureOff() {
+        refillsWithout("garden.composter");
     }
 }

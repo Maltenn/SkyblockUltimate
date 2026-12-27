@@ -12,26 +12,16 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
-import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextMatch;
-import io.github.maltenn.skyblockultimate.api.track.Tracker;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -44,10 +34,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/** Shows and says what is in the sacks. {@link SackCounts} counts it, also for others while this is off. */
 @RegisterFeature(id = "items.sack_contents")
-public final class SackContents implements Feature {
+public final class SackContents implements Feature, SackCounts.Listener {
     private static final String ID = "items.sack_contents";
     public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "insta_sell", "sell_order", "npc");
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12);
@@ -77,9 +69,7 @@ public final class SackContents implements Feature {
 
     private static final Id READ = Id.of("items.sack_read");
     private static final Id FILLED = Id.of("items.sack_full");
-    private static final Id FORGET = Id.of("items.sacks_forget");
     private Settings settings;
-    private Tracker tracker;
     private InstantSource clock;
     private Triggers triggers;
     private Alerts alerts;
@@ -88,17 +78,11 @@ public final class SackContents implements Feature {
     private Id owner;
     private Subscription hover;
     private Subscription panel;
-    private TextMatch summary;
     private String profile;
     private SackBook book = new SackBook();
     private Map<String, Long> alerted = new HashMap<>();
     private final Map<String, List<TooltipLine>> tips = new HashMap<>();
     private List<Completion> candidates = List.of();
-    private final List<SackMessage.Early> early = new ArrayList<>();
-    private Scheduler scheduler;
-    private SkyblockState state;
-    /** A sack was open before the profile was known. */
-    private boolean skipped;
     private Menu hub;
     private boolean inside;
     private final Map<Integer, String> icons = new HashMap<>();
@@ -107,8 +91,6 @@ public final class SackContents implements Feature {
     private SackBook.Totals total;
     private List<SackBook.Entry> sorted = List.of();
 
-    private ValuePublisher<SackStock> stock;
-    private SackStock previousStock;
     private ValuePublisher<Double> value;
     private ValuePublisher<Long> items;
     private ValuePublisher<Long> kinds;
@@ -122,10 +104,9 @@ public final class SackContents implements Feature {
     private ValuePublisher<Double> filtered;
     private ValuePublisher<SackCard> card;
 
-    /** What this session of the profile counted, across warps. */
+    /** Alerts of this session of the profile, across warps. */
     private static final class Kept {
         private final Map<String, Long> alerted = new HashMap<>();
-        private SackBook book;
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private Values values;
@@ -136,16 +117,12 @@ public final class SackContents implements Feature {
     public void activate(FeatureContext context) {
         owner = context.featureId();
         settings = context.service(Settings.class);
-        tracker = context.service(Trackers.class).tracker(owner);
         clock = context.service(InstantSource.class);
-        scheduler = context.scheduler();
-        state = context.service(SkyblockState.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         panels = context.service(MenuPanels.class);
         prices = context.service(Prices.class);
         values = context.service(Values.class);
-        stock = context.own(values.publish(SackStock.STOCK));
         value = context.own(values.publish(VALUE));
         items = context.own(values.publish(ITEMS));
         kinds = context.own(values.publish(KINDS));
@@ -162,12 +139,7 @@ public final class SackContents implements Feature {
         context.own(this::closePanels);
         context.own(context.service(Tooltips.class).add(owner, item ->
                 inside || !settings.get(TOOLTIP) ? List.of() : tips.getOrDefault(item.id(), List.of())));
-        context.own(triggers.listen(FORGET, ignored -> forget()));
-        context.on(ProfileChanged.class, event -> {
-            if (event.previous().isPresent()) reset();
-        });
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::reset)));
-        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(triggers.listen(SackCounts.FORGET, ignored -> alerted.clear()));
         context.on(PricesUpdated.class, event -> publish());
         for (Setting<?> setting : List.of(PRICE, ROWS, SORT, FILTER, NEAR_FULL_PERCENT)) {
             settings.get(setting);
@@ -178,10 +150,12 @@ public final class SackContents implements Feature {
             context.own(settings.onChange(setting, ignored -> refreshPanels()));
         }
         for (var setting : List.of(TOOLTIP, GFS, FULL_ALERT, FULL_SOUND)) settings.get(setting);
-        context.own(context.service(ChatPatterns.class).on(owner, SackPatterns.SUMMARY, m -> summary = m));
-        context.on(ChatReceived.class, this::receive);
         context.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
-        state.menu().ifPresent(this::menu);
+        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        SackCounts.CONTENTS.open(context, this);
+        SackCounts.READING.join(context);
+        // Already counting for Pinned sacks: start from there.
+        if (profile == null) SackCounts.READING.running(values).filter(c -> c.profile() != null).ifPresent(this::changed);
         CommandCompletions commands;
         try {
             commands = context.service(CommandCompletions.class);
@@ -191,13 +165,10 @@ public final class SackContents implements Feature {
         context.own(commands.register("gfs", this::complete));
     }
 
-    private void reset() {
+    @Override
+    public void reset() {
         profile = null;
         alerted = new HashMap<>();
-        summary = null;
-        early.clear();
-        stock.clear();
-        previousStock = null;
         book = new SackBook();
         tips.clear();
         candidates = List.of();
@@ -209,64 +180,13 @@ public final class SackContents implements Feature {
         closePanels();
     }
 
-    private void identify(String id) {
-        if (id.equals(profile)) return;
-        var waiting = List.copyOf(early);
-        reset();
-        profile = id;
-        var kept = KEPT.of(values, id);
-        alerted = kept.alerted;
-        if (kept.book != null) book.unaccounted = kept.book.unaccounted;
-        kept.book = book;
-        SackCodec.decodeMeta(tracker.label("sacks").orElse(""), tracker.label("meta").orElse("0")).ifPresent(meta -> {
-            book.lastUnaccountedMillis = meta.lastUnaccountedMillis();
-            for (String slug : meta.slugs()) {
-                tracker.label("sack." + slug).flatMap(text -> SackCodec.decode(slug, text))
-                        .ifPresent(saved -> book.restore(slug, saved.sack(), saved.entries()));
-            }
-        });
-        changed();
-        if (waiting.isEmpty() && !skipped) return;
-        // Pinned sacks and Sack watch start from the saved counts and add these themselves, so save a tick later.
-        scheduler.after(1, () -> {
-            if (!id.equals(profile)) return;
-            for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
-            if (skipped) state.menu().ifPresent(this::menu);
-        });
-    }
-
-    private void forget() {
-        if (profile == null) return;
-        for (String slug : tracker.label("sacks").orElse("").split(",")) tracker.removeLabel("sack." + slug);
-        tracker.removeLabel("sacks");
-        tracker.removeLabel("meta");
-        String id = profile;
-        var kept = KEPT.of(values, id);
-        kept.book = null;
-        kept.alerted.clear();
-        reset();
-        identify(id);
-    }
-
-    private void save() {
-        var index = book.index();
-        var meta = SackCodec.encodeMeta(index.keySet(), book.lastUnaccountedMillis);
-        for (String slug : tracker.label("sacks").orElse("").split(",")) {
-            if (!slug.isEmpty() && !index.containsKey(slug)) tracker.removeLabel("sack." + slug);
+    @Override
+    public void changed(SackCounts counts) {
+        if (!counts.profile().equals(profile)) {
+            profile = counts.profile();
+            alerted = KEPT.of(values, profile).alerted;
         }
-        var grouped = book.bySack();
-        index.forEach((slug, sack) -> label("sack." + slug,
-                SackCodec.encode(slug, sack, grouped.getOrDefault(slug, List.of()))));
-        label("sacks", meta.index());
-        label("meta", meta.timestamp());
-        changed();
-    }
-
-    private void label(String key, String text) {
-        if (tracker.label(key).filter(text::equals).isEmpty()) tracker.setLabel(key, text);
-    }
-
-    private void changed() {
+        book = counts.book();
         tips.clear();
         var index = book.index();
         candidates = book.entries("", "amount", Map.of()).stream().map(e -> {
@@ -306,16 +226,6 @@ public final class SackContents implements Feature {
         groups = book.sacks(stacks, near, clock.millis());
         total = book.totals(stacks, near);
         sorted = book.entries("", settings.get(SORT), stacks);
-        var index = book.index();
-        var snapshot = new SackStock(sorted.stream().map(e -> new SackStock.Entry(
-                e.name(), e.id(), e.amount(), !e.approx() && !book.inDoubt(e)
-                && e.certainty() != SackBook.Certainty.LOWER_BOUND, index.get(e.slug()).readMillis(), index.get(e.slug()).name()))
-                .sorted(java.util.Comparator.comparing(SackStock.Entry::name)).toList());
-        if (!snapshot.equals(previousStock)) {
-            previousStock = snapshot;
-            if (snapshot.entries().isEmpty()) stock.clear();
-            else stock.set(snapshot);
-        }
         refreshPanels();
         if (groups.isEmpty() && book.unaccounted == 0) return;
         var read = groups.stream().filter(g -> g.sack().read()).toList();
@@ -353,15 +263,13 @@ public final class SackContents implements Feature {
             }
         }
         refreshPanels();
-        skipped = inside && profile == null;
-        if (!inside || skipped) return;
-        SackReading.read(menu, prices::idForName).ifPresent(reading -> {
-            book.apply(reading, clock.millis());
-            save();
-            var t = group(reading.slug()).totals();
-            triggers.fire(READ, Map.of("sack", reading.sack(), "items", t.kinds(),
-                    "value", Math.round(t.value()), "full", t.full()));
-        });
+    }
+
+    @Override
+    public void read(SackReading.Reading reading) {
+        var t = group(reading.slug()).totals();
+        triggers.fire(READ, Map.of("sack", reading.sack(), "items", t.kinds(),
+                "value", Math.round(t.value()), "full", t.full()));
     }
 
     private SackBook.Group group(String slug) {
@@ -401,20 +309,10 @@ public final class SackContents implements Feature {
         });
     }
 
-    private void receive(ChatReceived event) {
-        TextMatch match = summary;
-        summary = null;
-        if (match == null || !match.text().equals(event.text())) return;
-        if (profile == null) early.add(new SackMessage.Early(match, event.hover(), clock.millis()));
-        else apply(match, event.hover(), clock.millis());
-    }
-
-    private void apply(TextMatch match, List<String> hover, long now) {
-        var hoverRows = SackMessage.readable(hover) ? hover : List.<String>of();
-        var changes = book.apply(SackMessage.parse(match, hoverRows, prices, "market"), now);
-        save();
+    @Override
+    public void filled(Set<String> keys, long now) {
         List<SackBook.Entry> news = new ArrayList<>();
-        for (String key : changes.crossed()) book.find(key).filter(SackBook::full).filter(e -> filled(e, now)).ifPresent(news::add);
+        for (String key : keys) book.find(key).filter(SackBook::full).filter(e -> filled(e, now)).ifPresent(news::add);
         if (news.isEmpty()) return;
         // One message can fill several sacks, and there is one line above the action bar.
         alerts.line(news.size() == 1 ? news.getFirst().name() + " sack full · " + SackCard.number(news.getFirst().amount())

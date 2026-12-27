@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.platform;
 
-import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -14,7 +13,6 @@ import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -51,7 +49,6 @@ final class RoomMarksGameTest {
         var back = context.computeOnClient(c -> c.player.position());
         boolean anywhere = WorldShapeRenderer.drawAnywhere;
         WorldShapeRenderer.drawAnywhere = true;
-        var info = new AtomicReference<Subscription>();
         var rooms = Setting.toggle("dungeons.rooms.enabled", true);
         world.getServer().runCommand("time set 4000");
         world.getServer().runCommand("forceload add -200 -200 -160 -160");
@@ -74,9 +71,8 @@ final class RoomMarksGameTest {
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                         List.of(GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: 1m 12s"))));
                 mod.kernel().features().refresh();
-                var room = mod.kernel().services().get(Values.class).publish(DungeonRooms.INFO);
-                info.set(room);
-                room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
+                DungeonRooms.show(mod.kernel().services().get(Values.class),
+                        new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
             });
             context.waitTicks(15);
             check.accept("room marks draw their own looks "
@@ -102,7 +98,7 @@ final class RoomMarksGameTest {
             WorldShapeRenderer.drawAnywhere = anywhere;
             context.setScreen(() -> null);
             context.runOnClient(c -> {
-                if (info.get() != null) info.get().close();
+                DungeonRooms.show(mod.kernel().services().get(Values.class), null);
                 mod.kernel().settings().reset(RoomMarks.SAVED);
                 mod.kernel().settings().reset(RoomMarks.BUILT_IN);
                 mod.kernel().settings().reset(RoomMarks.ROUTE);

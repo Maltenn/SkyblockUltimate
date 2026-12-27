@@ -115,8 +115,9 @@ public final class RiftHearts implements Feature {
         }
         long range = settings.get(RANGE);
         draw(hearts.stream().filter(heart -> heart.at.distanceTo(feet) <= range)
-                .sorted(Comparator.comparingDouble(heart -> heart.at.distanceTo(feet))).limit(MOST)
-                .filter(heart -> blocks.clearTo(feet, heart.at.add(0, 0.8, 0))).map(Heart::box).toList());
+                .sorted(Comparator.comparingDouble(heart -> heart.at.distanceTo(feet)))
+                // Hidden ones take no place; the stream stops looking once it has enough.
+                .filter(heart -> blocks.clearTo(feet, heart.at.add(0, 0.8, 0))).limit(MOST).map(Heart::box).toList());
     }
 
     private void draw(List<Box> next) {

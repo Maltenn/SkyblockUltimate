@@ -397,7 +397,7 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
 and `generic_warn` default off. An empty hand counts as the right tool while Sun's Grasp is worn, known once
-Stats & Equipment was open with `items.equipment` on. `generic_warn` adds a suggestion for general-purpose Garden tools. Warnings repeat
+Stats & Equipment was open. `generic_warn` adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
 
 **Farming Toolkit.** Each tool in that menu carries a small picture of its crop, since all hoes look alike
@@ -780,6 +780,7 @@ line says so when it passes while you are on another island, never for a Compost
 when you joined (`alert`, on). A small **Composter** card with the time left is off until you add it in
 `/sbu hud`. `garden.composter_left` holds the seconds everywhere, and the trigger `garden.composter_empty`
 carries `minutes` since the end. Somebody else in a co-op filling it is not seen until your next visit.
+It works with `garden.composter_cost` or `garden.composter` off too: it then reads the tab list itself and keeps the upgrade levels.
 
 Settings under `garden.composter_cost` include `enabled`, `top` (5 per list, 1–10),
 `input_price` (default `buy` for instant buy, `order` uses instant sell as a bid proxy)

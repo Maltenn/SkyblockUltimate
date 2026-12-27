@@ -235,8 +235,10 @@ public final class UpdateNotifier {
                 settings.set(LAST_RUN, now.toString());
                 return;
             }
-            var news = since(notes(), last.get(), now);
-            if (news.isEmpty()) return;
+            var notes = notes();
+            var news = since(notes, last.get(), now);
+            // A skipped version may be listed before this one is: its change must not stand for this update.
+            if (news.isEmpty() || notes.stream().noneMatch(r -> r.version().equals(now))) return;
             settings.set(LAST_RUN, now.toString());
             context.service(Links.class).offer("Skyblock Ultimate is now " + now + ": " + news.getFirst().lines().getFirst()
                     + " · /sbu update notes", LINKS);

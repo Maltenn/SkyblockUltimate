@@ -93,6 +93,20 @@ class SafariHelperTest {
         assertTrue(values.get(SafariCard.KEY).isEmpty());
     }
 
+    /** The shard tracker is another feature: a caught critter leaves the checklist without it. */
+    @Test void catchesTickOffWithTheShardTrackerOff() {
+        settings.set(Setting.toggle("foraging.shards.enabled", true), false);
+        game.kernel().features().refresh();
+        read(0, tag(1, "Strongarm", 6));
+        assertEquals(9L, values.get(BIOME_LEFT).orElseThrow());
+        assertFalse(marks().isEmpty());
+        chat(CATCH);
+        assertEquals(8L, values.get(BIOME_LEFT).orElseThrow());
+        assertTrue(marks().isEmpty());
+        assertEquals(1, card().captured());
+        assertTrue(values.get(ShardCard.KEY).isEmpty());
+    }
+
     @Test void checklistForTheBiome() {
         assertTrue(values.get(BIOME).isEmpty());
         read(0, tag(1, "Strongarm", 6));

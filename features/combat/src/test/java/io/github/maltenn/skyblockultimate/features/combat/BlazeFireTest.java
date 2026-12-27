@@ -179,4 +179,16 @@ class BlazeFireTest {
         settings.set(BlazeFire.PIT_BLOCKS, "");
         assertTrue(game.session().mobs().watchedBlocks().isEmpty());
     }
+
+    @Test
+    void pitsNeedNoBossHighlight() {
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.boss_highlight.enabled", true), false);
+        game.kernel().features().refresh();
+        quest(true);
+        read(45, 0, null);
+        read(14, 0, null);
+        assertEquals(List.of("pits"), events);
+        assertEquals(1, alerts("title Fire pits · move"));
+        assertTrue(values.get(BossHighlight.HEALTH).isEmpty());
+    }
 }

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
@@ -241,16 +242,16 @@ class ItemsTest {
 
     @Test
     void cookieAndBits() {
-        assertEquals(3L * 86_400 + 4 * 3_600 + 12 * 60, CookieAndBits.cookieSeconds("", List.of("3d 4h 12m")).getAsLong());
-        assertEquals(2 * 3_600 + 5 * 60, CookieAndBits.cookieSeconds("2h 5m", List.of()).getAsLong());
-        assertEquals(0, CookieAndBits.cookieSeconds("", List.of("Not active! Obtain booster cookies")).getAsLong());
-        assertTrue(CookieAndBits.cookieSeconds("", List.of("something else")).isEmpty());
+        assertEquals(3L * 86_400 + 4 * 3_600 + 12 * 60, CookieBuff.time("", List.of("3d 4h 12m")).getAsLong());
+        assertEquals(2 * 3_600 + 5 * 60, CookieBuff.time("2h 5m", List.of()).getAsLong());
+        assertEquals(0, CookieBuff.time("", List.of("Not active! Obtain booster cookies")).getAsLong());
+        assertTrue(CookieBuff.time("", List.of("something else")).isEmpty());
         // Tab footer, live recording 2026-12-14-menus.jsonl.gz and SkyHanni TabListReader (inactive).
-        assertEquals(12L * 86_400 + 10 * 3_600, CookieAndBits.footerSeconds(List.of("", "Active Effects",
+        assertEquals(12L * 86_400 + 10 * 3_600, CookieBuff.footer(List.of("", "Active Effects",
                 "Celestial Mason Jar I 8h", "", "Cookie Buff", "12 days, 10 hours", "", "Upgrades")).getAsLong());
-        assertEquals(0, CookieAndBits.footerSeconds(List.of("Cookie Buff",
+        assertEquals(0, CookieBuff.footer(List.of("Cookie Buff",
                 "Not active! Obtain booster cookies from the community", "shop in the hub.")).getAsLong());
-        assertTrue(CookieAndBits.footerSeconds(List.of("Active Effects", "No effects active.")).isEmpty());
+        assertTrue(CookieBuff.footer(List.of("Active Effects", "No effects active.")).isEmpty());
         assertEquals("3d 4h", CookieAndBits.duration(3L * 86_400 + 4 * 3_600 + 59));
 
         SkyblockItem shopItem = item("{\"id\":\"GOD_POTION_2\"}", "God Potion", 1, "Cost", "1,500 Bits", "", "Click to trade!");

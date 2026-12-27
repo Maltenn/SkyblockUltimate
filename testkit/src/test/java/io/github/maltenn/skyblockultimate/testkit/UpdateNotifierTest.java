@@ -239,6 +239,18 @@ class UpdateNotifierTest {
     }
 
     @Test
+    void anUpdateOverASkippedVersionWaitsForItsOwnNotes() {
+        list(noted("0.2.1", "Old"));
+        start("0.3.0", false);
+        game.kernel().settings().set(Setting.text(PREFIX + "last_run", ""), "0.2.0");
+        game.accept(HUB).ticks(400);
+        assertEquals(List.of(), offers(), "0.2.1's change is not what 0.3.0 brought");
+        list(noted("0.3.0", "Garden: visitors"), noted("0.2.1", "Old"));
+        game.ticks(200);
+        assertEquals(List.of("Skyblock Ultimate is now 0.3.0: Garden: visitors · /sbu update notes"), offers());
+    }
+
+    @Test
     void newsWaitsForItsNotesAndBetasAreForThoseWhoFollowThem() {
         list(noted("0.4.0-beta.1", "Soon"));
         start("0.3.0", false);

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -114,6 +115,36 @@ class ShardGoalsTest {
         assertTrue(values.get(GoalCard.KEY).isEmpty(), "quiet again after a while");
         chat(CAUGHT);
         assertEquals(1, reached.size(), "told once");
+    }
+
+    private void boxFeature(boolean on) {
+        game.kernel().settings().set(Setting.toggle("foraging.hunting_box.enabled", true), on);
+        game.kernel().features().refresh();
+        game.ticks(2);
+    }
+
+    /** The Hunting Box is another feature: its pages and what is sent there still count for a goal. */
+    @Test void theBoxCountsWithItsOwnFeatureOff() {
+        boxFeature(false);
+        box(3, 5);
+        assertEquals("Cinderbat: 3/50", shard("add Cinderbat 50"));
+        assertFalse(panel().contains("Hunting Box"), "nothing of the feature that is off: " + panel());
+        chat(SENT);
+        assertEquals(4, row().have());
+        box(4, 4);
+        assertEquals(4, row().have(), "the box holds it now: not twice");
+        assertTrue(values.get(BoxCard.KEY).isEmpty());
+        assertTrue(values.get(HuntingBox.SHARDS).isEmpty());
+        assertEquals(List.of(), game.alerts());
+
+        game.warp("mini2", "hub", "Apple", ONE);
+        chat(SENT);
+        assertEquals(5, row().have());
+        boxFeature(true);
+        assertEquals(5L, values.get(HuntingBox.SHARDS).orElseThrow(), "the feature goes on from there");
+        chat(SENT);
+        assertEquals(6, row().have(), "counted by one of them");
+        assertEquals(6L, values.get(HuntingBox.SHARDS).orElseThrow());
     }
 
     @Test void sentShardsAreCountedByTheBoxOnce() {

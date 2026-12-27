@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns.Entry;
+import io.github.maltenn.skyblockultimate.api.item.AbilityTimers;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -23,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Show item ability recovery on slots. Requires everyday.cooldowns to supply timers. */
+/** Show item ability recovery on slots. The timers are read in {@link AbilityTimers}, whether or not the card is on. */
 @RegisterFeature(id = "items.cooldown_slots")
 public final class CooldownSlots implements Feature {
     private static final String PREFIX = "items.cooldown_slots.";
@@ -61,6 +62,7 @@ public final class CooldownSlots implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        AbilityTimers.READING.join(context);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
         overlays = context.service(SlotOverlays.class);

@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -301,5 +303,25 @@ class BossGuideTest {
         game.accept(chat("                         Team Score: 112 (D)"));
         pass(3);
         assertEquals("", next());
+    }
+
+    /** The countdown to the bear is a feature of its own. These tests run without it. */
+    @Test void thornWithoutTheBearCountdown() {
+        game.services().setBlockChanges(new BlockChanges() {
+            @Override public boolean available() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+        });
+        team("Berserk");
+        board("F4", "2m 0s");
+        game.accept(chat("[BOSS] Thorn: Welcome Adventurers! I am Thorn..."));
+        pass(16);
+        assertEquals("Kill animals · 25 left", next());
+        game.kernel().events().post(new BlockChanged(BearLamps.COAL, BearLamps.LIGHT, new Vec3(7, 77, 34), now));
+        pass(1.5);
+        assertEquals("Spirit Bear is coming", next());
+        pass(4);
+        assertEquals("Kill the Spirit Bear", next());
+        assertTrue(values.get(SpiritBear.CARD).isEmpty());
+        assertEquals(List.of(), game.said());
     }
 }

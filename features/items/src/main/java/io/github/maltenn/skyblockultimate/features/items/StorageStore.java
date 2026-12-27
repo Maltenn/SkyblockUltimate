@@ -95,6 +95,14 @@ final class StorageStore {
         return store;
     }
 
+    /** Hears of every change. Whoever asks has a feature beside it that {@linkplain #open reads} the menus. */
+    static StorageStore follow(FeatureContext context, Runnable changed) {
+        var store = lookUp(context);
+        store.listeners.add(changed);
+        context.own(() -> store.listeners.remove(changed));
+        return store;
+    }
+
     /** The memory without reading anything into it. */
     static StorageStore lookUp(FeatureContext context) {
         Values values = context.service(Values.class);

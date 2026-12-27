@@ -306,6 +306,32 @@ class MiningDailiesTest {
         assertFalse(raffleRow().contains("Raffle"));
     }
 
+    /** Mining events is another feature, not even here: the Raffle and Don Expresso know their event themselves. */
+    @Test
+    void theRaffleAndDonNeedNoMiningEvents() {
+        island(MINES);
+        var ending = listen("raffle_ending");
+        chat("RAFFLE STARTED!");
+        sidebar("Tickets: 8 (17.4%)", "Pool: 46");
+        assertTrue(raffleRow().contains("Raffle 8/10 tickets"), raffleRow());
+        now = now.plusSeconds(155);
+        game.ticks(20);
+        assertEquals(List.of(Map.of("seconds", 25L, "tickets", 8L)), ending);
+        chat("RAFFLE ENDED!");
+        assertTrue(values.get(RAFFLE_SHOW).isEmpty());
+
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"), GameText.of("Event:"),
+                GameText.of(" Mining Event: Mithril Gourmand"), GameText.of(" Ends in: 5m"))));
+        sidebar("Remaining: 80 Tasty Mithril", "Your Tasty Mithril: 6 (+6)");
+        assertEquals(80L, get(GOURMAND_LEFT));
+        assertTrue(raffleRow().contains("needs 80 · you gave 6/10"), raffleRow());
+        assertFalse(raffleRow().contains("Mithril Gourmand"), "the event's own row stays off");
+        assertTrue(values.get(MiningEvents.EVENT).isEmpty());
+        now = now.plusSeconds(400);
+        game.ticks(20);
+        assertTrue(values.get(GOURMAND_SHOW).isEmpty());
+    }
+
     @Test
     void enoughTicketsOrTheSwitchKeepTheRaffleQuiet() {
         island(MINES);

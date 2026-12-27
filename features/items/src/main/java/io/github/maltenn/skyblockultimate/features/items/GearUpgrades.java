@@ -97,6 +97,7 @@ final class GearUpgrades {
     GearUpgrades(FeatureContext context, Prices prices, ItemUpgrades upgrades) {
         this.prices = prices;
         this.upgrades = upgrades;
+        EquipmentReading.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         panels = context.service(MenuPanels.class);
@@ -125,6 +126,9 @@ final class GearUpgrades {
 
     Element panel(MenuContents contents) {
         // Everything is worked out when somebody looks, never while playing.
+        if (contents.menu().isPresent() && settings.get(UpgradeAudit.PANEL)) {
+            EquipmentReading.READING.running(values).ifPresent(reading -> reading.note(contents));
+        }
         if (contents.menu().isPresent() || !settings.get(UpgradeAudit.PANEL)) return Element.EMPTY;
         var hand = hand();
         if (plan == null || valuation != prices.valuation() || !Objects.equals(hand, weapon)) {
