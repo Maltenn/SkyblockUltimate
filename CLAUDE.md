@@ -179,6 +179,11 @@ Read the last one before picking up anything the other side started.
 - **Batch #1553 (2026-12-27):** news the login card held back survives a second warp, the Pests row says the fortune loss, and the contest reminder names the plot of your farm. A notice
   that waits on a feature's own scheduler ends with a warp: keep what kind of news waits in `AcrossWarps`, never the notice itself.
 
+- **Batch 10 (#1557, 2026-12-27), more sessions on paper:** reforge advice that judges a piece by its job and stays silent when unsure (`reforge_jobs.tsv`, ask `ReforgeVerdict.of`), one list of the
+  next upgrades for all worn gear (`items.upgrade_audit.panel`), a new mayor on the login card, the Hitman's free slots, Kuudra Basic and Hot steps, a way back for a dead player on the Next card,
+  chest changes in a co-op. Rules: the Auction House collect tax is only `AuctionFees` (Derpy takes 4x). `skyblock.profile_id` is a key, not always the plain id: a second account in one co-op on one PC
+  has its own (`ProfileOwners`). `skyblock.coop` says that a partner may have changed what was last seen: claim less then. Every chat line of ours goes through `OwnChat` and names its feature on [SBU].
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
