@@ -20,6 +20,16 @@ public interface ModCommands {
      */
     Subscription add(Id owner, String word, Command command);
 
+    /**
+     * Writes a line to the player's own chat that ends in a button for a command this feature added. Nothing runs before
+     * the player clicks, and then only that command, on the player's own computer.
+     *
+     * @param word a word this feature added
+     * @param input what follows the word, or empty
+     */
+    default void offer(Id owner, String line, String button, String word, String input) {
+    }
+
     @Experimental
     @FunctionalInterface
     interface Command {

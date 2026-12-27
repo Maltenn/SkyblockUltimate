@@ -68,6 +68,25 @@ public final class ModCommandRegistry implements ModCommands {
         }
     }
 
+    /** A chat line whose button runs {@code command}, one of the mod's own. */
+    public record Offer(String line, String button, String command) {}
+
+    private Consumer<Offer> chat = offer -> { };
+
+    public void installOffers(Consumer<Offer> write) {
+        chat = write;
+    }
+
+    @Override
+    public void offer(Id owner, String line, String button, String word, String input) {
+        thread.check("ModCommands.offer");
+        var entry = running.get(word);
+        if (entry == null || !entry.owner.equals(owner)) {
+            throw new IllegalArgumentException("/sbu " + word + " is not a command of " + owner);
+        }
+        chat.accept(new Offer(line, button, ("/sbu " + word + " " + input).strip()));
+    }
+
     private record Entry(Id owner, Command command) {}
 
     private static final Pattern WORD = Pattern.compile("[a-z0-9]{2,16}");

@@ -659,6 +659,7 @@ public final class StandardServices {
         });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
                 () -> kernel.pause().paused());
+        modCommands.installOffers(offer -> alerts.button(offer.line(), offer.button(), offer.command()));
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {

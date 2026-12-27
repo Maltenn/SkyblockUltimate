@@ -711,8 +711,9 @@ public final class WelcomeScreen extends SheetScreen {
         y += 24;
         button(out, theme, "Save or share it", "styles", new Rect(x, y, w, 20), false, this::styles);
         y += 32;
-        String[][] rows = {{"/sbu tour", "This setup again"}, {"/sbu hud", "Move and resize cards"},
-                {"/sbu settings", "Every option"}};
+        // The cards have a button above, so their command is the one a small window leaves out.
+        String[][] rows = {{"/sbu guides", "Guides for new players"}, {"/sbu settings", "Every option"},
+                {"/sbu tour", "This setup again"}, {"/sbu hud", "Move and resize cards"}};
         for (String[] row : rows) {
             if (y + 20 > foot) {
                 break;
