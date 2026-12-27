@@ -29,6 +29,7 @@ public final class PlayerTags implements Feature {
             "aqua", "aqua", "green", "gold", "red", "white").onlyIf(PARTY);
     public static final ValueKey<Long> PARTY_NEARBY = ValueKey.of("combat.party_nearby", Long.class);
     private ValuePublisher<Long> partyNearby;
+    private ValuePublisher<PlayerNotes> notes;
     private Set<String> members = Set.of();
     private Party party;
     private Values values;
@@ -75,6 +76,7 @@ public final class PlayerTags implements Feature {
         state = context.service(SkyblockState.class);
         values = context.service(Values.class);
         party = context.service(Party.class);
+        notes = context.own(values.publish(PlayerNotes.KEY));
         partyNearby = context.own(values.publish(PARTY_NEARBY));
         count = context.own(values.publish(COUNT));
         nearby = context.own(values.publish(NEARBY));
@@ -145,6 +147,8 @@ public final class PlayerTags implements Feature {
             if (total == 0) count.clear();
             else count.set((long) total);
         }
+        if (total == 0) notes.clear();
+        else notes.set(new PlayerNotes(book.byName()));
         if (total == 0) {
             releaseTags();
         } else if (handle == null) {

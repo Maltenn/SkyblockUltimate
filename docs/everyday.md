@@ -2512,6 +2512,25 @@ compare its delay with `grace`. Check both burrow messages, tab Pet rarity, spad
 and the proposed ids `ANCESTRAL_SPADE`, `ARCHAIC_SPADE` and `DEIFIC_SPADE`. Record a
 right-click outside the ritual to confirm the inactive reply.
 
+## Wrong pet still out (`everyday.pet_check`)
+
+One line when a pet for gathering is still out from before:
+`Elephant is still out · your usual dungeon pet: Ender Dragon`. On by default, its switch is the only setting.
+
+- **When:** 8 seconds into a dungeon or Kuudra, 8 seconds after the first Slayer quest of a stretch, and after a steady minute of XP
+  in Farming, Mining, Foraging or Fishing (at least four gains, never more than 40 seconds apart). Autopet and your own swap come first.
+- **Learned from you:** the pet that is out 90 seconds into a round is noted for that activity, the last ten rounds per profile. There
+  is no line before the first noted round, and none for a pet you had out there in one of them. A pet you keep out after the line is
+  noted too, so the line does not come again.
+- **Quiet for** every pet that is not a gathering pet, for one of the skill you train, for one that gains from every skill, for one with
+  Exp Share, for a pet we do not know, and while two skills are trained at once and the pet fits one of them.
+- **Once per round.** A run is one round, also after a rejoin. Slayer quests and gathering go on after a pause under ten minutes.
+
+The skill of each pet is `api.item.PetSkills`. Nothing is switched for you.
+
+**Not verified yet.** The pet is read from the lines, menu and tab widget the [pet card](#active-pet) uses. How long Autopet takes on entering a run was not
+measured: 8 seconds is a guess on the safe side.
+
 ## SkyBlock XP (#415)
 
 `everyday.skyblock_xp` is on by default on SkyBlock, rated SAFE. Hypixel already
@@ -3208,6 +3227,19 @@ Use `/sbu record` with three players across login, a join, a leave, a transfer, 
 ### Not in this run
 
 This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, kick or transfer clicks, party chat sharing and world outlines.
+
+## Party is full (`everyday.party_full`)
+
+`Party full · 5 of 5` and a soft sound, once, when your Party Finder group has everyone: five for the Catacombs, four for Kuudra. It
+also works in a group you joined. `everyday.party_full.flash` (off) flashes the taskbar icon while another window is in front.
+
+- **The count is the official Mod API's roster,** never chat. Without it there is no line.
+- **A group is open** from Hypixel's `queued in the ... finder!` line, or from the first `joined the group!` line, until it is
+  de-listed, the party ends, a run starts or an hour passes without news. Parties made by invites alone say nothing.
+- Someone leaving makes the next filling news again. Never in a run.
+
+**Not verified yet.** The queued and de-listed lines come from SBO (the Catacombs one also from Odin). If they are different, a
+group you list yourself counts from the first player who joins.
 
 ## Short party commands (`everyday.party_commands`)
 

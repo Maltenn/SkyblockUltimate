@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -87,9 +88,7 @@ public final class SlayerTracker implements Feature {
     /** Hides the stored XP line while the card shows the same meter. */
     public static final Setting<Boolean> RNG_HIDE_CHAT = Setting.toggle("combat.slayer.rng_hide_chat", false);
 
-    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
-    public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
-            "SLAYER QUEST STARTED!", "\\s*SLAYER QUEST STARTED!\\s*", "  SLAYER QUEST STARTED!");
+    public static final TextPattern STARTED = SlayerQuestPatterns.STARTED;
     /**
      * The boss died. Live chat (2026-12-17 recording, Revenant Horror V and Voidgloom Seraph II)
      * shows only "SLAYER QUEST COMPLETE!" when the quest completes at once, with no "SLAIN" line,

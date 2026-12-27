@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items/pet_skills.tsv"
+OUT = Path(__file__).resolve().parents[2] / "api/src/main/resources/skyblockultimate/item/pet_skills.tsv"
 
 # Pets that constants/pets.json leaves out. Hedgehog, Mole and Spinosaurus as recorded in the game on 2026-12-14
 # ("Farming Pet" under the name), the others from the same line in Skysoft's list of pets. Wisps gain no skill XP.

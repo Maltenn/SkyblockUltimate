@@ -20,6 +20,8 @@ final class PartyFinderPanel {
             var role = member.role();
             rows.add(Ui.row(member.player(), Span.of(role.display, ColorRef.rgb(role.tint & 0xFFFFFF)),
                     Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
+            String known = PlayedBefore.known(values, member.player());
+            if (!known.isEmpty()) rows.add(Ui.line(known));
         }
         if (verdict.copies() > 0) {
             rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display + " with you", Tone.WARNING));

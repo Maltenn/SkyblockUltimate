@@ -437,6 +437,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | done | #497, PR #518; needs recording. `everyday.timers`; three slots, card click, settings and trigger control (features cannot register /sbu commands yet). Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | done | #492, PR #495. Done 2026-12-17. Needs recording. `everyday.skyblock_level_bar`, widget docked by the XP bar (no vanilla-bar override api). Reuse the chat-xp reader; fall back to vanilla XP when unknown. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | done | #565, PR #572 (batch; experimental party api from the Mod API packet). Needs recording. |
+| party-full | Notice when the Party Finder group is complete | own | missing | med | S | done | 2026-12-26, `everyday.party_full`. Needs a live check. |
+| pet-check | Gathering pet still out in a run, Slayer or another skill | own | missing | med | S | done | 2026-12-26, `everyday.pet_check`. Needs a live check. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
 | hud-real-time | Local real-time clock | SS | done | low | S | done | PR #1039 (#1024). Hidden Local time card and `clock.local` values in `everyday.event_timers`. |
@@ -1020,6 +1022,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | done | #870, PR #876 (2026-12-22 01:02 run): `dungeons.devices`, learned target and lever layout, adds the experimental `Mobs.blockPowered`; needs a recording (plate reset, lever powered states, Active tags). |
 | dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | done | PR #396. Display only; needs recording. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | done | #943, PR #947 (batch 2026-12-22 08:22). `dungeons.party_finder`, display only, native menu kept. Needs recording. |
+| played-before | Runs together with a player, in the Party Finder and at the join line | own | missing | med | S | done | 2026-12-26, `dungeons.run_log.together`. Needs a live check. |
 | dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | done | PR #398. Needs recording (sidebar, revives). |
 | dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | done | #399, merged in batch PR #409 (2026-12-17). Needs recording. |
 | dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | done | #372, PR #387; needs recording. Key pickup alerts exist without location guidance. |
