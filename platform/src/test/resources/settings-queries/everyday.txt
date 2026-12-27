@@ -320,6 +320,7 @@ change a word > everyday.text_replace
 set an alarm > everyday.timers
 things to do every day > everyday.todos
 turn off alert sounds > everyday.sounds
+flash taskbar > everyday.sounds
 next fire sale > everyday.fire_sale
 scroll chat while moving > everyday.chat_peek
 position in queue > everyday.queue
