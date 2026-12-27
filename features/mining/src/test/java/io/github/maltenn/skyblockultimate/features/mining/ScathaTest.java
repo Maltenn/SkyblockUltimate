@@ -274,6 +274,15 @@ class ScathaTest {
     }
 
     @Test
+    void theFirstNoticeComesAtOnceWhileTheScathaCardDoesNotRun(@TempDir Path other) {
+        game = MiningAlone.game(other, () -> now, "mining.events");
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island(MiningTab.CRYSTAL_HOLLOWS);
+        chat(SPAWN);
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING"), game.alerts());
+    }
+
+    @Test
     void withoutTheTypeTheFirstNoticeComesAtOnce() {
         game.kernel().settings().set(Scatha.TYPE_ALERT, false);
         chat(SPAWN);

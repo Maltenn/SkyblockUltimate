@@ -53,7 +53,6 @@ public final class ChestLoot implements Feature {
     private static final int TOP = 3, ALL = 12;
 
     public static final Setting<Boolean> STRUCTURE = Setting.toggle(ID + ".structure_chests", false);
-    private static final Setting<Boolean> GEM_PROFIT = Setting.toggle("mining.gem_profit.enabled", true);
 
     static final ValueKey<Long> COINS = ValueKey.of(ID + "_coins", Long.class);
     static final ValueKey<Long> PER_HOUR = ValueKey.of(ID + "_per_hour", Long.class);
@@ -179,7 +178,9 @@ public final class ChestLoot implements Feature {
 
     /** Coins at the price of this moment, for the Earnings card. Gems that Gemstone profit counts are left to it. */
     private void earned(String name, long count) {
-        if (settings.get(GEM_PROFIT) && settings.get(GemProfit.LOOT_GEMS) && Gem.parse(name).filter(gem -> gem.tier() != Gem.Tier.PERFECT).isPresent()) return;
+        // Its value is there only while it runs: switched on is not enough, it can have stopped after errors.
+        boolean counts = settings.get(GemProfit.LOOT_GEMS) && values.get(GemProfit.SOURCE).isPresent();
+        if (counts && Gem.parse(name).filter(gem -> gem.tier() != Gem.Tier.PERFECT).isPresent()) return;
         double each = ChestLootPrices.price(prices, name);
         if (each > 0) tracker.count("coins", count * each);
     }

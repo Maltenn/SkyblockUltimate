@@ -104,9 +104,6 @@ public final class MiningEvents implements Feature {
     private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
             "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
 
-    /** Worms and Scathas names the worm a moment later, so the first news is only a sound. */
-    private static final Setting<Boolean> SCATHA = Setting.toggle("mining.scatha.enabled", true);
-
     /** A worm was heard and not named yet. */
     private boolean worm;
     private String event;
@@ -180,7 +177,10 @@ public final class MiningEvents implements Feature {
                 }
                 triggers.fire(Id.of("mining.rare"), Map.of("what", title));
                 if (settings.get(RARE_ALERTS)) {
-                    boolean named = rare.pattern() == WORM && settings.get(SCATHA) && settings.get(Scatha.TYPE_ALERT);
+                    // Worms and Scathas names the worm a moment later, so the first news is only a sound.
+                    // Its count is there only while it runs, not after it stopped with errors.
+                    boolean named = rare.pattern() == WORM && settings.get(Scatha.TYPE_ALERT)
+                            && values.get(Scatha.WORMS_SESSION).isPresent();
                     worm |= named;
                     if (!named) alerts.notice("minecraft:clock", title, 2.5);
                     alerts.sound(rare.sound());

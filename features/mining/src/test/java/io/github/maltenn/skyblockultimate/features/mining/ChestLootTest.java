@@ -246,7 +246,18 @@ class ChestLootTest {
         chest("⸕ Rough Amber Gemstone x24", "Goblin Egg");
         assertEquals(18_240, coins(), "Gemstone profit counts these gems now");
         game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("mining.gem_profit.enabled", true), false);
+        game.kernel().features().refresh();
         chest("⸕ Rough Amber Gemstone x24");
         assertEquals(18_480, coins(), "Gemstone profit is off and counts nothing");
+    }
+
+    @Test
+    void gemsCountHereWhileGemstoneProfitDoesNotRun(@TempDir Path other) {
+        game = MiningAlone.game(other, () -> now, "mining.chest_loot");
+        game.warp("mini1A", MiningTab.CRYSTAL_HOLLOWS, "Apple", PROFILE);
+        game.prices().bazaar("ROUGH_AMBER_GEM", 12, 10);
+        game.kernel().settings().set(GemProfit.LOOT_GEMS, true);
+        chest("⸕ Rough Amber Gemstone x24");
+        assertEquals(240, coins(), "switched on, but not running");
     }
 }
