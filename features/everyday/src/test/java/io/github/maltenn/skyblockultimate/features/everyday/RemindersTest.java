@@ -263,6 +263,21 @@ class RemindersTest {
     }
 
     @Test
+    void heldReminderStaysQuietEvenWhenTheSharedSummaryArrives() {
+        game.kernel().settings().set(SoundBoard.FLASH, true);
+        game.warp("mini1", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        String later = java.time.LocalTime.ofInstant(now.plusSeconds(600), java.time.ZoneId.systemDefault())
+                .truncatedTo(java.time.temporal.ChronoUnit.MINUTES).toString();
+        run(later + " Tea");
+        advance(660);
+        assertFalse(game.alerts().contains("attention"));
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+        assertTrue(told().stream().anyMatch(s -> s.contains("Tea")));
+        assertFalse(game.alerts().contains("attention"));
+    }
+
+    @Test
     void inARunATimerRingsAndATimeOfDayWaits() {
         game.warp("mini1", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
         String later = java.time.LocalTime.ofInstant(now.plusSeconds(600), java.time.ZoneId.systemDefault())

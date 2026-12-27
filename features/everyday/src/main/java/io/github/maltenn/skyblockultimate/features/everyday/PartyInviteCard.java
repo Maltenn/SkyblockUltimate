@@ -120,6 +120,7 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
         var invite = invites().invited(player, lasts, clock.millis());
         show();
         triggers.fire(Id.of("party_invite.received"), Map.of("player", player, "again", invite.again()));
+        alerts.attention();
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

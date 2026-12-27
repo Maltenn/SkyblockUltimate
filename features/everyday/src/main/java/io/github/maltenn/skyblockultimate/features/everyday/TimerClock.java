@@ -13,7 +13,7 @@ final class TimerClock {
     private State state = State.IDLE;
     private Mode mode = Mode.STOPWATCH;
     private long nextLength, length, warning, accumulated, started, runs;
-    private boolean warned, repeat;
+    private boolean warned, repeat, playerStarted;
     /** The elapsed time at the end of each lap. */
     private final List<Long> laps = new ArrayList<>();
     static final int MOST_LAPS = 99;
@@ -31,6 +31,15 @@ final class TimerClock {
     Mode mode() { return mode; }
     long runs() { return runs; }
     long length() { return length; }
+    boolean playerStarted() { return playerStarted; }
+
+    /** A manual resume cannot turn an automatic run into a player timer. */
+    void begin(long now, boolean manual) {
+        boolean eligible = manual && (state != State.PAUSED || playerStarted);
+        if (state == State.RUNNING) restart(now);
+        else start(now);
+        playerStarted = eligible;
+    }
 
     void start(long now) {
         if (state == State.RUNNING) return;
@@ -66,6 +75,7 @@ final class TimerClock {
 
     void reset() {
         state = State.IDLE;
+        playerStarted = false;
         accumulated = 0;
         laps.clear();
         warned = false;

@@ -135,6 +135,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         var first = fresh.getFirst();
         String text = fresh.size() > 1 ? fresh.size() + " reminders · " + first.text() + " and more" : first.text();
         alerts.notice("minecraft:clock", text, 6);
+        alerts.attention();
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
     }
 
