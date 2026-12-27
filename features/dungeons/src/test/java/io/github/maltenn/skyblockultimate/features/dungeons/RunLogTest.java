@@ -174,6 +174,71 @@ class RunLogTest {
         assertTrue(RunLogBook.read("9\n" + saved.getLast()).empty());
     }
 
+    private void team(String... rows) {
+        game.services().setParty(new io.github.maltenn.skyblockultimate.api.skyblock.Party() {
+            @Override public Optional<String> localName() { return Optional.of("Me"); }
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { return false; }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Arrays.stream(rows).map(GameText::of).toList()));
+    }
+
+    private String joined(String name) {
+        String line = "Party Finder > [MVP+] " + name + " joined the dungeon group! (Archer Level 9)";
+        var decision = game.services().chatFilter().decide(line);
+        return decision.inserts().stream().flatMap(i -> i.spans().stream()).map(s -> s.text()).reduce("", String::concat);
+    }
+
+    @Test void itKnowsWhoWasThere() {
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)", "[312] [MVP+] Sam_1 (DEAD)", "[9] Nobody (EMPTY)");
+        run("F7", LOST);
+        run("F7", WON);
+        now += 90_000;
+        team("[200] Me (Mage XL)", "[88] Alex (Tank XX)");
+        run("M3", LOST);
+        lines("runs");
+        assertTrue(game.hovers().contains("With Alex, Sam_1"), game.hovers().toString());
+        assertEquals(" · 3 runs together · last M3 B, lost", joined("alex"));
+        assertEquals(" · 2 runs together · last F7 S+", joined("Sam_1"));
+        assertEquals("", joined("Me"));
+        assertEquals("", joined("Stranger"));
+        var streaming = game.session().values().publish(io.github.maltenn.skyblockultimate.api.text.DisplayMasks.STREAMER);
+        streaming.set(true);
+        assertEquals("", joined("Alex"));
+        int hovers = game.hovers().size();
+        lines("runs");
+        assertEquals(hovers, game.hovers().size());
+        streaming.close();
+        connect("mini2");
+        profile(1);
+        assertEquals(" · 2 runs together · last F7 S+", joined("Sam_1"));
+        profile(2);
+        assertEquals("", joined("Alex"));
+        profile(1);
+        assertTrue(totals("runs forget").contains("forgotten"));
+        assertEquals("", joined("Alex"));
+        assertEquals(3, lines("runs").size());
+    }
+
+    @Test void namesAreKeptOnlyWhenWanted() {
+        game.kernel().services().get(Settings.class).set(RunLog.TOGETHER, false);
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)");
+        run("F7", WON);
+        game.kernel().services().get(Settings.class).set(RunLog.TOGETHER, true);
+        assertEquals("", joined("Alex"));
+    }
+
+    @Test void linesFromBeforeAndDamagedNames() {
+        String old = "1\n5 F7 300 300 S+ 1 -1 0 -1 M";
+        assertEquals(List.of(), RunLogBook.read(old).newest().mates());
+        assertEquals(List.of("Alex", "Sam_1"), RunLogBook.read(old + " Alex,Sam_1").newest().mates());
+        assertEquals(old + " Alex,Sam_1", RunLogBook.read(old + " Alex,Sam_1").encode());
+        for (String damage : List.of(" ", " a,", " a,b,c,d,e", " no-name", " Alex Sam")) assertTrue(RunLogBook.read(old + damage).empty(), damage);
+    }
+
     private static Run at(long minute, String floor) {
         return new Run(minute * 60_000, floor, 300, 300, "S+", true, -1, false, -1, "M");
     }

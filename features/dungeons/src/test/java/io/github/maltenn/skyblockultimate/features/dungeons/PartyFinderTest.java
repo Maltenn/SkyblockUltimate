@@ -6,12 +6,16 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.PartyVerdict.
 import static io.github.maltenn.skyblockultimate.features.dungeons.PartyVerdict.Status.NEUTRAL;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerNotes;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -243,6 +247,27 @@ class PartyFinderTest {
         String card = panel(12);
         assertEquals(card.indexOf("4sn_"), card.lastIndexOf("4sn_"), card);
         assertTrue(card.contains("F7") && card.contains("1/5"), card);
+    }
+
+    @Test
+    void theHoverSaysWhoYouKnow(@TempDir Path folder) {
+        start(folder);
+        travel("hub");
+        profile(2);
+        open("Party Finder", icon(12, "4sn_'s Party", CATA, "Floor: Floor VII", ARCHER, MAGE));
+        assertFalse(panel(12).contains("together"));
+        profile(1);
+        game.kernel().services().get(Trackers.class).tracker(Id.of("dungeons.run_log")).setLabel("runs",
+                "1\n5 F7 300 300 S+ 1 -1 0 -1 M 4sn_\n4 F7 300 300 S+ 1 -1 0 -1 M 4sn_");
+        profile(2);
+        profile(1);
+        open("Party Finder", icon(12, "4sn_'s Party", CATA, "Floor: Floor VII", ARCHER, MAGE));
+        values.publish(PlayerNotes.KEY).set(new PlayerNotes(Map.of("skept1x", "good healer")));
+        String card = panel(12);
+        assertTrue(card.contains("2 runs together · last F7 S+") && card.contains("good healer"), card);
+        values.publish(DisplayMasks.STREAMER).set(true);
+        card = panel(12);
+        assertFalse(card.contains("together") || card.contains("healer"), card);
     }
 
     @Test

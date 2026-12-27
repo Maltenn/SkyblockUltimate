@@ -6,14 +6,20 @@ import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyFinderLines;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.dungeons.RunLogBook.Run;
 import java.time.InstantSource;
@@ -21,13 +27,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
 
 /** The last finished Catacombs runs of this profile, one line each, with {@code /sbu runs}. Kept on this PC only. */
 @RegisterFeature(id = "dungeons.run_log")
 public final class RunLog implements Feature {
-    private static final String LABEL = "runs";
+    public static final Setting<Boolean> TOGETHER = Setting.toggle("dungeons.run_log.together", true);
+    private static final String LABEL = "runs", FORGET = "forget";
+    private static final int MATES = 4, GREY = 0xAAAAAA;
     private static final int SHOWN = 10;
     /** Within this time a second line is about the same run. */
     private static final long SAME_RUN_MILLIS = 60_000;
@@ -50,6 +59,10 @@ public final class RunLog implements Feature {
     private Tracker tracker;
     private Alerts alerts;
     private String profile;
+    private SkyblockState state;
+    private Party party;
+    private Settings settings;
+    private ValuePublisher<PlayedBefore> before;
 
     @Override
     public void activate(FeatureContext context) {
@@ -57,7 +70,12 @@ public final class RunLog implements Feature {
         time = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
-        var state = context.service(SkyblockState.class);
+        state = context.service(SkyblockState.class);
+        party = context.service(Party.class);
+        settings = context.service(Settings.class);
+        before = context.own(values.publish(PlayedBefore.KEY));
+        context.own(settings.onChange(TOGETHER, ignored -> publish()));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), this::joined));
         var chat = context.service(ChatPatterns.class);
         var triggers = context.service(Triggers.class);
         RUN.open(context);
@@ -84,6 +102,7 @@ public final class RunLog implements Feature {
             profile = null;
             book = new RunLogBook();
             live = new Live();
+            publish();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::load)));
         context.own(context.service(ModCommands.class).add(context.featureId(), "runs", new ModCommands.Command() {
@@ -94,7 +113,9 @@ public final class RunLog implements Feature {
 
             @Override
             public List<String> suggest(String typed) {
-                return book.floors();
+                var words = new ArrayList<>(book.floors());
+                words.add(FORGET);
+                return words;
             }
         }));
     }
@@ -122,12 +143,39 @@ public final class RunLog implements Feature {
         var early = profile == null ? book : new RunLogBook();
         profile = id;
         book = RunLogBook.read(tracker.label(LABEL).orElse(""));
+        publish();
         if (early.empty()) return;
         book.merge(early);
         save();
     }
 
+    private void publish() {
+        var known = new PlayedBefore(settings.get(TOGETHER) ? book.of("") : List.of());
+        if (known.empty()) before.clear();
+        else before.set(known);
+    }
+
+    /** Who is in the run as it ends. Without the player's own name nobody can be told apart from them. */
+    private List<String> mates() {
+        String self = party.localName().orElse("");
+        if (self.isEmpty() || !settings.get(TOGETHER)) return List.of();
+        var match = PartyRoster.MEMBER.compiled().matcher("");
+        return DungeonText.lines(state.tabList()).stream().map(line -> match.reset(line.strip()))
+                .filter(m -> m.matches() && !m.group("role").equals("EMPTY")).map(m -> m.group("player"))
+                .filter(name -> !name.equalsIgnoreCase(self)).distinct().limit(MATES).toList();
+    }
+
+    /** Somebody joins through the Party Finder: what the player knows about them stands behind the line. */
+    private ChatFilter.Decision joined(String line) {
+        if (!settings.get(TOGETHER) || !line.startsWith(PartyFinderLines.JOINED.anchor().orElse(""))) return ChatFilter.Decision.KEEP;
+        var match = PartyFinderLines.JOINED.compiled().matcher(line);
+        String known = match.matches() ? PlayedBefore.known(values, match.group("player")) : "";
+        return known.isEmpty() ? ChatFilter.Decision.KEEP : ChatFilter.Decision.insert(List.of(
+                new ChatFilter.Insert(line.length(), List.of(new ChatFilter.Span(" · " + known, GREY, false)), Optional.empty())));
+    }
+
     private void save() {
+        publish();
         if (profile != null) tracker.setLabel(LABEL, book.encode());
     }
 
@@ -149,11 +197,16 @@ public final class RunLog implements Feature {
         if (recent() && book.newest().floor().equals(floor) && Math.abs(book.newest().seconds() - seconds) <= SAME_RUN_MILLIS / 1000) return;
         book.add(new Run(time.millis(), floor, seconds, score.longValue(), rank, rank.startsWith("S"),
                 values.get(PersonalSecrets.MY_SECRETS).orElse(-1L), "hypixel".equals(values.get(PersonalSecrets.MY_SOURCE).orElse("")),
-                live.seen && !live.partial ? live.deaths : -1, live.cls));
+                live.seen && !live.partial ? live.deaths : -1, live.cls, mates()));
         save();
     }
 
     private String show(String input) {
+        if (input.strip().equalsIgnoreCase(FORGET)) {
+            book.forgetMates();
+            save();
+            return "Your teammates are forgotten on this profile. The runs stay.";
+        }
         String floor = input.toUpperCase(Locale.ROOT);
         if (floor.matches("[1-7]")) floor = "F" + floor;
         if (!floor.matches("|E|[FM][1-7]")) throw new IllegalArgumentException("Type a floor: /sbu runs f7");
@@ -161,7 +214,10 @@ public final class RunLog implements Feature {
         if (runs.isEmpty()) return floor.isEmpty() ? "No dungeon runs yet." : "No " + floor + " runs yet.";
         long now = time.millis();
         // The newest is the lowest, right above the totals.
-        for (var run : runs.stream().limit(SHOWN).toList().reversed()) alerts.chat(line(run, now));
+        for (var run : runs.stream().limit(SHOWN).toList().reversed()) {
+            if (run.mates().isEmpty() || PlayedBefore.hidden(values)) alerts.chat(line(run, now));
+            else alerts.chat(line(run, now), "With " + String.join(", ", run.mates()));
+        }
         return totals(floor, runs);
     }
 

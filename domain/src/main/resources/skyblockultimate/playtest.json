@@ -9322,6 +9322,37 @@
           ]
         },
         {
+          "id": "party_full",
+          "title": "Full group and forgotten pet",
+          "where": "Dungeon Hub, after one run with your usual pet",
+          "todo": [
+            "List a Catacombs group in the Party Finder, wait until five are in",
+            "Close a second group again",
+            "List a Kuudra group and wait until four are in",
+            "Hover the group of someone you ran with before",
+            "Summon a gathering pet and start a run"
+          ],
+          "judge": [
+            "One line and one sound at the last player, none before",
+            "Nothing after the group was closed",
+            "Runs together stand under the right name and behind the join line",
+            "About eight seconds into the run a line names your usual pet",
+            "/sbu runs: hover a run for the names"
+          ],
+          "features": [
+            "party-full",
+            "pet-check",
+            "played-before"
+          ],
+          "enable": [
+            "everyday.party_full",
+            "everyday.pet_check",
+            "dungeons.party_finder",
+            "dungeons.run_log"
+          ],
+          "optional": true
+        },
+        {
           "id": "races",
           "title": "Dungeon Hub races",
           "where": "Dungeon Hub",

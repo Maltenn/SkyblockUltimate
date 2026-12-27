@@ -430,7 +430,8 @@ public final class CommandTable {
                     .form("", "At your own speed").form("<mining speed>", "At another speed", "5000"),
             cmd("runs", Group.TRACK, "Your last dungeon runs").also("dungeons", "splits")
                     .needs("dungeons.run_log", SKYBLOCK)
-                    .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7"),
+                    .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7")
+                    .form("forget", "Forget who you ran with"),
             cmd("bosses", Group.TRACK, "Your fastest Slayer fights").also("slayer", "records", "pb")
                     .needs("combat.slayer_best", SKYBLOCK)
                     .form("", "All records").form("forget <boss> <tier>", "Start one again", "forget revenant 4"),

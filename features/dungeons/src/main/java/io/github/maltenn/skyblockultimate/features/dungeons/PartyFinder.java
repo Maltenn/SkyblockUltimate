@@ -15,9 +15,11 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerNotes;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -117,6 +119,14 @@ public final class PartyFinder implements Feature {
             context.own(settings.onChange(option, ignored -> {
                 if (menu == null) return;
                 render(false);
+                renew.run();
+            }));
+        }
+        // The hover cards say who the player knows, and must not while streaming.
+        for (ValueKey<?> known : List.of(PlayedBefore.KEY, PlayerNotes.KEY, DisplayMasks.STREAMER)) {
+            context.own(values.observe(known, ignored -> {
+                if (menu == null) return;
+                panels.clear();
                 renew.run();
             }));
         }
