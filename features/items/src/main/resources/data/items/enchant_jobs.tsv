@@ -1,0 +1,14 @@
+# Books that only one job needs. Missing upgrades offers the first level of one only on a piece of that job, as
+# ReforgeJobs reads it, and never as "missing" on other gear: a damage set does not lack Pesterminator.
+#   fight: also no higher level than the table's on a tool, where it adds nothing to the work the tool is for
+#   never: no guide of ours says who needs it, so it is not called missing; a level the player put on still counts
+# Our own choice from the guides named in the last column.
+# book	job	source
+pesterminator	farming	docs/game/guides/garden.md, pests
+green_thumb	farming	docs/game/guides/garden.md
+ice_cold	mining	docs/game/guides/glacite-tunnels.md, Cold
+forest_pledge	foraging	docs/game/guides/foraging.md, step 6
+looting_new	fight	docs/game/guides/magic-find-pet-growth.md: on every weapon you finish mobs with
+scuba	never	no guide
+tidal	never	no guide
+stealth	never	no guide

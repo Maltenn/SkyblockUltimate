@@ -45,6 +45,41 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
 
     private static final Map<String, String[]> KEYS = new ConcurrentHashMap<>();
 
+    /** enchant_jobs.tsv: the job a book is for. */
+    private static final class Jobs {
+        static final Map<String, String> OF = new java.util.HashMap<>();
+
+        static {
+            for (String line : UpgradeTable.resource("enchant_jobs.tsv")) {
+                String[] c = line.split("\t", -1);
+                OF.put(c[0], c[1]);
+            }
+        }
+    }
+
+    private static final java.util.Set<String> FIGHTS = java.util.Set.of("SWORD", "LONGSWORD", "BOW", "GAUNTLET");
+
+    /** The Turbo book of the crop a tool is made for, by a part of the tool's id. Other tools farm any crop. */
+    private static final Map<String, String> CROPS = Map.ofEntries(
+            Map.entry("HOE_WHEAT", "turbo_wheat"), Map.entry("HOE_CARROT", "turbo_carrot"),
+            Map.entry("HOE_POTATO", "turbo_potato"), Map.entry("HOE_CANE", "turbo_cane"),
+            Map.entry("HOE_WARTS", "turbo_warts"), Map.entry("HOE_WILD_ROSE", "turbo_rose"),
+            Map.entry("MELON_DICER", "turbo_melon"), Map.entry("PUMPKIN_DICER", "turbo_pumpkin"),
+            Map.entry("COCO_CHOPPER", "turbo_coco"), Map.entry("CACTUS_KNIFE", "turbo_cactus"),
+            Map.entry("FUNGI_CUTTER", "turbo_mushrooms"));
+
+    /**
+     * Whether a book is worth naming on this piece.
+     *
+     * @param lacking whether the piece has no level of it yet
+     */
+    private static boolean fits(Book book, SkyblockItem item, String type, boolean lacking) {
+        String job = Jobs.OF.get(book.id());
+        if (job == null) return true;
+        if (job.equals("fight")) return FIGHTS.contains(type);
+        return !lacking || job.equals(ReforgeJobs.job(item));
+    }
+
     /** @param how what to buy when it is not the book of that level */
     private record Offer(String part, long count, double coins, String how) {
     }
@@ -62,13 +97,18 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
             }
             int level = entry.getValue();
             if (level < book.table()) table.add(book.name() + " " + Format.roman(book.table()));
-            else if (level < top(book)) steps.add(next(book, level, prices));
+            else if (level < top(book) && fits(book, item, type, false)) steps.add(next(book, level, prices));
         });
-        for (Choice choice : books.open(item, type)) {
+        for (Choice open : books.open(item, type)) {
+            var wanted = open.books().stream().filter(book -> book.table() > 0 || fits(book, item, type, true)).toList();
+            if (wanted.isEmpty()) continue;
+            Choice choice = new Choice(wanted);
             if (choice.books().getFirst().ultimate()) {
                 steps.add(new Missing("An ultimate enchantment", OptionalDouble.empty(), Kind.CHOICE, Map.of(), ""));
             } else if (choice.books().stream().anyMatch(book -> book.table() > 0)) {
                 table.add(choice.label());
+            } else if (choice.books().stream().allMatch(book -> book.id().startsWith("turbo_"))) {
+                steps.add(turbo(open, item, prices));
             } else {
                 steps.add(first(choice, prices));
             }
@@ -163,6 +203,19 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
 
     private static String books(long count, int level) {
         return count + " " + Format.roman(level) + (count == 1 ? " book" : " books");
+    }
+
+    /**
+     * A tool takes one Turbo book, and only the one of the crop it cuts does anything. The cheapest of all of them
+     * is a book for another crop, so without a known crop there is no price and nothing to put on the buy list.
+     */
+    private static Missing turbo(Choice choice, SkyblockItem item, Prices prices) {
+        for (var crop : CROPS.entrySet()) {
+            if (!item.id().contains(crop.getKey())) continue;
+            var own = choice.books().stream().filter(book -> book.id().equals(crop.getValue())).toList();
+            if (!own.isEmpty()) return first(new Choice(own), prices);
+        }
+        return new Missing("The Turbo book of your crop", OptionalDouble.empty(), Kind.STEP, Map.of(), "");
     }
 
     /** The first level of the cheapest of them. A book nobody offers is left unpriced. */

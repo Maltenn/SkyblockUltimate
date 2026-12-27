@@ -62,6 +62,15 @@ public interface ItemUpgrades {
         return OptionalInt.empty();
     }
 
+    /**
+     * Whether the item list gives this ordinary item a price to become a dungeon item. Such an item takes no stars
+     * before that. Not every one of them has a Catacombs level, and some items with one take stars as they are.
+     */
+    @Experimental
+    default boolean dungeonConvertible(String id) {
+        return false;
+    }
+
     /** Catalogue dye colour (0xRRGGBB), even for items without a category. */
     @Experimental
     default OptionalInt defaultColor(String id) {
