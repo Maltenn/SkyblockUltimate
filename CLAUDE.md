@@ -179,6 +179,9 @@ Read the last one before picking up anything the other side started.
 - **Batch #1553 (2026-12-27):** news the login card held back survives a second warp, the Pests row says the fortune loss, and the contest reminder names the plot of your farm. A notice
   that waits on a feature's own scheduler ends with a warp: keep what kind of news waits in `AcrossWarps`, never the notice itself.
 
+- **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
+  `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
