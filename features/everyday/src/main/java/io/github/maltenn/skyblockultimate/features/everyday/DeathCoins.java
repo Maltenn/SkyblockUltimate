@@ -33,6 +33,10 @@ final class DeathCoins {
     private static final double CRACKED_SAVES = 0.95;
     /** A Piggy Bank does nothing for a smaller loss. */
     private static final double PIGGY_FROM = 20_000;
+    /** The smallest loss worth a word: a tenth of 20,000 coins. */
+    static final long SMALL = 2_000;
+    /** Nearly all of a player's coins are in the purse when a death takes this part of everything they own. */
+    private static final double NEARLY_ALL = 1 / 12.0;
     private static final String LABEL = "piggy";
     private static final String PAGE = "piggy_page";
 
@@ -51,6 +55,16 @@ final class DeathCoins {
     static boolean free(String island) { return FREE.contains(Islands.id(island)); }
 
     static boolean calm(String island) { return CALM.contains(Islands.id(island)); }
+
+    /**
+     * From which loss on a death is worth a word: {@code set}, or less for a player who has few coins and carries nearly
+     * all of them.
+     *
+     * @param owned purse and bank together, negative while the bank is not known: then {@code set} counts
+     */
+    static long limit(long set, double owned) {
+        return owned < 0 || set <= SMALL ? set : Math.clamp((long) (owned * NEARLY_ALL), SMALL, set);
+    }
 
     /** Whether the Cookie Buff runs, or null while the game has not said. */
     Boolean cookie() {

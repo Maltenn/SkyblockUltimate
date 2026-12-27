@@ -317,7 +317,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         output.chat(CHAT_PREFIX + text, hover);
     }
 
-    /** A line in the player's own chat that ends in a button. Only {@code HelpRegistry} makes these. */
+    /** A line in the player's own chat that ends in a button. Only {@code HelpRegistry} and {@code ModCommandRegistry} make these. */
     public void button(String text, String button, String command) {
         thread.check("Alerts.button");
         log.add(speaker, "chat", limit(text));

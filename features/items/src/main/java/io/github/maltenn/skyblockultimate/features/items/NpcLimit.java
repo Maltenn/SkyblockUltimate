@@ -77,6 +77,9 @@ public final class NpcLimit implements Feature {
         context.scheduler().every(20, this::roll);
     }
 
+    /** Percent of the limit. Below it the total says nothing to a player who sells a few stacks. */
+    private static final double SHOWN = 1;
+
     private long now() {
         return clock.millis() / 1000;
     }
@@ -163,7 +166,7 @@ public final class NpcLimit implements Feature {
         var card = Ui.card(Ui.row((coverage.isEmpty() ? "NPC sales today" : "NPC sales" + coverage), Format.coins(sold) + "/" + Format.coins(LIMIT)));
         panel = panels.add(Id.of(ID), contents -> {
             var menu = contents.menu().orElse(null);
-            if (menu == null) return Element.EMPTY;
+            if (menu == null || share < SHOWN) return Element.EMPTY;
             String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
             return MenuFocusRules.group(menu, island) == MenuFocusRules.Group.NPC_SHOP ? card : Element.EMPTY;
         });

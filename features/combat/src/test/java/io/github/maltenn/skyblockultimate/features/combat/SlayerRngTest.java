@@ -28,7 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 class SlayerRngTest {
     private static final String PROFILE = "691d6a3b-23ea-4541-80b5-771facc73b16";
     private static final String STORED = "   RNG Meter - 2,633,288 Stored XP";
-    private static final String NOTHING = "No RNG drop selected · Zombie";
+    private static final String NOTHING = "Zombie RNG meter · no drop chosen, see Maddox";
     private static final String EMPTY = "You don't have an RNG drop selected!";
     private static final String[] INTRO = {"Your RNG Meter fills with Zombie", "Slayer XP every time you defeat",
             "a Revenant Horror.", ""};

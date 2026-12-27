@@ -4066,9 +4066,9 @@ that table's lore in the optional Guardian check to find a reliable way to suppr
 
 ## Daily NPC sales (items.npc_limit)
 
-After a sale, NPC shops show confirmed net sales against the 500 million coin daily
-limit. Buyback confirmations subtract from the total, down to zero. The panel goes
-away at zero and outside shops. Only sales seen by this client count. A late start
+From 1% of the 500 million coin daily limit on, NPC shops show confirmed net sales against it: below, the number
+says nothing to a player who sells a few stacks. Buyback confirmations subtract from the total, down to zero. The panel goes
+away below that and outside shops. Only sales seen by this client count. A late start
 shows “since HH:MM UTC” from the first observation, including on the warning line.
 Earlier sales and trades made elsewhere are unknown.
 

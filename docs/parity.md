@@ -786,7 +786,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-drop-outcome | Doubled and deleted drops | Feesh | missing | med | M | done | #1389, in Rare drops and the collection log. Needs a recording: the helmet's lines. |
 | hud-drop-dye | Dyes: own, party and lootshared | Feesh | missing | low | S | done | #1389. |
 | hud-bank-interest | Bank interest: when, how much, worth a deposit | own | missing | med | M | done | #1409, `everyday.bank_interest`. Needs a recording: a payout after a reminder. |
-| hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank_interest`. |
+| hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank_interest`. Also for a new player with nearly all coins in the purse (#1549). |
 | hud-skill-goals | A goal per skill with time left | SH | missing | med | M | done | #1404, `everyday.skill_tracker`, `/sbu skill`. |
 | hud-tracker-periods | Trackers by day, week, month and mayor | SH | missing | med | M | done | #1404, `everyday.earnings`. |
 
@@ -1244,7 +1244,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-barn-data | Bundled places for the 23 Treasure Hunter riddles | SB | done | med | S | done | PR #1293 (#1291). From Skyblocker's `TreasureHunter.java` (LGPL-3.0-or-later). Not checked live. |
 | nav-graph | Ways around walls on islands you have not walked yet | SH | done | high | M | done | PR #1301 (#1296). `world.walked_paths.mapped`: ready-made ways on 15 islands from SkyHanni-REPO's island graphs (MIT), dashed; own ground wins. Not walked live. Left: Crystal Hollows, Lotus Atoll and Safari, and no way between the Mines and the Glacite Base Camp. |
 | nav-graph-collect | Collectible guides that lead around walls | SH | done | med | S | done | PR #1303 (#1302). One place at a time, held on a detour (`collect/Lead`). Not walked live. Behind: SkyHanni plans the whole round by walking distance. No ready-made way to 12 of 52 Enigma Souls and relic 24. |
-| nav-new-player-guides | Step-by-step guides for new players | own | done | high | M | done | `world.guides`, ten guides (#54, #1490), [guides-menu.md](guides-menu.md). Not walked live. |
+| nav-new-player-guides | Step-by-step guides for new players | own | done | high | M | done | `world.guides`, ten guides (#54, #1490), [guides-menu.md](guides-menu.md). Not walked live. New players hear of it once, with a button (#1549). |
 | nav-area | Island and area navigation guide | SH | missing | high | L | done | #1051, PR #1062. `world.areas`, `/sbu area`, learned from the own walk; no path around walls. Needs recording. |
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
 | nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |

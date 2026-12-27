@@ -61,6 +61,19 @@ class ModCommandRegistryTest {
     }
 
     @Test
+    void aFeatureOffersOnlyItsOwnCommands() {
+        var offers = new java.util.ArrayList<ModCommandRegistry.Offer>();
+        registry.installOffers(offers::add);
+        registry.add(OWNER, "echo", input -> { throw new AssertionError("nobody clicked"); });
+        registry.offer(OWNER, "Hear this", "Listen", "echo", "");
+        registry.offer(OWNER, "Hear this", "Listen", "echo", "twice");
+        assertEquals(List.of("/sbu echo", "/sbu echo twice"), offers.stream().map(ModCommandRegistry.Offer::command).toList());
+        assertThrows(IllegalArgumentException.class, () -> registry.offer(Id.of("test.other"), "", "Listen", "echo", ""));
+        assertThrows(IllegalArgumentException.class, () -> registry.offer(OWNER, "", "Listen", "warp", ""));
+        assertEquals(2, offers.size());
+    }
+
+    @Test
     void wrongInputIsAReplyAndABugIsReported() {
         registry.add(OWNER, "bad", input -> { throw new IllegalArgumentException("Use a number"); });
         registry.add(OWNER, "broken", input -> { throw new IllegalStateException("secret"); });

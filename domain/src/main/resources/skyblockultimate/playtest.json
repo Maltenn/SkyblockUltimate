@@ -1177,7 +1177,7 @@
             "Sell exactly one Cobblestone"
           ],
           "judge": [
-            "Total follows both chat confirmations and hides at zero",
+            "A cheap stack shows nothing, the total comes from 5M on",
             "Check UTC start, clear tooltips and no repeated warning"
           ],
           "enable": [
