@@ -1,7 +1,7 @@
 # How to raise Accessory Power the cheapest way
 
 > **Topic:** accessories, Accessory Power (AP, called Magical Power until July 2026), bag slots, Powers and tuning, in the cheapest order · **Area file:** [items-gear.md](../items-gear.md#accessories-accessory-power-and-powers) (menu text, the Power formula and all Power Stones) · Related guides: [npc-quests.md](npc-quests.md) and [skill-tests.md](skill-tests.md) (accessories from quests and races), [abiphone-contacts.md](abiphone-contacts.md), [slayers.md](slayers.md), [item-upgrades.md](item-upgrades.md) (recombobulators), [cookies-bits-potions.md](cookies-bits-potions.md) (Bits), [gear-progression.md](gear-progression.md) (AP targets), [skyblock-level.md](skyblock-level.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The big change is **0.27.3 (2026-11-17)**: one slot per accessory, 18 free slots, a cheaper Jacobus.
+> **Checked:** 2026-12-27 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The big change is **0.27.3 (2026-11-17)**: one slot per accessory, 18 free slots, a cheaper Jacobus.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Minecraft Wiki (MCW), whole pages with revision ids: [Accessory Bag](https://hypixelskyblock.minecraft.wiki/w/Accessory_Bag) (898940), [Magical Power](https://hypixelskyblock.minecraft.wiki/w/Magical_Power) (889388), [Accessory Enrichment](https://hypixelskyblock.minecraft.wiki/w/Accessory_Enrichment) (898925), [Jacobus](https://hypixelskyblock.minecraft.wiki/w/Jacobus) (891958), [Maxwell](https://hypixelskyblock.minecraft.wiki/w/Maxwell) (882434), [Accessory Powers](https://hypixelskyblock.minecraft.wiki/w/Accessory_Powers) (793241), [Abicases](https://hypixelskyblock.minecraft.wiki/w/Abicases) (901323), [Redstone Miner](https://hypixelskyblock.minecraft.wiki/w/Redstone_Miner) (895873), [Combat Merchant](https://hypixelskyblock.minecraft.wiki/w/Combat_Merchant) (897621), [Fear Mongerer](https://hypixelskyblock.minecraft.wiki/w/Fear_Mongerer) (904165), Hideonring Shard (881789), Liquid Tuning (902790), Rift Prism (892180), Hegemony Artifact (899797), Healing Talisman (897762), Magnetic Talisman (899593), Haste Talisman (895174), Personal Combat Compactor 4000 (892101).
@@ -9,6 +9,8 @@
 > - Patch notes, every line about accessories: [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
 > - Fandom: Magical Power (617598), Accessory Bag (624786), Enrichments (605117), Rift Prism (603713), Jacobus (619863), Account & Profile Upgrades (614005). All older than 0.27.3; used for history and to settle Elizabeth's slots.
 > - **[rec]** our own recordings of 2026-12-14 on 0.28: all six pages of the bag, the Powers and the stone prices. Recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, state of 2026-12-24).
+> - Read again on 2026-12-27 in WebFetch's copies, which show no revision ids and cut long pages: Accessory Power, Accessories, Sea Creature Talisman and Artifact, Sponge, Fish Affinity Talisman and Heirloom,
+>   Walker Scute, Soggy Skull, Leech Sucker, Endstone Rose, Glistening Scale, Wolf Artifact, Runebook, Pulse Ring, Trapper Crest, Talbot, Survivor Cube. Hypixel's collection list (version 0.28.0.15), NotEnoughUpdates-REPO of 2026-12-27.
 > - No video was read. *(ours)* marks our own sums and advice.
 
 ## The short version
@@ -57,14 +59,14 @@ Book of Progression, Beastslayer's Codex, Runebook, Pandora's Box and the Voter'
 | --- | --- |
 | Book of Progression | SkyBlock Level 25, 100, 200, 300, 400, 500 for Common to Mythic. Free from the Leveling Rewards |
 | Beastslayer's Codex | Every 50 Bestiary Milestones from 50 to 300, from Bramass Beastslayer |
-| Runebook | Each digit of Runic mobs killed, Legendary at 1,000 |
+| Runebook | Runic mobs killed with it in the bag or inventory: 1 for Uncommon, 10 Rare, 100 Epic, 1,000 Legendary, its top. It is a 0.1% drop from Runic mobs, and Magic Find does not help |
 | Voter's Badge | 1, 3, 5 and 8 different Mayor visitors served in the Garden |
 | Pandora's Box | Challenges; top 20 bidders at Shen's Auction |
 
 ### The most you can reach
 
-The live menu has **163 families** on 2026-12-14 [rec]. With every line at its top and recombobulated, that is **about 2,256 AP, plus up to
-42 from contacts** *(ours: item data, and it assumes the small Compactors take recombobulators)*. MCW still shows 2,184 and 151 families, the state of 0.27.2.
+The live menu has **163 families** on 2026-12-14 [rec]. With every line at its top and recombobulated, that is **about 2,260 AP, plus up to
+42 from contacts** *(ours: two separate counts from item data gave 2,256 and 2,259; if the six small Compactors take no recombobulator, it is 12 less)*. MCW still shows 2,184 and 151 families, the state of 0.27.2.
 Just the lowest tier of every family gives about 880 *(ours)*.
 
 ## Cheap accessories, in the order to take them
@@ -117,6 +119,10 @@ All of it is 31 accessories and 116 AP *(ours)*. You need more than the 18 free 
 | Pig's Foot | 8 | Guber, End Race in 48 seconds |
 | Anita's Talisman, Ring, Artifact | 3, 5, 8 | 2 Bronze, 2 Silver, 2 Gold medals, with 32, 64 and 100 Jacob's Tickets |
 | Junk Talisman | 3 | Junker Joel in the Bayou, 30 Rusty Coins |
+| Fish Affinity Talisman, Ring | 3, 5 | No collection needed. 4 Walker Scutes (5% from Sea Walkers) and 4 Enchanted Raw Cod, then 4 Soggy Skulls (10% from Sea Archers) and 8 Enchanted Raw Cod. About 80 and 40 catches at the Hub *(ours)* |
+| Survivor Cube | 8 | Free from Maddox at Spider Slayer VII. Rusty also sells it, for 20M coins |
+| Pulse Ring, Artifact, Relic, Heirloom | 5, 8, 12, 16 | 256 Orbs of Energy for the Ring, then 3, 17 and 80 full Thunder in a Bottle in an Anvil, 100 together |
+| Trapper Crest | 3, 5, 8 | Talbot in the Trapper's Den, 340 Pelts. It grows at 100 and 500 Pelts and counts only those you earn while you hold it (MCW), so buy it before you spend Pelts elsewhere |
 | Moonglade and Torrhus lines | 3, 5, 8 each | Agatha and Miria, 30 coupons a step; steps two and three need their Milestones III and V |
 
 The Fear Mongerer (-32.5 69 6.5) trades only during the Spooky Festival and one hour before and after it. As an Abiphone contact he
@@ -139,14 +145,20 @@ These need only gathered material, so an Ironman can do all of them.
 | Emerald Talisman, Ring | 5 | Emerald V, VII | 82 Enchanted Emeralds |
 | Speed Talisman, Ring, Artifact | 8 | Sugar Cane II, V, IX | 96 Enchanted Sugar, 48 Enchanted Sugar Cane |
 | Feather Talisman, Ring, Artifact | 8 | Feather IV, VII, IX | 135 Enchanted Feathers |
+| Sea Creature Talisman, Ring, Artifact | 8 | Sponge IV, VI, VIII | 88 Enchanted Sponge (14,080 Sponge): 8, 16 and 64. Dear for 8 AP since 0.28; see the traps |
 
 Later, these give the most: Titanium line in the Forge (16, [forge.md](forge.md)), Jacobus Register (16, a gift
 with his fifth upgrade), Pesthunter line (16, 200 pests brought to Phillip for the last step), and the deeper slayer pieces.
+
+The **Fish Affinity** line goes on to 16 AP: Artifact (8 Leech Suckers, 25% from Sea Leeches), Relic (16 Endstone Roses, 50% from the Outpost Protector) and
+Heirloom (32 Glistening Scales, one from each Hub Guardian), with 112 Enchanted Raw Cod for the three. The Ring is quick; the last step means 32 Hub Guardians, so leave it for later.
 
 ### Traps
 
 - **Old lists are wrong after 0.28.** Mine Affinity and Scavenger left the Combat Merchant (Scavenger: Gold Ingot V, 16 Enchanted Gold and a Golden Sword).
   Magnetic Talisman moved from Emerald III to **Redstone VIII** and costs far more now. The MCW stage lists still show some old places.
+- **The Sea Creature Talisman is no beginner's piece any more.** Until 0.28 it was 18 plain Sponge at Sponge III; now it is Sponge IV and 8 Enchanted Sponge, 1,280 plain (MCW; an Enchanted
+  Sponge takes 160 since the same patch, before 40). Recipe viewers fed by NotEnoughUpdates data, ours too, still show 18 Sponge.
 - **Do not buy old Personal Compactors** (4000 to 7000 without a skill name). The live bag has no slot for them [rec].
 - **Dante's Ring** costs 2M coins for 3 AP. The Dante's Talisman can no longer be had and counts as the same family.
 - **Wearing a hat accessory on your head** gives no AP, and it does not belong there. The game tells you so.
@@ -257,13 +269,15 @@ Rough goals per dungeon floor are in [gear-progression.md](gear-progression.md#a
 | 2026-07-22 | 0.26.1 | Magical Power is now Accessory Power; bag open from the start with 9 slots; Redstone slots 57 to 48; Healing Talisman 5 to 2 Vitality |
 | 2026-10-06 | 0.27.2 | Hotspot, Powder of the People and Beastslayer's Codex lines, InfiniPot; Shady Ring after 1 Dark Auction win instead of 5 |
 | 2026-11-17 | 0.27.3 | New bag, 18 slots, Rift bag; Special accessories give no AP; Rift Prism is a normal accessory again; Enrichments are +1 Tuning Point; Jacobus from about 1.8B to 875M, with the difference paid back, and no more XP; skill Compactors, bigger Deletors, Gobbler; Book of Progression every 100 levels; Sumsung G3 5,000 Bits; Safety Badge can be recombobulated; perfect gems lift the rarity only of a Relic of Power |
-| 2026-12-08 | 0.28 | Mine Affinity, Scavenger, Magnetic, Emerald, Haste, Experience and Deletor moved or cheaper; new Autostep, Smelting, Emerald and Haste Talismans, Experience Ring, Lightning Rods, Spiked Talisman and Ring, Fish Affinity Ring to Heirloom, Wolf Artifact, Ethologist Artifact (the Hunter line's new name), Four-leaf Clover; Liquid Tuning; Healing line moved to Zombie Slayer III and VI; Clover Helmet disabled, trade it with `/reclaim` |
+| 2026-12-08 | 0.28 | Mine Affinity, Scavenger, Magnetic, Emerald, Haste, Experience and Deletor moved or cheaper; new Autostep, Smelting, Emerald and Haste Talismans, Experience Ring, Lightning Rods, Spiked Talisman and Ring, Fish Affinity Ring to Heirloom, Wolf Artifact, Ethologist Artifact (the Hunter line's new name), Four-leaf Clover; Liquid Tuning; Healing line moved to Zombie Slayer III and VI; Clover Helmet disabled, trade it with `/reclaim`; Sea Creature Talisman from Sponge III to IV and from 18 Sponge to 8 Enchanted Sponge (MCW, not in the notes) |
 | 2026-12-15 | | The bag now shows the right source for the Scavenger Talisman |
 
 ## For the mod
 
 - **Built:** the Accessory helper `items.accessories` ranks missing pieces, upgrades and recombobulators by coins per AP ([prices.md](../../prices.md)).
-- **To correct there:** Special and Very Special give 0 AP, not 3 and 5, and the Rift Prism is a Rare worth 8 that takes a recombobulator, not a fixed 11 (0.27.3 notes).
+- **Corrected there since the first version of this guide:** Special and Very Special give 0 AP, and the Rift Prism is an ordinary Rare.
+- **To check there:** the bundled recipes of the Sea Creature Talisman (18 Sponge) and Ring (6 Sponge and 2 Enchanted) are probably the old ones, which makes the line look almost free in coins per AP.
+  One look at the recipe in the game decides: 8 and 16 Enchanted Sponge by MCW.
 - **Slot cost in the ranking:** with a full bag, add the next Jacobus price to a new accessory, not to an upgrade.
 - **Quest line:** the table of step 1 is a ready list for "first 100 Accessory Power".
 - **Reminder:** Elizabeth's next free slot upgrade is ready to start.
@@ -272,7 +286,8 @@ Rough goals per dungeon floor are in [gear-progression.md](gear-progression.md#a
 
 ## Open questions
 
-No source settles these; none changes what to do.
+None of these changes the order.
 
-1. The exact maximum AP after 0.28. Our 2,256 comes from item data and was never seen in the game.
-2. The Sea Creature Talisman (3 AP, 18 Sponge) unlocks at Sponge IV in the item data and at Sponge III on MCW.
+1. **Whether the six small Compactors take a recombobulator.** No source says so. It decides between about 2,250 and 2,260 AP at the very top, and it is 12 AP for you: put one in an Anvil with a Recombobulator 3000 and look at the result before you take it.
+2. **The Sea Creature recipes.** MCW dates the change to 0.28, but the patch notes do not list it and the item data still has the old recipe. Three things speak for MCW: the collection list confirms its
+   new tier (Sponge IV), the item file got only that tier in its 0.28 update, not a new recipe, and MCW's total for the Artifact (14,080 Sponge) fits 8, 16 and 64 Enchanted Sponge.
