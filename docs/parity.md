@@ -127,8 +127,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 102 | ah-gems-left | The auction listing panel says which gems in the item are worth more than their removal fee. features/items. Brief: ah-gems-left.md | #1532 | done: PR #1535 |
 | 103 | nucleus-bring | The Mining card says what a Nucleus run still needs you to bring: Jungle Key, Goblin Egg, Apparatus or robot parts. features/mining. Brief: nucleus-bring.md | #1536 | done: PR #1538 |
 | 104 | museum-goal | Museum panel names the next milestone that opens something and the cheapest donations that reach it; the experiments show where XP stops. features/items. Brief: museum-goal.md | #1537 | done: PR #1538 |
-| 105 | login-card-dropped | A notice the login card withheld on a visit is no longer lost by a second warp. api, features/everyday. Brief: login-card-dropped.md | #1551 | codex |
-| 106 | farm-pest-cost | The Garden card says what living pests cost in fortune, and the contest reminder names the plot of your farm. features/garden. Brief: farm-pest-cost.md | #1552 | codex |
+| 105 | login-card-dropped | A notice the login card withheld on a visit is no longer lost by a second warp. api, features/everyday. Brief: login-card-dropped.md | #1551 | done: PR #1553 |
+| 106 | farm-pest-cost | The Garden card says what living pests cost in fortune, and the contest reminder names the plot of your farm. features/garden. Brief: farm-pest-cost.md | #1552 | done: PR #1553 |
 
 ## Milestones
 
@@ -192,7 +192,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
-- 2026-12-27 00:35: nothing to land, no open PR. Started login-card-dropped (#1551, a bug found after PR #1550) and farm-pest-cost (#1552, from the paper sessions of batch 9) with Codex. Removed the merged farm-mayor-badge worktree.
+- 2026-12-27 01:05: PR #1553 merged: login-card-dropped (#1551, a fix found after PR #1550) and farm-pest-cost (#1552, from the paper sessions of batch 9), both Codex. Local gate (15,251 tests), GitHub CI and its client game test green; not played live. The worktrees of these two and of farm-mayor-badge are removed. Nothing further started. 615 parity features merged.
 - 2026-12-26 20:22: PR #1547 merged: farm-mayor-badge (#1546, Codex). Local gate (15,122 tests), GitHub CI and its client game test green; mayors in the Visitor's Logbook are not recorded yet. Nothing started: every open row waits for Marc, Lucas, a recording or an outside service. 614 parity features merged.
 - 2026-12-26 19:45: nothing to land, no open PR. The re-checked mayors guide (PR #1545) brought one ready gap: nobody shows which mayors still count for the Voter's Badges. Started farm-mayor-badge (#1546) with Codex. Nothing else is ready.
 - 2026-12-26 12:20: PR #1544 merged: pest-kill-coins (#1543, Codex). Local gate (15,117 tests), GitHub CI and its client game test green; the 1 coin a kill comes from the wiki, not from a recording. Nothing further started: every open row waits for Marc, Lucas, a recording or an outside service. 613 parity features merged.
