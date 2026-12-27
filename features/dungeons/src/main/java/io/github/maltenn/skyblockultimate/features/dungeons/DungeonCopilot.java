@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -36,6 +39,16 @@ public final class DungeonCopilot implements Feature {
 
     // Fresh feature instance on each activation. Keep only the last visible id per client session.
     private static final Map<Values, String> BASELINES = new WeakHashMap<>();
+    /** What the chat said about this run. It waits out a disconnect, which makes the player a ghost. */
+    private static final class Heard {
+        private WayBack.Run run = WayBack.Run.NEW;
+    }
+
+    private static final KeptRun<Heard> RUN = new KeptRun<>();
+    private final RunClock run = new RunClock();
+    private Heard heard = new Heard();
+    private InstantSource clock;
+    private ValuePublisher<WayBack.Run> back;
     private final Set<String> ready = new HashSet<>();
     private boolean countdown, started, dirty = true;
     private String stage = "", blood = "", baseline;
@@ -57,7 +70,9 @@ public final class DungeonCopilot implements Feature {
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        steady = new CopilotSteady(context.service(InstantSource.class));
+        steady = new CopilotSteady(clock = context.service(InstantSource.class));
+        RUN.open(context);
+        back = context.own(values.publish(WayBack.Run.KEY));
         baseline = BASELINES.remove(values);
         step = context.own(values.publish(STEP));
         text = context.own(values.publish(TEXT));
@@ -96,9 +111,27 @@ public final class DungeonCopilot implements Feature {
         context.own(chat.on(owner, DungeonCallouts.BLOOD_DONE, m -> blood("done")));
         context.own(chat.on(owner, SplitCues.ENTRY, m -> stage("boss")));
         context.own(chat.on(owner, SplitCues.END, m -> stage("done")));
+        context.own(chat.on(owner, SplitCues.START, m -> heard(WayBack.Run.NEW)));
+        context.own(chat.on(owner, WayBack.FAIRY, m -> heard(new WayBack.Run(heard.run.fairies() + 1, heard.run.over()))));
+        // A lost run ends with its score alone.
+        context.own(chat.on(owner, DungeonStats.TEAM_SCORE, m -> heard(new WayBack.Run(heard.run.fairies(), true))));
+        context.on(SidebarChanged.class, e -> sidebar(e.sidebar()));
+        sidebar(context.service(SkyblockState.class).sidebar());
         context.scheduler().every(1, () -> {
             if (dirty || steady.pending()) reevaluate();
         });
+    }
+
+    private void sidebar(Sidebar sidebar) {
+        boolean known = run.floor() != null;
+        if (run.update(DungeonText.lines(sidebar)) && known) heard = new Heard();
+        heard = RUN.sync(values, run, clock.millis(), heard);
+        back.set(heard.run);
+    }
+
+    private void heard(WayBack.Run now) {
+        heard.run = now;
+        back.set(now);
     }
 
     private void reset() {
@@ -125,7 +158,7 @@ public final class DungeonCopilot implements Feature {
                 settings.get(TARGET_SCORE), settings.get(BOSS), settings.get(CHESTS), settings.get(DISTANCES));
         var state = CopilotState.read(values, options, countdown, ready, started, stage, blood);
         var next = CopilotRules.choose(state);
-        shown = steady.update(next, shown != null && state.dungeon() && !state.ghost() && shown.applies().test(state));
+        shown = steady.update(next, shown != null && CopilotRules.holds(shown, state));
         if (shown == null) {
             if (next == null) previous = "";
             if (rendered != null) {

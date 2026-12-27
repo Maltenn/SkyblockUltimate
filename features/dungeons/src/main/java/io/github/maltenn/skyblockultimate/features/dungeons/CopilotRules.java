@@ -147,9 +147,16 @@ final class CopilotRules {
                         : " · " + ChestProfitCard.number(s.profit()) + " profit")));
 
     static Rule choose(CopilotState s) {
-        if (s.dungeon() && !s.ghost()) {
-            for (var rule : RULES) if (rule.applies().test(s)) return rule;
-        }
+        for (var rule : rules(s)) if (rule.applies().test(s)) return rule;
         return null;
+    }
+
+    /** A dead player only hears how to come back. */
+    private static List<Rule> rules(CopilotState s) {
+        return !s.dungeon() ? List.of() : !s.ghost() ? RULES : s.back() != null ? WayBack.RULES : List.of();
+    }
+
+    static boolean holds(Rule rule, CopilotState s) {
+        return rules(s).contains(rule) && rule.applies().test(s);
     }
 }

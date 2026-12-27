@@ -149,6 +149,52 @@ class CopilotReplayTest {
         key();
         expect("Open the Wither door · 4 m");
         game.accept(chat(" ☠ Player2 was killed by Crypt Lurker and became a ghost."));
+        expect("You come back when the boss starts");
+        game.accept(chat(" ❣ Player2 was revived by Player1!"));
+        expect("Open the Wither door · 4 m");
+    }
+
+    private void dies() {
+        board("10s");
+        game.accept(chat(SplitCues.START.examples().getFirst()));
+        game.accept(new Facts.Entities("Player2", 0, 64, 0, List.of()));
+        game.accept(chat(" ☠ Player2 was killed by Crypt Lurker and became a ghost."));
+    }
+
+    private void stones(int own, int mate) {
+        var lines = new ArrayList<>(tab("50", 4, 3, 1).entries());
+        lines.add(3, GameText.of(" Revive Stones: " + own));
+        lines.add(2, GameText.of(" Revive Stones: " + mate));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
+    }
+
+    @Test void ownStoneThenTheMates() {
+        stones(1, 1);
+        dies();
+        expect("Your Revive Stone brings you back");
+        stones(0, 1);
+        expect("Ask Player1 for a Revive Stone");
+        game.accept(chat(SplitCues.ENTRY.examples().getFirst()));
+        expect("Ask Player1 for a Revive Stone");
+        stones(0, 0);
+        expect("");
+    }
+
+    @Test void aGhostHearsNothingAfterTheRun() {
+        stones(0, 0);
+        dies();
+        expect("You come back when the boss starts");
+        game.accept(chat(DungeonStats.TEAM_SCORE.examples().getFirst()));
+        expect("");
+    }
+
+    @Test void aWarpEndsTheLine() {
+        stones(1, 0);
+        dies();
+        expect("Your Revive Stone brings you back");
+        location("hub");
+        expect("");
+        location("dungeon");
         expect("");
     }
 

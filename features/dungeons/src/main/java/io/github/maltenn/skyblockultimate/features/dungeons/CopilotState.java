@@ -7,7 +7,7 @@ import java.util.List;
 record CopilotState(boolean dungeon, String stage, boolean bloodDone, String floor, boolean started,
         String key, Long witherKeys, Boolean bloodKey, String door, Double distance,
         String phase, Long left, Long puzzles, String names, Long score, String rank,
-        Long secrets, Long crypts, String mimic, Boolean prince, String role, Long dead, boolean ghost,
+        Long secrets, Long crypts, String mimic, Boolean prince, String role, Long dead, boolean ghost, WayBack back,
         String p3, String task, Double taskDistance, String gate, String dragon, String relic,
         String livid, String chest, Long profit, Long unopened, Boolean mapBlood, String room,
         String roomState, boolean countdown, boolean ready,
@@ -63,18 +63,22 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             SpeedrunRoles.TASK,
             BossStep.KEY,
             BossGuide.ABILITY,
-            LeapCount.COUNT);
+            LeapCount.COUNT,
+            RolePlanner.View.KEY,
+            WayBack.Run.KEY);
 
     static CopilotState read(ValueReader v, Options options, boolean countdown, java.util.Set<String> ready,
                              boolean started, String stage, String blood) {
-        var me = v.get(MapMarks.ROSTER).stream().flatMap(r -> r.mates().stream())
-                .filter(TeamBook.Mate::self).findFirst();
+        var team = v.get(MapMarks.ROSTER).map(MapMarks.Roster::mates).orElse(List.of());
+        var me = team.stream().filter(TeamBook.Mate::self).findFirst();
+        var ghost = me.filter(m -> m.state() == TeamBook.State.DEAD);
+        String at = v.get(DungeonCard.STAGE).orElse(stage), floor = v.get(DungeonRun.FLOOR).orElse("");
         String phase = v.get(BloodCamp.PHASE).orElse(blood);
         return new CopilotState(
             Islands.id(v.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon"),
-            v.get(DungeonCard.STAGE).orElse(stage),
+            at,
             v.get(DungeonCard.BLOOD_DONE).orElse(phase.equals("done")),
-            v.get(DungeonRun.FLOOR).orElse(""),
+            floor,
             started || v.get(DungeonRun.SECONDS).orElse(0L) > 0,
             v.get(DoorKeys.KEY_STEP).orElse(""),
             v.get(DoorKeys.WITHER_KEYS).orElse(null),
@@ -93,7 +97,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(DungeonSpecial.PRINCE_KILLED).orElse(null),
             v.get(Teammates.MY_CLASS).orElse(""),
             v.get(Teammates.DEAD).orElse(null),
-            me.map(m -> m.state() == TeamBook.State.DEAD).orElse(false),
+            ghost.isPresent(),
+            ghost.map(m -> WayBack.read(v, m, team, at, floor)).orElse(null),
             v.get(GoldorTasks.STATE).orElse(""),
             v.get(GoldorTasks.NEAREST).orElse(""),
             v.get(GoldorTasks.NEAREST_DISTANCE).orElse(null),
