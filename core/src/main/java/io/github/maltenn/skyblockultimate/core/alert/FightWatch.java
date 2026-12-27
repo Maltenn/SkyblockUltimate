@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.alert;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -28,6 +29,13 @@ public final class FightWatch {
         values.observe(SkyblockValues.SERVER, ignored -> update());
         triggers.listen(Id.of("dungeon.run_finished"), ignored -> ended());
         triggers.listen(Id.of("kuudra.run_done"), ignored -> ended());
+    }
+
+    /** The end of a run, read here: the features that also tell it can be switched off. */
+    public void chat(String line) {
+        if (endedOn != null) return;
+        var end = InFight.dungeon(values) ? InFight.TEAM_SCORE : InFight.kuudra(values) ? GuidePatterns.KUUDRA_DOWN : null;
+        if (end != null && end.compiled().matcher(line).matches()) ended();
     }
 
     public void sidebar(Sidebar sidebar) {

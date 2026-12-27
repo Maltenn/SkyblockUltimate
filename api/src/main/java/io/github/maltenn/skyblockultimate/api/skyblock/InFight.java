@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 
@@ -16,6 +17,11 @@ public final class InFight {
     public static final String SLAYER = "slayer boss";
     /** One of the three, or absent. */
     public static final ValueKey<String> WHAT = ValueKey.of("player.fight", String.class);
+
+    /** The end of a dungeon run, also of a failed one. Source: Skyblocker DungeonManager.java, Odin ExtraStats.kt; OBSERVED */
+    public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
+            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)\\s?(?:\\(NEW RECORD!\\))?\\s*$",
+            "                         Team Score: 287 (S)", "Team Score: 300 (S+)", "  Team Score: 317 (S+) (NEW RECORD!)");
 
     private InFight() {
     }
