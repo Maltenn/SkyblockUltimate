@@ -190,6 +190,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-26 19:45: nothing to land, no open PR. The re-checked mayors guide (PR #1545) brought one ready gap: nobody shows which mayors still count for the Voter's Badges. Started farm-mayor-badge (#1546) with Codex. Nothing else is ready.
 - 2026-12-26 12:20: PR #1544 merged: pest-kill-coins (#1543, Codex). Local gate (15,117 tests), GitHub CI and its client game test green; the 1 coin a kill comes from the wiki, not from a recording. Nothing further started: every open row waits for Marc, Lucas, a recording or an outside service. 613 parity features merged.
 - 2026-12-26 11:47: nothing landed yet, no finished worker or open PR waited. The Garden guide's re-check (PR #1542) showed that Pest profit counts other income as kill coins. Started pest-kill-coins (#1543) with Codex. Nothing else is ready.
 - 2026-12-26 10:18: PR #1541 merged: perf-close-particles (#1540, Codex). Local gate, GitHub CI and its client game test green; not checked on Hypixel. Issue closed. Nothing started: every open row waits for Marc, Lucas, a recording or an outside service. 612 parity features merged.
@@ -927,6 +928,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-pest-alert | Pest threshold notification | SH | done | high | S | done | Configurable count-based title. |
 | farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | done | PR #343 (#333). Needs recording. Plot numbers exist without dedicated world markers. |
 | farm-pest-profit | Pest drops and profit | SH | missing | med | M | done | #618, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:15. Track vacuum loot and hourly returns. |
+| farm-mayor-badge | Voter's Badge progress: mayors served | own | missing | med | M | codex | #1546, started 2026-12-26 19:45. `garden.mayor_badge`: served mayors per profile from the Logbook, the offer menu and chat; text in menus only, with the Bachelor's Rose hint on the mayor in office. That mayors stand in the Logbook needs a recording. |
 | pest-kill-coins | Pest profit without wrongly counted kill coins | SH | partial | med | S | done | #1543, PR #1544. Fix in `garden.pest_profit`: the window, its two settings and its value are gone, the all-time total leaves out what was booked. A kill pays 1 coin since 0.27.2 (Garden guide, PR #1542), so the 1,000 to 10,000 coin window can only catch other income. |
 | farm-pest-traps | Full and empty pest trap warnings | SH | done | high | S | done | Existing trap status reader and alerts. |
 | farm-spray | Spray, repellent and attractant details | SH | partial | high | S | done | PR #309 (#305). garden.sprays with spray advice; needs recording. |
