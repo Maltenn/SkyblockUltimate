@@ -86,6 +86,20 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
         return Optional.empty();
     }
 
+    /** Visitor history is useful even when the price or reward lines cannot be read. */
+    static Optional<String> visitor(Menu menu) {
+        if (menu.items().isEmpty()) return Optional.empty();
+        var accept = ACCEPT.compiled().matcher("");
+        var required = REQUIRED.compiled().matcher("");
+        for (MenuItem item : menu.items()) {
+            if (accept.reset(item.name()).matches()) return Optional.of(visitor(menu, ""));
+            for (String line : item.lore()) {
+                if (required.reset(line.strip()).matches()) return Optional.of(visitor(menu, ""));
+            }
+        }
+        return Optional.empty();
+    }
+
     private static String visitor(Menu menu, String waiting) {
         String title = clean(menu.title());
         for (MenuItem item : menu.items()) {

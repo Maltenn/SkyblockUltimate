@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 374 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 375 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 87 texts, 46 of them among the 68 that most players meet.
+14 stops, about 67 minutes. It can settle 88 texts, 46 of them among the 68 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -436,7 +436,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (81, 5 off by default)
+### Rare or end-game (82, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -482,6 +482,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Daily Forest Lottery | Honeyhives refill 20% faster. | Have the Beekeeper perk and wait for a new SkyBlock day (`foraging.lottery`) | Beekeeper row stays empty |
 | Critter Capsules | Catch line of a Masterful capsule | Catch a critter with a Masterful Critter Capsule (`foraging.capsule`) | Capsule card does not count the catch |
 | Critter Safari | A capsule can hit the Doomspiral 6.7 seconds after it appears, and about 5 seconds after it got enraged | Summon the Doomspiral and throw when it says Catch now (`foraging.safari`) | Catch now shows too early or too late |
+| Voter's Badge progress | Mayor entries with Times Visited and Offers Accepted in the Visitor's Logbook | Open every Logbook page after serving a mayor (`garden.visitors`) | Badge history may need offers or acceptance chat to fill in |
 | DNA Analyzer solver | Phantomleaf DNA, DNA Strand | Open the DNA Analyzer for a crop (`garden.dna_analyzer`) | No swap hints in the DNA Analyzer |
 | Garden shops | InfiniVacuum™ as a cost | Open Pesthunter's Wares and hover the vacuums (`garden.garden_shops`) | A Pesthunter trade that costs a vacuum has no value |
 | Races and parkours | PRECURSOR RUINS RACE 00:05.443, and the item that cancels a race | Run one Dungeon Hub race (`dungeons.races`) | The race and its time are not seen |

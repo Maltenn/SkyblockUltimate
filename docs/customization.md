@@ -187,6 +187,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) | Waiting rewards, estimated medals and crop history | `garden.contest_rewards` with `enabled`, `panel`, `hover`, `tint`, `slot_text`, `rows`, `guess` |
 | [Contest medal pace](garden.md#contest-medal-pace-gardencontest_medals) | Live placement, projected bracket, required pace and saved targets | `garden.contest_medals` with `enabled`, `card`, `target`, `reached_line`, `panel`, `history` |
+| [Voter's Badge progress](garden.md#voters-badge-progress-gardenmayor_badge) | Mayor visitors served, next badge and rose invitations | `garden.mayor_badge.enabled` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
@@ -2619,6 +2620,13 @@ There is no HUD card or alert.
 
 [Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
 lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.
+
+## Garden mayor visitors
+
+`garden.mayors_served` counts distinct mayors served on this profile. `garden.mayors_missing`
+lists only names with zero accepted offers, separated by commas. An empty list can mean
+some names are still unread. `garden.mayor_served` fires once for a new chat-confirmed
+acceptance with `name` (without Mayor) and `count` (new total). Reading history stays silent.
 
 ## Garden tool values
 

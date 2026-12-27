@@ -8294,6 +8294,7 @@
             "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
+            "Do mayors appear with Offers Accepted in the Logbook?",
             "Any chat line after refusing (text unknown)"
           ],
           "features": [
@@ -8308,6 +8309,7 @@
             "garden.visitor_value",
             "garden.visitor_stock",
             "items.sack_contents",
+            "garden.mayor_badge",
             "garden.visitor_log"
           ]
         },

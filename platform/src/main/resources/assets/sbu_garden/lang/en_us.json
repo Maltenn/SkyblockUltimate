@@ -1,4 +1,7 @@
 {
+  "skyblockultimate.feature.garden.mayor_badge": "Voter's Badge progress",
+  "skyblockultimate.feature.garden.mayor_badge.desc": "See which mayors you have served and who you can invite from the Calendar.",
+  "skyblockultimate.feature.garden.mayor_badge.words": "voter's badge mayor visitor bachelor's rose garden logbook votes",
   "skyblockultimate.feature.garden.tool_level": "Farming tool level",
   "skyblockultimate.feature.garden.tool_level.desc": "Time to your tool's next level, and what it needs when it stops leveling.",
   "skyblockultimate.feature.garden.tool_level.words": "hoe xp, hoe exp, dicer level, overclocker 3000, overclock, tool exp capsule, overflow, max level",

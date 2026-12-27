@@ -1578,6 +1578,8 @@ garden.look_state	State of your look
 garden.mantid_next_count	Stacks that end next
 garden.mantid_next_seconds	Time until the next stacks end
 garden.mantid_stacks	Mantid stacks
+garden.mayors_missing	Mayors confirmed unserved
+garden.mayors_served	Different mayors served
 garden.medals_bronze	Your bronze medals
 garden.medals_gold	Your gold medals
 garden.medals_silver	Your silver medals
@@ -3763,6 +3765,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.look_off	You look the wrong way for this crop
 !garden.look_saved	You save the look for a crop
 !garden.mantid_ending	Mantid stacks end soon
+!garden.mayor_served	You serve a new mayor in the Garden
 !garden.milestone.soon	A crop milestone is close
 !garden.milestone.tier_up	You reach a crop milestone
 !garden.mouse_lock_off	The mouse lock is turned off
