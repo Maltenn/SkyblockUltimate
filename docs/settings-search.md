@@ -125,7 +125,7 @@ Features stay on; their loud parts start off. What Marc picked in `decisions.md`
 ### One line at a time
 
 There is one line above the action bar. A new line waits until the one on screen was there for 1.5 seconds, at most three
-wait, and one that waited five seconds is dropped. The same words from the same feature with another number take the place of
+wait, and one that waited five seconds is dropped, or later if a long urgent line was in the way. The same words from the same feature with another number take the place of
 the old ones. The narrator reads a line when it shows. `/sbu recent` also lists what was dropped.
 
 `Alerts.urgent` shows at once and keeps all of its time. A line it cuts off comes back after it. Use it only for:
@@ -147,7 +147,7 @@ A run ends with its score, not with the warp away. Do not keep a list of busy is
   "While you fought", three pieces at most and how many more there are. It makes one sound if a piece asked for one.
 - Call `Alerts.settled(key)` when the news is over: collected, claimed, bid again, price gone, menu opened.
 - The words must still be true half an hour later: no "in 40m". A feature with a running number waits itself with `InFight.now`.
-- It is kept per profile and through warps, not when the game closes. What must not be lost also stands on a card.
+- It is kept per profile and through warps, and while the connection is gone, not when the game closes. What must not be lost also stands on a card.
 - Not held: a timer the player set, an auction the player leads that is ending, and everything about the fight itself.
 - Hypixel's own line said it already: outside a fight stay silent, in a fight `hold` it.
 

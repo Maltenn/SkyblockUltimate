@@ -25,7 +25,7 @@ final class HeldNews {
     private static final int WIDTH = 80;
     /** Checks, one a second, after a fight: drops and the score come first, and a sidebar can blink. */
     private static final int SETTLE = 3;
-    /** The same where no island is known: between two islands, or off SkyBlock. */
+    /** The same in a lobby or in Limbo: the way back into SkyBlock can lead through there. */
     private static final int SETTLE_ELSEWHERE = 10;
 
     record Piece(String feature, String words, boolean sound) {
@@ -73,7 +73,10 @@ final class HeldNews {
                 calm = 0;
                 return;
             }
-            if (++calm < (values.get(SkyblockValues.ISLAND).isPresent() ? SETTLE : SETTLE_ELSEWHERE)) return;
+            boolean island = values.get(SkyblockValues.ISLAND).isPresent();
+            // Between two islands, or the connection is gone: nobody would read it on the title screen.
+            if (!island && values.get(SkyblockValues.LOBBY).isEmpty() && values.get(SkyblockValues.LIMBO).isEmpty()) return;
+            if (++calm < (island ? SETTLE : SETTLE_ELSEWHERE)) return;
         }
         watch.close();
         watch = null;
