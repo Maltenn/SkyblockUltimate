@@ -169,8 +169,11 @@ class GearUpgradesTest {
         assertTrue(drawn().contains("Gear upgrades"), "the game sends the armor again after a warp");
     }
 
+    /** The storage search reads the equipment too. */
     private void equipmentOff() {
-        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        for (String id : List.of("items.equipment", "items.storage")) {
+            game.kernel().settings().set(Setting.toggle(id + ".enabled", true), false);
+        }
         game.kernel().features().refresh();
         game.ticks(2);
     }

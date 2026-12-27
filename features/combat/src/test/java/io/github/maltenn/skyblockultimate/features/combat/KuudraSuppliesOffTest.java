@@ -80,8 +80,9 @@ class KuudraSuppliesOffTest {
         assertEquals("fuel", values.get(KuudraSupplies.PHASE).orElseThrow());
     }
 
+    /** Carries a Fuel Cell with the overview as the only one that reads the run. */
     private void fuel(int tier) {
-        off("combat.kuudra_supplies");
+        off("combat.kuudra_supplies", "combat.kuudra_build", "combat.kuudra_danger", "combat.kuudra_fresh", "combat.kuudra_health");
         enter("mini1A");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T" + tier + ")"))));
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
