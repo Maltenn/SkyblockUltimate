@@ -172,7 +172,9 @@ class TermNewsTest {
 
     @Test
     void inARunItWaits() {
-        now = HANDOVER.minusSeconds(20);
+        now = HANDOVER.minusSeconds(60);
+        warp("hub", APPLE);
+        seconds(40); // The login card of this long absence has nothing to tell and is over.
         warp("dungeon", APPLE);
         seconds(40);
         lines.clear();
@@ -186,10 +188,28 @@ class TermNewsTest {
     }
 
     @Test
+    void aLoginStraightIntoARunLeavesItToTheCard() {
+        now = HANDOVER.minusSeconds(20);
+        warp("dungeon", APPLE);
+        seconds(40);
+        lines.clear();
+        next();
+        seconds(5);
+        assertEquals(List.of(), rows(), "not in the run");
+        warp("hub", APPLE);
+        seconds(20);
+        assertTrue(rows().contains("New mayor Cole + Paul"), rows()::toString);
+        frame();
+        seconds(80);
+        assertEquals(List.of(), rows());
+        assertEquals(List.of(), mayorLines(), "told once, by the card");
+    }
+
+    @Test
     void aShortAbsenceBringsTheLineAndTheSwitchSilencesIt() {
         now = HANDOVER.minusSeconds(300);
         warp("hub", APPLE);
-        seconds(2);
+        seconds(40); // As above: from here on only the ten minutes count.
         lines.clear();
         now = HANDOVER.plusSeconds(600);
         next();
