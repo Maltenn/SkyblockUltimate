@@ -1747,11 +1747,14 @@ public final class SettingsPage {
         private boolean makesWay(QuietButton button) {
             boolean hud = showsHud();
             boolean changed = showsChanged();
-            if (context == null || !hud && !changed) {
+            // Beside the list of areas it only takes the room that is left. Who searches for it gets it.
+            boolean said = !query.isEmpty() && showsRecent();
+            if (context == null || !hud && !changed && !said) {
                 return false;
             }
             float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
-                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0) - (canUndo() ? width(undoButton) : 0);
+                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0)
+                    - (said ? width(recentButton) : 0) - (canUndo() ? width(undoButton) : 0);
             return left < (button == tourButton ? width(tourButton) : 0);
         }
 
