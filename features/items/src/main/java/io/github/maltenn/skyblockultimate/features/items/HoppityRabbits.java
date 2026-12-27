@@ -315,7 +315,7 @@ public final class HoppityRabbits implements Feature {
         burst++;
         tracker.add("hitman_claims", 1);
         if (hitman != null) {
-            hitman = hitman.claim();
+            hitman = hitman.claim(now);
             save();
             publish(now, true);
         }

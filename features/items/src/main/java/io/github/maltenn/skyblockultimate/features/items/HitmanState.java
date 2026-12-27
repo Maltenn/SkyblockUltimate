@@ -20,8 +20,10 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
                 || claims < 0 || slotCosts.stream().anyMatch(c -> c <= 0)) throw new IllegalArgumentException();
     }
 
-    HitmanState claim() {
-        return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, allSlotsAt, slotCosts, claims + 1);
+    /** The slot of an opened egg rests, after those that rest already. The factory page then gives the real time. */
+    HitmanState claim(Instant now) {
+        var rested = allSlotsAt.filter(now::isBefore).orElse(now).plusSeconds(SLOT_SECONDS);
+        return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, Optional.of(rested), slotCosts, claims + 1);
     }
 
     long eggsNow() { return Math.max(0, eggs - claims); }

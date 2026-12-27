@@ -1804,7 +1804,7 @@ the menu or switching worlds or profiles discards the watch. Catch totals and go
 are tracked per profile, with the current session shown in the panel.
 
 The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
-until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
+and rests its slot for 20 minutes, after those already resting, until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
 at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
 
