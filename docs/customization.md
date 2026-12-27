@@ -2172,6 +2172,14 @@ Party fires `party.joined`, `party.left`, `party.ended`, `party.leader_changed`,
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
 
+**Two Minecraft accounts in one co-op** share the profile id but not their numbers. The first account that joins the
+profile keeps the plain file; `<profile id>.owner` beside it holds its uuid. Any other account gets
+`<profile id>_<start of its uuid>.json`, and its pets, quivers and everything else kept per profile go by that key too. An
+account that is unknown or offline uses the plain file and never becomes its owner. When a second account comes for the
+first time, a chat line offers **Copy theirs** (`/sbu tracker copy`): its next game start begins with a copy of the first
+one's numbers, and its own file stays beside it as `….before-<time>.json`. `/sbu tracker copy no` takes that back.
+The first account's file is only read.
+
 ### Bloodfiend rules
 
 Prefix each value and trigger with `slayer.vampire_`. For example, `slayer.vampire_steak`
@@ -2618,7 +2626,8 @@ defaults to 7 and dims only the age. `items.island_chests_known` counts remember
 while the profile is unknown. A saved observation fires `items.island_chest_saved` with
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
-There is no HUD card or alert.
+There is no HUD card or alert. `items.island_chests.changes` (on) shows what changed in a co-op chest
+[since your last look](prices.md#since-your-last-look); `changes_worth` is the least worth of what is gone (100,000).
 
 [Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
 lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.

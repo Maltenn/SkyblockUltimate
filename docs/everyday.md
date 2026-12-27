@@ -1182,7 +1182,8 @@ Manage Auctions is the truth: every page you open replaces what was known of it.
 for collecting, and are left out while one auction only ran out of time, as only the menu says whether it sold. No text is
 known for taking an unsold item back, so opening that auction counts as done; Manage Auctions brings it back if it was not.
 Saved per profile, forgotten after 14 days without a look. Bids you won are not counted. Values: `auctions.to_collect` and
-`auctions.to_collect_coins`.
+`auctions.to_collect_coins`. In a co-op anybody can collect for all. There the card says "Seen 2d ago" instead of "To collect"
+once the oldest of them was seen a day ago or more, and `auctions.to_collect_seen_days` has the days. Manage Auctions makes it sure again.
 
 ## Waiting for you (`everyday.waiting`)
 
@@ -1228,7 +1229,7 @@ With the feature or the card switched off they all speak as before.
 
 **What it knows.** Other features' values, nothing of its own, so a feature that is off has no row. Unknown means no row. Times go on by the
 clock while you are away; minions say `~`, since somebody may have emptied one, and only minions you opened in the last 30 days
-count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
+(one day in a co-op) count, without a hopper and without an unread chest beside them. The free Forge slots need the Forges widget in the tab list
 once. Kat counts as free from the moment you collect a pet until you open her menu again: no text says that she took one. Things given up are left out: the
 Composter after a week, the Forge after two, shop upgrades after a month. Visitors are left out, as they are only known in the Garden.
 
