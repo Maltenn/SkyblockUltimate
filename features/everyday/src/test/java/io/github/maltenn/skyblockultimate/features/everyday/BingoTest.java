@@ -349,7 +349,8 @@ class BingoTest {
             assertFalse(guide.how().isBlank());
             assertFalse(guide.how().contains("SkyHanni"), guide::how);
             // Gone with 0.28 or before: tools/bingo/guide_fixes.py.
-            for (String old : List.of("Mining 12", "Mining Level 12", "Fishing Minion", "fishing minion", "Dirt Bottle", "Sunder", "opper"))
+            for (String old : List.of("Mining 12", "Mining Level 12", "Fishing Minion", "fishing minion", "Dirt Bottle", "Sunder", "opper",
+                    "Gravel Skeleton", "Gold Mine", "Gardening Hoe", "2.5k Ore Blocks", "do count", "Farm Suit", "all 6 Talismans"))
                 assertFalse((guide.was() + guide.how()).contains(old), guide::how);
         }
         assertEquals(List.of("one two", "three"), BingoGuides.wrap("one two three", 7, 9));
