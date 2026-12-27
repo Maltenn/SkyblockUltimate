@@ -566,12 +566,11 @@ class WaitingTest {
 
     @Test
     void auctionsACoopMemberMayHaveCollected() {
-        other("auctions.to_collect", 1L);
-        other("auctions.to_collect_coins", 812_000_000L);
-        other("auctions.to_collect_seen_days", 2L);
+        game.warp("coop1", "hub", "Apple (Co-op)", APPLE);
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 812,000,000 coins CLICK"), false));
         seconds(5);
-        away(60);
-        join(APPLE);
+        away(2 * 24 * 60);
+        game.warp("coop2", "hub", "Apple (Co-op)", APPLE);
         seconds(7);
         assertTrue(card().contains("Auctions 1 seen 2d ago · 812M"), card());
     }

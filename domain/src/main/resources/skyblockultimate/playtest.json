@@ -1288,7 +1288,7 @@
             "Open a single and a double. Move a diamond and close fast",
             "Run /sbu find diamond, break one chest and search again",
             "Visit a friend and open a chest",
-            "Co-op: close a chest, let a partner take something of worth, open it again"
+            "Co-op: a partner empties a chest you closed. Open it"
           ],
           "judge": [
             "Last move counted. Marks fit both halves and clear on break",

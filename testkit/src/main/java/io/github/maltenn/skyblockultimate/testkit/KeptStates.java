@@ -102,7 +102,10 @@ final class KeptStates {
     static synchronized void check(ReplayHarness game) {
         var walk = new KeptStates(game);
         List<String> held = new ArrayList<>();
-        for (Class<?> type : looked(game)) {
+        // Its list of all kept states comes last, so that a mistake is named after the class that keeps it.
+        var types = new ArrayList<>(looked(game));
+        if (types.remove(AcrossWarps.class)) types.add(AcrossWarps.class);
+        for (Class<?> type : types) {
             for (Field root : STATICS.computeIfAbsent(type, KeptStates::statics)) {
                 walk.follow(root).ifPresent(held::add);
             }
