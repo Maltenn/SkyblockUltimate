@@ -8,13 +8,16 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items"
 RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE")
 CLASSES = {"FARMING_TOOL": "hoe"}
+# Ids the project writes differently from Hypixel's item list (resources/skyblock/items, read 2026-12-21), which is
+# what an item in the game carries. A rebuild keeps them.
+IDS = {"DIAMOND_FROGGLES": "FROGGLES_DIAMOND", "GOLDEN_FROGGLES": "FROGGLES_GOLD", "SILVER_FROGGLES": "FROGGLES_SILVER"}
 
 
 def fits(types):
     if isinstance(types, dict):
         if set(types) != {"internalName"}:
             raise ValueError(f"unreadable types {types}")
-        return "ids:" + "|".join(sorted(types["internalName"]))
+        return "ids:" + "|".join(sorted(IDS.get(name, name) for name in types["internalName"]))
     return "|".join(CLASSES.get(t, t.lower()) for t in types.split("/"))
 
 

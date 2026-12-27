@@ -88,7 +88,10 @@ class ReforgeHelperTest {
     @Test void hoverAndRoll() {
         var tools = game.services().tooltips();
         assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Fabled +45 Strength, +40 Crit Damage"));
-        assertEquals(4, tools.lines(sword(""), true).size());
+        var held = tools.lines(sword(""), true);
+        assertEquals(2, held.size(), "one line, and one more with Shift: " + held);
+        assertTrue(held.getLast().text().matches(".* · Mining 22 · stone · or \\S+, \\S+"), held.getLast().text());
+        assertFalse(held.getLast().text().contains("Strength"), "the stats stand in the first line already");
         assertTrue(tools.lines(pet()).isEmpty());
         open("Anvil");
         assertFalse(show(sword("gentle"), false).contains("Target"));
@@ -123,7 +126,7 @@ class ReforgeHelperTest {
         var first = tools.lines(stack);
         assertTrue(first.getFirst().text().contains("Fabled"));
         assertEquals(first, tools.lines(stack));
-        assertEquals(4, tools.lines(stack, true).size());
+        assertEquals(2, tools.lines(stack, true).size());
         assertEquals(1, tools.lines(stack, false).size());
         var level = values.publish(MINING);
         level.set(5L);

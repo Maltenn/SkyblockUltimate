@@ -176,6 +176,11 @@ final class MissingUpgrades {
 
     /** Hypixel's item list names those that never take one, such as the Book of Progression and the Voter's Badges. */
     private static boolean recombobulates(SkyblockItem item, ItemUpgrades upgrades) {
+        var rarity = item.rarity().orElse(Rarity.COMMON);
+        // Nothing stands above Very Special. An accessory is recombobulated for its Accessory Power, and one that is
+        // Mythic already gains none: Special ones count for nothing (0.27.3).
+        if (rarity == Rarity.VERY_SPECIAL || ACCESSORIES.contains(plain(item.type()))
+                && AccessoryPower.recomb(rarity, item.id()) <= 0) return false;
         return upgrades == null || upgrades.facts(item.id()).flatMap(CatalogFacts::recombobulatable).orElse(true);
     }
 
@@ -198,12 +203,12 @@ final class MissingUpgrades {
     }
 
     /**
-     * An ordinary item that Malik can make a dungeon item takes no stars before that. The list gives those a
-     * Catacombs level, and five stars like every dungeon item.
+     * An ordinary item that Malik can make a dungeon item takes no stars before that. The item list names the price
+     * of that step: the Catacombs level it gives some of them is missing on others (Arack, the Zombie Sword), and
+     * the Axe of the Shredded has a level and takes stars as it is.
      */
     private static boolean unconverted(SkyblockItem item, ItemUpgrades upgrades) {
-        return !item.isDungeonItem() && item.stars() == 0 && upgrades.catacombsLevel(item.id()).isPresent()
-                && upgrades.starCosts(item.id()).size() == 5;
+        return !item.isDungeonItem() && item.stars() == 0 && upgrades.dungeonConvertible(item.id());
     }
 
     private static void stars(SkyblockItem item, Prices prices, ItemUpgrades upgrades, List<Missing> out) {

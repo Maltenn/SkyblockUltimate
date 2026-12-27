@@ -122,6 +122,23 @@ class GearUpgradesTest {
         assertFalse(drawn().contains("Hot Potato"));
     }
 
+    /** What was clicked is forgotten with a restart, the buy list is not: the row has to find its part there. */
+    @Test
+    void aPartListedBeforeARestartIsTakenOffNotAddedAgain() {
+        game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5; RECOMBOBULATOR_3000");
+        wear();
+        click(0);
+        click(5);
+        assertEquals("Coal:5", game.kernel().settings().get(ShoppingList.ITEMS), "one click takes it off");
+        click(5);
+        click(6);
+        assertEquals("Coal:5; RECOMBOBULATOR_3000:2", game.kernel().settings().get(ShoppingList.ITEMS));
+        // Taken off the buy list by hand in between: the rows follow the list, not what they remember.
+        game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5");
+        click(6);
+        assertEquals("Coal:5; RECOMBOBULATOR_3000", game.kernel().settings().get(ShoppingList.ITEMS));
+    }
+
     @Test
     void everyPieceInOneListCheapestFirst() {
         var prices = new FixedPrices();
@@ -148,6 +165,22 @@ class GearUpgradesTest {
         game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         wear();
         assertTrue(drawn().contains("Gear upgrades"), "the game sends the armor again after a warp");
+    }
+
+    /** A visit to the Equipment menu is asked for only while it would add something. */
+    @Test
+    void theEquipmentHintGoesWhenNothingIsUnread() {
+        wear();
+        click(0);
+        assertTrue(drawn().contains("Open /equipment"), "no slot was read yet: " + drawn());
+        var empty = new WornBook();
+        var slots = new java.util.EnumMap<WornKind, WornSlot>(WornKind.class);
+        for (var kind : WornKind.values()) slots.put(kind, WornSlot.EMPTY);
+        empty.apply("main", new WornReading("menu", slots), 5);
+        assertEquals(0, WornFacts.Gear.of(empty, "main").unread(), "read, and nothing worn");
+        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        game.kernel().features().refresh();
+        assertFalse(drawn().contains("Open /equipment"), "nobody reads the menu now: " + drawn());
     }
 
     /** The stack of the Equipment menu is gone when the inventory opens: its upgrades are kept in one line. */

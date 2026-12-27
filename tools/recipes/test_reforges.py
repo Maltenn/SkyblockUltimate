@@ -19,6 +19,13 @@ class ReforgesTest(unittest.TestCase):
             "odd\tOdd\tsword|rod\t\t\tcrit_chance=10\t\tcrit_chance=15\t\t\t\t",
             "warped\tWarped\tids:A|B\tWarped Stone\t26\t\t\tspeed=1\t\t\t\t"])
 
+    def test_ids_as_the_game_writes_them(self):
+        stones = {"ODDITY": {"reforgeName": "Geometric", "reforgeStats": {"RARE": {"speed": 1}},
+                             "itemTypes": {"internalName": ["FROGGLES", "DIAMOND_FROGGLES", "GOLDEN_FROGGLES", "SILVER_FROGGLES"]}}}
+        items = {"ODDITY": {"displayname": "Geometric Oddity", "lore": []}}
+        self.assertEqual(build({}, stones, items)[0].split("\t")[2],
+                         "ids:FROGGLES|FROGGLES_DIAMOND|FROGGLES_GOLD|FROGGLES_SILVER")
+
     def test_unknown_rarities_stop_the_build(self):
         with self.assertRaises(ValueError):
             build({"X": {"reforgeName": "X", "itemTypes": "BOW", "reforgeStats": {"SHINY": {"speed": 1}}}}, {}, {})

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
@@ -242,13 +243,92 @@ class UpgradeAuditTest {
             @Override public List<List<UpgradeCost>> starCosts(String id) { return catalogue.starCosts(id); }
             @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
             @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
-            @Override public java.util.OptionalInt catacombsLevel(String id) { return java.util.OptionalInt.of(12); }
+            // As Hypixel's list has the Arack: a price for the step, and no Catacombs level.
+            @Override public boolean dungeonConvertible(String id) { return true; }
         };
+        // As it has the Axe of the Shredded: a Catacombs level and five stars, and no such step.
+        var asItIs = new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return catalogue.starCosts(id); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public java.util.OptionalInt catacombsLevel(String id) { return java.util.OptionalInt.of(25); }
+        };
+        assertEquals(List.of("1 star, 100 Wither", "4 more stars, 400 Wither"),
+                missing(item("", "EPIC SWORD"), asItIs).stream().filter(s -> s.contains("star")).toList());
+        assertTrue(MissingUpgrades.listsStars(item("", "EPIC SWORD"), asItIs));
         assertTrue(missing(item("", "EPIC BOW"), convertible).stream().noneMatch(s -> s.contains("star")));
         assertEquals(List.of("3 stars, 300 Wither", "2 more stars, 200 Wither"),
                 missing(item("", "EPIC DUNGEON BOW"), convertible).stream().filter(s -> s.contains("star")).toList());
         assertFalse(MissingUpgrades.listsStars(item("", "EPIC BOW"), convertible));
         assertTrue(MissingUpgrades.listsStars(item("", "EPIC DUNGEON BOW"), convertible));
+    }
+
+    private static SkyblockItem named(String id, String fields, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"" + fields + "}"), id, List.of(lore), 1).orElseThrow();
+    }
+
+    private List<String> offered(SkyblockItem item) {
+        return EnchantSteps.of(item, MissingUpgrades.type(item), prices).steps().stream().map(MissingUpgrades.Missing::label).toList();
+    }
+
+    /** Cheapest first put Pesterminator and Ice Cold on top of a damage set, one click from the buy list. */
+    @Test
+    void aPieceLacksOnlyTheBooksOfItsOwnJob() {
+        for (String book : List.of("PESTERMINATOR_1", "ICE_COLD_1", "FOREST_PLEDGE_3", "SCUBA_1", "GREEN_THUMB_1", "TRUE_PROTECTION_1")) {
+            prices.bazaar("ENCHANTMENT_" + book, 20_000, 10_000);
+        }
+        var damage = offered(named("X", "", "Strength: +40", "Crit Damage: +30%", "LEGENDARY CHESTPLATE"));
+        assertTrue(damage.contains("True Protection"), damage.toString());
+        for (String other : List.of("Pesterminator", "Ice Cold", "Forest Pledge", "Scuba")) {
+            assertFalse(damage.contains(other), other + " on a damage piece: " + damage);
+        }
+        var farming = offered(named("X", "", "Farming Fortune: +35", "LEGENDARY CHESTPLATE"));
+        assertTrue(farming.contains("Pesterminator") && !farming.contains("Ice Cold") && !farming.contains("Scuba"), farming.toString());
+        assertTrue(offered(named("X", "", "Mining Speed: +80", "LEGENDARY CHESTPLATE")).contains("Ice Cold"));
+        assertTrue(offered(named("X", "", "Foraging Fortune: +30", "LEGENDARY CHESTPLATE")).contains("Forest Pledge"));
+        assertFalse(offered(named("X", "", "Strength: +10", "EPIC NECKLACE")).contains("Green Thumb"));
+        assertTrue(offered(named("X", "", "Farming Fortune: +5", "EPIC NECKLACE")).contains("Green Thumb"));
+        // What the player put on is theirs: its next level is still named.
+        prices.bazaar("ENCHANTMENT_PESTERMINATOR_3", 90_000, 80_000);
+        assertTrue(offered(named("X", ",\"enchantments\":{\"pesterminator\":2}", "Strength: +40", "LEGENDARY CHESTPLATE"))
+                .contains("Pesterminator III"));
+    }
+
+    /** The table gives Looting V to tools too, as the game does. Bought levels are for what finishes mobs. */
+    @Test
+    void noBoughtLootingOnATool() {
+        prices.bazaar("ENCHANTMENT_LOOTING_NEW_6", 3e6, 2e6);
+        for (String tool : List.of("DRILL", "PICKAXE", "AXE", "FISHING ROD")) {
+            assertNull(step("looting_new", 5, tool), tool);
+            assertTrue(EnchantSteps.of(item("", "EPIC " + tool), tool, prices).table().contains("Looting"), tool);
+        }
+        for (String weapon : List.of("SWORD", "BOW", "LONGSWORD")) assertEquals("Looting VI", step("looting_new", 5, weapon).label());
+    }
+
+    /** The cheapest Turbo book of all is one for another crop. */
+    @Test
+    void theTurboBookIsTheOneOfTheToolsCrop() {
+        prices.bazaar("ENCHANTMENT_TURBO_CACTUS_1", 1_000, 900).bazaar("ENCHANTMENT_TURBO_WHEAT_1", 50_000, 40_000);
+        var wheat = EnchantSteps.of(named("THEORETICAL_HOE_WHEAT_3", "", "LEGENDARY FARMING TOOL"), "FARMING TOOL", prices).steps()
+                .stream().filter(s -> s.label().contains("Turbo")).toList();
+        assertEquals(1, wheat.size());
+        assertEquals("Turbo-Wheat", wheat.getFirst().label());
+        assertEquals(Map.of("ENCHANTMENT_TURBO_WHEAT_1", 1L), wheat.getFirst().parts());
+        var any = EnchantSteps.of(named("BASIC_GARDENING_HOE", "", "COMMON FARMING TOOL"), "FARMING TOOL", prices).steps()
+                .stream().filter(s -> s.label().contains("Turbo")).toList();
+        assertEquals(1, any.size());
+        assertTrue(any.getFirst().parts().isEmpty() && any.getFirst().coins().isEmpty(), "nothing to buy by guess: " + any);
+    }
+
+    /** An accessory is recombobulated for Accessory Power: none is gained above Legendary, and Special ones have none. */
+    @Test
+    void noRecombobulatorWhereItGainsNothing() {
+        assertEquals(List.of("Recombobulator"), missing(item("", "RARE ACCESSORY"), null));
+        assertTrue(missing(item("", "LEGENDARY ACCESSORY"), null).contains("Recombobulator"));
+        assertFalse(missing(item("", "MYTHIC ACCESSORY"), null).contains("Recombobulator"));
+        assertFalse(missing(item("", "SPECIAL ACCESSORY"), null).contains("Recombobulator"));
+        assertFalse(missing(item("", "VERY SPECIAL HELMET"), null).contains("Recombobulator"));
+        assertTrue(missing(item("", "SPECIAL HELMET"), null).contains("Recombobulator"), "armor still gains stats");
     }
 
     @Test

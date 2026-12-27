@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -65,7 +66,7 @@ final class GearUpgrades {
     private static final class State {
         private boolean open;
         private int start;
-        /** Rows whose part this list put on the buy list. */
+        /** Rows whose part this list put on the buy list. Gone with a restart: {@link #allot} finds them again. */
         private final Set<String> bought = new HashSet<>();
     }
 
@@ -85,6 +86,8 @@ final class GearUpgrades {
     private WornFacts.Gear equipment = new WornFacts.Gear(List.of(), 0);
     private State state;
     private Plan plan;
+    /** The rows whose part the buy list holds, as of the last drawing. */
+    private Set<String> onList = Set.of();
     private Element card;
     private Valuation valuation;
     private String list;
@@ -193,6 +196,7 @@ final class GearUpgrades {
         boolean market = valuation == Valuation.MARKET;
         List<Element> body = new ArrayList<>();
         var rows = plan.rows();
+        onList = allot(rows);
         if (state.start >= rows.size()) state.start = 0;
         int end = Math.min(state.start + ROWS, rows.size());
         for (Row row : rows.subList(state.start, end)) {
@@ -213,7 +217,8 @@ final class GearUpgrades {
                     .ifPresent(text -> body.add(Ui.row("With your purse", text)));
         }
         if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
-        if (equipment.unread() > 0 || equipment.pieces().isEmpty()) body.add(Ui.hint("Open /equipment to add yours"));
+        // Only while a slot is unread: no equipment worn, or the reading turned off, is nothing a visit to the menu changes.
+        if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
         if (full) body.add(Ui.hint("The buy list holds " + PinList.MOST + " items"));
         return Ui.card(Ui.header("Gear upgrades", chip), body);
     }
@@ -250,9 +255,32 @@ final class GearUpgrades {
     }
 
     private boolean listed(Row row) {
-        if (!state.bought.contains(key(row)) || row.step().parts().size() != 1) return false;
-        String part = row.step().parts().keySet().iterator().next();
-        return ShoppingListBook.lists(settings.get(ShoppingList.ITEMS), part, ShoppingListBook.name(prices, part));
+        return onList.contains(key(row));
+    }
+
+    /**
+     * The rows whose part is on the buy list. The rows this list put there come first. What the buy list holds beyond
+     * them goes to the rows that need it, from the top: after a restart the buy list is all that is left, and a
+     * click on such a row has to take the part off, not add it a second time.
+     */
+    private Set<String> allot(List<Row> rows) {
+        String text = settings.get(ShoppingList.ITEMS);
+        Map<String, Long> left = new HashMap<>();
+        Set<String> found = new HashSet<>();
+        for (boolean known : new boolean[] {true, false}) {
+            for (Row row : rows) {
+                if (row.step().parts().size() != 1 || state.bought.contains(key(row)) != known || found.contains(key(row))) continue;
+                var part = row.step().parts().entrySet().iterator().next();
+                long have = left.computeIfAbsent(part.getKey(),
+                        id -> ShoppingListBook.amount(text, id, ShoppingListBook.name(prices, id)));
+                if (have < part.getValue()) continue;
+                left.put(part.getKey(), have - part.getValue());
+                found.add(key(row));
+            }
+        }
+        for (Row row : rows) state.bought.remove(key(row));
+        state.bought.addAll(found);
+        return found;
     }
 
     /** On the buy list or off it again. Two pieces that need the same part add up. */

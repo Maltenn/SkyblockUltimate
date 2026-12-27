@@ -41,6 +41,11 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     }
 
     @Override
+    public boolean dungeonConvertible(String id) {
+        return catalog.get().flag(id, ItemCatalog.CONVERTS);
+    }
+
+    @Override
     public OptionalInt catacombsLevel(String id) {
         Integer level = catalog.get().catacombs.get(id.toUpperCase(Locale.ROOT));
         return level == null ? OptionalInt.empty() : OptionalInt.of(level);

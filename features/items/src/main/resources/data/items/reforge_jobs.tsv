@@ -12,6 +12,8 @@ armor	mining	Jaded		Slimy,Dimensional	yes	Mining Guide
 armor	foraging	Groovy			yes	Foraging Guide
 armor	fishing	Submerged		Festive,Calcified,Geometric	yes	Fishing Guide
 equipment	damage		Menacing,Blended	Strengthened,Waxed,Blood-Soaked,Bloodshot,Fortified,Stained,Colossal,Hefty,Honored		Berserk Guide, Ultimate Guide; the stones: Reforging Guide
+equipment	mage		Brilliant	Glistening,Astute		docs/game/guides/item-upgrades.md, the best reforge by slot
+equipment	tank		Colossal	Fortified,Soft,Honored,Hefty,Stained		docs/game/guides/item-upgrades.md, the best reforge by slot
 equipment	farming	Rooted,Blooming~		Thorny,Squeaky,Lunar	yes	Farming Guide
 equipment	mining			Royal,Blazing,Oxidizing		Ironman Guide; no guide ranks the three
 equipment	foraging	Marshy		Majestic	yes	Foraging Guide
@@ -24,9 +26,9 @@ axe	foraging	Moonglade,Moil~	Double-Bit	Toil	yes	Foraging Guide; Double-Bit: Iro
 hoe	farming	Earthy	Robust	Overpriced,Bountiful,Blessed,Deep Fried	yes	docs/game/guides/item-upgrades.md
 rod	fishing	Pitchin',Trashy		Lucky,Treacherous,Stiff,Salty,Chomp,Knowledgeable,Dirty	yes	Fishing Guide
 # What a piece is for when its stats do not say it. Starts of ids, without STARRED_ and the Kuudra tier.
-is	mage	WITHER_GOGGLES,WISE_DRAGON_,WISE_WITHER_,AURORA_,HOLLOW_,NECROMANCER_LORD_,ZOMBIE_SOLDIER_				Mage Guide
+is	mage	WITHER_GOGGLES,WISE_DRAGON_,WISE_WITHER_,AURORA_,HOLLOW_				Mage Guide
 is	mage	HYPERION,BONZO_STAFF,JERRY_STAFF,FIRE_FURY_STAFF,RUNIC_STAFF,BAT_WAND,GLACIAL_SCYTHE,FROZEN_SCYTHE,CRYPT_DREADLORD_SWORD,EMBER_ROD				Mage Guide
 is	damage	GIANTS_SWORD,VALKYRIE,SCYLLA,DAEDALUS_AXE				Berserk Guide, Healer Guide
-is	tank	TANK_WITHER_,PROTECTOR_DRAGON_				Tank Guide
+is	tank	TANK_WITHER_,PROTECTOR_DRAGON_,NECROMANCER_LORD_				Tank Guide; Necromancer Lord: docs/game/guides/gear-progression.md, the tank set of F6
 # No advice: utility pieces, and pieces the guides give an own reforge that depends on the rest of the setup.
 is	quiet	ASPECT_OF_THE_END,ASPECT_OF_THE_VOID,ASPECT_OF_THE_JERRY,ZOMBIE_SWORD,ORNATE_ZOMBIE_SWORD,FLORID_ZOMBIE_SWORD,MASTIFF_,SORROW_,BLOSSOM_,ZORROS_CAPE,BRONZE_HUNTER_,SILVER_HUNTER_,GOLD_HUNTER_,DIAMOND_HUNTER_,FROGGLES,SUNS_GRASP,SOULWEAVER_GLOVES,THE_SHREDDER,ELLES_,FIRE_FREEZE_STAFF,WITHER_CLOAK,INK_WAND,RAGNAROCK_AXE,BOUQUET_OF_LIES,FLOWER_OF_TRUTH,SOUL_WHIP,LEAPING_SWORD,SILK_EDGE_SWORD,GREAT_SPOOK_SWORD,NECROMANCER_SWORD,ZOMBIE_COMMANDER_WHIP,GOLD_BONZO_HEAD,GOLD_SCARF_HEAD,GOLD_PROFESSOR_HEAD,GOLD_THORN_HEAD,GOLD_LIVID_HEAD,GOLD_SADAN_HEAD,GOLD_NECRON_HEAD,DIAMOND_BONZO_HEAD,DIAMOND_SCARF_HEAD,DIAMOND_PROFESSOR_HEAD,DIAMOND_THORN_HEAD,DIAMOND_LIVID_HEAD,DIAMOND_SADAN_HEAD,DIAMOND_NECRON_HEAD				

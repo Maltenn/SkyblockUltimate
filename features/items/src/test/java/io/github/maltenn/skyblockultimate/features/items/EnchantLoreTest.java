@@ -54,8 +54,16 @@ class EnchantLoreTest {
         harness.prices().bazaar("ENCHANTMENT_SMITE_7", 41000000, 30).bazaar("ENCHANTMENT_GROWTH_7", 200000, 50);
         var registry = harness.services().tooltips();
         var line = new TooltipLine("To max enchantments: 2 left · 41.2M", TooltipLine.GRAY);
+        assertFalse(registry.lines(sword, true).contains(line), "Missing upgrades lists the levels on the same Shift");
+        assertTrue(registry.lines(sword, true).stream().anyMatch(l -> l.text().startsWith("Missing upgrades")));
+        harness.kernel().settings().set(UpgradeAudit.ENCHANTS, false);
         assertTrue(registry.lines(sword, true).contains(line));
         assertFalse(registry.lines(sword, false).contains(line));
+        harness.kernel().settings().set(UpgradeAudit.ENCHANTS, true);
+        var book = ItemReader.read(ItemReader.parseJson("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"growth\":4}}"),
+                "Enchanted Book", List.of("Growth IV", "", "COMMON"), 1).orElseThrow();
+        assertTrue(registry.lines(book, true).stream().anyMatch(l -> l.text().startsWith("To max enchantments: 1 left")),
+                "a book is no gear, nothing else says it there: " + registry.lines(book, true));
         var values = harness.session().values();
         var held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(sword);
@@ -109,6 +117,7 @@ class EnchantLoreTest {
 
     @Test
     void unknownPriceDoesNotBecomeZero() {
+        harness.kernel().settings().set(UpgradeAudit.ENCHANTS, false);
         assertTrue(harness.services().tooltips().lines(sword, true)
                 .contains(new TooltipLine("To max enchantments: 2 left · price unknown", TooltipLine.GRAY)));
         var values = harness.session().values();
@@ -126,6 +135,7 @@ class EnchantLoreTest {
         harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(EnchantLore.COST).isEmpty());
         assertEquals(2L, values.get(EnchantLore.BELOW).orElseThrow());
+        harness.kernel().settings().set(UpgradeAudit.ENCHANTS, false);
         assertTrue(harness.services().tooltips().lines(sword, true)
                 .contains(new TooltipLine("To max enchantments: 2 left", TooltipLine.GRAY)));
     }

@@ -251,8 +251,8 @@ public final class Equipment implements Feature {
             }
         }
         known.set(count);
-        if (count == 0) gear.clear();
-        else gear.set(WornFacts.Gear.of(book, active));
+        // Also with no slot read yet: Gear upgrades asks for a visit to the menu only while it knows of unread slots.
+        gear.set(WornFacts.Gear.of(book, active));
         if (count == 0) kept.clear();
         else kept.set(KeptItems.of(book, active));
         var pieces = new HashMap<String, String>();
