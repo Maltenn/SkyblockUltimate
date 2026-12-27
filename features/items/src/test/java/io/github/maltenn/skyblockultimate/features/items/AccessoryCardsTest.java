@@ -26,14 +26,33 @@ class AccessoryCardsTest {
         assertTrue(marks(advice, 1, 0).isEmpty());
         var card = panel(advice, book, Optional.empty(), 1, true).toString();
         assertTrue(card.contains("10/AP"));
-        assertFalse(card.contains("20/AP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("text=Bag"));
+        assertFalse(card.contains("20/AP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("Needs a slot"));
         assertTrue(hover(advice.details.get(new AccessoryAdvice.Position(1, 14)), Optional.empty()).toString().contains("Get it"));
         book.put(new Page(List.of(owned(10, TAL, Rarity.COMMON), owned(12, RING, Rarity.UNCOMMON)),
                 List.of(dye(14, "B")), Optional.of(new Slots(2, 2)), 1, 3, ""), 20);
         advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
         card = panel(advice, book, Optional.empty(), 3, true).toString();
-        assertTrue(card.contains("Open pages 2–3") && card.contains("text=Bag") && card.contains("Duplicates"));
+        assertTrue(card.contains("Open pages 2–3") && card.contains("Needs a slot") && card.contains("Duplicates"));
         assertEquals("×", marks(advice, 1, 2).get(10).text().orElseThrow());
+        assertNull(marks(advice, 1, 2).get(14), "no rank for what has no slot");
+    }
+
+    @Test void aFullBagPutsWhatFitsFirst() {
+        var prices = new FixedPrices().lowestBin("A", 60).lowestBin(AccessoryAdvice.RECOMBOBULATOR, 4_000_000);
+        var book = book(List.of(owned(12, RING, Rarity.UNCOMMON)), dye(14, "A"));
+        assertEquals("A", new AccessoryAdvice(book, prices, ITEMS, true, 125).top().orElseThrow().target());
+        book.put(new Page(List.of(owned(12, RING, Rarity.UNCOMMON)), List.of(dye(14, "A")),
+                Optional.of(new Slots(3, 3)), 1, 1, ""), 20);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
+        assertEquals(AccessoryAdvice.Kind.RECOMB, advice.top().orElseThrow().kind());
+        var marks = marks(advice, 1, 5);
+        assertEquals("1", marks.get(12).text().orElseThrow());
+        assertNull(marks.get(14));
+        String card = panel(advice, book, advice.plan(10_000_000, 0), 5, true).toString();
+        assertTrue(card.indexOf("Recomb") < card.indexOf("Needs a slot") && card.indexOf("Needs a slot") < card.indexOf("text=A,"), card);
+        assertFalse(card.contains("Full"));
+        book.put(new Page(List.of(), List.of(dye(14, "A")), Optional.of(new Slots(3, 3)), 1, 1, ""), 30);
+        assertTrue(new AccessoryAdvice(book, prices, ITEMS, true, 125).top().isEmpty(), "nothing can be done now");
     }
 
     @Test void status() {
