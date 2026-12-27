@@ -136,7 +136,8 @@ This is a player guide's advice [T], partly older than the current damage rules.
 ### M3: The Professor
 
 - **New:** fallen guardians revive after 7 seconds instead of 10, with 90% health instead of 80%. Every 45 seconds comes a Giga Heal of 210M, announced 8 seconds before.
-- **How:** bring all four guardians low, then kill them together. Each hit on the Healthy Guardian takes 5% off the Giga Heal, so 20 quick hits stop it.
+- **How:** bring all four guardians low, then kill them together. **42 hits** on the Healthy Guardian stop the Giga Heal, not the 20 of F3: each takes 5M off the 210M ([counted by a player](https://hypixel.net/threads/defeated-the-professor-in-01h-01m-19s.6071992/), March 2026; the wiki's 5% a hit does not fit M3).
+  That is more than five hits a second for the whole party in the 8 seconds *(ours)*, so everybody with a fast weapon turns to it.
   In the second phase a Fire Freeze Staff or a Gyrokinetic Wand holds him still. The last phase begins at 25% health.
 - **Party:** Mage, two Berserks, Archer, Tank, or three Berserks. No Healer.
 
@@ -162,7 +163,7 @@ This is a player guide's advice [T], partly older than the current damage rules.
 
 - **New:** Terracottas with 250M health, golems with 300M and four **Mutant Giants** with 600M each. The giants return in the last phase, but the fight ends when Sadan's own giant falls.
 - Each Mutant Giant has two random abilities of the normal giants (two MCW pages; the floor page says all four).
-- **How** [T]: stay together in the corridor and hold the Terracottas with Gyrokinetic Wands one after another (Mage, Archer, Mage, Berserk). Each killed Terracotta takes one second off his 120-second meter.
+- **How** [T]: stay together in the corridor and hold the Terracottas with Gyrokinetic Wands one after another (Mage, Archer, Mage, Berserk). Each killed Terracotta takes one second off his 120-second meter and is back after about 12 seconds ([a player's timing](https://hypixel.net/threads/f6-m6-dialogue-speed.6146472/) of August 2026, and two mods).
   When the giants land, the Healer uses Wish and the Tank Castle of Stone. An Ice Spray Wand on a giant raises everybody's damage.
 
 ## M7: the boss, phase by phase
