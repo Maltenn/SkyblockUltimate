@@ -899,7 +899,7 @@ public final class StandardServices {
     public String profileKey(String id) {
         String key = owners.key(id);
         if (Profiles.isMember(key) && !trackers.saved(key) && toldApart.add(key)) {
-            alerts.button("Another account on this PC has the saved numbers of this profile. Yours start now.",
+            alerts.ownButton("Another account on this PC has the saved numbers of this profile. Yours start now.",
                     "Copy theirs", "/sbu tracker copy");
         }
         return key;

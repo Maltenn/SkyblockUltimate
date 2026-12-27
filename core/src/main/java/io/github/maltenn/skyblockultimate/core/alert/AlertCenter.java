@@ -436,6 +436,11 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
         as(owner, () -> write("", text, "", button, command));
     }
 
+    /** The same from the mod itself, which has no switch to lead to. */
+    public void ownButton(String text, String button, String command) {
+        write("", text, "", button, command);
+    }
+
     /** Every chat line goes through here, so none is without the one who wrote it. */
     private void write(String rule, String text, String hover, String button, String command) {
         thread.check("Alerts.chat");
