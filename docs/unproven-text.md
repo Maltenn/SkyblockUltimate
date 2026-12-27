@@ -389,7 +389,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dojo tests | Dojo or Dojo Arena as the area name | Look at the sidebar during a Dojo test (`crimson.dojo`) | Card and guides stop while in the arena |
 | Dojo tests | Points: -10 (below zero) and Time: 1m 30s (over a minute) | Play the Test of Force and one long test (`crimson.dojo`) | Dojo card shows no points or time in that moment |
 | Kuudra keys | Key cost lore: Enchanted Mycelium x2 / Nether Star x2 | Open your Emissary and hover every Kuudra key (`crimson.kuudra_keys`) | The key card shows no material or the wrong cost |
-| Kuudra supplies | You picked up Elle's supplies! / Place a supply chest here! / COMPLETE! | Carry two supplies and finish one build pile in Kuudra (`crimson.kuudra`) | Carrying, open drop spots and finished piles are not noticed |
+| Kuudra supplies | Place a supply chest here! / COMPLETE! | Carry two supplies and finish one build pile in Kuudra (`crimson.kuudra`) | Open drop spots and finished piles are not noticed |
 | Kuudra profit | Titles Vesuvius and Kuudra - Infernal, the tier in the run list, the coloured stars on a chest item | Open Vesuvius and two paid chests (`crimson.kuudra_profit`) | No profit, a wrong tier or no salvage hint |
 | Rift time | THE RIFT IS COLLAPSING! | Let the Rift time run out once (`rift.time`) | No alert at the end of a visit |
 | Volt strikes | Three Volt head skins, name tag Volt, 12 s charge | Hit a Volt in the Dreadfarm and watch the ring and countdown (`rift.crux_tags`) | No warning before a lightning strike |
