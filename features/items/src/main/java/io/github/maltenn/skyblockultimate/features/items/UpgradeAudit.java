@@ -131,7 +131,7 @@ public final class UpgradeAudit implements Feature {
             if (goes) paid++;
         }
         if (paid == 0) return Optional.empty();
-        return Optional.of(paid < priced ? "first " + paid + " of " + priced : priced == 1 ? "yes" : "all " + priced);
+        return Optional.of(paid < priced ? "first " + paid + " of " + priced : priced == 1 ? "enough" : "all " + priced);
     }
 
     private static void wrap(String title, List<String> names, int rows, List<TooltipLine> out) {
