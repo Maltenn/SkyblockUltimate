@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyFinderLines;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -24,11 +25,20 @@ final class PartyPatterns {
             "You'll be partying with: [VIP] FungalBeatle550",
             "You'll be partying with: [MVP+] Alex, Bob");
 
-    /** Source: SkyHanni PartyApi.kt (dungeonfinder.join, kuudrafinder.join); OBSERVED */
-    static final TextPattern FINDER_JOINED = TextPattern.anchored("chat.party.finder_joined", "Party Finder",
-            "Party Finder > (?:\\[[^\\]]{1,20}] )?(?<player>\\w{1,16}) joined the (?:dungeon )?group! \\((?<detail>[^)]{1,40})\\)",
-            "Party Finder > GhostsTM joined the dungeon group! (Archer Level 9)",
-            "Party Finder > Alex joined the group! (Combat Level 30)");
+    static final TextPattern FINDER_JOINED = PartyFinderLines.JOINED;
+
+    /**
+     * Your group is open. For the Catacombs it says dungeon finder, for Kuudra party finder.
+     * Source: SBO HypixelPartyFinder.kt, Odin PartyUtils.kt (dungeon finder); OBSERVED
+     */
+    static final TextPattern FINDER_QUEUED = TextPattern.anchored("chat.party.finder_queued", "Party Finder",
+            "Party Finder > Your (?:party|group) has been queued in the (?<finder>party|dungeon) finder!",
+            "Party Finder > Your party has been queued in the dungeon finder!",
+            "Party Finder > Your party has been queued in the party finder!");
+
+    /** Your group is closed again. Source: SBO HypixelPartyFinder.kt; OBSERVED */
+    static final TextPattern FINDER_DELISTED = TextPattern.anchored("chat.party.finder_delisted", "Party Finder",
+            "Party Finder > Your group has been de-listed!", "Party Finder > Your group has been de-listed!");
 
     /** Source: SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt; OBSERVED */
     static final TextPattern MEMBER_LEFT = TextPattern.anchored("chat.party.member_left", "party",
@@ -79,7 +89,7 @@ final class PartyPatterns {
             "[VIP] FungalBeatle550",
             "Bob");
 
-    static final List<TextPattern> ALL = List.of(YOU_JOINED, MEMBER_JOINED, PARTYING_WITH, FINDER_JOINED,
+    static final List<TextPattern> ALL = List.of(YOU_JOINED, MEMBER_JOINED, PARTYING_WITH, FINDER_JOINED, FINDER_QUEUED, FINDER_DELISTED,
             MEMBER_LEFT, MEMBER_OFFLINE, TRANSFERRED, LEADER_PROMOTED,
             ROLE_CHANGED, LIST_HEADER, LIST_ROW, NAME_IN_LIST);
 }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,8 +12,7 @@ import java.util.stream.Collectors;
 /** Closer searches for what the sign holds: an item with its stars, a pet at a level. */
 final class SearchRefine {
     private static final int PETS = 2;
-    private static final List<String> TYPES = UpgradeTable.resource("pet_skills.tsv").stream()
-            .map(line -> line.split("\t")[0]).sorted().toList();
+    private static final List<String> TYPES = List.copyOf(PetSkills.types());
 
     private SearchRefine() {}
 

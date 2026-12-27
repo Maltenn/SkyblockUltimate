@@ -1221,7 +1221,7 @@ gained, and the difference is kept per profile (apart for Diana's time) as a cor
 XP so far keeps the old correction and that stretch teaches nothing. So pet items,
 the Pet XP Buff and whatever a patch changes need no table of ours, and the `~` goes. Each pet shows what it
 gained since the look before and how long its next level takes. `items.exp_share_xp_per_hour` holds the sum.
-A pet's own skill comes from `data/items/pet_skills.tsv`, built with
+A pet's own skill comes from `api.item.PetSkills` (`pet_skills.tsv`), built with
 `python3 -I tools/recipes/build_pet_skills.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice beside it),
 with nine pets it leaves out (Hedgehog, Mole, Spinosaurus and others) added in that script.
 

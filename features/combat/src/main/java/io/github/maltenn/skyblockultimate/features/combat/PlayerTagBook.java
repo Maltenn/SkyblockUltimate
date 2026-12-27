@@ -83,6 +83,13 @@ final class PlayerTagBook {
     List<Entry> entries() { return List.copyOf(entries); }
     int size() { return entries.size(); }
 
+    /** What to say about each player, by lower-case name. */
+    Map<String, String> byName() {
+        var notes = new HashMap<String, String>();
+        names.forEach((name, entry) -> notes.put(name, entry.note().isEmpty() ? "Your tag" : entry.note()));
+        return notes;
+    }
+
     Entry byUuid(String uuid) { return ids.get(uuid); }
 
     // Commands and tab rows can address a learned player by their last known name.

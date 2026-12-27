@@ -43,6 +43,10 @@ public final class PartyPanel implements Feature {
                 PartyPatterns.PARTYING_WITH);
         observed.accept("SkyHanni PartyApi.kt (dungeonfinder.join, kuudrafinder.join)",
                 PartyPatterns.FINDER_JOINED);
+        observed.accept("SBO HypixelPartyFinder.kt (queued), Odin PartyUtils.kt (dungeon finder)",
+                PartyPatterns.FINDER_QUEUED);
+        observed.accept("SBO HypixelPartyFinder.kt (de-listed)",
+                PartyPatterns.FINDER_DELISTED);
         observed.accept("SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt",
                 PartyPatterns.MEMBER_LEFT);
         observed.accept("SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt",
