@@ -2838,6 +2838,10 @@ Timers use real time, so lag and skipped ticks do not stretch a run. Repeats
 start at the previous deadline and catch up at most ten zero events per update.
 Runs continue across islands, servers, limbo and Hypixel lobbies. Leaving
 Hypixel for more than a minute, disabling the feature or restarting the game ends them. Bests persist.
+
+With **Flash the taskbar too** on, a countdown you start by command, click or setting flashes once
+when it announces zero. Warnings, automatic repeats, chat or trigger starts, laps and stopwatch bests
+stay quiet on the taskbar. Pausing and resuming an automatic timer does not make it a manual one.
 Everything is local. Timers send nothing to the server and draw nothing in the world.
 
 ### Controls
@@ -3229,7 +3233,11 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
   `dungeons.quiz=file:quiz.ogg 0.7; rule:drop=game:entity.player.levelup`.
   Invalid entries are skipped and named in chat.
 - `warn_missing` defaults on. Turn it off to hide missing sound warnings.
-- `flash` (off) flashes the taskbar icon when a party is full or a Jacob's contest is about to start and another window is in front.
+- `flash` (off) flashes the taskbar icon while another window is in front, until you return. It covers
+  your countdowns and reminders, party invites, full parties, upcoming Jacob's contests and private messages.
+  Alert sounds listens for incoming private messages after chat filters, independently of chat styling and
+  word alerts. Hidden lines and outgoing messages stay quiet. A burst flashes at most once every five seconds,
+  even across warps.
   It is one switch for every feature that calls `Alerts.attention()`. That is for news the player waits for, never for a mob, a full
   inventory or anything else that tells someone away from the game when to act ([rules](research/hypixel-rules.md)).
 
@@ -3547,6 +3555,9 @@ Reminders are saved for all profiles and work anywhere on Hypixel. One that came
 when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
 still lasts as long and a time of day keeps its hour. In a run or slayer fight a length still rings on time, a time of day
 comes on the card right after it (the Reminders card shows it at once). Set ahead, a length ends early: that looks the same as a PC that slept.
+
+**Flash the taskbar too** flashes once per reminder notice, including a group of reminders told together.
+A time-of-day reminder held for a fight stays quiet on the taskbar, even when the shared summary appears.
 
 **Repeating:** `/sbu remind every 1h Drink water` or `every 20:00 Dailies`. `done` waits for the next time, `remove` ends it.
 Left undone, it tells you again at its next time. Several missed ones are told as one. `snooze` adds one extra reminder and

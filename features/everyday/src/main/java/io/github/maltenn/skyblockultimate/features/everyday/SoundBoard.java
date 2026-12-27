@@ -11,15 +11,20 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatSenderPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RegisterFeature(id = "everyday.sounds")
@@ -40,6 +45,8 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
     public static final Setting<Boolean> FLASH = Alerts.FLASH;
     public static final Setting<Boolean> WARN_MISSING = Setting.toggle(PREFIX + "warn_missing", true);
 
+    private static final AcrossWarps<AtomicLong> NEXT_MESSAGE = new AcrossWarps<>(AtomicLong::new);
+
     /** What was last reported as invalid: a warp or a move of the volume slider says it no second time. */
     private static final AcrossWarps<AtomicReference<List<String>>> REPORTED =
             new AcrossWarps<>(() -> new AtomicReference<>(List.of()));
@@ -59,6 +66,18 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
         reported = REPORTED.of(values);
+        var next = NEXT_MESSAGE.of(values);
+        var clock = context.service(InstantSource.class);
+        var party = context.service(Party.class);
+        context.own(context.service(ChatFilter.class).onShown(context.featureId(), line -> {
+            if (!line.startsWith("From ") || !settings.get(FLASH)) return;
+            var message = ChatSenderPatterns.PRIVATE.compiled().matcher(line);
+            if (!message.matches() || message.group("name").equalsIgnoreCase(party.localName().orElse(""))) return;
+            long now = clock.millis();
+            if (now < next.get()) return;
+            next.set(now + 5_000);
+            alerts.attention();
+        }));
         mode = context.own(values.publish(ValueKey.of("sounds.mode", String.class)));
         last = context.own(values.publish(ValueKey.of("sounds.last", String.class)));
         files = context.own(values.publish(ValueKey.of("sounds.files", Long.class)));

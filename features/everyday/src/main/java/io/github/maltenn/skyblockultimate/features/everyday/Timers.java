@@ -487,8 +487,7 @@ public final class Timers implements Feature {
             long now = time.millis();
             boolean resumed = clock.state() == PAUSED;
             cancelExpiry();
-            if (clock.state() == RUNNING) clock.restart(now);
-            else clock.start(now);
+            clock.begin(now, source.equals("command") || source.equals("click") || source.equals("setting"));
             changed(now);
             fire("started", Map.of("slot", spec.letter, "name", display, "source", source,
                     "mode", settings.get(spec.mode), "resumed", resumed,
@@ -600,6 +599,7 @@ public final class Timers implements Feature {
         void advance(long now) {
             long period = clock.length();
             long overdue = clock.elapsed(now) - period;
+            boolean manual = clock.playerStarted();
             var edges = clock.advance(now);
             if (edges.isEmpty()) {
                 long millis = clock.mode() == COUNTDOWN ? clock.left(now) : clock.elapsed(now);
@@ -615,7 +615,11 @@ public final class Timers implements Feature {
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                     fire("warning", Map.of("slot", spec.letter, "name", display, "seconds_left", left));
                 } else {
-                    if (settings.get(ZERO_ALERT)) announce(display + " done", Alerts.Sound.BELL);
+                    if (settings.get(ZERO_ALERT)) {
+                        announce(display + " done", Alerts.Sound.BELL);
+                        if (manual) alerts.attention();
+                    }
+                    manual = false; // Further periods caught up in this tick started automatically.
                     fire("zero", Map.of("slot", spec.letter, "name", display, "seconds", period / 1000,
                             "repeat", settings.get(spec.repeat)));
                     period = clock.length();
