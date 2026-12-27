@@ -370,7 +370,8 @@ final class SlayerRng {
             tracker(type).setLabel(TOLD_LABEL, Long.toString(now));
         }
         triggers.fire(Id.of("slayer.rng.empty"), Map.of("type", type));
-        alerts.line("No RNG drop selected · " + type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1), 4);
+        alerts.line(type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1)
+                + " RNG meter · no drop chosen, see Maddox", 4);
     }
 
     /** Reads the meter's own menu; false when it shows neither a selected drop nor that there is none. */

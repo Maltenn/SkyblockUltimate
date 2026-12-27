@@ -192,6 +192,15 @@ class RiftMotesTest {
     }
 
     @Test
+    void aShortVisitNamesOnlyWhatHappened() {
+        board("Motes: 100 (+10)");
+        board("Motes: 120");
+        location("hub");
+        location("garden");
+        assertEquals(List.of("chat [SBU] Rift visit: +20 Motes"), harness.alerts());
+    }
+
+    @Test
     void tabSalesAndSilentSummary() {
         settings.set(RiftMotes.SUMMARY, false);
         board("Motes: 100");

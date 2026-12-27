@@ -4055,7 +4055,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     Jumping straight to full gives only the full alert.
   - The selected drop is also read from the RNG Meter button in Maddox's menus, so opening the meter itself
     is not needed. Other bosses' meters are remembered without bringing their rows up.
-  - **No drop selected** (`rng_empty`, on): after a boss, one line such as "No RNG drop selected · Zombie",
+  - **No drop selected** (`rng_empty`, on): after a boss, one line such as "Zombie RNG meter · no drop chosen, see Maddox",
     once a day per boss type, and only when a menu has shown that nothing is selected. An unknown selection
     stays silent. The memory survives warps and restarts, and a selection ends it. Trigger `slayer.rng.empty`
     (`type`). `rng_hide_chat` (off) hides the stored XP line while the card shows that meter.
