@@ -1763,11 +1763,18 @@ timeout guide to the Quest Board, clickable retry, clicks, warps or other factio
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
-your Zealot kills since the last Summoning Eye, how many kills at most until a Special Zealot, kills and
-eyes per active hour, profile eyes and average kills per eye. After 400
-Zealots and Bruisers without a Special Zealot the next kill brings one, so an eye takes about 259
-kills on average, not 420 ([guide](game/guides/dragons-and-the-end.md)). The game keeps its own count in
-`/pity`: kills we did not see only bring it closer. The average stays blank until the first eye.
+your kills since the last Summoning Eye, kills and eyes per active hour, profile eyes and your
+average kills per eye. That last figure appears after your first confirmed drop.
+
+**Special Zealot** shows the average and maximum kills still to go together. After 239 kills
+without a spawn, expect **135 kills avg, 162 max**. After 400, it says **next kill**.
+The estimate starts at 259 kills using the plain 1 in 420 chance and the guarantee on kill 401
+([guide](game/guides/dragons-and-the-end.md)). A Legendary Enderman pet, Zealuck and Bruisers
+can bring the average down a little.
+
+Both numbers use `since_special`, including Bruisers even when excluded from the eye stats.
+Only a spawn message resets them. If the count reaches 401 without one, the row and both values
+disappear until the next spawn message. Check `/pity` for the server count if the tracker missed kills.
 
 - Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
 - A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
@@ -1777,7 +1784,8 @@ kills on average, not 420 ([guide](game/guides/dragons-and-the-end.md)). The gam
   `/sbu tracker reset zealots` clears the session and rates. Profile totals and streak survive.
   Opening the Zealot Bestiary in The End saves its summary as `bestiary_kills` without
   changing live counts or active time.
-- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.special_left`, `zealots.eyes`,
+- Widgets and rules can read `zealots.special_average_left` (rounded kills) and `zealots.special_left`
+  (maximum), profile `zealots.kills`, `zealots.since_eye`, `zealots.eyes`,
   `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
   Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
 - **Outlines.** The Special Zealot gets a red outline and a line from the crosshair (`special_box`, `special_line`,
@@ -1794,6 +1802,8 @@ followed. Before, every death in sight counted, up to 130 blocks away. Counts sa
 as they are. A mob that dies between reads can be missed. Record a crowded End run with
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
+Check for **259 kills avg, 401 max** at the spawn message and confirm that picking up the eye
+doesn't reset that row again. Warp out and back to check the remaining counts.
 
 ### Area minibosses (`combat.area_minibosses`)
 

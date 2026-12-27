@@ -177,6 +177,7 @@ enderman slayer heads > combat.void_heads
 voidgloom laser phase > combat.void_laser
 eman beam timer > combat.void_laser
 zealots since eye > combat.zealots
+next eye average > combat.zealots
 summoning eye > combat.zealots
 speical zealot > combat.zealots
 where will i etherwarp > combat.etherwarp

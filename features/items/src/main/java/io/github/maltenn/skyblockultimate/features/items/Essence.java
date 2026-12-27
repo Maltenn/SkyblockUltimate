@@ -9,11 +9,14 @@ import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -89,6 +92,11 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     private SkyblockState state;
     private ItemUpgrades upgrades;
     private Prices prices;
+    private Values values;
+    private SkyblockItem lastItem;
+    private long lastCatalog;
+    private boolean lastMarket;
+    private List<TooltipLine> starLines;
     private Triggers triggers;
     private EssenceShop shop;
     private boolean fired;
@@ -103,7 +111,12 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         settings = context.service(Settings.class);
         state = context.service(SkyblockState.class);
         triggers = context.service(Triggers.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        for (var setting : List.of(NEXT, MAX, OWNED, AUDIT)) {
+            context.own(settings.onChange(setting, value -> lastItem = null));
+        }
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, value -> lastItem = null));
+        context.own(values.observe(SackStock.STOCK, value -> lastItem = null));
         balances = context.own(values.publish(BALANCES));
         shortage = context.own(values.publish(SHORT));
         cost = context.own(values.publish(COST));
@@ -122,6 +135,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
                 settings.get(SIGN) ? sign.suggest(lines) : Optional.empty()));
         context.own(settings.onChange(SIGN, on -> offer()));
         context.on(ProfileChanged.class, e -> {
+            lastItem = null;
             // A warp says the profile again without a previous one.
             if (e.previous().isPresent()) {
                 WISHES.forget(values);
@@ -138,7 +152,10 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
             }
         });
         context.on(MenuChanged.class, e -> menu(e.menu(), e.opened()));
-        context.on(PricesUpdated.class, e -> refresh());
+        context.on(PricesUpdated.class, e -> {
+            lastItem = null;
+            refresh();
+        });
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 shop != null && settings.get(PANEL) && contents.menu().isPresent()
@@ -157,6 +174,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     }
 
     private void widget(Optional<TabWidget> widget) {
+        lastItem = null;
         tab.clear();
         for (String line : widget.map(TabWidget::lines).orElse(List.of())) {
             var match = state.compiled(EssencePatterns.TAB).matcher(line.strip());
@@ -175,6 +193,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
             fired = false;
         }
         if (shop != null && shop.header() != null) {
+            lastItem = null;
             cached.put(shop.type(), shop.header());
         }
         refresh();
@@ -248,31 +267,62 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         if (!shift && settings.get(SHIFT)) {
             return List.of();
         }
-        List<TooltipLine> lines = new ArrayList<>();
-        var levels = EssenceCosts.levels(item, upgrades);
-        if (!levels.isEmpty()) {
-            int n = Math.max(0, item.stars());
-            if (n >= levels.size()) {
-                if (settings.get(NEXT)) {
-                    upgrades.prestige(item.id()).ifPresent(p -> add(lines, "Prestige", List.of(p.costs()), true, market()));
-                }
-            } else {
-                if (settings.get(NEXT)) add(lines, "Next star", List.of(levels.get(n)), true, market());
-                var rest = levels.subList(n, levels.size());
-                // Missing upgrades has the price of it already, and the amount when it is essence alone.
-                // Of master stars the next one says enough: the others only differ in their number.
-                boolean master = n >= upgrades.starCosts(item.id()).size();
-                boolean told = settings.get(AUDIT) && MissingUpgrades.listsStars(item, upgrades);
-                if (settings.get(MAX) && !master && !(told && EssenceCosts.totals(rest).size() == 1)
-                        && (rest.size() > 1 || !settings.get(NEXT))) {
-                    add(lines, "To max stars", rest, !settings.get(NEXT), market() && !told);
-                }
-            }
+        if (!item.equals(lastItem) || lastCatalog != prices.catalogVersion() || lastMarket != market()) {
+            starLines = stars(item);
+            lastItem = item;
+            lastCatalog = prices.catalogVersion();
+            lastMarket = market();
         }
-        // What the next star costs: upgrade detail, behind Shift in our card.
-        lines.replaceAll(TooltipLine::asDetail);
+        List<TooltipLine> lines = new ArrayList<>(starLines);
         lines.addAll(iconLines(item.lore(), shift));
         return lines;
+    }
+
+    private List<TooltipLine> stars(SkyblockItem item) {
+        var levels = EssenceCosts.levels(item, upgrades);
+        if (levels.isEmpty()) return List.of();
+        List<TooltipLine> lines = new ArrayList<>();
+        int n = Math.max(0, item.stars());
+        Optional<Prestige> prestige = settings.get(NEXT) ? upgrades.prestige(item.id()) : Optional.empty();
+        if (n < levels.size()) {
+            if (settings.get(NEXT)) add(lines, "Next star", List.of(levels.get(n)), market() || prestige.isEmpty(), market());
+            var rest = levels.subList(n, levels.size());
+            boolean master = n >= upgrades.starCosts(item.id()).size();
+            boolean told = settings.get(AUDIT) && MissingUpgrades.listsStars(item, upgrades);
+            // The non-market prestige line already lists every material. Missing upgrades prices the stars.
+            if (settings.get(MAX) && !master && (prestige.isEmpty() || market() && !told)
+                    && !(told && EssenceCosts.totals(rest).size() == 1)
+                    && (rest.size() > 1 || !settings.get(NEXT))) {
+                add(lines, "To max stars", rest, !settings.get(NEXT), market() && !told);
+            }
+        }
+        prestige.ifPresent(p -> {
+            var path = PrestigeCost.of(item, levels, p, prices);
+            if (market()) {
+                var buy = PrestigeCost.replacement(item, p.nextId(), upgrades, prices, AuctionFees.claimRate(values));
+                // At the cap the player shops for the prestige itself, so what it takes keeps a line of its own.
+                if (n >= levels.size()) add(lines, "Prestige", List.of(p.costs()), true, false);
+                lines.add(new TooltipLine(path.comparison(prices, buy), TooltipLine.GOLD));
+            } else {
+                var materials = EssenceCosts.totals(path.rows());
+                materials.remove(UpgradeCost.COINS);
+                String amounts = materials.entrySet().stream().map(e -> material(e.getKey(), e.getValue()))
+                        .collect(Collectors.joining(" + "));
+                if (!amounts.isEmpty()) lines.add(new TooltipLine("To " + path.tier() + ": " + amounts, TooltipLine.GOLD));
+            }
+        });
+        lines.replaceAll(TooltipLine::asDetail);
+        return lines;
+    }
+
+    private String material(String key, long amount) {
+        boolean essence = key.startsWith("ESSENCE_");
+        String type = essence ? key.substring(8) : key;
+        String label = number(amount) + " " + name(type);
+        if (!settings.get(OWNED)) return label;
+        Long have = essence ? owned(type) : values.get(SackStock.STOCK).flatMap(s -> s.forItem(key))
+                .filter(SackStock.Entry::exact).map(SackStock.Entry::amount).orElse(null);
+        return have == null ? label : label + " (" + number(have) + (essence ? " owned)" : " in sacks)");
     }
 
     @Override
@@ -302,13 +352,19 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         return lines;
     }
 
-    private void add(List<TooltipLine> lines, String label, List<List<UpgradeCost>> rows, boolean showOwned,
-                     boolean priced) {
-        var totals = EssenceCosts.totals(rows);
-        String ingredients = totals.entrySet().stream()
+    private static String ingredients(Map<String, Long> totals) {
+        return totals.entrySet().stream()
                 .sorted(java.util.Comparator.comparing(e -> !e.getKey().startsWith("ESSENCE_")))
                 .map(e -> number(e.getValue()) + " " + name(e.getKey().replaceFirst("^ESSENCE_", "")))
                 .collect(Collectors.joining(" + "));
+    }
+
+    private void add(List<TooltipLine> lines, String label, List<List<UpgradeCost>> rows, boolean showOwned,
+                     boolean priced) {
+        var totals = EssenceCosts.totals(rows);
+        if (!market()) totals.remove(UpgradeCost.COINS);
+        if (totals.isEmpty()) return;
+        String ingredients = ingredients(totals);
         String price = priced ? " \u00b7 " + EssenceCosts.quote(rows, prices, true).display() : "";
         lines.add(new TooltipLine(label + ": " + ingredients + price, TooltipLine.GOLD));
         if (showOwned && settings.get(OWNED)) {
