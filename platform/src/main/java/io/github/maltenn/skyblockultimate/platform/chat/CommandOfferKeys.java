@@ -61,7 +61,7 @@ public final class CommandOfferKeys {
 
     private void press(Kind kind) {
         switch (offers.press(kind, command -> sender.send(command, "Offer key", ""))) {
-            case WAIT -> alerts.line("Too early, press again", 2);
+            case WAIT -> alerts.urgent("Too early, press again", 2);
             case SENT, LOOK, NOTHING -> { }
         }
     }

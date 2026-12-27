@@ -76,7 +76,7 @@ public final class RiftPillar implements Feature {
             pillars.put(mob.id(), new Seen(same ? last.at() : mob.position(), now));
         }
         if (moved) tell();
-        if (news && settings.get(WARN)) alerts.line(NAME + " close · it takes your Rift Time", 4);
+        if (news && settings.get(WARN)) alerts.urgent(NAME + " close · it takes your Rift Time", 4);
     }
 
     private void forget() {

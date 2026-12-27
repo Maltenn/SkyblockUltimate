@@ -242,7 +242,7 @@ public final class KuudraDanger implements Feature {
         if (!alert) return;
         shipWarned = true;
         if (settings.get(TITLE_DROPSHIP)) alerts.title("Dropship overhead", 2);
-        else alerts.line("Dropship overhead", 2);
+        else alerts.urgent("Dropship overhead", 2);
         sound();
         fire("dropship", 0, tenth(ship.distance()));
     }
@@ -265,7 +265,7 @@ public final class KuudraDanger implements Feature {
         if (metres >= range + 2) bossWarned = false;
         if (!bossWarned && metres <= range) {
             bossWarned = true;
-            alerts.line("Kuudra close", 2);
+            alerts.urgent("Kuudra close", 2);
             fire("kuudra", 0, tenth(metres));
         }
     }

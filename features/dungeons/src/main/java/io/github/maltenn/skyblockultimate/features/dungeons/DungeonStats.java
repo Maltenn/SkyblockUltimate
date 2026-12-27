@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
@@ -61,7 +62,11 @@ public final class DungeonStats implements Feature {
         return Setting.wholeNumber("dungeons.stats.best." + floor.toLowerCase(Locale.ROOT), 0, 0, 86_400);
     }
 
+    private static final Id SCORE_CARD = Id.of("dungeons.score");
+    private static final Setting<Boolean> SCORE_ON = Setting.toggle("dungeons.score.enabled", true);
+
     private Settings settings;
+    private Hud hud;
     private Alerts alerts;
     /** Read here, not from the score card, which the player can switch off. */
     private final RunClock clock = new RunClock();
@@ -82,6 +87,7 @@ public final class DungeonStats implements Feature {
         DungeonClock.READING.join(context);
         Values values = context.service(Values.class);
         settings = context.service(Settings.class);
+        hud = context.service(Hud.class);
         alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
@@ -194,7 +200,8 @@ public final class DungeonStats implements Feature {
         settings.set(setting, seconds);
         best.set(seconds);
         if (old > 0 && settings.get(PB_ALERT)) {
-            alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
+            // The run card has the row "New best". The line is for players without that card.
+            if (!settings.get(SCORE_ON) || !hud.switchedOn(SCORE_CARD)) alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
             alerts.sound(Alerts.Sound.LEVEL_UP);
         }
         return old > 0;

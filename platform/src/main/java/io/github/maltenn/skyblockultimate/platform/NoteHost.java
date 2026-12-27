@@ -315,7 +315,7 @@ final class NoteHost {
         }
         String said = problem != null ? "Note not saved: " + problem
                 : image == null ? "Noted, without a picture" : "Noted";
-        Minecraft.getInstance().execute(() -> mod.services().alerts().line(said, problem(said) ? 6 : 1.5));
+        Minecraft.getInstance().execute(() -> mod.services().alerts().urgent(said, problem(said) ? 6 : 1.5));
     }
 
     private static boolean problem(String said) {

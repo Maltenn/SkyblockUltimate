@@ -125,40 +125,54 @@ class KatUpgradeTest {
     }
 
     private long told(String pet) {
-        return game.said().stream().filter(("items.kat_upgrade line: Kat is done: " + pet)::equals).count();
+        return game.said().stream().filter(line -> line.contains("Kat is done: " + pet)).count();
     }
 
-    @Test void aFinishedPetIsToldOnce() {
+    private void go(int server, String mode) {
+        game.warp("mini" + server, mode, "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+    }
+
+    @Test void herCallInARunIsToldOnceAfterIt() {
         String call = "✆ Hi! I've finished training your Guardian!";
-        kat(call);
-        assertEquals(1, told("Guardian"));
-        assertTrue(game.alerts().stream().noneMatch(s -> s.startsWith("sound") || s.startsWith("title")), "a small line only");
-        kat(call);
-        warp(2);
-        kat(call);
-        assertEquals(1, told("Guardian"), "not again after a warp");
+        go(30, "hub");
         kat("✆ Hi! I've finished training your Black Cat!");
-        assertEquals(1, told("Black Cat"));
+        go(31, "dungeon");
+        kat(call);
+        kat(call);
+        assertEquals(0, told(""), "her own line is in chat");
+        go(32, "hub");
+        assertEquals(1, told("Guardian"));
+        assertEquals(0, told("Black Cat"), "heard outside the run");
+        go(33, "dungeon");
+        kat(call);
+        go(34, "hub");
+        assertEquals(1, told("Guardian"), "not again");
         kat("I was able to upgrade your pet Guardian to LEGENDARY.");
-        assertEquals(1, told("Guardian"));
+        go(35, "dungeon");
         kat(call);
+        kat("I was able to upgrade your pet Guardian to LEGENDARY.");
+        go(36, "hub");
+        assertEquals(1, told("Guardian"), "collected meanwhile");
+        go(37, "dungeon");
+        kat(call);
+        go(38, "hub");
         assertEquals(2, told("Guardian"), "the next Guardian is news");
-        game.accept(new Facts.MenuOpened(1, GameText.of("Pet Sitter"), 54));
-        game.accept(new Facts.MenuContents(1, List.of()));
-        game.accept(new Facts.MenuClosed(1));
-        kat("✆ Hi! I've finished training your Black Cat!");
-        assertEquals(2, told("Black Cat"), "her menu took a new one");
     }
 
     @Test void onlyKatSaysSoAndOnlyWhenWanted() {
         String call = "[NPC] Kat: ✆ Hi! I've finished training your Guardian!";
+        go(40, "dungeon");
         for (String fake : List.of("[MVP+] Alex: " + call, "Party > Alex: " + call, "From Alex: " + call,
                 "[NPC] Kat: I'm currently taking care of your Guardian!")) {
             game.accept(new Facts.Chat(GameText.of(fake), false));
         }
+        go(41, "hub");
         assertEquals(0, told("Guardian"));
+        go(42, "dungeon");
         settings.set(KatUpgrade.DONE, false);
         kat("✆ Hi! I've finished training your Guardian!");
+        go(43, "hub");
         assertEquals(0, told("Guardian"));
     }
 

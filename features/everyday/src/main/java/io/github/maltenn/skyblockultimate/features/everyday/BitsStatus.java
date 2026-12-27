@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -289,7 +290,7 @@ public final class BitsStatus implements Feature {
         double left = measured > 0 && pool.available >= 0 ? pool.available / measured : -1;
         if (left >= 0) hours.set(left);
         else hours.clear();
-        if (settings.get(COOKIE_ENDING) && !InFight.now(readings, sky) && pool.tellEnding(now)) ending(pool.until - now);
+        if (settings.get(COOKIE_ENDING) && !InFight.now(readings) && pool.tellEnding(now)) ending(pool.until - now);
         if (pool.available >= 0) warn(left, (pool.until - now) / 3_600_000.0, off);
     }
 

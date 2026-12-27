@@ -206,7 +206,7 @@ public final class RiftVolt implements Feature {
                     triggers.fire(TRANSITION, Map.of("from", word(change.from()), "to", word(change.to()),
                             "distance", volt.distance()));
             }
-            if (volt.guessed()) alerts.line("Volt changed mood nearby", 2);
+            if (volt.guessed()) alerts.urgent("Volt changed mood nearby", 2);
             if (watch.firstWarning(volt)) {
                 double left = volt.chargeLeftSeconds().orElse(0);
                 if (settings.get(TITLE)) alerts.title("Volt charging" + (left > 0 ? " " + time(left) : ""), 1.5);

@@ -182,7 +182,7 @@ public final class SlugfishTimer implements Feature {
         seconds.set(left);
         card.set(new View(state, left, (int) Math.min(20, elapsed * 20 / goal)));
         if (bite && !biting && state == SlugClock.State.SKIP && settings.get(EARLY)) {
-            alerts.line("Too early for a Slugfish · " + left + "s left", 1.5);
+            alerts.urgent("Too early for a Slugfish · " + left + "s left", 1.5);
         }
         biting = bite;
         if (elapsed >= goal && !ready) {

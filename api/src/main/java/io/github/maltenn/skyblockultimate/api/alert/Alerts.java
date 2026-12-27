@@ -33,10 +33,42 @@ public interface Alerts {
         chat(text);
     }
 
-    /** Local only. Shows a movable line above the action bar for {@code seconds}, falling back to chat. */
+    /**
+     * Local only. Shows a movable line above the action bar for {@code seconds}, falling back to chat. There is room
+     * for one: a line that comes while another has not been there long enough to read is shown after it, and dropped
+     * when it had to wait too long.
+     */
     @Experimental
     default void line(String text, double seconds) {
         chat(text);
+    }
+
+    /**
+     * The same line, at once and in place of any other. Only for these: a boss's move or another thing to react to
+     * within seconds, a countdown of seconds, danger to the player, and the answer to a key the player just pressed.
+     */
+    @Experimental
+    default void urgent(String text, double seconds) {
+        line(text, seconds);
+    }
+
+    /**
+     * News that the player can do nothing about in a run or a boss fight ({@link
+     * io.github.maltenn.skyblockultimate.api.skyblock.InFight}). True while one is on: the news is then kept, also
+     * across warps, and told on one card with the others when it is over. False outside: the feature tells it itself.
+     *
+     * @param key what it is about. News with the same key replaces the one before. A key can have parts, "sold/Hyperion"
+     * @param words a few words for the card, such as "Outbid on Hyperion", without a time that runs
+     * @param sound whether the card may play a sound because of it
+     */
+    @Experimental
+    default boolean hold(String key, String words, boolean sound) {
+        return false;
+    }
+
+    /** The news kept under this key, or under keys that begin with it and a slash, has settled itself: it is not told. */
+    @Experimental
+    default void settled(String key) {
     }
 
     /** Local only. Shows a stacking card for {@code seconds}, falling back to a chat line. */

@@ -45,8 +45,8 @@ public final class HelpKey {
 
     private void say(HelpRegistry.Result result) {
         switch (result) {
-            case NOTHING -> alerts.line("Nothing to do now", 2);
-            case WAIT -> alerts.line("Too fast, try again", 2);
+            case NOTHING -> alerts.urgent("Nothing to do now", 2);
+            case WAIT -> alerts.urgent("Too fast, try again", 2);
             case SENT -> { }
         }
     }

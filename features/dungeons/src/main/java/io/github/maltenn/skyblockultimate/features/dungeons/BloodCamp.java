@@ -343,7 +343,7 @@ public final class BloodCamp implements Feature {
         if (estimate.isPresent()) camp.target = tick + estimate.getAsDouble() / 50;
         double predicted = camp.target < 0 ? 0 : Math.max(0, camp.target - tick) / 20;
         if (predicted > 0 && settings.get(ANNOUNCE)) {
-            alerts.line("Blood moves in " + (learned() ? "" : "about ") + shortTime(predicted), 2);
+            alerts.urgent("Blood moves in " + (learned() ? "" : "about ") + shortTime(predicted), 2);
         }
         refresh();
         triggers.fire(Id.of("dungeon.blood_move"), Map.of("delay", room.delay(), "lag", room.lag(),

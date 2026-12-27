@@ -2594,6 +2594,7 @@ pickup.session_items	Items picked up this session
 pickup.session_value	Value this session
 pickup.value_per_hour	Value per hour
 pickup.window_value	Value of the items just now
+player.fight	The run or boss fight you are in
 player.in_water	You are in water
 power_stones.best	Best Power Stone
 power_stones.best_lead	How much better the best stone is

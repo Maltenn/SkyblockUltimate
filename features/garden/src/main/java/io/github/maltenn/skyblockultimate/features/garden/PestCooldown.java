@@ -105,7 +105,7 @@ public final class PestCooldown implements Feature {
             });
             if (!settings.get(ALERT)) return;
             pests.repeat(settings.get(REPEAT), now).ifPresent(seconds -> {
-                alerts.line(seconds == 0 ? "Pests can spawn" : "Pests can spawn in " + seconds + "s", 2);
+                alerts.urgent(seconds == 0 ? "Pests can spawn" : "Pests can spawn in " + seconds + "s", 2);
                 alerts.sound(Alerts.Sound.BELL);
             });
         });

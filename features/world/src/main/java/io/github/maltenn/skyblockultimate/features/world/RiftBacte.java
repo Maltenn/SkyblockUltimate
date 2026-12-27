@@ -227,7 +227,7 @@ public final class RiftBacte implements Feature {
     private void announce() {
         if (!fight.participant) return;
         triggers.fire(UP, Map.of("phase", (long) fight.phase));
-        if (settings.get(PHASE_LINE)) alerts.line("Phase " + fight.phase + "/5", 2);
+        if (settings.get(PHASE_LINE)) alerts.urgent("Phase " + fight.phase + "/5", 2);
     }
 
     private void death(BodyDeath e) {

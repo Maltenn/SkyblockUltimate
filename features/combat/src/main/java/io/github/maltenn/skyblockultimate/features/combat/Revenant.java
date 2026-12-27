@@ -229,7 +229,7 @@ public final class Revenant implements Feature {
         if (missing) return;
         if (!warned && remaining <= 2 && danger && settings.get(BACK_OFF)) {
             warned = true;
-            alerts.line("Back off", 1.5);
+            alerts.urgent("Back off", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         var key = danger ? COLOR_DANGER : COLOR_SAFE;

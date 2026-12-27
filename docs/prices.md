@@ -1343,8 +1343,9 @@ The Rock is left out: since patch 0.28 Kat takes Andesite Chunks for it and the 
 **Not verified yet:** the menu title (from Feesh), whether Kat's price equals ours to the coin, the Taming steps and the
 level after the upgrade (wiki). Kiwi Shards, Kat Flowers and Bouquets are not counted, so the time is the longest it can be.
 
-**Line when Kat is done** (on): "Kat is done: Guardian" above the action bar when she calls on the Abiphone, without a
-sound. Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
+**Tell me after a fight that Kat is done** (on): when she calls on the Abiphone during a run or slayer fight, "Kat is done:
+Guardian" is on the [card after it](settings-search.md#news-that-can-wait). Outside a fight her own chat line is enough.
+Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
 lines come from Feesh and are not recorded yet. Without her contact there is no call, and the text of her tab line is
 unknown, so there is no line then.
 

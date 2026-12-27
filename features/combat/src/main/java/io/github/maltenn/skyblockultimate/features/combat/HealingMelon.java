@@ -154,7 +154,7 @@ public final class HealingMelon implements Feature {
             String text = bag.count() > 0 ? "Heal · +" + bag.heal() + "❤" : "Low hearts · no melon";
             if (news.again(text)) return;
             if (settings.get(TITLE)) alerts.title(text, 1.5);
-            else alerts.line(text, 3);
+            else alerts.urgent(text, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }

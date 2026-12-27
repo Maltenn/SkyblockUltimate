@@ -291,7 +291,7 @@ public final class GoldenFish implements Feature {
 
     private void announce(String text, Alerts.Sound sound) {
         if (settings.get(TITLE)) alerts.notice("minecraft:tropical_fish", text, 2);
-        else alerts.line(text, 3);
+        else alerts.urgent(text, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }
 
@@ -336,14 +336,14 @@ public final class GoldenFish implements Feature {
             long warn = settings.get(DESPAWN_WARN_SECONDS);
             if (!warnedFish && warn > 0 && left <= warn) {
                 warnedFish = true;
-                alerts.line("Golden Fish leaves in " + left + "s", 3);
+                alerts.urgent("Golden Fish leaves in " + left + "s", 3);
             }
             return;
         }
         long left = clock.castLeft(now, limits);
         if (!session.warnedCast && left <= settings.get(RECAST_WARN_SECONDS)) {
             session.warnedCast = true;
-            alerts.line("Cast into lava: " + format(left) + " left", 3);
+            alerts.urgent("Cast into lava: " + format(left) + " left", 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
         if (!session.opened && clock.earliestIn(now, limits) == 0) {

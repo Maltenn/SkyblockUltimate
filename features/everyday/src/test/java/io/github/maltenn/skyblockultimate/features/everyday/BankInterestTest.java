@@ -374,6 +374,20 @@ class BankInterestTest {
     }
 
     @Test
+    void aBossFightComesFirst() {
+        tab("0");
+        purse("6,000,000");
+        before(58);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 6,000,000"), GameText.of("Slay the boss!"))));
+        settle();
+        assertEquals(List.of(), lines());
+        before(55);
+        purse("6,000,000");
+        settle();
+        assertEquals(List.of("Interest in 55m · 6M adds at least 120k"), lines());
+    }
+
+    @Test
     void aDeathIsWorthALineOnlyWithoutProtection() {
         cookie.set(0L);
         tab("1B");

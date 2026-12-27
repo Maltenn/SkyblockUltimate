@@ -1,11 +1,15 @@
 package io.github.maltenn.skyblockultimate.core.alert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.TickScheduler;
@@ -47,10 +51,177 @@ class AlertCenterTest {
         advance(1);
         assertEquals(Optional.empty(), values.get(AlertCenter.COUNT));
         alerts.line("a", 2);
-        alerts.line("b", 60);
+        alerts.urgent("b", 60);
         advance(599);
         assertEquals(1L, values.get(AlertCenter.COUNT).orElseThrow());
         advance(1);
+        // The line that was cut off is too old to come back.
+        assertEquals(0, scheduler.pending());
+    }
+
+    private String shown() {
+        return values.get(AlertCenter.LINE).orElse("");
+    }
+
+    private List<String> listen() {
+        List<String> said = new ArrayList<>();
+        alerts.setOutput(new ClientOutput() {
+            @Override public void chat(String text) {}
+            @Override public void sound(Alerts.Sound sound) { said.add("sound " + sound); }
+            @Override public void say(String text) { said.add(text); }
+        });
+        return said;
+    }
+
+    @Test
+    void linesOfOneSecondAreAllReadable() {
+        var said = listen();
+        alerts.line("Fight 0:42", 3);
+        alerts.line("Drop 1M", 3);
+        alerts.line("Meter 90%", 3);
+        assertEquals("Fight 0:42", shown());
+        advance(25);
+        assertEquals("Fight 0:42", shown());
+        assertEquals(List.of("Fight 0:42"), said);
+        advance(5);
+        assertEquals("Drop 1M", shown());
+        advance(30);
+        assertEquals("Meter 90%", shown());
+        assertEquals(List.of("Fight 0:42", "Drop 1M", "Meter 90%"), said);
+        advance(60);
+        assertEquals("", shown());
+        assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void aLineThatWasReadMakesRoomAtOnce() {
+        alerts.line("first", 5);
+        advance(30);
+        alerts.line("second", 3);
+        assertEquals("second", shown());
+    }
+
+    @Test
+    void urgentNeverWaitsAndTheLineItCutComesBack() {
+        var said = listen();
+        alerts.line("Drop 1M", 3);
+        alerts.line("Meter 90%", 3);
+        alerts.urgent("Laser soon", 2);
+        assertEquals("Laser soon", shown());
+        advance(30);
+        assertEquals("Drop 1M", shown());
+        advance(30);
+        assertEquals("Meter 90%", shown());
+        assertEquals(List.of("Drop 1M", "Laser soon", "Meter 90%"), said, "each is read once");
+        alerts.urgent("Back off", 2);
+        alerts.urgent("Shield", 2);
+        assertEquals("Shield", shown());
+    }
+
+    @Test
+    void aCountdownReplacesItselfAndIsNotCutByNews() {
+        var clock = alerts.forFeature(Id.of("fishing.golden_fish"));
+        clock.urgent("Leaves in 5s", 3);
+        alerts.line("Sold", 3);
+        for (int left = 4; left > 0; left--) {
+            advance(20);
+            clock.urgent("Leaves in " + left + "s", 3);
+            assertEquals("Leaves in " + left + "s", shown());
+        }
+        var progress = alerts.forFeature(Id.of("mining.goal"));
+        advance(200);
+        progress.line("Goal 1/3", 3);
+        progress.line("Goal 2/3", 3);
+        assertEquals("Goal 2/3", shown(), "a newer number needs no wait");
+        alerts.line("Goal 7/9", 3);
+        assertEquals("Goal 2/3", shown(), "another feature's news is other news");
+    }
+
+    @Test
+    void waitingNewsIsReplacedDroppedWhenStaleAndKeptInTheLog() {
+        alerts.urgent("Phase 1", 4);
+        alerts.line("a", 3);
+        alerts.line("b 1", 3);
+        alerts.line("b 2", 3);
+        alerts.line("c", 3);
+        alerts.line("d", 3);
+        advance(30);
+        assertEquals("b 2", shown(), "three wait: the oldest is gone, and b only once");
+        advance(30);
+        assertEquals("c", shown());
+        for (int i = 0; i < 6; i++) {
+            alerts.urgent("Phase " + (char) ('A' + i), 4);
+            advance(20);
+        }
+        assertEquals("Phase F", shown());
+        advance(200);
+        assertEquals("", shown());
+        assertEquals(0, scheduler.pending());
+        assertEquals(12, alerts.log().since(0).size(), "also what was never shown");
+    }
+
+    @Test
+    void newsOfAFightComesOnceAfterIt() {
+        var what = values.publish(InFight.WHAT);
+        var island = values.publish(SkyblockValues.ISLAND);
+        var profile = values.publish(SkyblockValues.PROFILE_ID);
+        profile.set("one");
+        island.set("dungeon");
+        var shop = alerts.forFeature(Id.of("everyday.auctions"));
+        var prices = alerts.forFeature(Id.of("items.price_alerts"));
+        assertFalse(shop.hold("sold/Book", "Sold Book", true), "no fight: the feature speaks itself");
+        what.set(InFight.DUNGEON);
+        var said = listen();
+        assertTrue(shop.hold("outbid/Hyperion", "Outbid on Hyperion", true));
+        assertTrue(shop.hold("sold/Book", "Sold Book for 1M", true));
+        assertTrue(shop.hold("sold/Book", "Sold Book for 2M", true));
+        assertTrue(shop.hold("sold/Bow", "Sold Bow", false));
+        assertTrue(prices.hold("sold/Bow", "Cookie is 8.9M", false));
+        shop.settled("sold/Bow");
+        shop.settled("outbid");
+        advance(400);
+        assertEquals(List.of(), said);
+        assertEquals(List.of(), alerts.log().since(0));
+        // The warp out: nothing is known for a moment.
+        what.clear();
+        island.clear();
+        advance(100);
+        assertEquals(List.of(), said);
+        island.set("hub");
+        advance(60);
+        assertEquals(List.of("While you fought: Sold Book for 2M · Cookie is 8.9M", "sound BELL"), said);
+        assertEquals(List.of("items.price_alerts", "everyday.auctions"), alerts.log().since(0).stream()
+                .filter(e -> e.kind().equals("notice")).map(AlertLog.Entry::feature).toList());
+        advance(400);
+        assertEquals(2, said.size());
+        assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void aBlinkOfTheSidebarTellsNothingAndAnotherProfileDropsIt() {
+        var what = values.publish(InFight.WHAT);
+        var profile = values.publish(SkyblockValues.PROFILE_ID);
+        values.publish(SkyblockValues.ISLAND).set("hub");
+        profile.set("one");
+        what.set(InFight.SLAYER);
+        var said = listen();
+        for (int i = 1; i <= 5; i++) alerts.hold("n/" + i, "News " + i, false);
+        advance(20);
+        what.clear();
+        advance(40);
+        what.set(InFight.SLAYER);
+        advance(200);
+        assertEquals(List.of(), said);
+        what.clear();
+        advance(80);
+        assertEquals(List.of("While you fought: News 1 · News 2 · News 3 · +2 more"), said);
+        said.clear();
+        what.set(InFight.SLAYER);
+        alerts.hold("a", "A", false);
+        profile.set("two");
+        what.clear();
+        advance(300);
+        assertEquals(List.of(), said);
         assertEquals(0, scheduler.pending());
     }
 

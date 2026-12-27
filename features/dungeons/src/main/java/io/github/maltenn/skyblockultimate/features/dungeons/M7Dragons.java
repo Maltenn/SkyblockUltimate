@@ -322,7 +322,7 @@ public final class M7Dragons implements Feature {
                 triggers.fire(Id.of(verdict.counted() ? "dungeon.dragon_counted" : "dungeon.dragon_missed"),
                         Map.of("dragon", verdict.kind().id));
                 if (!verdict.counted() && settings.get(MISSED_LINE)) {
-                    alerts.line(verdict.kind().label + " missed its statue, it spawns again", 4);
+                    alerts.urgent(verdict.kind().label + " missed its statue, it spawns again", 4);
                 }
             }
         }

@@ -314,7 +314,7 @@ public final class FireFreeze implements Feature {
 
     private void alert(String message) {
         if (settings.get(TITLE)) alerts.title(message, 1.5);
-        else alerts.line(message, 2);
+        else alerts.urgent(message, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

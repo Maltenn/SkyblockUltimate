@@ -403,7 +403,7 @@ Before the mod has seen the bank (tab list or menu), the line goes by the purse 
 
 **Coins lost on death** (`death`): a death takes 10% of the purse. One line when that is at least `min_loss` (500k), on
 arrival somewhere dangerous, or anywhere at the moment the Cookie Buff ends. Then quiet until the purse was emptied, and
-at most once a day. Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
+at most once a day, and not while a slayer boss is up, as the interest line. Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
 Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
 the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
 `items.cookie_bits`).
@@ -1145,6 +1145,9 @@ leading, red with the word **Outbid** means outbid and a dash means unknown. Ope
 Placing a bid, a leading status, a bidder marked You or a matching top and personal bid
 establishes the lead. A named bidder alone leaves it uncertain.
 
+In a run or slayer fight an outbid, a sale and a listing that ran out [wait](settings-search.md#news-that-can-wait) and come on
+one card after it. What you collected or bid on again meanwhile is left out. The end of an auction you lead is always on time.
+
 Hypixel's own chat line names the bidder, so ours stays out of chat until it can add something:
 with your bid and the lowest BIN known, one line gives the increase, the top bid and how it
 compares. Leading close to the end shows a pop-up notice without a sound.
@@ -1167,7 +1170,7 @@ await live verification.
 **Your own auctions.** Hypixel says when an auction sells, not when its time runs out. Manage Auctions is
 remembered per profile with every listing on its own, also two of one name. When the time of one is up, a small
 notice says so once, also at the next login, and `auction.listing_ended` fires. It never comes early: with a rough
-countdown it waits for the latest end. A sale in chat takes the listing out. An auction you cancel stays known
+countdown it waits for the latest end. A sale in chat takes the listing out. Hypixel's line has the button, so ours adds nothing to a sale unless you were in a fight. An auction you cancel stays known
 until you open Manage Auctions again. The notice does not say unsold, since it may have sold while you were away.
 
 ## Copy chat (286)
@@ -1226,7 +1229,7 @@ In a dungeon or Kuudra run, or with your slayer boss up, the first click on Disc
 (`Leave the dungeon run?`) and only a second click leaves. The question goes away after six seconds, and the second half of a double-click
 does not count, nor does a key held down. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
 game's: only Fabric's screen events are used, and on any error the first click leaves. The value `everyday.leave_stake` holds what
-is at stake. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
+is at stake, taken from `player.fight`. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
 run stats and Kuudra splits; with those switched off it still asks after the run.
 
 ## Recent alerts (`/sbu recent`)
@@ -3395,7 +3398,8 @@ ahead. The answer names both, such as "in 1h 30m · 20:00". Unlike `/sbu timer`,
 
 Reminders are saved for all profiles and work anywhere on Hypixel. One that came due while the game was closed is told
 when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
-still lasts as long and a time of day keeps its hour. Set ahead, a length ends early: that looks the same as a PC that slept.
+still lasts as long and a time of day keeps its hour. In a run or slayer fight a length still rings on time, a time of day
+comes on the card right after it (the Reminders card shows it at once). Set ahead, a length ends early: that looks the same as a PC that slept.
 
 **Repeating:** `/sbu remind every 1h Drink water` or `every 20:00 Dailies`. `done` waits for the next time, `remove` ends it.
 Left undone, it tells you again at its next time. Several missed ones are told as one. `snooze` adds one extra reminder and

@@ -301,7 +301,7 @@ public final class Bloodfiend implements Feature {
             case BloodfiendFight.LeftRing ignored -> {
                 triggers.fire(Id.of("slayer.vampire_left_ring"), Map.of());
                 if (settings.get(RING_ALERT) && now >= nextRing) {
-                    alerts.line("Back on the green", 1.5);
+                    alerts.urgent("Back on the green", 1.5);
                     sound(Alerts.Sound.PING);
                     nextRing = now + 1000;
                 }

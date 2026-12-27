@@ -204,7 +204,7 @@ public final class ArmorStacks implements Feature {
             if (clock.full() && !warned && remaining <= settings.get(WARN_SECONDS) * 1000) {
                 warned = true;
                 triggers.fire(Id.of("combat.stacks_dropping"), Map.of("set", set.name(), "seconds", remaining / 1000.0));
-                if (settings.get(DROPPING_ALERT)) alerts.line(set.name() + " stacks dropping", 2);
+                if (settings.get(DROPPING_ALERT)) alerts.urgent(set.name() + " stacks dropping", 2);
             }
         }
         render();

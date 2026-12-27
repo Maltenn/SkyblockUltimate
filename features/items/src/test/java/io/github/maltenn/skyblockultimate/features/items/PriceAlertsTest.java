@@ -208,4 +208,20 @@ class PriceAlertsTest {
         var alert = new AlertList.Alert("ENCHANTED_COOKIE", true, 61_000, typed.traded(), 0);
         assertEquals(List.of(alert), AlertList.parse(AlertList.save(List.of(alert))));
     }
+
+    @Test
+    void inARunItWaitsAndAPriceThatLeftIsNoNews() {
+        command("alert booster cookie below 9m");
+        command("alert hyperion below 900m");
+        game.warp("mini2B", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(8_900_000);
+        game.prices().lowestBin("HYPERION", 890_000_000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        cookie(9_400_000);
+        assertEquals(0, told(" is "), game.said().toString());
+        game.warp("mini3C", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+        assertEquals(0, told("Booster Cookie is"), game.said().toString());
+        assertEquals(1, told("Hyperion is 890M"), game.said().toString());
+    }
 }

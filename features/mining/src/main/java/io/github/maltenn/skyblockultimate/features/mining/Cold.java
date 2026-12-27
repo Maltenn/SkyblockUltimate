@@ -205,7 +205,7 @@ public final class Cold implements Feature {
             String text = "Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : "");
             // Only the last level is the big one: the earlier ones leave plenty of time.
             if (last) alerts.title(text, 4);
-            else alerts.line(text, 3);
+            else alerts.urgent(text, 3);
             if (last) offerRope();
             alerts.sound(last ? Alerts.Sound.WARNING : Alerts.Sound.PING);
         }

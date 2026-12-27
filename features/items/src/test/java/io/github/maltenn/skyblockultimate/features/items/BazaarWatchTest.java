@@ -328,4 +328,20 @@ class BazaarWatchTest {
                 List.of(GameText.of("Order amount: " + amount), GameText.of("Price per unit: " + price + " coins"),
                         GameText.of("By: " + owner)));
     }
+
+    @Test
+    void ordersWaitForTheEndOfARunAndAClaimedOneIsNotTold() {
+        profile(1);
+        menu(false);
+        game.warp("mini2", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        refresh(6);
+        refresh(6);
+        assertEquals(List.of("items.bazaar_order_outbid"), events.stream().distinct().toList());
+        assertEquals(List.of(), lines);
+        menu(false);
+        game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(100);
+        assertEquals(List.of(), lines, "he looked at his orders");
+        assertEquals(0, game.said().stream().filter(s -> s.contains("While you fought")).count(), game.said().toString());
+    }
 }

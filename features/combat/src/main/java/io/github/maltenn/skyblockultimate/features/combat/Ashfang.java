@@ -218,7 +218,7 @@ public final class Ashfang implements Feature {
             if (changes.seenRecall()) fire("recall", Map.of("seen", true));
             for (double distance : changes.warnings()) {
                 fire("orb_close", Map.of("distance", distance));
-                if (settings.get(ORB_LINE)) alerts.line("Gravity Orb close", 2);
+                if (settings.get(ORB_LINE)) alerts.urgent("Gravity Orb close", 2);
                 if (settings.get(ORB_SOUND)) alerts.sound(Alerts.Sound.WARNING);
             }
         }

@@ -117,7 +117,7 @@ public final class SoundPickerScreen extends PageScreen<SoundPickerPage> {
     }
 
     static void play(AlertCenter alerts, SoundChoice choice) {
-        alerts.preview(choice, () -> alerts.line("Cannot play " + choice.name(), 2));
+        alerts.preview(choice, () -> alerts.urgent("Cannot play " + choice.name(), 2));
     }
 
     private static void openFolder(AlertCenter alerts) {

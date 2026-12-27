@@ -76,6 +76,16 @@ public final class BazaarWatch implements Feature {
     private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + ".happening", Boolean.class);
 
     private record Pending(TextMatch match, long at) {}
+
+    /** @param held the words for the card after a fight, where nothing can be done about it before */
+    private record News(String key, String held, String line) {}
+
+    private static final List<String> KINDS = List.of("ready", "filled", "outbid", "stale", "expiry");
+
+    private static String key(Tracked o) {
+        return o.side() + " " + o.product + " " + o.amount;
+    }
+
     private final List<Pending> pending = new ArrayList<>();
     /** Profiles already reminded since the game started. */
     private static final AcrossWarps<Set<String>> JOINED = new AcrossWarps<>(HashSet::new);
@@ -163,7 +173,10 @@ public final class BazaarWatch implements Feature {
         saved = OrderCodec.encode(book);
         long now = clock.millis();
         long ready = book.totals(now, settings.get(STALE_HOURS)).claimable();
-        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert(ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim");
+        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) {
+            String text = ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim";
+            alert(List.of(new News("ready", text, text)));
+        }
         for (Pending event : pending) {
             if (now - event.at() <= 120000) apply(event.match(), event.at());
         }
@@ -180,6 +193,8 @@ public final class BazaarWatch implements Feature {
         var lines = menu.items().stream().filter(item -> item.slot() < menu.slots())
                 .map(OrderLore::read).flatMap(Optional::stream).limit(OrderBook.LIMIT).toList();
         book.sync(lines, clock.millis()).forEach(this::filled);
+        // The player is looking at them.
+        for (String kind : KINDS) alerts.settled(kind);
         resolveIds();
         checkTime();
     }
@@ -197,7 +212,11 @@ public final class BazaarWatch implements Feature {
             pending.add(new Pending(match, now));
             return;
         }
+        var before = List.copyOf(book.orders);
         apply(match, now);
+        for (Tracked o : before) {
+            if (!book.orders.contains(o)) for (String kind : KINDS) alerts.settled(kind + "/" + key(o));
+        }
         publish();
     }
 
@@ -235,26 +254,30 @@ public final class BazaarWatch implements Feature {
     private void filled(Tracked o) {
         if (o.alertedFilled) return;
         o.alertedFilled = true;
+        alerts.settled("outbid/" + key(o));
         triggers.fire(Id.of("items.bazaar_order_filled"), Map.of("side", o.side(), "item", o.product,
                 "amount", o.amount, "price", Double.isFinite(o.price) ? o.price : "?"));
         if (settings.get(ALERT_FILLED)) {
-            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount);
+            alert(List.of(new News("filled/" + key(o), o.product + " filled",
+                    (o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount)));
         }
     }
 
     private void refresh() {
         long now = clock.millis();
         resolveIds();
-        var messages = new ArrayList<String>();
+        var messages = new ArrayList<News>();
         for (Tracked o : book.checkPrices(prices::bazaarSell, prices::bazaarBuy, now)) {
             triggers.fire(Id.of("items.bazaar_order_outbid"), Map.of("side", o.side(), "item", o.product,
                     "price", o.price, "best", o.best));
             if (settings.get(ALERT_OUTBID) && (o.beatenAlertAt < 0
                     || now - o.beatenAlertAt >= settings.get(OUTBID_COOLDOWN) * 60000)) {
                 o.beatenAlertAt = now;
-                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best));
+                messages.add(new News("outbid/" + key(o), (o.buy ? "Outbid on " : "Undercut on ") + o.product,
+                        (o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best)));
             }
         }
+        for (Tracked o : book.orders) if (o.rank != OrderBook.Rank.BEATEN) alerts.settled("outbid/" + key(o));
         alert(messages);
         publish();
     }
@@ -263,23 +286,25 @@ public final class BazaarWatch implements Feature {
         long now = clock.millis();
         pending.removeIf(event -> now - event.at() > 120000);
         if (profile == null) return;
-        var messages = new ArrayList<String>();
+        var messages = new ArrayList<News>();
         for (Tracked o : book.orders) {
             if (!o.alertedStale && o.stale(now, settings.get(STALE_HOURS))) {
                 o.alertedStale = true;
                 long hours = (now - o.progressAt) / HOUR;
                 triggers.fire(Id.of("items.bazaar_order_stale"), Map.of("side", o.side(), "item", o.product,
                         "hours", hours));
-                if (settings.get(ALERT_STALE)) messages.add("No progress for " + hours + "h · " + o.product);
+                if (settings.get(ALERT_STALE)) messages.add(new News("stale/" + key(o),
+                        "No progress on " + o.product, "No progress for " + hours + "h · " + o.product));
             }
             if (!o.alertedExpiry && o.expiring(now, settings.get(EXPIRE_WARN_HOURS))) {
                 o.alertedExpiry = true;
                 long left = Math.max(0, o.expiresAt - now);
                 triggers.fire(Id.of("items.bazaar_order_expiring"), Map.of("side", o.side(), "item", o.product,
                         "hours_left", left / HOUR));
-                messages.add(o.product + (o.buy ? " buy order" : " sell offer") + (left == 0
-                        ? o.estimated ? " probably expired" : " expired"
-                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left)));
+                String order = o.product + (o.buy ? " buy order" : " sell offer");
+                messages.add(new News("expiry/" + key(o), order + (left == 0 ? " expired" : " expires soon"),
+                        order + (left == 0 ? o.estimated ? " probably expired" : " expired"
+                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left))));
             }
         }
         alert(messages);
@@ -287,14 +312,12 @@ public final class BazaarWatch implements Feature {
     }
 
     /** There is one line above the action bar: several orders at once share it. */
-    private void alert(List<String> messages) {
+    private void alert(List<News> messages) {
         if (messages.isEmpty()) return;
-        alert(messages.getFirst() + (messages.size() > 1 ? " · +" + (messages.size() - 1) + " more" : ""));
-    }
-
-    private void alert(String message) {
-        alerts.line(message, 3);
         recentUntil = clock.millis() + 60000;
+        var now = messages.stream().filter(n -> !alerts.hold(n.key(), n.held(), settings.get(SOUND))).toList();
+        if (now.isEmpty()) return;
+        alerts.line(now.getFirst().line() + (now.size() > 1 ? " · +" + (now.size() - 1) + " more" : ""), 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

@@ -6,7 +6,7 @@ import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 
@@ -18,7 +18,6 @@ final class DropAnimation {
 
     private final Settings settings;
     private final Values values;
-    private final SkyblockState sky;
     private final Scheduler scheduler;
     private final ItemFlourish flourish;
     private final Mobs mobs;
@@ -27,7 +26,6 @@ final class DropAnimation {
     DropAnimation(FeatureContext context) {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        sky = context.service(SkyblockState.class);
         flourish = context.service(ItemFlourish.class);
         mobs = context.service(Mobs.class);
         scheduler = context.scheduler();
@@ -61,7 +59,7 @@ final class DropAnimation {
 
     /** The slayer bosses of other players do not count: they stand around all day where bosses are fought. */
     private boolean fighting() {
-        return InFight.now(values, sky) || mobs.nearby().stream().anyMatch(mob -> mob.boss()
+        return InFight.now(values) || mobs.nearby().stream().anyMatch(mob -> mob.boss()
                 && (mob.ownedByPlayer() || mob.spawnedBy().isEmpty()) && mob.health().orElse(1) > 0);
     }
 }

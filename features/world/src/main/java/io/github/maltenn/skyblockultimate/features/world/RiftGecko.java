@@ -152,7 +152,7 @@ public final class RiftGecko implements Feature {
         if (seconds == deadline) return;
         if (!announced && seconds >= 0 && seconds <= 30 && deadline > 30 && fight != null) {
             announced = true;
-            if (settings.get(DEADLINE)) alerts.line("Damage grows in 30s", 3);
+            if (settings.get(DEADLINE)) alerts.urgent("Damage grows in 30s", 3);
         }
         deadline = seconds;
         publish();

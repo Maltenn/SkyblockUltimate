@@ -39,7 +39,7 @@ public final class TrackerPause implements Feature {
         context.on(FeatureKeyPressed.class, event -> {
             if (!event.feature().equals(context.featureId())) return;
             trackers.setPaused(!trackers.paused());
-            alerts.line(trackers.paused() ? "Trackers paused" : "Trackers go on", 3);
+            alerts.urgent(trackers.paused() ? "Trackers paused" : "Trackers go on", 3);
         });
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Trackers paused")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
