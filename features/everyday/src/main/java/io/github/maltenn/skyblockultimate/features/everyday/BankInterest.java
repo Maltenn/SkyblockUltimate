@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -340,22 +341,34 @@ public final class BankInterest implements Feature {
         boolean ended = buff.on && Boolean.FALSE.equals(cookie);
         if (cookie != null) buff.on = cookie;
         long lost = death.loss(purse);
-        long limit = settings.get(MIN_LOSS);
+        long set = settings.get(MIN_LOSS);
+        boolean banker = values.get(SkyblockValues.PROFILE_MODE).filter("Stranded"::equals).isEmpty();
+        // A limit of the player's own counts as it is.
+        long limit = banker && set == MIN_LOSS.defaultValue() ? DeathCoins.limit(set, book.owned(purse)) : set;
         if (lost < limit) loss.clear();
         else loss.set(lost);
         // Banked or spent: the next large purse is news again. Changing armor or pet is not.
-        if (purse / 10 < limit / 2 && tracker.label("risk").isPresent()) tracker.removeLabel("risk");
+        long risk = tracker.label("risk").flatMap(SavedNumbers::whole).orElse(0L);
+        // So is a purse that grew past the limit after a word about few coins. Older versions saved a 1.
+        boolean grown = risk >= DeathCoins.SMALL && risk < set && lost >= set;
+        if ((grown || purse / 10 < (risk < DeathCoins.SMALL ? set : Math.min(risk, set)) / 2) && tracker.label("risk").isPresent()) {
+            tracker.removeLabel("risk");
+        }
         if (lost < limit || !settings.get(DEATH)) return;
+        // Few coins: the Hub counts too, where new players die and the banker stands. The end of a cookie is no news of its own.
+        boolean few = lost < set;
+        if (few && sky.menu().filter(menu -> menu.type().startsWith("bank")).isPresent()) return;
+        ended &= !few;
         long now = clock.millis();
         if (!ended) {
             long told = tracker.label("risk_told").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE / 2);
-            if (DeathCoins.calm(island) || tracker.label("risk").isPresent()
+            if (DeathCoins.calm(island) && !(few && Islands.id(island).equals("hub")) || tracker.label("risk").isPresent()
                     || told <= now && now - told < DAY_MILLIS) return;
         }
-        tracker.setLabel("risk", "1");
+        tracker.setLabel("risk", Long.toString(lost));
         tracker.setLabel("risk_told", Long.toString(now));
         alerts.line((ended ? "Cookie Buff ended · a" : "A") + " death costs up to " + Format.shortNumber(lost)
-                + " of your purse", 6);
+                + " of your purse" + (ended || !banker ? "" : " · the bank is safe"), 6);
         triggers.fire(Id.of("bank.death_risk"), Map.of("loss", lost, "purse", purse, "cookie_ended", ended));
     }
 

@@ -96,6 +96,11 @@ final class BankBook {
         return main < 0 || coop && own < 0;
     }
 
+    /** Purse and every account together, or -1 while a balance is not known. */
+    double owned(double purse) {
+        return missing() ? -1 : purse + main + Math.max(0, own);
+    }
+
     boolean live() {
         return mainAt == LIVE;
     }

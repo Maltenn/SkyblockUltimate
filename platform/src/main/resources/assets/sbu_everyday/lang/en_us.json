@@ -70,7 +70,7 @@
   "skyblockultimate.setting.everyday.bank_interest.death": "Coins lost on death",
   "skyblockultimate.setting.everyday.bank_interest.death.desc": "One line a day at most, only while nothing protects your purse.",
   "skyblockultimate.setting.everyday.bank_interest.min_loss": "Least loss, coins",
-  "skyblockultimate.setting.everyday.bank_interest.min_loss.desc": "What a death must cost before you hear about it.",
+  "skyblockultimate.setting.everyday.bank_interest.min_loss.desc": "At 500,000 you also hear of less while nearly all your coins are in your purse.",
   "skyblockultimate.setting.everyday.bank_interest.menu_lines": "Lines in the bank menus",
   "skyblockultimate.setting.everyday.bank_interest.menu_lines.desc": "What your purse would add, and when the next account has paid for itself.",
   "skyblockultimate.feature.everyday.away.words": "limbo afk idle got kicked from skyblock how long was",

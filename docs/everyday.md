@@ -403,7 +403,10 @@ Before the mod has seen the bank (tab list or menu), the line goes by the purse 
 
 **Coins lost on death** (`death`): a death takes 10% of the purse. One line when that is at least `min_loss` (500k), on
 arrival somewhere dangerous, or anywhere at the moment the Cookie Buff ends. Then quiet until the purse was emptied, and
-at most once a day. Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
+at most once a day. A player with fewer coins hears of it too while nearly everything they own (purse and bank) is in the
+purse: from a loss of a twelfth of it on, 2,000 coins at least ("A death costs up to 6k of your purse · the bank is safe").
+For them the Hub counts as dangerous, because of its Graveyard. That needs a known bank balance, `min_loss` at its default,
+and a profile with a banker (not Stranded). Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
 Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
 the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
 `items.cookie_bits`).
