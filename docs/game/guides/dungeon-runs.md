@@ -46,7 +46,8 @@ waits [C 10:18]. Since 0.27.2 he talks and spawns faster. Most of these time sav
 **What a branch is:** a group of rooms off the main way that ends in a dead end. Puzzles, the yellow room and the trap room always sit at
 such an end [C 4:48, 5:37]. Going there first shows the map early [C 13:13]. Players call a branch a "split".
 
-**When it ends:** when the boss dies, when everybody is dead with no Revive Stone or has left, or after 60 minutes.
+**When it ends:** when the boss dies, when everybody is dead with no Revive Stone or has left, or after about an hour. The wikis say 60 minutes, but a player finished F3 at
+61:19 with less than a minute left ([thread](https://hypixel.net/threads/defeated-the-professor-in-01h-01m-19s.6071992/), March 2026), so the real limit is near 62.
 
 ## Rooms and the map
 

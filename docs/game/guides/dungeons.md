@@ -1,8 +1,8 @@
 # How to get through the Catacombs: Entrance to Floor VII, classes and every boss
 
 > **Topic:** getting in, picking a class, and the floors from the Entrance to F7 with their bosses · **Area file:** [dungeons.md](../dungeons.md) · Related guides: [dungeon-runs.md](dungeon-runs.md) (rooms, puzzles, secrets, score, chests), [gear-progression.md](gear-progression.md) (what to wear), [master-mode.md](master-mode.md) (after F7) · Fast parties: [dungeon-speedrun-roles.md](../../research/dungeon-speedrun-roles.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the 2026-12-15 fixes. The patches that changed the normal floors most this year are **0.26.1** (damage) and **0.27.2** (faster fights, easier terminals).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2026-12-27 · **Current as of:** patch 0.28 (2026-12-08) and the 2026-12-15 fixes. The patches that changed the normal floors most this year are **0.26.1** (damage) and **0.27.2** (faster fights, easier terminals).
+> **Fact-checked:** 2026-12-25, second reader. The points settled on 2026-12-27 (Giga Heal, Terracotta timing, Livid's clones) had one reader.
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (822669), [2026-07-23](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_23) (794202), [2026-08-11](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_11/1) (819739).
 > - MCW, getting in and classes: [Catacombs](https://hypixelskyblock.minecraft.wiki/w/Catacombs) (899876), [Dungeon Hub](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Hub) (902324), [Mort](https://hypixelskyblock.minecraft.wiki/w/Mort) (898541), [Dungeoneering](https://hypixelskyblock.minecraft.wiki/w/Dungeoneering) (903301), [Party Finder](https://hypixelskyblock.minecraft.wiki/w/Party_Finder) (868334), [Classes](https://hypixelskyblock.minecraft.wiki/w/Classes) (904860), Healer 904659, Mage 904707, Berserk 904374, Archer 904387, Tank 904375, [Class Milestones](https://hypixelskyblock.minecraft.wiki/w/Class_Milestones) (867775).
@@ -11,6 +11,8 @@
 > - **[G]** Player guide on MCW: [Catacombs Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Catacombs_Guide) (868540, 2026-11-06). Its advice is opinion, and parts are older than this year's patches.
 > - Fandom, to compare: [Catacombs Guide](https://hypixel-skyblock.fandom.com/wiki/Tutorial:Catacombs_Guide) (625236), Healer Guide 613699, Tank Guide 625255, [Bonzo](https://hypixel-skyblock.fandom.com/wiki/Bonzo) (596562), [Scarf](https://hypixel-skyblock.fandom.com/wiki/Scarf) (597766), [The Professor](https://hypixel-skyblock.fandom.com/wiki/The_Professor) (596559), Dungeon Hub 612916, Saul's Recommendation 442572.
 > - Positions and item levels: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) (MIT, commit cf1cf3a) and [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, commit d4765041).
+> - Player tests: [phase 1 of The Professor, counted](https://hypixel.net/threads/defeated-the-professor-in-01h-01m-19s.6071992/) (2026-03-08), [timings of M6](https://hypixel.net/threads/f6-m6-dialogue-speed.6146472/) (2026-08-28), [Killing Livid](https://hypixel.net/threads/killing-livid.5377366/) (2023-05-27).
+> - Terracotta timing as two live-used mods count it: [Odin](https://github.com/odtheking/Odin) (commit 925f086) and [NoammAddons](https://github.com/Noamm9/NoammAddons) (read 2026-12-27). Facts only.
 >
 > *(ours)* marks our own sums and advice.
 
@@ -206,7 +208,7 @@ The first real test. **There is no revive by itself from here on.**
 | Reinforced | 1.2M | small guardians, and TNT every 40 seconds or so | leave its corner while TNT falls |
 
 - **Plan** *(ours)*: split up, bring all four low, then finish them **within 10 seconds of each other**. The guide **[G]** starts with Healthy, because its heal undoes the work of everybody.
-- **How many hits stop Giga Heal is disputed.** MCW says each hit takes 5% off, so 20 hits; player guides say 10. Keep hitting until the warning ends.
+- **Twenty hits stop Giga Heal**, from the whole party together. Each hit takes 500,000 off the 10M, and the chat line tells how much is left ([counted by a player](https://hypixel.net/threads/defeated-the-professor-in-01h-01m-19s.6071992/), March 2026; MCW says the same). Older guides say 10, which only halves it. The strength of a hit does not matter here, so use your fastest weapon *(ours)*.
 - Do not stand on a guardian's pedestal. It lands on you.
 
 **Phase 2:** The Professor comes down and fights you himself, until he has 25% left. His Prismarine Blizzard ignores Defense.
@@ -243,7 +245,7 @@ The first real test. **There is no revive by itself from here on.**
 2. **Look up when you can see again.** The colour of the terracotta in the ceiling is the name colour of the real one. Only the colour after the blinding counts.
 3. Kill only him (7M). The boss bar does not show his health.
 
-A killed clone comes back and heals the clones around it. The Livid page says by 25%, the floor page says fully. Either way, do not hit them.
+A killed clone comes back with full health and heals the clones around it, by 25% of their health (MCW's Livid page and the guide **[G]**; the floor page alone says fully). Do not hit them.
 
 **In the rooms:** Fels look like Enderman heads turned upside down and wake up when you come close. In the Blood room, an undead with the **Boomer** modifier drops TNT when it dies, and that TNT kills anyone near it. Step back.
 
@@ -251,7 +253,7 @@ A killed clone comes back and heals the clones around it. The Livid page says by
 
 ### F6: Sadan
 
-1. **Terracottas (120 seconds).** A meter runs down, and each kill takes one second off. They come back after 10 seconds, so keep going. A Gyrokinetic Wand pulls them together.
+1. **Terracottas (120 seconds).** A meter runs down, and each kill takes one second off. Each one comes back where it died, after about 15 seconds, so keep going. (The wiki says 10; two mods with a timer for it count 15, and 12 on M6.) A Gyrokinetic Wand pulls them together.
    - **Do not hit the six sleeping golems by accident.** They have 20M health each, wake up when hit and strike very hard.
    - If you want their Ancient Roses, kill them in this phase, not later. New parties, or parties without a Tank, do it before the Terracottas wake up **[G]**.
    - Stay on the ground. Terracottas hurt more when you stand above them.
@@ -332,14 +334,17 @@ These still work: Bonzo's Staff, Jerry-chine Gun, Spring Boots, Spirit Leap, Inf
 We already have the Livid finder, F3 guardians, the F4 bear, F6 Terracotta and F7 tick timers, terminals and practice, class milestones, the Party Finder, chest profit, the copilot, and the next floor with today's bonus clears and the level check at Malik (`dungeons.next_floor`). Still open:
 
 - **Storm pillars:** which are used, with a warning before the last one.
-- **Giga Heal:** count the hits during the warning. This would also settle the 10 or 20 question.
+- **Giga Heal:** show the hits still needed, from the amount in the chat line. The exact text needs a recording. On M3 it takes 42, not 20.
 - **Quest ideas (Lucas):** first Entrance clear, the solo letter, the first Livid, the first Necron.
 
 ## Open questions
 
-These need a live run; the sources disagree or are silent.
+None of these changes what to do.
 
-1. **Giga Heal on F3:** 20 hits (MCW) or 10 (player guides)?
-2. **Terracottas on F6:** the pages give 16 and 20.
-3. **Livid's clones:** healed by 25% or fully?
-4. **Accessory Power targets:** all published ones are older than the November accessory changes.
+1. **How many Terracottas on F6:** 16 (the Sadan pages of both wikis) or 20 (MCW's floor page). One look down the hall settles it.
+2. **Terracottas, 15 or 10 seconds:** we follow the mods, since a wrong timer would be noticed in play. A recording of one death and return proves it.
+3. **What parties ask for in Accessory Power:** no list is newer than the November accessory changes. The old targets still buy the same stats, though:
+   our recording of 2026-12-14 (1,290 AP) fits the known formula ([accessories.md](accessories.md#powers-and-tuning)).
+
+**For the area file** ([dungeons.md](../dungeons.md)): its F3 line has 20 hits for both modes, but M3 needs 42; its F6 line has Terracottas back after 10 seconds, the mods count 15 (M6: 12);
+its open questions on Giga Heal and on the 60 minutes have answers now (20 hits, and about 62 minutes, see [dungeon-runs.md](dungeon-runs.md#the-run-step-by-step)).
