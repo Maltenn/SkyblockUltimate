@@ -232,7 +232,7 @@ class CopilotReplayTest {
         key();
         expect("Open the Wither door · 4 m");
         game.accept(chat(" ☠ Player2 was killed by Crypt Lurker and became a ghost."));
-        expect("");
+        expect("You come back when the boss starts");
         assertTrue(values.get(TeamCard.KEY).isEmpty());
     }
 }
