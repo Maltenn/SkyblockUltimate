@@ -110,6 +110,24 @@ class ZealotTest {
     }
 
     @Test
+    void nextSpecialUsesSpawnStreakAcrossDropsAndWarps() {
+        String profile = "691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat("Profile ID: " + profile);
+        assertEquals(259L, values.get(Zealots.EXPECTED).orElseThrow());
+        assertTrue(Zealots.content(values).toString().contains("259 kills avg, 401 max"));
+        for (int n = 0; n < 239; n++) death("Zealot");
+        assertEquals(135L, values.get(Zealots.EXPECTED).orElseThrow());
+        chat("RARE DROP! Summoning Eye");
+        assertEquals(0L, values.get(Zealots.SINCE).orElseThrow());
+        assertTrue(Zealots.content(values).toString().contains("135 kills avg, 162 max"));
+        game.warp("mini2B", "hub", "Apple", profile);
+        assertTrue(values.get(Zealots.EXPECTED).isEmpty());
+        game.warp("mini3C", "combat_3", "Apple", profile);
+        assertEquals(135L, values.get(Zealots.EXPECTED).orElseThrow());
+        assertEquals(162L, values.get(Zealots.LEFT).orElseThrow());
+    }
+
+    @Test
     void aSpecialZealotIsCertainAfterFourHundredKills() {
         assertEquals(401L, values.get(Zealots.LEFT).orElseThrow());
         game.kernel().services().get(Settings.class).set(Zealots.COUNT_BRUISERS, false);
@@ -118,6 +136,7 @@ class ZealotTest {
         // Bruisers count for it even when the card leaves them out.
         assertEquals(399L, values.get(Zealots.KILLS).orElseThrow());
         assertEquals(1L, values.get(Zealots.LEFT).orElseThrow());
+        assertEquals(1L, values.get(Zealots.EXPECTED).orElseThrow());
         assertTrue(Zealots.content(values).toString().contains("next kill"));
         chat("A special Zealot has spawned nearby!");
         assertEquals(401L, values.get(Zealots.LEFT).orElseThrow());
@@ -126,6 +145,11 @@ class ZealotTest {
         // A missed spawn line: say nothing rather than something wrong.
         for (int n = 0; n < 401; n++) death("Zealot");
         assertTrue(values.get(Zealots.LEFT).isEmpty());
+        assertTrue(values.get(Zealots.EXPECTED).isEmpty());
+        assertFalse(Zealots.content(values).toString().contains("Special Zealot"));
+        chat("A special Zealot has spawned nearby!");
+        assertEquals(259L, values.get(Zealots.EXPECTED).orElseThrow());
+        assertTrue(Zealots.content(values).toString().contains("259 kills avg, 401 max"));
     }
 
     @Test

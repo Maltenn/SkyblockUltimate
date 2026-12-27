@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -61,6 +60,9 @@ public final class Zealots implements Feature {
 
     /** The most kills until a Special Zealot is certain. */
     public static final ValueKey<Long> LEFT = ValueKey.of("zealots.special_left", Long.class);
+    /** Mean kills remaining at the plain Zealot rate, rounded to whole kills. */
+    public static final ValueKey<Long> EXPECTED = ValueKey.of("zealots.special_average_left", Long.class);
+    private static final double CHANCE = 1.0 / 420;
 
     /**
      * After 400 Zealots and Bruisers without a Special Zealot the next kill brings one
@@ -108,6 +110,7 @@ public final class Zealots implements Feature {
         var eyes = context.own(values.publish(EYES));
         var since = context.own(values.publish(SINCE));
         var left = context.own(values.publish(LEFT));
+        var expected = context.own(values.publish(EXPECTED));
         var kph = context.own(values.publish(KPH));
         var eph = context.own(values.publish(EPH));
         var average = context.own(values.publish(AVERAGE));
@@ -121,8 +124,10 @@ public final class Zealots implements Feature {
             long more = CERTAIN - Math.round(tracker.total("since_special"));
             if (more > 0) {
                 left.set(more);
+                expected.set(meanKills(more));
             } else {
                 left.clear();
+                expected.clear();
             }
             kph.set(tracker.perHour("kills"));
             eph.set(tracker.perHour("eyes"));
@@ -179,9 +184,15 @@ public final class Zealots implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))
                 .content(Zealots::content).activity(KILLS, EYES)
-                .preview(SINCE, 315L).preview(LEFT, 86L).preview(KILLS, 777L).preview(EYES, 3L)
+                .preview(SINCE, 315L).preview(LEFT, 86L).preview(EXPECTED, meanKills(86))
+                .preview(KILLS, 777L).preview(EYES, 3L)
                 .preview(KPH, 840.0).preview(EPH, 3.2).preview(AVERAGE, 259.0).build()));
         helmet = HelmetDrops.open(context);
+    }
+
+    private static long meanKills(long remaining) {
+        // Sum the chances of needing each kill up to and including the guaranteed one.
+        return Math.round((1 - Math.pow(1 - CHANCE, remaining)) / CHANCE);
     }
 
     private static boolean zealot(MobDied death) {
@@ -235,12 +246,12 @@ public final class Zealots implements Feature {
         double eyes = values.get(EPH).orElse(0.0);
         return Ui.card(
                 Ui.row("Since last eye", streak + (streak == 1 ? " kill" : " kills")),
-                values.get(LEFT).map(n -> Ui.row("Special Zealot", n == 1 ? "next kill" : "within " + n + " kills"))
+                values.get(LEFT).flatMap(max -> values.get(EXPECTED).map(mean ->
+                        Ui.row("Special Zealot", max == 1 ? "next kill" : mean + " kills avg, " + max + " max")))
                         .orElse(Element.EMPTY),
                 hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
-                Ui.row("Expected since last", String.format(Locale.ROOT, "%.2f eyes", streak / 420.0)),
                 values.get(AVERAGE).map(n -> Ui.row("Avg kills/eye", Long.toString(Math.round(n)))).orElse(Element.EMPTY));
     }
 }
