@@ -122,7 +122,7 @@ There is one line above the action bar. A new line waits until the one on screen
 wait, and one that waited five seconds is dropped. The same words from the same feature with another number take the place of
 the old ones. The narrator reads a line when it shows. `/sbu recent` also lists what was dropped.
 
-`Alerts.urgent` shows at once, and a line it cuts off comes back after it. Use it only for:
+`Alerts.urgent` shows at once and keeps all of its time. A line it cuts off comes back after it. Use it only for:
 
 1. a boss's move, or another thing to react to within seconds;
 2. a countdown of seconds;

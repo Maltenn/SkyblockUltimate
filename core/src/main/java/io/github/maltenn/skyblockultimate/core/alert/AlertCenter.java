@@ -210,7 +210,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         startExpiry();
         Line next = new Line(speaker, limit(text), duration(seconds), urgent, tick, false);
         boolean update = current != null && next.updates(current);
-        boolean readable = current == null || tick - shownAt >= READABLE_TICKS;
+        boolean readable = current == null || read();
         if (urgent && !update && !readable && !current.urgent()) {
             Line cut = current;
             waiting.addFirst(new Line(cut.feature(), cut.text(), cut.ticks(), false, cut.at(), true));
@@ -243,10 +243,15 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         count.set(repeats);
     }
 
+    /** News makes room as soon as it could be read. An urgent line keeps all of its time. */
+    private boolean read() {
+        return tick >= expires || !current.urgent() && tick - shownAt >= READABLE_TICKS;
+    }
+
     private void nextLine() {
         if (current == null) return;
         waiting.removeIf(line -> tick - line.at() >= STALE_TICKS);
-        if (!waiting.isEmpty() && (tick >= expires || tick - shownAt >= READABLE_TICKS)) {
+        if (!waiting.isEmpty() && read()) {
             show(waiting.removeFirst(), false);
         } else if (tick >= expires) {
             current = null;

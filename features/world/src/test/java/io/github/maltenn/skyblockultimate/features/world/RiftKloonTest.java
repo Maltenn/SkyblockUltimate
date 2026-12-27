@@ -184,6 +184,7 @@ class RiftKloonTest {
         assertTrue(lines.isEmpty());
         game.accept(new Facts.MenuClosed(1));
         finish("RED");
+        game.readLines();
         open("Hacked Terminal Color Picker");
         contents(item(1, "Red"), item(2, "Credits"), item(3, "Item", "Click to select RED!"));
         assertEquals(KloonBoard.GREEN, mark(1));

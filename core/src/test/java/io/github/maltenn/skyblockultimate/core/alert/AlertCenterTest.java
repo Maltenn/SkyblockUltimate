@@ -108,7 +108,9 @@ class AlertCenterTest {
         alerts.line("Meter 90%", 3);
         alerts.urgent("Laser soon", 2);
         assertEquals("Laser soon", shown());
-        advance(30);
+        advance(35);
+        assertEquals("Laser soon", shown(), "it keeps its two seconds");
+        advance(5);
         assertEquals("Drop 1M", shown());
         advance(30);
         assertEquals("Meter 90%", shown());
@@ -139,7 +141,7 @@ class AlertCenterTest {
 
     @Test
     void waitingNewsIsReplacedDroppedWhenStaleAndKeptInTheLog() {
-        alerts.urgent("Phase 1", 4);
+        alerts.urgent("Phase 1", 1.5);
         alerts.line("a", 3);
         alerts.line("b 1", 3);
         alerts.line("b 2", 3);

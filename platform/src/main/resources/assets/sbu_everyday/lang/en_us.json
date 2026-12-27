@@ -1021,7 +1021,7 @@
   "skyblockultimate.setting.everyday.timers.c.finish": "Timer C: finish now",
   "skyblockultimate.setting.everyday.timers.c.reset": "Timer C: reset now",
   "skyblockultimate.feature.everyday.reminders": "Reminders",
-  "skyblockultimate.feature.everyday.reminders.desc": "Tells you at a time you choose. Type /sbu remind 30m Check the Forge, or every 1h to repeat. A time of day waits for the end of a fight.",
+  "skyblockultimate.feature.everyday.reminders.desc": "Tells you at a time you choose. Type /sbu remind 30m Check the Forge, or every 1h to repeat.",
   "skyblockultimate.feature.everyday.reminders.words": "remind me later alarm clock time snooze note alert",
   "skyblockultimate.setting.everyday.reminders.list": "Saved reminders",
   "skyblockultimate.setting.everyday.reminders.list.desc": "Edit opens the list, as /sbu remind edit does.",

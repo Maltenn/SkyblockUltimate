@@ -383,6 +383,7 @@ class AuctionsTest {
         warp("mini4", "dungeon");
         assertTrue(InFight.now(game.session().values()), "a new run on another server");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 1"))));
         warp("mini5", "hub");
         assertFalse(InFight.now(game.session().values()));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
