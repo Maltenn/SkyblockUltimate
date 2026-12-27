@@ -502,8 +502,8 @@ final class SlotMarksGameTest {
                 Rect card = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
                 check.accept("equipment stands beside the inventory at GUI scale " + gui, card != null);
                 if (card == null) continue;
-                // Rows are 12 px or so apart; the second one holds the cloak.
-                context.getInput().setCursorPos((card.x() + 24) * gui, (card.y() + card.height() * 0.55) * gui);
+                // The title and rows of 12 px; the second row holds the cloak. Gear upgrades stands below in the same panel.
+                context.getInput().setCursorPos((card.x() + 24) * gui, (card.y() + 34) * gui);
                 context.waitTicks(6);
                 context.takeScreenshot("sbu-equipment-hover-" + gui);
                 check.accept("a remembered piece shows its tooltip at GUI scale " + gui,
