@@ -277,7 +277,7 @@ public final class BazaarWatch implements Feature {
                         (o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best)));
             }
         }
-        for (Tracked o : book.orders) if (o.rank != OrderBook.Rank.BEATEN) alerts.settled("outbid/" + key(o));
+        for (Tracked o : book.orders) if (o.rank == OrderBook.Rank.TOP || o.rank == OrderBook.Rank.TIED) alerts.settled("outbid/" + key(o));
         alert(messages);
         publish();
     }

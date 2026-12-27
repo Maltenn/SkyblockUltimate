@@ -200,6 +200,35 @@ class StonksTest {
     }
 
     @Test
+    void theEndOfARoundInARunIsToldAfterIt() {
+        profile();
+        paper("3m", true);
+        game.accept(new Facts.MenuClosed(1));
+        warp("dungeon");
+        advance(240);
+        assertEquals(1, over.size());
+        assertEquals(List.of(), lines);
+        warp("hub");
+        game.ticks(100);
+        assertEquals(1, game.said().stream().filter(s -> s.contains("While you fought · Stonks Auction over, claim at Richard")
+                || s.contains("While you fought: Stonks Auction over, claim at Richard")).count(), game.said().toString());
+    }
+
+    @Test
+    void aMissedRoundIsNotTold() {
+        profile();
+        paper("8m", false);
+        game.accept(new Facts.MenuClosed(1));
+        warp("dungeon");
+        advance(240);
+        assertEquals(1, ending.size());
+        advance(900);
+        warp("hub");
+        game.ticks(100);
+        assertEquals(0, game.said().stream().filter(s -> s.contains("ends soon")).count(), game.said().toString());
+    }
+
+    @Test
     void neverOutOfARunOrTheRift() {
         var help = game.services().helpOffers();
         profile();
