@@ -310,8 +310,8 @@ class WaitingTest {
 
     /** The card stands, then the player visits a friend for three hours. A listing ends 100 minutes into it. */
     private void visitWithTheCard(boolean drawn) {
-        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
         manage("Buy it now: 870,000,000 coins", "Ends in: 2h 40m");
+        game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
         seconds(5);
         away(60);
         join(APPLE);
@@ -335,8 +335,8 @@ class WaitingTest {
 
     @Test
     void whatGetsReadyInTheFirstMinuteOfAVisitIsToldAfterIt() {
+        manage("Buy it now: 870,000,000 coins", "Ends in: 1h 0m 30s");
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
-        manage("Buy it now: 870,000,000 coins", "Ends in: 1h 1m");
         seconds(5);
         away(60);
         join(APPLE);
