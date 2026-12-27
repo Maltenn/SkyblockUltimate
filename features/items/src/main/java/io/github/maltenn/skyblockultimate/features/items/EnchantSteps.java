@@ -1,0 +1,185 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.features.items.EnchantBooks.Book;
+import io.github.maltenn.skyblockultimate.features.items.EnchantBooks.Choice;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The next level of every enchantment on an item and the first level of those it lacks, each the cheapest way
+ * the Bazaar offers today: the book itself, lower books combined, or one more book of the level it has.
+ *
+ * @param steps what a book or an item adds
+ * @param table what the Enchantment Table still gives, for experience only
+ */
+record EnchantSteps(List<Missing> steps, List<String> table) {
+    /** An item that raises an enchantment by the one level no book reaches. */
+    private record Cap(int level, String item, String name) {
+    }
+
+    /** From the items' own descriptions, "Requires Critical VI!". */
+    private static final Map<String, Cap> CAPS = Map.ofEntries(
+            Map.entry("critical", new Cap(7, "POINTY_EYE", "Pointy Eye")),
+            Map.entry("smite", new Cap(7, "SEVERED_HAND", "Severed Hand")),
+            Map.entry("ender_slayer", new Cap(7, "ENDSTONE_IDOL", "End Stone Idol")),
+            Map.entry("bane_of_arthropods", new Cap(7, "ENSNARED_SNAIL", "Ensnared Snail")),
+            Map.entry("venomous", new Cap(7, "FATEFUL_STINGER", "Fateful Stinger")),
+            Map.entry("scavenger", new Cap(6, "GOLDEN_BOUNTY", "Golden Bounty")),
+            Map.entry("thorns", new Cap(4, "PRICKLY_CREEPER", "Prickly Creeper")),
+            Map.entry("pesterminator", new Cap(6, "PESTHUNTING_GUIDE", "Pesthunting guide")),
+            Map.entry("scuba", new Cap(6, "VIBRANT_CORAL", "Vibrant Coral")),
+            Map.entry("luck_of_the_sea", new Cap(7, "GOLD_BOTTLE_CAP", "Gold Bottle Cap")),
+            Map.entry("piscary", new Cap(7, "TROUBLED_BUBBLE", "Troubled Bubble")),
+            Map.entry("frail", new Cap(7, "SEVERED_PINCER", "Severed Pincer")),
+            Map.entry("spiked_hook", new Cap(7, "OCTOPUS_TENDRIL", "Octopus Tendril")),
+            Map.entry("charm", new Cap(6, "CHAIN_END_TIMES", "Chain of the End Times")));
+
+    private static final Map<String, String[]> KEYS = new ConcurrentHashMap<>();
+
+    /** @param how what to buy when it is not the book of that level */
+    private record Offer(String part, long count, double coins, String how) {
+    }
+
+    static EnchantSteps of(SkyblockItem item, String type, Prices prices) {
+        List<Missing> steps = new ArrayList<>();
+        List<String> table = new ArrayList<>();
+        var books = EnchantBooks.load();
+        item.enchantments().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
+            Book book = books.find(entry.getKey()).orElse(null);
+            // Neither the table nor the Bazaar has it any more, or it grows by use.
+            if (book == null || book.table() + book.bazaar() == 0 || !book.types().contains(type)
+                    || EnchantTable.MILESTONES.containsKey(book.id())) {
+                return;
+            }
+            int level = entry.getValue();
+            if (level < book.table()) table.add(book.name() + " " + Format.roman(book.table()));
+            else if (level < top(book)) steps.add(next(book, level, prices));
+        });
+        for (Choice choice : books.open(item, type)) {
+            if (choice.books().getFirst().ultimate()) {
+                steps.add(new Missing("An ultimate enchantment", OptionalDouble.empty(), Kind.CHOICE, Map.of(), ""));
+            } else if (choice.books().stream().anyMatch(book -> book.table() > 0)) {
+                table.add(choice.label());
+            } else {
+                steps.add(first(choice, prices));
+            }
+        }
+        return new EnchantSteps(steps, table);
+    }
+
+    /** The Bazaar's names of a book by level. The tooltip asks for them on every new hover. */
+    private static String[] keys(Book book) {
+        return KEYS.computeIfAbsent(book.id(), id -> {
+            String[] keys = new String[12];
+            for (int level = 0; level < keys.length; level++) {
+                keys[level] = "ENCHANTMENT_" + id.toUpperCase(Locale.ROOT) + "_" + level;
+            }
+            return keys;
+        });
+    }
+
+    private static int top(Book book) {
+        Cap cap = CAPS.get(book.id());
+        return cap == null ? book.top() : Math.max(book.top(), cap.level());
+    }
+
+    private static Missing next(Book book, int level, Prices prices) {
+        if (prices.valuation() == Valuation.NPC) {
+            // No market to compare ways on: the book of the next level, or the item that stands for it.
+            String part = keys(book)[level + 1];
+            Cap cap = CAPS.get(book.id());
+            if (cap != null && cap.level() == level + 1) part = cap.item();
+            return new Missing(book.name() + " " + Format.roman(level + 1), OptionalDouble.empty(), Kind.STEP,
+                    Map.of(part, 1L), "");
+        }
+        for (int to = level + 1; to <= top(book); to++) {
+            Offer best = book(book, to, prices);
+            if (to == level + 1) {
+                best = cheaper(best, cap(book, to, prices));
+                // The item holds one book of its level already: an equal one makes the next.
+                if (EnchantTable.combines(book.id(), level)) {
+                    Offer equal = book(book, level, prices);
+                    if (equal != null) best = cheaper(best, new Offer(equal.part(), equal.count(), equal.coins(),
+                            equal.how().isEmpty() ? books(1, level) : equal.how()));
+                }
+            }
+            // Some levels are never offered. A higher book works as well.
+            if (best != null) return missing(book, to, best);
+        }
+        return new Missing(book.name() + " " + Format.roman(level + 1), OptionalDouble.empty(), Kind.STEP, Map.of(), "");
+    }
+
+    private static Missing missing(Book book, int level, Offer offer) {
+        return new Missing(book.name() + " " + Format.roman(level), OptionalDouble.of(offer.coins()), Kind.STEP,
+                Map.of(offer.part(), offer.count()), offer.how());
+    }
+
+    /** One book of this level, bought whole or as lower ones. {@code null} when nobody offers either. */
+    private static Offer book(Book book, int level, Prices prices) {
+        String[] keys = keys(book);
+        var direct = offer(keys[level], prices);
+        Offer whole = direct.isPresent() ? new Offer(keys[level], 1, direct.getAsDouble(), "") : null;
+        // Below it nothing combines, so there is no way to compare.
+        if (!EnchantTable.combines(book.id(), level - 1)) return whole;
+        var route = BookRoutes.buy(new BookRoutes.Book(book.id().toUpperCase(Locale.ROOT), level), prices, 0, 0).orElse(null);
+        return route == null ? whole : cheaper(whole, new Offer(keys[route.from()], route.copies(),
+                route.cost(), books(route.copies(), route.from())));
+    }
+
+    /** Only an offer is a price to buy at: a buy order nobody answers can stand at one coin. */
+    private static OptionalDouble offer(String key, Prices prices) {
+        var price = prices.bazaarBuy(key);
+        return price.orElse(0) > 0 ? price : OptionalDouble.empty();
+    }
+
+    private static Offer cap(Book book, int level, Prices prices) {
+        String part = "";
+        String name = "";
+        Cap cap = CAPS.get(book.id());
+        if (cap != null && cap.level() == level) {
+            part = cap.item();
+            name = cap.name();
+        } else if (book.id().startsWith("turbo_") && level >= 6) {
+            part = level == 6 ? "TURBO_GOURD" : "ENCHANTED_TURBO_GOURD";
+            name = level == 6 ? "Turbo Gourd" : "Enchanted Turbo Gourd";
+        }
+        var price = PartPrice.of(part, prices).coins();
+        return price.isEmpty() ? null : new Offer(part, 1, price.getAsDouble(), name);
+    }
+
+    private static Offer cheaper(Offer one, Offer other) {
+        if (one == null || other == null) return one == null ? other : one;
+        return other.coins() < one.coins() ? other : one;
+    }
+
+    private static String books(long count, int level) {
+        return count + " " + Format.roman(level) + (count == 1 ? " book" : " books");
+    }
+
+    /** The first level of the cheapest of them. A book nobody offers is left unpriced. */
+    private static Missing first(Choice choice, Prices prices) {
+        Offer best = null;
+        for (Book book : choice.books()) {
+            for (int level = Math.max(1, book.bazaar()); level <= book.top(); level++) {
+                String key = keys(book)[level];
+                var price = offer(key, prices);
+                if (price.isEmpty()) continue;
+                best = cheaper(best, new Offer(key, 1, price.getAsDouble(), ""));
+                break;
+            }
+        }
+        String label = Character.toUpperCase(choice.label().charAt(0)) + choice.label().substring(1);
+        return best == null ? new Missing(label, OptionalDouble.empty(), Kind.STEP, Map.of(), "")
+                : new Missing(label, OptionalDouble.of(best.coins()), Kind.FROM,
+                        Map.of(best.part(), best.count()), "");
+    }
+}

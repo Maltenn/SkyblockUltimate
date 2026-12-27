@@ -212,15 +212,15 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
-| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: what gear can still take, cheapest first with today's cost, and the enchantments it has no level of | `upgrade_audit.enchants` (on) |
+| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, cheapest first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
-| `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
-| `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
+| `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
+| `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
@@ -368,25 +368,42 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 
 ## Missing upgrades (`items.upgrade_audit`)
 
-Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
-the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
+Hold Shift on gear: what it can take next, cheapest first, with the sum in the title (`+` when a part has no price, is
+your choice, or several fit) and how far the purse goes down the list (`purse: first 3 of 9`). Five rows, then
+`+N more` with their sum. A part without a price says `no price` and is never counted as free.
 
-- everything: Recombobulator, unless Hypixel's item list says it never takes one (Book of Progression, Runebook, Voter's
-  Badges and others), and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
-  vacuum says so, so none of them is missing one);
-- weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
-- Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
-  Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
-- stars, master stars once the item has its first (they only count in Master Mode), and gem slots that are open and empty or still locked, from Hypixel's item list, with the
-  cost of the essence, gems and coins.
+- **From the table**: enchantments the Enchantment Table still gives, missing or below its top level. They cost
+  experience only, so they come first and have no price.
+- **Next level** of every enchantment on the item. The price is the cheapest of four ways: the book of that level, lower
+  books combined (`4 V books`), one more book of the level the item has (`1 IV book`), or the item that gives the last
+  level (`Critical VII (Pointy Eye)`, Turbo Gourds for Turbo crops). Books only combine where a source says so
+  (`EnchantTable`), and only offers count: a buy order nobody answers is no price. Enchantments that grow by use
+  (Champion, Compact and so on) are left out.
+- **Missing enchantments** from books, with what the first level costs. Those that conflict with one on the item are left
+  out, of several that exclude each other it says `Execute or Prosecute` or `Any Protection`, and an ultimate is
+  `your choice`. One For All has none missing.
+- Recombobulator, unless Hypixel's item list says it never takes one; a reforge when it has none and its lore says
+  `This item can be reforged!`, at the blacksmith's 500 coins a roll (which one is the reforge advice's part); Hot
+  Potato Books, then Fuming ones, never the other way; Farming for Dummies, Bookworm, Wet Book, Polarvoid Book, Wood
+  Singularity, Mana Disintegrator and Silex on the tools that take them; an Enrichment on Legendary and Mythic
+  accessories.
+- Stars from Hypixel's item list: a dungeon item's first three, then the last two; elsewhere the next one, then the
+  rest. An item that Malik has to make a dungeon item first gets none. Open gem slots at the cheapest Fine gem that
+  fits, locked ones at what opening them takes.
+- **Last**, one line outside the sum: The Art of War, The Art of Peace, more master stars once begun, and everything from
+  20M on. The order follows [item-upgrades.md](game/guides/item-upgrades.md).
 
-The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
-books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
-several that exclude each other (Luck and Chance are part of Looting since 0.27.3 and never named) it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
-missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
+On Ironman, Stranded and Bingo there are no market prices and no ways to compare, only the parts. Switch the
+enchantments off with `upgrade_audit.enchants`. It says what fits, not what is worth having for a build.
 
-On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
-advice.
+**Gear upgrades**, a small button beside the player's own inventory, opens the same steps for the worn armor, the
+equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, cheapest first, with the
+piece named and one purse line for all. Pieces below Rare are left out, and so is everything under **Last** and what is
+your choice. Hovering a row shows what to buy, a click puts it on the [buy list](#buy-list-itemsshopping_list) or takes it
+off again, and two pieces that need the same part add up. It sends nothing. Without a market the value is the mob that drops the
+part, as far as the bundled list knows. Equipment is known once `/equipment` was open or a piece was put on with it in
+the inventory: its upgrades are kept with the profile (`WornFacts`). The button is not there when nothing is left to
+do; switch it off with `upgrade_audit.panel`. The list is worked out when the inventory opens, never while playing.
 
 Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
 read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebuild it with
@@ -1957,8 +1974,10 @@ full star lists and prestige ingredients once each. For example, Hot Crimson Che
 555 Crimson Essence and nine Heavy Pearls for the original stars, then 150 essence and ten Kuudra
 Teeth for prestige, plus the Hot stars. This assumes the star count resets on prestige.
 
-Hovering a three-star Hyperion shows the next 900 Wither and the remaining 2,400 Wither for
-five stars. Dungeon items with five catalog entries then switch to the five master star items.
+Hovering a three-star Hyperion shows the next 900 Wither and how much of it you have. The way to the last star is
+said once: by Missing upgrades, with the essence it takes, or here when that is off, does not cover the item, or the
+stars take more than essence (then without the price). What the stars are worth is in the estimated value. Ironman,
+Stranded and Bingo see no coins. Dungeon items with five catalog entries then switch to the five master star items.
 At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
 use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
 and a cost without a price is left out. A known balance comes from the Essence tab widget first, then the
@@ -2016,13 +2035,13 @@ Hold Shift for normal stars with essence and materials, master stars, earlier pr
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
 Dyes, gear skins and runes are shown separately and never raise the estimate. Missing prices
 for counted upgrades or enchants mark the tooltip total with `+`. The red row names and counts
-unpriced parts. The gem slots row names the slots, and Shift lists the coins and gems they took. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
+unpriced parts. The gem slots row names the slots; the coins and gems they took are in the price card. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
 The last hover is reused until the item, star setting or price revision changes.
 
 ### Settings
 
 Under `items.value`, `stars` includes star and prestige investment (gem slots always count), `breakdown` enables Shift rows
-and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 8 (1–20).
+and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 3 (1–20), the largest first.
 Changes apply on the next hover. No values or triggers are added.
 
 ### Not verified yet

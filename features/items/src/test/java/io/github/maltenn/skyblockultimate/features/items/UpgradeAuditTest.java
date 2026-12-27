@@ -54,7 +54,11 @@ class UpgradeAuditTest {
     }
 
     private List<String> text(SkyblockItem item) {
-        var lines = UpgradeAudit.lines(item, prices, null, true);
+        return text(item, true, 0);
+    }
+
+    private List<String> text(SkyblockItem item, boolean enchants, long purse) {
+        var lines = UpgradeAudit.lines(item, prices, null, enchants, purse);
         assertTrue(lines.stream().allMatch(TooltipLine::detail), "all of it waits for Shift");
         return lines.stream().map(TooltipLine::text).toList();
     }
@@ -62,12 +66,29 @@ class UpgradeAuditTest {
     @Test
     void cheapestFirstWithTotalsAndWhatHasNoPriceLast() {
         var sword = item(",\"hot_potato_count\":8", CAN, "LEGENDARY SWORD");
-        assertEquals(List.of("2 Hot Potato Books", "The Art of War", "5 Fuming Potato Books", "Recombobulator", "Reforge"),
+        assertEquals(List.of("Reforge", "2 Hot Potato Books", "5 Fuming Potato Books", "Recombobulator", "The Art of War"),
                 missing(sword, null));
-        var lines = text(sword);
-        assertEquals("Missing upgrades · 18.2M+", lines.getFirst());
-        assertEquals("  2 Hot Potato Books · 180k", lines.get(1));
-        assertEquals("  Reforge", lines.get(5));
+        assertEquals(List.of("Missing upgrades · 13.2M · purse: first 2 of 4", "  Reforge · 500 a roll", "  2 Hot Potato Books · 180k",
+                "  5 Fuming Potato Books · 6M", "  Recombobulator · 7M", "  Last: The Art of War 5M"), text(sword, false, 3_000_000));
+        assertEquals("Missing upgrades · 13.2M · purse: all 4", text(sword, false, 20_000_000).getFirst());
+        assertEquals("Missing upgrades · 13.2M", text(sword, false, 100).getFirst());
+        assertEquals("Missing upgrades · 13.2M+", text(sword).getFirst(), "what has no price is not free");
+    }
+
+    /** Ten Hot ones come first in the game, whatever they cost. */
+    @Test
+    void nothingStandsBeforeWhatItNeeds() {
+        prices.bazaar("HOT_POTATO_BOOK", 1e6, 9e5);
+        assertEquals(List.of("10 Hot Potato Books", "5 Fuming Potato Books"),
+                missing(item(",\"modifier\":\"sharp\"", "LEGENDARY SWORD"), null).stream().filter(s -> s.contains("Potato")).toList());
+    }
+
+    /** From 20M on a part is for a finished item, and never in the sum. */
+    @Test
+    void theDearOnesWaitInOneLine() {
+        prices.bazaar("RECOMBOBULATOR_3000", 25e6, 24e6);
+        var lines = text(item(",\"modifier\":\"sharp\",\"hot_potato_count\":15", "LEGENDARY SWORD"), false, 0);
+        assertEquals(List.of("Missing upgrades", "  Last: The Art of War 5M, +1 more"), lines);
     }
 
     @Test
@@ -75,7 +96,10 @@ class UpgradeAuditTest {
         prices.valuation(Valuation.NPC);
         var lines = text(item("", CAN, "LEGENDARY SWORD"));
         assertEquals("Missing upgrades", lines.getFirst());
-        assertTrue(lines.stream().noneMatch(line -> line.contains("·")), lines.toString());
+        // The blacksmith's fee and the player's own choice are no market prices.
+        assertTrue(lines.stream().noneMatch(line -> line.contains("·") && !line.endsWith("a roll")
+                && !line.endsWith("your choice")), lines.toString());
+        assertTrue(lines.contains("  Reforge · 500 a roll"), lines.toString());
     }
 
     /** No accessory's lore offers a reforge (453 of 453 in the item data), so none is missing one. */
@@ -90,7 +114,7 @@ class UpgradeAuditTest {
     @Test
     void slayerWeaponsEquipmentAndToolsAreGearToo() {
         assertTrue(missing(item("", CAN, "LEGENDARY SLAYER SWORD"), null).contains("The Art of War"));
-        assertEquals(List.of("Recombobulator", "Reforge"), missing(item("", CAN, "EPIC NECKLACE"), null));
+        assertEquals(List.of("Reforge", "Recombobulator"), missing(item("", CAN, "EPIC NECKLACE"), null));
         assertEquals(List.of("Recombobulator", "3 Farming for Dummies"),
                 missing(item(",\"modifier\":\"blessed\",\"farming_for_dummies_count\":2", "EPIC FARMING TOOL"), null));
         assertEquals(List.of("Recombobulator", "5 Polarvoid Books", "2 Silex"),
@@ -104,10 +128,16 @@ class UpgradeAuditTest {
         prices.bazaar("ESSENCE_WITHER", 1_000, 900).bazaar("FLAWLESS_JASPER_GEM", 1e6, 9e5);
         String done = ",\"rarity_upgrades\":1,\"hot_potato_count\":15,\"art_of_war_count\":1";
         var open = item(done + ",\"upgrade_level\":3", "LEGENDARY DUNGEON SWORD");
-        assertEquals(List.of("2 stars", "1 locked gem slot", "1 empty gem slot"), missing(open, catalogue));
+        assertEquals(List.of("2 stars, 200 Wither", "1 locked gem slot", "1 empty gem slot"), missing(open, catalogue));
         var costs = MissingUpgrades.of(open, "SWORD", prices, catalogue);
         assertEquals(200_000, costs.get(0).coins().orElseThrow());
         assertEquals(4_250_000, costs.get(1).coins().orElseThrow());
+        assertTrue(costs.get(2).coins().isEmpty(), "no price is not free");
+        prices.bazaar("FINE_RUBY_GEM", 25_000, 20_000);
+        var gem = MissingUpgrades.of(open, "SWORD", prices, catalogue).getFirst();
+        assertEquals("1 empty gem slot", gem.label());
+        assertEquals(25_000, gem.coins().orElseThrow());
+        assertEquals(Map.of("FINE_RUBY_GEM", 1L), gem.parts());
         assertEquals(List.of("3 master stars"), missing(item(done + ",\"upgrade_level\":7,\"gems\":{\"RUBY_0\":\"FINE\","
                 + "\"JASPER_0\":\"FINE\",\"unlocked_slots\":[\"JASPER_0\"]}", "LEGENDARY DUNGEON SWORD"), catalogue));
     }
@@ -133,20 +163,92 @@ class UpgradeAuditTest {
     }
 
     @Test
-    void enchantmentsSplitIntoTableAndBooks() {
+    void tableEnchantsAreFreeAndBooksHaveAPrice() {
         prices.bazaar("ENCHANTMENT_CHAMPION_1", 300_000, 200_000).bazaar("ENCHANTMENT_DIVINE_GIFT_1", 5e6, 4e6);
-        var lines = text(item(",\"enchantments\":{\"sharpness\":5,\"prosecute\":5,\"mana_steal\":3}", "LEGENDARY SWORD"));
-        String all = String.join("\n", lines);
-        String table = all.substring(all.indexOf("from the table"), all.indexOf("from books")).replaceAll("\\s+", " ");
-        assertTrue(table.contains("Giant Killer or Titan Killer,"), table);
-        assertTrue(table.contains("Looting"), table);
-        assertFalse(table.contains("Execute"), "Prosecute rules it out: " + table);
-        assertFalse(table.contains("Life Steal") || table.contains("Drain"), "Mana Steal rules them out: " + table);
-        assertFalse(table.contains("Sharpness"), table);
-        assertTrue(all.contains("Not enchanted: from books · from 5.3M+"), all);
-        assertTrue(all.contains("Champion, Divine Gift"), all);
-        assertTrue(all.endsWith("an ultimate"), all);
-        assertTrue(lines.stream().allMatch(line -> line.length() <= 46), all);
+        var blade = item(",\"enchantments\":{\"sharpness\":4,\"prosecute\":5,\"mana_steal\":3}", "LEGENDARY SWORD");
+        var steps = EnchantSteps.of(blade, "SWORD", prices);
+        assertTrue(steps.table().containsAll(List.of("Sharpness V", "Giant Killer or Titan Killer", "Looting")), steps.toString());
+        assertTrue(steps.table().stream().noneMatch(s -> s.contains("Execute") || s.contains("Life Steal")
+                || s.contains("Drain") || s.contains("Mana Steal")), "ruled out: " + steps.table());
+        var byLabel = new java.util.HashMap<String, MissingUpgrades.Missing>();
+        steps.steps().forEach(step -> byLabel.put(step.label(), step));
+        assertEquals("from 300k", byLabel.get("Champion").price(true));
+        assertEquals("your choice", byLabel.get("An ultimate enchantment").price(true));
+        // Nobody offers it: a buy order at one coin is no price.
+        prices.bazaar("ENCHANTMENT_DIVINE_GIFT_1", 0, 1);
+        assertTrue(EnchantSteps.of(blade, "SWORD", prices).steps().stream().anyMatch(s -> s.label().equals("Divine Gift")
+                && s.price(true).equals("no price")));
+        assertTrue(steps.steps().stream().allMatch(s -> s.coins().isEmpty() || s.coins().getAsDouble() > 0));
+        var lines = text(blade);
+        assertTrue(lines.get(1).startsWith("  From the table: "), lines.toString());
+        assertTrue(lines.get(1).endsWith("more"), lines.toString());
+        assertTrue(lines.stream().allMatch(line -> line.length() <= 50), lines.toString());
+        assertTrue(lines.size() <= 9, lines.toString());
+    }
+
+    private MissingUpgrades.Missing step(String enchant, int level, String type) {
+        var steps = EnchantSteps.of(item(",\"enchantments\":{\"" + enchant + "\":" + level + "}", "EPIC " + type), type, prices);
+        String name = EnchantBooks.load().find(enchant).orElseThrow().name() + " ";
+        return steps.steps().stream().filter(s -> s.label().startsWith(name)).findFirst().orElse(null);
+    }
+
+    /** Every way to the next level, and the cheapest wins. */
+    @Test
+    void nextLevelTheCheapestWay() {
+        prices.bazaar("ENCHANTMENT_PROTECTION_6", 3e6, 2e6).bazaar("ENCHANTMENT_PROTECTION_7", 90e6, 80e6);
+        var six = step("protection", 5, "HELMET");
+        assertEquals("Protection VI", six.label());
+        assertEquals(Map.of("ENCHANTMENT_PROTECTION_6", 1L), six.parts());
+        assertEquals(90e6, step("protection", 6, "HELMET").coins().orElseThrow(), "two VI books never make a VII");
+        assertEquals(null, step("protection", 7, "HELMET"), "at its top");
+
+        // One more book of the level it has, itself cheaper as two lower ones.
+        prices.bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 40e6, 39e6).bazaar("ENCHANTMENT_ULTIMATE_WISE_4", 12e6, 11e6);
+        var wise = step("ultimate_wise", 4, "SWORD");
+        assertEquals("Ultimate Wise V (1 IV book)", wise.text(true));
+        assertEquals("Ultimate Wise V", wise.text(false));
+        assertEquals(12e6, wise.coins().orElseThrow());
+        prices.bazaar("ENCHANTMENT_ULTIMATE_WISE_3", 5e6, 4e6);
+        assertEquals("Ultimate Wise V (2 III books)", step("ultimate_wise", 4, "SWORD").text(true));
+        assertEquals(Map.of("ENCHANTMENT_ULTIMATE_WISE_3", 2L), step("ultimate_wise", 4, "SWORD").parts());
+
+        // The last level comes from an item of its own.
+        assertTrue(step("critical", 6, "SWORD").coins().isEmpty());
+        prices.bazaar("POINTY_EYE", 8e6, 7e6);
+        assertEquals("Critical VII (Pointy Eye)", step("critical", 6, "SWORD").text(true));
+        assertEquals("Turbo-Wheat VI", step("turbo_wheat", 5, "FARMING TOOL").label());
+        assertTrue(step("turbo_wheat", 5, "FARMING TOOL").coins().isEmpty());
+        prices.bazaar("TURBO_GOURD", 2e6, 1e6);
+        assertEquals(Map.of("TURBO_GOURD", 1L), step("turbo_wheat", 5, "FARMING TOOL").parts());
+
+        // By use, not by books, and what the game merged into Looting.
+        assertEquals(null, step("champion", 1, "SWORD"));
+        assertEquals(null, step("luck", 5, "SWORD"));
+    }
+
+    @Test
+    void ironmanGetsTheNextBookWithoutAMarketRoute() {
+        prices.bazaar("ENCHANTMENT_ULTIMATE_WISE_3", 5e6, 4e6).valuation(Valuation.NPC);
+        var wise = step("ultimate_wise", 4, "SWORD");
+        assertEquals(Map.of("ENCHANTMENT_ULTIMATE_WISE_5", 1L), wise.parts());
+        assertTrue(wise.coins().isEmpty());
+        assertEquals("", wise.price(false));
+    }
+
+    /** Malik has to make it a dungeon item first. */
+    @Test
+    void noStarsBeforeAnItemIsMadeADungeonItem() {
+        var convertible = new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return catalogue.starCosts(id); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public java.util.OptionalInt catacombsLevel(String id) { return java.util.OptionalInt.of(12); }
+        };
+        assertTrue(missing(item("", "EPIC BOW"), convertible).stream().noneMatch(s -> s.contains("star")));
+        assertEquals(List.of("3 stars, 300 Wither", "2 more stars, 200 Wither"),
+                missing(item("", "EPIC DUNGEON BOW"), convertible).stream().filter(s -> s.contains("star")).toList());
+        assertFalse(MissingUpgrades.listsStars(item("", "EPIC BOW"), convertible));
+        assertTrue(MissingUpgrades.listsStars(item("", "EPIC DUNGEON BOW"), convertible));
     }
 
     @Test

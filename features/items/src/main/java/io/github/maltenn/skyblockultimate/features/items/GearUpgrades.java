@@ -1,0 +1,301 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+
+/**
+ * One list of what the worn armor and equipment and the weapon can still take, cheapest first. A small button
+ * beside the player's own inventory opens it; a click on a row puts the part on the buy list.
+ */
+final class GearUpgrades {
+    private static final int ROWS = 8;
+    private static final Set<String> HAND = Set.of("SWORD", "LONGSWORD", "BOW", "GAUNTLET", "PICKAXE", "DRILL", "AXE",
+            "SHOVEL", "FARMING TOOL", "FISHING ROD", "WAND", "VACUUM");
+    private static final Set<String> WEAPONS = Set.of("SWORD", "LONGSWORD", "BOW");
+    private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
+
+    /** @param order what it and everything the piece needs before it cost at least */
+    record Row(SkyblockItem piece, String slot, Missing step, double order) {
+        String label() {
+            return slot + ": " + step.label();
+        }
+    }
+
+    /** @param table the slots whose piece the Enchantment Table can still improve */
+    record Plan(List<Row> rows, List<String> table) {
+        static final Plan NONE = new Plan(List.of(), List.of());
+
+        boolean empty() {
+            return rows.isEmpty() && table.isEmpty();
+        }
+    }
+
+    /** What the player did with the list, over a warp. */
+    private static final class State {
+        private boolean open;
+        private int start;
+        /** Rows whose part this list put on the buy list. */
+        private final Set<String> bought = new HashSet<>();
+    }
+
+    private static final Kept<State> STATES = new Kept<>(State::new);
+
+    private enum Button { OPEN, MORE }
+
+    private final Prices prices;
+    private final ItemUpgrades upgrades;
+    private final Settings settings;
+    private final Values values;
+    private final MenuPanels panels;
+    private final Map<Element, Object> parts = new IdentityHashMap<>();
+    private Map<Integer, SkyblockItem> worn = Map.of();
+    private Map<Integer, SkyblockItem> inventory = Map.of();
+    private SkyblockItem weapon;
+    private WornFacts.Gear equipment = new WornFacts.Gear(List.of(), 0);
+    private State state;
+    private Plan plan;
+    private Element card;
+    private Valuation valuation;
+    private String list;
+    private long purse;
+    private boolean full;
+
+    GearUpgrades(FeatureContext context, Prices prices, ItemUpgrades upgrades) {
+        this.prices = prices;
+        this.upgrades = upgrades;
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        panels = context.service(MenuPanels.class);
+        state = STATES.open(context);
+        context.on(WornSnapshot.class, event -> {
+            worn = event.slots();
+            plan = null;
+        });
+        context.on(InventorySnapshot.class, event -> inventory = event.slots());
+        context.on(PricesUpdated.class, event -> plan = null);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            state = STATES.of(values);
+            card = null;
+        }));
+        context.own(values.observe(WornFacts.Gear.KEY, this::equipment));
+        equipment(values.get(WornFacts.Gear.KEY));
+        context.own(settings.onChange(UpgradeAudit.PANEL, on -> panels.refresh()));
+        context.own(settings.onChange(UpgradeAudit.ENCHANTS, on -> plan = null));
+        context.own(panels.add(context.featureId(), this::panel, this::part));
+    }
+
+    private void equipment(Optional<WornFacts.Gear> gear) {
+        equipment = gear.orElse(new WornFacts.Gear(List.of(), 0));
+        plan = null;
+    }
+
+    Element panel(MenuContents contents) {
+        // Everything is worked out when somebody looks, never while playing.
+        if (contents.menu().isPresent() || !settings.get(UpgradeAudit.PANEL)) return Element.EMPTY;
+        var hand = hand();
+        if (plan == null || valuation != prices.valuation() || !Objects.equals(hand, weapon)) {
+            weapon = hand;
+            valuation = prices.valuation();
+            plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS));
+            card = null;
+        }
+        String listed = settings.get(ShoppingList.ITEMS);
+        long coins = values.get(SkyblockValues.PURSE).orElse(0L);
+        if (card == null || !listed.equals(list) || coins != purse) {
+            list = listed;
+            purse = coins;
+            card = draw();
+        }
+        return card;
+    }
+
+    private List<SkyblockItem> pieces() {
+        List<SkyblockItem> pieces = new ArrayList<>();
+        for (int slot = 39; slot >= 36; slot--) if (worn.get(slot) != null) pieces.add(worn.get(slot));
+        pieces.addAll(equipment.pieces());
+        if (weapon != null) pieces.add(weapon);
+        return pieces;
+    }
+
+    /** The tool or weapon in the hand, else the first weapon of the hotbar. */
+    private SkyblockItem hand() {
+        var held = values.get(SkyblockValues.HELD_ITEM).filter(item -> HAND.contains(MissingUpgrades.type(item)));
+        if (held.isPresent()) return held.get();
+        for (int slot = 0; slot < 9; slot++) {
+            var item = inventory.get(slot);
+            if (item != null && WEAPONS.contains(MissingUpgrades.type(item))) return item;
+        }
+        return null;
+    }
+
+    static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants) {
+        List<Row> rows = new ArrayList<>();
+        List<String> table = new ArrayList<>();
+        for (SkyblockItem piece : pieces) {
+            String type = MissingUpgrades.type(piece);
+            // Nobody invests in what is replaced within the hour.
+            if (type.isEmpty() || piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.RARE) < 0) continue;
+            String slot = type.charAt(0) + type.substring(1).toLowerCase(Locale.ROOT);
+            List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades);
+            if (enchants) {
+                var enchanting = EnchantSteps.of(piece, type, prices);
+                if (!enchanting.table().isEmpty()) table.add(slot);
+                steps.addAll(enchanting.steps());
+            }
+            double order = 0;
+            for (Missing step : MissingUpgrades.sorted(steps, prices)) {
+                if (step.last() || step.kind() == Kind.CHOICE) continue;
+                order = Math.max(order, step.coins().orElse(Double.MAX_VALUE));
+                rows.add(new Row(piece, slot, step, order));
+            }
+        }
+        rows.sort(Comparator.comparingDouble(Row::order));
+        return rows.isEmpty() && table.isEmpty() ? Plan.NONE : new Plan(rows, table);
+    }
+
+    private Element draw() {
+        parts.clear();
+        if (plan.empty()) return Element.EMPTY;
+        var chip = Ui.chip(state.open ? "Hide" : "Gear upgrades", Tone.ACCENT);
+        parts.put(chip, Button.OPEN);
+        if (!state.open) return chip;
+        boolean market = valuation == Valuation.MARKET;
+        List<Element> body = new ArrayList<>();
+        var rows = plan.rows();
+        if (state.start >= rows.size()) state.start = 0;
+        int end = Math.min(state.start + ROWS, rows.size());
+        for (Row row : rows.subList(state.start, end)) {
+            String value = row.step().price(market);
+            if (value.isEmpty()) value = source(row.step()).orElse("");
+            var line = Ui.itemRow(row.piece().iconId(), row.label(), value.equals("no price") ? "No price" : value,
+                    listed(row) ? Tone.ACCENT : Tone.NEUTRAL);
+            body.add(line);
+            parts.put(line, row);
+        }
+        if (rows.size() > ROWS) {
+            var more = Ui.hint((state.start + 1) + "–" + end + " of " + rows.size() + " · more");
+            body.add(more);
+            parts.put(more, Button.MORE);
+        }
+        if (market) {
+            UpgradeAudit.purse(rows.stream().map(Row::step).toList(), purse)
+                    .ifPresent(text -> body.add(Ui.row("With your purse", text)));
+        }
+        if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
+        if (equipment.unread() > 0 || equipment.pieces().isEmpty()) body.add(Ui.hint("Open /equipment to add yours"));
+        if (full) body.add(Ui.hint("The buy list holds " + PinList.MOST + " items"));
+        return Ui.card(Ui.header("Gear upgrades", chip), body);
+    }
+
+    private Optional<PanelPart> part(Element element) {
+        return Optional.ofNullable(switch (parts.get(element)) {
+            case Button.OPEN -> PanelPart.local(() -> {
+                state.open = !state.open;
+                state.start = 0;
+                redraw();
+            });
+            case Button.MORE -> PanelPart.local(() -> {
+                state.start += ROWS;
+                redraw();
+            });
+            case Row row -> new PanelPart(Optional.empty(), Optional.empty(),
+                    buyable(row) ? Optional.of(() -> buy(row)) : Optional.empty(), Optional.of(shift -> detail(row)));
+            case null, default -> null;
+        });
+    }
+
+    private void redraw() {
+        full = false;
+        card = null;
+        panels.refresh();
+    }
+
+    private boolean buyable(Row row) {
+        return row.step().parts().size() == 1 && settings.get(BUY_LIST);
+    }
+
+    private static String key(Row row) {
+        return row.piece().id() + "/" + row.step().label();
+    }
+
+    private boolean listed(Row row) {
+        if (!state.bought.contains(key(row)) || row.step().parts().size() != 1) return false;
+        String part = row.step().parts().keySet().iterator().next();
+        return ShoppingListBook.lists(settings.get(ShoppingList.ITEMS), part, ShoppingListBook.name(prices, part));
+    }
+
+    /** On the buy list or off it again. Two pieces that need the same part add up. */
+    private void buy(Row row) {
+        var part = row.step().parts().entrySet().iterator().next();
+        boolean off = listed(row);
+        var next = ShoppingListBook.adjust(settings.get(ShoppingList.ITEMS), part.getKey(),
+                ShoppingListBook.name(prices, part.getKey()), off ? -part.getValue() : part.getValue());
+        if (next.isPresent()) {
+            if (off) state.bought.remove(key(row));
+            else state.bought.add(key(row));
+            settings.set(ShoppingList.ITEMS, next.get());
+        }
+        redraw();
+        full = next.isEmpty();
+    }
+
+    private Element detail(Row row) {
+        boolean market = valuation == Valuation.MARKET;
+        List<Element> body = new ArrayList<>();
+        body.add(Ui.line(row.step().text(market)));
+        row.step().parts().entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(6).forEach(part ->
+                body.add(Ui.itemRow(part.getKey(), partName(part.getKey()), "×" + ShoppingListCard.count(part.getValue()))));
+        OptionalDouble coins = row.step().coins();
+        if (market && coins.isPresent()) body.add(Ui.row("Price", row.step().price(true)));
+        source(row.step()).ifPresent(from -> body.add(Ui.row("From", from)));
+        if (buyable(row)) body.add(Ui.hint(listed(row) ? "Click: take off the buy list" : "Click: add to the buy list"));
+        return Ui.card(Ui.header(row.piece().iconId(), row.piece().name(), Element.EMPTY), body);
+    }
+
+    private String partName(String id) {
+        return BookRoutes.parse(id).flatMap(book -> EnchantBooks.load().find(book.enchant())
+                .map(known -> known.name() + " " + Format.roman(book.level()))).orElseGet(() -> ShoppingListBook.name(prices, id));
+    }
+
+    /** The mob with the best chance for a part, or a trade, as far as the bundled list knows. */
+    private static Optional<String> source(Missing step) {
+        var sources = ItemSources.bundled();
+        for (String part : step.parts().keySet()) {
+            var drops = sources.drops(part);
+            if (!drops.isEmpty()) return Optional.of(sources.mobs.get(drops.getFirst().mob()).name());
+            if (!sources.trades(part).isEmpty()) return Optional.of("Trade");
+        }
+        return Optional.empty();
+    }
+}
