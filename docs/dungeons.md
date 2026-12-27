@@ -482,7 +482,7 @@ F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
   `dungeons.stats` keeps the lasting best.
 - **Played before** (`dungeons.run_log.together`, on): the names of your teammates at the end of each kept run. Hover a run in `/sbu runs`
   to see them. The [Party Finder](#party-finder-dungeonsparty_finder) hover shows `2 runs together · last F7 S+` under a name you know, with your own
-  [tag](combat-fishing.md#player-tags-combatplayer_tags) in front, and the same stands behind the line when someone joins through the Party Finder.
+  [tag](combat-fishing.md#player-tags-combatplayer_tags) in front, and a shorter `2 runs · last F7 S+` stands behind the line when someone joins through the Party Finder.
   Facts only, no rating. `/sbu runs forget` clears the names of this profile and keeps the runs; the switch off stops noting them.
   The names are in your local save alone: not a setting, so no pack, share code or diagnostics report has them. Streamer mode hides them and your tags there.
   Whoever left before the end is missing, and Kuudra runs are not counted. A renamed player is a new one.

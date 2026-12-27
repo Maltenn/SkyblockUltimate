@@ -169,9 +169,9 @@ public final class RunLog implements Feature {
     private ChatFilter.Decision joined(String line) {
         if (!settings.get(TOGETHER) || !line.startsWith(PartyFinderLines.JOINED.anchor().orElse(""))) return ChatFilter.Decision.KEEP;
         var match = PartyFinderLines.JOINED.compiled().matcher(line);
-        String known = match.matches() ? PlayedBefore.known(values, match.group("player")) : "";
-        return known.isEmpty() ? ChatFilter.Decision.KEEP : ChatFilter.Decision.insert(List.of(
-                new ChatFilter.Insert(line.length(), List.of(new ChatFilter.Span(" · " + known, GREY, false)), Optional.empty())));
+        List<String> known = match.matches() ? PlayedBefore.chat(values, match.group("player")) : List.of();
+        return known.isEmpty() ? ChatFilter.Decision.KEEP : ChatFilter.Decision.insert(known.stream().map(text ->
+                new ChatFilter.Insert(line.length(), List.of(new ChatFilter.Span(text, GREY, false)), Optional.empty())).toList());
     }
 
     private void save() {

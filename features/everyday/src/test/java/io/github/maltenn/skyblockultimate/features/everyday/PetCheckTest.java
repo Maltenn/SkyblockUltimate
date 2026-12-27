@@ -38,7 +38,7 @@ class PetCheckTest {
     }
 
     private void go(String island) {
-        game.warp("mini" + ++servers, island, "Banana", ID + 1);
+        game.warp("mini" + ++servers + "A", island, "Banana", ID + 1);
     }
 
     private void summon(String pet) {
@@ -87,7 +87,7 @@ class PetCheckTest {
         wait(5);
         assertEquals(List.of("Elephant is still out · your usual dungeon pet: Ender Dragon"), said());
         // A rejoin of the same run is no new start.
-        game.warp("mini" + servers, "dungeon", "Banana", ID + 1);
+        game.warp("mini" + servers + "A", "dungeon", "Banana", ID + 1);
         wait(20);
         assertEquals(1, said().size());
     }

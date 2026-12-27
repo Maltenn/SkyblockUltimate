@@ -201,9 +201,13 @@ class RunLogTest {
         run("M3", LOST);
         lines("runs");
         assertTrue(game.hovers().contains("With Alex, Sam_1"), game.hovers().toString());
-        assertEquals(" · 3 runs together · last M3 B, lost", joined("alex"));
-        assertEquals(" · 2 runs together · last F7 S+", joined("Sam_1"));
+        assertEquals(" · 3 runs · last M3 B, lost", joined("alex"));
+        assertEquals(" · 2 runs · last F7 S+", joined("Sam_1"));
         assertEquals("", joined("Me"));
+        var notes = game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.PlayerNotes.KEY);
+        notes.set(new io.github.maltenn.skyblockultimate.api.skyblock.PlayerNotes(Map.of("alex", "a really long remark about somebody")));
+        assertEquals(" · a really long remark about s… · 3 runs · last M3 B, lost", joined("Alex"));
+        notes.close();
         assertEquals("", joined("Stranger"));
         var streaming = game.session().values().publish(io.github.maltenn.skyblockultimate.api.text.DisplayMasks.STREAMER);
         streaming.set(true);
@@ -214,7 +218,7 @@ class RunLogTest {
         streaming.close();
         connect("mini2");
         profile(1);
-        assertEquals(" · 2 runs together · last F7 S+", joined("Sam_1"));
+        assertEquals(" · 2 runs · last F7 S+", joined("Sam_1"));
         profile(2);
         assertEquals("", joined("Alex"));
         profile(1);
