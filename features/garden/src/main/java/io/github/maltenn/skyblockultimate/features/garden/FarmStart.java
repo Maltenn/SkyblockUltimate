@@ -33,6 +33,7 @@ import java.util.Objects;
 @RegisterFeature(id = "garden.farm_start", islands = {"garden"}, ownOnly = true)
 public final class FarmStart implements Feature {
     private static final String PREFIX = "garden.farm_start.";
+    private static final Setting<Boolean> ON = Setting.toggle(PREFIX + "enabled", true);
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "both", "both", "start", "last_stop");
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", true).more();
@@ -210,7 +211,9 @@ public final class FarmStart implements Feature {
         return position.feet().orElseGet(() -> mobs.player().orElse(null));
     }
 
+    /** Where the farm of the first of these crops is, or empty. Silent when the player switched the farm marks off. */
     static String contestFarm(FeatureContext context, List<String> crops) {
+        if (!context.service(Settings.class).get(ON)) return "";
         Values values = context.service(Values.class);
         if (crops.isEmpty() || values.get(SkyblockValues.PROFILE_ID).filter(id -> !id.isBlank()).isEmpty()) return "";
         Tracker saved = context.service(Trackers.class).tracker(Id.of("garden.farm_start"));
