@@ -77,6 +77,9 @@ public final class LootshareRange implements Feature {
     public static final ValueKey<Double> FARTHEST = ValueKey.of("fishing.lootshare_farthest", Double.class);
     private static final ValueKey<Card> CARD = ValueKey.of("fishing.lootshare_card", Card.class);
 
+    /** A loot share came in. */
+    static final Id RECEIVED = Id.of("fishing.lootshare_received");
+
     private ValuePublisher<String> target;
     private ValuePublisher<Double> distance;
     private ValuePublisher<Double> margin;
@@ -195,7 +198,9 @@ public final class LootshareRange implements Feature {
         context.own(context.service(Hud.class).add(widget()));
     }
 
-    private boolean allowed() {
+    private boolean allowed() { return allowed(values); }
+
+    static boolean allowed(Values values) {
         return switch (values.get(SkyblockValues.ISLAND).orElse("")) {
             case "dungeon", "kuudra", "kuudras_hollow" -> false;
             default -> true;
@@ -305,7 +310,7 @@ public final class LootshareRange implements Feature {
             double best = tracker.label("farthest").flatMap(SavedNumbers::decimal).orElse(-1.0);
             if (book.farthestConfirmed() > best) tracker.setLabel("farthest", Double.toString(book.farthestConfirmed()));
         }
-        triggers.fire(Id.of("fishing.lootshare_received"), Map.of("matched", match.isPresent(),
+        triggers.fire(RECEIVED, Map.of("matched", match.isPresent(),
                 "distance", match.map(Verdict::distance).orElse(-1.0)));
         publish();
     }
