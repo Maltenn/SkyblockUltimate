@@ -25,6 +25,8 @@ public final class EnchantLore implements Feature {
     public static final Setting<Boolean> STACKING_PROGRESS = Setting.toggle(PREFIX + "stacking_progress", true);
     public static final Setting<Boolean> UPGRADE_COST = Setting.toggle(PREFIX + "upgrade_cost", true).more();
 
+    private static final Setting<Boolean> AUDIT = Setting.toggle("items.upgrade_audit.enabled", true);
+
     public static final ValueKey<String> ULTIMATE = ValueKey.of("items.held_ultimate", String.class);
     public static final ValueKey<Long> MAX = ValueKey.of("items.held_enchants_max", Long.class);
     public static final ValueKey<Long> BELOW = ValueKey.of("items.held_enchants_below_max", Long.class);
@@ -69,7 +71,7 @@ public final class EnchantLore implements Feature {
         context.own(tooltips.rewriteLore(context.featureId(), (item, shift) ->
                 lore(item, shift)));
         context.own(tooltips.addWithShift(context.featureId(), (item, shift) ->
-                shift && settings.get(UPGRADE_COST) && !item.enchantments().isEmpty()
+                shift && settings.get(UPGRADE_COST) && !item.enchantments().isEmpty() && !audited(item)
                         ? result(item, true).footer() : List.of()));
         Values values = context.service(Values.class);
         ultimate = context.own(values.publish(ULTIMATE));
@@ -78,6 +80,14 @@ public final class EnchantLore implements Feature {
         cost = context.own(values.publish(COST));
         held(values.get(SkyblockValues.HELD_ITEM));
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
+    }
+
+    /**
+     * Missing upgrades names the next level of every enchantment with its price on the same Shift: a second line
+     * that counts them says nothing more, and one sum for all of them is a sum nobody pays at once.
+     */
+    private boolean audited(SkyblockItem item) {
+        return settings.get(AUDIT) && settings.get(UpgradeAudit.ENCHANTS) && !MissingUpgrades.type(item).isEmpty();
     }
 
     private Optional<LoreEdit> lore(SkyblockItem item, boolean shift) {
