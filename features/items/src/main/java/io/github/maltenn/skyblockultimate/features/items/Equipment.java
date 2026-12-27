@@ -75,6 +75,7 @@ public final class Equipment implements Feature {
     private boolean menuSeen;
     private ValuePublisher<EquipmentSnapshot> snapshot;
     private ValuePublisher<KeptItems> kept;
+    private ValuePublisher<WornFacts.Gear> gear;
     private final Map<WornKind, ValuePublisher<String>> ids = new EnumMap<>(WornKind.class);
     private final Map<WornKind, ValuePublisher<Long>> times = new EnumMap<>(WornKind.class);
     private final Map<Element, WornSlot> parts = new IdentityHashMap<>();
@@ -105,6 +106,7 @@ public final class Equipment implements Feature {
         menus = MENUS.open(context);
         snapshot = context.own(values.publish(EquipmentSnapshot.KEY));
         kept = context.own(values.publish(KeptItems.EQUIPMENT));
+        gear = context.own(values.publish(WornFacts.Gear.KEY));
         known = context.own(values.publish(KNOWN));
         for (var kind : WornKind.values()) {
             var key = ValueKey.of("items.equipment_" + kind.name().toLowerCase(Locale.ROOT), String.class);
@@ -216,7 +218,7 @@ public final class Equipment implements Feature {
             tip.addAll(item.lore());
             String word = WornKind.word(item.type().isBlank() ? item.name() : item.type());
             WornKind.ofType(word).ifPresent(kind -> apply(new WornReading("chat",
-                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word).withTip(tip)))));
+                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word).withTip(tip).withFacts(WornFacts.of(item))))));
         });
     }
 
@@ -249,6 +251,8 @@ public final class Equipment implements Feature {
             }
         }
         known.set(count);
+        if (count == 0) gear.clear();
+        else gear.set(WornFacts.Gear.of(book, active));
         if (count == 0) kept.clear();
         else kept.set(KeptItems.of(book, active));
         var pieces = new HashMap<String, String>();
@@ -283,6 +287,7 @@ public final class Equipment implements Feature {
         if (reading.isEmpty()) return;
         priced = contents.items();
         boolean changed = false;
+        boolean upgraded = false;
         for (var kind : reading.get().slots().keySet()) {
             var slot = reading.get().slots().get(kind);
             // The set list of the Equipment menu holds the same piece in several sets. Then its upgrades are unclear.
@@ -291,8 +296,10 @@ public final class Equipment implements Feature {
             double coins = ItemValue.estimate(same.getFirst(), prices,
                     ItemValue.counted(upgrades, settings.get(ItemValue.STARS))).orElse(0);
             changed |= book.worth(active, kind, coins);
+            upgraded |= book.facts(active, kind, WornFacts.of(same.getFirst()));
         }
-        if (changed) save();
+        if (changed || upgraded) save();
+        if (upgraded) gear.set(WornFacts.Gear.of(book, active));
     }
 
     /** Coins for a remembered piece: with its upgrades when the menu showed them, else a plain copy. 0 when unknown. */

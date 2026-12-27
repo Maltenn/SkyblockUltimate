@@ -961,7 +961,7 @@
   "skyblockultimate.feature.items.trade_value": "Trade value",
   "skyblockultimate.feature.items.trade_value.desc": "Compares the value of both sides of a player trade.",
   "skyblockultimate.feature.items.upgrade_audit": "Missing upgrades",
-  "skyblockultimate.feature.items.upgrade_audit.desc": "Hold Shift on gear to see which books, stars, gems and other upgrades it still lacks.",
+  "skyblockultimate.feature.items.upgrade_audit.desc": "Hold Shift on gear to see the next books, stars and gems for it, cheapest first, and how far your purse goes.",
   "skyblockultimate.feature.mining.commission_route": "Commission route",
   "skyblockultimate.feature.mining.commission_route.desc": "Numbers the places your open commissions send you to and where to hand them in.",
   "skyblockultimate.feature.mining.commission_target": "Commission targets",

@@ -54,6 +54,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> SHIFT = Setting.toggle("items.essence.shift_only", false);
     public static final Setting<Boolean> ALL_TIERS = Setting.toggle("items.essence.all_tiers", true).more();
     public static final Setting<Boolean> SIGN = Setting.toggle("items.essence.sign", true);
+    private static final Setting<Boolean> AUDIT = Setting.toggle("items.upgrade_audit.enabled", true);
     static final Id ENOUGH = Id.of("items.essence_shop_enough");
     static final ValueKey<Long> SHORT = ValueKey.of("items.essence_shop_short", Long.class);
     static final ValueKey<Double> COST = ValueKey.of("items.essence_shop_cost", Double.class);
@@ -251,24 +252,24 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         var levels = EssenceCosts.levels(item, upgrades);
         if (!levels.isEmpty()) {
             int n = Math.max(0, item.stars());
-            var value = EssenceCosts.invested(item, upgrades, prices);
-            lines.add(new TooltipLine("Stars " + n + "/" + levels.size() + " \u00b7 " + value.display(),
-                    TooltipLine.GOLD));
             if (n >= levels.size()) {
-                lines.add(new TooltipLine("Max stars", TooltipLine.GRAY));
                 if (settings.get(NEXT)) {
-                    upgrades.prestige(item.id()).ifPresent(p -> add(lines, "Prestige", List.of(p.costs()), true));
+                    upgrades.prestige(item.id()).ifPresent(p -> add(lines, "Prestige", List.of(p.costs()), true, market()));
                 }
             } else {
-                if (settings.get(NEXT)) {
-                    add(lines, "Next star", List.of(levels.get(n)), !settings.get(MAX));
-                }
-                if (settings.get(MAX)) {
-                    add(lines, "To max stars", levels.subList(n, levels.size()), true);
+                if (settings.get(NEXT)) add(lines, "Next star", List.of(levels.get(n)), true, market());
+                var rest = levels.subList(n, levels.size());
+                // Missing upgrades has the price of it already, and the amount when it is essence alone.
+                // Of master stars the next one says enough: the others only differ in their number.
+                boolean master = n >= upgrades.starCosts(item.id()).size();
+                boolean told = settings.get(AUDIT) && MissingUpgrades.listsStars(item, upgrades);
+                if (settings.get(MAX) && !master && !(told && EssenceCosts.totals(rest).size() == 1)
+                        && (rest.size() > 1 || !settings.get(NEXT))) {
+                    add(lines, "To max stars", rest, !settings.get(NEXT), market() && !told);
                 }
             }
         }
-        // How the stars were paid for and what the next one costs: upgrade detail, behind Shift in our card.
+        // What the next star costs: upgrade detail, behind Shift in our card.
         lines.replaceAll(TooltipLine::asDetail);
         lines.addAll(iconLines(item.lore(), shift));
         return lines;
@@ -301,14 +302,15 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         return lines;
     }
 
-    private void add(List<TooltipLine> lines, String label, List<List<UpgradeCost>> rows, boolean showOwned) {
+    private void add(List<TooltipLine> lines, String label, List<List<UpgradeCost>> rows, boolean showOwned,
+                     boolean priced) {
         var totals = EssenceCosts.totals(rows);
         String ingredients = totals.entrySet().stream()
                 .sorted(java.util.Comparator.comparing(e -> !e.getKey().startsWith("ESSENCE_")))
                 .map(e -> number(e.getValue()) + " " + name(e.getKey().replaceFirst("^ESSENCE_", "")))
                 .collect(Collectors.joining(" + "));
-        var quote = EssenceCosts.quote(rows, prices, true);
-        lines.add(new TooltipLine(label + ": " + ingredients + " \u00b7 " + quote.display(), TooltipLine.GOLD));
+        String price = priced ? " \u00b7 " + EssenceCosts.quote(rows, prices, true).display() : "";
+        lines.add(new TooltipLine(label + ": " + ingredients + price, TooltipLine.GOLD));
         if (showOwned && settings.get(OWNED)) {
             totals.forEach((key, count) -> {
                 if (key.startsWith("ESSENCE_")) {

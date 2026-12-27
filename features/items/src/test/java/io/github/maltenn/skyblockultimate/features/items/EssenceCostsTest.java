@@ -80,7 +80,7 @@ class EssenceCostsTest {
         assertEquals(6_700_000, EssenceCosts.invested(five, upgrades, prices).coins());
         prices.lowestBin("FIRST_MASTER_STAR", 4_050_000);
         assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Est. value: ") && s.endsWith("+")), lines(seven).toString());
-        assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Stars ") && s.endsWith("+")));
+        assertTrue(lines(seven).stream().noneMatch(s -> s.startsWith("Stars ")), "the value has them");
         prices.lowestBin("SECOND_MASTER_STAR", 5_000_000);
         var stars = EssenceCosts.invested(seven, upgrades, prices);
         assertFalse(stars.unknown());
@@ -130,10 +130,21 @@ class EssenceCostsTest {
     @Test
     void nextRemainingAndAnyLore() throws Exception {
         start(true);
-        var sword = item("HYPERION", 3);
+        var sword = item("HYPERION", 3, "LEGENDARY DUNGEON SWORD");
         assertTrue(lines(sword).contains("Next star: 900 Wither \u00b7 1.8M"));
+        // Missing upgrades says the rest, unless it is off.
+        assertTrue(lines(sword).stream().noneMatch(s -> s.startsWith("To max stars")), lines(sword).toString());
+        var shift = harness.services().tooltips().lines(sword, true).stream().map(TooltipLine::text).toList();
+        assertTrue(shift.contains("  2 stars, 2,400 Wither \u00b7 4.8M"), shift.toString());
+        var settings = harness.kernel().services().get(Settings.class);
+        var audit = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.upgrade_audit.enabled", true);
+        settings.set(audit, false);
         assertTrue(lines(sword).contains("To max stars: 2,400 Wither \u00b7 4.8M"));
-        assertTrue(lines(item("HYPERION", 5)).contains("Max stars"));
+        settings.set(audit, true);
+        // Nobody can buy it there.
+        prices.valuation(Valuation.NPC);
+        assertTrue(lines(sword).contains("Next star: 900 Wither"), lines(sword).toString());
+        prices.valuation(Valuation.MARKET);
         prices.bazaar("ESSENCE_MOON", 2000, 2);
         assertTrue(lines(item("X", 0, "Cost", "1,500 Moon Essence")).contains("Essence cost: 1,500 Moon \u00b7 3M"));
         assertTrue(lines(item("X", 0, "Cost: 12 Unknown Essence")).contains("Essence cost: 12 Unknown \u00b7 no price"));
@@ -181,7 +192,7 @@ class EssenceCostsTest {
         assertEquals(1234L, values.get(Essence.BALANCES).orElseThrow().get("WITHER"));
         var sword = item("HYPERION", 3);
         assertTrue(harness.services().tooltips().lines(sword)
-                .contains(new TooltipLine("You have 1,234 Wither (need 1,166 more)", TooltipLine.RED).asDetail()));
+                .contains(new TooltipLine("You have 1,234 Wither (enough)", TooltipLine.GREEN).asDetail()));
         harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"))));
         shop("2,400");
         shop("2,500");

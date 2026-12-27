@@ -1587,6 +1587,7 @@
             "Open your inventory (E)",
             "Hover a weapon, then a book",
             "Hold Shift on one of them",
+            "Open /equipment, then your inventory: click Gear upgrades",
             "Check Essence in Tab and a Pickonimbus tooltip",
             "Hover an egg and larva, then check community upgrades",
             "Check labels in Dungeon Classes, Choose Pet, Bazaar books"
@@ -1595,7 +1596,8 @@
             "Enchants are grouped and colored",
             "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
-            "Shift lists what the item still lacks",
+            "Shift lists next upgrades, cheapest first",
+            "The list names every worn piece and your purse",
             "Slot numbers match the items"
           ],
           "features": [

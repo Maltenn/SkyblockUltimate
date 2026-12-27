@@ -116,12 +116,6 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         return part.id().equals(UpgradeCost.COINS) || part.count() == 1 ? part.label() : part.count() + " " + part.label();
     }
 
-    /** What the gem slots took, on one line; empty without unlocked slots. */
-    String slotMaterials() {
-        return slotParts.stream().map(part -> part.id().equals(UpgradeCost.COINS)
-                ? Format.coins(part.coins()) + " coins" : slotPart(part)).collect(Collectors.joining(", "));
-    }
-
     List<String> notes() {
         List<String> notes = new ArrayList<>();
         if (!missing.isEmpty()) {

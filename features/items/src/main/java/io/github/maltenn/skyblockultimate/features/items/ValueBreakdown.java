@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,7 +100,8 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
 
     private List<TooltipLine> expand(ItemEstimate value) {
         List<TooltipLine> rows = new ArrayList<>();
-        for (var line : value.lines()) {
+        // The largest first: they are what the limit keeps.
+        for (var line : value.lines().stream().sorted(Comparator.comparingDouble(ItemEstimate.Line::coins).reversed()).toList()) {
             rows.add(new TooltipLine(line.label() + (line.detail().isEmpty() ? "" : " (" + line.detail() + ")")
                     + ": +" + Format.coins(line.coins()), TooltipLine.GOLD));
         }
@@ -110,11 +112,10 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
                     + " (not counted)"));
         }
         int hidden = Math.max(0, rows.size() - limit);
-        List<TooltipLine> result = new ArrayList<>(summary);
+        List<TooltipLine> result = new ArrayList<>(summary.subList(0, Math.min(1, summary.size())));
         result.addAll(rows.subList(0, rows.size() - hidden));
         if (hidden > 0) result.add(gray("+" + hidden + " more"));
         if (value.upgraded()) result.add(gray("Cost to build: " + Format.coins(value.raw())));
-        if (!value.slotParts().isEmpty()) result.add(gray("Gem slots took: " + value.slotMaterials()));
         if (!value.missing().isEmpty()) {
             result.add(new TooltipLine("No price: " + value.missing().size()
                     + (value.missing().size() == 1 ? " part (" : " parts (") + String.join(", ", value.missing()) + ")",

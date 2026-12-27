@@ -12,24 +12,33 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.features.items.EnchantBooks.Book;
-import io.github.maltenn.skyblockultimate.features.items.EnchantBooks.Choice;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
+import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalDouble;
+import java.util.Optional;
 
 /**
- * What an item can still take ({@link MissingUpgrades}), cheapest first, with what each costs today, and the
- * enchantments it has no level of. Only while Shift is held.
+ * What an item can still take ({@link MissingUpgrades}, {@link EnchantSteps}), cheapest first, with what each
+ * costs today and how far the purse goes. Only while Shift is held. {@link GearUpgrades} is the same for all
+ * gear at once.
  */
 @RegisterFeature(id = "items.upgrade_audit")
 public final class UpgradeAudit implements Feature {
     public static final Setting<Boolean> ENCHANTS = Setting.toggle("items.upgrade_audit.enchants", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle("items.upgrade_audit.panel", true);
     private static final int WRAP = 44;
+    private static final int ROWS = 5;
+    private static final int TABLE_ROWS = 1;
+    private static final int LAST_ROWS = 1;
 
     private Prices prices;
     private ItemUpgrades upgrades;
+    private Values values;
     private boolean enchants;
+    private long purse;
     /** The last tooltip: the game asks again every frame the pointer rests on the item. */
     private SkyblockItem last;
     private long version;
@@ -41,6 +50,7 @@ public final class UpgradeAudit implements Feature {
         prices = context.service(Prices.class);
         upgrades = ItemValue.upgrades(context);
         last = null;
+        values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         enchants = settings.get(ENCHANTS);
         context.own(settings.onChange(ENCHANTS, on -> {
@@ -50,89 +60,104 @@ public final class UpgradeAudit implements Feature {
         context.on(PricesUpdated.class, ignored -> last = null);
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
                 shift ? cached(item) : List.of()));
+        new GearUpgrades(context, prices, upgrades);
     }
 
     private List<TooltipLine> cached(SkyblockItem item) {
-        if (item != last || version != prices.catalogVersion() || valuation != prices.valuation()) {
+        long coins = values.get(SkyblockValues.PURSE).orElse(0L);
+        if (item != last || purse != coins || version != prices.catalogVersion() || valuation != prices.valuation()) {
             last = item;
+            purse = coins;
             version = prices.catalogVersion();
             valuation = prices.valuation();
-            lines = lines(item, prices, upgrades, enchants);
+            lines = lines(item, prices, upgrades, enchants, purse);
         }
         return lines;
     }
 
-    static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants) {
+    static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse) {
         String type = MissingUpgrades.type(item);
         if (type.isEmpty()) return List.of();
         // Someone who cannot buy the parts has no use for what they cost on the market.
-        boolean coins = prices.valuation() != Valuation.NPC;
+        boolean market = prices.valuation() != Valuation.NPC;
+        var missing = MissingUpgrades.unsorted(item, type, prices, upgrades);
+        List<String> table = List.of();
+        if (enchants) {
+            var enchanting = EnchantSteps.of(item, type, prices);
+            table = enchanting.table();
+            missing.addAll(enchanting.steps());
+        }
+        missing = MissingUpgrades.sorted(missing, prices);
+        if (missing.isEmpty() && table.isEmpty()) return List.of();
+        List<Missing> steps = missing.stream().filter(step -> !step.last()).toList();
         List<TooltipLine> out = new ArrayList<>();
-        var missing = MissingUpgrades.of(item, type, prices, upgrades);
-        List<Choice> choices = new ArrayList<>(enchants ? EnchantBooks.load().open(item, type) : List.of());
-        boolean noUltimate = choices.removeIf(choice -> choice.books().getFirst().ultimate());
-        if (!missing.isEmpty()) {
-            double total = missing.stream().mapToDouble(part -> part.coins().orElse(0)).sum();
-            boolean partial = missing.stream().anyMatch(part -> part.coins().isEmpty());
-            out.add(line("Missing upgrades" + (coins && total > 0 ? " · " + Format.coins(total) + (partial ? "+" : "") : ""),
-                    TooltipLine.RED));
-            for (var part : missing) {
-                out.add(line("  " + part.label() + (coins && part.coins().isPresent()
-                        ? " · " + Format.coins(part.coins().getAsDouble()) : ""), TooltipLine.GRAY));
-            }
+        double total = sum(steps);
+        boolean partial = steps.stream().anyMatch(step -> step.coins().isEmpty() || step.kind() == Kind.FROM);
+        String covered = market ? purse(steps, purse).map(text -> " · purse: " + text).orElse("") : "";
+        out.add(line("Missing upgrades" + (market && total > 0 ? " · " + Format.coins(total) + (partial ? "+" : "") : "")
+                + covered, TooltipLine.GOLD));
+        if (!table.isEmpty()) wrap("From the table: ", table, TABLE_ROWS, out);
+        int shown = steps.size() > ROWS + 1 ? ROWS : steps.size();
+        for (Missing step : steps.subList(0, shown)) {
+            String price = step.price(market);
+            out.add(line("  " + step.text(market) + (price.isEmpty() ? "" : " · " + price), TooltipLine.GRAY));
         }
-        List<String> table = new ArrayList<>();
-        List<String> books = new ArrayList<>();
-        double cost = 0;
-        boolean unpriced = false;
-        for (Choice choice : choices) {
-            if (choice.books().stream().anyMatch(book -> book.table() > 0)) {
-                table.add(choice.label());
-                continue;
-            }
-            books.add(choice.label());
-            var price = cheapest(choice, prices);
-            cost += price.orElse(0);
-            unpriced |= price.isEmpty();
+        if (shown < steps.size()) {
+            double rest = sum(steps.subList(shown, steps.size()));
+            out.add(line("  +" + (steps.size() - shown) + " more" + (market && rest > 0 ? " · " + Format.coins(rest) : ""),
+                    TooltipLine.GRAY));
         }
-        if (noUltimate) books.add("an ultimate");
-        if (!table.isEmpty()) {
-            out.add(line("Not enchanted: from the table", TooltipLine.YELLOW));
-            wrap(table, out);
-        }
-        if (!books.isEmpty()) {
-            out.add(line("Not enchanted: from books" + (coins && cost > 0 ? " · from " + Format.coins(cost)
-                    + (unpriced || noUltimate ? "+" : "") : ""), TooltipLine.YELLOW));
-            wrap(books, out);
-        }
+        List<String> last = missing.stream().filter(Missing::last).map(step -> step.label()
+                + (market && step.coins().isPresent() ? " " + Format.coins(step.coins().getAsDouble()) : "")).toList();
+        if (!last.isEmpty()) wrap("Last: ", last, LAST_ROWS, out);
         return List.copyOf(out);
     }
 
-    /** The first level of the cheapest of them. A book the Bazaar has no order for is left unpriced. */
-    private static OptionalDouble cheapest(Choice choice, Prices prices) {
-        var source = new EnchantPrices(prices);
-        double best = Double.MAX_VALUE;
-        for (Book book : choice.books()) {
-            for (int level = Math.max(1, book.bazaar()); level <= book.top(); level++) {
-                var price = source.book(book.id(), level);
-                if (price.isPresent()) {
-                    best = Math.min(best, price.getAsDouble());
-                    break;
-                }
-            }
-        }
-        return best == Double.MAX_VALUE ? OptionalDouble.empty() : OptionalDouble.of(best);
+    private static double sum(List<Missing> steps) {
+        return steps.stream().mapToDouble(step -> step.coins().orElse(0)).sum();
     }
 
-    private static void wrap(List<String> names, List<TooltipLine> out) {
-        StringBuilder row = new StringBuilder("  ");
+    /** How far the purse goes down the priced steps, one after the other. Empty when not even to the first. */
+    static Optional<String> purse(List<Missing> steps, long purse) {
+        double left = purse;
+        int paid = 0;
+        int priced = 0;
+        boolean goes = true;
+        for (Missing step : steps) {
+            if (step.coins().isEmpty()) continue;
+            priced++;
+            left -= step.coins().getAsDouble();
+            goes &= left >= 0;
+            if (goes) paid++;
+        }
+        if (paid == 0) return Optional.empty();
+        return Optional.of(paid < priced ? "first " + paid + " of " + priced : priced == 1 ? "yes" : "all " + priced);
+    }
+
+    private static void wrap(String title, List<String> names, int rows, List<TooltipLine> out) {
+        StringBuilder row = new StringBuilder("  ").append(title);
+        int written = 0;
+        boolean empty = true;
         for (int i = 0; i < names.size(); i++) {
             String word = names.get(i) + (i < names.size() - 1 ? "," : "");
-            if (row.length() > 2 && row.length() + word.length() > WRAP) {
+            boolean ends = written == rows - 1;
+            String more = "+" + (names.size() - i) + " more";
+            // The last row keeps room to say how many are left.
+            int room = ends && i < names.size() - 1 ? WRAP - more.length() - 1 : WRAP;
+            if (!empty && row.length() + word.length() > room) {
+                if (ends) {
+                    row.append(more);
+                    break;
+                }
                 out.add(line(row.toString().stripTrailing(), TooltipLine.GRAY));
+                written++;
                 row = new StringBuilder("  ");
+                i--;
+                empty = true;
+                continue;
             }
             row.append(word).append(' ');
+            empty = false;
         }
         out.add(line(row.toString().stripTrailing(), TooltipLine.GRAY));
     }
