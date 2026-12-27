@@ -65,7 +65,9 @@ final class PerkFlags {
             data.perks().forEach(p -> active.add(register(p.name())));
             data.minister().ifPresent(m -> active.add(register(m.perk().name())));
             data.candidates().forEach(c -> c.perks().forEach(p -> register(p.name())));
-            ElectionReadings.BORROWED.getOrDefault(borrowed, List.of()).forEach(p -> active.add(register(p)));
+            // Jerry brings Finnegan's other perks, but never the feast (docs/game/guides/mayors.md).
+            ElectionReadings.BORROWED.getOrDefault(borrowed, List.of()).stream().filter(p -> !p.equals("Grand Feast"))
+                    .forEach(p -> active.add(register(p)));
         }
         publishers.forEach((key, value) -> value.set(active.contains(key)));
     }

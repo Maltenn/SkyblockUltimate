@@ -64,7 +64,7 @@ class PackPolicyTest {
     @Test
     void noGuardIsTakenOff() {
         for (String feature : List.of("items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "items.sack_guard.",
-                "items.quick_craft.", "foraging.huntrap_guard.")) {
+                "items.quick_craft.", "foraging.huntrap_guard.", "world.hoppity_fish.hold", "foraging.beacon.stop_done")) {
             assertTrue(ALL.stream().anyMatch(s -> s.id().value().startsWith(feature)), feature);
             assertEquals(List.of(), ALL.stream().filter(PackPolicy::travels).map(s -> s.id().value()).filter(id -> id.startsWith(feature)).toList());
         }
