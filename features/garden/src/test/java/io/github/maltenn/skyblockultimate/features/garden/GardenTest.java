@@ -6,10 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
@@ -108,7 +115,7 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5 · full\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8 · −75% Fortune\nVisitors 5 · full\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nOrganic matter 2k\nCompost fuel 220k"), panel);
         assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
     }
@@ -168,7 +175,7 @@ class GardenTest {
 
         harness.accept(tab("4", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "2m"));
         List<String> alerts = harness.alerts().subList(before.size(), harness.alerts().size());
-        assertTrue(alerts.contains("title 4 pests!"), alerts.toString());
+        assertTrue(alerts.contains("title 4 pests · −5% Fortune"), alerts.toString());
         assertTrue(alerts.contains("title Visitor queue full"), alerts.toString());
         assertTrue(alerts.contains("title Composter stopped"), alerts.toString());
         assertTrue(alerts.contains("title Jacob's contest in 2m · Mushroom, Carrot, Pumpkin"), alerts.toString());
@@ -177,6 +184,61 @@ class GardenTest {
         int seen = harness.alerts().size();
         harness.accept(tab("5", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "1m"));
         assertEquals(seen, harness.alerts().size(), "each alert once");
+    }
+
+    private String pests(int count, String... stats) {
+        var lines = new ArrayList<>(List.of("Info", "Area: Garden", "Pests:", " Alive: " + count));
+        lines.addAll(List.of(stats));
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+        return plain(GardenHud.content(values)).lines().findFirst().orElse("");
+    }
+
+    @Test
+    void costChangesWithTheCountWithoutWaitingForATick() {
+        enterGarden();
+        String row = "[" + GardenHud.PEST_ICON + "] Pests ";
+        assertEquals(row + "6 · −30% Fortune", pests(6));
+        var layout = new ElementLayout(new FixedWidthMeasurer()).forNarrowPanels();
+        var node = layout.layout(GardenHud.content(values), Constraints.loose(160, 100));
+        assertTrue(node.width() <= 160);
+        var draw = new DrawList();
+        layout.paint(node, 0, 0, Themes.VANILLA, draw);
+        var canvas = new TextCanvas(32, 10);
+        draw.replay(canvas);
+        String text = canvas.toString();
+        assertTrue(text.contains("Pests") && text.contains("6 · −30% Fortune"), text);
+        assertEquals(List.of(), harness.alerts());
+        assertEquals(row + "3", pests(3));
+        assertEquals(row + "4 · −5% Fortune", pests(4));
+        assertEquals(List.of("title 4 pests · −5% Fortune", "sound BELL"), harness.alerts());
+        harness.kernel().settings().set(Setting.toggle("garden.fortune.enabled", true), false);
+        harness.kernel().features().refresh();
+        assertTrue(values.get(Fortune.PENALTY).isEmpty());
+        assertTrue(plain(GardenHud.content(values)).startsWith(row + "4"));
+        assertFalse(plain(GardenHud.content(values)).contains("% Fortune"));
+        assertEquals(row + "3", pests(3));
+        assertEquals(row + "6", pests(6));
+        assertTrue(harness.alerts().contains("title 6 pests!"));
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void chanceInTheSameUpdateMovesTheNoticeAndFollowsOnlyThatProfile() {
+        String apple = "12345678-1234-1234-1234-123456789ab1";
+        harness.warp("mini1", "garden", "Apple", apple);
+        pests(3);
+        assertTrue(pests(6, "Stats:", " Farming Fortune: \uE051297", " Bonus Pest Chance: \uE019118")
+                .endsWith("6 · −15% Fortune"));
+        assertEquals(List.of("title 6 pests · −15% Fortune", "sound BELL"), harness.alerts());
+        assertTrue(pests(4).endsWith("Pests 4"));
+        harness.warp("mini2", "hub", "Apple", apple);
+        assertTrue(values.get(Fortune.PENALTY).isEmpty());
+        harness.warp("mini3", "garden", "Apple", apple);
+        assertTrue(pests(6).endsWith("6 · −15% Fortune"));
+        harness.warp("mini4", "garden", "Pear", "12345678-1234-1234-1234-123456789ab2");
+        assertTrue(pests(6).endsWith("6 · −30% Fortune"));
+        assertEquals(2, harness.alerts().size());
+        assertEquals(List.of(), harness.errors());
     }
 
     private void queue(int waiting, String next) {

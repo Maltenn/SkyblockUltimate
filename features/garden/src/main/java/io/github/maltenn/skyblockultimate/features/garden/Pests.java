@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
@@ -9,9 +10,11 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Arrays;
 import java.util.Map;
@@ -50,18 +53,18 @@ public final class Pests implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         ValuePublisher<String> traps = context.own(values.publish(TRAPS));
-        lastAlive = -1;
+        lastAlive = values.get(ALIVE).orElse(-1L);
         KEPT.open(context);
 
-        GardenTab.watch(context, "Pests", widget -> {
-            if (widget.isEmpty()) {
-                return;
-            }
-            TabWidget w = widget.get();
-            long count = alive(w);
+        // Run after the shared reader even if it moved to another feature. Fortune observes ALIVE synchronously.
+        context.on(TabWidgetChanged.class, EventPriority.LATE, event -> {
+            if (!event.name().equals("Pests") || event.widget().isEmpty()) return;
+            TabWidget w = event.widget().get();
+            long count = values.get(ALIVE).orElse(-1L);
             long threshold = settings.get(ALERT_AT);
             if (threshold > 0 && lastAlive >= 0 && lastAlive < threshold && count >= threshold) {
-                alerts.notice(GardenHud.PEST_ICON, count + " pests!", 2);
+                String loss = loss(values);
+                alerts.notice(GardenHud.PEST_ICON, count + " pests" + (loss.isEmpty() ? "!" : loss), 2);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(Id.of("garden.pests"), Map.of("alive", count, "plots", w.value("Plots").orElse("")));
             }
@@ -98,6 +101,10 @@ public final class Pests implements Feature {
     static String trapList(String value) {
         var match = GardenPatterns.TRAPS.compiled().matcher(value);
         return match.matches() && match.group("list") != null ? match.group("list") : "";
+    }
+
+    static String loss(ValueReader values) {
+        return values.get(Fortune.PENALTY).filter(p -> p > 0).map(p -> " · −" + p + "% Fortune").orElse("");
     }
 
     static long alive(TabWidget pests) {

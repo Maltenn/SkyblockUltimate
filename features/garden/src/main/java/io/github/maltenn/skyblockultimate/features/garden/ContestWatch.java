@@ -118,7 +118,7 @@ public final class ContestWatch implements Feature {
         due = start;
         own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
         prepare(context, now);
-        remind(context, start, s, next);
+        remind(context, start, s, next, own);
     }
 
     private void prepare(FeatureContext context, long now) {
@@ -158,16 +158,17 @@ public final class ContestWatch implements Feature {
     }
 
     /** Announces a contest once, whichever feature sees it first. */
-    static void remind(FeatureContext context, long startMillis, long seconds, List<String> crops) {
+    static void remind(FeatureContext context, long startMillis, long seconds, List<String> crops, List<String> own) {
         AtomicLong warned = WARNED.of(context.service(Values.class));
         if (Math.abs(startMillis - warned.get()) < SAME_CONTEST) return;
         warned.set(startMillis);
         String list = String.join(", ", crops);
         String prepare = context.service(Values.class).get(ContestPrep.MISSING).orElse("");
+        String detail = prepare.isEmpty() ? FarmStart.contestFarm(context, own) : prepare;
         Alerts alerts = context.service(Alerts.class);
         alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
                 + (list.isEmpty() ? "" : " · " + list)
-                + (prepare.isEmpty() ? "" : " · " + prepare), prepare.isEmpty() ? 3 : 5);
+                + (detail.isEmpty() ? "" : " · " + detail), prepare.isEmpty() ? 3 : 5);
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
         alerts.sound(Alerts.Sound.BELL);
         if (context.service(Settings.class).get(FLASH)) alerts.attention();

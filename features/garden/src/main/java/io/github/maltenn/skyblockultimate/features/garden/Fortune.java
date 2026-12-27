@@ -67,6 +67,7 @@ public final class Fortune implements Feature {
     private Tracker tracker;
     private FortuneBook book;
     private Menu open;
+    private Optional<TabWidget> lastStats = Optional.empty();
     private Element panel, hover;
     private Subscription expiry, hide;
     private final Map<String, ValuePublisher<Double>> crops = new HashMap<>();
@@ -164,7 +165,13 @@ public final class Fortune implements Feature {
             armor = worn();
             refresh();
         }));
-        for (var key : List.of(FarmingRate.CROP, FarmingRate.CROP_ICON, Pests.ALIVE, PlotBorders.UNLOCKED,
+        ctx.own(values.observe(Pests.ALIVE, ignored -> {
+            // Pests can precede Stats in the same tab update. Use its new chance before the notice.
+            var stats = ctx.service(SkyblockState.class).tabList().widget("Stats");
+            if (garden() && !stats.equals(lastStats)) tab(stats);
+            refresh();
+        }));
+        for (var key : List.of(FarmingRate.CROP, FarmingRate.CROP_ICON, PlotBorders.UNLOCKED,
                 VacuumTracker.BONUS, PET, COST, COMPOST)) ctx.own(values.observe(key, ignored -> refresh()));
         ctx.on(PricesUpdated.class, ignored -> {
             price();
@@ -197,6 +204,7 @@ public final class Fortune implements Feature {
     }
 
     private void tab(Optional<TabWidget> widget) {
+        lastStats = widget;
         if (expiry != null) expiry.close();
         expiry = null;
         book.clearTab();

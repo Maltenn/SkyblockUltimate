@@ -18,12 +18,15 @@ card on later. See [the Garden measurements](own-cost.md#garden-results).
 ## For players (`features/garden`, Garden HUD and SkyBlock alerts)
 
 One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
-lines by default, led by `Pests 4` (amber, only while any are alive), the crop rate (`Wheat 77k/h`),
+lines by default, led by `Pests 6 · −30% Fortune` (only while pests are alive), the crop rate (`Wheat 77k/h`),
 `Profit/h`, then `Contest Now` while a Jacob's
 contest runs and you farm; a full visitor queue or a stopped composter is a warning and moves up. The rest (milestones when known, visitors,
 plots or next pest, composter, next contest) shows while the HUD details key (Left Alt) is held and in the editor. Round 4: it is
 on screen only while something happens (crops broken in the last 20 s, pests alive) and for 10 s after a new pest or visitor,
-and stays while it shows a warning; joining the Garden does not show it (design-language.md 9.11, "Show"). Round 5:
+and stays while it shows a warning. Joining with pests already alive shows the count and any loss silently.
+A plain count stays amber. An active loss turns the row red and also appears in the threshold notice
+(`4 pests · −5% Fortune`). Both use the Fortune card's percentage, including the profile's last known
+Bonus Pest Chance. With `garden.fortune` off, both show just the count. Round 5:
 symbols instead of words (a pest symbol before the count, the crop's own item before its rate, a coin before `Profit/h`).
 With the chat open, the pointer on the card shows every line, an accent outline, a chevron tab and the price source strip
 (`Insta · Order · NPC`); a click cycles the price `Profit/h` counts at (`garden.farming.price_source`: `auto` by
@@ -38,7 +41,7 @@ source in use, never `auto`. Without an NPC price a crop or drop shows **No pric
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
-| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
+| `garden.pests` | `Pests 8 · −75% Fortune` and affected plots (or the cooldown when none are alive) | Notice when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
@@ -1987,6 +1990,11 @@ Settings under `garden.contest_calendar` are `panel` and `marks` (on) and `remin
 `remind` and chosen crops, the reminder of Jacob's contest also comes outside the Garden, with the
 same `garden.contest.warn_minutes`. The two never announce one contest twice. The **Contest
 calendar** HUD card starts hidden and shows your next contest.
+
+On any island, the reminder can end with `Wheat on Plot 7`. It checks your crops in contest order and
+uses the first with a saved farm on the current profile. Pinned starts come first, then the most recent
+farm. It skips directions when you're already on that plot, when no crop is selected or when the
+reminder has preparation advice. A profile still loading at reminder time gets no directions.
 
 Values: `garden.contest_planned_crops`, `garden.contest_planned_in` (seconds, whole minutes),
 `garden.contest_planned_boosted` and `garden.contest_known`. The reminder fires `garden.contest_soon`.

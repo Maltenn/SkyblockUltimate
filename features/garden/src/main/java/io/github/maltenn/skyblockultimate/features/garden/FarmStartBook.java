@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,6 +102,15 @@ final class FarmStartBook {
 
     private static String encodeStart(Start s) {
         return point(s.feet, s.time) + s.look.map(l -> "," + l.yaw() + "," + l.pitch()).orElse("");
+    }
+
+    /** A reminder needs only this crop, including when the Garden feature isn't running. */
+    static Optional<String> savedPlot(String crop, Function<String, Optional<String>> read) {
+        var book = new FarmStartBook();
+        book.load(crop, read);
+        return book.farms(crop).stream()
+                .max(Comparator.comparing(book::pinned).thenComparingLong(book::latest).thenComparing(Farm::plot))
+                .map(Farm::plot);
     }
 
     static FarmStartBook decode(Function<String, Optional<String>> read) {

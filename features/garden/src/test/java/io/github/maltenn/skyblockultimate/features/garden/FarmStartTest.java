@@ -55,6 +55,18 @@ class FarmStartTest {
         move(0, -96);
     }
 
+    @Test
+    void theContestDoesNotSendYouToYourCurrentPlot() {
+        profile(1);
+        settings.set(PIN_START, true);
+        assertEquals("pinned", values.get(STATE).orElseThrow());
+        settings.set(ContestWatch.WANTED, "Wheat");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Info", "Area: Garden",
+                "Jacob's Contest:", " Starts In: 2m", " ○ Wheat", " ○ Potato", " ○ Pumpkin")
+                .stream().map(GameText::of).toList()));
+        assertTrue(game.alerts().contains("title Jacob's contest in 2m · Wheat, Potato, Pumpkin"), game.alerts().toString());
+    }
+
     private void wheat() { held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT", 100)); }
 
     private void island(String mode) {
