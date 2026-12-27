@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.track;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -175,6 +176,75 @@ class ProfileOwnersTest {
         Files.delete(file(PROFILE + ".owner"));
         assertEquals(7, saved(SECOND));
         assertEquals(50, saved(FIRST));
+    }
+
+    @Test
+    void aNoteOfBytesThatAreNoTextIsWrittenAgain() throws Exception {
+        played(FIRST, 50);
+        played(SECOND, 7);
+        Files.write(file(PROFILE + ".owner"), new byte[] {(byte) 0xFF, (byte) 0xFE, 0, (byte) 0x80});
+        assertEquals(50, saved(FIRST));
+        assertEquals(FIRST.toString(), Files.readString(file(PROFILE + ".owner")));
+        assertEquals(7, saved(SECOND));
+    }
+
+    /** A folder in its place cannot be read as a file, on any system. */
+    private void hold() throws Exception {
+        Files.move(file(PROFILE + ".owner"), file("held"));
+        Files.createDirectory(file(PROFILE + ".owner"));
+    }
+
+    private void release() throws Exception {
+        Files.delete(file(PROFILE + ".owner"));
+        Files.move(file("held"), file(PROFILE + ".owner"));
+    }
+
+    @Test
+    void whileTheNoteCannotBeReadNobodyGetsTheNumbers() throws Exception {
+        played(FIRST, 50);
+        hold();
+        var second = new Game(SECOND).owners;
+        var first = new Game(FIRST).owners;
+        assertNull(second.key(PROFILE), "not the numbers of the first one");
+        assertNull(first.key(PROFILE), "nor new ones for their owner");
+        release();
+        assertEquals(PROFILE, first.key(PROFILE));
+        assertTrue(Profiles.isMember(second.key(PROFILE)));
+        assertEquals(2, problems.size(), "once each");
+        problems.clear();
+    }
+
+    @Test
+    void aNoteThatStaysUnreadableLeavesAPlayerAloneOnThisComputerTheirNumbers() throws Exception {
+        played(FIRST, 50);
+        hold();
+        var owners = new Game(FIRST).owners;
+        for (int i = 1; i < ProfileOwners.TRIES; i++) assertNull(owners.key(PROFILE));
+        assertEquals(PROFILE, owners.key(PROFILE));
+        owners.account(FIRST);
+        assertEquals(PROFILE, owners.key(PROFILE), "and at the next warp at once");
+        owners.account(SECOND);
+        assertNull(owners.key(PROFILE), "another account waits again");
+        problems.clear();
+    }
+
+    @Test
+    void withASecondAccountItStaysOpenUntilTheNoteCanBeRead() throws Exception {
+        played(FIRST, 50);
+        var other = new Game(SECOND);
+        other.store.setProfile(Optional.of(other.owners.key("other")));
+        hold();
+        for (UUID account : List.of(FIRST, SECOND)) {
+            // The second one left a note on a profile of its own, the first one a file of its account.
+            if (account.equals(SECOND)) Files.writeString(file("account-" + FIRST + ".json"), "{}");
+            var owners = new Game(account).owners;
+            for (int i = 0; i < 2 * ProfileOwners.TRIES; i++) assertNull(owners.key(PROFILE));
+            assertTrue(owners.stuck(PROFILE));
+        }
+        release();
+        assertEquals(50, saved(FIRST));
+        assertEquals(0, saved(SECOND));
+        problems.clear();
     }
 
     @Test

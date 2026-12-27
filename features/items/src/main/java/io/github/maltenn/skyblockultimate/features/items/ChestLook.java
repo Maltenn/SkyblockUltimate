@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -25,13 +26,17 @@ record ChestLook(List<Change> gone, List<Change> came, long since) {
     /** Ids that many different things share. */
     private static final Set<String> SHARED = Set.of("PET", "ENCHANTED_BOOK", "POTION", "RUNE", "UNIQUE_RUNE", "ATTRIBUTE_SHARD");
 
-    /** @param worth of all of them, 0 when no price is known */
-    record Change(String id, String name, long count, double worth) {}
+    /**
+     * @param worth of all of them, 0 when no price is known
+     * @param rare named whatever the sum is, because no market price says what it is worth
+     */
+    record Change(String id, String name, long count, double worth, boolean rare) {}
 
     private record Held(String id, String name, long count) {}
 
-    /** Empty unless what is gone was worth something, or the chest is much fuller or emptier. */
-    static Optional<ChestLook> between(Chest before, Chest now, ToDoubleFunction<String> price, long worth) {
+    /** Empty unless what is gone was worth something or is rare, or the chest is much fuller or emptier. */
+    static Optional<ChestLook> between(Chest before, Chest now, ToDoubleFunction<String> price, Predicate<String> rare,
+                                       long worth) {
         if (!before.min().equals(now.min()) || !before.max().equals(now.max())) return Optional.empty();
         var then = held(before);
         var here = held(now);
@@ -43,12 +48,14 @@ record ChestLook(List<Change> gone, List<Change> came, long since) {
             long more = count(here, key) - count(then, key);
             if (more == 0) return;
             long many = Math.abs(more);
-            (more < 0 ? gone : came).add(new Change(item.id(), item.name(), many, many * price.applyAsDouble(item.id())));
+            (more < 0 ? gone : came).add(new Change(item.id(), item.name(), many, many * price.applyAsDouble(item.id()),
+                    rare.test(item.id())));
         });
         if (gone.isEmpty() && came.isEmpty()) return Optional.empty();
         double lost = gone.stream().mapToDouble(Change::worth).sum();
-        if ((lost <= 0 || lost < worth) && Math.abs(before.free() - now.free()) < SLOTS) return Optional.empty();
-        var order = Comparator.comparingDouble(Change::worth).thenComparingLong(Change::count).reversed();
+        if (gone.stream().noneMatch(Change::rare) && (lost <= 0 || lost < worth)
+                && Math.abs(before.free() - now.free()) < SLOTS) return Optional.empty();
+        var order = Comparator.comparing(Change::rare).thenComparingDouble(Change::worth).thenComparingLong(Change::count).reversed();
         gone.sort(order);
         came.sort(order);
         return Optional.of(new ChestLook(List.copyOf(gone), List.copyOf(came), before.seenMillis()));
@@ -63,11 +70,17 @@ record ChestLook(List<Change> gone, List<Change> came, long since) {
     private static Map<String, Held> held(Chest chest) {
         var all = new HashMap<String, Held>();
         for (Entry entry : chest.entries()) {
-            String key = SHARED.contains(entry.id()) ? entry.id() + ' ' + entry.name() : entry.id();
+            String key = SHARED.contains(entry.id()) ? entry.id() + ' ' + kind(entry) : entry.id();
             all.merge(key, new Held(entry.id(), entry.name(), entry.count()),
                     (a, b) -> new Held(a.id(), a.name(), a.count() + b.count()));
         }
         return all;
+    }
+
+    /** A pet that came back with a higher level is the same pet. */
+    private static String kind(Entry entry) {
+        String name = entry.name();
+        return entry.id().equals("PET") ? name.substring(name.indexOf(']') + 1) : name;
     }
 
     Element card(long now) {

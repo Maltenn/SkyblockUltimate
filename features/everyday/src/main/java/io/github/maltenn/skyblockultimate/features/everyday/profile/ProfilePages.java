@@ -36,10 +36,12 @@ final class ProfilePages {
     }
 
     static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now) {
-        return render(sheet, profiles, page, now, null);
+        return render(sheet, profiles, page, now, null, Map.of());
     }
 
-    static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now, NetWorthTracker net) {
+    static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now, NetWorthTracker net,
+                                 Map<String, String> others) {
+        String own = sheet.label(others.getOrDefault(sheet.key(), ""));
         var items = new ArrayList<MenuItem>();
         if (net != null) items.add(new MenuItem(8, ProfileIcons.id("networth"), Optional.empty(), 1,
                 title(NETWORTH), List.of(), page == NETWORTH));
@@ -47,7 +49,7 @@ final class ProfilePages {
             items.add(new MenuItem(tab.slot(), ProfileIcons.id(tab.name()), Optional.empty(), 1,
                     title(tab), List.of(), tab == page));
         }
-        items.add(item(7, "head", "Profiles", sheet.label()));
+        items.add(item(7, "head", "Profiles", own));
         items.add(item(45, "back", "Back"));
         items.add(item(49, "close", "Close"));
         if (page == NETWORTH && net != null) {
@@ -61,12 +63,12 @@ final class ProfilePages {
                 var lore = new ArrayList<String>();
                 if (level != null) lore.add(level.name());
                 lore.add(seen(now, profile.seen(), "Profile"));
-                items.add(item(slot++, "head", profile.label(), lore.toArray(String[]::new)));
+                items.add(item(slot++, "head", profile.label(others.getOrDefault(profile.key(), "")), lore.toArray(String[]::new)));
             }
             return items;
         }
         if (page == OVERVIEW) {
-            items.add(item(slot++, "head", sheet.label(), seen(now, sheet.seen(), "Profile")));
+            items.add(item(slot++, "head", own, seen(now, sheet.seen(), "Profile")));
             var avg = SkillReaders.average(sheet.skills());
             if (avg.isPresent() && avg.getAsDouble() > 0) {
                 items.add(item(slot++, "skills", String.format(Locale.ROOT, "Skill average %.2f", avg.getAsDouble()),

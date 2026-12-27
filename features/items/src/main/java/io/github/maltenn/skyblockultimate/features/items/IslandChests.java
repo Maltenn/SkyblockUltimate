@@ -6,9 +6,12 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Chest;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
@@ -83,6 +86,7 @@ public final class IslandChests implements Feature {
     private Menu latest;
     private Mobs mobs;
     private Prices prices;
+    private ItemUpgrades upgrades;
     private MenuPanels panels;
     private Scheduler scheduler;
     private final Set<Vec3> whole = new HashSet<>();
@@ -100,6 +104,7 @@ public final class IslandChests implements Feature {
         changes = context.service(BlockChanges.class);
         mobs = context.service(Mobs.class);
         prices = context.service(Prices.class);
+        upgrades = ItemValue.upgrades(context);
         scheduler = context.scheduler();
         panels = context.service(MenuPanels.class);
         checks = new ChestChecks(mobs);
@@ -265,9 +270,19 @@ public final class IslandChests implements Feature {
             Menu seen = now.settle();
             Chest here = now.comparable() ? ChestBook.snapshot(use, seen, clock.millis()) : null;
             var found = here == null ? Optional.<ChestLook>empty() : ChestLook.between(now.before, here,
-                    id -> prices.valueOf(id).orElse(0), settings.get(CHANGES_WORTH));
+                    id -> prices.valueOf(id).orElse(0), this::rare, settings.get(CHANGES_WORTH));
             found.ifPresentOrElse(look -> show(now, look), now::close);
         };
+    }
+
+    /**
+     * A pet, or a Legendary or better item that nobody sells. The price of a pet depends on its rarity, which is not
+     * remembered. What an NPC pays for such an item says nothing about its worth.
+     */
+    private boolean rare(String id) {
+        if (id.equals("PET")) return true;
+        return upgrades != null && prices.bazaarSell(id).isEmpty() && prices.lowestBin(id).isEmpty()
+                && upgrades.facts(id).flatMap(CatalogFacts::tier).filter(t -> t.compareTo(Rarity.LEGENDARY) >= 0).isPresent();
     }
 
     /** As soon as the blocks around the chest are known. */

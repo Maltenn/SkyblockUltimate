@@ -4,7 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.world.BlockArea;
@@ -39,6 +44,16 @@ class ChestLookTest {
     private static final long DAY = 86_400_000;
     private static final SlotItem SWORD = item(0, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons", 1);
     private static final SlotItem COAL = item(1, "ENCHANTED_COAL", "Enchanted Coal", 12);
+    /** An item list in which the id tells the rarity. */
+    private static final ItemUpgrades LIST = new ItemUpgrades() {
+        @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+        @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+        @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+        @Override public Optional<CatalogFacts> facts(String id) {
+            Rarity tier = id.startsWith("LEGEND") ? Rarity.LEGENDARY : Rarity.EPIC;
+            return Optional.of(new CatalogFacts("SWORD", Optional.of(tier), Optional.empty(), false, Optional.empty()));
+        }
+    };
     private ReplayHarness game;
     private long now = 100_000;
     private String around = "minecraft:air";
@@ -52,6 +67,7 @@ class ChestLookTest {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(CHEST); }
         });
+        game.kernel().services().register(ItemUpgrades.class, LIST);
         game.prices().lowestBin("ASPECT_OF_THE_DRAGON", 900_000).bazaar("ENCHANTED_COAL", 1_000, 900);
         home("Apple (Co-op)");
     }
@@ -186,6 +202,33 @@ class ChestLookTest {
         look(SWORD);
         open();
         assertFalse(settle().contains("last look"));
+    }
+
+    @Test
+    void aPetAndALegendaryItemWithoutAPriceAreNamed() {
+        game.prices().npc("LEGEND_BOUND", 10).bazaar("LEGEND_CHEAP", 20, 10);
+        for (SlotItem rare : List.of(item(0, "PET", "[Lvl 100] Golden Dragon", 1), item(0, "LEGEND_BOUND", "Bound Sword", 1))) {
+            look(rare);
+            open();
+            String card = settle();
+            assertTrue(card.contains(rare.name().plain().substring(0, 8)), card);
+            assertTrue(card.contains("\u22121"), card);
+            close();
+        }
+        for (SlotItem dull : List.of(item(0, "EPIC_BOUND", "Dull Sword", 1), item(0, "LEGEND_CHEAP", "Cheap Dust", 1))) {
+            look(dull);
+            open();
+            assertFalse(settle().contains("last look"), dull.toString());
+            close();
+        }
+        open();
+        settle();
+        close();
+        open(item(0, "PET", "[Lvl 1] Rabbit", 1));
+        assertFalse(settle().contains("last look"), "nothing is gone");
+        close();
+        open(item(0, "PET", "[Lvl 2] Rabbit", 1));
+        assertFalse(settle().contains("last look"), "the same pet, a level higher");
     }
 
     @Test

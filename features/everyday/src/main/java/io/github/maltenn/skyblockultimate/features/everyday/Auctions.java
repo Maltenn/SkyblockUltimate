@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.AuctionBid.State;
+import io.github.maltenn.skyblockultimate.features.everyday.AuctionClaims.Part;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -77,12 +78,12 @@ public final class Auctions implements Feature {
 
     /**
      * @param collect auctions of the player's own that are over; {@code coins} of them, 0 when not known
-     * @param days since they were seen, 0 unless a co-op member may have collected them since
+     * @param old seen a day ago or more in a co-op, where another member may have collected them since
      * @param urgent whether a bid needs a look now
      */
-    private record Card(List<Row> rows, long collect, long coins, long days, boolean urgent) {
+    record Card(List<Row> rows, Part collect, Part old, boolean urgent) {
         Element draw() {
-            if (rows.isEmpty() && collect == 0) return Element.EMPTY;
+            if (rows.isEmpty() && collect.count() + old.count() == 0) return Element.EMPTY;
             // The colours of the rows in words, so the title line says something.
             long lost = rows.stream().filter(row -> row.state == State.OUTBID).count();
             long leading = rows.stream().filter(row -> row.state == State.LEADING).count();
@@ -91,9 +92,15 @@ public final class Auctions implements Feature {
             List<Element> lines = new ArrayList<>();
             rows.forEach(row -> lines.add(row.draw()));
             // A folded card shows its first lines.
-            if (collect > 0) lines.add(urgent ? lines.size() : 0, Ui.row(days > 0 ? "Seen " + days + "d ago" : "To collect", collect + (collect == 1 ? " auction" : " auctions")
-                    + (coins > 0 ? " · " + Format.shortNumber(coins) : ""), days > 0 ? Tone.NEUTRAL : Tone.SUCCESS));
+            int at = urgent ? lines.size() : 0;
+            if (old.count() > 0) lines.add(at, line("Seen " + old.days() + "d ago", old, Tone.NEUTRAL));
+            if (collect.count() > 0) lines.add(at, line("To collect", collect, Tone.SUCCESS));
             return Ui.card(Ui.header(rows.isEmpty() ? "Auctions" : "Bids", state), lines);
+        }
+
+        private static Element line(String label, Part part, Tone tone) {
+            return Ui.row(label, part.count() + (part.count() == 1 ? " auction" : " auctions")
+                    + (part.coins() > 0 ? " · " + Format.shortNumber(part.coins()) : ""), tone);
         }
     }
 
@@ -150,7 +157,7 @@ public final class Auctions implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, false, State.LEADING),
-                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID)), 2, 12400000, 0, true))
+                        new Row("Firedust Dagger", 559083, 193, false, State.OUTBID)), new Part(2, 12400000, 0), Part.NONE, true))
                 .build()));
 
         SlotOverlays overlays = context.service(SlotOverlays.class);
@@ -354,8 +361,9 @@ public final class Auctions implements Feature {
         collect.set((long) claims.size());
         claims.coins().ifPresentOrElse(collectCoins::set, collectCoins::clear);
         // Anybody in a co-op can collect for all of them, and only the own chat line would tell.
-        long days = values.get(SkyblockValues.COOP).orElse(false) ? claims.days(now) : 0;
-        if (days > 0) seenDays.set(days);
+        boolean coop = values.get(SkyblockValues.COOP).orElse(false);
+        Part old = coop ? claims.part(true, now) : Part.NONE;
+        if (old.count() > 0) seenDays.set(old.days());
         else seenDays.clear();
         long millis = clock.millis();
         duplicates.values().removeIf(until -> until <= millis);
@@ -389,8 +397,8 @@ public final class Auctions implements Feature {
         happening.set(recent || nearest <= 600 || claims.size() > 0 && settings.get(COLLECT));
         rows.sort(Comparator.comparingLong(row -> recent && recentItem.equals(row.item) ? -1
                 : row.seconds == 0 ? Long.MAX_VALUE : row.seconds));
-        card.set(new Card(rows.stream().limit(4).toList(), settings.get(COLLECT) ? claims.size() : 0,
-                claims.coins().orElse(0), days, recent || nearest <= 600));
+        card.set(new Card(rows.stream().limit(4).toList(), settings.get(COLLECT) ? coop ? claims.part(false, now) : claims.all() : Part.NONE,
+                settings.get(COLLECT) ? old : Part.NONE, recent || nearest <= 600));
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {

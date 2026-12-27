@@ -381,9 +381,9 @@ public final class GameSession {
         });
     }
 
-    /** Turns a profile's id into the key its readings are kept under. Set it before the first join. */
+    /** Turns a profile's id into the key its readings are kept under, or null to be asked again. Set it before the first join. */
     public void profileKeys(UnaryOperator<String> keys) {
-        profile.keys(keys);
+        profile.keys(keys, again -> kernel.scheduler().scopedTo(ProfileState.OWNER).after(20, again));
     }
 
     /** Applies one fact. Must run on the client thread. */

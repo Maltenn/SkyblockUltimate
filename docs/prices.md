@@ -5258,8 +5258,9 @@ last, with how long ago that was. `items.island_chests.changes` (on) switches it
 chest closes. It never says who, because nobody can know from here.
 
 It shows only when what is gone was worth 100,000 coins together (`changes_worth`), or when the chest is 18 slots
-fuller or emptier. An item without a price counts as nothing, so a single pet, book or upgraded item without a market price can
-go unnoticed. A new reforge or name is no change. The card compares the contents on opening with your last look, so what
+fuller or emptier. A pet that is gone, or a Legendary or better item that neither the Bazaar nor the Auction House has a
+price for, shows whatever the sum is, first in the list. Other items without a price count as nothing, and an upgraded item
+counts as a plain one, so a book or what went into a sword can go unnoticed. A new reforge or name is no change. The card compares the contents on opening with your last look, so what
 you move while it is open is never listed.
 
 It says nothing when it cannot be sure:

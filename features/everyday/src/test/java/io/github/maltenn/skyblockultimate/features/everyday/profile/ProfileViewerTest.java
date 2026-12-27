@@ -62,6 +62,47 @@ class ProfileViewerTest {
         game.kernel().events().post(new InventorySnapshot(items));
     }
 
+    @Test void twoAccountsInOneCoopCanBothBeOpened() {
+        UUID first = UUID.fromString("11111111-1111-4111-8111-111111111111"), second = UUID.fromString("22222222-2222-4222-8222-222222222222");
+        var level = values.publish(ValueKey.of("slayer.level.zombie", Long.class));
+        for (var account : List.of(first, second)) {
+            game.accept(new Facts.Connection(false));
+            game.services().account(account);
+            game.accept(new Facts.HypixelHello("PRODUCTION"));
+            game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+            join("Apple");
+            identify(ID);
+            level.set(account.equals(first) ? 77L : 33L);
+            now += 1000;
+            game.ticks(601);
+        }
+        assertEquals(Set.of("Apple", "Apple-other"), Set.copyOf(ProfileViewer.names(game.kernel().settings())));
+        show("Apple");
+        assertTrue(combat().contains("33"), combat());
+        assertTrue(model.title().startsWith("Apple · "), model.title());
+        show("");
+        model.closed();
+        show("apple-other");
+        assertTrue(model.title().startsWith("Apple-other · "), model.title());
+        assertTrue(combat().contains("77"), combat());
+        assertTrue(model.items().stream().noneMatch(i -> i.toString().contains("2222")), "no uuid");
+        model.closed();
+        join("Pear");
+        identify(OTHER);
+        show("list");
+        var names = model.items().stream().map(i -> i.name()).toList();
+        assertTrue(names.contains("Apple · Normal") && names.contains("Apple-other · Normal"), names.toString());
+        model.closed();
+        show("Apple");
+        assertTrue(combat().contains("33"), "still that of the account that plays: " + combat());
+        level.close();
+    }
+
+    private String combat() {
+        model.items().stream().filter(i -> i.name().equals("Combat")).findFirst().ifPresent(tab -> model.click(tab.slot(), 0));
+        return model.items().stream().map(i -> i.name()).toList().toString();
+    }
+
     @Test void netWorthTabsAndProfileIsolation() {
         identify(ID);
         var level = values.publish(ValueKey.of("slayer.level.zombie", Long.class));
