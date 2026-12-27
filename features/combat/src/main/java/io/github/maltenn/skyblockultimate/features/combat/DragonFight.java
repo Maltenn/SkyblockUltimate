@@ -27,7 +27,6 @@ final class DragonFight {
     double liveTop;
     boolean outside;
     long place;
-    long kills;
     boolean zealot;
     boolean interrupted;
     boolean booked;

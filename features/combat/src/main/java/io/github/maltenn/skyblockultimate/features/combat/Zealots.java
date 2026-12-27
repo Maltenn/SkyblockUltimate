@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -141,15 +142,11 @@ public final class Zealots implements Feature {
         context.on(MobsUpdated.class, e -> marks.set(ZealotMarks.read(mobs, settings)));
         context.on(KillCredited.class, kill -> {
             var death = kill.death();
-            if (!NAME.compiled().matcher(death.name()).matches()
-                    && death.lines().stream().noneMatch(NAME.compiled().asMatchPredicate())) {
-                return;
-            }
+            if (!zealot(death)) return;
             if (death.lines().stream().noneMatch(Zealots::special) && !special(death.name())) {
                 tracker.add("since_special", 1);
             }
-            if (!settings.get(COUNT_BRUISERS) && (bruiser(death.name())
-                    || death.lines().stream().anyMatch(Zealots::bruiser))) {
+            if (!counts(death, settings)) {
                 refresh.run();
                 return;
             }
@@ -185,6 +182,25 @@ public final class Zealots implements Feature {
                 .preview(SINCE, 315L).preview(LEFT, 86L).preview(KILLS, 777L).preview(EYES, 3L)
                 .preview(KPH, 840.0).preview(EPH, 3.2).preview(AVERAGE, 259.0).build()));
         helmet = HelmetDrops.open(context);
+    }
+
+    private static boolean zealot(MobDied death) {
+        return NAME.compiled().matcher(death.name()).matches()
+                || death.lines().stream().anyMatch(NAME.compiled().asMatchPredicate());
+    }
+
+    private static boolean counts(MobDied death, Settings settings) {
+        return settings.get(COUNT_BRUISERS)
+                || !bruiser(death.name()) && death.lines().stream().noneMatch(Zealots::bruiser);
+    }
+
+    /** Your own Zealot kills, for the End fights: they count them also with the Zealot card off. */
+    static void onKill(FeatureContext context, Runnable killed) {
+        var settings = context.service(Settings.class);
+        context.own(context.service(Mobs.class).need());
+        context.on(KillCredited.class, kill -> {
+            if (zealot(kill.death()) && counts(kill.death(), settings)) killed.run();
+        });
     }
 
     private static boolean special(String line) {
