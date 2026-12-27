@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -43,6 +45,8 @@ public final class KuudraPoison implements Feature {
     public static final ValueKey<Long> TOXIC = ValueKey.of("combat.arrow_poison_toxic", Long.class);
     public static final ValueKey<Long> TWILIGHT = ValueKey.of("combat.arrow_poison_twilight", Long.class);
     public static final ValueKey<String> STATE = ValueKey.of("combat.arrow_poison_state", String.class);
+    /** The sidebar follows the arrival within a few ticks. Without a tier by then, the check is the one for every tier. */
+    private static final int TIER_TICKS = 60;
     private static final ValueKey<Long> ARROWS = ValueKey.of("quiver.arrows", Long.class);
     private static final ValueKey<Boolean> VISIBLE = ValueKey.of("combat.kuudra_poison_visible", Boolean.class);
 
@@ -55,7 +59,11 @@ public final class KuudraPoison implements Feature {
     private ValuePublisher<Boolean> visible;
     private Map<String, Long> counts;
     private boolean hollow;
+    /** Until the check on arrival is made. It needs the bags, and the tier, which the sidebar says a moment later. */
     private boolean awaitingSnapshot;
+    private boolean arrived;
+    private Subscription tierWait;
+    private Scheduler scheduler;
     private Warned warned;
 
     /** What was already said, so that a warp does not say it again. */
@@ -70,6 +78,7 @@ public final class KuudraPoison implements Feature {
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        scheduler = context.scheduler();
         warned = WARNED.open(context, fresh -> warned = fresh);
         total = context.own(values.publish(TOTAL));
         toxic = context.own(values.publish(TOXIC));
@@ -78,6 +87,12 @@ public final class KuudraPoison implements Feature {
         visible = context.own(values.publish(VISIBLE));
         context.on(InventorySnapshot.class, this::inventory);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
+        for (var key : List.of(KuudraHealth.TIER, SkyblockValues.AREA)) {
+            context.own(values.observe(key, ignored -> {
+                if (awaitingSnapshot) arrive();
+                else if (hollow) refresh(false);
+            }));
+        }
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh(false)));
         context.own(values.observe(ARROWS, ignored -> refresh(false)));
         context.own(settings.onChange(SCOPE, ignored -> refresh(false)));
@@ -95,7 +110,29 @@ public final class KuudraPoison implements Feature {
     private void location() {
         hollow = values.get(SkyblockValues.ISLAND).map(Islands::id).filter("kuudras_hollow"::equals).isPresent();
         awaitingSnapshot = hollow;
+        arrived = false;
+        stopWaiting();
         refresh(false);
+    }
+
+    private void stopWaiting() {
+        if (tierWait != null) tierWait.close();
+        tierWait = null;
+    }
+
+    private void arrive() {
+        if (!arrived) return;
+        if (KuudraPatterns.tier(values) == 0) {
+            if (tierWait == null) tierWait = scheduler.after(TIER_TICKS, this::check);
+            return;
+        }
+        check();
+    }
+
+    private void check() {
+        stopWaiting();
+        awaitingSnapshot = false;
+        refresh(true);
     }
 
     private void inventory(InventorySnapshot snapshot) {
@@ -109,9 +146,10 @@ public final class KuudraPoison implements Feature {
         // Everything else a check reads asks for its own refresh.
         if (!awaitingSnapshot && next.equals(counts)) return;
         counts = next;
-        boolean arrival = awaitingSnapshot;
-        awaitingSnapshot = false;
-        refresh(arrival);
+        if (awaitingSnapshot) {
+            arrived = true;
+            arrive();
+        } else refresh(false);
     }
 
     private static boolean bow(SkyblockItem item) {
@@ -123,10 +161,15 @@ public final class KuudraPoison implements Feature {
     private void refresh(boolean arrival) {
         boolean active = hollow || settings.get(SCOPE).equals("bow_held")
                 && values.get(SkyblockValues.HELD_ITEM).filter(KuudraPoison::bow).isPresent();
-        visible.set(active && settings.get(HUD) && !awaitingSnapshot);
-        if (counts == null || awaitingSnapshot) return;
+        if (counts == null || awaitingSnapshot) {
+            visible.set(active && settings.get(HUD) && !awaitingSnapshot);
+            return;
+        }
         PoisonCheck check = PoisonCheck.check(counts, values.get(ARROWS),
                 settings.get(POISON_MIN), settings.get(ARROW_MIN));
+        // Basic and Hot end with the Ballista, so arrows are for the mobs and poison is for nothing.
+        boolean poison = !(hollow && KuudraPatterns.fuelTier(values));
+        visible.set(active && settings.get(HUD) && (poison || check.arrowsLow()));
         total.set(check.total());
         toxic.set(check.toxic());
         twilight.set(check.twilight());
@@ -140,27 +183,27 @@ public final class KuudraPoison implements Feature {
         if (check.arrows().isPresent() && !check.arrowsLow()) warned.arrows = false;
         if (!active) return;
         boolean missing = check.total() == 0;
-        boolean shortage = !check.state().equals("ok");
+        boolean shortage = poison && !check.state().equals("ok");
         boolean alreadyWarned = missing ? warned.missing : warned.low;
         boolean poisonAlert = shortage && (arrival || !alreadyWarned);
         boolean arrowAlert = hollow && check.arrowsLow() && (arrival || !warned.arrows);
         if (shortage) warned.low = true;
-        if (missing) warned.missing = true;
+        if (shortage && missing) warned.missing = true;
         if (hollow && check.arrowsLow()) warned.arrows = true;
         // With the arrival check off the first snapshot only establishes the baseline.
         if (arrival && !settings.get(PRERUN_CHECK)) return;
-        if (arrival || poisonAlert || arrowAlert) report(check, arrival, poisonAlert, arrowAlert);
+        if (arrival || poisonAlert || arrowAlert) report(check, poison, arrival, poisonAlert, arrowAlert);
     }
 
-    private void report(PoisonCheck check, boolean arrival, boolean poisonAlert, boolean arrowAlert) {
+    private void report(PoisonCheck check, boolean poison, boolean arrival, boolean poisonAlert, boolean arrowAlert) {
         Map<String, Object> fields = Map.of("poison", check.total(), "toxic", check.toxic(),
                 "twilight", check.twilight(), "arrows", check.arrows().orElse(-1L), "state", check.state());
         if (arrival) {
             var summary = new HashMap<>(fields);
-            summary.put("level", check.level());
+            summary.put("level", poison ? check.level() : check.arrowsLow() ? "warning" : "ok");
             triggers.fire(Id.of("combat.kuudra_check"), Map.copyOf(summary));
             if (poisonAlert || arrowAlert || settings.get(PRERUN_SUMMARY)) {
-                alerts.chat("Kuudra check: " + check.toxic() + " Toxic and " + check.twilight() + " Twilight Arrow Poison, "
+                alerts.chat("Kuudra check: " + (poison ? check.toxic() + " Toxic and " + check.twilight() + " Twilight Arrow Poison, " : "")
                         + check.arrows().map(n -> n + " arrows").orElse("arrows unknown"));
             }
         }
@@ -177,6 +220,10 @@ public final class KuudraPoison implements Feature {
 
     static Element content(ValueReader reader) {
         if (!reader.get(VISIBLE).orElse(false) || reader.get(TOTAL).isEmpty()) return Element.EMPTY;
+        if (KuudraPatterns.fuelTier(reader)) {
+            return Ui.card(Ui.header("Arrows left", Ui.value(reader.get(ARROWS).map(Object::toString).orElse("Unknown"),
+                    Tone.WARNING)), List.of());
+        }
         Tone tone = switch (reader.get(STATE).orElseThrow()) {
             case "missing" -> Tone.DANGER;
             case "low" -> Tone.WARNING;

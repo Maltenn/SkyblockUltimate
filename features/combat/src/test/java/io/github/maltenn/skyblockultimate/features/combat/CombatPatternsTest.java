@@ -149,6 +149,8 @@ class CombatPatternsTest {
                 IchorPools.CAST,
                 IchorPools.PARTY,
                 KuudraPatterns.FUEL,
+                KuudraPatterns.CELL,
+                KuudraPatterns.FIRE,
                 KuudraPatterns.DEATH,
                 KuudraPatterns.CANNON_COUNT,
                 KuudraPatterns.DONE,

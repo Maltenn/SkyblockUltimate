@@ -92,10 +92,76 @@ class KuudraOverviewTest {
     @Test
     void basic() {
         start(1);
-        assertTrue(card().toString().contains("Shoot Kuudra"));
+        assertTrue(card().toString().contains("Bring fuel to the Ballista"));
         elle(KuudraPatterns.CLEARED);
         assertEquals(Element.EMPTY, card());
-        finish("pre", "supplies", "build", "dps", "done");
+        finish("pre", "supplies", "build", "fuel", "done");
+    }
+
+    private void objective(String text) {
+        assertEquals(text, values.get(OBJECTIVE).orElseThrow());
+        assertTrue(card().toString().contains(text), card().toString());
+    }
+
+    @Test
+    void hotLoadsAndFiresTheBallista() {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        start(2);
+        objective("Bring fuel to the Ballista");
+        assertFalse(card().toString().contains("Loaded"), "nothing about fuel was read yet");
+        chat("You retrieved a Ballista Fuel Cell from the Lava!");
+        objective("Load the Ballista");
+        assertTrue(KuudraSupplies.content(values).toString().contains("Carrying a Fuel Cell"));
+        chat("[VIP] Alex recovered a Fuel Cell and charged the Ballista! (50%)");
+        objective("Load the Ballista");
+        assertTrue(card().toString().contains(Ui.row("Loaded", "50%").toString()));
+        chat("[MVP+] Me recovered a Fuel Cell and charged the Ballista! (75%)");
+        objective("Bring fuel to the Ballista");
+        chat("Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+        objective("Fire the Ballista");
+        assertFalse(card().toString().contains("Loaded"));
+        chat("KUUDRA DOWN!");
+        assertTrue(values.get(FUEL).isEmpty());
+        elle(KuudraPrePatterns.START);
+        elle(KuudraPatterns.SUPPLIES);
+        elle(KuudraPatterns.COLLECTED);
+        elle(KuudraPatterns.READY);
+        objective("Bring fuel to the Ballista");
+        elle(KuudraPatterns.FIRE);
+        objective("Fire the Ballista");
+        location("crimson_isle");
+        assertTrue(values.get(OBJECTIVE).isEmpty());
+        assertTrue(values.get(FUEL).isEmpty());
+    }
+
+    @Test
+    void basicNamesThePhaseOnce() {
+        start(1);
+        String phase = Ui.row("Phase", "Fuel").toString();
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new Facts.SeenEntity(2, Facts.SeenEntity.BODY,
+                "minecraft:magma_cube", 0, 64, 0, 15, 15, null, 10L, 100_000d, 1024d))));
+        assertFalse(KuudraHealth.content(values).toString().contains("Phase"));
+        settings.set(HUD, false);
+        assertTrue(KuudraHealth.content(values).toString().contains(phase), KuudraHealth.content(values).toString());
+    }
+
+    @Test
+    void unknownTierKeepsTheOpenRoute() {
+        elle(KuudraPrePatterns.START);
+        elle(KuudraPatterns.READY);
+        chat("Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+        objective("Shoot Kuudra");
+        assertTrue(values.get(FUEL).isEmpty());
+    }
+
+    @Test
+    void burningIgnoresFuel() {
+        start(3);
+        chat("You retrieved a Ballista Fuel Cell from the Lava!");
+        chat("Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+        objective("Stun Kuudra");
+        assertFalse(values.get(KuudraSupplies.CARRYING).orElse(false));
+        assertTrue(values.get(FUEL).isEmpty());
     }
 
     @Test

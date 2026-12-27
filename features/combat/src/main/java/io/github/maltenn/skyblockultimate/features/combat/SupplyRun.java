@@ -178,6 +178,12 @@ final class SupplyRun {
         return mine;
     }
 
+    /** Your own Fuel Cell is in the Ballista. */
+    void charged() {
+        expires = null;
+        previousPlayer = null;
+    }
+
     private static Vec3 crate(Vec3 giant, OptionalDouble yaw, Vec3 player) {
         if (giant.y() >= GIANT_BELOW || player.y() < GIANT_BELOW + 3) return giant;
         if (yaw.isEmpty()) return new Vec3(giant.x(), CRATE_Y, giant.z());

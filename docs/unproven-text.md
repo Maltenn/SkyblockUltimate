@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 375 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 376 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -436,7 +436,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (82, 5 off by default)
+### Rare or end-game (83, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -500,6 +500,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dojo tests | -10 pts on a zombie that costs points | Play the Test of Force and look at a zombie that costs points (`crimson.dojo`) | Force guide marks zombies that cost points as good ones |
 | Kuudra overview | Crates 178 ticks after the start line, building 102 after the thanks, swallowed 35 ticks after the title 1 | Watch the short waits on the card in one Kuudra run, best as the stunner (`crimson.kuudra_stunner`) | A countdown on the Kuudra card ends too early or too late |
 | Kuudra overview | You purchased Human Cannonball! and the titles 3, 2, 1; the three pods | Buy Human Cannonball in a tier 3 or higher Kuudra run and break a pod (`crimson.kuudra_stunner`) | No swallow countdown for the stunner, or a mark beside the pod |
+| Kuudra overview | Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista! | Play Kuudra Basic or Hot to the end (`crimson.kuudra-overview`) | Fire the Ballista then comes only from the 100% line |
 | Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
 | Kuudra pearl throws | Standing places from Skyblocker | Stand on each spot in one Kuudra run (`crimson.kuudra`) | Marks off by a few blocks |
 | Kuudra danger | Name tag Dropship | Look at a dropship in a tier 3 or higher Kuudra run (`crimson.kuudra`) | No dropship warning |

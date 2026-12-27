@@ -40,6 +40,8 @@ public final class KuudraOverview implements Feature {
     public static final ValueKey<Long> SECONDS = ValueKey.of("combat.kuudra_step_seconds", Long.class);
     public static final ValueKey<String> TIER_NAME = ValueKey.of("combat.kuudra_tier_name", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("combat.kuudra_steps_left", Long.class);
+    /** How full the Ballista is on Basic and Hot, from the last chat line about it. */
+    public static final ValueKey<Long> FUEL = ValueKey.of("combat.kuudra_fuel_percent", Long.class);
     static final ValueKey<String> THEN = ValueKey.of(PREFIX + "then", String.class);
     static final ValueKey<Boolean> VISIBLE = ValueKey.of(PREFIX + "visible", Boolean.class);
 
@@ -47,7 +49,7 @@ public final class KuudraOverview implements Feature {
     private KuudraClocks clocks;
     private KuudraRecap recap;
     private ValuePublisher<String> step, objective, name, then;
-    private ValuePublisher<Long> seconds, left;
+    private ValuePublisher<Long> seconds, left, fuel;
     private Values values;
     private Settings settings;
     private Triggers triggers;
@@ -56,6 +58,8 @@ public final class KuudraOverview implements Feature {
     private Scheduler scheduler;
     private Subscription timer;
     private long started;
+    /** The Ballista can fire. */
+    private boolean loaded;
     private String previous = "";
 
     @Override
@@ -71,6 +75,7 @@ public final class KuudraOverview implements Feature {
         name = context.own(values.publish(TIER_NAME));
         seconds = context.own(values.publish(SECONDS));
         left = context.own(values.publish(LEFT));
+        fuel = context.own(values.publish(FUEL));
         then = context.own(values.publish(THEN));
         var visible = context.own(values.publish(VISIBLE));
         visible.set(settings.get(HUD));
@@ -90,11 +95,20 @@ public final class KuudraOverview implements Feature {
             refresh();
         })));
         context.own(values.observe(KuudraPriority.SPOT, ignored -> objective()));
+        context.own(values.observe(KuudraSupplies.CARRYING, ignored -> objective()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, match -> {
             run.elle(match.group("text"));
+            if (run.step().equals("fuel") && KuudraPatterns.FIRE.compiled().matcher(match.group("text")).matches()) loaded = true;
             refresh();
             clocks.elle(match.group("text"));
+        }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.FUEL, match -> {
+            if (!run.step().equals("fuel")) return;
+            long percent = match.number("percent");
+            fuel.set(percent);
+            loaded = percent >= 100;
+            objective();
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.EATEN, match -> {
             String player = match.group("player");
@@ -126,6 +140,8 @@ public final class KuudraOverview implements Feature {
                     .map(spot -> "Go to " + spot.label).orElse("Get in position");
             case "supplies" -> "Recover supplies";
             case "build" -> "Build the ballista";
+            case "fuel" -> loaded ? "Fire the Ballista"
+                    : values.get(KuudraSupplies.CARRYING).orElse(false) ? "Load the Ballista" : "Bring fuel to the Ballista";
             case "stun" -> "Stun Kuudra";
             case "eaten" -> "Stunner: get eaten";
             case "pods" -> run.inside() + " inside: break the pods";
@@ -151,6 +167,10 @@ public final class KuudraOverview implements Feature {
     private void refresh() {
         String current = run.step();
         if (current.isEmpty()) return;
+        if (!current.equals("fuel")) {
+            loaded = false;
+            fuel.clear();
+        }
         if (run.tier() > 0) name.set(run.name());
         route();
         objective();

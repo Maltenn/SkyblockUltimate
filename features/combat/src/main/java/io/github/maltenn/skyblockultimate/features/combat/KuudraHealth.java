@@ -303,15 +303,16 @@ public final class KuudraHealth implements Feature {
             reader.get(DPS).ifPresent(speed -> rows.add(Ui.row("Team damage/s", HealthLabel.number(speed))));
             reader.get(TIME_TO_KILL).ifPresent(seconds -> rows.add(Ui.row("Dies in", "~" + seconds + "s")));
         }
+        boolean fuelTier = KuudraPatterns.fuelTier(reader);
         String phase = switch (reader.get(KuudraSupplies.PHASE).orElse("")) {
             case "supplies" -> "Supplies";
             case "build" -> "Build";
-            case "fuel" -> "DPS";
+            case "fuel" -> fuelTier ? "Fuel" : "DPS";
             case "boss" -> "Lair";
             case "done" -> "Done";
             default -> "";
         };
-        if (!phase.isEmpty()) rows.add(Ui.row("Phase", phase));
+        if (!phase.isEmpty() && !(fuelTier && KuudraOverviewCard.names(reader))) rows.add(Ui.row("Phase", phase));
         if (!reader.get(SEEN).orElse(false)) rows.add(Ui.hint("Out of sight"));
         return Ui.card(header, rows);
     }

@@ -15,6 +15,12 @@ final class KuudraPatterns {
         return match.matches() ? Long.parseLong(match.group("tier")) : 0;
     }
 
+    /** Basic and Hot, which end when the fuelled Ballista fires. False while the tier is unknown. */
+    static boolean fuelTier(ValueReader values) {
+        long tier = tier(values);
+        return tier == 1 || tier == 2;
+    }
+
     enum Drop { OPEN, FILLED, OTHER }
 
     static Drop drop(String text) {
@@ -96,9 +102,17 @@ final class KuudraPatterns {
             "(?i)(?=.*sneak).*punch.*", "SNEAK + PUNCH", "Sneak and punch to build!");
     /** Source: Athen KuudraBreakdown.kt; OBSERVED */
     static final TextPattern FUEL = TextPattern.anchored("chat.combat.kuudra_fuel_recovered", "recovered a Fuel",
-            PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\(\\d{1,3}%\\)\\s*",
+            PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\((?<percent>\\d{1,3})%\\)\\s*",
             "[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)",
             "Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+    /** Source: Athen KuudraAPI.kt; OBSERVED */
+    static final TextPattern CELL = TextPattern.anchored("chat.combat.kuudra_fuel_picked", "You retrieved a Ballista",
+            PREFIX + "You retrieved a Ballista Fuel Cell from the Lava!\\s*",
+            "You retrieved a Ballista Fuel Cell from the Lava!");
+    /** What Elle says once the Ballista can fire, only known from both wikis. Source: no reference; UNVERIFIED */
+    static final TextPattern FIRE = TextPattern.of("chat.combat.kuudra_fire",
+            "(?i).*\\bkuudra has re-?emerged\\b.*",
+            "Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista!");
     /** Every death near you, your own as "You". Source: SkyHanni PlayerDeathManager.kt, live recording 2026-12-17; OBSERVED */
     static final TextPattern DEATH = TextPattern.anchored("chat.combat.kuudra_death", "☠",
             "\\s*☠ (?<player>\\w{1,16}) \\S.*\\.", " ☠ Alex was killed by Kuudra Follower.",
