@@ -125,6 +125,24 @@ class ShopUpgradesTest {
     }
 
     @Test
+    void aKindIsFreeWhileTheShopOffersOneAndNoneRuns() {
+        assertEquals(0L, value("free"), "never been there");
+        open(upgrade(27, "Minion Slots V", "Profile", "2d", IDLE), upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        assertEquals(1L, value("free"));
+        warp();
+        assertEquals(1L, value("free"));
+        open(upgrade(27, "Minion Slots V", "Profile", "2d", IDLE), upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        chat("You started the Minion Slots V upgrade!");
+        close();
+        assertEquals(0L, value("free"));
+        advance(2 * 86_400);
+        assertEquals(0L, value("free"), "both wait to be claimed");
+        chat("You claimed the Minion Slots V upgrade!");
+        advance(1);
+        assertEquals(0L, value("free"), "whether another one is left only the shop knows");
+    }
+
+    @Test
     void lookingAgainDoesNotStartTheTimeOver() {
         open(upgrade(27, "Minion Slots V", "Profile", "2d", RUNNING));
         close();

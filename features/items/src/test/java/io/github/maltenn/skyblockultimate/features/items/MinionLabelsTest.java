@@ -134,6 +134,38 @@ class MinionLabelsTest {
     }
 
     @Test
+    void howManyAreFullIsKnownEverywhere() {
+        assertEquals(List.of(), fullness());
+        visit(A, 0);
+        visit(B, 3);
+        assertEquals(List.of(2L, 0L, 1_800L), fullness());
+        now += HOUR;
+        game.warp("mini2", "hub", "Apple", PROFILE);
+        assertEquals(List.of(2L, 1L, 3_600L), fullness());
+        game.warp("mini3", "hub", "Pear", OTHER);
+        assertEquals(List.of(), fullness());
+        game.warp("mini4", "hub", "Apple", PROFILE);
+        now += 31 * 24 * HOUR;
+        assertEquals(List.of(), fullness(), "not opened for a month");
+    }
+
+    @Test
+    void aHopperNeverStopsAndAnUnreadChestMayHaveRoom() {
+        visit(A, 0, "Held Coins: 0");
+        click(B, "minecraft:chest");
+        menu("Cobblestone Minion V", 4);
+        close();
+        assertEquals(List.of(), fullness());
+    }
+
+    private List<Long> fullness() {
+        game.ticks(20);
+        return java.util.stream.Stream.of("known", "full", "next_full_seconds")
+                .map(key -> game.session().values().get(io.github.maltenn.skyblockultimate.api.Id.of("items.minions_" + key)))
+                .flatMap(java.util.Optional::stream).map(Long.class::cast).toList();
+    }
+
+    @Test
     void onlyOnYourOwnIsland() {
         title("SKYBLOCK GUEST");
         visit(A, 0);
