@@ -133,11 +133,9 @@ class KuudraDangerTest {
         assertEquals(2, Collections.frequency(game.alerts(), "title Move! Floor 6/6"));
         assertEquals(1, Collections.frequency(game.alerts(), "sound WARNING"));
         assertEquals(1, fired.size());
-        var supplies = Setting.toggle("combat.kuudra_supplies.enabled", true);
-        settings.set(supplies, false);
-        game.kernel().features().refresh();
-        settings.set(supplies, true);
-        game.kernel().features().refresh();
+        chat("KUUDRA DOWN!");
+        chat("[NPC] Elle: " + KuudraPrePatterns.START.examples().getFirst());
+        assertEquals("arrival", values.get(KuudraSupplies.PHASE).orElseThrow());
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(LEVEL).isEmpty());
         scan();
@@ -259,6 +257,8 @@ class KuudraDangerTest {
         game.kernel().features().refresh();
         cleared();
         assertTrue(watched.isEmpty());
+        // Somebody else reads the run from the next tick on.
+        game.ticks(1);
         assertEquals(SupplyRun.PILE_BLOCKS, game.session().mobs().watchedBlocks());
     }
 

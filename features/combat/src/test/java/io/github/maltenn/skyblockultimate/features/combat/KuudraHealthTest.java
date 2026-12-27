@@ -187,16 +187,20 @@ class KuudraHealthTest {
     }
 
     @Test
-    void phaseComesFromSuppliesAndArrivalResetsTheRun() {
+    void phaseNeedsNoSuppliesHelperAndArrivalResetsTheRun() {
         var supplies = Setting.toggle("combat.kuudra_supplies.enabled", true);
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: The ballista is ready!"), false));
         scan(boss(2, 80, 100_000d));
         assertTrue(content(values).toString().contains(Ui.row("Phase", "DPS").toString()));
         settings.set(supplies, false);
         game.kernel().features().refresh();
-        assertTrue(content(values).toString().contains("Kuudra") && !content(values).toString().contains("Phase"));
+        game.ticks(1);
+        assertTrue(content(values).toString().contains(Ui.row("Phase", "DPS").toString()));
         settings.set(supplies, true);
         game.kernel().features().refresh();
+        assertTrue(content(values).toString().contains(Ui.row("Phase", "DPS").toString()));
+        game.accept(new Facts.Chat(GameText.of("KUUDRA DOWN!"), false));
+        game.accept(new Facts.Chat(GameText.of("[NPC] Elle: " + KuudraPrePatterns.START.examples().getFirst()), false));
         assertEquals(Element.EMPTY, content(values));
         assertTrue(shapes().isEmpty());
         scan(boss(2, 80, 50_000d));

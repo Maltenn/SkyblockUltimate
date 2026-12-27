@@ -317,6 +317,16 @@ class CrimsonQuestsTest {
         assertEquals(1, get(QUESTS_READY));
     }
 
+    /** Every Kuudra feature off: nobody tells the phase either. */
+    @Test void kuudraRunCountsFromItsLastLine() {
+        tab("Mage", "9,620", FIVE);
+        visit("kuudra");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T1)"))));
+        game.accept(new Facts.Chat(GameText.of("KUUDRA DOWN!"), false));
+        visit("crimson_isle");
+        assertEquals(1, get(QUESTS_READY));
+    }
+
     /** Hypixel names the profile seconds after a warp, when the inventory has been read already. */
     @Test void theItemsStayKnownWhenTheProfileIsNamedLate() {
         tab("Mage", "9,600", FIVE);
