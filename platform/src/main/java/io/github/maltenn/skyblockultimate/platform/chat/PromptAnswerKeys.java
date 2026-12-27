@@ -52,7 +52,7 @@ public final class PromptAnswerKeys {
         prompts.tick(seen, active ? name(yes) : "", active ? name(no) : "");
         if (accept == decline || !seen || !active) return;
         switch (prompts.press(accept ? Answer.YES : Answer.NO, command -> answer(command))) {
-            case WAIT -> alerts.line("Too fast, press again", 2);
+            case WAIT -> alerts.urgent("Too fast, press again", 2);
             // The card itself shows what the next press does.
             case SENT, LOOK, AGAIN, NOTHING -> { }
         }

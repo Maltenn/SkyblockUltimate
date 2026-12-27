@@ -318,7 +318,7 @@ public final class Timers implements Feature {
 
     private void announce(String message, Alerts.Sound sound) {
         if (settings.get(TITLE)) alerts.notice("minecraft:clock", message, 2);
-        else alerts.line(message, 3);
+        else alerts.urgent(message, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }
 
@@ -514,7 +514,7 @@ public final class Timers implements Feature {
             List<Long> laps = clock.laps();
             long before = laps.subList(0, laps.size() - 1).stream().mapToLong(Long::longValue).min().orElse(-1);
             boolean fastest = before >= 0 && took.getAsLong() < before;
-            alerts.line("Lap " + laps.size() + "  " + TimerFormat.clock(took.getAsLong(), settings.get(TENTHS))
+            alerts.urgent("Lap " + laps.size() + "  " + TimerFormat.clock(took.getAsLong(), settings.get(TENTHS))
                     + (before < 0 ? "" : "  " + difference(took.getAsLong() - before)), 3);
             changed(now);
             fire("lap", Map.of("slot", spec.letter, "name", display, "source", source, "lap", (long) laps.size(),
@@ -611,7 +611,7 @@ public final class Timers implements Feature {
             for (var edge : edges) {
                 if (edge == TimerClock.Edge.WARNING) {
                     long left = Math.min(settings.get(spec.warnSeconds), period / 1000);
-                    alerts.line(display + " " + TimerFormat.compact(left) + " left", 2);
+                    alerts.urgent(display + " " + TimerFormat.compact(left) + " left", 2);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                     fire("warning", Map.of("slot", spec.letter, "name", display, "seconds_left", left));
                 } else {

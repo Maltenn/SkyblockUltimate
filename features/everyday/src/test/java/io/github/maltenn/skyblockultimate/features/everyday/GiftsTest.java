@@ -101,6 +101,7 @@ class GiftsTest {
         assertEquals(1L, values.get(Gifts.UNPRICED).orElseThrow());
         assertTrue(GiftCard.content(values).toString().contains("1 without a price"));
         chat("PARTY TIER! Snow Suit Helmet gift with Alex!");
+        game.readLines();
         assertEquals("Party gift · Snow Suit Helmet", lines.getLast());
         assertEquals(5L, values.get(Gifts.REWARDS).orElseThrow());
         assertEquals(1L, values.get(Gifts.REWARDS_RARE).orElseThrow());

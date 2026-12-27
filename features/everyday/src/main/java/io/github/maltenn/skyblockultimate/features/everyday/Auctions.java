@@ -136,8 +136,10 @@ public final class Auctions implements Feature {
         context.own(chat.on(context.featureId(), AuctionPatterns.BID_PLACED, this::placed));
         context.own(chat.on(context.featureId(), AuctionPatterns.OUTBID, this::outbid));
         context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, this::sale));
-        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m ->
-                triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")))));
+        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m -> {
+            alerts.settled("sold/" + m.group("item"));
+            triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")));
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> restore())));
         restore();
         context.service(SkyblockState.class).menu().ifPresent(this::menu);
@@ -170,6 +172,7 @@ public final class Auctions implements Feature {
         AuctionBid bid = current(match.group("item"), clock.instant().getEpochSecond());
         bid.top = bid.mine = match.number("coins");
         bid.state = State.LEADING;
+        alerts.settled("outbid/" + bid.item);
         update(true);
     }
 
@@ -199,6 +202,7 @@ public final class Auctions implements Feature {
         Long previous = titles.get(item);
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
+        if (alerts.hold("outbid/" + item, "Outbid on " + item, true)) return;
         alerts.notice(Ui.COIN, "Outbid on " + item, 3);
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
@@ -224,7 +228,8 @@ public final class Auctions implements Feature {
         sold.set((long) tracker.session("sold_coins"));
         if (listings.sold(item, amount)) saveListings();
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
-        if (settings.get(SOLD)) alerts.notice(Ui.COIN, "Sold " + item + " · " + coins(amount), 3);
+        // Hypixel's own line says it with a button. Ours only says it again after a fight, where that line is long gone.
+        if (settings.get(SOLD)) alerts.hold("sold/" + item + "/" + amount, "Sold " + item + " for " + Format.shortNumber(amount), true);
     }
 
     /** Green: coins or an item wait to be claimed. Red: an expired auction to take back. Orange: outbid. */
@@ -243,7 +248,11 @@ public final class Auctions implements Feature {
         if (!menu.type().equals("your_bids") && !menu.type().equals("manage_auctions")
                 && !menu.type().equals("auction_view")) return;
         long now = clock.instant().getEpochSecond();
-        if (menu.type().equals("manage_auctions") && listings.read(menu, now)) saveListings();
+        if (menu.type().equals("manage_auctions")) {
+            alerts.settled("sold");
+            alerts.settled("over");
+            if (listings.read(menu, now)) saveListings();
+        }
         boolean changed = false;
         for (MenuItem slot : menu.items()) {
             String item = slot.name().strip();
@@ -252,6 +261,8 @@ public final class Auctions implements Feature {
             if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
             if (!bid.read(slot, menu.type(), now)) continue;
             changed = true;
+            // Read in a menu: the player knows how this bid stands.
+            alerts.settled("outbid/" + item);
             // An auction page can be anybody's. Your own expired ones are in Manage Auctions.
             if (bid.state == State.EXPIRED && menu.type().equals("auction_view")) {
                 bids.remove(item);
@@ -276,7 +287,9 @@ public final class Auctions implements Feature {
         for (var listing : over) {
             triggers.fire(Id.of("auction.listing_ended"), Map.of("item", listing.item(), "price", listing.price()));
         }
-        if (settings.get(SOLD)) {
+        if (!settings.get(SOLD)) return;
+        over = over.stream().filter(l -> !alerts.hold("over/" + l.item(), l.item() + ": auction over", false)).toList();
+        if (!over.isEmpty()) {
             alerts.notice("minecraft:gold_ingot", (over.size() == 1 ? over.getFirst().item() + ": auction"
                     : over.size() + " auctions") + " over, collect at the Auction House", 4);
         }

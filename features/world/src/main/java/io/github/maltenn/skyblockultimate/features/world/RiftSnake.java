@@ -178,7 +178,7 @@ public final class RiftSnake implements Feature {
                 alerts.line("Snake cleared · " + total + " blocks", 3);
             triggers.fire(CLEARED, Map.of("blocks", total, "by_you", update.own()));
         } else if (pick && update.calm() > 0 && !nearby.isEmpty() && nearby.getFirst() == s) {
-            if (settings.get(MOVING_LINE)) alerts.line("Snake moving", 2);
+            if (settings.get(MOVING_LINE)) alerts.urgent("Snake moving", 2);
             triggers.fire(MOVING, Map.of("blocks", (long) s.size(), "calm_ms", update.calm()));
         }
     }

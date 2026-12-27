@@ -228,7 +228,7 @@ public final class ShinyPigs implements Feature {
             long left = (pigs.left(run, now) + 999) / 1000;
             if (run.charged || run.warned || left == 0 || left > settings.get(WARN_AT)) continue;
             run.warned = true;
-            alerts.line("Shiny Pig: " + left + "s left", 3);
+            alerts.urgent("Shiny Pig: " + left + "s left", 3);
         }
         draw();
         if (!begun.isEmpty() || before != pigs.runs.size()) publish();

@@ -261,7 +261,7 @@ public final class RiftTime implements Feature {
     private void alert(String text, boolean urgent) {
         if (settings.get(TITLE)) {
             if (urgent) alerts.title(text, 3);
-            else alerts.line(text, 3);
+            else alerts.urgent(text, 3);
         }
         if (urgent && settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
     }

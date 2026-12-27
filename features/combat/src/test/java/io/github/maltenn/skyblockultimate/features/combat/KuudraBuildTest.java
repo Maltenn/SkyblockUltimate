@@ -162,6 +162,7 @@ class KuudraBuildTest {
         assertEquals(1, Collections.frequency(events,
                 Map.of("kind", "step", "percent", 50L, "tier", -1L, "delta", 0L)));
         chat("[NPC] Elle: The ballista is ready!");
+        game.readLines();
         assertEquals(1, Collections.frequency(lines, "Ballista built"));
         assertNotEquals(Element.EMPTY, content(values));
         seconds += 3;

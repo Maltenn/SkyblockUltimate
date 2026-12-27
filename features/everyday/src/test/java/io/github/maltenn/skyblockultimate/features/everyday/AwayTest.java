@@ -79,6 +79,7 @@ class AwayTest {
         limbo();
         advance(60);
         back();
+        game.readLines();
         assertTrue(lines.getLast().contains("In Limbo 1m · 2 times this session"));
     }
 

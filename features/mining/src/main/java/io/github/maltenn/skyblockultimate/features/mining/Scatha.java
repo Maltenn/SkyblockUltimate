@@ -133,7 +133,7 @@ public final class Scatha implements Feature {
         context.on(BlockMined.class, ignored -> edge.mined(time.millis()));
         context.scheduler().every(5, () -> position.feet().ifPresent(feet ->
                 edge.walk(feet, time.millis(), settings.get(EDGE).intValue()).ifPresent(left ->
-                        alerts.line(left == 0 ? "At the edge" : left == 1 ? "Edge in 1 block" : "Edge in " + left + " blocks", 2.5))));
+                        alerts.urgent(left == 0 ? "At the edge" : left == 1 ? "Edge in 1 block" : "Edge in " + left + " blocks", 2.5))));
         context.scheduler().every(20, this::tick);
         helmet = HelmetDrops.open(context);
     }

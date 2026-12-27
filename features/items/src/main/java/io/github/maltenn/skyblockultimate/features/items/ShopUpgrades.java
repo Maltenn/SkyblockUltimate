@@ -13,7 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
-import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -40,7 +40,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * The account and the profile upgrade that run in the Community Shop. Only one of each can run, and a finished one blocks
@@ -59,8 +58,6 @@ public final class ShopUpgrades implements Feature {
 
     /** Elizabeth calls when an upgrade is done: leave her this many seconds before saying the same. */
     static final long CALL = 60;
-    /** The player cannot leave for the shop there without losing something. */
-    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts");
 
     private static final ValueKey<Card> CARD = ValueKey.of(ID + "_card", Card.class);
 
@@ -207,6 +204,7 @@ public final class ShopUpgrades implements Feature {
     }
 
     private void claimed(String name) {
+        alerts.settled("done/" + name);
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
             if (upgrade != null && upgrade.name.equals(name)) put(kind, null);
@@ -216,6 +214,7 @@ public final class ShopUpgrades implements Feature {
 
     private void menu(Menu menu) {
         if (!menu.type().equals("community_shop")) return;
+        alerts.settled("done");
         Map<String, Offer> active = new HashMap<>();
         List<String> shown = new ArrayList<>();
         for (MenuItem item : menu.items()) {
@@ -250,7 +249,8 @@ public final class ShopUpgrades implements Feature {
         long now = now();
         long nearest = Long.MAX_VALUE, done = 0;
         List<Line> lines = new ArrayList<>();
-        boolean busy = BUSY.contains(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")));
+        // In the Rift or a mineshaft the news waits here. In a fight it is kept for the card after it.
+        boolean busy = InFight.leavingCosts(values) && !InFight.now(values);
         boolean shop = state.menu().filter(menu -> menu.type().equals("community_shop")).isPresent();
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
@@ -279,7 +279,7 @@ public final class ShopUpgrades implements Feature {
             }
             // Elizabeth said it herself.
             if (upgrade.told == 0 && called >= upgrade.end - CALL) continue;
-            if (settings.get(ALERT)) {
+            if (settings.get(ALERT) && !alerts.hold("done/" + upgrade.name, upgrade.name + " is done at Elizabeth", false)) {
                 alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
             }
         }

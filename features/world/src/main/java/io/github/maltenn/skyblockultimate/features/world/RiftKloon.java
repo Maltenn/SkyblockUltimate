@@ -173,7 +173,7 @@ public final class RiftKloon implements Feature {
                 var target = book.nearest(player.feet().orElse(null), Set.of(), 8);
                 if (target != null) {
                     marks = KloonBoard.picker(menu, target);
-                    if (!hinted && live) alerts.line("Pick " + target.label, 3);
+                    if (!hinted && live) alerts.urgent("Pick " + target.label, 3);
                     hinted = true;
                 }
             }

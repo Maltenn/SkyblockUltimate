@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -305,7 +306,8 @@ public final class BankInterest implements Feature {
         gain.set((long) best.gain());
         boolean due = due(left);
         soon.set(due && left <= CARD_SECONDS);
-        if (!due || !once(now)) return;
+        // A boss fight is short: told right after it, with the numbers of that moment.
+        if (!due || InFight.now(values) || !once(now)) return;
         String where = !book.coop ? "" : best.own() ? " in your personal account" : " in the co-op account";
         alerts.line("Interest in " + time((left + 59) / 60) + " · " + Format.shortNumber((long) best.coins()) + where
                 + " adds " + (book.read == null ? "at least " : "") + Format.shortNumber((long) best.gain()), 6);
@@ -328,7 +330,7 @@ public final class BankInterest implements Feature {
 
     /** Neither the tab list nor a menu ever showed this bank: a full purse is all there is to go by. */
     private void unseen(long purse, long left, long now) {
-        if (purse <= 0 || purse < settings.get(MIN_PURSE) || !due(left) || !once(now)) return;
+        if (purse <= 0 || purse < settings.get(MIN_PURSE) || !due(left) || InFight.now(values) || !once(now)) return;
         alerts.line("Bank interest in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " · "
                 + Format.shortNumber(purse) + " in purse", 6);
         triggers.fire(Id.of("bank.interest_soon"), Map.of("minutes", (left + 59) / 60, "deposit", purse,
@@ -362,7 +364,8 @@ public final class BankInterest implements Feature {
         long now = clock.millis();
         if (!ended) {
             long told = tracker.label("risk_told").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE / 2);
-            if (DeathCoins.calm(island) && !(few && Islands.id(island).equals("hub")) || tracker.label("risk").isPresent()
+            if (InFight.now(values)
+                    || DeathCoins.calm(island) && !(few && Islands.id(island).equals("hub")) || tracker.label("risk").isPresent()
                     || told <= now && now - told < DAY_MILLIS) return;
         }
         tracker.setLabel("risk", Long.toString(lost));

@@ -47,7 +47,7 @@ public final class ShareOfferKey {
         if (!key.registered()) return;
         // The card says it all; only when none came up does the line stand above the action bar.
         if (look > 0 && --look == 0 && active.getAsBoolean() && !cardShown.getAsBoolean()) {
-            offers.next().ifPresent(next -> alerts.line(again(next), 5));
+            offers.next().ifPresent(next -> alerts.urgent(again(next), 5));
         }
         boolean fresh = key.fresh(client.gui.screen() != null);
         if (fresh || ticks++ % 10 == 0) {
@@ -58,8 +58,8 @@ public final class ShareOfferKey {
         look = 0;
         switch (offers.press(cardShown.getAsBoolean(), command -> sender.send(command, "Share key", ""))) {
             case LOOK -> look = CARD_TICKS;
-            case NOTHING -> alerts.line("Nothing to share now", 2);
-            case WAIT -> alerts.line("Too fast, press again", 2);
+            case NOTHING -> alerts.urgent("Nothing to share now", 2);
+            case WAIT -> alerts.urgent("Too fast, press again", 2);
             case SENT -> { }
         }
     }

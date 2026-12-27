@@ -83,7 +83,7 @@ class KuudraSplitsTest {
         game.ticks(2);
     }
 
-    private String line() { return values.get(Id.of("sbu.alert.line")).orElseThrow().toString(); }
+    private String line() { return game.lastLine(); }
     private String card() { return content(values).toString(); }
     private String details() {
         return ((KuudraSplitCard) values.get(Id.of("kuudra.split_card")).orElseThrow()).render(true).toString();

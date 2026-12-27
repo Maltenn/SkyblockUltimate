@@ -235,7 +235,7 @@ public final class Guardians implements Feature {
 
     private void alert(String line) {
         var alerts = context.service(Alerts.class);
-        alerts.line(line, 3);
+        alerts.urgent(line, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

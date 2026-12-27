@@ -381,7 +381,7 @@ public final class VoidHeads implements Feature {
         if (!warn || news.again(fight()) && resumed) return;
         String text = damageWarning ? "Heads deal " + damage(estimate.orElseThrow())
                 : count + (count == 1 ? " head" : " heads");
-        if (values.get(VoidGlyphs.STATE).orElse("").equals("placed")) alerts.line(text, 2);
+        if (values.get(VoidGlyphs.STATE).orElse("").equals("placed")) alerts.urgent(text, 2);
         else alerts.title(text, 1.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         var fields = new HashMap<String, Object>();

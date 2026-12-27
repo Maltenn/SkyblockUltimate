@@ -250,7 +250,7 @@ public final class Flowstate implements Feature {
         long seconds = (remaining + 9) / 10;
         triggers.fire(Id.of(ID + "_ending"), Map.of("blocks", streak.current, "seconds_left", seconds));
         if (settings.get(WARN)) {
-            alerts.line("Flowstate ends in " + seconds + "s", 1.5);
+            alerts.urgent("Flowstate ends in " + seconds + "s", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }

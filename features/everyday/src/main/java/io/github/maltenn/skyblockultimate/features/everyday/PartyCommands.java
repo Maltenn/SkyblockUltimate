@@ -110,7 +110,7 @@ public final class PartyCommands implements Feature, CommandAliases.Provider {
     private Optional<String> back() {
         String leader = previous();
         if (leader.isEmpty() || party.localName().filter(leader::equalsIgnoreCase).isPresent()) {
-            alerts.line("Nobody gave you this party", 3);
+            alerts.urgent("Nobody gave you this party", 3);
             return Optional.empty();
         }
         return Optional.of("party transfer " + leader);

@@ -229,7 +229,7 @@ class GoblinsTest {
         sidebar("12/18/26 m15B", "Event: GOBLIN RAID", "Zone: Royal Mines");
         assertTrue(values.get(RAID_KILLS).isEmpty());
         assertEquals(List.of(), game.alerts());
-        assertEquals("Goblin Raid · Royal Mines", values.get(LINE_SHOWN).orElseThrow());
+        assertEquals("Goblin Raid · Royal Mines", game.lastLine());
         now = now.plusSeconds(30);
         game.ticks(20);
         assertTrue(values.get(RAID_ACTIVE).isEmpty());

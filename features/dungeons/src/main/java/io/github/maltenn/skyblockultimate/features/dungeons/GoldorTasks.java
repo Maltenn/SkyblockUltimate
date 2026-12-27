@@ -289,7 +289,7 @@ public final class GoldorTasks implements Feature {
                     "task", task));
             if (settings.get(ALERT_LAST)) {
                 var alerts = context.service(Alerts.class);
-                alerts.line((what.equals("unknown") ? "One task left" : "Last task: " + (task.isEmpty() ? what
+                alerts.urgent((what.equals("unknown") ? "One task left" : "Last task: " + (task.isEmpty() ? what
                         : task.toLowerCase(Locale.ROOT))), 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }

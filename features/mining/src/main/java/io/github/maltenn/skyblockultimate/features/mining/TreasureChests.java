@@ -300,7 +300,7 @@ public final class TreasureChests implements Feature {
                 double distance = chest.distance(player);
                 if (chest.state() != ChestBook.State.LOST && distance > settings.get(ALERT_RANGE)) continue;
                 warned.add(chest.id());
-                alerts.line("Treasure chest · " + left + "s left", 3);
+                alerts.urgent("Treasure chest · " + left + "s left", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 triggers.fire(Id.of("mining.chest_ending"), Map.of("seconds", left, "distance", distance));
             }

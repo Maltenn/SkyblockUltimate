@@ -449,8 +449,8 @@ run before changes nothing in the next.
 
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
-`dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
-(`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
+`dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and plays a sound when it improves
+(`dungeons.stats.pb_alert`). The run card says "New best"; the chat line `New best on F7: 6:30` comes only without that card. Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score` and `dungeon.run_lag`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 Both triggers still come with the statistics off (`best` is then always false), as the Croesus count, the arrow check
 and to-dos wait for them.

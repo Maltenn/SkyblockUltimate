@@ -111,6 +111,7 @@ class BarnSpaceTest {
         chat(NEW);
         assertEquals(1, lines.size(), "not again after a warp");
         chat(NEW);
+        game.readLines();
         assertEquals(2, lines.size(), lines.toString());
         assertTrue(lines.getLast().contains("full"), lines.toString());
         chat("BARN FULL! Arnie got crushed! +1,234 Chocolate");

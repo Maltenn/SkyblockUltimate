@@ -140,8 +140,14 @@ class DungeonsTest {
         harness.ticks(10);
         harness.accept(chat("Team Score: 287 (S)"));
         assertEquals(390L, settings.get(DungeonStats.best("F7")));
-        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"));
-        assertEquals(Optional.of(2L), values.get(DungeonStats.RUNS));
+        assertTrue(harness.alerts().contains("sound LEVEL_UP"));
+        assertFalse(harness.alerts().contains("chat [SBU] New best on F7: 6:30"), "the run card says it");
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("dungeons.score.enabled", true), false);
+        harness.accept(sidebar("06m 00s", "100% (300)"));
+        harness.ticks(10);
+        harness.accept(chat("Team Score: 287 (S)"));
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:00"));
+        assertEquals(Optional.of(3L), values.get(DungeonStats.RUNS));
     }
 
     @Test

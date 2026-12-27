@@ -307,13 +307,13 @@ public final class VoidLaser implements Feature {
             }
             case LaserPhase.Soon e -> {
                 triggers.fire(Id.of("slayer.void_laser_soon"), Map.of("index", e.index(), "health_left", e.healthLeft()));
-                if (settings.get(SOON)) alerts.line("Laser soon · " + SlayerTracker.shortNumber(e.healthLeft()) + " HP", 2);
+                if (settings.get(SOON)) alerts.urgent("Laser soon · " + SlayerTracker.shortNumber(e.healthLeft()) + " HP", 2);
             }
             case LaserPhase.Ended e -> {
                 triggers.fire(Id.of("slayer.void_laser_end"), Map.of("index", e.index(),
                         "lasted", e.lastedSeconds(), "measured", e.measured()));
                 if (settings.get(END_ALERT)) {
-                    alerts.line("Laser over", 1.5);
+                    alerts.urgent("Laser over", 1.5);
                     sound(Alerts.Sound.PING);
                 }
             }

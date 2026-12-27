@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -206,7 +207,7 @@ class AuctionsTest {
                         "buyer", "Sky", "coins", 2650000L)),
                 new Event("auction.collected", Map.of("item", "Atmospheric Filter", "coins", 2500000L))), events);
         assertEquals(2650000L, value("sold_coins"));
-        assertEquals(List.of("title Sold Atmospheric Filter · 2,650,000"), game.alerts());
+        assertEquals(List.of(), game.alerts(), "Hypixel's line says it, with the button");
     }
 
     @Test
@@ -345,5 +346,47 @@ class AuctionsTest {
         assertEquals(List.of(), game.alerts());
         menu("Manage Auctions", "Status: Expired!");
         assertEquals(List.of(), game.alerts(), "the player is looking at it");
+    }
+
+    private void warp(String server, String mode) {
+        game.warp(server, mode, "Apple", "00000000-0000-0000-0000-000000000001");
+    }
+
+    @Test
+    void newsOfARunComesOnOneCardAfterIt() {
+        warp("mini2", "dungeon");
+        assertEquals("dungeon run", game.session().values().get(InFight.WHAT).orElse(""));
+        chat(OUT);
+        chat("[Auction] Sky bought Book for 1,000,000 coins CLICK");
+        chat("[Auction] Sky bought Atmospheric Filter for 2,650,000 coins CLICK");
+        chat("You collected 2,500,000 coins from selling Atmospheric Filter to Sky in an auction!");
+        advance(5);
+        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of("auction.outbid", "auction.sold", "auction.sold", "auction.collected"),
+                events.stream().map(Event::id).toList(), "rules hear it at once");
+        warp("mini3", "hub");
+        game.ticks(100);
+        assertEquals(List.of("title While you fought · Outbid on Hyperion · Sold Book for 1M", "sound BELL"), game.alerts());
+        game.ticks(400);
+        assertEquals(2, game.alerts().size());
+    }
+
+    @Test
+    void theNextRunStillLetsTheNewsOutAndABidAgainSettlesIt() {
+        warp("mini2", "dungeon");
+        chat(OUT);
+        chat("[Auction] Sky bought Book for 1,000,000 coins CLICK");
+        game.services().triggers().fire(Id.of("dungeon.run_finished"), Map.of());
+        chat(BID);
+        game.ticks(80);
+        assertEquals(List.of("title While you fought · Sold Book for 1M", "sound BELL"), game.alerts());
+        warp("mini4", "dungeon");
+        assertTrue(InFight.now(game.session().values()), "a new run on another server");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 1"))));
+        warp("mini5", "hub");
+        assertFalse(InFight.now(game.session().values()));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        assertEquals("slayer boss", game.session().values().get(InFight.WHAT).orElse(""));
     }
 }

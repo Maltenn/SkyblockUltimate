@@ -142,7 +142,7 @@ public final class Cocoons implements Feature {
             slayer.set(true);
             context.scheduler().after(120, this::refresh);
             if (settings.get(SLAYER_TITLE)) alerts.title("Slayer boss cocooned", 1.5);
-            else alerts.line("Slayer boss cocooned", 2);
+            else alerts.urgent("Slayer boss cocooned", 2);
             if (settings.get(SLAYER_SOUND)) alerts.sound(Alerts.Sound.MOB);
             triggers.fire(Id.of("cocoon.slayer"), Map.of());
         }));

@@ -405,7 +405,7 @@ public final class TreeRegrow implements Feature {
             boolean inside = tree.gone.contains(low) && !tree.back.contains(low) || tree.gone.contains(high) && !tree.back.contains(high);
             if (!inside) continue;
             tree.warned = true;
-            alerts.line("The tree grows back where you stand", 3);
+            alerts.urgent("The tree grows back where you stand", 3);
         }
     }
 

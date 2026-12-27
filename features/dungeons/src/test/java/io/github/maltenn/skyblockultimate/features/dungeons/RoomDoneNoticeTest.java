@@ -103,6 +103,7 @@ class RoomDoneNoticeTest {
             now = now.plusMillis(1900);
             check(WHITE);
             check(GREEN);
+        game.readLines();
             assertEquals(List.of("Room cleared · Altar", "All secrets · Altar"), lines);
             assertEquals(Map.of("type", "normal", "state", "green", "room", "Altar"), events.getLast());
         }
@@ -119,6 +120,7 @@ class RoomDoneNoticeTest {
             assertEquals(List.of("Room cleared · Table name"), lines);
             now = now.plusSeconds(4);
             check(GREEN);
+        game.readLines();
             assertEquals("All secrets · Ice Fill", lines.getLast());
             assertEquals(Map.of("type", "puzzle", "state", "green", "room", "Ice Fill"), events.getLast());
         }
@@ -139,6 +141,7 @@ class RoomDoneNoticeTest {
         assertEquals(1, events.size());
         assertEquals(1, lines.size());
         check(GREEN);
+        game.readLines();
         assertEquals(List.of("Room cleared", "All secrets found"), lines);
         assertEquals(2, events.size());
     }
@@ -174,6 +177,7 @@ class RoomDoneNoticeTest {
         send();
         game.accept(DungeonsTest.chat(SplitCues.START.examples().getFirst()));
         check(WHITE);
+        game.readLines();
         assertEquals(List.of("All secrets found", "Room cleared"), lines);
     }
 
@@ -191,6 +195,7 @@ class RoomDoneNoticeTest {
         map.check(1, WHITE);
         picture = new MapPicture(24, ++version, map.colors, map.markers);
         game.ticks(5);
+        game.readLines();
         assertEquals(List.of("All secrets found", "Room cleared"), lines);
     }
 
@@ -224,6 +229,7 @@ class RoomDoneNoticeTest {
         settings.set(DungeonMap.HUD, false);
         bothChecks("both");
         assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        game.readLines();
         assertEquals(List.of("Room cleared", "All secrets found"), lines);
         assertTrue(game.alerts().isEmpty());
     }

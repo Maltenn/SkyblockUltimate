@@ -150,7 +150,7 @@ class SeaCreatureFightsTest {
         assertEquals(6, tracker.total("kills"));
         assertEquals(5, tracker.total("clean.sea_walker"));
         assertEquals(31L, values.get(SeaCreatureFights.KILL_AVG_TENTHS).orElseThrow());
-        assertEquals("Sea Walker killed", values.get(LINE).orElseThrow());
+        assertEquals("Sea Walker killed", game.lastLine());
         tracker.resetSession();
         game.ticks(20);
         assertEquals(0L, values.get(SeaCreatureFights.KILLS_SESSION).orElseThrow());

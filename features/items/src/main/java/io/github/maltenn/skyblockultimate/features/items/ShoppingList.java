@@ -201,7 +201,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     }
 
     private void toggle(String key) {
-        if (!key.isEmpty()) alerts.line(change(key, 1), 2);
+        if (!key.isEmpty()) alerts.urgent(change(key, 1), 2);
     }
 
     /** Puts an item on the list or takes it off, and says so. */
@@ -219,7 +219,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         String name = WikiTitles.clean(event);
         String key = event.item().map(prices::priceKey).filter(id -> !id.isBlank())
                 .or(() -> prices.idForName(name)).orElse(null);
-        alerts.line(key == null ? name.isEmpty() ? "Point at an item" : name + " can't go on the buy list"
+        alerts.urgent(key == null ? name.isEmpty() ? "Point at an item" : name + " can't go on the buy list"
                 : change(key, 1), 2);
     }
 

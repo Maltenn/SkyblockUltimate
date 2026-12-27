@@ -375,13 +375,13 @@ public final class ShardGoals implements Feature, ModCommands.Command {
             String id = ShardIds.productId(name);
             if (book != null && book.goal(id).isPresent()) {
                 remove(id);
-                alerts.line(name + " is no goal any more", 2);
+                alerts.urgent(name + " is no goal any more", 2);
             } else {
                 add(name, 0);
-                alerts.line("Goal: " + name + " " + plan.row(id).count(), 2);
+                alerts.urgent("Goal: " + name + " " + plan.row(id).count(), 2);
             }
         } catch (IllegalArgumentException refused) {
-            alerts.line(refused.getMessage(), 2);
+            alerts.urgent(refused.getMessage(), 2);
         }
     }
 

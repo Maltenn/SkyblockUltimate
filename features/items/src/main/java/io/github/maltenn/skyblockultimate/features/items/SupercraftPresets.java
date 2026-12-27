@@ -302,7 +302,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         var item = open.recipe().item();
         PinList.toggle(settings.get(TARGETS), item.id().map(ShoppingListBook::targetKey).orElse(""), item.name())
                 .ifPresentOrElse(next -> settings.set(TARGETS, next.text()),
-                        () -> alerts.line("No room for more than " + PinList.MOST + " plans", 2));
+                        () -> alerts.urgent("No room for more than " + PinList.MOST + " plans", 2));
     }
 
     private void refresh(boolean stockChange) {

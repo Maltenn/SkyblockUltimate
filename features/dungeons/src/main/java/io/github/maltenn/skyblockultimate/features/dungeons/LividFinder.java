@@ -391,7 +391,7 @@ public final class LividFinder implements Feature {
         triggers.fire(Id.of("dungeon.livid_found"), Map.copyOf(fields));
         if (newColor && settings.get(ALERT)) {
             var alerts = context.service(Alerts.class);
-            alerts.line("Livid: " + title(key), 2);
+            alerts.urgent("Livid: " + title(key), 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

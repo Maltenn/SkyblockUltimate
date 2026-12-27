@@ -99,7 +99,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
             if (slot < 0 || slot >= 36) return;
             boolean locked = slots.toggle(slot);
             store(slot, locked);
-            if (feedback) alerts.line((locked ? "Locked " : "Unlocked ") + SlotNames.describe(slot), 1.5);
+            if (feedback) alerts.urgent((locked ? "Locked " : "Unlocked ") + SlotNames.describe(slot), 1.5);
             triggers.fire(TOGGLED, Map.of("slot", (long) slot, "locked", locked,
                     "item", key.item().map(SkyblockItem::name).orElse("")));
         });

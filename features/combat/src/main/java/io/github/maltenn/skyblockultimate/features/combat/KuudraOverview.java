@@ -175,6 +175,6 @@ public final class KuudraOverview implements Feature {
             triggers.fire(Id.of("combat.kuudra_eaten"), Map.of("player", run.inside(), "self", self));
         }
         triggers.fire(STEP.id(), Map.copyOf(data));
-        if (settings.get(ALERT_STEP)) alerts.line(KuudraOverviewCard.label(current), 2);
+        if (settings.get(ALERT_STEP)) alerts.urgent(KuudraOverviewCard.label(current), 2);
     }
 }

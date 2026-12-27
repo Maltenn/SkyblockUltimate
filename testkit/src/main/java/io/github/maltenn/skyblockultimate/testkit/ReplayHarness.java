@@ -246,6 +246,17 @@ public final class ReplayHarness {
         return List.copyOf(said);
     }
 
+    /** The line a feature said last, also while the one before it is still on screen. */
+    public String lastLine() {
+        return said.stream().filter(entry -> entry.contains(" line: "))
+                .reduce((first, second) -> second).map(entry -> entry.substring(entry.indexOf(" line: ") + 7)).orElse("");
+    }
+
+    /** Time enough to read up to three lines above the action bar, one after the other. */
+    public ReplayHarness readLines() {
+        return ticks(90);
+    }
+
     /** Where in {@link #said()} the current profile starts. */
     int profileFrom() {
         return profileFrom;

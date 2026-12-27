@@ -116,6 +116,7 @@ class RelicsTest {
         place(2180);
         assertEquals(2.18, values.get(BEST).orElseThrow());
         assertEquals(-.12, values.get(DELTA).orElseThrow());
+        game.readLines();
         assertEquals("Red relic 2.18s · −0.12s, new best", lines.getLast());
         red();
         place(2480);

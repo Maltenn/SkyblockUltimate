@@ -2933,7 +2933,7 @@ falling body and a sidebar that still says `Slay the boss!` start no new fight.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default to on, the rest to off.
+Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
@@ -2942,7 +2942,7 @@ Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default t
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
-| `every_kill` | A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
+| `every_kill` | Off by default since 2026-12-26, as it spoke after every kill. A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
 
 ##### Values and triggers
 

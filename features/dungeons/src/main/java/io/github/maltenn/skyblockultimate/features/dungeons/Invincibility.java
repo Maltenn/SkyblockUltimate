@@ -251,7 +251,7 @@ public final class Invincibility implements Feature {
         long cooldown = seconds(clock.cooldownMillis(saver));
         String message = saver.label + " saved you · safe for " + duration(tenths);
         if (settings.get(TITLE)) alerts.title(message, 1.5);
-        else alerts.line(message, 3);
+        else alerts.urgent(message, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         if (saver != PHOENIX && settings.get(SWAP_HINT)) {
             for (Saver other : carried) {

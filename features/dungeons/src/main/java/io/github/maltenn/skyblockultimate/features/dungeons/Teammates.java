@@ -260,7 +260,7 @@ public final class Teammates implements Feature {
                         "health", m.health().orElseThrow(), "percent", (long) percent));
                 String mode = settings.get(LOW_ALERT);
                 if (!m.self() && (mode.equals("always") || mode.equals("healer") && healer)) {
-                    alerts.line(m.name() + " low · " + percent + "%", 2);
+                    alerts.urgent(m.name() + " low · " + percent + "%", 2);
                     if (settings.get(LOW_SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
             }
@@ -268,7 +268,7 @@ public final class Teammates implements Feature {
                 triggers.fire(Id.of("dungeon.teammate_died"), Map.of("player", m.name(), "class", m.classId(),
                         "deaths", (long) m.deaths(), "seconds", run.started() ? run.seconds() : -1L, "self", m.self()));
                 if (settings.get(DEATH_ALERT)) {
-                    alerts.line(m.name() + " died" + m.cls().map(c -> " · " + c.display).orElse(""), 2);
+                    alerts.urgent(m.name() + " died" + m.cls().map(c -> " · " + c.display).orElse(""), 2);
                 }
             }
             case TeamBook.Revived revive -> triggers.fire(Id.of("dungeon.teammate_revived"),

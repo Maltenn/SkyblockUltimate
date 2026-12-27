@@ -105,7 +105,7 @@ class ChatRadioTest {
         shown(LOST);
         assertEquals(Optional.of(STRONG), values.get(Id.of("sbu.alert.line")));
         hidden(LOST);
-        assertEquals(Optional.of(LOST), values.get(Id.of("sbu.alert.line")));
+        assertEquals(LOST, harness.lastLine());
     }
 
     @Test

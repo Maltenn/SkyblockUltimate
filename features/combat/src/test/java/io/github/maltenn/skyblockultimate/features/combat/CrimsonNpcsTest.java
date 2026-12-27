@@ -165,7 +165,7 @@ class CrimsonNpcsTest {
         chat("[NPC] Pablo: Could you bring me a Rose?");
         assertEquals(2, asked.size());
         assertEquals(false, asked.getLast().get("phone"));
-        assertEquals("Pablo · Rose · none held", values.get(SMALL).orElseThrow());
+        assertEquals("Pablo · Rose · none held", game.lastLine());
         assertEquals(3, game.alerts().stream().filter("sound PING"::equals).count());
     }
 

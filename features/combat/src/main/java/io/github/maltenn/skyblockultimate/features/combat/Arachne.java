@@ -387,7 +387,7 @@ public final class Arachne implements Feature {
         }
         if (edges.returned()) {
             fire("returned", Map.of());
-            if (settings.get(PHASE_ALERT)) alerts.line("Arachne returns", 3);
+            if (settings.get(PHASE_ALERT)) alerts.urgent("Arachne returns", 3);
         }
     }
 

@@ -244,7 +244,7 @@ public final class SimonSays implements Feature {
                     "expected", board.name(expected.get()), "pressed", board.name(hit.get())));
             if (settings.get(ALERT_WRONG)) {
                 var alerts = context.service(Alerts.class);
-                alerts.line("Simon Says: wrong button", 2);
+                alerts.urgent("Simon Says: wrong button", 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }

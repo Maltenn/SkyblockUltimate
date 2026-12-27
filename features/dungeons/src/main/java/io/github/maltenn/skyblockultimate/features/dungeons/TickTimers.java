@@ -184,7 +184,7 @@ public final class TickTimers implements Feature {
         if (task == null || phase.kind() != Kind.STORM
                 || !storm.crush(clock.since(phase.anchorMillis(), time.millis()).ticks())) return;
         triggers.fire(Id.of("dungeon.tick_storm"), Map.of("event", "crush"));
-        if (storm.last() && settings.get(CRUSHES)) alerts.line("Last pillar", 3);
+        if (storm.last() && settings.get(CRUSHES)) alerts.urgent("Last pillar", 3);
         tick();
     }
 
@@ -271,7 +271,7 @@ public final class TickTimers implements Feature {
 
     private void announce(String text) {
         if (settings.get(TITLE)) alerts.title(text, 1);
-        else alerts.line(text, 2);
+        else alerts.urgent(text, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

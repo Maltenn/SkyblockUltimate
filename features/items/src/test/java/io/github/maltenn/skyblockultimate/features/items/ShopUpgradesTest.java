@@ -186,7 +186,8 @@ class ShopUpgradesTest {
         advance(90_000);
         assertEquals(List.of(), game.alerts());
         warp();
-        assertEquals(List.of(DONE), game.alerts());
+        game.ticks(100);
+        assertEquals(List.of("title While you fought · Minion Slots V is done at Elizabeth"), game.alerts());
 
         open(upgrade(27, "Minion Slots V", "Profile", "1h", RUNNING));
         close();
@@ -197,6 +198,17 @@ class ShopUpgradesTest {
         assertEquals(2, fired.size());
         advance(12 * 3_600);
         assertEquals(2, game.alerts().size(), "still not claimed");
+    }
+
+    @Test
+    void inAMineshaftItWaitsForTheWayOut() {
+        open(upgrade(27, "Minion Slots V", "Profile", "1d", RUNNING));
+        close();
+        game.warp("mini3", "mineshaft", "Apple", "00000000-0000-0000-0000-000000000001");
+        advance(90_000);
+        assertEquals(List.of(), game.alerts());
+        warp();
+        assertEquals(List.of(DONE), game.alerts());
     }
 
     @Test

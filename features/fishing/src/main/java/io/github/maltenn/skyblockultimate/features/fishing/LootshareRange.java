@@ -254,7 +254,7 @@ public final class LootshareRange implements Feature {
                 triggers.fire(Id.of("fishing.lootshare_left"), Map.of("name", name,
                         "species", left.species().key(), "distance", left.distance()));
                 if (settings.get(LEFT_ALERT)) {
-                    alerts.line("Leaving lootshare · " + name + " " + Math.round(left.distance()) + " m", 2);
+                    alerts.urgent("Leaving lootshare · " + name + " " + Math.round(left.distance()) + " m", 2);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
                 }
             }

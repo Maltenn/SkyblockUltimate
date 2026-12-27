@@ -102,13 +102,19 @@ public final class KatUpgrade implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PetItemPatterns.DONE, call -> {
             String pet = call.group("pet");
-            if (settings.get(DONE) && TOLD.of(values).add(pet)) alerts.line("Kat is done: " + pet, 5);
+            // She says it herself in chat. After a fight that line is long gone, so then it is told once more.
+            if (settings.get(DONE) && TOLD.of(values).add(pet)) alerts.hold("done/" + pet, "Kat is done: " + pet, false);
         }));
-        context.own(chat.on(context.featureId(), PetItemPatterns.COLLECTED,
-                answer -> TOLD.of(values).remove(answer.group("pet"))));
+        context.own(chat.on(context.featureId(), PetItemPatterns.COLLECTED, answer -> {
+            TOLD.of(values).remove(answer.group("pet"));
+            alerts.settled("done/" + answer.group("pet"));
+        }));
         context.on(MenuChanged.class, change -> {
             // The next pet goes in through her menu, and it may be one of the same kind.
-            if (change.menu().filter(menu -> menu.type().equals("pet_sitter")).isPresent()) TOLD.of(values).clear();
+            if (change.menu().filter(menu -> menu.type().equals("pet_sitter")).isPresent()) {
+                TOLD.of(values).clear();
+                alerts.settled("done");
+            }
             if (change.menu().isEmpty()) closed = clock.instant();
             else if (!change.menu().get().type().equals("pets")
                     || change.previous().isEmpty() && closed.plus(SAME_VISIT).isBefore(clock.instant())) {

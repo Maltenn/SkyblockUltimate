@@ -187,6 +187,7 @@ public final class EnchantedClock implements Feature {
 
     private void read(Menu menu, Menu previous) {
         if (!relevant(menu)) return;
+        alerts.settled("ready");
         long now = clock.millis();
         boolean changed = false;
         for (var item : menu.items()) {
@@ -225,6 +226,7 @@ public final class EnchantedClock implements Feature {
             next[0] = now + wait;
         } else if (now >= next[0]) {
             next[0] = now + wait;
+            if (alerts.hold("ready", "Enchanted Clock ready", settings.get(SOUND))) return;
             alerts.line("Clock still ready · " + String.join(", ", waiting), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
@@ -255,9 +257,10 @@ public final class EnchantedClock implements Feature {
         }
         for (String name : news) triggers.fire(Id.of("everyday.clock_ready"), Map.of("boost", name));
         if (!news.isEmpty() && settings.get(ALERT)) {
+            AGAIN.of(values)[0] = now + settings.get(REPEAT) * 60_000;
+            if (alerts.hold("ready", "Enchanted Clock ready", settings.get(SOUND))) return;
             alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-            AGAIN.of(values)[0] = now + settings.get(REPEAT) * 60_000;
         }
     }
 

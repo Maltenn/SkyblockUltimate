@@ -198,7 +198,7 @@ public final class ShaftSupplies implements Feature {
         ropeSaid = true;
         if (news.again(server + " rope")) return;
         triggers.fire(ROPE_EVENT, Map.of("cold", cold, "where", onYou ? "inventory" : "sacks"));
-        alerts.line("Cold " + cold + " · " + (onYou ? "use your Ascension Rope"
+        alerts.urgent("Cold " + cold + " · " + (onYou ? "use your Ascension Rope"
                 : "Ascension Rope in your sacks" + age(rope.readMillis())), 5);
         alerts.sound(Alerts.Sound.PING);
     }

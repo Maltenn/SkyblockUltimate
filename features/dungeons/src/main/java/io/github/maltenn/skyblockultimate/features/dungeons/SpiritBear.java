@@ -129,7 +129,7 @@ public final class SpiritBear implements Feature {
             clock.since(anchor, anchor);
             task = context.scheduler().every(1, this::update);
             var alerts = context.service(Alerts.class);
-            if (settings.get(ALERT)) alerts.line("Spirit Bear in " + duration(delay / 20.0), 3);
+            if (settings.get(ALERT)) alerts.urgent("Spirit Bear in " + duration(delay / 20.0), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             context.service(Triggers.class).fire(Id.of("dungeon.bear_called"),
                     Map.of("seconds", delay / 20.0, "count", lamps.count()));
