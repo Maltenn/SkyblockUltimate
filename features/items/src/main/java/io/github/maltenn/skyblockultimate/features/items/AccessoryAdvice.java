@@ -35,6 +35,8 @@ final class AccessoryAdvice {
     /** Legendary and Mythic ones without an enrichment, on the pages read. */
     final Map<Position, String> plain = new LinkedHashMap<>();
     final boolean npc;
+    /** With no slot left a new accessory only fits after an upgrade of the bag, so it comes after what can be done now. */
+    final boolean full;
     int missing;
     int upgradable;
     private final Prices prices;
@@ -50,6 +52,7 @@ final class AccessoryAdvice {
         this.tax = tax;
         this.claim = claim;
         npc = prices.valuation() == Valuation.NPC;
+        full = book.slots.isPresent() && book.slots.get().free() == 0;
         var latest = new HashMap<String, Position>();
         for (var page : book.pages.values()) {
             for (var item : page.owned()) {
@@ -90,7 +93,17 @@ final class AccessoryAdvice {
                 details.put(pos, choices);
             }
         }
-        ranked.sort(ORDER);
+        ranked.sort(full ? Comparator.comparing(Candidate::needsSlot).thenComparing(ORDER) : ORDER);
+    }
+
+    /** Whether the bag has no room for this one. */
+    boolean waits(Candidate c) {
+        return full && c.needsSlot();
+    }
+
+    /** The best step that can be done now. */
+    Optional<Candidate> top() {
+        return ranked.stream().findFirst().filter(c -> !waits(c));
     }
 
     List<Candidate> ranked(Filter filter) {

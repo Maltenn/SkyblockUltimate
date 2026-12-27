@@ -821,7 +821,7 @@
   "skyblockultimate.setting.items.reforge.target": "Reforge you want",
   "skyblockultimate.setting.items.reforge.target.desc": "A name, for example Fabled. Empty picks the best.",
   "skyblockultimate.setting.items.reforge.focus": "Stat to rank by",
-  "skyblockultimate.choice.items.reforge.focus.auto": "Best for the item type",
+  "skyblockultimate.choice.items.reforge.focus.auto": "What the item is for",
   "skyblockultimate.choice.items.reforge.focus.ehp": "Health and Defense",
   "skyblockultimate.feature.items.sack_changes.words": "message chat spam shorten compact +items last 30s hide",
   "skyblockultimate.setting.items.sack_changes.chat": "Sack message in chat",

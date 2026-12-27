@@ -274,7 +274,7 @@ public final class Accessories implements Feature {
         if (advice.plain.isEmpty()) unenriched.clear(); else unenriched.set((long) advice.plain.size());
         if (book.slots.isPresent()) freeSlots.set((long) book.slots.get().free()); else freeSlots.clear();
         if (book.complete()) pagesUnread.clear(); else pagesUnread.set((long) book.count - book.pages.size());
-        var top = advice.ranked.isEmpty() ? null : advice.ranked.getFirst();
+        var top = advice.top().orElse(null);
         if (top == null) {
             best.clear();
             bestMp.clear();
@@ -289,7 +289,8 @@ public final class Accessories implements Feature {
             bestCost.set(top.coins().getAsDouble());
             bestCoinsPerMp.set(top.rate());
             long limit = settings.get(ALERT);
-            if (market && baseline && limit > 0 && top.rate() <= limit && old.ranked.getFirst().rate() > limit) {
+            if (market && baseline && limit > 0 && top.rate() <= limit
+                    && old.top().map(AccessoryAdvice.Candidate::rate).orElse(0.0) > limit) {
                 long now = clock.instant().getEpochSecond();
                 String key = profile + "/" + top.kind() + "/" + top.target();
                 String label = "alert." + top.kind() + "." + top.target();

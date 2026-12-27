@@ -42,6 +42,10 @@ public final class ReforgeHelper implements Feature {
     /** From the Skill XP feature, once the menu, tab list or action bar told it. Unknown rules nothing out. */
     static final ValueKey<Long> MINING = ValueKey.of("skill.mining.level", Long.class);
 
+    private static final List<ValueKey<SkyblockItem>> OWN = List.of(SkyblockValues.ARMOR_HELMET,
+            SkyblockValues.ARMOR_CHESTPLATE, SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS,
+            SkyblockValues.HELD_ITEM);
+
     private ValuePublisher<String> name, current, best, focus;
     private ValuePublisher<Double> gain, cost, spent, expected;
     private ValuePublisher<Long> rolls;
@@ -50,6 +54,9 @@ public final class ReforgeHelper implements Feature {
     private Triggers triggers;
     private Subscription panel;
     private OptionalLong mining = OptionalLong.empty();
+    /** The player's own, read from what they wear and hold: Ancient and Withered write it into their stats. */
+    private OptionalInt cata = OptionalInt.empty();
+    private StoneSource source;
     private ReforgeMenu.Reading reading;
     /** The reforge clicked for one item, by the item's UUID. It wins over the setting. */
     private static final Kept<HashMap<String, String>> PICKS = new Kept<>(HashMap::new);
@@ -65,6 +72,7 @@ public final class ReforgeHelper implements Feature {
     private SkyblockItem tipItem;
     private boolean tipShift;
     private long tipVersion;
+    private boolean tipNoMarket;
 
     @Override
     public void activate(FeatureContext context) {
@@ -73,6 +81,7 @@ public final class ReforgeHelper implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
+        cata = OptionalInt.empty();
         var values = context.service(Values.class);
         name = context.own(values.publish(ITEM));
         current = context.own(values.publish(CURRENT));
@@ -84,8 +93,23 @@ public final class ReforgeHelper implements Feature {
         rolls = context.own(values.publish(ROLLS));
         expected = context.own(values.publish(EXPECTED));
         mining = values.get(MINING).stream().mapToLong(Long::longValue).findFirst();
+        source = new StoneSource(prices, values);
         register(context);
         context.own((Subscription) () -> panel.close());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            cata = OptionalInt.empty();
+            OWN.forEach(key -> values.get(key).ifPresent(item -> learn(context, item)));
+            refresh(context);
+        }));
+        for (var key : OWN) {
+            values.get(key).ifPresent(item -> learn(context, item));
+            context.own(values.observe(key, item -> item.ifPresent(found -> learn(context, found))));
+        }
+        for (var key : List.of(SackStock.STOCK, StorageStock.STOCK)) {
+            context.own(values.observe(key, ignored -> {
+                if (source.noMarket()) refresh(context);
+            }));
+        }
         context.own(values.observe(MINING, level -> {
             mining = level.stream().mapToLong(Long::longValue).findFirst();
             refresh(context);
@@ -100,13 +124,14 @@ public final class ReforgeHelper implements Feature {
             if (!settings.get(TOOLTIP)) return List.of();
             // The game asks again every frame the pointer rests on the item.
             long version = prices.catalogVersion();
-            if (tips == null || tipItem != item || tipShift != shift || tipVersion != version) {
-                var lines = ReforgeCard.tooltip(item, settings.get(FOCUS), prices,
-                        shift ? settings.get(ROWS).intValue() : 0, mining);
+            if (tips == null || tipNoMarket != source.noMarket() || tipItem != item || tipShift != shift || tipVersion != version) {
+                var lines = ReforgeCard.tooltip(ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata), source,
+                        shift ? settings.get(ROWS).intValue() : 0);
                 tips = lines.isEmpty() ? List.of() : lines.stream().map(TooltipLine::asDetail).toList();
                 tipItem = item;
                 tipShift = shift;
                 tipVersion = version;
+                tipNoMarket = source.noMarket();
             }
             return tips;
         }));
@@ -144,6 +169,13 @@ public final class ReforgeHelper implements Feature {
         })));
     }
 
+    private void learn(FeatureContext context, SkyblockItem item) {
+        var level = ReforgeJobs.cata(item);
+        if (level.isEmpty() || level.equals(cata)) return;
+        cata = level;
+        refresh(context);
+    }
+
     private void refresh(FeatureContext context) {
         tips = null;
         if (reading == null) return;
@@ -164,7 +196,7 @@ public final class ReforgeHelper implements Feature {
     private Element update(SkyblockItem item) {
         marks.clear();
         parts.clear();
-        var options = ReforgeAdvice.rank(item, settings.get(FOCUS), prices, mining);
+        var options = ReforgeAdvice.rank(item, settings.get(FOCUS), prices, mining, cata);
         if (options.isEmpty()) {
             clear();
             return Element.EMPTY;
@@ -179,16 +211,21 @@ public final class ReforgeHelper implements Feature {
         }
         boolean smith = reading.kind() == ReforgeMenu.Kind.BLACKSMITH;
         String selected = ReforgeAdvice.focus(item, settings.get(FOCUS));
-        var existing = ReforgeAdvice.current(item);
+        var verdict = ReforgeVerdict.by(settings.get(FOCUS), item, prices, mining, cata, true);
+        var existing = verdict.current();
         String modifier = existing.map(Reforge::name).orElse("none");
         name.set(item.name());
         current.set(modifier);
         focus.set(selected);
-        var winner = options.getFirst();
-        if (winner.allowed()) {
+        if (verdict.state() == ReforgeVerdict.State.BETTER) {
+            var winner = verdict.better().getFirst();
             best.set(winner.reforge().name());
             gain.set(winner.gain());
             winner.cost().ifPresentOrElse(cost::set, cost::clear);
+        } else if (verdict.state() == ReforgeVerdict.State.FITS) {
+            best.set(modifier);
+            gain.set(0.0);
+            cost.clear();
         } else {
             best.clear();
             gain.clear();
@@ -196,8 +233,9 @@ public final class ReforgeHelper implements Feature {
         }
 
         String override = picks.getOrDefault(key, settings.get(TARGET).strip());
-        var target = override.isEmpty() ? options.stream().filter(ReforgeAdvice.Option::allowed)
-                .map(ReforgeAdvice.Option::reforge).filter(r -> !smith || r.stone().isEmpty()).findFirst()
+        boolean applied = existing.flatMap(Reforge::stone).isPresent();
+        var target = override.isEmpty() ? verdict.state() == ReforgeVerdict.State.FITS ? existing.filter(r -> !applied) : smith ? verdict.roll()
+                : verdict.better().stream().map(ReforgeAdvice.Option::reforge).findFirst()
                 : ReforgeTable.byModifier(override).filter(r -> options.stream().anyMatch(o -> o.reforge().equals(r)));
         var estimate = target.isPresent() ? ReforgeAdvice.expectedRolls(item, target.get()) : OptionalDouble.empty();
         estimate.ifPresentOrElse(expected::set, expected::clear);
@@ -213,7 +251,7 @@ public final class ReforgeHelper implements Feature {
                 .ifPresent(slot -> marks.put(slot, SlotDecoration.highlight(0x604B9FFF)));
 
         Optional<String> warning = Optional.empty();
-        if (smith && existing.flatMap(Reforge::stone).isPresent()) {
+        if (smith && applied) {
             if (settings.get(WARN)) {
                 marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
                 var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
@@ -225,8 +263,10 @@ public final class ReforgeHelper implements Feature {
                 triggers.fire(Id.of("reforge.stone_overwrite"), Map.of("item", item.name(), "reforge", modifier));
             }
         }
-        return settings.get(PANEL) ? ReforgeCard.panel(item, modifier, selected, options, smith, settings.get(STONES),
-                target, estimate, rollCost(), count, paid, warning,
-                picks.containsKey(key), parts) : Element.EMPTY;
+        // The card offers what suits the piece; without a clear job everything, by the stat it names.
+        return settings.get(PANEL) ? ReforgeCard.panel(item, verdict, selected,
+                verdict.listed().isEmpty() ? options : verdict.listed(), smith, settings.get(STONES),
+                !smith || !applied || !override.isEmpty(), target, estimate, rollCost(), count, paid, warning,
+                !override.isEmpty(), parts, source) : Element.EMPTY;
     }
 }

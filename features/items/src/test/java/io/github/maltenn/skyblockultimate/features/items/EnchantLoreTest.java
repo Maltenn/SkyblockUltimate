@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -113,5 +114,19 @@ class EnchantLoreTest {
         var values = harness.session().values();
         values.publish(SkyblockValues.HELD_ITEM).set(sword);
         assertTrue(values.get(EnchantLore.COST).isEmpty());
+    }
+
+    @Test
+    void withoutAMarketOnlyWhatIsLeft() {
+        harness.prices().bazaar("ENCHANTMENT_SMITE_7", 41000000, 30).bazaar("ENCHANTMENT_GROWTH_7", 200000, 50);
+        var values = harness.session().values();
+        values.publish(SkyblockValues.HELD_ITEM).set(sword);
+        assertEquals(41200000L, values.get(EnchantLore.COST).orElseThrow());
+        harness.prices().valuation(Valuation.NPC);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(values.get(EnchantLore.COST).isEmpty());
+        assertEquals(2L, values.get(EnchantLore.BELOW).orElseThrow());
+        assertTrue(harness.services().tooltips().lines(sword, true)
+                .contains(new TooltipLine("To max enchantments: 2 left", TooltipLine.GRAY)));
     }
 }

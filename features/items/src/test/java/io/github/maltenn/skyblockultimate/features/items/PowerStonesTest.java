@@ -5,8 +5,10 @@ import static io.github.maltenn.skyblockultimate.features.items.PowerStones.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -159,5 +161,25 @@ class PowerStonesTest {
         open(guide("", entry(11, "Strong", "Fang", true)));
         open(guide("", entry(11, "Strong", "Fang", true)));
         assertEquals(List.of(Map.of("name", "Strong")), changes);
+    }
+
+    @Test void withoutAMarketTheStonesNameTheirPlace() {
+        game.prices().name("FANG", "Fang").bazaar("FANG", 10, 1).valuation(Valuation.NPC);
+        open(guide("", entry(11, "Strong", "9x Fang", false), entry(12, "Lucky", "Rock", false)));
+        assertTrue(values.get(MISSING_COST).isEmpty() && values.get(CHEAPEST_MISSING).isEmpty());
+        assertFalse(draw(-1, false).contains("coins"), draw(-1, false));
+        assertFalse(draw(11, false).contains("9 stones"));
+        assertTrue(commands().isEmpty());
+        values.publish(SackStock.STOCK).set(new SackStock(List.of(
+                new SackStock.Entry("Fang", java.util.Optional.of("FANG"), 4, true, 0))));
+        assertTrue(draw(11, false).contains("4 in sacks"), draw(11, false));
+    }
+
+    @Test void theCheapestStoneIsNoAdvice() {
+        game.prices().name("FANG", "Fang").bazaar("FANG", 10, 1);
+        open(guide("", entry(11, "Strong", "9x Fang", false)));
+        var card = new PowerStoneCard(Map.of(), java.util.Set.of(), null, "strength", null, null, Map.of(), 0, 1,
+                Map.of("Strong", 90.0), 90.0, true, Map.of()).panel(true, (row, power) -> row);
+        assertTrue(card.toString().contains("Cheapest") && !card.toString().contains("SUCCESS"), card.toString());
     }
 }

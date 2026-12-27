@@ -340,7 +340,7 @@ no edit with colours off. Set `descriptions` to `books` (default), `always` or `
 
 Hold Shift for one estimate using one maximum-level Bazaar book per below-cap normal
 enchant, instant buy first and instant sell as fallback. Missing prices give `?`. The
-estimate excludes ultimate and stacking enchants, anvil costs and missing enchants.
+estimate excludes ultimate and stacking enchants, anvil costs and missing enchants. On a profile without a market it only says how many are left.
 
 ### Values
 
@@ -351,7 +351,7 @@ Player rules can read these on held-item changes. All clear when the hand is emp
 | `items.held_ultimate` | Shown name and numeral, or title-cased ID without lore. Absent without an ultimate |
 | `items.held_enchants_max` | Count graded maximum |
 | `items.held_enchants_below_max` | Below-cap normal enchants with known caps |
-| `items.held_enchant_cost_to_max` | Whole coins, absent if any required price or cap is unknown |
+| `items.held_enchant_cost_to_max` | Whole coins, absent if any required price or cap is unknown, or without a market |
 
 ### Not verified yet
 
@@ -1546,6 +1546,9 @@ the old item sells at its quoted value.
 
 ### Not done yet
 
+**Full bag.** Upgrades and recombobulators come first. New accessories follow under **Needs a slot**, without a rank number on their grey
+dye, and `best` and the price trigger only name what can be done now. What Jacobus asks for more slots is left out: his menu is in no recording.
+
 **Rows.** Point at one to compare its tiers and light up its slot in the bag. The list turns to its next rows on a click on
 `1–6 of 43 · more`. On NPC profiles a click asks to open the wiki page set in Wiki lookup. **Not enriched** names what has no enrichment.
 
@@ -1570,9 +1573,10 @@ for fresh numbers if AP was zero or unknown when the page was read.
 In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
 requirement if shown and focus comparison if known. The panel counts learned and missing
 powers across visited pages. It shows the cheapest priced power and a total only when all
-missing stones have prices. The three cheapest are listed: click one to open the Bazaar on its stone
+missing stones have prices. The three cheapest are listed, in plain colour, because cheap is no advice: click one to open the Bazaar on its stone
 (`bazaar_click`, on), one command per click. Each quote uses Bazaar instant buy first, then lowest BIN.
-A stone without a quote shows no price row. Slot Text still owns the learned marks.
+A stone without a quote shows no price row. On a profile without a market there are no coins: the hover card says `9 stones · 4 in sacks`,
+`in storage` or the mob that drops them, where known. Slot Text still owns the learned marks.
 
 ### Settings
 
@@ -1604,18 +1608,41 @@ Powers in Loadouts.
 
 ## Reforge advice (#631, `items.reforge`)
 
-Hover supported gear to compare the current modifier with the highest ranked eligible
-option. Shift shows gains, costs and requirements. In Reforge Item, the card separates
-random rolls from stones. The Hex mixes both and marks a visible target stone blue.
-The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
-Green marks the target on the item. Red warns that rolling will replace a stone reforge.
-The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
+Hold Shift on gear. The line says one of four things, and nothing when there is nothing sure to say:
 
-Auto uses Strength + Crit Damage for weapons, armour, equipment and gauntlets, Mining
-Fortune for drills and pickaxes, Foraging Fortune for axes, Farming Fortune for hoes and
-vacuums, and Sea Creature Chance for rods with Fishing Speed breaking ties. Damage and
-EHP (Health + Defense) are simple sums of flat stats. Neither models actual combat.
-Options with equal scores sort by lower total cost, unknown last, then name.
+- `Reforge: Fierce → Ancient +15 Strength, +6 Crit Damage` (blue): what is better, with cost and needs below it.
+- `Reforge: Ancient · good for damage` (green).
+- `Reforge: none · Trashy · Mining 5 required` (yellow): your Mining level opens nothing for this piece yet.
+- `Reforge: Renowned · …` (grey): only what the stone does besides its stats, no advice.
+
+**Advice is right or silent.** `ReforgeVerdict.of(item, prices, mining, cata)` is the one place in `features/items` to ask whether a
+reforge is fine and what is better (`FITS`, `BETTER` with the options best first, `UNSURE`).
+
+- **What a piece is for** comes from its own stats without the brackets (books, reforge, gems, stars), so a random roll does not
+  count. Bows, farming tools and rods have one job. Mages and tanks are recognised by id, because many sets carry Intelligence or
+  only Health and Defense. Utility weapons, plain early armor, pest gear, Blossom and the like get no advice.
+- **What fits a job** is our own list from the guides, `data/items/reforge_jobs.tsv`, with the page named per row: the best stones, the
+  good rolls, and what somebody picks for another reason (Crit Chance, a second stat). None of those is ever called worse.
+- **A stone on the piece stays.** No basic roll is suggested over it, and another stone only where the list says the one on it is a
+  step (Bustling to Mossy, Moil to Moonglade, Blooming to Rooted). With a stat of your own as `focus` another stone has to win by a
+  quarter in that stat, and only over a stone that does nothing besides its stats.
+- **Stones are suggested from Epic up**, and not on items with a reforge of their own (Midas, Blaze daggers).
+- **What a stone does besides its stats** is in `data/items/reforge_bonuses.tsv` (62 of the 93, after `reforgeAbility` in
+  NotEnoughUpdates-REPO, MIT). Two grow with a number we can read: Ancient gives +1 Crit Damage and Withered +1 Strength per Catacombs
+  level (our recordings: +24% and 170 + 24 at Catacombs 24). The level is read from the brackets of an Ancient or Withered piece you
+  wear or hold. Until then Ancient names the bonus instead of a wrong loss, and Withered is not suggested; it is from Catacombs 32.
+  The rest depends on the place, the mob or the moment (Heated, Glacial, Coldfused, Thorny and so on) and is never counted.
+
+At the Blacksmith the card names the roll to aim for and lists what suits the piece, stones apart. With a stone on the piece it only
+warns in red that a roll replaces it, and says when the stone is good. The Hex mixes both and marks a visible target stone blue.
+The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
+Green marks the target on the item. The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
+
+**Without a market** (`prices.valuation` NPC, as on Ironman) stones have no coin price. The line says `2 in sacks`, `1 in storage` or
+the mob that drops the stone, where our source table has it.
+
+Without a clear job the card lists everything by the stat in its corner and wants nothing. Damage and EHP (Health + Defense) are
+simple sums. Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
 The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
@@ -1638,7 +1665,7 @@ nine available basic rolls imply nine attempts on average.
 Under `items.reforge.`, `tooltip`, `panel`, `highlight`, `stones_at_blacksmith` and
 `warn_stone_overwrite` default on. `rows` defaults to 3 (1–8). Choose `focus` from
 auto, damage, ehp or an individual stat. Set `target` to a name or modifier, ignoring
-case. Empty picks the best basic at the Blacksmith and the best overall at The Hex. Click a reforge on
+case. Empty picks the right roll at the Blacksmith and the best overall at The Hex. Click a reforge on
 the card to aim for it with this one item, and click it again to go back. The click wins over `target`,
 needs an eligible reforge and lasts until the game closes.
 
@@ -1661,7 +1688,8 @@ Confirm modifier IDs and panel fit at smaller GUI sizes.
 
 ### Not done yet
 
-Ability text, conditional bonuses and Catacombs scaling are outside the ranking.
+Bonuses that depend on the place, the mob or the moment are named but not counted. Which stone suits a piece without a clear job,
+mining equipment (Royal, Blazing or Oxidizing) and pest gear is left to the player.
 
 ## NPC shop resale (#603, `items.npc_shop`)
 

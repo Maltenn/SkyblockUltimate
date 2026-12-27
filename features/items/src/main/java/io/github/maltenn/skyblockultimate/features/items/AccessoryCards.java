@@ -32,6 +32,7 @@ final class AccessoryCards {
         int end = Math.min(listing.start() + rows, ranked.size());
         for (int i = listing.start(); i < end; i++) {
             var c = ranked.get(i);
+            if (advice.waits(c) && (i == listing.start() || !advice.waits(ranked.get(i - 1)))) body.add(Ui.hint("Needs a slot"));
             var row = Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
                     "+" + c.gain() + " AP" + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : ""));
             body.add(row);
@@ -45,14 +46,6 @@ final class AccessoryCards {
         }
         plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With your purse" : "With your budget",
                 "+" + p.mp() + " AP · " + Format.shortNumber(p.coins()))));
-        if (book.slots.isPresent() && book.slots.get().free() == 0) {
-            for (var c : advice.ranked) {
-                if (c.needsSlot()) {
-                    body.add(Ui.row("Bag", "Full", Tone.WARNING));
-                    break;
-                }
-            }
-        }
         if (!advice.duplicates.isEmpty()) {
             double sale = 0;
             for (var item : advice.duplicates) sale += item.coins().orElse(Double.NaN);
@@ -122,7 +115,7 @@ final class AccessoryCards {
     }
 
     static Map<Integer, SlotDecoration> marks(AccessoryAdvice advice, int page, int limit, Filter filter) {
-        var ranked = advice.ranked(filter);
+        var ranked = advice.ranked(filter).stream().filter(c -> !advice.waits(c)).toList();
         if (limit == 0) return Map.of();
         var result = new HashMap<Integer, SlotDecoration>();
         for (int i = 0; i < Math.min(limit, ranked.size()); i++) {

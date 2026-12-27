@@ -14,7 +14,10 @@ class ReforgeAdviceTest {
                 "Sword", List.of("This item can be reforged!", tier), 1).orElseThrow();
     }
 
-    static SkyblockItem sword(String modifier) { return item("SWORD", modifier, "LEGENDARY SWORD"); }
+    static SkyblockItem sword(String modifier) {
+        return ItemReader.read(Map.of("id", "SWORD", "modifier", modifier, "uuid", "SWORD"), "Sword",
+                List.of("Strength: +100", "This item can be reforged!", "LEGENDARY SWORD"), 1).orElseThrow();
+    }
 
     static SkyblockItem pet() {
         return ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", "CAT", "tier", "RARE")),
@@ -44,8 +47,8 @@ class ReforgeAdviceTest {
         assertEquals("Spicy", basic.getFirst().reforge().name());
         assertEquals(135, ReforgeAdvice.rank(sword("unknown"), "auto", prices, false, false).getFirst().gain());
         assertEquals(0, ReforgeAdvice.rank(sword("withered"), "auto", prices, false, false).getFirst().gain());
-        assertEquals(TooltipLine.GREEN, ReforgeCard.tooltip(sword("withered"), "auto", prices, 0,
-                OptionalLong.empty()).getFirst().rgb());
+        assertEquals(TooltipLine.GREEN, ReforgeCard.tooltip(ReforgeVerdict.of(sword("withered"), prices,
+                OptionalLong.empty(), OptionalInt.empty()), ReforgeVerdictTest.source(prices), 0).getFirst().rgb());
     }
 
     @Test void restrictedStonesAndAutomaticFocus() {
