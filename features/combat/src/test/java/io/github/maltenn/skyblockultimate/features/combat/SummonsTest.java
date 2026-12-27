@@ -97,6 +97,16 @@ class SummonsTest {
     }
 
     @Test
+    void aDyingSummonDoesNotWaitForOtherNews() {
+        settings.set(WARN_TITLE, false);
+        settings.set(VALUABLE_HEALTH, 100L);
+        game.services().alerts().line("Other news", 3);
+        read(tank(20));
+        assertEquals("Tank Zombie 20%", values.get(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "sbu.alert.line", String.class)).orElseThrow());
+    }
+
+    @Test
     void deathAndSilentContextReset() {
         var died = listen("died");
         read(tag(1, "Me's Tank Zombie 2.1M❤"));

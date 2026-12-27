@@ -284,7 +284,11 @@ class CombatTest {
         harness.accept(chat("SLAYER QUEST STARTED!"));
         progress("10/100 Combat XP");
         now = now.plusSeconds(8);
+        harness.services().alerts().line("Other news", 3);
+        lines.clear();
         progress("55/100 Combat XP");
+        assertEquals("Boss in ~8s", values.get(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "sbu.alert.line", String.class)).orElseThrow(), "eight seconds do not wait for other news");
         assertEquals(Optional.of(8L), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
         assertEquals(List.of(Map.of("boss", "Revenant Horror IV", "percent", 55.0, "xp_left", 45L,
                 "kills_left", 2L, "eta_seconds", 8L)), warnings);

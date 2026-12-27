@@ -150,6 +150,20 @@ class InvincibilityTest {
     }
 
     @Test
+    void theSwapIsSaidWhileThePlayerIsSafe() {
+        values.publish(SkyblockValues.ARMOR_HELMET).set(item("BONZO_MASK"));
+        carry("SPIRIT_MASK");
+        settings.set(TITLE, false);
+        game.accept(chat(SAVE));
+        assertEquals("Bonzo saved you · safe for 3.0s · Spirit Mask ready: swap helmets", values.get(LINE).orElseThrow());
+        game.ticks(100);
+        settings.set(TITLE, true);
+        game.services().alerts().line("Other news", 3);
+        game.accept(chat(SAVE));
+        assertEquals("Spirit Mask ready: swap helmets", values.get(LINE).orElseThrow());
+    }
+
+    @Test
     void neverSuggestsTheMaskThatIsAlreadyOn() {
         values.publish(SkyblockValues.ARMOR_HELMET).set(item("SPIRIT_MASK"));
         var lines = new ArrayList<String>();

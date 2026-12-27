@@ -263,7 +263,7 @@ public final class Summons implements Feature {
         if (s.fraction() > (threshold + 10) / 100.0) warned.remove(s.tagId());
         if (s.fraction() <= threshold / 100.0 && roster.valuable(s) && warned.add(s.tagId())) {
             if (settings.get(WARN_TITLE)) alerts.title(s.summary(), 1.5);
-            else alerts.line(s.summary(), 2);
+            else alerts.urgent(s.summary(), 2);
             if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.BELL);
             triggers.fire(Id.of("summons.low"), Map.of("name", s.name(), "percent", s.percent(), "max_health", s.max()));
         }
