@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
@@ -117,6 +118,8 @@ public final class MiningDailies implements Feature {
         long left = !remaining.matches() ? -1 : remaining.group("full") == null ? number(remaining.group("left")) : 0;
         return new Gourmand(left, personal.matches() ? number(personal.group("yours")) : -1);
     });
+    /** Kept here too: Mining events may be switched off. */
+    private final EventClock event = new EventClock();
     private boolean cultRunning;
     private int arrivalSeconds;
 
@@ -174,10 +177,18 @@ public final class MiningDailies implements Feature {
         context.own(chat.on(context.featureId(), DailyPatterns.ATTENDED, match -> attended(number(match.group("count")))));
         context.own(chat.on(context.featureId(), DailyPatterns.DON_FULL, ignored -> full()));
 
-        context.own(values.observe(MiningEvents.EVENT, ignored -> {
-            updateEvent();
-            sidebar(game.sidebar());
+        context.own(values.observe(MiningEvents.EVENT, ignored -> eventChanged()));
+        context.own(chat.on(context.featureId(), MiningEvents.STARTED, match -> {
+            if (event.started(MiningTab.titleCase(match.group("event")), now())) eventChanged();
         }));
+        context.own(chat.on(context.featureId(), MiningEvents.ENDED, match -> {
+            if (event.ended(MiningTab.titleCase(match.group("event")), now())) eventChanged();
+        }));
+        context.on(TabWidgetChanged.class, changed -> {
+            if (changed.widget().filter(EventClock::names).isPresent() && event.read(game.tabList(), now())) eventChanged();
+        });
+        event.read(game.tabList(), now());
+        updateEvent();
         sidebar(game.sidebar());
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(InventorySnapshot.class, inventory -> {
@@ -208,7 +219,7 @@ public final class MiningDailies implements Feature {
         arrivalSeconds = 0;
         refresh();
         // The profile can become known after the sidebar was read.
-        if (raffle()) sidebar(game.sidebar());
+        if (raffle() || gourmand()) sidebar(game.sidebar());
     }
 
     private void save(DailyState next) {
@@ -285,6 +296,7 @@ public final class MiningDailies implements Feature {
 
     private void tick() {
         if (arrivalSeconds < 60) arrivalSeconds++;
+        event.overdue(now());
         refresh();
         raffleEnding();
         Instant now = clock.instant();
@@ -336,18 +348,25 @@ public final class MiningDailies implements Feature {
         triggers.fire(Id.of("mining.cult_attended"), Map.of("count", count));
     }
 
-    private boolean gourmand() {
-        return inMines() && values.get(MiningEvents.EVENT).filter("Mithril Gourmand"::equals).isPresent();
+    private long now() { return clock.instant().getEpochSecond(); }
+
+    private void eventChanged() {
+        updateEvent();
+        sidebar(game.sidebar());
     }
 
-    private boolean raffle() {
-        return inMines() && values.get(MiningEvents.EVENT).filter("Raffle"::equals).isPresent();
+    private boolean gourmand() { return running("Mithril Gourmand"); }
+
+    private boolean raffle() { return running("Raffle"); }
+
+    private boolean running(String name) {
+        return inMines() && values.get(MiningEvents.EVENT).or(event::event).filter(name::equals).isPresent();
     }
 
     /** Only for who takes part: somebody without a ticket is busy with something else. */
     private void raffleEnding() {
         long have = values.get(RAFFLE_TICKETS).orElse(0L);
-        long left = values.get(MiningEvents.LEFT).orElse(0L);
+        long left = values.get(MiningEvents.LEFT).orElseGet(() -> event.left(now()));
         if (raffleWarned || !settings.get(RAFFLE) || !raffle() || have <= 0 || have >= RAFFLE_MINIMUM
                 || left <= 0 || left > RAFFLE_ENDING) return;
         raffleWarned = true;

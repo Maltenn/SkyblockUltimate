@@ -18,9 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Mining events (roadmap area 7, feature 5) in the Dwarven Mines and Crystal Hollows: the event
@@ -94,25 +92,9 @@ public final class MiningEvents implements Feature {
             new Rare(MINESHAFT_PORTAL, "Mineshaft found", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha coming", Alerts.Sound.WARNING));
 
-    /**
-     * Since patch 0.27.2 (2026-10-06) a Fiesta lasts the mayor's whole term, so it is no event to
-     * watch: it only fires its trigger, and the event running beside it keeps its place.
-     */
-    static final String FIESTA = "Mining Fiesta";
-
-    /** How long each event runs. Source: SkyHanni MiningEventsApi.kt. */
-    private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
-            "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
-
     /** A worm was heard and not named yet. */
     private boolean worm;
-    private String event;
-    private String ended = "";
-    /** The {@code Ends in} row the times come from. Other widgets refresh while it still says the same. */
-    private String endsRow = "";
-    private long startedAt;
-    private long endsAt;
-    private long endedAt;
+    private final EventClock running = new EventClock();
     private long soonAt;
     private ValuePublisher<String> current;
     private ValuePublisher<Long> elapsed;
@@ -131,14 +113,13 @@ public final class MiningEvents implements Feature {
         elapsed = context.own(values.publish(ELAPSED));
         left = context.own(values.publish(LEFT));
         ValuePublisher<String> soon = context.own(values.publish(SOON));
-        event = null;
         worm = false;
 
         Id eventTrigger = Id.of("mining.event");
         context.own(chat.on(context.featureId(), SOON_LINE, m -> {
             String name = MiningTab.titleCase(m.group("event"));
             soon.set(name);
-            soonAt = clock.instant().getEpochSecond();
+            soonAt = now();
             triggers.fire(eventTrigger, Map.of("name", name, "state", "soon"));
             if (settings.get(EVENT_ALERTS)) {
                 alerts.notice("minecraft:clock", name + " in 20s", 2);
@@ -149,18 +130,12 @@ public final class MiningEvents implements Feature {
             String name = MiningTab.titleCase(m.group("event"));
             triggers.fire(eventTrigger, Map.of("name", name, "state", "started"));
             soon.clear();
-            if (name.equals(FIESTA)) {
-                return;
-            }
-            long now = clock.instant().getEpochSecond();
-            run(name, now, now + MINUTES.getOrDefault(name, 20L) * 60, now);
+            if (running.started(name, now())) show();
         }));
         context.own(chat.on(context.featureId(), ENDED, m -> {
             String name = MiningTab.titleCase(m.group("event"));
             triggers.fire(eventTrigger, Map.of("name", name, "state", "ended"));
-            if (name.equals(event)) {
-                forget();
-            }
+            if (running.ended(name, now())) show();
         }));
         // Start and end are only announced where the event runs, so a server change or a trip into a
         // mineshaft can miss them. The tab list knows better; without it the event's length decides.
@@ -193,77 +168,32 @@ public final class MiningEvents implements Feature {
             worm = false;
         }));
         context.scheduler().every(20, () -> {
-            long now = clock.instant().getEpochSecond();
-            if (values.get(SOON).isPresent() && now - soonAt > 30) {
+            if (values.get(SOON).isPresent() && now() - soonAt > 30) {
                 soon.clear();
             }
-            if (event == null) {
+            if (running.event().isEmpty()) {
                 return;
             }
-            if (now > endsAt + 10) {
-                forget();
-            } else {
-                elapsed.set(Math.max(0, now - startedAt));
-                left.set(Math.max(0, endsAt - now));
-            }
+            running.overdue(now());
+            show();
         });
     }
 
-    private void run(String name, long start, long end, long now) {
-        event = name;
-        endsRow = "";
-        startedAt = start;
-        endsAt = end;
-        current.set(name);
-        elapsed.set(Math.max(0, now - start));
-        left.set(Math.max(0, end - now));
+    private long now() { return clock.instant().getEpochSecond(); }
+
+    private void show() {
+        running.event().ifPresentOrElse(name -> {
+            current.set(name);
+            elapsed.set(running.elapsed(now()));
+            left.set(running.left(now()));
+        }, () -> {
+            current.clear();
+            elapsed.clear();
+            left.clear();
+        });
     }
 
-    private void forget() {
-        ended = event;
-        endedAt = clock.instant().getEpochSecond();
-        event = null;
-        current.clear();
-        elapsed.clear();
-        left.clear();
-    }
-
-    /**
-     * What the tab list says about the running event. Joining halfway is no news, so it brings no alert and no
-     * trigger. The tab list can lag behind the chat for a few seconds after a start or an end.
-     */
     private void read(TabList tab) {
-        long now = clock.instant().getEpochSecond();
-        if (event != null && now >= startedAt && now - startedAt < 5) return;
-        List<String> rows = tab.widgets().stream()
-                .flatMap(widget -> Stream.concat(Stream.of(widget.header()), widget.lines().stream()))
-                .map(String::strip).toList();
-        for (int i = 0; i < rows.size(); i++) {
-            if (GoblinPatterns.EVENT_NONE.compiled().matcher(rows.get(i)).matches()) {
-                if (event != null) forget();
-                return;
-            }
-            var running = GoblinPatterns.EVENT_WIDGET.compiled().matcher(rows.get(i));
-            if (!running.matches()) continue;
-            String name = MiningTab.titleCase(running.group("event").strip().toUpperCase(Locale.ROOT));
-            if (name.equals(FIESTA)) continue;
-            long seconds = 0;
-            String row = "";
-            for (int j = i + 1; j < Math.min(rows.size(), i + 3) && seconds == 0; j++) {
-                var end = GoblinPatterns.EVENT_ENDS.compiled().matcher(rows.get(j));
-                if (!end.matches()) continue;
-                row = rows.get(j);
-                seconds = MiningTab.seconds(end.group("duration")).orElse(0);
-            }
-            boolean same = name.equals(event);
-            if (same && row.equals(endsRow)) return;
-            if (event != null && !same) forget();
-            boolean late = name.equals(ended) && now - endedAt < 10;
-            if (seconds > 0 && MINUTES.containsKey(name) && (same || !late)) {
-                run(name, now + seconds - MINUTES.get(name) * 60, now + seconds, now);
-                endsRow = row;
-            }
-            return;
-        }
+        if (running.read(tab, now())) show();
     }
 }
