@@ -11,7 +11,7 @@ class PetLevelQuoteTest {
     private final FixedPrices prices = new FixedPrices().lowestBin("BLUE_WHALE;4", 1e6);
 
     private PetLevelQuote whale() {
-        return PetLevelQuote.step("BLUE_WHALE", LEGENDARY, 1, 100, prices);
+        return PetLevelQuote.step("BLUE_WHALE", LEGENDARY, 1, 100, prices, .01);
     }
 
     @Test
@@ -33,7 +33,7 @@ class PetLevelQuoteTest {
     @Test
     void curveOfTheRarity() {
         prices.lowestBin("REINDEER;3", 1e6).lowestBin("REINDEER;3+100", 20e6);
-        var raw = PetLevelQuote.step("REINDEER", EPIC, 1, 100, prices);
+        var raw = PetLevelQuote.step("REINDEER", EPIC, 1, 100, prices, .01);
         assertEquals(new PetLeveling("REINDEER", EPIC).totalFor(100), raw.xp());
         assertNotEquals(25353230, raw.xp());
         assertEquals(raw.gain().orElseThrow() / raw.xp(), raw.coinsPerXp().orElseThrow());
@@ -43,7 +43,7 @@ class PetLevelQuoteTest {
     void dragonStep() {
         prices.lowestBin("GOLDEN_DRAGON;4+100", 600e6).averageBin("GOLDEN_DRAGON;4+100", 550e6, 0)
                 .lowestBin("GOLDEN_DRAGON;4+200", 900e6);
-        var q = PetLevelQuote.step("GOLDEN_DRAGON", LEGENDARY, 100, 200, prices);
+        var q = PetLevelQuote.step("GOLDEN_DRAGON", LEGENDARY, 100, 200, prices, .01);
         assertEquals(550e6, q.buy().orElseThrow());
         assertEquals(900e6, q.sale());
         assertEquals(new PetLeveling("GOLDEN_DRAGON", LEGENDARY).totalFor(200) - 25353230, q.xp());

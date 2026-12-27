@@ -7,9 +7,9 @@ import java.util.function.Predicate;
 import static io.github.maltenn.skyblockultimate.features.items.ShopTrade.*;
 
 /** @param bound whether an item id can never be sold to players: a shop's own currency, even when an NPC pays a little for it */
-record ShopPricer(Prices prices, String mode, long tax, Predicate<String> bound) {
-    ShopPricer(Prices prices, String mode, long tax) {
-        this(prices, mode, tax, id -> false);
+record ShopPricer(Prices prices, String mode, long tax, double claim, Predicate<String> bound) {
+    ShopPricer(Prices prices, String mode, long tax, double claim) {
+        this(prices, mode, tax, claim, id -> false);
     }
 
     record Sale(double net, String source) {}
@@ -55,7 +55,7 @@ record ShopPricer(Prices prices, String mode, long tax, Predicate<String> bound)
             double basis = (typical ? median : bin).orElseThrow();
             // Cancel ListingQuote's one-coin undercut to charge fees at this exact price.
             long net = ListingQuote.quote(OptionalDouble.of(Math.round(basis) + 1.0), OptionalDouble.empty(),
-                    OptionalDouble.empty(), 1, true, false, "exact", 0).net();
+                    OptionalDouble.empty(), 1, true, false, "exact", 0, claim).net();
             return net <= 0 ? Optional.empty() : Optional.of(new Sale(net, typical ? "AH, median" : "AH, BIN"));
         }
         return npc(key);

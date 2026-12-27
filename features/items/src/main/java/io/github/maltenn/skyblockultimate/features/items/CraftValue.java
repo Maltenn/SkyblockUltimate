@@ -39,10 +39,10 @@ final class CraftValue {
     }
 
     /** The best the result can bring in any way, also with patience. Zero without a price. */
-    static double best(Prices prices, long tax, String key, double count) {
+    static double best(Prices prices, long tax, double claim, String key, double count) {
         double npc = prices.npcSell(key).orElse(0);
         if (prices.valuation() == Valuation.NPC) return npc * count;
         double offer = prices.bazaarBuy(key).orElse(0) * (1 - tax / 10_000.0);
-        return count * Math.max(npc, Math.max(offer, CraftCost.sale(prices, tax, key, 1)));
+        return count * Math.max(npc, Math.max(offer, CraftCost.sale(prices, tax, claim, key, 1)));
     }
 }

@@ -100,6 +100,7 @@ public final class NpcShopProfit implements Feature {
         context.on(GameContextChanged.class, ignored -> clear());
         context.on(PricesUpdated.class, ignored -> refresh(context));
         context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> refresh(context)));
         for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, STOCK,
                 COUPONS, COUPON_PANEL)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
@@ -158,7 +159,7 @@ public final class NpcShopProfit implements Feature {
     }
 
     private ShopPricer pricer() {
-        return new ShopPricer(prices, settings.get(PRICE_MODE), tax.points(),
+        return new ShopPricer(prices, settings.get(PRICE_MODE), tax.points(), AuctionFees.claimRate(values),
                 id -> list != null && list.soulbound(id).isPresent());
     }
 

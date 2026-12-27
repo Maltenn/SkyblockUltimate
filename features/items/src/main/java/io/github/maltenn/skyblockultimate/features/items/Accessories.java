@@ -129,6 +129,7 @@ public final class Accessories implements Feature {
         ctx.own(settings.onChange(RECOMB, v -> compute(false)));
         ctx.own(panels.add(ctx.featureId(), this::panel, this::part));
         ctx.own(values.observe(BazaarTax.PERCENT, v -> compute(false)));
+        ctx.own(values.observe(AuctionFees.CLAIM_PERCENT, v -> compute(false)));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var state = ctx.service(SkyblockState.class);
@@ -259,7 +260,7 @@ public final class Accessories implements Feature {
         if (profile == null || book.pages.isEmpty()) kept.clear();
         else kept.set(KeptItems.of(book));
         advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
-                tax.points());
+                tax.points(), AuctionFees.claimRate(values));
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,

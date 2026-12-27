@@ -46,7 +46,7 @@ class AccessoryAdviceTest {
         String base = "MASTER_SKULL_TIER_1";
         var book = book(List.of(owned(10, base, Rarity.COMMON)));
         prices.lowestBin(base, 50000);
-        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125, .01);
         assertEquals(150000, advice.ranked.getFirst().coins().orElseThrow());
         assertTrue(advice.plan(100000, 2).isEmpty());
     }
@@ -56,7 +56,7 @@ class AccessoryAdviceTest {
                 .bazaar(TAL, 60000, 50000).bazaar("BLOOD_STAINED_COINS", 10000, 1)
                 .bazaar("FRESHLY_MINTED_COINS", 20000, 1);
         var book = book(List.of(owned(12, TAL, Rarity.COMMON)), dye(10, WITHER));
-        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125, .01);
         assertEquals(3, AccessoryPower.forecast(ITEMS, TAL));
         assertEquals(2, advice.ranked.size());
         assertEquals(RING, advice.ranked.getFirst().target());
@@ -65,9 +65,9 @@ class AccessoryAdviceTest {
         assertEquals(40e6 / 12, advice.ranked.getLast().rate());
         prices.lowestBin(RING, 150000);
         // Buy the ring for 150,000, sell the talisman for 50,000 less 1.25% tax.
-        assertEquals((150000 - 49375) / 2.0, new AccessoryAdvice(book, prices, ITEMS, false, 125).ranked.getFirst().rate());
+        assertEquals((150000 - 49375) / 2.0, new AccessoryAdvice(book, prices, ITEMS, false, 125, .01).ranked.getFirst().rate());
         prices.valuation(Valuation.NPC);
-        advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
+        advice = new AccessoryAdvice(book, prices, ITEMS, false, 125, .01);
         assertEquals("WITHER_RELIC", advice.ranked.getFirst().target());
         assertTrue(advice.ranked.stream().allMatch(c -> c.coins().isEmpty()));
         assertTrue(advice.plan(100000000, 5).isEmpty());
@@ -78,19 +78,19 @@ class AccessoryAdviceTest {
         var recombed = new Owned(12, TAL, Optional.of(Rarity.UNCOMMON), true, 5, false, "Hint");
         prices.lowestBin(RING, 100).lowestBin(TAL, 50).bazaar("BLOOD_STAINED_COINS", 10000, 1)
                 .bazaar("FRESHLY_MINTED_COINS", 20000, 1);
-        var advice = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125, .01);
         var ring = advice.details.get(new AccessoryAdvice.Position(1, 12)).stream()
                 .filter(c -> c.target().equals(RING)).findFirst().orElseThrow();
         assertEquals(3, ring.gain());
         assertTrue(ring.coins().orElseThrow() > 1000, "the price of crafting, not of buying a plain ring");
         // The artifact can be bought plain (+3) or crafted all the way (+7): the better rate wins.
         prices.lowestBin("SCAVENGER_ARTIFACT", 60);
-        var artifact = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125).details
+        var artifact = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125, .01).details
                 .get(new AccessoryAdvice.Position(1, 12)).stream()
                 .filter(c -> c.target().equals("SCAVENGER_ARTIFACT")).findFirst().orElseThrow();
         assertEquals(3, artifact.gain());
         prices.valuation(Valuation.NPC);
-        artifact = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125).details
+        artifact = new AccessoryAdvice(book(List.of(recombed)), prices, ITEMS, true, 125, .01).details
                 .get(new AccessoryAdvice.Position(1, 12)).stream()
                 .filter(c -> c.target().equals("SCAVENGER_ARTIFACT")).findFirst().orElseThrow();
         assertEquals(7, artifact.gain());
@@ -111,7 +111,7 @@ class AccessoryAdviceTest {
         prices.lowestBin("RECOMBOBULATOR_3000", 6e6).lowestBin("A", 1e6).lowestBin("B", 2e6);
         var book = book(List.of(owned(11, "EPIC", Rarity.EPIC), owned(12, "HEGEMONY_ARTIFACT", Rarity.LEGENDARY),
                 owned(13, "LOCKED", Rarity.COMMON), owned(14, "RIFT_PRISM", Rarity.RARE)), dye(15, "A"), dye(16, "B"));
-        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125, .01);
         assertEquals(5, advice.ranked.size());
         assertEquals(4, advice.ranked.getLast().gain());
         assertEquals(1.5e6, advice.ranked.getLast().rate());
@@ -125,12 +125,12 @@ class AccessoryAdviceTest {
     @Test void duplicatesAndUnknownCost() {
         prices.lowestBin(RING, 300000).lowestBin("A", 1).bazaar("BLOOD_STAINED_COINS", 10000, 1);
         var duplicate = new AccessoryAdvice(book(List.of(owned(10, RING, Rarity.UNCOMMON),
-                owned(11, "SCAVENGER_ARTIFACT", Rarity.RARE))), prices, ITEMS, false, 125);
+                owned(11, "SCAVENGER_ARTIFACT", Rarity.RARE))), prices, ITEMS, false, 125, .01);
         // One coin under the lowest BIN, less the 1% listing fee.
         assertEquals(296999, duplicate.duplicates.getFirst().coins().orElseThrow());
         assertTrue(duplicate.ranked.isEmpty());
         assertTrue(duplicate.plan(500, 1).isEmpty());
-        var advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(10, "A")), prices, ITEMS, false, 125);
+        var advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(10, "A")), prices, ITEMS, false, 125, .01);
         assertEquals(2, advice.ranked.size());
         assertTrue(advice.ranked.getLast().coins().isEmpty());
     }
@@ -143,7 +143,7 @@ class AccessoryAdviceTest {
         var before = new Owned(10, TAL, Optional.of(Rarity.COMMON), false, 3, false, "Hint");
         book.put(new Page(List.of(before), List.of(), slots, 2, 2, ""), 10);
         book.put(new Page(List.of(owned(44, TAL, Rarity.COMMON)), List.of(), slots, 1, 2, ""), 20);
-        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125, .01);
         assertEquals(1, advice.ranked.size());
         assertEquals(1, advice.upgradable);
         assertEquals(new AccessoryAdvice.Position(1, 44), advice.ranked.getFirst().position(), "the latest sighting");
@@ -159,7 +159,7 @@ class AccessoryAdviceTest {
         var book = new AccessoryBook();
         book.put(new Page(List.of(owned(44, "EPIC", Rarity.EPIC)), List.of(), Optional.of(new Slots(37, 80)), 1, 2, ""), 1);
         book.put(new Page(List.of(owned(10, "EPIC", Rarity.EPIC)), List.of(), Optional.of(new Slots(37, 80)), 2, 2, ""), 1);
-        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125, .01);
         assertEquals(1, advice.ranked.size());
         assertEquals(4, advice.plan(100_000_000, 5).orElseThrow().mp());
         assertEquals(6e6, advice.plan(100_000_000, 5).orElseThrow().coins());
@@ -167,17 +167,17 @@ class AccessoryAdviceTest {
 
     @Test void twoMissingTiersOfOneFamilyAreOneSuggestion() {
         prices.lowestBin(TAL, 100).lowestBin(RING, 200);
-        var advice = new AccessoryAdvice(book(List.of(), dye(10, TAL), dye(11, RING)), prices, ITEMS, false, 125);
+        var advice = new AccessoryAdvice(book(List.of(), dye(10, TAL), dye(11, RING)), prices, ITEMS, false, 125, .01);
         assertEquals(2, advice.missing);
         assertEquals(1, advice.ranked.size());
         // Somebody who owns a tier of the family is shown its upgrade, never a second accessory to buy.
-        advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(11, RING)), prices, ITEMS, false, 125);
+        advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(11, RING)), prices, ITEMS, false, 125, .01);
         assertTrue(advice.ranked.stream().noneMatch(AccessoryAdvice.Candidate::needsSlot));
     }
 
     @Test void aFullBagStillTakesUpgrades() {
         prices.lowestBin("A", 1).lowestBin("RECOMBOBULATOR_3000", 6e6);
-        var advice = new AccessoryAdvice(book(List.of(owned(11, "EPIC", Rarity.EPIC)), dye(10, "A")), prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book(List.of(owned(11, "EPIC", Rarity.EPIC)), dye(10, "A")), prices, ITEMS, true, 125, .01);
         var plan = advice.plan(10_000_000, 0).orElseThrow();
         assertEquals(List.of(AccessoryAdvice.Kind.RECOMB), plan.steps().stream().map(AccessoryAdvice.Candidate::kind).toList());
         assertEquals(4, plan.mp());
@@ -187,7 +187,7 @@ class AccessoryAdviceTest {
     @Test void anUnknownAccessoryIsOnlyAHint() {
         prices.lowestBin("A", 1);
         var unknown = new Missing(10, "Rift Prism", "", "", "Found in The Rift.");
-        var advice = new AccessoryAdvice(book(List.of(), unknown), prices, ITEMS, true, 125);
+        var advice = new AccessoryAdvice(book(List.of(), unknown), prices, ITEMS, true, 125, .01);
         assertEquals(1, advice.missing);
         assertTrue(advice.ranked.isEmpty());
         var shown = advice.details.get(new AccessoryAdvice.Position(1, 10));

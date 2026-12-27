@@ -9,13 +9,13 @@ record GeorgeQuote(OptionalLong george, OptionalLong ahNet, String best, long ga
     }
 
     static GeorgeQuote quote(OptionalLong george, OptionalDouble lowest, OptionalDouble median, double exp,
-                             Extras extras, long margin) {
+                             Extras extras, long margin, double claim) {
         double basis = Math.min(price(lowest), price(median));
         OptionalLong net = OptionalLong.empty();
         if (Double.isFinite(basis)) {
             // ListingQuote undercuts by one. Offset that to charge fees at the chosen BIN itself.
             var listing = ListingQuote.quote(OptionalDouble.of(Math.round(basis) + 1.0), OptionalDouble.empty(),
-                    OptionalDouble.empty(), 1, true, false, "exact", 0);
+                    OptionalDouble.empty(), 1, true, false, "exact", 0, claim);
             if (listing.net() > 0) net = OptionalLong.of(listing.net());
         }
         if (george.orElse(0) <= 0) george = OptionalLong.empty();

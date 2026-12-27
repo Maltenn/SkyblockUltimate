@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.price;
 
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.BazaarPatterns;
@@ -10,7 +11,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-/** Reads the tax from the player's Bazaar pages and remembers it per profile. */
+/**
+ * Reads the tax from the player's Bazaar pages and remembers it per profile. Quad Taxes also raise what the
+ * Auction House takes on collecting, so that rate is published here too.
+ */
 public final class BazaarTaxReader implements BazaarTax {
     private static final String LABEL = "rate";
     private static final double QUADRUPLE = 4;
@@ -39,6 +43,7 @@ public final class BazaarTaxReader implements BazaarTax {
     private final Tracker tracker;
     private final BooleanSupplier quadTaxes;
     private final ValuePublisher<Double> percent;
+    private final ValuePublisher<Double> claim;
     private String profile;
     /** After a warp, until the profile id comes: a page read then may belong to another profile than the last one. */
     private boolean arriving = true;
@@ -49,11 +54,12 @@ public final class BazaarTaxReader implements BazaarTax {
 
     /** @param tracker follows the current profile before {@link #profile} is told about it */
     public BazaarTaxReader(Settings settings, Tracker tracker, BooleanSupplier quadTaxes,
-                           ValuePublisher<Double> percent) {
+                           ValuePublisher<Double> percent, ValuePublisher<Double> claim) {
         this.settings = settings;
         this.tracker = tracker;
         this.quadTaxes = quadTaxes;
         this.percent = percent;
+        this.claim = claim;
         settings.onChange(SETTING, ignored -> refresh());
         // The election is not there yet, so nobody rules with Quad Taxes.
         apply(false);
@@ -116,6 +122,8 @@ public final class BazaarTaxReader implements BazaarTax {
     }
 
     private void apply(boolean quadruple) {
+        // First, so that whoever hears of the Bazaar tax already finds this one.
+        claim.set(AuctionFees.USUAL_CLAIM * 100 * (quadruple ? QUADRUPLE : 1));
         long setting = settings.get(SETTING);
         double next;
         if (setting == 0) {

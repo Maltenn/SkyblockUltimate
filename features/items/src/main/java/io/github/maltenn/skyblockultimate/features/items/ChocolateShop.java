@@ -51,6 +51,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
     private Settings settings;
     private Prices prices;
     private BazaarTax tax;
+    private Values values;
     private SkyblockState state;
     private InstantSource clock;
     private Triggers triggers;
@@ -92,7 +93,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
         alerts = context.service(Alerts.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         balance = context.own(values.publish(BALANCE));
         production = context.own(values.publish(PRODUCTION));
         best = context.own(values.publish(BEST));
@@ -125,6 +126,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         context.on(GameContextChanged.class, e -> close());
         context.on(PricesUpdated.class, e -> refresh(context));
         context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
+        context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> refresh(context)));
         for (var setting : List.of(PANEL, ROWS, SLOT_TEXT, TOOLTIP, WARN_PERCENT, GUARD, GUARD_PERCENT,
                 ESTIMATE_MINUTES, NpcShopProfit.PRICE_MODE)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
@@ -238,7 +240,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
 
     private ChocolateRates rates() {
         return new ChocolateRates(prices, new ShopPricer(prices, settings.get(NpcShopProfit.PRICE_MODE),
-                tax.points()));
+                tax.points(), AuctionFees.claimRate(values)));
     }
 
     private void reprice() {

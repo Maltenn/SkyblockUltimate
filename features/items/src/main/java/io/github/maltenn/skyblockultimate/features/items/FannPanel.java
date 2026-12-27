@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -30,6 +31,7 @@ final class FannPanel {
     private final Set<FannOffer> seen = new HashSet<>();
     private final Settings settings;
     private final Prices prices;
+    private final Values values;
     private final Triggers triggers;
     private final ValuePublisher<Long> xp;
     private final ValuePublisher<Long> level;
@@ -45,7 +47,7 @@ final class FannPanel {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         xp = context.own(values.publish(PetLevelProfit.FANN_XP));
         level = context.own(values.publish(PetLevelProfit.FANN_LEVEL));
         cost = context.own(values.publish(PetLevelProfit.FANN_COINS_PER_XP));
@@ -100,7 +102,7 @@ final class FannPanel {
 
     private void refresh() {
         if (current == null) return;
-        var plan = FannPlan.calculate(current, prices);
+        var plan = FannPlan.calculate(current, prices, AuctionFees.claimRate(values));
         xp.set(Math.round(plan.useful()));
         if (plan.level() > 0) level.set((long) plan.level());
         else level.clear();

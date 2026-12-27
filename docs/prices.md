@@ -1808,6 +1808,16 @@ until the next reading. Open slots exclude held eggs and slots still cooling, ro
 at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
 
+<a id="hitman-slots-after-the-last-look"></a>
+**After the last look** each meal egg that is replaced without a find takes one open slot off, as the
+[guide](game/guides/hoppity.md#hoppity-and-the-hitman) has it. When the last one goes, one line: `Hitman is full · eggs from now on are lost · /cf`,
+after a run or boss fight as `Hitman is full · /cf`, and not at a login later than five minutes. `Hitman should be full` and `about` stand for eggs
+somebody may have found while this game was not running on the profile. The next look into `/cf` replaces all of it. A look from before
+the end of the last Hunt says nothing about free slots any more.
+
+Not checked live: that an egg goes to him at the moment it is replaced, and whether the extra eggs of the Rabbit Godfather Shard take slots
+too (then he is full earlier than we say). In a co-op we count your own finds.
+
 Open both milestone menus to learn their requirements. Claimable rewards light up.
 Factory targets use all-time production, shop targets use spending from Chocolate Shop.
 The estimate shares `items.chocolate_shop.estimate_minutes` and stops advancing at that
@@ -1816,7 +1826,7 @@ Returning after a timer expired or a target was reached produces no catch-up ale
 
 ### Settings
 
-Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line`
+Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line` (ready or full)
 and `milestone_line` default on. `panel` defaults off: Chocolate Factory upgrades has that side of `/cf`. Choose `off`, `golden` or `all` (default) for `stray_alert`.
 `stray_sound` defaults to `ping` and `golden_sound` to `rare`. Both accept `ping`, `level_up`,
 `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` or `none`, with optional volume and pitch.
@@ -1830,7 +1840,7 @@ All names below start with `items.`.
 | Readout | Values |
 | --- | --- |
 | Strays | `strays_session`, `strays_total`, `strays_golden_session`, `strays_escaped_session`, `stray_chocolate_session`, `stray_seconds_session`, `stray_last` |
-| Hitman | `hitman_eggs`, `hitman_slots`, `hitman_slots_max`, `hitman_open_slots`, `hitman_next_slot_seconds`, `hitman_all_slots_seconds`, `hitman_cost_left`, `hitman_next_cost` |
+| Hitman | `hitman_eggs`, `hitman_slots`, `hitman_slots_max`, `hitman_open_slots`, `hitman_taken_since`, `hitman_full_since` (epoch seconds), `hitman_about`, `hitman_next_slot_seconds`, `hitman_all_slots_seconds`, `hitman_cost_left`, `hitman_next_cost` |
 | Milestones | `chocolate_all_time`, `chocolate_milestones_claimable`, `chocolate_next_milestone`, `chocolate_next_milestone_seconds`, `shop_next_milestone_left` |
 
 `stray_seen` supplies golden, kind and slot. `stray_caught` supplies rabbit, kind, chocolate,
@@ -4227,7 +4237,18 @@ the quadrupled rate, and that `1.1%` is how it writes 1.125%. Derpy may rule aga
 
 Use `points()` or `rate()`, `BazaarTax.points(values)` where only the values are at hand, and observe
 `BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Stonks and custom profit
-lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`; they do not follow Quad Taxes yet.
+lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`.
+
+### Collecting an auction under Quad Taxes
+
+Derpy's `QUAD TAXES!!!` also makes collecting a sold auction cost 4% instead of 1%; the listing and time fees stay, and a payout still never falls
+below 1M ([trading guide](game/guides/trading.md#mayors-and-taxes), [mayors guide](game/guides/mayors.md)). Every figure after auction fees takes the
+rate from one place, `AuctionFees.claimRate(values)` (value `prices.auction_tax_percent`): the listing panel, the price sign and `/sbu fee`, crafting
+profit, the recipe book, NPC and chocolate shops, George, Kat, pet leveling, Fann, dice, Starlyn coupons and Garden shops. `claim` and `afterBin` cannot
+be called without a rate, so a new caller cannot forget it. Observe `CLAIM_PERCENT` where a figure stays on screen.
+Net worth, item values and Selling prices show prices before auction fees, so nothing changes there. Where at least 100,000 coins hang on it, the listing
+panel and `/sbu fee` add **Quad Taxes: +1.5M if you collect after this term**.
+**Not checked live:** the 4%, and whether the 1M floor also holds under Derpy. He may rule again from 2027-01-11.
 
 **Free order slots are not shown.** The guide gives 14, 21 and 28 orders for Bazaar Flipper 0, I and II, but no reference
 mod and none of our recordings has a line with the limit, and nothing says whether filled orders you have not claimed

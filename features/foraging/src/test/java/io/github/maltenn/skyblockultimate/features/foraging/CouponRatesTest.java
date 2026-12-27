@@ -14,7 +14,7 @@ class CouponRatesTest {
     private final CouponRead page = read(item("TREAT", "Treat", 2, "Cost", "Agatha's Coupon x20", "Click to buy!"));
 
     private CouponRates quote(CouponRead shop, boolean offer, long count) {
-        return CouponRates.price(shop, prices, offer, 125, count < 0 ? OptionalLong.empty() : OptionalLong.of(count));
+        return CouponRates.price(shop, prices, offer, 125, .01, count < 0 ? OptionalLong.empty() : OptionalLong.of(count));
     }
 
     @Test void stackAndTaxAgainstSelling() {

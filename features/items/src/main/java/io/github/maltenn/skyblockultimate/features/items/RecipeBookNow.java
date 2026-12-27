@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -71,6 +72,7 @@ final class RecipeBookNow {
         var prices = details.prices();
         boolean npc = prices.valuation() == Valuation.NPC;
         long tax = BazaarTax.points(details.values());
+        double claim = AuctionFees.claimRate(details.values());
         long purse = details.values().get(SkyblockValues.PURSE).orElse(0L);
         var stock = MinionStock.of(prices, details.values().get(SackStock.STOCK).orElse(null), details.inventory());
         Set<String> locked = new HashSet<>();
@@ -105,7 +107,7 @@ final class RecipeBookNow {
                 }
                 if (times == 0) continue;
                 var out = recipe.outputs().getFirst();
-                double sale = CraftValue.best(prices, tax, key, (double) times * out.count());
+                double sale = CraftValue.best(prices, tax, claim, key, (double) times * out.count());
                 double profit = sale <= 0 ? Double.NaN
                         : sale - CraftValue.materials(prices, tax, parts, worth) - (double) recipe.coins() * times;
                 var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc, first);

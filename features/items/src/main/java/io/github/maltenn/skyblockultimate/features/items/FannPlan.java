@@ -6,7 +6,7 @@ import java.util.OptionalDouble;
 
 record FannPlan(int before, int level, double useful, double wasted, double coinsPerXp, double xpPerBit,
                 OptionalDouble net, boolean rough) {
-    static FannPlan calculate(FannOffer offer, Prices prices) {
+    static FannPlan calculate(FannOffer offer, Prices prices, double claim) {
         int before = 0;
         int level = 0;
         double useful = offer.earned();
@@ -20,7 +20,7 @@ record FannPlan(int before, int level, double useful, double wasted, double coin
             useful = Math.min(useful, start.xpToMax());
             level = curve.levelAt(pet.exp() + useful).level();
             if (useful > 0 && offer.coins() > 0) {
-                var quote = PetLevelQuote.step(pet.type(), pet.tier(), 1, curve.cap(), prices);
+                var quote = PetLevelQuote.step(pet.type(), pet.tier(), 1, curve.cap(), prices, claim);
                 if (quote.coinsPerXp().isPresent()) {
                     net = OptionalDouble.of(useful * quote.coinsPerXp().getAsDouble() - offer.coins());
                     rough = quote.rough();

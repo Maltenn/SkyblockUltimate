@@ -15,7 +15,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
     Optional<Row> affordableBest() { return rows.stream().filter(Row::affordable).findFirst(); }
     long affordable() { return rows.stream().filter(Row::affordable).count(); }
 
-    static CouponRates price(CouponRead page, Prices prices, boolean offer, long tax, OptionalLong owned) {
+    static CouponRates price(CouponRead page, Prices prices, boolean offer, long tax, double claim, OptionalLong owned) {
         boolean npc = prices.valuation() == Valuation.NPC;
         double net = 1 - tax / 10000.0;
         var sell = npc ? OptionalDouble.empty() : bazaar(prices, page.id(), offer, net);
@@ -40,7 +40,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
             if (!(value.orElse(0) > 0)) continue;
             // Auction rates depend on what the whole stack is listed for.
             double resale = value.orElseThrow() * item.count();
-            if (auction) resale = AuctionFees.afterBin(resale);
+            if (auction) resale = AuctionFees.afterBin(resale, claim);
             double proceeds = resale - trade.coins();
             var details = new ArrayList<String>();
             details.add("Resale ×" + item.count() + " · " + coins(resale));

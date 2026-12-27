@@ -168,7 +168,7 @@ class GardenShopsTest {
         var book = new ShopBook();
         book.put(ShopRead.Kind.SKYMART, "Tools", List.of(new ShopBook.Entry("A", "A", 1, BRASS, 10,
                 0, List.of(), true)), 0);
-        var rates = ShopRates.price(book, game.prices(), "auto", 0);
+        var rates = ShopRates.price(book, game.prices(), "auto", 0, .01);
         var cards = new ShopCards(rates, new ShopWallet(), 9 * 86400, 7);
         assertTrue(cards.panel(ShopRead.Kind.ANITA, 1, true).toString().contains("seen 9d ago"));
     }
@@ -210,7 +210,7 @@ class GardenShopsTest {
         var book = new ShopBook();
         book.put(ShopRead.Kind.ANITA, "", List.of(new ShopBook.Entry("A", "A", 1, GOLD, 1, 0,
                 List.of(new ShopRead.Material("Jacob's Ticket", Optional.of("JACOBS_TICKET"), 32)), true)), 0);
-        var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0).rows().getFirst());
+        var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0, .01).rows().getFirst());
         assertEquals(List.of("Sells for 100", "Jacob's Ticket ×32: −32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
     }
 }

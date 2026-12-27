@@ -100,6 +100,7 @@ public final class GardenShops implements Feature {
             }));
         }
         ctx.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
+        ctx.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> refresh()));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.own(values.observe(SkyblockValues.BRASS, ignored -> balances()));
         ctx.own(values.observe(VacuumTracker.PESTS, ignored -> balances()));
@@ -260,7 +261,7 @@ public final class GardenShops implements Feature {
 
     private void refresh() {
         var previous = quotes;
-        quotes = ShopRates.price(book, prices, settings.get(PRICE), tax.points());
+        quotes = ShopRates.price(book, prices, settings.get(PRICE), tax.points(), AuctionFees.claimRate(values));
         for (Unit u : Unit.values()) {
             var row = Optional.ofNullable(quotes.best().get(u));
             publish(rates.get(u), row.map(r -> r.rate().orElseThrow()));
