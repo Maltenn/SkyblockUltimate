@@ -227,6 +227,51 @@ class EverydayTest {
         assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
     }
 
+    /** Bingo is turned away at its door, Stranded never gets there: no reminder, no card for it, and not the next event. */
+    @Test
+    void noDarkAuctionWhereNobodyCanJoinIt() {
+        for (String mode : List.of("Ⓑ Bingo", "☀ Stranded")) {
+            now = Instant.parse("2026-12-14T16:53:30Z");
+            start();
+            var fired = new ArrayList<String>();
+            harness.services().triggers().listenAll((id, fields) -> {
+                if (id.value().startsWith("event.")) fired.add(id.value() + " " + fields.get("event"));
+            });
+            harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"),
+                    GameText.of(" Late Winter 14th"), GameText.of(" 8:50am"), GameText.of(mode), GameText.of("Purse: 5"))));
+            assertTrue(values.get(SkyblockValues.PROFILE_MODE).isPresent(), mode);
+            seconds(100);
+            assertEquals(List.of(), harness.alerts(), mode);
+            assertFalse(card().contains("Dark Auction"), card());
+            assertFalse(values.get(EventTimers.NEXT).orElseThrow() == SkyblockEvent.DARK_AUCTION);
+            // The player's own rules still hear of it.
+            assertEquals(List.of("event.starting_soon dark_auction", "event.started dark_auction"), fired);
+            assertEquals(List.of(), harness.errors());
+        }
+    }
+
+    /** The clock and the cake counter want the same thing: go to the Baker. One of them says it. */
+    @Test
+    void theNewYearIsOneLineForItsOneErrand() {
+        now = SkyblockEvent.NEW_YEAR.current(now).start().minusSeconds(90);
+        start();
+        var lines = new ArrayList<String>();
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        harness.warp("mini1B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        harness.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.InventorySnapshot(
+                java.util.Map.of(0, CakeReadTest.cake(3))));
+        seconds(60);
+        // A warp in between forgets nothing.
+        harness.warp("mini2A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        seconds(120);
+        assertEquals(1, harness.alerts().stream().filter(line -> line.startsWith("title New Year cake at the Baker in ")).count(),
+                () -> harness.alerts().toString());
+        assertEquals(0, lines.stream().filter(line -> line.contains("Cake")).count(), lines::toString);
+        seconds(2_960);
+        assertEquals(1, lines.stream().filter(line -> line.startsWith("New Year Cake: ")).count(), () -> "the last call: " + lines);
+        assertEquals(List.of(), harness.errors());
+    }
+
     @Test
     void autumnOpensNoCardDuringTheGrandFeast() {
         now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.EARLY_AUTUMN, 1)).plusSeconds(60);
@@ -237,8 +282,8 @@ class EverydayTest {
                     "everyday.event_timers.remind." + event.id(), false), event == SkyblockEvent.HARVEST_FEAST);
         }
         var windows = java.util.Map.of(SkyblockEvent.HARVEST_FEAST, SkyblockEvent.HARVEST_FEAST.current(now));
-        assertTrue(EventTimers.soon(now, settings, windows, false));
-        assertFalse(EventTimers.soon(now, settings, windows, true));
+        assertTrue(EventTimers.soon(now, settings, windows, false, true));
+        assertFalse(EventTimers.soon(now, settings, windows, true, true));
     }
 
     private static boolean soon(Instant at, io.github.maltenn.skyblockultimate.api.setting.Settings settings) {
@@ -246,7 +291,7 @@ class EverydayTest {
         for (SkyblockEvent event : SkyblockEvent.values()) {
             if (!event.needsMayor()) windows.put(event, event.current(at));
         }
-        return EventTimers.soon(at, settings, windows, false);
+        return EventTimers.soon(at, settings, windows, false, true);
     }
 
     private void office(String name, Election.Perk perk, boolean minister) {

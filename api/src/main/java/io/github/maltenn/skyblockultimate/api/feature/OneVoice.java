@@ -31,6 +31,8 @@ public final class OneVoice {
     public static final String CONTEST_SOON = "contest soon";
     /** The player asked the Garden not to tell of the contest that is about to start. */
     public static final String CONTEST_UNWANTED = "contest unwanted";
+    /** The New Year cake waits at the Baker, or will in a moment. */
+    public static final String NEW_YEAR_CAKE = "new year cake";
     /** The rank a Dojo faction quest asks for was reached. */
     public static final String DOJO_QUEST = "dojo quest";
 
