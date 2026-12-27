@@ -2179,6 +2179,9 @@ account that is unknown or offline uses the plain file and never becomes its own
 first time, a chat line offers **Copy theirs** (`/sbu tracker copy`): its next game start begins with a copy of the first
 one's numbers, and its own file stays beside it as `….before-<time>.json`. `/sbu tracker copy no` takes that back.
 The first account's file is only read.
+While the `.owner` note cannot be read (another program holds it), the profile counts as unknown and is asked for again every
+second. After half a minute a player without any trace of a second account on this PC gets the plain file as usual. With a
+second account nothing is counted until the note can be read, and one chat line names the file.
 
 ### Bloodfiend rules
 

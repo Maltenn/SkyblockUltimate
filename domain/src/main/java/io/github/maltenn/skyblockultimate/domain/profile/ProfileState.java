@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 /**
@@ -45,6 +46,8 @@ public final class ProfileState {
     /** From the join line. Null when it does not tell. */
     private Boolean coop;
     private UnaryOperator<String> keys = UnaryOperator.identity();
+    private Consumer<Runnable> later = again -> { };
+    private boolean asking;
 
     public ProfileState(PublishedValues values, SimpleEventBus events) {
         this.values = Objects.requireNonNull(values);
@@ -103,9 +106,15 @@ public final class ProfileState {
         publishId();
     }
 
-    /** Turns the id into the key everything of this player is kept under. Set it before the first join. */
-    public void keys(UnaryOperator<String> next) {
+    /**
+     * Turns the id into the key everything of this player is kept under. Set it before the first join.
+     *
+     * @param next gives null while it cannot tell. The id stays unknown then
+     * @param soon runs a task in a moment, to ask again
+     */
+    public void keys(UnaryOperator<String> next, Consumer<Runnable> soon) {
         keys = Objects.requireNonNull(next);
+        later = Objects.requireNonNull(soon);
     }
 
     private void publishCoop() {
@@ -121,9 +130,19 @@ public final class ProfileState {
     }
 
     private void publishId() {
-        if (onSkyblock && id != null) {
-            values.set(SkyblockValues.PROFILE_ID, keys.apply(alpha ? Profiles.ALPHA_PREFIX + id : id));
+        if (!onSkyblock || id == null) return;
+        String key = keys.apply(alpha ? Profiles.ALPHA_PREFIX + id : id);
+        if (key != null) {
+            values.set(SkyblockValues.PROFILE_ID, key);
+            return;
         }
+        values.clear(SkyblockValues.PROFILE_ID);
+        if (asking) return;
+        asking = true;
+        later.accept(() -> {
+            asking = false;
+            publishId();
+        });
     }
 
     public void leaveSkyblock() {

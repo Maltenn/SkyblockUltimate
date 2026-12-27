@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -55,6 +56,38 @@ class SecondAccountTest {
 
     private static void sold(ReplayHarness game, String item) {
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought " + item + " for 5,000 coins CLICK"), false));
+    }
+
+    @Test
+    void aNoteThatCannotBeReadHoldsTheProfileBack(@TempDir Path folder) throws Exception {
+        var game = start(folder, FIRST);
+        login(game, FIRST);
+        sold(game, "Book");
+        second(game);
+        game.services().flush();
+        Path note;
+        try (var files = Files.walk(folder)) {
+            note = files.filter(f -> f.getFileName().toString().equals(PROFILE + ".owner")).findFirst().orElseThrow();
+        }
+        byte[] text = Files.readAllBytes(note);
+        Files.delete(note);
+        Files.createDirectory(note);
+
+        var later = start(folder, SECOND);
+        login(later, SECOND);
+        assertTrue(later.session().values().get(SkyblockValues.PROFILE_ID).isEmpty());
+        assertEquals(0, auctions(later), "not the numbers of the first account");
+        sold(later, "Bow");
+        Files.delete(note);
+        Files.write(note, text);
+        second(later);
+        second(later);
+        assertTrue(later.session().values().get(SkyblockValues.PROFILE_ID).orElseThrow().startsWith(PROFILE + "_"));
+        later.services().flush();
+
+        var owner = start(folder, FIRST);
+        login(owner, FIRST);
+        assertEquals(1, auctions(owner), "as the first account left them");
     }
 
     @Test

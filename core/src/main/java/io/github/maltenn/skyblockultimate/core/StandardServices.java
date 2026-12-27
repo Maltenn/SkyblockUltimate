@@ -895,9 +895,20 @@ public final class StandardServices {
         if (other) AcrossWarps.accountChanged(values);
     }
 
-    /** The key for what is kept of this profile: its id, or one of its own for a second account in the same co-op. */
+    /**
+     * The key for what is kept of this profile: its id, or one of its own for a second account in the same co-op. Null
+     * while that cannot be told. Until then nothing is counted for any profile.
+     */
     public String profileKey(String id) {
         String key = owners.key(id);
+        if (key == null) {
+            trackers.setProfile(Optional.empty());
+            if (owners.stuck(id) && toldApart.add(id)) {
+                alerts.chat("Your saved numbers for this profile wait: " + id
+                        + ".owner in config/skyblockultimate/trackers cannot be read. Restart the PC, or close the program that uses it.");
+            }
+            return null;
+        }
         if (Profiles.isMember(key) && !trackers.saved(key) && toldApart.add(key)) {
             alerts.ownButton("Another account on this PC has the saved numbers of this profile. Yours start now.",
                     "Copy theirs", "/sbu tracker copy");
