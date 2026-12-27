@@ -53,14 +53,20 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
      * The list with this many more of an item, or fewer: at none it leaves the list. Empty when the list is full.
      */
     static Optional<String> adjust(String text, String key, String name, long change) {
-        long have = 0;
-        for (var pin : PinList.parse(text).pins()) {
-            if (pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name)) have += pin.goal().orElse(1);
-        }
+        long have = amount(text, key, name);
         long next = have + change;
         if (have == 0 && next <= 0) return Optional.of(text);
         if (have == 0 || next <= 0) return toggle(text, key, name, next).map(PinList.Toggled::text);
         return Optional.of(resize(text, key, name, next).orElse(text));
+    }
+
+    /** How many of an item the list asks for, by id or by name. */
+    static long amount(String text, String key, String name) {
+        long have = 0;
+        for (var pin : PinList.parse(text).pins()) {
+            if (pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name)) have += pin.goal().orElse(1);
+        }
+        return have;
     }
 
     static boolean lists(String text, String key, String name) {
