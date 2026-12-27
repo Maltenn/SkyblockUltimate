@@ -288,7 +288,7 @@ recent one. Putting the axe away or changing worlds clears pending throws.
 [Clean tree view](#clean-tree-view-foragingclean_trees) can hide the sparks while keeping these marks.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
-falling back to the documented steps (20 logs at most, or 35 extra in The Park). The multiplier starts at 0.5. Each matched throw without
+or with that feature off the Sweep in the tab list, falling back to the documented steps (20 logs at most, or 35 extra in The Park). The multiplier starts at 0.5. Each matched throw without
 a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
 We use the median of the last five on this profile. Equipment and temporary
 buff changes can take several throws to show up.
@@ -557,6 +557,8 @@ each product and source. Published values use the `foraging.` prefix.
 `session_count`, `total` and `first_ever` for that shard. `foraging.shard_sent` supplies
 `name`, `id` and `count`. Fire `foraging.shards_reset` without fields, or use
 `/sbu tracker reset foraging_shards`, to clear the session and keep profile totals.
+With the feature off both still fire (`ShardCatches`), because the Safari checklist, Safari visits and
+critter counts need the catch. Nothing is counted, shown or saved for the Shards card then.
 
 ### Not verified yet
 
@@ -698,8 +700,8 @@ It makes no sound or alert.
 `invisibug_seen` fires once per confirmed trail with the same coordinates and distance.
 `critter_caught` supplies `kind`, `count` and that kind's `session` amount.
 The `foraging_critters` tracker keeps `all` and `caught_<kind>` for all seven kinds.
-Counts require [Shards](#shards-384) to be on. They use the amounts in
-`foraging.shard_gained` and can include multiple shards per catch. No extra chat parser runs.
+Counts use the amounts in `foraging.shard_gained`, also with [Shards](#shards-384)
+off, and can include multiple shards per catch.
 
 ### Not verified yet
 
@@ -786,6 +788,8 @@ Values: `foraging.box_value`, `box_shards`, `box_kinds`, `box_unpriced`, `box_su
 `box_surplus_shards`, `box_ready`, `box_pages_unread`, `box_read_age_minutes`, `box_sent_pending`,
 `box_top_sell` (all under `foraging.`). Triggers: `foraging.box_read` (page, pages),
 `foraging.box_level_ready` (name, id, owned) and `foraging.box_forget` (clears the stored box).
+With the feature off the box is still read and saved (`BoxKeeper`) and `box_read` and `box_sent_pending` go on, because
+attribute levels, fusions and shard goals count from it. The panel, card, marks, alert and other values are gone.
 `api.item.HuntingBoxStock` (`foraging.box_stock`) lets other modules, such as the storage search, count the shards.
 HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
 

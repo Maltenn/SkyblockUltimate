@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -85,6 +86,12 @@ class CrittersTest {
 
     private void hit(int id, double x) {
         game.kernel().events().post(new EntityAttacked(id, new Vec3(x, 64, 0), now));
+    }
+
+    /** The shard tracker is not even here: the catch counts by its chat line. */
+    @Test void aCatchCountsWithoutTheShardTracker() {
+        game.accept(new Facts.Chat(GameText.of("LASSO! You caught x2 Hideonleaf Shards!"), false));
+        assertEquals(2L, values.get(Critters.TOTAL).orElseThrow());
     }
 
     private void shard() {

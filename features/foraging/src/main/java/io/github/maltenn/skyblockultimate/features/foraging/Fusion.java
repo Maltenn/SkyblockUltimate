@@ -85,9 +85,10 @@ public final class Fusion implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        BoxKeeper.SHARED.join(context);
         owner = context.featureId();
         tracker = context.service(Trackers.class).tracker(owner);
-        boxTracker = context.service(Trackers.class).tracker(Id.of("foraging.hunting_box"));
+        boxTracker = context.service(Trackers.class).tracker(BoxKeeper.TRACKER);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);

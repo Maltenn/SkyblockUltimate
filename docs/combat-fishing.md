@@ -3485,6 +3485,7 @@ The tracker counts `shared` including `unmatched` lines, `missed` and `in_range_
 adds `own`, `in_range` and `received`. `fishing.lootshare_received` gives `matched` and
 distance. `fishing.lootshare_called` gives `in_range`, distance and creature name. Unknown
 distances use -1 and missing names are empty. No player names are published.
+With the feature off, `fishing.lootshare_received` still fires (`matched` false): Diana profit and the drop alerts need it.
 
 #### Not verified yet
 
@@ -7152,8 +7153,8 @@ It also shows a rule that brings a second Griffin with a Hephaestus item when a 
 Later the upgrade panel names a rule that is off or missing. "Missing" needs a one-page menu with at least two rules. The mod
 reads the menu and never changes a rule. Menu words from SBO's `PetRulesReader.kt`; that a rule swaps before the drop is rolled is not checked.
 
-**Reading the estimate.** M and T come directly from Diana odds, including
-its overrides and fallback assumptions. A drop's MF might include Mythological
+**Reading the estimate.** M and T are those of Diana odds, including
+its overrides and fallback assumptions, also while that feature is off. A drop's MF might include Mythological
 bonuses that the general menu omits. A live 17.5 Tracking is consistent with
 general sources and Tracking X without another 6.5 for burrows. This is an
 inference. We add neither bonus to the baseline. With p(T) the Inquisitor

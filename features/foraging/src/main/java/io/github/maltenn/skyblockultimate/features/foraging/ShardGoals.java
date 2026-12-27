@@ -101,6 +101,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
 
     @Override
     public void activate(FeatureContext context) {
+        BoxKeeper.SHARED.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
@@ -113,7 +114,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
         editor = context.service(ListEditor.class);
         var trackers = context.service(Trackers.class);
         tracker = trackers.tracker(context.featureId());
-        boxTracker = trackers.tracker(Id.of("foraging.hunting_box"));
+        boxTracker = trackers.tracker(BoxKeeper.TRACKER);
         fusionTracker = trackers.tracker(Id.of("foraging.fusion"));
         card = context.own(values.publish(GoalCard.KEY));
         open = context.own(values.publish(OPEN));
@@ -238,8 +239,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     }
 
     private void sent(ShardLines.Gain gain) {
-        // While the Hunting Box is switched off nobody else counts them.
-        if (profile == null || values.get(HuntingBox.SENT_PENDING).isEmpty()) return;
+        if (profile == null) return;
         String id = ShardIds.productId(gain.name());
         book.sent(id, gain.count());
         save();

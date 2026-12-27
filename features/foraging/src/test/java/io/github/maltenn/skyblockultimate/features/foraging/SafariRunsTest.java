@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -88,6 +90,48 @@ class SafariRunsTest {
         assertTrue(values.get(SafariVisitCard.KEY).isEmpty());
         assertEquals(1L, values.get(VISITS).orElseThrow());
         assertEquals("Safari visits: 1 · about 2 kinds each\nJust now: 2 kinds (1 yours) in 12m 4s, shards worth 23k\nFinch caught Areita", history());
+    }
+
+    /** The shard tracker is another feature: without it the visits still count, and nothing of it shows. */
+    @Test void aVisitCountsWithTheShardTrackerOff() {
+        game.kernel().settings().set(Setting.toggle("foraging.shards.enabled", true), false);
+        game.kernel().features().refresh();
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        chat("You caught x2 Strongarm Shards!");
+        chat(THEIRS);
+        pass(60);
+        assertEquals(2L, values.get(GROUP_KINDS).orElseThrow());
+        assertEquals(13_000L, values.get(COINS).orElseThrow());
+        assertTrue(values.get(ShardCard.KEY).isEmpty());
+        assertTrue(values.get(ShardTracker.SESSION).isEmpty());
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("foraging_shards"));
+        assertEquals(0, tracker.total("all"));
+        assertEquals(List.of(), game.alerts());
+        warp("mini3B", "foraging_3", PROFILE);
+        assertEquals(List.of(Map.of("kinds", 2L, "own", 1L, "seconds", 60L, "value", 13_000L)), ended);
+    }
+
+    /** One catch is told once, also right after the tracker goes off and comes back. */
+    @Test void aCatchIsToldOnceByWhoeverIsOn() {
+        var gains = new ArrayList<Map<String, Object>>();
+        var sent = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.shard_gained"), gains::add);
+        game.services().triggers().listen(Id.of("foraging.shard_sent"), sent::add);
+        var on = Setting.toggle("foraging.shards.enabled", true);
+        for (boolean tracked : new boolean[] {true, false, true}) {
+            game.kernel().settings().set(on, tracked);
+            game.kernel().features().refresh();
+            gains.clear();
+            sent.clear();
+            chat(THEIRS);
+            chat("You sent a Cinderbat Shard to your Hunting Box.");
+            assertEquals(1, gains.size(), "tracker on: " + tracked);
+            assertEquals(1, sent.size(), "tracker on: " + tracked);
+            assertEquals("Finch", gains.getFirst().get("by"));
+            assertEquals(3_000L, gains.getFirst().get("value"));
+            assertEquals(false, tracked && gains.getFirst().get("total").equals(0L));
+        }
     }
 
     @Test void shardsElsewhereAndEmptyVisitsAreNoVisit() {

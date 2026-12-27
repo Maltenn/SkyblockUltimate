@@ -71,7 +71,7 @@ public final class HuntingBox implements Feature {
     static final ValueKey<Long> READ_AGE_MINUTES = ValueKey.of("foraging.box_read_age_minutes", Long.class);
     static final ValueKey<Long> SENT_PENDING = ValueKey.of("foraging.box_sent_pending", Long.class);
     static final ValueKey<String> TOP_SELL = ValueKey.of("foraging.box_top_sell", String.class);
-    private static final Id READ = Id.of("foraging.box_read");
+    static final Id READ = Id.of("foraging.box_read");
     private static final Id LEVEL_READY = Id.of("foraging.box_level_ready");
     private static final Id FORGET = Id.of("foraging.box_forget");
 
@@ -111,6 +111,7 @@ public final class HuntingBox implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        BoxKeeper.SHARED.join(context);
         owner = context.featureId();
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(owner);
@@ -124,7 +125,7 @@ public final class HuntingBox implements Feature {
         panels = context.service(MenuPanels.class);
         values = context.service(Values.class);
         for (var key : List.of(VALUE, SHARDS, KINDS, UNPRICED, SURPLUS_VALUE, SURPLUS_SHARDS, READY,
-                PAGES_UNREAD, READ_AGE_MINUTES, SENT_PENDING)) {
+                PAGES_UNREAD, READ_AGE_MINUTES)) {
             numbers.put(key, context.own(values.publish(key)));
         }
         top = context.own(values.publish(TOP_SELL));
@@ -195,12 +196,7 @@ public final class HuntingBox implements Feature {
     }
 
     private void save() {
-        var labels = book.encode();
-        for (String key : saved) if (!labels.containsKey(key)) tracker.removeLabel(key);
-        labels.forEach((key, text) -> {
-            if (tracker.label(key).filter(text::equals).isEmpty()) tracker.setLabel(key, text);
-        });
-        saved = labels.keySet();
+        saved = book.save(tracker, saved);
     }
 
     private void forget() {
@@ -275,7 +271,7 @@ public final class HuntingBox implements Feature {
         numbers.get(KINDS).set(total.kinds());
         numbers.get(READY).set(total.ready());
         numbers.get(SURPLUS_SHARDS).set(total.surplus());
-        numbers.get(SENT_PENDING).set(total.pending());
+        BoxKeeper.SHARED.running(values).ifPresent(keeper -> keeper.pending(total.pending()));
         numbers.get(PAGES_UNREAD).set((long) coverage.unread());
         numbers.get(READ_AGE_MINUTES).set(coverage.minutes());
         if (pricing) {

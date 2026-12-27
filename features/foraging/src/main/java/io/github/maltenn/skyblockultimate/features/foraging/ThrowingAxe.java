@@ -77,6 +77,8 @@ public final class ThrowingAxe implements Feature {
     private AxeCut cut;
     private List<Vec3> marks = List.of();
     private double meters;
+    /** For when the Sweep card is switched off: the size of the cut needs it all the same. */
+    private Optional<Double> tabSweep = Optional.empty();
 
     @Override
     public void activate(FeatureContext context) {
@@ -110,6 +112,10 @@ public final class ThrowingAxe implements Feature {
         for (var key : List.of(SweepStats.EXPECTED_FIG, SweepStats.EXPECTED_MANGROVE, SweepStats.EXPECTED_HELIX)) {
             context.own(values.observe(key, ignored -> draw()));
         }
+        context.on(TabWidgetChanged.class, event -> {
+            if (event.name().equals("Stats")) event.widget().flatMap(SweepStats::read).ifPresent(this::sweep);
+        });
+        context.service(SkyblockState.class).tabList().widget("Stats").flatMap(SweepStats::read).ifPresent(this::sweep);
         context.own(values.observe(AbilityCooldowns.COOLDOWNS, ignored -> draw()));
         for (Setting<?> setting : List.of(PREDICT, SWING, THROWN, OVERLAP, LABEL, ON_COOLDOWN, RANGE,
                 MIN_DISTANCE, THROWN_SECONDS, MAX_MARKS)) {
@@ -124,6 +130,12 @@ public final class ThrowingAxe implements Feature {
         context.own(triggers.listen(Id.of("foraging.sweep_swing"), this::swing));
         profile();
         context.scheduler().every(1, this::update);
+    }
+
+    private void sweep(double read) {
+        if (tabSweep.equals(Optional.of(read))) return;
+        tabSweep = Optional.of(read);
+        if (values.get(SweepStats.SWEEP).isEmpty()) draw();
     }
 
     private void profile() {
@@ -313,7 +325,7 @@ public final class ThrowingAxe implements Feature {
                 case "helix" -> values.get(SweepStats.EXPECTED_HELIX);
                 default -> Optional.<Double>empty();
             };
-            cut = AxeCut.estimate(hit.kind(), expected, values.get(SweepStats.SWEEP),
+            cut = AxeCut.estimate(hit.kind(), expected, values.get(SweepStats.SWEEP).or(() -> tabSweep),
                     swinging ? 1 : shots.factor());
             marks = hit.logs().subList(0, Math.min(hit.logs().size(), cut.sure() + cut.maybe()));
             tree.set(hit.kind());

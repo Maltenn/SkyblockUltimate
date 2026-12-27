@@ -2332,8 +2332,8 @@ maximum 1 billion). Each carries `item_id`, `item`, `count`, `value` and `source
 can appear until matched. Corrections adjust live rows and session totals even when
 the original row has expired. They cannot retract triggers already fired.
 
-Shards that go straight into the Hunting Box count as pickups through the shard tracker (`foraging.shards`), which has
-to be on. One that also shows in the inventory within two seconds counts once, and shards you send to the box are not
+Shards that go straight into the Hunting Box count as pickups through `foraging.shard_gained`, also with the
+shard tracker off. One that also shows in the inventory within two seconds counts once, and shards you send to the box are not
 losses. Fusions are left out.
 
 `coins` (on) adds one row for coins from mobs, which leaves out what a menu paid. Coins count toward the session at once,
@@ -3067,7 +3067,7 @@ over on the next sighting. `/sbu tracker reset everyday_drops` clears session co
 and keeps the book and lifetime totals.
 
 A drop within three seconds after `fishing.lootshare_received` counts as lootshared.
-This requires `fishing.lootshare` to be enabled. It fires even without a matched mob,
+It fires with `fishing.lootshare` off too, and even without a matched mob,
 except in dungeons and Kuudra (`dungeon`, `kuudra`, `kuudras_hollow`). Shared drops
 and missing readings leave both personal Magic Find statistics unchanged.
 
