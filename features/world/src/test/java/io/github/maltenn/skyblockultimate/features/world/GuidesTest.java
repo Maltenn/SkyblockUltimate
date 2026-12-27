@@ -139,7 +139,7 @@ class GuidesTest {
         warp("hub", 2);
         level(1);
         walk(GuideHint.SECONDS + 5);
-        assertEquals(2, hints(), "once per profile");
+        assertEquals(1, hints(), "nor on a second profile");
     }
 
     @Test
@@ -149,6 +149,19 @@ class GuidesTest {
         level(5);
         walk(GuideHint.SECONDS + 5);
         assertEquals(0, hints());
+        warp("combat_1", 1);
+        level(1);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "not among mobs");
+        warp("hub", 1);
+        level(1);
+        sidebar("☀ Stranded");
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "a Stranded profile never sees the Hub");
+    }
+
+    @Test
+    void whoBeganAGuideKnowsThem() {
         level(1);
         type("first days");
         type("stop");
@@ -156,19 +169,17 @@ class GuidesTest {
         assertEquals(0, hints(), "began one");
         warp("hub", 2);
         level(1);
+        walk(GuideHint.SECONDS + 5);
+        assertEquals(0, hints(), "on another profile too");
+    }
+
+    @Test
+    void whoFoundTheListKnowsThem() {
+        level(1);
         open();
         screen.closed();
         walk(GuideHint.SECONDS + 5);
         assertEquals(0, hints(), "found the list");
-        warp("combat_1", 3);
-        level(1);
-        walk(GuideHint.SECONDS + 5);
-        assertEquals(0, hints(), "not among mobs");
-        warp("hub", 3);
-        level(1);
-        sidebar("☀ Stranded");
-        walk(GuideHint.SECONDS + 5);
-        assertEquals(0, hints(), "a Stranded profile never sees the Hub");
     }
 
     @Test

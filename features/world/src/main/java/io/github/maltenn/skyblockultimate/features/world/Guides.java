@@ -98,6 +98,8 @@ public final class Guides implements Feature, ModCommands.Command {
     private PlayerPosition player;
     private Waypoints waypoints;
     private Tracker tracker;
+    /** Whoever knows the guides knows them on every profile. */
+    private Tracker account;
     private WalkedPaths paths;
     private WalkedPaths.Trail trail;
     private AreaReach reach;
@@ -128,6 +130,7 @@ public final class Guides implements Feature, ModCommands.Command {
         waypoints = context.service(Waypoints.class);
         paths = context.service(WalkedPaths.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
+        account = context.service(Trackers.class).account(TRACKER);
         progress = new GuideProgress(GuideCatalog.bundled(), key -> tracker.label(key).orElse(""), this::save);
         skills = SKILLS.open(context);
         shown = SHOWN.open(context);
@@ -141,7 +144,7 @@ public final class Guides implements Feature, ModCommands.Command {
         context.own(context.service(Hud.class).add(GuideCard.widget(this::open)));
         context.own(context.service(ModCommands.class).add(context.featureId(), "guides", this));
         hint = new GuideHint(context, this::known, () -> {
-            save(KNOWN, "1");
+            account.setLabel(KNOWN, "1");
             context.service(ModCommands.class).offer(context.featureId(),
                     "New to SkyBlock? The guide First days leads you step by step", "Open guides", "guides", "");
         });
@@ -187,9 +190,9 @@ public final class Guides implements Feature, ModCommands.Command {
         hint.look();
     }
 
-    /** Whether the player opened the list, began a guide or was told of them on this profile. */
+    /** Whether the player opened the list, began a guide or was told of them. */
     private boolean known() {
-        return tracker.label(KNOWN).isPresent() || progress.following() != null
+        return account.label(KNOWN).isPresent() || progress.following() != null
                 || GuideCatalog.bundled().stream().anyMatch(progress::begun);
     }
 
@@ -433,14 +436,14 @@ public final class Guides implements Feature, ModCommands.Command {
     }
 
     private void follow(Guide guide) {
-        save(KNOWN, "1");
+        account.setLabel(KNOWN, "1");
         progress.follow(guide);
         settle();
     }
 
     private void open() {
         if (screen != null) return;
-        save(KNOWN, "1");
+        account.setLabel(KNOWN, "1");
         list = new GuideList(GuideCatalog.bundled(), progress, new GuideList.Host() {
             @Override public void follow(Guide guide) { Guides.this.follow(guide); }
             @Override public void pick(Guide guide, int step) {

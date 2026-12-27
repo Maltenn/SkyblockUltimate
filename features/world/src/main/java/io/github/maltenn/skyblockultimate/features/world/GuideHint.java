@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * Tells a new player once per profile that there are guides. It waits for a minute of walking on the first two islands:
+ * Tells a new player once that there are guides, not again on the next profile. It waits for a minute of walking on the first two islands:
  * nobody walks while the setup, a menu or the settings are open, and nobody reads chat in the first seconds.
  */
 final class GuideHint {
@@ -38,7 +38,7 @@ final class GuideHint {
     private Vec3 last;
 
     /**
-     * @param known whether this profile's player has met the guides
+     * @param known whether the player has met the guides
      * @param tell says it; {@code known} is true from then on
      */
     GuideHint(FeatureContext context, BooleanSupplier known, Runnable tell) {

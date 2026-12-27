@@ -1,7 +1,7 @@
 # Guides for new players (`world.guides`)
 
 `/sbu guides`, or the key "Open the guides" in Controls: a searchable list of short step-by-step guides. Issue #54. Nothing shows until
-one is started. A new player hears of it once per profile: below SkyBlock Level 5, after a minute of walking on the own island or in the Hub,
+one is started. A new player hears of it once, not again on another profile: below SkyBlock Level 5, after a minute of walking on the own island or in the Hub,
 one chat line with a button that opens the list. Not on Stranded or Alpha, and not once the list was opened or a guide begun. The last page of the
 setup tour names the command too. Part of the free mod ([client.md](client.md) section 2). Quests, experience, rewards and the ghost guide are not.
 
