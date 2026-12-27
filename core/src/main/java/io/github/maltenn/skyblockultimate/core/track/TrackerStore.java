@@ -359,6 +359,16 @@ public final class TrackerStore implements Trackers {
         }
 
         @Override
+        public void erase() {
+            thread.check("Tracker.erase");
+            // Each save keeps the file before it as the backup, so the second one replaces that too.
+            for (int i = 0; i < 2; i++) {
+                dirty = true;
+                flush();
+            }
+        }
+
+        @Override
         public void setLabel(String key, String value) {
             thread.check("Tracker.setLabel");
             if (label(key).equals(Optional.of(value))) {

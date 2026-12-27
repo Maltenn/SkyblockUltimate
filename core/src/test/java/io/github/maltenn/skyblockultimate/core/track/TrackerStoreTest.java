@@ -60,6 +60,24 @@ class TrackerStoreTest {
     }
 
     @Test
+    void whatIsErasedIsInNoFile() throws Exception {
+        TrackerStore store = store();
+        store.setProfile(Optional.of("A"));
+        Tracker runs = store.tracker(Id.of("runs"));
+        runs.setLabel("mates", "Finch");
+        store.flush();
+        runs.add("n", 1);
+        store.flush();
+        runs.removeLabel("mates");
+        runs.erase();
+        try (var files = Files.list(folder)) {
+            for (Path file : files.toList()) assertFalse(Files.readString(file).contains("Finch"), file.toString());
+        }
+        assertEquals(1, runs.total("n"));
+        assertTrue(problems.isEmpty());
+    }
+
+    @Test
     void aPauseStopsGainsAndTimeButNotState() {
         TrackerStore store = store();
         Tracker coins = store.tracker(Id.of("coins")), other = store.tracker(Id.of("other"));

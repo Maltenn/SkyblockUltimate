@@ -203,8 +203,11 @@ public final class RunLog implements Feature {
 
     private String show(String input) {
         if (input.strip().equalsIgnoreCase(FORGET)) {
+            // The saved runs are not read yet, so their names would come back with them.
+            if (profile == null) throw new IllegalArgumentException("Your profile is not known yet. Try again in a moment.");
             book.forgetMates();
             save();
+            tracker.erase();
             return "Your teammates are forgotten on this profile. The runs stay.";
         }
         String floor = input.toUpperCase(Locale.ROOT);

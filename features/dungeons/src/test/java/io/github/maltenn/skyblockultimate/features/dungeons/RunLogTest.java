@@ -227,6 +227,13 @@ class RunLogTest {
         assertEquals(3, lines("runs").size());
     }
 
+    @Test void forgettingWaitsForTheProfile() {
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)");
+        run("F7", WON);
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged(Optional.of("Banana"), "Apple"));
+        assertEquals("Your profile is not known yet. Try again in a moment.", totals("runs forget"), "no promise about names it has not read");
+    }
+
     @Test void namesAreKeptOnlyWhenWanted() {
         game.kernel().services().get(Settings.class).set(RunLog.TOGETHER, false);
         team("[200] Me (Mage XL)", "[88] Alex (Archer XX)");
