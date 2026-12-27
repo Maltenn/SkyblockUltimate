@@ -182,6 +182,7 @@ class ShardTrackerTest {
         chat(FISH);
         assertTrue(values.get(line).isEmpty());
         chat(HUNT);
+        game.ticks(2);
         assertEquals("Cinderbat Shard ×2 · 100k coins", get(line));
         assertEquals(1L, get(ValueKey.of("sbu.alert.line_count", Long.class)));
         assertEquals(List.of("sound PING"), game.alerts());
@@ -386,5 +387,20 @@ class ShardTrackerTest {
         chat(HUNT);
         assertEquals(4, get(SESSION));
         assertEquals(4, tracker.total("all"));
+    }
+
+    @Test void onlyAFoundShardIsIncomeAndOnlyOnce() {
+        settings.set(COUNT_FUSION, true);
+        chat(HUNT);
+        game.ticks(1);
+        assertEquals(100_000, tracker.session("coins"));
+        chat("You sent 6 Cinderbat Shards to your Hunting Box.");
+        chat("FUSION! You obtained Cinderbat Shard x2!");
+        game.ticks(1);
+        assertEquals(4L, get(SESSION));
+        assertEquals(100_000, tracker.session("coins"), "bought, moved or fused is no income");
+        chat("LOOT SHARE You received 3 Beetle Shards for assisting Blue!");
+        game.ticks(1);
+        assertEquals(100_000, tracker.session("coins"), "no price is unknown");
     }
 }

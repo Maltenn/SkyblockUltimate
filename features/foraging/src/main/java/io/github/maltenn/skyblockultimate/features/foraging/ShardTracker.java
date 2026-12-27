@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -18,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.CountedOnce;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -85,6 +88,9 @@ public final class ShardTracker implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
+    private Scheduler scheduler;
+    private OneVoice voice;
+    private CountedOnce counted;
     private ValuePublisher<ShardCard> card;
     private ValuePublisher<Long> session;
     private ValuePublisher<Long> total;
@@ -117,6 +123,9 @@ public final class ShardTracker implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
+        scheduler = context.scheduler();
+        voice = OneVoice.of(context);
+        counted = CountedOnce.of(context);
         var values = context.service(Values.class);
         card = context.own(values.publish(ShardCard.KEY));
         session = context.own(values.publish(SESSION));
@@ -240,6 +249,7 @@ public final class ShardTracker implements Feature {
             tracker.count("n_" + suffix, count);
             tracker.count("events_" + suffix, 1);
             if (gain.source().catchEvent()) tracker.count("catches", 1);
+            if (gain.source() != Source.FUSION) scheduler.after(1, () -> earned(id, count));
             publish();
         }
         long value = worth(id, count);
@@ -251,9 +261,24 @@ public final class ShardTracker implements Feature {
         triggers.fire(Id.of("foraging.shard_gained"), fields);
         long threshold = settings.get(ALERT_VALUE);
         if (threshold > 0 && value >= threshold) {
-            alerts.line(ShardCard.alert(gain, value), 3);
-            if (settings.get(ALERT_SOUND)) alerts.sound(Alerts.Sound.PING);
+            // One shard, one line: that it reached the player's goal says more.
+            voice.unlessTold(scheduler, OneVoice.shardGoal(id), ShardGoals.TOLD_TICKS, () -> {
+                alerts.line(ShardCard.alert(gain, value), 3);
+                if (settings.get(ALERT_SOUND)) alerts.sound(Alerts.Sound.PING);
+            });
         }
+    }
+
+    /**
+     * Coins at the price of this moment, for the Earnings card. A shard is income once, when it is found: one that was
+     * bought or came out of a fusion is none, and one that goes into a fusion takes nothing off. What fishing, pests,
+     * Diana or a Nucleus run count themselves is left to them.
+     */
+    private void earned(String id, long count) {
+        long own = counted.unclaimed(id, count);
+        if (own == 0) return;
+        SellSource.shard(prices, id, SellSource.of(settings, PRICE_SOURCE, prices))
+                .ifPresent(each -> tracker.count("coins", own * each));
     }
 
     /** {@code /sbu tracker reset} clears the counters without a word: the list follows. */

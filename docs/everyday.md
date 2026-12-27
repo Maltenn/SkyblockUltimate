@@ -2390,7 +2390,7 @@ at Foraging 57 the bar plus the XP up to level 57 is the total in Your Skills.
 today, this week (from Monday), this month, this mayor, this session or all time. Click the card to change the time
 (`everyday.earnings.period`), hold the details key for every row. `/sbu earned week` says the same in chat.
 
-Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, gemstones, corpses, fossils, Crystal Nucleus,
+Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, wood, Tree Gifts, shards, gemstones, treasure chests, corpses, fossils, Crystal Nucleus,
 Dark Monoliths, Bazaar flips, experiments, crops, Diana, dungeon chests and gifts, each with the prices and rules of its own feature, at the price of the
 moment. A counter whose feature is off adds nothing. **Purse change** stands apart and is not in the sum, as sold loot would
 count twice. My profit lists are left out for the same reason.
@@ -2398,6 +2398,17 @@ count twice. My profit lists are left out for the same reason.
 - **Crops** are the farming tool's own counter times what one crop brings at that moment, with the parts of
   [Farming income](garden.md#farming-income) that are switched on. Pest loot is not in it.
 - **Diana** takes each drop and each coin line when it comes. The Diana card prices its loot anew, so the two can differ later.
+- **Wood** counts each log once: what a compactor makes of logs, or what goes from the inventory to a sack, adds nothing. Logs of a
+  Tree Gift are wood. A sack message soon after the Bazaar was open is left out, as claimed orders fill the sacks too, and what
+  you chopped in those seconds with it.
+- **Tree Gifts** are everything but the logs. An amount the gift gives as a range counts once the item arrives.
+- **Shards** are income when you find them: hunting, traps, salt, charms, loot share and so on. A shard you bought or moved to the
+  Hunting Box is none. One out of a fusion is none either, as it is made of shards that counted already, and one you put into a
+  fusion or an attribute takes nothing off. What fishing, pests, Diana or a Nucleus run count themselves is in their row alone.
+  What else a hunt brings (**Other drops** on the Shards card) is not in the sum: no message proves where it came from.
+- **Treasure chests** are the items and gems, not the powder. With **Count gems from chests** on in Gemstone profit, the gems are
+  in that row instead.
+- These four begin with the version that brought them. Without a price nothing is added: the row is then too low, never a guess.
 - **Dungeon chests** count once each: when a reward line in chat names something that was in the chest you just had open, or when
   the chest shows as opened after it was seen closed. Coins, key and Kismet Feather are taken off as in
   [Chest profit](dungeons.md#chest-profit-dungeonschest_profit). A chest with an item that has no price is left out.

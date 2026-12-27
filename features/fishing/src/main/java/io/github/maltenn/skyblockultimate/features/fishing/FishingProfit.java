@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -27,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.CountedOnce;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -165,6 +167,7 @@ final class FishingProfit {
     private final ArrayDeque<Spawn> pending = new ArrayDeque<>();
     private final Set<Integer> deaths = new HashSet<>();
     private final Mobs mobs;
+    private CountedOnce counted;
     private Subscription watch;
     private boolean cast;
     private List<String> leftOut = List.of();
@@ -210,6 +213,7 @@ final class FishingProfit {
         groups = context.own(values.publish(FishingTracker.GROUPS));
         unpriced = context.own(values.publish(FishingTracker.UNPRICED));
         context.own(settings.onChange(FishingTracker.BAIT_COSTS, ignored -> publish()));
+        counted = CountedOnce.of(context);
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.own(chat.on(context.featureId(), AreaPatterns.DROP, this::drop));
@@ -370,7 +374,10 @@ final class FishingProfit {
         } else if (!FishingLoot.petName(name)) { // The pet itself says its rarity.
             // "You caught x2 Loch Emperor Shards!"
             String one = shards ? name.substring(0, name.length() - 1) : name;
-            loot.id(one).ifPresent(id -> item(id, one, (int) count, true));
+            loot.id(one).ifPresent(id -> {
+                claim(id, one, count);
+                item(id, one, (int) count, true);
+            });
         }
     }
 
@@ -400,9 +407,16 @@ final class FishingProfit {
             String name = gain.name() + " Shard";
             loot.id(name).filter(id -> FishingLoot.kind(id).isPresent()).ifPresent(id -> {
                 window();
+                claim(id, name, gain.count());
                 item(id, name, gain.count(), true);
             });
         });
+    }
+
+    /** A shard counted here is none of the hunt's. */
+    private void claim(String key, String name, long count) {
+        if (!name.endsWith(" Shard") || leftOut(name, CatchGroup.of(key))) return;
+        counted.claim(ProductNames.shard(name.substring(0, name.length() - " Shard".length())), count);
     }
 
     /** Sea creatures charge the bottle, so what a full one is worth over an empty one is earned by fishing. */

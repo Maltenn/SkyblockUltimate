@@ -66,6 +66,7 @@ public final class DianaLoot implements Feature {
     private DianaDrops drops;
     private LootWindow window;
     private HelmetDrops helmet;
+    private CountedOnce counted;
     private DianaLootBook session, term, profile;
     private String prefix, self = "", lastId = "";
     private boolean sessionStarted;
@@ -82,6 +83,7 @@ public final class DianaLoot implements Feature {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         found = FoundCoins.of(context);
+        counted = CountedOnce.of(context);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
@@ -341,6 +343,7 @@ public final class DianaLoot implements Feature {
         } else if (source.equals("chat") || source.equals("shard")) window.chat(id, count, now);
         else if (window.duplicate(id, count, now)) return;
         if (shared && !settings.get(LOOT_SHARE)) return;
+        if (source.equals("shard")) counted.claim(id, count);
         activity(true);
         for (var book : books()) book.add(id, count, shared);
         earned(id, count);
