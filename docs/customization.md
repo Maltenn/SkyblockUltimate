@@ -1035,6 +1035,8 @@ once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats u
 estimate when available unless `everyday.extra_stats.measured_air` is off. Its
 `extra_stats.low_air` trigger (3 seconds left) only runs when Low air is disabled.
 
+`player.fight` is `dungeon run`, `Kuudra run` or `slayer boss`, and absent otherwise ([what waits for its end](settings-search.md#news-that-can-wait)).
+
 [In water](everyday.md#in-water-everydayin_water) publishes `player.in_water` (boolean) on every SkyBlock island and
 profile type while `everyday.in_water.enabled` is on. It changes when you step in or out. Use it as a condition,
 for example `/sbu rule add wet chat "RARE DROP" if player.in_water do title "{message}"`.
