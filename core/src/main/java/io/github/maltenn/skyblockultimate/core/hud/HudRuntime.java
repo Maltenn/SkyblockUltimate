@@ -123,10 +123,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private Season season;
     private final SeasonEdge edges = new SeasonEdge();
     /** The panels drawn this frame, in GUI pixels, while a season is on. */
-    private final List<Panel> panels = new ArrayList<>();
+    private final List<Edge> panels = new ArrayList<>();
 
     /** @param pixel one of the card's pixels, in GUI pixels */
-    private record Panel(float x, float y, float width, float height, float pixel, float alpha, boolean badge, boolean edged, int variant) {
+    private record Edge(float x, float y, float width, float height, float pixel, float alpha, boolean badge, boolean edged, int variant) {
     }
 
     /** The seats of one resolve, in drawing order. Empty between them. */
@@ -397,13 +397,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** Over every card, so that no card lies on a neighbour's edge. What stands above a card limits how far up it goes. */
     private void dress(Painter painter) {
         for (int i = 0; i < panels.size(); i++) {
-            Panel p = panels.get(i);
+            Edge p = panels.get(i);
             if (!p.edged) {
                 continue;
             }
             float room = p.y;
             for (int j = 0; j < panels.size(); j++) {
-                Panel other = panels.get(j);
+                Edge other = panels.get(j);
                 room = other == p ? room : under(room, p, other.x, other.y, other.width, other.height);
             }
             for (int j = 0; j < reserved.size(); j++) {
@@ -417,7 +417,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
-    private static float under(float room, Panel p, float x, float y, float width, float height) {
+    private static float under(float room, Edge p, float x, float y, float width, float height) {
         boolean above = y < p.y && x < p.x + p.width && x + width > p.x;
         return above ? Math.min(room, Math.max(0, p.y - y - height)) : room;
     }
@@ -428,7 +428,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             return;
         }
         float out = slot.hangs ? CardLook.BADGE_OUT * pixel : 0;
-        panels.add(new Panel(x + out, y + out, Math.max(0, width * pixel - out), Math.max(0, height * pixel - out), pixel, alpha, slot.hangs,
+        panels.add(new Edge(x + out, y + out, Math.max(0, width * pixel - out), Math.max(0, height * pixel - out), pixel, alpha, slot.hangs,
                 slot.edged && !slot.widget.system() && theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24 != 0, panels.size()));
     }
 
@@ -1016,6 +1016,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         right += away(group.getFirst(), away, true);
         top += away(group.getFirst(), away, false);
         bottom += away(group.getFirst(), away, false);
+        if (season != null) {
+            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, true, panels.size()));
+        }
         if (!panel.dock) {
             paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
             return;
@@ -1042,9 +1045,6 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float h = bottom - top;
         Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);
         Surfaces.hudEdge(target, theme, left, top, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
-        if (season != null) {
-            panels.add(new Panel(left, top, w, h, k, alpha, false, true, panels.size()));
-        }
         // Hairlines between members, centred in the gap, inset by the card padding.
         int divider = theme.color(ThemeTokens.HUD_BORDER);
         float inset = theme.number(ThemeTokens.HUD_PADDING, 6) * k;
