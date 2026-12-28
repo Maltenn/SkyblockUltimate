@@ -15,6 +15,7 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 | Mining speed breakpoints | HotM 8, Strong Arm 50, on Mithril or Titanium | +5 speed per level on all Dwarven metals (heart-of-the-mountain) | Counted it for Tungsten and Umber only: 250 speed too little, a breakpoint "missing" that was reached | fixed |
 | HotM perk tooltip | One token, perk still locked | A tier or the perk before it may be missing | "You can afford 1 level" in green | says nothing now |
 | Nucleus, what to bring | King's Scent ran out or touched water | Another Goblin Egg (crystal-hollows) | The egg stayed ticked off for this lobby | fixed |
+| Bingo tip, Lapis Warrior | Any Bingo player with that goal | Craft it: each Prospector piece plus 4 Enchanted Lapis (mining-chapters) | "Luck 5 and Looting 3, aim for Magic Find": the armor no longer drops | fixed in the review |
 | Carnival perks, buy now | 1,500 tokens, one shop nearly done, others open | Every 1,000-token tier last: each tier gives 2 SkyBlock XP (events-calendar) | Named the 1,000-token tier of the first shop | fixed |
 | Fossil Muncher line | Ironman without the fossil | Cannot buy it | "costs about 412,000 coins" | says "you have 0" now |
 | Wishing Compass | All five crystals found, none placed | The Nucleus (crystal-hollows) | The name of the zone corner it lies in, such as "Lost Precursor City" | fixed |
@@ -106,8 +107,10 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 
 1. Strong Arm on Pure Ores, and up to +2,500 on Hard Stone in the air: one wiki says so, we count neither.
 2. Does Vampire Slayer really need a Sven Tier III first (rift, open question 2)?
-3. King's Scent: does the tab line go away at once in water, and before the Amber Crystal counts as found?
+3. King's Scent: does the tab line go away at once in water, and before the Amber Crystal counts as found? Does the footer name every effect beside a God Potion? A footer of the store line alone (right after a warp, in the recordings) no longer counts as "no scent".
 4. Great Spook: 6 minutes between Fears, 3 s less for each, from one source.
 5. The order of the seven Kings by day.
 6. Gem profit, tier `auto`: it values gems as the dearest tier, Flawless too, without knowing whether the player can craft it.
+8. HotM perk tooltip: a locked perk that says **Click to unlock!** can be bought with the spare token, yet it is no longer green either. The reader does not tell it from **Requires Tier n**.
+9. Bingo tips carry one difficulty per goal name, whatever amount this card asks for (12 pets, Slayer 5, 100 minions), and Dirty Reforger and Ferocious still count as easy.
 7. The hour at which the Fossil Muncher changes his mind: New York midnight, as for Fetchur, is a guess.

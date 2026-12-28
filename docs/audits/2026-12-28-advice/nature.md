@@ -18,7 +18,7 @@ recordings. Played on paper and in tests, not on the server.
 | 5 | Visitor offer, first visit | Accept red for a small loss | No red: the first visit counts for milestones and Green Thumb for good |
 | 6 | Brass value and visitor profit | Before tax and fees | After the Bazaar tax or the Auction House fees |
 | 7 | Composter profit and upgrade payback | Compost before tax; an Ironman saw a Bazaar profit | After tax; Ironman sees no profit, inputs rank by NPC price |
-| 8 | Extra Farming Fortune at Anita | Tickets at the instant-sell price, Gold medals free, first tier left out | Instant buy, a medal counts as the 16 tickets it trades for, first tier offered |
+| 8 | Extra Farming Fortune at Anita | Tickets at the instant-sell price, Gold medals free, first tier left out | Instant buy, a medal counts as the 16 tickets it trades for (sold after tax, never below the NPC's 10,000 each), first tier offered |
 | 9 | Plot costs and visitor shopping list on Ironman | Bazaar and Auction House coins | No coins, crafting first |
 
 ## Garden
@@ -116,6 +116,17 @@ recordings. Played on paper and in tests, not on the server.
 - Whether Hypixel takes an **Extra Farming Fortune** first tier without tickets as the wiki says.
 - Whether Frozen Bait names Jerry's Workshop in its own lore. The guide says so; Ice and Worm Bait are recorded.
 - Fishing loot without any market price counts as 0 on a normal profile. Not seen with today's prices.
+
+## Second reading (review)
+
+Worked through again from the item list and the recipes, not from this page: all 15 crops and all 9 logs craft 160 to 1, Cactus straight
+into Enchanted Cactus Green, and every enchanted item's NPC price is 160 times the raw one. Ice, Frozen and Worm Bait name their island in
+the recorded sack lore. Left as they are, for a decision:
+
+- The crop and log price ignores the second step (Mutant Nether Wart, Enchanted Hay Bale and the like). A little low for every crop alike.
+- The visitor log books an accepted offer after fees, as the offer panel shows it. Other trackers count loot at its price.
+- Brass is worth 500 coins on Ironman only once Jeff sells chips (Garden IV). Before that the rate is too high.
+- A raw crop's sell offer no longer counts while the enchanted one has a price. Instant-sell prices of raw crops still do.
 
 ## Not reached
 
