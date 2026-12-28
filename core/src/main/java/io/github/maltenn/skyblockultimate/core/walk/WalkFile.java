@@ -41,7 +41,7 @@ public final class WalkFile {
         root.addProperty("minecraft", game);
         root.addProperty("mod", mod);
         root.addProperty("steps", "tick, x, y, z in hundredths of a block, yaw, pitch in tenths of a degree, "
-                + "1 on ground + 2 sneaking + 4 in water");
+                + "1 on ground + 2 sneaking + 4 in water + 8 nothing below + 16 on a ladder");
         var all = new JsonArray();
         for (Stretch stretch : stretches) {
             var each = new JsonObject();

@@ -14,6 +14,8 @@ import java.util.TreeMap;
  */
 public final class WalkTape {
     public static final int GROUND = 1, SNEAKING = 2, WATER = 4;
+    /** Nothing to land on in the three blocks below, which tells a gap from a hop on flat ground; and on a ladder. */
+    public static final int DEEP = 8, CLIMBING = 16;
     /** A longer step in one tick is a teleport: whoever follows the guide could not walk it. */
     private static final double STEP = 10;
     /** So close to a stop a stretch begins, and so close to its soul one ends. */

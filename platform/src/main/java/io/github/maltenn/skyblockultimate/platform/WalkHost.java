@@ -231,7 +231,14 @@ final class WalkHost implements ModCommands.Command {
 
     private static int flags(PlayerPosition position) {
         return (position.onGround() ? WalkTape.GROUND : 0) | (position.sneaking() ? WalkTape.SNEAKING : 0)
-                | (position.inWater() ? WalkTape.WATER : 0);
+                | (position.inWater() ? WalkTape.WATER : 0) | below();
+    }
+
+    private static int below() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return 0;
+        boolean deep = !player.onGround() && player.level().noCollision(player, player.getBoundingBox().expandTowards(0, -3, 0));
+        return (deep ? WalkTape.DEEP : 0) | (player.onClimbable() ? WalkTape.CLIMBING : 0);
     }
 
     private void clicked() {
