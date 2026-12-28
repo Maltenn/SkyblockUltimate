@@ -62,7 +62,7 @@ recordings. Played on paper and in tests, not on the server.
 | Mutations: what grows from what | middle | Table in [greenhouse](../../game/guides/greenhouse.md), all 40 compared | The same | right |
 | Mutations you have enough for | middle | Every needed mutation in stock | The same; base crops are assumed | right |
 | Garden Chips: cheapest level, copies | late | 1, 4, 16 copies; 5.25M, 13.25M, 25M Sowdust | The same | right |
-| Copies of a chip in coins | late | 16 copies are little beside about 1,000 traded a day | One-unit price × 16 | right |
+| Copies of a chip in coins | late | At most 16, too few to move the price | One-unit price × copies | right |
 | Sowdust goal | late | Own rate, measured over 20 s or more | The same | right |
 | DNA Analyzer | all | Fewest swaps | Full search | right |
 | Greenhouse layouts | middle | The layout itself | Checks only, no ranking | right |
@@ -88,7 +88,7 @@ recordings. Played on paper and in tests, not on the server.
 | Hotspots | middle | Bonus and distance, no ranking | The same | right |
 | Fishing profit and cost | all | Bait at instant buy, loot never below an NPC | The same, before tax | right |
 | | nothing priced | Unknown | A missing market price counts as 0 | open, see below |
-| Treasure: dye odds | late | 1 in 9,100 or so, never a countdown | The same | right |
+| Treasure: dye odds | late | Every catch has the same small chance (Feesh's odds, the guide names none) | Percent so far, never a countdown | right |
 | Moby-Duck, charge bottles | late | 300 h; 50k, 500k, 5M | The same | right |
 | Junk books | all | Below the player's own limit, kept if a price is unknown | The same | right |
 
@@ -102,7 +102,7 @@ recordings. Played on paper and in tests, not on the server.
 | Park quests | early | Next giver in the chain | The same | right |
 | Coupon shops | late | After tax, fees and extra items; unknown part means no rate | The same | right |
 | Starlyn contest result | all | 10 to 45 coupons | The same | right |
-| Attribute levels: cheapest next | middle | 96, 64, 48, 32, 24 shards | The same | right |
+| Attribute levels: cheapest next | middle | Shards left as the Attribute Menu says, at Bazaar price | The same | right |
 | | Ironman | No coins | No coins | right |
 | Fusions | late | Input 5 or 2, after tax | The same | right |
 | Shard goals | all | Missing shards, no coins on Ironman | The same | right |
