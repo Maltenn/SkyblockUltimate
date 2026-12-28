@@ -121,12 +121,26 @@ recordings. Played on paper and in tests, not on the server.
 
 Worked through again from the item list and the recipes, not from this page: all 15 crops and all 9 logs craft 160 to 1, Cactus straight
 into Enchanted Cactus Green, and every enchanted item's NPC price is 160 times the raw one. Ice, Frozen and Worm Bait name their island in
-the recorded sack lore. Left as they are, for a decision:
+the recorded sack lore.
+
+Fixed after it:
+
+- The visitor log books an accepted offer at its price, like every tracker. The offer panel still judges after fees.
+- Brass counts the Garden Chips only from Garden IV on, where Jeff opens them, when the Garden level has been read. Unknown level: as before.
+- Gem to farm: a mined Glacite vein stays last for 180 seconds, the 3 minutes its gems take to come back (it was 60). The recordings have
+  the Tunnels but no block changes, so the 3 minutes rest on the guide alone.
+- The Hollows vein filter no longer offers Jasper: a Fairy Grotto is no zone, so nothing of it is ever remembered.
+- A ready beacon on one island no longer silences the other island's for ten minutes.
+
+Known limits, left as they are:
 
 - The crop and log price ignores the second step (Mutant Nether Wart, Enchanted Hay Bale and the like). A little low for every crop alike.
-- The visitor log books an accepted offer after fees, as the offer panel shows it. Other trackers count loot at its price.
-- Brass is worth 500 coins on Ironman only once Jeff sells chips (Garden IV). Before that the rate is too high.
+- The crop ranking compares before the Bazaar tax. It is the same for every crop, so the order holds.
 - A raw crop's sell offer no longer counts while the enchanted one has a price. Instant-sell prices of raw crops still do.
+- Barn Fishing: the limit learned from the "not enough space" line is the player's own count at that moment. Feesh reads that line as the
+  personal cap; whether a full lobby sends the same line, nobody showed. Not in the recordings.
+- Beacon: a colour step missed between two menu updates can teach a wrong neighbour. The card says so while it learns; not played live.
+- Lottery: +10 Sweep counts as a help in The Park, because Sweep is one extra log per point there (foraging guide). Not seen live.
 
 ## Not reached
 

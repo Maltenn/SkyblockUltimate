@@ -112,5 +112,6 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 5. The order of the seven Kings by day.
 6. Gem profit, tier `auto`: it values gems as the dearest tier, Flawless too, without knowing whether the player can craft it.
 7. The hour at which the Fossil Muncher changes his mind: New York midnight, as for Fetchur, is a guess.
-8. HotM perk tooltip: a locked perk that says **Click to unlock!** can be bought with the spare token, yet it is no longer green either. The reader does not tell it from **Requires Tier n**.
-9. Bingo tips carry one difficulty per goal name, whatever amount this card asks for (12 pets, Slayer 5, 100 minions), and Dirty Reforger and Ferocious still count as easy.
+8. HotM perk tooltip, fixed in review: a locked perk that says **Click to unlock!** stays green when a token is spare; **Requires Tier n** does not. The words are from SkyHanni, not in our recordings.
+9. Bingo tips, fixed in review: a tip written for another amount (3 pets on a card that asks for 12) shows what it was for and claims no difficulty; Dirty Reforger and Ferocious are hard. Left: the community bonus is not counted, and a secret goal is ranked by its old tip.
+10. Dungeon Hub races: one best per race and direction for both rule sets (with and without abilities). Neither the timer nor any text a mod reads names the rule set, so they cannot be kept apart yet.
