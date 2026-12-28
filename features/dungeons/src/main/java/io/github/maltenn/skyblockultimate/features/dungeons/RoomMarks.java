@@ -151,7 +151,7 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         var commands = context.service(ModCommands.class);
-        context.own(commands.add(context.featureId(), "room",
+        context.own(context.service(ModCommands.class).add(context.featureId(), "room",
                 new RoomMarkCommand(book, () -> boss == null ? room : new RoomInfo(boss.room(), "boss", "", Set.of(), BossRoom.FRAME),
                         () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes, IMPORT.open(context),
                         (line, button, input) -> commands.offer(context.featureId(), line, button, "room", input))));

@@ -192,7 +192,6 @@ public final class CommandTable {
                     .form("remove <name>", "Take one away", "remove gate")
                     .form("import", "Look at waypoints you copied")
                     .form("import confirm", "Add them").form("import cancel", "Leave them out")
-                    .form("import undo", "Take the last import back")
                     .form("import sbu", "The same, read as one format: sbu, skyblocker, skytils, coleweight or text")
                     .form("share", "Copy this island's for a friend")
                     .form("export sbu", "Copy for a mod: sbu, skyblocker, skytils, coleweight or text")
@@ -477,8 +476,7 @@ public final class CommandTable {
                     .form("clear <key number>", "Empty a key", "clear 1")
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
                     .form("import", "Look at the keys you copied").form("import confirm", "Take them")
-                    .form("import cancel", "Leave them out")
-                    .form("import undo", "Take the last import back"),
+                    .form("import cancel", "Leave them out"),
             cmd("alias", Group.LISTS, "Short commands, such as /crypt or /b 3").also("aliases", "shortcut", "command")
                     .needs("everyday.warp_alias", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")

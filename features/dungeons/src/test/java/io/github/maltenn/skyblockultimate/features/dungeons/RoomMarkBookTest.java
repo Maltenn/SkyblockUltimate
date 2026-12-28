@@ -167,7 +167,7 @@ class RoomMarkBookTest {
 
     @Test void marksOfAnotherModWaitForTheHeightOfTheirRoom() {
         book.place("Altar", new Vec3(1, -30, 0), "Mine");
-        var brought = book.bring(List.of(foreign("Altar", 1, 70), foreign("Altar", 2, 70), foreign("Altar", 3, 300), foreign("Mini", 2, 70)), true);
+        var brought = book.bring(List.of(foreign("Altar", 1, 70), foreign("Altar", 2, 70), foreign("Altar", 3, 300), foreign("Andesite", 2, 70)), true);
         assertEquals(4, brought.added().size());
         var copy = new RoomMarkBook();
         copy.load(book.save());
@@ -178,10 +178,10 @@ class RoomMarkBookTest {
         assertEquals(List.of(1, 2), book.inRoom("Altar").stream().map(RoomMark::x).toList());
         assertEquals("pack", book.inRoom("Altar").getLast().source());
         assertEquals(-30, book.inRoom("Altar").getLast().y());
-        assertTrue(book.inRoom("Mini").getFirst().waiting());
+        assertTrue(book.inRoom("Andesite").getFirst().waiting());
         copy.load(book.save());
         assertEquals(book.all(), copy.all());
-        assertEquals(new RoomMarkBook.Brought(List.of(), 2, 0), copy.bring(List.of(foreign("Altar", 2, 70), foreign("Mini", 2, 70)), true),
+        assertEquals(new RoomMarkBook.Brought(List.of(), 2, 0), copy.bring(List.of(foreign("Altar", 2, 70), foreign("Andesite", 2, 70)), true),
                 "the roof is remembered, so the same pack brings nothing twice");
         assertEquals(2, book.undo(brought.added()));
         assertEquals(List.of("Mine"), book.all().stream().map(RoomMark::label).toList());
