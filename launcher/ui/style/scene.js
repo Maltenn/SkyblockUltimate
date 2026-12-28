@@ -199,19 +199,19 @@ function tab(v) {
   }
   const look = v["appearance.game_ui.tab_design"];
   if (look === "numbers") {
-    return el("div", "tab ours numbers", el("div", "three", ...[["Gems", "1,204", "green"], ["Bank", "24.6M", "gold"], ["Pests", "8", "red"]]
+    return el("div", "tab ours numbers", el("div", "three", ...[["Visitors", "5", "green"], ["Pests alive", "8", "gold"], ["Farming", "54", "aqua"]]
       .map(([a, b, tone]) => el("div", "", S(`big ${tone}`, b), S("soft small", a)))), el("div", "halves", el("div", "", ...facts(FACTS.slice(4))), el("div", "", ...people)));
   }
   if (look === "strip") return el("div", "tab ours strip", S("cap", "Garden"), ...facts(FACTS.slice(1)), S("cap", "Players 6"), ...people);
-  return el("div", "tab ours", el("div", "halves", el("div", "", S("cap", "Garden"), ...facts(FACTS.slice(1))), el("div", "", S("cap", "Players 6"), ...people)));
+  return el("div", "tab ours", el("div", "halves", el("div", "", S("cap", "Players 6"), ...people), el("div", "", S("cap", "Garden"), ...facts(FACTS.slice(1)))));
 }
 
 /* ---- boss bars, small notices, a new level and a best hit ---- */
-const BOSSES = [["Ender Dragon", 0.62, "#c45cff", "#6b2a9c"], ["Barbarian Duke X", 0.35, "#ff6b6b", "#8d2230"]];
+const BOSSES = [["Ender Dragon", 0.62, "#c45cff", "#6b2a9c", true], ["Barbarian Duke X", 0.35, "#ff6b6b", "#8d2230"]];
 function boss(v, of = BOSSES) {
   const look = on(v, "appearance.game_ui.boss_bar") ? v["appearance.game_ui.boss_bar_design"] : "game";
-  return el("div", `bosses ${look}`, ...of.map(([name, fill, hi, lo]) => css(el("div", "bossbar",
-    el("div", "row", S("", name), look !== "game" && S("", `${Math.round(fill * 100)}%`)), el("div", "track", css(el("i"), { width: `${fill * 100}%` }))), { "--b-hi": hi, "--b-lo": lo })));
+  return el("div", `bosses ${look}`, ...of.map(([name, fill, hi, lo, purple]) => css(el("div", "bossbar",
+    el("div", "row", S("", name), look !== "game" && S("", `${Math.round(fill * 100)}%`)), el("div", "track", css(el("i"), { width: `${fill * 100}%` }))), look !== "game" && purple ? { "--b-hi": "var(--g1)", "--b-lo": "var(--g2)" } : { "--b-hi": hi, "--b-lo": lo })));
 }
 function notice(v) {
   if (!on(v, "appearance.notices.show")) return el("div", "note chatted", S("blue", "[SBU] "), "Inventory full: your sacks still have room");
@@ -219,7 +219,7 @@ function notice(v) {
   const pic = el("div", "note-i", item("chest", 14));
   return el("div", `note ${v["appearance.notices.design"]}`, ...(v["appearance.notices.design"] === "unroll" ? [words, pic] : [pic, words]));
 }
-const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("small", "SKYBLOCK LEVEL"), S("", "215"));
+const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("fifty", "50"), S("green", "Farming"));
 const heavy = (v) => v["combat.best_hit.look"] !== "off" && el("div", "heavy", S("", "1,284,300"), S("small", "BEST HIT"));
 
 /* ---- title screen, settings rows and the way over the ground ---- */

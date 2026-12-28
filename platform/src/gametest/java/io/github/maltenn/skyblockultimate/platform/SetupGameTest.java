@@ -192,6 +192,10 @@ final class SetupGameTest {
         click(tour(t -> t.optionRect("Small notices", "Card")));
         context.waitTicks(8);
         shot("notices-card-inside");
+        click(tour(t -> t.optionRect("Best hit", "Off")));
+        click(tour(t -> t.optionRect("Best hit", "Heavy")));
+        context.waitTicks(16);
+        shot("notices-best-hit");
         click(tour(t -> t.hitRect("Reset")));
         check.accept("setup: Reset takes the notices away", !own(AlertCenter.CARDS));
         go("screens");

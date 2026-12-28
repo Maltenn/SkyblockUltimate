@@ -62,6 +62,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -802,16 +803,17 @@ public final class TourStage {
     /** What says something by its color: values on cards, marks on slots and marks in the world. */
     private void safe() {
         boolean safe = settings.get(Appearance.SAFE_COLORS);
-        Element.Box[] cards = {(Element.Box) Ui.card(Ui.row("Pest cooldown", "Ready", Tone.SUCCESS)),
-            (Element.Box) Ui.card(Ui.row("Cookie buff", "2h left", Tone.WARNING)),
-            (Element.Box) Ui.card(Ui.row("Drill fuel", "Empty", Tone.DANGER))};
+        Map<Id, Element> cards = new LinkedHashMap<>();
+        cards.put(CARDS[0], Ui.card(Ui.row("Pest cooldown", "Ready", Tone.SUCCESS)));
+        cards.put(Id.of("items.cookie_bits"), Ui.card(Ui.row("Cookie buff", "2h left", Tone.WARNING)));
+        cards.put(CARDS[1], Ui.card(Ui.row("Farming tool", "Wrong one", Tone.DANGER)));
         float middle = Math.round(w / 2);
         float y = Math.max(10, Math.round(h / 2 - 100));
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
-        for (Element.Box card : cards) {
+        for (Map.Entry<Id, Element> card : cards.entrySet()) {
             DrawList list = new DrawList();
-            Size size = CardSample.record(card, CARDS[0], look, theme, MEASURE, list);
+            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, theme, MEASURE, list);
             out.pushTransform(Math.round(middle - size.width() / 2), Math.round(y), 1);
             list.replay(out);
             out.popTransform();
@@ -1118,7 +1120,7 @@ public final class TourStage {
                         : value(values, "appearance.notices.design"), r);
                 case "title" -> title("false".equals(value(values, "appearance.style.vanilla_menus")) ? ""
                         : value(values, "appearance.style.title_buttons"), whole(r));
-                case "rows" -> fitted(r, 120, ROWS_H, () -> rows(value(values, "appearance.style.setting_rows"), 0, 0, 120));
+                case "rows" -> fitted(r, 190, ROWS_H, () -> rows(value(values, "appearance.style.setting_rows"), 0, 0, 190));
                 case "guide" -> guide("line".equals(value(values, "appearance.style.guide_line")), r, 0.7f);
                 case "next" -> {
                     DrawList list = new DrawList();
