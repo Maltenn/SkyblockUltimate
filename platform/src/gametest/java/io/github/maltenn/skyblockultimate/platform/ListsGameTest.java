@@ -361,8 +361,8 @@ final class ListsGameTest {
         context.waitTicks(6);
         check.accept(name + ": the cards are gone behind it", client(() -> mod.hud().frames()) == cards);
         Rect at = client(() -> {
-            var page = screen() instanceof SettingsScreen s ? s.page()
-                    : screen() instanceof CollectionLogScreen log ? log.page() : screen() instanceof PageScreen<?> p ? p.page() : null;
+            if (screen() instanceof SettingsScreen s) return s.page().closeButton().bounds();
+            var page = screen() instanceof CollectionLogScreen log ? log.page() : screen() instanceof PageScreen<?> p ? p.page() : null;
             return page instanceof CloseButton.Host host ? host.closeButton().bounds() : null;
         });
         check.accept(name + ": it has a cross", at != null);
