@@ -61,6 +61,10 @@ GOAL = {
     "Sugar Cane Collector": [GARDEN_AXE],
     "Melon Collector": [(" You might want to save some copper to enchant the axe with Sunder.", "")],
     "Dirty Reforger": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge a weapon with it.", SAND.format("a weapon"))],
+    # Lapis Armor is crafted since 0.28 and no longer drops: docs/game/guides/mining-chapters.md.
+    "Lapis Warrior": [("Optimally you want to use a weapon with Luck 5+ and Looting 3+ and aim for good magic find. Grab the Century Cakes "
+                       "for +1 Magic Find for 2 days.", "Lapis Armor no longer drops. Craft it at Mining 5: each Prospector Armor piece "
+                       "plus 4 Enchanted Lapis Lazuli, 16 in all.")],
     "Ferocious": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge an uncommon+ rarity weapon with it.",
                    SAND.format("an uncommon+ rarity weapon"))],
 }
