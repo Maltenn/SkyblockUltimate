@@ -3391,6 +3391,11 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `menu.items.create_buy` | observed | Skyblocker BazaarOrderTracker.java | `Create Buy Order` |
 | `menu.items.create_sell` | observed | Skyblocker BazaarOrderTracker.java | `Create Sell Offer` |
 | `menu.items.navigation` | observed | Skyblocker WardrobeMenu.java | `Go Back` |
+| `menu.page.next` | verified | live recordings 2026-12-14 to 2026-12-21 | `Next Page` |
+| `menu.page.previous` | verified | live recordings 2026-12-14 to 2026-12-21 | `Previous Page` |
+| `menu.page.next_storage` | verified | live recordings 2026-12-14 to 2026-12-21 | `Next Page →` |
+| `menu.page.previous_storage` | verified | live recordings 2026-12-14 to 2026-12-21 | `← Previous Page` |
+| `menu.page.plain_chest` | observed | SkyHanni PageScrolling.kt | `Large Chest` |
 | `items.wiki.bonus` | observed | Skyblocker EventCalendarLookup.java | `Bonus Fishing Festival` |
 | `items.wiki.election` | observed | Skyblocker EventCalendarLookup.java | `Election Over!` |
 | `items.bazaar.fill_inventory` | verified | live recording 2026-12-17 | `Fill my inventory!` |

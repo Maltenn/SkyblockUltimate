@@ -54,6 +54,9 @@ show yaw and pitch > garden.look
 yaw display > garden.look
 lock my camera while farming > garden.mouse_lock
 mouse lock > garden.mouse_lock
+farming keys > garden.farm_keys
+custom keybinds for farming > garden.farm_keys
+other movement keys on the garden > garden.farm_keys
 stop my screen moving when farming > garden.mouse_lock
 lower mouse sensitivity while farming > garden.mouse_lock
 pest trap bait > garden.pest_bait

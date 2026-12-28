@@ -1751,10 +1751,12 @@
             "Open the recipe book in your inventory, close the screen",
             "Turn on items.inventory_tidy, open the inventory",
             "Move, split and shift-click a few items",
+            "Turn on Hide the 2x2 crafting grid, open the inventory again",
             "Go to /lobby and open the inventory again"
           ],
           "judge": [
             "No recipe book and no button on SkyBlock",
+            "No crafting grid either, and no item was lost",
             "The inventory is centred, panels beside it fit",
             "In the lobby the recipe book is open as before"
           ],
@@ -1764,6 +1766,32 @@
           "enable": [
             "items.inventory_tidy"
           ]
+        },
+        {
+          "id": "page_keys",
+          "title": "Turn pages by key",
+          "todo": [
+            "Open /ah, go to the Auctions Browser",
+            "Press the right arrow, then the left arrow",
+            "Hold the right arrow",
+            "Do the same in Pets and in an Ender Chest page",
+            "Press right on the last page",
+            "Click the search box of the mod, press the arrows"
+          ],
+          "judge": [
+            "One press turns one page",
+            "Holding turns only one",
+            "The last page stays open",
+            "While you type no page turns",
+            "Tooltips under the mouse stay"
+          ],
+          "features": [
+            "item-page-keys"
+          ],
+          "enable": [
+            "items.page_keys"
+          ],
+          "optional": true
         },
         {
           "id": "abilities",
@@ -8879,6 +8907,33 @@
           ],
           "enable": [
             "garden.mouse_lock"
+          ],
+          "optional": true
+        },
+        {
+          "id": "farm_keys",
+          "title": "Farming keys",
+          "where": "Your Garden, a crop plot",
+          "todo": [
+            "Set Farming: walk left to J, Farming: break to a side button",
+            "Hold a farming tool, hold both and farm a lane",
+            "While holding them open the inventory, close it",
+            "Switch to another item while holding them",
+            "Hold them and Alt+Tab away and back",
+            "Set Farming: jump to J too, leave Controls"
+          ],
+          "judge": [
+            "You walk and break only while you hold the keys",
+            "Everything stops in each of the three cases",
+            "Nothing starts again until you press anew",
+            "Your usual keys still work",
+            "Chat names the two actions on one key"
+          ],
+          "features": [
+            "farm-keys"
+          ],
+          "enable": [
+            "garden.farm_keys"
           ],
           "optional": true
         },

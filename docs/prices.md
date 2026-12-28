@@ -4848,6 +4848,11 @@ the inventory reads the player's saved choice. If the book stays open, its butto
 `items.inventory_tidy.enabled` defaults off. With it enabled, `items.inventory_tidy.recipe_book`
 defaults on and hides both the book and the button.
 
+`items.inventory_tidy.crafting_grid` defaults off (Marc, 2026-12-28). It hides the 2×2 crafting grid with its result,
+arrow and title. The hidden slots do not exist for the game's screen: no click, drag, hotbar key, tooltip or keyboard focus
+reaches them. The slots themselves are read each time, so the grid is back at once while anything lies in it, whoever put it
+there, and while the recipe book is open, which fills it. The crafting table and SkyBlock's own crafting menu stay as they are.
+
 ### Values and triggers
 
 `items.inventory_tidy_active` is true when hiding is requested. `items.inventory_tidy_available`
@@ -4857,12 +4862,28 @@ No trigger.
 ### Not verified yet
 
 Check whether Hypixel resets the saved preference on join or warp. Check the centred
-layout and side panels with REI, JEI and Skyblocker installed.
+layout and side panels with REI, JEI and Skyblocker installed. A resource pack that paints the
+strip under the grid would show that strip twice where the grid was, in the vanilla look only.
 
-### Not done yet
+## Turn pages by key (`items.page_keys`)
 
-Skysoft can also hide the 2×2 crafting grid. We are behind there. The grid and all slots
-stay unchanged.
+Left and right arrow click **Previous Page** and **Next Page** in SkyBlock's menus: Auctions Browser, Pets, Accessory Bag, Hunting
+Box, recipes, the calendar, Ender Chest and backpack pages and every other menu with the same button (Marc, 2026-12-28).
+One press, one click, one page. Both keys can be changed in Controls: **Menus: previous page** and **Menus: next page**.
+
+`items.page_keys.enabled` is **off by default**, because the arrow keys already do something: the game uses them to step from slot
+to slot. With the feature on they do that only in menus without page buttons, or once you step through the slots with Tab or the
+up and down arrows.
+
+### What is clicked
+
+Only the one slot in the menu's own part whose item and exact name are a page button in our live recordings: an arrow named "Next
+Page" or "Previous Page", or a head named "Next Page →" or "← Previous Page". Two such slots, an item with a SkyBlock id, or a plain
+chest: nothing. The Bazaar has no such buttons, and first and last page have no key.
+
+A held key does not repeat. Nothing is clicked with Shift, Ctrl or Alt, while you type (a sign, our search, the recipe book, JEI or
+REI), with an item on the cursor, or before the next page has arrived. The click is the game's own left click, so item guards,
+slot locks and confirmations answer as they do for the mouse. Diagnostics: **Menu keys**.
 
 ## Fame rank (#874, `items.fame`)
 
