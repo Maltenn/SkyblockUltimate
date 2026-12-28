@@ -521,7 +521,8 @@ of a forward ray are needed for a principal-axis fit. A pair must differ by at l
 degrees from parallel in either direction. The least-squares intersection uses all good rays.
 Coordinates are limited to x/z 202–823 and y 31–188. The solved zone determines the name,
 even when starting in the Nucleus. A Jungle Key in inventory selects the Temple door and
-King's Scent in tab selects the Queen. Missing evidence leaves both possibilities visible.
+King's Scent in tab selects the Queen. A point in the middle is the Crystal Nucleus, where the
+compass leads once all five crystals are found. Missing evidence leaves both possibilities visible.
 
 When the particle hook is unavailable, aim along the trail and use the compass again within
 five seconds to correct the original look direction. Clicks always pass through to the game.
