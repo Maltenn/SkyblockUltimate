@@ -175,6 +175,7 @@ than three before you asked: [abiphone-contacts.md](abiphone-contacts.md#the-one
 
 | Quest | Who and where | Do | Reward |
 | --- | --- | --- | --- |
+| Mob types | Michael, -264.5 94.5 -284.5, then Ike, -260.5 94.5 -284.5, in Michael's Crib | Kill one mob of each of the 25 types, claim with `/mobtypes` | **1,000 Combat XP, 1,000 coins** and +1 SkyBlock XP per type, +10 SkyBlock XP for all. The quickest early Combat levels: [first-day.md](first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day) |
 | Grandma Wolf | -281.5 122 -190.5, top floor of her house | Talk | Grandma Wolf Pet. Come back at higher Bestiary Milestones (V for Uncommon, X for Rare, XV for Epic, XX for Legendary) |
 | Relic Hunting | Archaeologist, -360.5 111 -290 | Follow his compass to 28 relics. More than half want an Ender Pearl or Grappling Hook | 10,000 coins each, 30,000 at the end: **310,000 coins** |
 | Shaggy's Quest | Shaggy, -278.5 121 -182.5 | Help kill Arachne (4 Arachne's Callings summon her) | He trades Arachne Crystals (2 Arachne Fragments, 16 Enchanted Spider Eyes and 16 Enchanted String each), and becomes a phone contact |

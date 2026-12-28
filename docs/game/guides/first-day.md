@@ -1,13 +1,14 @@
 # First day: from a new profile to your first minion upgrades
 
 > **Topic:** the first long session on a new Classic profile, step by step, and what comes right after · **Area files:** [economy-minions.md](../economy-minions.md), [skills-collections-progression.md](../skills-collections-progression.md), [mining.md](../mining.md) · Related guides: [npc-quests.md](npc-quests.md), [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md), [minions.md](minions.md), [skyblock-level.md](skyblock-level.md), [profile-types.md](profile-types.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 redesign (2026-02-24).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2026-12-28 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 redesign (2026-02-24).
+> **Fact-checked:** 2026-12-25, second reader; the part about Ike and the mob types was added on 2026-12-28
 > **Sources:**
 > - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636) and [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524) were searched for early-game changes, not read line by line.
 > - Minecraft Wiki, by page name (revision): Player's Island (903807), Quests (898035, its Mining part is outdated and says so), Lazy Miner (899959), Mining Merchant (897881), Smelter Sienna (899130), Bartender (900460), Weaponsmith (891366), Lumber Jack (882293), Fisherwoman Enid (895323), Farmer Rigby (881148), Farmhand (898074), Elizabeth (898893), SkyBlock Gems (885917), Booster Cookie (880088), Account & Profile Upgrades (896810), Bank (899341), Cracked Piggy Bank (904279), Death (904540, still has the old 50%), Skills (901947), SkyBlock Levels (889516) and its Tasks page (891108), SkyBlock Guide (900760), Collections (897910), Minions (901212), Cobblestone Minion (903846), Wheat Minion (904102), Minion Storage (860077), Minion Fuel (816104), Minion Upgrades (863685), Compactor (903078), Golden Hopper (897629), Golemforge (900276), Chapters (904236), The Barn (902341), Fast Travel (898862), Accessory Bag (898940).
 > - Fandom (older, for detail): [Private Island](https://hypixel-skyblock.fandom.com/wiki/Private_Island) (612893), [Quests](https://hypixel-skyblock.fandom.com/wiki/Quests) (620445), [Elizabeth](https://hypixel-skyblock.fandom.com/wiki/Elizabeth) (621451), [Cobblestone Minion](https://hypixel-skyblock.fandom.com/wiki/Cobblestone_Minion) (410075), [Starter tasks](https://hypixel-skyblock.fandom.com/wiki/SkyBlock_Guide/Tasks/Starter) (598178).
 > - Recipes and shop prices: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`, 2026-12-24.
+> - Mob types and Ike, Minecraft Wiki, read 2026-12-28 without revision ids: [Ike](https://hypixelskyblock.minecraft.wiki/w/Ike), [Mob Types](https://hypixelskyblock.minecraft.wiki/w/Mob_Types), [Splitter Spider](https://hypixelskyblock.minecraft.wiki/w/Splitter_Spider), [Dasher Spider](https://hypixelskyblock.minecraft.wiki/w/Dasher_Spider), [Spider Jockey](https://hypixelskyblock.minecraft.wiki/w/Spider_Jockey), [Flint Skeleton](https://hypixelskyblock.minecraft.wiki/w/Flint_Skeleton), [Rain Slime](https://hypixelskyblock.minecraft.wiki/w/Rain_Slime), [Sea Walker](https://hypixelskyblock.minecraft.wiki/w/Sea_Walker), [Sea Archer](https://hypixelskyblock.minecraft.wiki/w/Sea_Archer), [Outpost Protector](https://hypixelskyblock.minecraft.wiki/w/Outpost_Protector), [Tutorial:Bingo Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Bingo_Guide), and Hypixel's [0.23.3 notes](https://hypixel.net/threads/hypixel-skyblock-0-23-3-foraging-changes-mob-types-and-more.5963817/).
 > - Video: none used. One search found no beginner video from after 0.28, and the best match (February 2026) is older than the new Hub. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
@@ -18,14 +19,15 @@
 2. **Lazy Miner first.** The game sends you to him since 0.28. He gives a Stone Pickaxe, then a Silverfish Pet for 16 Cobblestone.
 3. **Coal Mine:** mine about 120 Coal, craft the **Smelting Talisman**, show it to Smelter Sienna. This opens the Golemforge.
 4. **Bartender:** a free Undead Sword, then ten zombies. The Master Librarian stands close by: talk to him too.
-5. **Lumber Jack:** 20 logs pay 1,000 coins. **Banker:** put the coins in the bank on your way back.
-6. **Enid:** one fish pays 1,000 coins more. With the Lumber Jack's coins that is most of your first money.
-7. **Rigby and The Barn:** wheat, a Wheat Minion, a Chicken Pet.
-8. **Go home and fill all five minion slots.** Then craft 15 different minion tiers for two more slots.
-9. **Chapters next:** Fishing Outpost for coins and Fishing VI, Golemforge Chapter I for Mining V.
-10. **At SkyBlock Level 3,** see Elizabeth: 75 free Gems, a free Booster Cookie and the first free minion slot upgrade.
+5. **Ike in the Spider's Den:** talk to him as soon as you have Combat I. Every new kind of mob you kill then pays 1,000 Combat XP and 1,000 coins.
+6. **Lumber Jack:** 20 logs pay 1,000 coins. **Banker:** put the coins in the bank on your way back.
+7. **Enid:** one fish pays 1,000 coins more. With the Lumber Jack's coins that is a good start.
+8. **Rigby and The Barn:** wheat, a Wheat Minion, a Chicken Pet.
+9. **Go home and fill all five minion slots.** Then craft 15 different minion tiers for two more slots.
+10. **Chapters next:** Fishing Outpost for coins and Fishing VI, Golemforge Chapter I for Mining V.
+11. **At SkyBlock Level 3,** see Elizabeth: 75 free Gems, a free Booster Cookie and the first free minion slot upgrade.
 
-**Do not expect the Bazaar on day one.** It needs SkyBlock Level 7, which is 700 SkyBlock XP. The route below gives roughly 465 *(ours)*.
+**Do not expect the Bazaar on day one.** It needs SkyBlock Level 7, which is 700 SkyBlock XP. The route below gives roughly 485 *(ours)*.
 
 **Three words you will read all day.** The **SkyBlock Menu** is the Nether Star in the last slot of your hotbar: it holds a crafting table, your skills, collections and quests, so you can craft anywhere. A **collection** counts how much of one item you have gathered yourself, and its tiers open recipes. A **minion** is a small helper you place on your island: it makes one item, also while you are away.
 
@@ -70,11 +72,36 @@ Do these on the way:
 
 **Put pets away properly.** Hold the pet and right-click, then summon it from the Pets menu. Use the Silverfish for mining and the Chicken for farming.
 
-The Bartender's quest goes on in the Spider's Den (Combat I), and he moves to the Tavern (-83.5 74 -135.5) after it. All other quests are in [npc-quests.md](npc-quests.md).
+The Bartender's quest goes on in the Spider's Den (next part), and he moves to the Tavern (-83.5 74 -135.5) after it. All other quests are in [npc-quests.md](npc-quests.md).
+
+### 3. Ike and the mob types: Combat VIII on the first day
+
+**Ike** pays you once for every **mob type** you kill: **1,000 Combat XP, 1,000 coins and 1 SkyBlock XP** each. There are 25 types. A Graveyard Zombie gives 5 Combat XP,
+so one new type is worth 200 of them. Talk to him early, best right after the Bartender's ten zombies.
+
+1. Take the launch pad behind the Graveyard (-144 76 -186) to the Spider's Den. It needs Combat I, which the Bartender's quest gives.
+2. Talk to **Michael** (-264.5 94.5 -284.5), then to **Ike** beside him (-260.5 94.5 -284.5), in Michael's Crib. From then on `/mobtypes` opens his list anywhere.
+3. Kill one mob of each type below. Then open `/mobtypes` and **claim: the reward does not come by itself.**
+
+| Type | Easiest mob for a new player | Health |
+| --- | --- | --- |
+| Arthropod | Splitter or Dasher Spider, low on the Spider Mound | 170 to 210 |
+| Skeletal | Flint Skeleton, by the launch pad to The End, or a Sea Archer you fish up in the Hub | 100, 75 |
+| Undead | Graveyard Zombie, or a Sea Walker you fish up in the Hub | 100, 50 |
+| Aquatic | any sea creature: the Sea Walker gives Aquatic and Undead at once | 50 |
+| Animal | Chicken, Pig or Cow in The Barn | 20 to 50 |
+| *Construct, with luck* | Outpost Protector, 5% of the sea creatures in the Hub | 150 |
+| *Cubic, only in rain* | Rain Slime, below Grandma's House in the Spider's Den. Later any Emerald Slime in the Deep Caverns | 200, from 80 |
+
+- **The first five are safe on day one.** With the Bartender's quest they make about 5,100 Combat XP, which is Combat VIII (4,425) *(ours)*. The Fishing Outpost chapters below ask for the Sea Walker and the Sea Archer anyway.
+- **Talk to Ike before you hunt.** No source says whether earlier kills count. If Undead is still open after his talk, one more zombie does it.
+- The spiders on the mound hit for 30 to 70 and you have about 100 Health. Fight one at a time, stay out of Arachne's Burrow, and bank your coins first.
+- The amounts come from one wiki page. They fit that wiki's Bingo guide, which reaches Combat X to XI in under 20 minutes this way, and our own menu recording confirms the 1 SkyBlock XP.
+- **More types follow by themselves** as you reach new islands. All 25 pay 25,000 Combat XP, more than Combat XII needs (22,425).
 
 **Deposit again** whenever you pass a banker with more than a few thousand coins. A death takes a tenth of your purse.
 
-### 3. Back home: fill the five slots
+### 4. Back home: fill the five slots
 
 Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal and two Cobblestone Minions.**
 
@@ -84,7 +111,7 @@ Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal an
 - Taking the items out gives collection progress and skill XP.
 - At NPC prices a Wheat Minion I makes 11,520 coins a day and a Cobblestone Minion I 3,086 *(ours)*. Both only if you empty them in time.
 
-### 4. The two chapter sets
+### 5. The two chapter sets
 
 | Set | Where | What you gain on day one | Guide |
 | --- | --- | --- | --- |
@@ -96,7 +123,7 @@ Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal an
 - **A bank is there too:** Banker John at 17.5 70 -257.5.
 - Iron comes after Chapter I and gold after Chapter II. The Deep Caverns open after Chapter III, the Dwarven Mines after four more chapters there. **No Mining level or enchanted items are needed for that any more.**
 
-### 5. Elizabeth, from SkyBlock Level 3
+### 6. Elizabeth, from SkyBlock Level 3
 
 She stands in the Community Center (-6.25 79 19.25), right behind the Hub spawn. Below Level 3 she sends you away.
 
@@ -129,7 +156,8 @@ A second cookie comes with the Safety First quest at Level 10, once per profile.
 | --- | --- |
 | Hub quests in the route | 2,160 |
 | Fishing Outpost chapters, after costs | 2,400 |
-| Skill levels: Fishing VI, Mining, Farming, Foraging and Combat V, Enchanting II | 15,350 |
+| Skill levels: Fishing VI, Mining, Farming and Foraging V, Combat VIII, Enchanting II | 24,350 |
+| Ike, five mob types | 5,000 |
 
 ## Dying
 
@@ -146,7 +174,7 @@ You start with 5 slots. Every new minion **type** and every new **tier** counts 
 | --- | --- | --- | --- | --- | --- | --- |
 | Extra slots | 1 | 2 | 3 | 4 | 5 | 6 |
 
-Each craft of Tier I to VI is also 1 SkyBlock XP. Only Cobblestone I gives none. See your count with `/craftedminions`.
+Each craft of Tier I to VI is also 1 SkyBlock XP. Only Cobblestone I gives none, though the game does count it as a craft. See your count with `/craftedminions`.
 
 **Fifteen easy crafts for a first day** *(ours)*:
 
@@ -202,12 +230,13 @@ One item takes two actions. Every tier needs the one before it in the middle, an
 | Ten Hub quests | 50 |
 | Fishing Outpost chapters (30), Marvin's two catches (3), the engine fitted on the Ship (5) | 38 |
 | Golemforge Chapter I and its scroll | 20 |
-| Skills: Fishing VI, four skills at V, Enchanting II | 140 |
+| Skills: Fishing VI, three skills at V, Combat VIII, Enchanting II | 155 |
+| Ike, five mob types | 5 |
 | 30 collection tiers (4 each) | 120 |
 | 40 Fairy Souls | 80 |
 | 14 minion crafts | 14 |
 | Smelting Talisman | 3 |
-| **Total** | **465, SkyBlock Level 4** |
+| **Total** | **485, SkyBlock Level 4** |
 
 This is a full day. A short evening ends near Level 2 or 3. For **Level 7**, add about 40 more souls, 30 more collection tiers, Golemforge Chapters II and III, three Common pets and two skill levels *(ours)*.
 
@@ -221,13 +250,14 @@ This is a full day. A short evening ends near Level 2 or 3. For **Level 7**, add
 
 The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of the Starter tasks open the next list.
 
-**The next days:** finish the Golemforge, get to Level 7, then follow [skyblock-level.md](skyblock-level.md), [gear-progression.md](gear-progression.md) and [making-money.md](making-money.md).
+**The next days:** finish the Golemforge, collect the [relics](npc-quests.md#spiders-den) in the Spider's Den (28 at 10,000 coins each and 30,000 at the end, Combat I is enough), get to Level 7, then follow [skyblock-level.md](skyblock-level.md), [gear-progression.md](gear-progression.md) and [making-money.md](making-money.md).
 
 ## Traps
 
 - **Old guides are wrong about mining.** Sand gives 1 Mining XP instead of 3, Smelting Touch is gone, the Blacksmith's quest is gone, and nobody asks for 15 enchanted items at the Dwarven Mines.
 - **Old guides are wrong about the Hub.** Everything before 2026-02-24 shows the old map.
 - **Ores drop raw metal.** Keep the Smelting Talisman on, or you smelt by hand.
+- **Forgetting to claim at Ike.** `/mobtypes` keeps the Combat XP and the coins until you take them.
 - **Do not sell your first stacks.** You need them for minions and storage.
 - **Nobody gives coins or items away for a "test".** Never type a password or a login code anywhere. A normal Compactor looks like a Super Compactor 3000, so read the name in a trade.
 - **Co-op members can take everything** on the island. Only invite people you know.
@@ -246,18 +276,22 @@ The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of
 | 2026-07-08 | 0.26 | Security quest with the second free cookie |
 | 2026-02-24 | 0.24.2 | New Hub, every NPC moved |
 | 2025-11-21 | | 75 free Gems on the first talk with Elizabeth |
-| 2025-08-05 | 0.23.3 | Fortune off on Private Islands |
+| 2025-08-05 | 0.23.3 | Mob types and Ike. Fortune off on Private Islands |
 
 ## For the mod
 
 - **First-day quest line** (Lucas's call). Steps the game shows clearly: quest lines in chat, minion placed, unique crafts in the Crafted Minions menu, coins in the bank, chapter tasks, SkyBlock Level 3, 5 and 7.
 - **"Full in N minutes"** for each minion from tier and storage, and one hint when a Small Storage would help.
 - **Next cheapest unique craft** with the count to the next slot is built (`items.minion_helper`).
+- **Ike hint:** from Combat I on, one line until the player has talked to him; later one when a new type waits in `/mobtypes`. The in-game guides `first_days` and `first_slayer` do not name him yet.
 - **Bank reminder** that uses the 10% rule and says the amount at risk.
 - **Elizabeth reminder** once at Level 3: Gems, cookie, slot upgrade. Later one when an upgrade is done.
 - **Old-guide guard:** our tips use only the 0.28 unlock tiers from the table above.
 
 ## Open questions
 
-- **Does the starter Cobblestone Minion count as a unique craft?** No source says so. Our list has you craft one anyway, so the total of 15 is safe.
-- **Combat V on the first day** is the slowest part of the XP table: a Graveyard Zombie pays 5 Combat XP, so it takes about 215 kills after the Bartender's 100 *(ours)*. Stop at Combat III or IV if you are short of time; the total drops by 5 or 10.
+- **Is the starter Cobblestone Minion already counted on a new profile?** Our menu recording of 2026-12-14 shows that Cobblestone I counts among the crafted minions (668 ticked tiers, and the menu says 668)
+  but pays nothing: the 668 are worth 2,043 SkyBlock XP by the price list and the game gave 2,042. That would fit a tier every profile owns from the start *(ours)*, but only a new profile can prove it
+  (`/craftedminions` before the first craft). Our list has you craft one anyway, so the total of 15 is safe.
+- **Do kills from before the first talk with Ike count?** Not written anywhere. The route avoids the question.
+- **Does the Flint Skeleton spawn by day?** The wiki's mob page names no hour, its Spider's Den page says at night. The Sea Archer and the Spider Jockey (on the upper mound, 220 Health) are Skeletal too.

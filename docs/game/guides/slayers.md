@@ -23,7 +23,7 @@ first boss.
    Voidgloom, and Voidgloom III opens Inferno. The Vampire line is apart: it is in the Rift, and
    MCW's boss page asks for a Sven III kill. The quest fees of the whole chain up to your first
    Inferno I are 138,000 coins *(ours)*. Gear is the real price.
-3. **First day:** Revenant I with an early sword, Revenant II at Combat V, then Tarantula I and II.
+3. **First day:** Revenant I with an early sword, Revenant II at Combat V (five new [mob types](first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day) get you past it), then Tarantula I and II.
    **Stop there and gear up.** Since 0.28 a Sven I has 10,000 HP and hits for 200.
 4. **Get Zombie Slayer III early.** It gives the Maddox Batphone recipe (it was Wolf Slayer III before
    0.28) and the Revenant Falchion, your first real slayer sword.
