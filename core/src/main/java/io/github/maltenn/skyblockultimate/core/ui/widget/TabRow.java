@@ -38,6 +38,7 @@ public final class TabRow extends Component {
     private boolean stop = true;
     private Function<Integer, ColorRef> tints = i -> null;
     private UiContext context;
+    private TextStyle style = TextStyle.MEDIUM;
     private Mover lineX;
     private Mover lineWidth;
 
@@ -101,15 +102,26 @@ public final class TabRow extends Component {
     }
 
     private float need(int index) {
-        return context == null ? tabs.get(index).length() * 5 : context.measurer().width(tabs.get(index), TextStyle.MEDIUM);
+        return context == null ? tabs.get(index).length() * 5 : context.measurer().width(tabs.get(index), style);
+    }
+
+    private float sum() {
+        float sum = 0;
+        for (int i = 0; i < tabs.size(); i++) {
+            sum += need(i);
+        }
+        return sum;
     }
 
     /** Where the name of each tab is, in the whole height of the row. */
     private List<Rect> names() {
         Rect b = bounds();
-        float sum = 0;
-        for (int i = 0; i < tabs.size(); i++) {
-            sum += need(i);
+        // Bold letters are wider in some looks: the light ones where all of the names fit only that way.
+        style = TextStyle.MEDIUM;
+        float sum = sum();
+        if (sum + LEAST_GAP * (tabs.size() - 1) > b.width()) {
+            style = TextStyle.BODY;
+            sum = sum();
         }
         float gap = tabs.size() < 2 ? 0
                 : Math.clamp((float) Math.floor((b.width() - sum) / (tabs.size() - 1)), LEAST_GAP, GAP);
@@ -223,10 +235,10 @@ public final class TabRow extends Component {
         if (cut) {
             out.pushClip(b.x(), b.y(), b.width(), b.height());
         }
-        float y = Math.round(b.y() + (b.height() - ctx.measurer().lineHeight(TextStyle.MEDIUM)) / 2);
+        float y = Math.round(b.y() + (b.height() - ctx.measurer().lineHeight(style)) / 2);
         for (int i = 0; i < all.size(); i++) {
             ColorRef own = tints.apply(i);
-            out.text(tabs.get(i), all.get(i).x(), y, TextStyle.MEDIUM, theme.color(own != null ? own
+            out.text(tabs.get(i), all.get(i).x(), y, style, theme.color(own != null ? own
                     : i == open ? ThemeTokens.TEXT : i == hovered ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);
         }

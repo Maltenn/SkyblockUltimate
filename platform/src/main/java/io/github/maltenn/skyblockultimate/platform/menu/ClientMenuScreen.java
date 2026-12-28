@@ -153,8 +153,7 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
     @Override
     protected void updateNarrationState(NarrationElementOutput output) {
         super.updateNarrationState(output);
-        if (minecraft != null && cross.contains((float) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
-                (float) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()))) {
+        if (over(cross)) {
             output.add(NarratedElementType.HINT, Component.literal("Close"));
         }
     }
@@ -205,14 +204,20 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
         }
     }
 
+    private static boolean over(Rect place) {
+        var client = Minecraft.getInstance();
+        return place.contains((float) client.mouseHandler.getScaledXPos(client.getWindow()),
+                (float) client.mouseHandler.getScaledYPos(client.getWindow()));
+    }
+
     /** The cross at the right of the title row, as on every sheet of ours; the chest keeps its place. */
-    void drawCross(GuiGraphicsExtractor graphics, HudHost hud, int mouseX, int mouseY) {
+    void drawCross(GuiGraphicsExtractor graphics, HudHost hud) {
         cross = Rect.EMPTY;
         var frame = broken ? null : ContainerStyle.frame(this);
         if (frame == null) return;
         Rect place = new Rect(frame.right() - CROSS - 3, frame.y() + 1, CROSS, CROSS);
         try {
-            CloseButton.paint(hud.painter().begin(graphics), hud.runtime().theme(), place, place.contains(mouseX, mouseY));
+            CloseButton.paint(hud.painter().begin(graphics), hud.runtime().theme(), place, over(place));
             cross = place;
         } catch (RuntimeException | LinkageError error) {
             broken = true;

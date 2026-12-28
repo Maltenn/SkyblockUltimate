@@ -226,7 +226,8 @@ public final class SheetFrame {
 
     private static void title(Painter out, Theme theme, TextMeasurer measure, Rect sheet, String title, String count, float room) {
         float x = sheet.x() + PAD;
-        float y = Math.round(sheet.y() + (BAR - measure.lineHeight(TextStyle.TITLE)) / 2);
+        // Its capitals stand in the middle of the bar, level with the search and the cross.
+        float y = Math.round(sheet.y() + BAR / 2 - measure.baseline(TextStyle.TITLE) + TextStyle.TITLE.size() * 0.35f);
         String shown = title;
         while (shown.length() > 1 && measure.width(shown.length() < title.length() ? shown + "…" : shown, TextStyle.TITLE) > room - x) {
             shown = shown.substring(0, shown.length() - 1);
