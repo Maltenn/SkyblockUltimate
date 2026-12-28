@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
@@ -31,7 +32,9 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
@@ -90,12 +93,13 @@ public final class SettingsPage {
     /** Lists of names can start near 300 characters and must leave room for more. */
     private static final int MAX_TEXT = 4096;
     static final float SHEET_W = 448;
-    static final float SHEET_H = 238;
+    static final float SHEET_H = 258;
     static final float WIDE_W = 544;
-    static final float WIDE_H = 276;
+    static final float WIDE_H = 300;
     static final float PAD = 8;
-    static final float BAR_H = 20;
-    /** The search field is never squeezed below this for the bar's buttons. */
+    /** A lower sheet keeps the room of the tabs for its rows; the areas are its first rows anyway. */
+    static final float TABS_FROM = 240;
+    /** The search field is never squeezed below this. */
     static final float LEAST_SEARCH = 110;
     static final float PREVIEW_W = 150;
     static final float MIN_CONTENT = 280;
@@ -113,6 +117,14 @@ public final class SettingsPage {
     static final float BRANCH = 6;
     /** The branch under a feature in the search results. */
     static final float GUIDE_RESULT = 8;
+    /**
+     * How a feature and its open settings hang together (round 17): on the lines of a tree, or as one block whose
+     * settings lie in a darker well under the feature's own face.
+     */
+    public static final Setting<String> ROWS = Setting.choice("appearance.style.setting_rows", "branch", "branch", "block");
+    /** Where a setting's name starts in such a block, and where the block starts, inside an area. */
+    private static final float BLOCK_OPTION = 26;
+    private static final float BLOCK_AT = INDENT_FEATURE - 6;
     /** More settings than this and short switches stand in two columns. */
     static final int MANY_OPTIONS = 5;
     /** How much of its control shows on a setting that counts for nothing now. It still works. */
@@ -133,9 +145,14 @@ public final class SettingsPage {
     private final SettingNeeds needs;
     private final Runnable featuresChanged;
     private final List<SettingsCatalog.Area> areas;
+    /** How many features there are to switch, for the bar. */
+    private final int features;
     private final Sheet sheet;
     private final TextField search;
     private final CloseButton close = new CloseButton();
+    private final SheetFrame frame = new SheetFrame(close);
+    /** The areas under the bar; a click opens one in the list. */
+    private final TabRow tabs;
     private final ScrollList list;
     private final QuietButton undoButton;
     private final Deque<Undo> undo = new ArrayDeque<>();
@@ -148,7 +165,7 @@ public final class SettingsPage {
     private String query = "";
     private WidgetCatalog previews;
     private Runnable onClose = () -> { };
-    /** Opens the first-launch tour; a quiet button in the bar, when set. */
+    /** Opens the first-launch tour; a quiet button in the foot, when set. */
     private Runnable tour;
     private final QuietButton tourButton = new QuietButton("Tour", () -> {
         if (tour != null) {
@@ -185,6 +202,7 @@ public final class SettingsPage {
         this.settings = Objects.requireNonNull(settings);
         this.featuresChanged = Objects.requireNonNull(featuresChanged);
         this.areas = catalog.areas();
+        this.features = areas.stream().mapToInt(a -> catalog.features(a.module()).size()).sum();
         this.needs = new SettingNeeds(catalog);
         TextEditState state = new TextEditState(64, c -> c >= ' ');
         this.search = new TextField("Search", state, this::search).hint("/").searchGlass();
@@ -192,6 +210,8 @@ public final class SettingsPage {
         this.list = new ScrollList(0, ROW_STEP, i -> shownHeight(i), i -> component(items.get(i))).gutter(GUTTER)
                 .fadeBottom(ThemeTokens.SURFACE);
         this.undoButton = new QuietButton("Undo", this::undo);
+        this.tabs = new TabRow("Area", areas.stream().map(SettingsCatalog.Area::label).toList(), -1,
+                i -> selectArea(areas.get(i).module())).noStop();
         this.sheet = new Sheet();
 
         String q = query == null ? "" : query.strip();
@@ -267,7 +287,7 @@ public final class SettingsPage {
         return null;
     }
 
-    /** The Undo button in the bar (shown after the first change). */
+    /** The Undo button at the right of the foot (shown after the first change). */
     public Component undoButton() {
         return undoButton;
     }
@@ -387,6 +407,28 @@ public final class SettingsPage {
         isList = Objects.requireNonNull(is);
         openList = Objects.requireNonNull(open);
         rebuild(false);
+    }
+
+    /** How much the mod shows; without them there is no row for it. */
+    private Presets presets;
+    /** Counts what changes on this screen, so that a row need not look at every setting again each frame. */
+    private int edits;
+
+    /** Puts the choice of a preset over the areas and in each open one that has some. */
+    public void setPresets(Presets value) {
+        presets = value;
+        rebuild(false);
+    }
+
+    /** The choice for everything ({@code null}) or for an open area, scrolled into view; for tests. */
+    PresetPicker presetPicker(String module) {
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i) instanceof PresetItem p && Objects.equals(p.area() == null ? null : p.area().module(), module)) {
+                list.reveal(i);
+                return ((PresetRow) list.row(i)).picker;
+            }
+        }
+        return null;
     }
 
     /** The button that opens the command key editor, for tests. */
@@ -634,6 +676,13 @@ public final class SettingsPage {
         }
     }
 
+    /** How much the mod shows in an area, or everywhere without one. */
+    private record PresetItem(SettingsCatalog.Area area) implements Item {
+        public String key() {
+            return area == null ? "p" : "p:" + area.module();
+        }
+    }
+
     /** An area's name over its search results. */
     private record Section(String label, boolean first) implements Item {
         public String key() {
@@ -690,13 +739,14 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> s.height();
             case AreaHead a -> AREA_STEP;
+            case PresetItem p -> sheet.narrow ? PresetPicker.NARROW_HEIGHT : PresetPicker.HEIGHT;
             case Section s -> s.first() ? FIRST_SECTION_STEP : SECTION_STEP;
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> rowHeight(f.row(), true, f.nested() ? INDENT_FEATURE : 6,
                     f.chevron() || f.nested() ? 16 : 4, linesWidth);
-            case OptionItem o -> optionHeight(o.row(), o.nested() ? INDENT_OPTION : GUIDE_RESULT + BRANCH + 6, linesWidth);
+            case OptionItem o -> optionHeight(o.row(), optionAt(o.nested()), linesWidth);
             case OptionPair p -> sheet.narrow
-                    ? optionHeight(p.left(), INDENT_OPTION, linesWidth) + optionHeight(p.right(), INDENT_OPTION, linesWidth)
+                    ? optionHeight(p.left(), optionAt(true), linesWidth) + optionHeight(p.right(), optionAt(true), linesWidth)
                     : Math.max(optionHeight(p.left(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12),
                             optionHeight(p.right(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12));
             case MoreItem m -> ROW_STEP + 2;
@@ -709,8 +759,45 @@ public final class SettingsPage {
     }
 
     /** The room each of two settings side by side has, from its name to its switch's end. */
-    private static float halfWidth(float width) {
-        return (width - 12 - INDENT_OPTION - HALF_GAP) / 2;
+    private float halfWidth(float width) {
+        return (width - 12 - optionAt(true) - HALF_GAP) / 2;
+    }
+
+    private boolean blocks() {
+        return settings.get(ROWS).equals("block");
+    }
+
+    /** Where a setting's name starts: inside an open area, or under a feature in the search results. */
+    private float optionAt(boolean nested) {
+        if (blocks()) {
+            return nested ? BLOCK_OPTION : BLOCK_OPTION - BLOCK_AT;
+        }
+        return nested ? INDENT_OPTION : GUIDE_RESULT + BRANCH + 6;
+    }
+
+    /** Whether settings follow this feature's row, also while they are closing. */
+    private boolean leads(String key) {
+        for (int i = 0; i + 1 < items.size(); i++) {
+            if (items.get(i).key().equals(key)) {
+                Item next = items.get(i + 1);
+                return next instanceof OptionItem || next instanceof OptionPair || next instanceof MoreItem;
+            }
+        }
+        return false;
+    }
+
+    /** The well of a block behind one row of settings; the {@code last} one closes the block. */
+    private static void well(DrawList out, Theme theme, float x, float y, float right, float h, boolean last) {
+        int line = theme.color(Surfaces.blocky(theme) ? ThemeTokens.PIXEL_OUTLINE : ThemeTokens.BORDER);
+        float foot = last ? 1 : 0;
+        out.fillRect(x + 1, y, right - x - 2, h - foot, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), 150));
+        out.fillRect(x, y, 1, h, 0, line);
+        out.fillRect(right - 1, y, 1, h, 0, line);
+        if (last) {
+            out.fillRect(x + 1, y + h - 1, right - x - 2, 1, 0, line);
+        } else {
+            out.fillRect(x + 4, y + h - 1, right - x - 8, 1, 0, Colors.withAlpha(theme.color(ThemeTokens.TEXT), 16));
+        }
     }
 
     /**
@@ -820,6 +907,10 @@ public final class SettingsPage {
                     : catalog.rows(query);
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
+            boolean aboutPresets = presets != null && SettingsSearch.asksForPresets(query);
+            if (aboutPresets) {
+                out.add(new PresetItem(null));
+            }
             if (!found.isEmpty()) {
                 out.add(new Results(count));
             }
@@ -832,16 +923,22 @@ public final class SettingsPage {
                     case OPTION -> out.add(new OptionItem(row, false, last));
                 }
             }
-            if (found.isEmpty()) {
+            if (found.isEmpty() && !aboutPresets) {
                 out.add(new Empty());
             }
             return out;
         }
         out.add(new Spacer("top", 2, 0));
+        if (presets != null) {
+            out.add(new PresetItem(null));
+        }
         for (SettingsCatalog.Area a : areas) {
             out.add(new AreaHead(a));
             if (!a.module().equals(area)) {
                 continue;
+            }
+            if (presets != null && presets.has(a.module())) {
+                out.add(new PresetItem(a));
             }
             List<List<SettingsCatalog.Row>> features = catalog.features(a.module());
             boolean anyOpenable = features.stream().anyMatch(f -> f.size() > 1);
@@ -875,6 +972,7 @@ public final class SettingsPage {
      * shrink on a soft spring, over the theme's {@code duration_expand}.
      */
     private void rebuild(boolean animate) {
+        edits++;
         String focusKey = focusedKey();
         List<SettingsCatalog.Row> shown = new ArrayList<>();
         List<Item> next = build(shown);
@@ -1163,6 +1261,7 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> new Blank(s);
             case AreaHead a -> new AreaRow(a.area());
+            case PresetItem p -> new PresetRow(p);
             case Section s -> new SectionRow(s);
             case Results r -> new ResultsRow(r.count());
             case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false, () -> fullHeight(f));
@@ -1205,7 +1304,8 @@ public final class SettingsPage {
     }
 
     private static boolean isSwitch(Setting<?> setting) {
-        return setting.id().value().endsWith(".enabled");
+        String id = setting.id().value();
+        return id.endsWith(".enabled") || id.startsWith("preset.");
     }
 
     /** Undo puts back what was stored, not what a remote switch-off showed in its place. */
@@ -1219,7 +1319,7 @@ public final class SettingsPage {
     }
 
     private boolean isChanged(Setting<?> setting) {
-        return !Objects.equals(settings.get(setting), setting.defaultValue());
+        return !Objects.equals(settings.get(setting), settings.presetValue(setting));
     }
 
     /** What the reset mark on a feature puts back: its switch and settings, but no text of the player's. */
@@ -1235,6 +1335,31 @@ public final class SettingsPage {
             }
         }
         return out;
+    }
+
+    private int changedIn(String module) {
+        return catalog.features(module).stream().mapToInt(f -> changedIn(f.getFirst(), f.subList(1, f.size())).size()).sum();
+    }
+
+    /** The areas a preset is for: this one, or all that have some. */
+    private List<String> presetAreas(SettingsCatalog.Area one) {
+        return one != null ? List.of(one.module())
+                : areas.stream().map(SettingsCatalog.Area::module).filter(presets::has).toList();
+    }
+
+    /** Takes another preset. What the player changed stays on top of it. */
+    private void pick(SettingsCatalog.Area one, String level) {
+        Setting<String> choice = one == null ? Presets.GLOBAL : presets.areaSetting(one.module());
+        if (undo.isEmpty() || !undo.peek().only(choice)) {
+            undo.push(undoOf(choice));
+        }
+        if (one == null) {
+            presets.pick(level);
+        } else {
+            presets.pick(one.module(), level);
+        }
+        featuresChanged.run();
+        rebuild(false);
     }
 
     /** One setting can write others (a look sets the whole style): those end as they were too. */
@@ -1279,6 +1404,7 @@ public final class SettingsPage {
         }
         Map<String, Float> before = optionHeights();
         settings.set(setting, value);
+        edits++;
         afterValueChange(setting);
         resize(before);
         sheet.relayout(); // Undo appears with the first change
@@ -1319,8 +1445,7 @@ public final class SettingsPage {
     }
 
     private <T> void reset(Setting<T> setting) {
-        T old = settings.get(setting);
-        if (Objects.equals(old, setting.defaultValue())) {
+        if (!isChanged(setting)) {
             return;
         }
         undo.push(undoOf(setting));
@@ -1386,7 +1511,7 @@ public final class SettingsPage {
             }
             case COLOR -> {
                 Setting<String> s = (Setting<String>) setting;
-                yield new ColorField(label, settings.get(s), s.defaultValue(), v -> change(s, v));
+                yield new ColorField(label, settings.get(s), settings.presetValue(s), v -> change(s, v));
             }
         };
     }
@@ -1543,7 +1668,7 @@ public final class SettingsPage {
         }
     }
 
-    private static float textY(UiContext ctx, float top, float height, TextStyle style) {
+    static float textY(UiContext ctx, float top, float height, TextStyle style) {
         return Math.round(top + (height - ctx.measurer().lineHeight(style)) / 2);
     }
 
@@ -1572,6 +1697,46 @@ public final class SettingsPage {
         }
     }
 
+    /**
+     * A feature with three of its settings under it, as {@link #ROWS} joins them: for the setup tour, {@code w} wide at
+     * 0, 0. Returns its height.
+     */
+    public static float rowsSample(DrawList out, UiContext ctx, boolean block, float w) {
+        Theme theme = ctx.theme();
+        float top = 0;
+        Surfaces.control(out, theme, Surfaces.Kind.RAISED, 1, 1, w - 2, FEATURE_STEP - 3, 1, 0,
+                theme.color(ThemeTokens.SURFACE_RAISED));
+        out.text("Event timers", 8, 5, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        out.text("Counts down to what comes next", 8, 16, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+        sampleSwitch(out, ctx, w - 6, 6, true);
+        top += FEATURE_STEP;
+        String[] names = {"Warn me before", "Play a sound", "Hide in a dungeon"};
+        float label = block ? BLOCK_OPTION - BLOCK_AT : GUIDE_RESULT + BRANCH + 6;
+        for (int i = 0; i < names.length; i++) {
+            boolean last = i == names.length - 1;
+            if (block) {
+                float from = i == 0 ? top - 2 : top;
+                well(out, theme, 0, from, w, top + ROW_STEP - from, last);
+            } else {
+                float across = Math.round(top + ROW_STEP / 2);
+                guide(out, theme, GUIDE_RESULT, top, last ? across + 1 - top : ROW_STEP);
+                out.fillRect(GUIDE_RESULT + 1, across, BRANCH, 1, 0,
+                        Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
+            }
+            out.text(names[i], label, top + 5, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            sampleSwitch(out, ctx, w - 6, top + 1, i < 2);
+            top += ROW_STEP;
+        }
+        return top;
+    }
+
+    private static void sampleSwitch(DrawList out, UiContext ctx, float right, float y, boolean on) {
+        Toggle toggle = new Toggle("", on, ignored -> { }, true);
+        Size size = toggle.measure(ctx, Constraints.UNBOUNDED);
+        toggle.setBounds(new Rect(right - size.width(), y, size.width(), size.height()), ctx);
+        toggle.paint(out, ctx);
+    }
+
     /** The tree's vertical guide line through a row (1 px, the accent faintly). */
     private static void guide(DrawList out, Theme theme, float x, float y, float h) {
         int accent = theme.color(ThemeTokens.ACCENT);
@@ -1583,25 +1748,26 @@ public final class SettingsPage {
     /** The whole screen: the sheet with the search bar, the list and the preview. */
     private final class Sheet extends Component {
         Rect sheetRect = Rect.EMPTY;
-        Rect barRect = Rect.EMPTY;
         Rect previewRect;
         boolean narrow;
         boolean wide;
+        boolean tabbed;
         UiContext context;
         private final List<Component> kids = new ArrayList<>();
 
         Sheet() {
             kids.add(adopt(search));
+            kids.add(adopt(tabs));
             kids.add(adopt(list));
+            kids.add(adopt(studioButton));
+            kids.add(adopt(keysButton));
+            kids.add(adopt(soundsButton));
+            kids.add(adopt(hudButton));
+            kids.add(adopt(tourButton));
+            kids.add(adopt(recentButton));
+            kids.add(adopt(changedButton));
             kids.add(adopt(undoButton));
             kids.add(adopt(close));
-            kids.add(adopt(tourButton));
-            kids.add(adopt(soundsButton));
-            kids.add(adopt(keysButton));
-            kids.add(adopt(studioButton));
-            kids.add(adopt(hudButton));
-            kids.add(adopt(changedButton));
-            kids.add(adopt(recentButton));
         }
 
         @Override
@@ -1616,6 +1782,9 @@ public final class SettingsPage {
         }
 
         private boolean visible(Component c) {
+            if (c == tabs) {
+                return tabbed;
+            }
             if (c == undoButton) {
                 return canUndo();
             }
@@ -1656,32 +1825,31 @@ public final class SettingsPage {
             wide = v.width() >= WIDE && v.height() >= 300;
             float margin = narrow ? 8 : 16;
             float w = Math.max(0, Math.min(wide ? WIDE_W : SHEET_W, v.width() - 2 * margin));
-            float h = Math.max(0, Math.min(wide ? WIDE_H : SHEET_H, v.height() - 2 * margin));
+            float h = Math.max(0, Math.min(wide ? WIDE_H : SHEET_H, v.height() - 12));
             float x = Math.round(v.x() + (v.width() - w) / 2);
             float y = Math.round(v.y() + (v.height() - h) / 2);
             sheetRect = new Rect(x, y, w, h);
-            float top = y + 6;
-            float contentX = x + PAD;
-            float contentRight = x + w - PAD;
-            close.setBounds(new Rect(x + w - 6 - 20, top, 20, 20), ctx);
-            float buttonsW = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, recentButton, changedButton)) {
-                if (visible(button)) {
-                    float bw = button.measure(ctx, Constraints.UNBOUNDED).width();
-                    button.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - bw, top + 1, bw, 18), ctx);
-                    buttonsW += bw + 4;
+            tabbed = h >= TABS_FROM && areas.size() > 1;
+            frame.place(sheetRect, tabbed ? tabs : null, true, ctx);
+            frame.bar("Settings", features == 0 ? "" : Integer.toString(features), search, List.of(), ctx);
+            int open = -1;
+            for (int i = 0; i < areas.size() && query.isEmpty(); i++) {
+                if (areas.get(i).module().equals(area)) {
+                    open = i;
                 }
             }
-            float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
-            undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - undoW, top + 1, undoW, 18), ctx);
-            if (canUndo()) {
-                buttonsW += undoW + 4;
+            tabs.show(open);
+            List<QuietButton> usual = new ArrayList<>();
+            for (QuietButton button : List.of(studioButton, keysButton, soundsButton, hudButton, tourButton, recentButton,
+                    changedButton)) {
+                if (visible(button)) {
+                    usual.add(button);
+                }
             }
-            float room = w - 2 * PAD - 24 - buttonsW;
-            float searchW = narrow ? room : Math.min(room, Math.min(200, Math.round((w - 2 * PAD) * 0.45f)));
-            search.setBounds(new Rect(contentX, top, searchW, BAR_H), ctx);
-            barRect = new Rect(x, y, w, top + BAR_H + 6 - y);
-            float listTop = barRect.bottom();
+            frame.foot(usual, canUndo() ? undoButton : null, null, ctx);
+            float contentX = x + PAD;
+            float contentRight = x + w - PAD;
+            float listTop = y + SheetFrame.BAR + (tabbed ? SheetFrame.TABS : 0) + 1;
             previewRect = null;
             // No card to show, no window: an empty window would be the largest shape on screen
             // (density first), so the content keeps the width instead.
@@ -1691,9 +1859,7 @@ public final class SettingsPage {
                 previewRect = new Rect(px, listTop + 2, PREVIEW_W, 0); // height below
             }
             float contentW = Math.max(0, contentRight - contentX);
-            // Round 8: the list reaches the sheet's foot. What a strip under it used to say is on the
-            // rows themselves, and Undo sits in the bar.
-            float listBottom = y + h - 2;
+            float listBottom = frame.foot().y();
             if (contentW != linesWidth || ctx.theme() != linesTheme) {
                 linesWidth = contentW;
                 linesTheme = ctx.theme();
@@ -1705,7 +1871,7 @@ public final class SettingsPage {
             list.setBounds(new Rect(contentX, listTop, contentW + GUTTER, Math.max(0, listBottom - listTop)), ctx);
             if (previewRect != null) {
                 previewRect = new Rect(previewRect.x(), previewRect.y(), PREVIEW_W,
-                        Math.max(0, y + h - PAD - previewRect.y()));
+                        Math.max(0, listBottom - 6 - previewRect.y()));
             }
             if (pendingReveal != null && list.bounds().height() > 0) {
                 String id = pendingReveal;
@@ -1715,34 +1881,34 @@ public final class SettingsPage {
         }
 
         /**
-         * The bar keeps the same four buttons whatever is open or searched. Only a window too small for all of
-         * them beside the search shows each where it belongs: the tour with Appearance, the others with
+         * The foot keeps the same four buttons whatever is open or searched. Only a window too small for all of
+         * them shows each where it belongs: the tour with Appearance, the others with
          * Everyday or a search for them.
          */
         private boolean showsAll() {
             if (context == null) {
                 return true;
             }
-            return barRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= LEAST_SEARCH;
+            return footRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= 0;
         }
 
-        /** What the search field and the buttons beside it share. */
-        private float barRoom() {
+        /** What the buttons share, the gap after the last one included. */
+        private float footRoom() {
             float margin = bounds().width() < NARROW ? 8 : 16;
-            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD - 24;
+            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD + 5;
         }
 
         private float width(QuietButton... buttons) {
             float sum = 0;
             for (QuietButton button : buttons) {
-                sum += button.measure(context, Constraints.UNBOUNDED).width() + 4;
+                sum += SheetFrame.footWidth(button, context);
             }
             return sum;
         }
 
         /**
-         * "HUD editor" and "Changed" join the bar only for the plain list of areas and a search for the HUD. Where
-         * they leave the search no room, the tour makes way, then the studio; every area still has both.
+         * "HUD editor" and "Changed" join the foot only for the plain list of areas and a search for the HUD. Where
+         * all of them do not fit, the tour makes way, then the studio; every area still has both.
          */
         private boolean makesWay(QuietButton button) {
             boolean hud = showsHud();
@@ -1752,10 +1918,14 @@ public final class SettingsPage {
             if (context == null || !hud && !changed && !said) {
                 return false;
             }
-            float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
+            float left = footRoom() - width(soundsButton, keysButton, studioButton)
                     - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0)
-                    - (said ? width(recentButton) : 0) - (canUndo() ? width(undoButton) : 0);
+                    - (said ? width(recentButton) : 0) - undoRoom();
             return left < (button == tourButton ? width(tourButton) : 0);
+        }
+
+        private float undoRoom() {
+            return canUndo() ? Math.max(53, width(undoButton)) : 0;
         }
 
         private boolean belongs(String... words) {
@@ -1795,8 +1965,8 @@ public final class SettingsPage {
             if (area != null || context == null) {
                 return false;
             }
-            float left = sheetRect.width() - 2 * PAD - 24 - LEAST_SEARCH - width(recentButton);
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton, undoButton)) {
+            float left = footRoom() - width(recentButton) - undoRoom();
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
                 if (visible(button)) {
                     left -= width(button);
                 }
@@ -1961,7 +2131,7 @@ public final class SettingsPage {
             }
             Rect v = bounds();
             if (previewRect == null) {
-                surface(out, theme, s);
+                Surfaces.spotlit(out, theme, s, theme.color(ThemeTokens.SURFACE));
             } else {
                 // The preview window is a hole in the sheet: the blurred world shows through it.
                 Rect p = previewRect;
@@ -1974,12 +2144,13 @@ public final class SettingsPage {
                 for (Rect band : bands) {
                     if (band.width() > 0 && band.height() > 0) {
                         out.pushClip(band.x(), band.y(), band.width(), band.height());
-                        surface(out, theme, s);
+                        Surfaces.spotlit(out, theme, s, theme.color(ThemeTokens.SURFACE));
                         out.popClip();
                     }
                 }
                 preview(out, ctx, p);
             }
+            frame.paintBands(out, ctx);
             for (Component c : children()) {
                 c.paint(out, ctx);
             }
@@ -2010,46 +2181,6 @@ public final class SettingsPage {
                 }
             }
             return null;
-        }
-
-        /**
-         * Shadow, lit fill, key light, the raised search bar band with its 1 gp shade, signature
-         * highlight, bottom shade and glass edge.
-         */
-        private void surface(DrawList out, Theme theme, Rect s) {
-            float radius = theme.number(ThemeTokens.RADIUS_LARGE, 5);
-            Surfaces.sheetShadow(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-            Surfaces.fill(out, theme, Surfaces.Kind.SURFACE, s.x(), s.y(), s.width(), s.height(), radius,
-                    theme.color(ThemeTokens.SURFACE));
-            keyLight(out, theme, s);
-            Rect b = barRect;
-            if (b.height() > 0) {
-                out.pushClip(b.x(), b.y(), b.width(), b.height());
-                Surfaces.fill(out, theme, Surfaces.Kind.RAISED, b.x(), b.y(), b.width(), b.height() + 2 * radius, radius,
-                        theme.color(ThemeTokens.SURFACE_RAISED));
-                out.popClip();
-                out.fillRect(b.x() + 1, b.bottom() - 1, b.width() - 2, 1, 0, theme.color(ThemeTokens.SHADE_SIDEBAR));
-            }
-            Surfaces.signatureHighlight(out, theme, s.x(), s.y(), s.width(), radius);
-            Surfaces.bottomShade(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-            Surfaces.glassEdge(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-        }
-
-        /**
-         * The key light (4.5.6): one soft static light falling from the sheet's top edge, about 30 %
-         * across, over the fill and under the content.
-         */
-        private void keyLight(DrawList out, Theme theme, Rect s) {
-            int light = theme.color(ThemeTokens.KEY_LIGHT);
-            if (light >>> 24 == 0) {
-                return;
-            }
-            float cx = s.x() + s.width() * 0.3f;
-            float half = s.width() * 0.18f;
-            float spread = s.height() * 0.62f;
-            out.pushClip(s.x() + 1, s.y() + 1, s.width() - 2, s.height() - 2);
-            out.shadow(cx - half, s.y() - 2, 2 * half, 2, 1, spread, 0, light);
-            out.popClip();
         }
 
         /**
@@ -2409,6 +2540,69 @@ public final class SettingsPage {
         }
     }
 
+    /** The choice of a preset, over the areas or first in an open one. */
+    private final class PresetRow extends ClippedRow {
+        private final PresetItem model;
+        private final PresetPicker picker;
+        private int counted = -1;
+        private int count;
+
+        PresetRow(PresetItem model) {
+            this.model = model;
+            SettingsCatalog.Area one = model.area();
+            String line = one == null ? "How much the mod shows"
+                    : presets.apart(one.module()) ? "Only this area"
+                    : "Same as everywhere";
+            picker = adopt(new PresetPicker(one == null ? "" : one.label(), one == null ? Presets.LEVELS : Presets.AREA_LEVELS,
+                    one == null ? presets.global() : presets.level(one.module()), line, one == null ? 6 : INDENT_FEATURE,
+                    sheet.narrow, level -> pick(one, level), this::changes, this::putBack, one == null));
+        }
+
+        /** How many settings the player has at something else than the preset. */
+        private int changes() {
+            if (counted != edits) {
+                counted = edits;
+                count = presetAreas(model.area()).stream().mapToInt(SettingsPage.this::changedIn).sum();
+            }
+            return count;
+        }
+
+        private void putBack() {
+            List<Setting<?>> all = new ArrayList<>();
+            for (String module : presetAreas(model.area())) {
+                catalog.features(module).forEach(f -> all.addAll(changedIn(f.getFirst(), f.subList(1, f.size()))));
+            }
+            if (!all.isEmpty()) {
+                resetAll(all);
+            }
+        }
+
+        @Override
+        float full() {
+            return fullHeight(model);
+        }
+
+        @Override
+        public List<Component> children() {
+            return List.of(picker);
+        }
+
+        @Override
+        protected void arrange(UiContext ctx) {
+            Rect b = bounds();
+            picker.setBounds(new Rect(b.x(), b.y(), b.width(), full()), ctx);
+        }
+
+        @Override
+        void paintRow(DrawList out, UiContext ctx) {
+            if (model.area() != null) {
+                Rect b = bounds();
+                guide(out, ctx.theme(), b.x() + GUIDE_AREA, b.y(), b.height());
+            }
+            picker.paint(out, ctx);
+        }
+    }
+
     /** "Results" over the search results. */
     private final class ResultsRow extends ClippedRow {
         /** Only read out: on screen the rows speak for themselves. */
@@ -2465,7 +2659,8 @@ public final class SettingsPage {
         @Override
         public void paint(DrawList out, UiContext ctx) {
             Rect b = bounds();
-            String none = SettingsSearch.asksForChanges(query) ? "Nothing changed: every setting is at its default"
+            String none = SettingsSearch.asksForChanges(query) ? presets == null ? "Nothing changed: every setting is at its default"
+                    : "Nothing changed: every setting is as your preset has it"
                     : "Nothing found. Try one word, like pet or chat";
             out.text(fit(ctx, none, TextStyle.BODY, b.width() - 12), b.x() + 6, b.y() + 8, TextStyle.BODY, ctx.theme().color(ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);
@@ -2483,11 +2678,13 @@ public final class SettingsPage {
             this.model = model;
             left = adopt(new SettingRow(model.left(), false, false, false, true, model.last(), () -> height(model.left())));
             right = adopt(new SettingRow(model.right(), false, false, false, true, model.last(), () -> height(model.right())));
+            left.paired = true;
+            right.paired = true;
         }
 
         /** Side by side both are as tall as the taller one, so their switches stand level. */
         private float height(SettingsCatalog.Row row) {
-            return sheet.narrow ? optionHeight(row, INDENT_OPTION, linesWidth) : fullHeight(model);
+            return sheet.narrow ? optionHeight(row, optionAt(true), linesWidth) : fullHeight(model);
         }
 
         @Override
@@ -2512,16 +2709,21 @@ public final class SettingsPage {
                 return;
             }
             // Both switches end where the full rows' switches would, seen from their own half.
-            float start = b.x() + INDENT_OPTION;
+            float start = b.x() + optionAt(true);
             float half = (b.right() - 12 - start - HALF_GAP) / 2;
             right.half = true;
             left.stacked = false;
-            left.setBounds(new Rect(b.x(), b.y(), INDENT_OPTION + half + 12, b.height()), ctx);
+            left.setBounds(new Rect(b.x(), b.y(), optionAt(true) + half + 12, b.height()), ctx);
             right.setBounds(new Rect(start + half + HALF_GAP, b.y(), b.right() - start - half - HALF_GAP, b.height()), ctx);
         }
 
         @Override
         public void paint(DrawList out, UiContext ctx) {
+            if (blocks() && bounds().height() > 1) {
+                Rect b = bounds();
+                guide(out, ctx.theme(), b.x() + GUIDE_AREA, b.y(), b.height());
+                well(out, ctx.theme(), b.x() + BLOCK_AT, b.y(), b.right(), b.height(), model.last());
+            }
             left.paint(out, ctx);
             right.paint(out, ctx);
         }
@@ -2595,16 +2797,21 @@ public final class SettingsPage {
                 repaint();
             }
             guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
-            float x = b.x() + GUIDE_FEATURE;
-            float across = Math.round(line + ROW_HEIGHT / 2);
-            guide(out, theme, x, b.y(), more ? b.height() : Math.max(0, across + 1 - b.y()));
-            out.fillRect(x + 1, across, BRANCH, 1, 0,
-                    Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
-            float labelX = b.x() + INDENT_OPTION;
+            if (blocks()) {
+                well(out, theme, b.x() + BLOCK_AT, b.y(), b.right(), b.height(), !more);
+            } else {
+                float x = b.x() + GUIDE_FEATURE;
+                float across = Math.round(line + ROW_HEIGHT / 2);
+                guide(out, theme, x, b.y(), more ? b.height() : Math.max(0, across + 1 - b.y()));
+                out.fillRect(x + 1, across, BRANCH, 1, 0,
+                        Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
+            }
+            float labelX = b.x() + optionAt(true);
+            float edge = blocks() ? b.right() - 3 : b.right();
             if (feel.light() > 0.02f) {
                 float before = out.fade(1);
                 out.fade(before * feel.light());
-                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, labelX - 5, top() + 1, b.right() - labelX + 5,
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, labelX - 5, top() + 1, edge - labelX + 5,
                         full() - 3, 1, Math.max(0, feel.offset(Surfaces.pixel(theme))),
                         theme.color(ThemeTokens.SURFACE_HOVER));
                 out.fade(before);
@@ -2613,7 +2820,7 @@ public final class SettingsPage {
                     theme.color(isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             chevron(out, theme, b.right() - 9, line + ROW_HEIGHT / 2, more ? 1 : 0, theme.color(ThemeTokens.ACCENT_TEXT));
             if (focusVisible()) {
-                Marks.focusRingInside(out, theme, labelX - 5, top() + 1, b.right() - labelX + 5, full() - 3,
+                Marks.focusRingInside(out, theme, labelX - 5, top() + 1, edge - labelX + 5, full() - 3,
                         theme.number(ThemeTokens.RADIUS, 3));
             }
         }
@@ -2678,6 +2885,8 @@ public final class SettingsPage {
         private boolean half;
         /** The first of two settings under each other on a narrow screen: the branch goes on. */
         private boolean stacked;
+        /** One of two settings that share a row, which draws the block's well for both. */
+        private boolean paired;
 
         SettingRow(SettingsCatalog.Row model, boolean featureRow, boolean openable, boolean chevron, boolean nested,
                 boolean last, java.util.function.Supplier<Float> height) {
@@ -2799,9 +3008,9 @@ public final class SettingsPage {
         private float labelX() {
             Rect b = bounds();
             if (!nested) {
-                return b.x() + (featureRow ? 6 : GUIDE_RESULT + BRANCH + 6);
+                return b.x() + (featureRow ? 6 : optionAt(false));
             }
-            return b.x() + (half ? HALF_GAP : featureRow ? INDENT_FEATURE : INDENT_OPTION);
+            return b.x() + (half ? HALF_GAP : featureRow ? INDENT_FEATURE : optionAt(true));
         }
 
         @Override
@@ -2850,7 +3059,7 @@ public final class SettingsPage {
                 int n = changedIn(model, options).size();
                 return n == 1 ? "Put 1 change back" : "Put " + n + " changes back";
             }
-            String standard = SettingText.standard(model.setting(), catalog);
+            String standard = SettingText.standard(model.setting(), settings, catalog);
             return standard.isEmpty() ? "Back to empty" : "Back to " + standard;
         }
 
@@ -2920,7 +3129,13 @@ public final class SettingsPage {
             if (nested && !half) {
                 guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
             }
-            if (!featureRow && !half) {
+            boolean block = blocks();
+            float blockX = b.x() + (nested ? BLOCK_AT : 0);
+            boolean joined = block && featureRow && leads(key());
+            if (block && !featureRow && !paired) {
+                well(out, theme, blockX, b.y(), b.right(), b.height(), last);
+            }
+            if (!block && !featureRow && !half) {
                 // The branch: down from the feature, across to this setting, and no further after the last one.
                 float x = b.x() + (nested ? GUIDE_FEATURE : GUIDE_RESULT);
                 float across = Math.round(lineTop() + ROW_HEIGHT / 2);
@@ -2943,9 +3158,19 @@ public final class SettingsPage {
             } else if (feel.light() > 0.02f) {
                 float before = out.fade(1);
                 out.fade(before * feel.light());
-                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1, b.right() - fillX, rowH - 1, 1,
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1,
+                        b.right() - fillX - (block && !featureRow ? 3 : 0), rowH - 1, 1,
                         sink, theme.color(ThemeTokens.SURFACE_HOVER));
                 out.fade(before);
+            }
+            if (joined) {
+                float foot = top + rowH;
+                if (!Surfaces.blocky(theme)) {
+                    out.strokeRect(blockX, top, b.right() - blockX, rowH + 1, 1, 0, theme.color(ThemeTokens.BORDER));
+                }
+                if (b.bottom() > foot) {
+                    well(out, theme, blockX, foot, b.right(), b.bottom() - foot, false);
+                }
             }
             float labelX = labelX();
             float room = control.bounds().x() - 8 - (changed() ? 16 : 0) - labelX;

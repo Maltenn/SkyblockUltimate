@@ -1107,7 +1107,7 @@
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
             "Open a busy product, hold Shift on it later",
-            "Keep a product open until Prices update reaches 0:00"
+            "Keep a product open until Prices update reaches 0s"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -2241,7 +2241,7 @@
             "Type /sbu paths"
           ],
           "judge": [
-            "The first line is dashed, on the ground, around walls",
+            "The first line is hollow dots, on the ground, around walls",
             "The line goes round the building the way you walked, solid",
             "It never crosses the gap as a solid line",
             "Parts you have not walked are faint"
@@ -7704,7 +7704,7 @@
           "where": "Galatea, with a lasso",
           "todo": [
             "Open your Hunting Box and the Attribute Menu",
-            "Press F7 over two shards you can catch here",
+            "Press F9 over two shards you can catch here",
             "Hover a line of the goal list, click one",
             "Catch one of them, then warp",
             "Syphon one of them"
@@ -9555,7 +9555,8 @@
           "title": "Dungeon copilot",
           "where": "Full F1+ run, any class (try F6/F7 or Master Mode)",
           "todo": [
-            "Watch the line from the countdown to the chest",
+            "Watch the step at the top from countdown to chest",
+            "Turn until the arrow under the crosshair goes",
             "Be the last to ready up once",
             "Pick up a key and open its door",
             "Leave a puzzle open and check the line",
@@ -9567,6 +9568,7 @@
             "chat.dungeon.countdown exact wording and rank prefix",
             "chat.dungeon.ready exact wording and rank prefix",
             "Every shown step was something you could do right then",
+            "The arrow points at the mark, and nothing covers a fight",
             "No line while waiting or in the boss without an objective",
             "Score steps disappear once the target is met",
             "The way back it named worked, and the line then went",
@@ -9585,7 +9587,7 @@
           "title": "Speedrun role",
           "where": "Full run in a party, F7 best, with your usual class",
           "todo": [
-            "Read your role on the Next card before the start",
+            "Read your role at the top before the start",
             "Follow the line and the mark on the dungeon map",
             "Try /sbu role rush, then /sbu role auto",
             "On F7, read your line in each boss phase",
@@ -9620,7 +9622,7 @@
           "optional": true,
           "todo": [
             "Record with /sbu record",
-            "Read the Next card in every phase",
+            "Read the step at the top in every phase",
             "Compare each countdown with your first real hit",
             "Let your ultimate become ready before the boss"
           ],
@@ -9889,7 +9891,7 @@
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
-            "First visit: follow the dashed line to a secret",
+            "First visit: follow the hollow dots to a secret",
             "Same room again: follow the solid line",
             "Stand at a hidden wall or closed gate, then open it",
             "Type /sbu room route",
@@ -9901,7 +9903,7 @@
             "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "First visits: each marked secret is where it says",
-            "The dashed line never goes through a wall",
+            "The dots never go through a wall",
             "At a closed wall it ends, and leads on once it opens",
             "The solid line is your last way, without its detours",
             "Etherwarp and pearl spots are where you landed",
@@ -12304,7 +12306,7 @@
           "judge": [
             "Verify the egg perk and a single reminder",
             "Same tune, quieter through the last two seconds",
-            "Wait resets to 0:30 and clears on a stray or expiry",
+            "Wait resets to 30s and clears on a stray or expiry",
             "Tooltips stay clear and closing always works"
           ],
           "features": [

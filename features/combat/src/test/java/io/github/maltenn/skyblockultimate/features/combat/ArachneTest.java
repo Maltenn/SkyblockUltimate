@@ -174,7 +174,7 @@ class ArachneTest {
         chat(CRYSTAL);
         assertEquals(37L, events.get("arachne.summoning").getFirst().get("seconds"));
         assertTrue(shapes().contains(new Shape.Label(ArachneCountdown.ALTAR,
-                "Arachne 0:21–0:37", 0xffffffff, false, false)));
+                "Arachne 21s–37s", 0xffffffff, false, false)));
         now = 3000;
         game.kernel().events().post(new ParticleSeen("minecraft:dust", ArachneCountdown.ALTAR, now));
         now = 4000;
@@ -201,7 +201,7 @@ class ArachneTest {
         chat(DOWN);
         chat("                 Your Damage: 1,155,000 (Position #1)");
         assertEquals(true, events.get("arachne.down").getFirst().get("new_best"));
-        assertTrue(game.alerts().contains("chat [SBU] Arachne (Crystal) 1:42 · new best! · #1 · 1,155,000 damage"),
+        assertTrue(game.alerts().contains("chat [SBU] Arachne (Crystal) 1m 42s · new best! · #1 · 1,155,000 damage"),
                 game.alerts().toString());
         for (long duration : List.of(90000L, 110000L)) {
             chat(START);
@@ -212,7 +212,7 @@ class ArachneTest {
         }
         now += 16000;
         game.ticks(20);
-        assertTrue(game.alerts().contains("chat [SBU] Arachne (Crystal) 1:50 · best 1:30"));
+        assertTrue(game.alerts().contains("chat [SBU] Arachne (Crystal) 1m 50s · best 1m 30s"));
         now += 14000;
         game.ticks(20);
         assertEquals(Element.EMPTY, content(values));
@@ -373,7 +373,7 @@ class ArachneTest {
         }
         chat(AreaBosses.CALLING.examples().getFirst());
         assertEquals(17L, values.get(COUNTDOWN_SECONDS).orElseThrow());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Arachne 0:17")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Arachne 17s")));
         chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b12");
         assertTrue(values.get(STATE).isEmpty());
         chat(AreaBosses.CALLING.examples().getFirst());
@@ -402,7 +402,7 @@ class ArachneTest {
     void theCardNamesWhatComesNextInEveryPhase() {
         assertEquals("", card());
         chat(CRYSTAL);
-        assertTrue(card().contains("Arrives in  0:21–0:37"), card());
+        assertTrue(card().contains("Arrives in  21s–37s"), card());
         now = 21000;
         chat(START);
         read(BOSS.replace("100k/", "62k/"));
@@ -418,7 +418,7 @@ class ArachneTest {
         now += 90_000;
         chat(DOWN);
         chat("                 Your Damage: 1,155,000 (Position #1)");
-        for (String part : List.of("Killed in  1:30", "| New best |", "Best time  1:30", "Damage  1,155,000", "Damage place  #1"))
+        for (String part : List.of("Killed in  1m 30s", "| New best |", "Best time  1m 30s", "Damage  1,155,000", "Damage place  #1"))
             assertTrue(card().contains(part), part + " in " + card());
     }
 

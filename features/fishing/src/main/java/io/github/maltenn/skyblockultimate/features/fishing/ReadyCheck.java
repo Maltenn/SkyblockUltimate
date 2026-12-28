@@ -355,7 +355,7 @@ public final class ReadyCheck implements Feature {
     }
 
     private void warn(String title, String chat, String labels, String fixes) {
-        alerts.toast(title, labels, 6);
+        alerts.notice("minecraft:fishing_rod", title + " · " + labels, 6);
         if (settings.get(CHAT)) alerts.chat(chat + " · " + labels, fixes);
         String sound = settings.get(SOUND);
         if (!sound.equals("none")) alerts.sound(Alerts.Sound.valueOf(sound.toUpperCase(Locale.ROOT)));

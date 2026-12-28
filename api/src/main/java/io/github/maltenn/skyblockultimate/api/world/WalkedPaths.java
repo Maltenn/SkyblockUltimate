@@ -141,9 +141,8 @@ public interface WalkedPaths {
     record Route(List<Vec3> points, boolean joined, Vec3 target, List<Ground> ground) {
         public static final Route NONE = new Route(List.of(), false, null);
         private static final int DRAWN = 48;
-        private static final double LIFT = 0.6;
-        /** The part of a mapped step that is left open at each end, so that it reads as a dashed line. */
-        private static final double OPEN = 0.2;
+        /** How far the line runs above the ground. */
+        public static final double LIFT = 0.6;
 
         public Route {
             points = List.copyOf(points);
@@ -176,9 +175,14 @@ public interface WalkedPaths {
             return (argb >>> 24) / 3 << 24 | argb & 0xffffff;
         }
 
+        /** From the player to {@link #first}, faint where that stretch is unknown. */
+        public Shape.Guide lead(int argb, boolean throughWalls) {
+            return new Shape.Guide(first(), false, firm() ? argb : faint(argb), throughWalls, firm() ? ground.getFirst() : Ground.LEAP);
+        }
+
         /**
-         * Lines along the next stretch, always hidden by blocks in front, then a faint straight one to the target.
-         * Walked ground is solid, mapped ground dashed, a leap faint.
+         * Steps along the next stretch, always hidden by blocks in front, then a faint straight line to the target.
+         * Each step says what it is made of, so that walked and mapped ground look different; a leap is faint.
          *
          * @param throughWalls whether that last, unknown part shows through blocks
          */
@@ -189,19 +193,12 @@ public interface WalkedPaths {
             Vec3 from = first();
             for (int i = 1; i < shown; i++) {
                 Vec3 to = points.get(i).add(0, LIFT, 0);
-                lines.add(switch (ground.get(i)) {
-                    case WALKED -> new Shape.Line(from, to, argb, false);
-                    case MAPPED -> new Shape.Line(between(from, to, OPEN), between(from, to, 1 - OPEN), argb, false);
-                    case LEAP -> new Shape.Line(from, to, faint(argb), false);
-                });
+                Ground step = ground.get(i);
+                lines.add(new Shape.Line(from, to, step == Ground.LEAP ? faint(argb) : argb, false, step));
                 from = to;
             }
-            if (shown == points.size()) lines.add(new Shape.Line(from, target, faint(argb), throughWalls));
+            if (shown == points.size()) lines.add(new Shape.Line(from, target, faint(argb), throughWalls, Ground.LEAP));
             return List.copyOf(lines);
-        }
-
-        private static Vec3 between(Vec3 a, Vec3 b, double t) {
-            return a.add((b.x() - a.x()) * t, (b.y() - a.y()) * t, (b.z() - a.z()) * t);
         }
     }
 }

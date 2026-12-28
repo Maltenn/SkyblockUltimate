@@ -178,7 +178,7 @@ class CrimsonMinibossesTest {
         assertEquals(126L, value("bladesoul_seconds"));
         assertEquals(true, killed.getLast().get("learned"));
         settings.set(SHOW_UNKNOWN, false);
-        assertEquals(Ui.card("Minibosses", Ui.row("Bladesoul", "in 1:53–2:06", Tone.NEUTRAL)), content(values));
+        assertEquals(Ui.card("Minibosses", Ui.row("Bladesoul", "in 1m 53s–2m 6s", Tone.NEUTRAL)), content(values));
         game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "hub", null));
         visit("mini1A", "Stronghold");
         assertEquals(1L, value("learned"));
@@ -204,13 +204,13 @@ class CrimsonMinibossesTest {
         advance(5);
         chat(DOWN);
         read("Magma Boss", 5);
-        assertEquals(List.of("chat [SBU] Bladesoul down, back in about 5:00"), game.alerts());
+        assertEquals(List.of("chat [SBU] Bladesoul down, back in about 5m"), game.alerts());
         assertEquals(Ui.card("Minibosses", Ui.row("Magma Boss", "Alive", Tone.SUCCESS),
-                Ui.row("Ashfang", "in ~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~5:00", Tone.NEUTRAL),
+                Ui.row("Ashfang", "in ~1m 55s", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~5m", Tone.NEUTRAL),
                 Ui.row("Mage Outlaw", "Not seen", Tone.NEUTRAL), Ui.row("Barbarian Duke X", "Not seen", Tone.NEUTRAL)),
                 content(values));
         advance(285);
-        assertEquals("chat [SBU] Bladesoul respawns in about 0:15", game.alerts().getLast());
+        assertEquals("chat [SBU] Bladesoul respawns in about 15s", game.alerts().getLast());
     }
 
     @Test

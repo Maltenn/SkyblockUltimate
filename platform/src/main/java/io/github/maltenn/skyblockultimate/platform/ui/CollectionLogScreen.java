@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
  * settings screen: the page lives in {@code core.collection} and is tested there; this screen
  * blurs the world, forwards input and follows the live log while it is open.
  */
-public final class CollectionLogScreen extends net.minecraft.client.gui.screens.Screen {
+public final class CollectionLogScreen extends net.minecraft.client.gui.screens.Screen implements ClearsCards {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static CollectionLogPage.Memory memory;
 

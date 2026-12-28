@@ -307,9 +307,9 @@ public final class ItemKeys {
 
     private void registerGoal(KeyMapping.Category category) {
         try {
-            // Vanilla 26.4 binds F1 to F6 and F11, and the Bazaar key is F8.
+            // Vanilla 26.4 binds F1 to F6 and F11, and the sack and Bazaar keys are F7 and F8.
             goal = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_shard_goal",
-                    InputConstants.KEY_F7, category));
+                    InputConstants.KEY_F9, category));
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!goalHeld || goal == null) return;
                 var bound = KeyMappingHelper.getBoundKeyOf(goal);

@@ -385,6 +385,35 @@ public final class VanillaMoves implements HudParts {
             return partOf(widget) == null ? cards.hang(widget) : 0;
         }
 
+        @Override
+        public Dock.Widths dock() {
+            return cards.dock();
+        }
+
+        @Override
+        public boolean sharesPanels() {
+            return cards.sharesPanels();
+        }
+
+        @Override
+        public boolean docks(Id widget) {
+            return partOf(widget) == null && cards.docks(widget);
+        }
+
+        @Override
+        public Size dockedSize(Id widget) {
+            return partOf(widget) == null ? cards.dockedSize(widget) : previewSize(widget);
+        }
+
+        @Override
+        public void paintDocked(Id widget, float width, DrawList out) {
+            if (partOf(widget) == null) {
+                cards.paintDocked(widget, width, out);
+            } else {
+                paintPreview(widget, out);
+            }
+        }
+
         /** Only a hairline: the part itself is the game's, drawn under the editor where the layout puts it. */
         @Override
         public void paintPreview(Id widget, DrawList out) {

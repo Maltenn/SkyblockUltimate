@@ -55,7 +55,7 @@
           ]
         },
         {
-          "name": "Colour",
+          "name": "Color",
           "picture": "accent",
           "options": [
             {
@@ -74,6 +74,24 @@
               "name": "Violet",
               "set": {
                 "appearance.style.accent": "violet"
+              }
+            },
+            {
+              "name": "Tide",
+              "set": {
+                "appearance.style.accent": "tide"
+              }
+            },
+            {
+              "name": "Moss",
+              "set": {
+                "appearance.style.accent": "moss"
+              }
+            },
+            {
+              "name": "Graphite",
+              "set": {
+                "appearance.style.accent": "graphite"
               }
             }
           ],
@@ -247,6 +265,45 @@
       ]
     },
     {
+      "id": "tab",
+      "name": "Tab list",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "tab",
+          "options": [
+            {
+              "name": "Two halves",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "halves"
+              }
+            },
+            {
+              "name": "Side strip",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "strip"
+              }
+            },
+            {
+              "name": "Three numbers",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "numbers"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.tab_list": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "cards",
       "name": "HUD cards",
       "controls": [
@@ -299,6 +356,27 @@
           "max": 100,
           "step": 5,
           "unit": "%"
+        },
+        {
+          "name": "Arrangement",
+          "options": [
+            {
+              "name": "Docked",
+              "set": {
+                "appearance.style.hud_rhythm": "docked"
+              }
+            },
+            {
+              "name": "Separate",
+              "set": {
+                "appearance.style.hud_rhythm": "free"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Holiday card edges",
+          "setting": "appearance.style.season"
         }
       ]
     },
@@ -385,7 +463,7 @@
     },
     {
       "id": "bars",
-      "name": "Health and mana",
+      "name": "Bars and hotbar",
       "controls": [
         {
           "name": "Style",
@@ -415,6 +493,134 @@
               true
             ]
           }
+        },
+        {
+          "name": "XP bar",
+          "picture": "xp",
+          "options": [
+            {
+              "name": "Matching",
+              "set": {
+                "appearance.game_ui.xp_bar": "matching"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.xp_bar": "game"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hotbar",
+          "picture": "hotbar",
+          "options": [
+            {
+              "name": "Slab",
+              "set": {
+                "appearance.game_ui.hotbar": "slab"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.hotbar": "game"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "name": "Boss bars and notices",
+      "controls": [
+        {
+          "name": "Boss bars",
+          "picture": "boss",
+          "options": [
+            {
+              "name": "Above",
+              "set": {
+                "appearance.game_ui.boss_bar": true,
+                "appearance.game_ui.boss_bar_design": "above"
+              }
+            },
+            {
+              "name": "Inside",
+              "set": {
+                "appearance.game_ui.boss_bar": true,
+                "appearance.game_ui.boss_bar_design": "inside"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.boss_bar": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Small notices",
+          "picture": "notice",
+          "options": [
+            {
+              "name": "In chat",
+              "set": {
+                "appearance.notices.show": false
+              }
+            },
+            {
+              "name": "Card",
+              "set": {
+                "appearance.notices.show": true,
+                "appearance.notices.design": "card"
+              }
+            },
+            {
+              "name": "Unroll",
+              "set": {
+                "appearance.notices.show": true,
+                "appearance.notices.design": "unroll"
+              }
+            }
+          ]
+        },
+        {
+          "name": "New level",
+          "options": [
+            {
+              "name": "Off",
+              "set": {
+                "everyday.level_moment.look": "off"
+              }
+            },
+            {
+              "name": "Lift",
+              "set": {
+                "everyday.level_moment.look": "lift"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Best hit",
+          "options": [
+            {
+              "name": "Off",
+              "set": {
+                "combat.best_hit.look": "off"
+              }
+            },
+            {
+              "name": "Heavy",
+              "set": {
+                "combat.best_hit.look": "heavy"
+              }
+            }
+          ]
         }
       ]
     },
@@ -494,7 +700,7 @@
           ]
         },
         {
-          "name": "Header colour",
+          "name": "Header color",
           "setting": "appearance.tooltip.header",
           "min": 0,
           "max": 100,
@@ -646,6 +852,117 @@
       ]
     },
     {
+      "id": "way",
+      "name": "Showing the way",
+      "controls": [
+        {
+          "name": "Guide line",
+          "picture": "guide",
+          "options": [
+            {
+              "name": "Dots",
+              "set": {
+                "appearance.style.guide_line": "dots"
+              }
+            },
+            {
+              "name": "Line",
+              "set": {
+                "appearance.style.guide_line": "line"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Next step in a dungeon",
+          "picture": "next",
+          "options": [
+            {
+              "name": "Waypoint",
+              "set": {
+                "dungeons.copilot.style": "waypoint"
+              }
+            },
+            {
+              "name": "Role strip",
+              "set": {
+                "dungeons.copilot.style": "role_strip"
+              }
+            },
+            {
+              "name": "Arrow block",
+              "set": {
+                "dungeons.copilot.style": "arrow_block"
+              }
+            },
+            {
+              "name": "Card",
+              "set": {
+                "dungeons.copilot.style": "card"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "name": "Title and settings",
+      "controls": [
+        {
+          "name": "Title screen",
+          "picture": "title",
+          "options": [
+            {
+              "name": "Left column",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "column"
+              }
+            },
+            {
+              "name": "Bottom row",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "row"
+              }
+            },
+            {
+              "name": "Only words",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "words"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.style.vanilla_menus": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Settings list",
+          "picture": "rows",
+          "options": [
+            {
+              "name": "Branch",
+              "set": {
+                "appearance.style.setting_rows": "branch"
+              }
+            },
+            {
+              "name": "One block",
+              "set": {
+                "appearance.style.setting_rows": "block"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "motion",
       "name": "Motion",
       "controls": [
@@ -706,13 +1023,37 @@
           "unit": "%"
         }
       ]
+    },
+    {
+      "id": "safe",
+      "name": "Color-blind colors",
+      "controls": [
+        {
+          "name": "Colors",
+          "picture": "safe",
+          "options": [
+            {
+              "name": "Normal",
+              "set": {
+                "appearance.style.safe_colors": false
+              }
+            },
+            {
+              "name": "Safe",
+              "set": {
+                "appearance.style.safe_colors": true
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "code": {
     "looks": ["overhaul", "lite", "classic"],
     "settings": [
       {"setting": "appearance.style.theme", "bits": 3, "values": ["modern", "lite", "vanilla"]},
-      {"setting": "appearance.style.accent", "bits": 4, "values": ["indigo", "blue", "violet"]},
+      {"setting": "appearance.style.accent", "bits": 4, "values": ["indigo", "blue", "violet", "tide", "moss", "graphite"]},
       {"setting": "appearance.style.font", "bits": 4, "values": ["smooth", "game"]},
       {"setting": "appearance.style.text_edge", "bits": 3, "values": ["none", "shadow", "outline", "both"]},
       {"setting": "appearance.style.ambient_motion", "bits": 1},
@@ -751,7 +1092,20 @@
       {"setting": "appearance.chat.panel_opacity", "bits": 7},
       {"setting": "appearance.chat.action_bar", "bits": 1},
       {"setting": "appearance.chat.stat_bars", "bits": 1},
-      {"setting": "appearance.chat.bar_numbers", "bits": 1}
+      {"setting": "appearance.chat.bar_numbers", "bits": 1},
+      {"setting": "appearance.game_ui.xp_bar", "bits": 2, "values": ["matching", "game"]},
+      {"setting": "appearance.game_ui.hotbar", "bits": 2, "values": ["slab", "game"]},
+      {"setting": "appearance.game_ui.tab_design", "bits": 3, "values": ["halves", "strip", "numbers"]},
+      {"setting": "appearance.game_ui.boss_bar_design", "bits": 3, "values": ["above", "inside"]},
+      {"setting": "appearance.notices.show", "bits": 1},
+      {"setting": "appearance.notices.design", "bits": 3, "values": ["card", "unroll"]},
+      {"setting": "appearance.style.setting_rows", "bits": 2, "values": ["branch", "block"]},
+      {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
+      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
+      {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
+      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
+      {"setting": "appearance.style.season", "bits": 1},
+      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]}
     ]
   }
 }

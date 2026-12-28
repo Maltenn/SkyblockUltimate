@@ -198,7 +198,9 @@ final class RunScreen {
         }
         cards.clear();
         cards.putAll(seen);
-        int count = (int) seen.keySet().stream().filter(id -> !id.startsWith("sbu.alert")).count();
+        int count = (int) seen.keySet().stream().filter(id -> !id.startsWith("sbu.alert")
+                // The arrow under the crosshair says the step of the ladder once more; it is no card.
+                && !id.equals("dungeons.copilot_aim")).count();
         if (count > mostCards) {
             mostCards = count;
             crowd = clock() + " " + seen.keySet();

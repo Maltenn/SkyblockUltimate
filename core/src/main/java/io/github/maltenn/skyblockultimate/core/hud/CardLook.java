@@ -40,7 +40,12 @@ public enum CardLook {
     private static final float RING_ICON = 12;
     private static final float BADGE_ICON = 12;
     /** How far the badge stands out of the card, to the left and up. */
-    static final float BADGE_OUT = 5;
+    public static final float BADGE_OUT = 5;
+    /** A docked badge: the icon at the panel's corner, the rows beside it. */
+    private static final float DOCKED_GAP = 5;
+    private static final Insets DOCKED_PAD = new Insets(3, 4, 6, 4);
+    /** The icon is a little taller than a line of text: the first line is level with its middle. */
+    private static final BoxStyle DOCKED_ROWS = BoxStyle.NONE.withPadding(new Insets(0, 1, 0, 0));
     private static final BoxStyle BADGE_ROOM = BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0));
     private static final float BIG = 1.6f;
     /** Scaled text sits high on its line; this puts it back in the middle between the edge and its word. */
@@ -77,6 +82,16 @@ public enum CardLook {
      * @param open whether the card shows all its rows now (the pointer is on it, or the details key)
      */
     Element.Box apply(Element.Box card, Id widget, boolean open) {
+        return apply(card, widget, open, false);
+    }
+
+    /** Whether cards of this look are one panel while they are docked ({@link Dock}). */
+    boolean docks() {
+        return this != TILES && this != BARE;
+    }
+
+    /** @param docked whether it is part of a docked panel: its badge stands inside then, with no block of its own */
+    Element.Box apply(Element.Box card, Id widget, boolean open, boolean docked) {
         if (this == PLAIN || !BoxStyle.HUD_PANEL.equals(card.style()) || !(card.child() instanceof Element.Flow rows)
                 || rows.horizontal() || rows.children().isEmpty()) {
             return card;
@@ -89,7 +104,9 @@ public enum CardLook {
             case NUMBER -> number(p);
             case TILES -> tiles(p);
             case BARE -> bare(p);
-            case BADGE -> badge(p);
+            case BADGE -> docked && p.picture(BADGE_ICON) != null
+                    ? beside(p.picture(BADGE_ICON), new Element.Box(p.rows(), DOCKED_ROWS), DOCKED_GAP, Align.START, DOCKED_PAD)
+                    : badge(p);
         };
     }
 
@@ -238,6 +255,11 @@ public enum CardLook {
                 : new Element.Flow(true, List.of(picture, new Element.Flex(rows, 1)), 4, Align.CENTER), back);
     }
 
+    /** Whether this card, as {@link #apply} returned it, has one panel whose top edge can be dressed ({@link SeasonEdge}). */
+    static boolean edged(Element card) {
+        return hangs(card) || card instanceof Element.Box box && ThemeTokens.HUD_BACKGROUND.equals(box.style().background());
+    }
+
     /** Whether this card, as {@link #apply} returned it, has a badge that stands out of its panel. */
     static boolean hangs(Element card) {
         return card instanceof Element.Box box && box.child() instanceof Element.Stack(List<Element> parts, Anchor at)
@@ -257,7 +279,7 @@ public enum CardLook {
                 Anchor.TOP_LEFT), BoxStyle.NONE);
     }
 
-    private static Element.Box beside(Element picture, Element.Flow rows, float gap, Align cross, Insets padding) {
+    private static Element.Box beside(Element picture, Element rows, float gap, Align cross, Insets padding) {
         if (picture == null) {
             return new Element.Box(rows, BoxStyle.HUD_PANEL);
         }
@@ -302,6 +324,7 @@ public enum CardLook {
             case Element.Stack stack -> stack.children().forEach(child -> pictures(child, out));
             case Element.Box box -> pictures(box.child(), out);
             case Element.Flex flex -> pictures(flex.child(), out);
+            case Element.Columns row -> pictures(row.label(), out);
             default -> { }
         }
     }
@@ -313,6 +336,8 @@ public enum CardLook {
             case Element.Flow flow -> new Element.Flow(flow.horizontal(),
                     flow.children().stream().map(CardLook::outlined).toList(), flow.gap(), flow.cross());
             case Element.Flex flex -> new Element.Flex(outlined(flex.child()), flex.weight());
+            case Element.Columns row -> new Element.Columns(outlined(row.label()),
+                    row.cells().stream().map(cell -> cell.withShadow(TextShadow.OUTLINE)).toList(), row.names());
             case Element.Box box -> new Element.Box(outlined(box.child()), box.style().withBackground(null)
                     .withBorder(null, 0));
             default -> e;

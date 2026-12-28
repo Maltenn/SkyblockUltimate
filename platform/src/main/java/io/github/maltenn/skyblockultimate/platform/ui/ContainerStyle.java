@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -9,12 +8,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLook;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
-import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -103,6 +104,11 @@ public final class ContainerStyle {
         int cut = instance != null && instance.drawn == screen ? instance.titleShift : 0;
         return new io.github.maltenn.skyblockultimate.api.ui.Rect(f.sbuLeft(), f.sbuTop() + cut, f.sbuWidth(),
                 f.sbuHeight() - cut);
+    }
+
+    /** Whether the menu drawn last has our panel; else it is the game's light grey one. */
+    public static boolean ours() {
+        return instance != null && !instance.plan.isEmpty();
     }
 
     /** The space between the chest panel and the inventory panel under it, in GUI pixels. */
@@ -405,7 +411,7 @@ public final class ContainerStyle {
         widgets.addAll(SlotWidgets.of(screen));
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
         if (!skyblock && !kernel.settings().get(Appearance.SURFACE_CONTAINERS)) {
-            return false; // Lite: the inventory and vanilla containers keep their textures
+            return false; // Vanilla: the inventory and plain containers keep their textures
         }
         Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);
@@ -559,7 +565,7 @@ public final class ContainerStyle {
 
     /** The game's own art on its window, too dark in our colour: the panel goes over it. */
     private static void cover(MinecraftPainter painter, Theme theme, float x, float y, float w, float h) {
-        painter.fillRect(x, y, w, h, 0, theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
+        painter.fillRect(x, y, w, h, 0, theme.color(MenuSkin.window(theme)) | 0xFF000000);
     }
 
     /** The slot the game draws in a larger box on this screen, or -1. */
@@ -643,6 +649,9 @@ public final class ContainerStyle {
             // 17 px header strip and never reaches the first row of slots or crosses the panel edge.
             MenuLook.Title parts = MenuLook.title(title);
             int right = screen instanceof Frame frame ? frame.sbuWidth() - LABEL_X : Integer.MAX_VALUE;
+            if (screen instanceof ClientMenuScreen && right != Integer.MAX_VALUE) {
+                right -= ClientMenuScreen.CROSS; // our own menus have a cross there
+            }
             String page = parts.page().orElse("");
             MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
             float pageWidth = page.isEmpty() ? 0 : measure.width(page, TextStyle.MEDIUM);

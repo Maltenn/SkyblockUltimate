@@ -166,7 +166,7 @@ class SuperpairsTest {
         show(8, "Click a second button!", Map.of(15, "36k Enchanting Exp"));
         show(5, ANY, Map.of());
         String text = panel(-1);
-        assertTrue(text.contains("5M · B") && text.contains("36k XP · C"), text);
+        assertTrue(text.contains("5M.B") && text.contains("36k XP..C"), text);
         assertTrue(text.indexOf("Dear Thing") < text.indexOf("Small Thing"), text);
         assertTrue(text.contains("Enough clicks for 2 of 3: take B, A"), text);
         assertEquals(PairMarks.PAIR, mark(11).orElseThrow().highlight().orElseThrow());

@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Door;
 import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Kind;
@@ -59,7 +60,10 @@ public final class DoorKeys implements Feature {
     private MapDoors far = new MapDoors();
     /** Set while the line to a door is drawn. */
     static final ValueKey<Boolean> LINE_SHOWN = ValueKey.of("dungeons.door_line", Boolean.class);
+    /** The middle of the door {@link #NEAREST_DOOR} is about. */
+    static final ValueKey<Vec3> DOOR_AT = ValueKey.of("dungeons.door_at", Vec3.class);
     private ValuePublisher<Boolean> line;
+    private ValuePublisher<Vec3> at;
     private KeyLedger ledger = new KeyLedger();
     private List<KeyStand> stands = List.of();
     private boolean finished;
@@ -101,6 +105,7 @@ public final class DoorKeys implements Feature {
         step = context.own(values.publish(KEY_STEP));
         known = context.own(values.publish(DOORS_KNOWN));
         nearest = context.own(values.publish(NEAREST_DOOR));
+        at = context.own(values.publish(DOOR_AT));
         distance = context.own(values.publish(NEAREST_DOOR_DISTANCE));
         fromMap = context.own(values.publish(NEAREST_DOOR_MAP));
 
@@ -176,6 +181,7 @@ public final class DoorKeys implements Feature {
         draw(List.of());
         known.clear();
         nearest.clear();
+        at.clear();
         distance.clear();
         fromMap.clear();
     }
@@ -234,12 +240,14 @@ public final class DoorKeys implements Feature {
         else known.clear();
         if (doors.isEmpty()) {
             nearest.clear();
+            at.clear();
             distance.clear();
             fromMap.clear();
             return;
         }
         Door closest = doors.stream().min(DoorBook.byDistance(player)).orElseThrow();
         nearest.set(name(closest.kind()));
+        at.set(closest.box().center());
         distance.set(Math.round(10 * player.distanceTo(closest.box().center())) / 10.0);
         fromMap.set(guide.mapped().contains(closest));
         for (Door door : guide.scanned()) {

@@ -154,7 +154,7 @@ class TradeValueTest {
         var quote = TradeQuote.of(menu(slot(0, null, "10M coins"), slot(5, "X", "Rare")),
                 List.of(item("X", "Rare", 1)), game.prices(), null);
         watch.accept(quote, now);
-        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("−10M", Tone.INFO)), List.of(
+        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("−10M")), List.of(
                 Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"), Ui.row("You get", "0+", Tone.NEUTRAL),
                 Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare"),
                 Ui.value("No price for", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices may be out of date"))),

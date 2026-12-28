@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.setting;
 
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.Locale;
 
 /** What the settings screen says about a setting's value. */
@@ -26,9 +27,9 @@ final class SettingText {
                 : least + " to " + String.format(Locale.ROOT, "%,d", (long) setting.max());
     }
 
-    /** A setting's default as the screen shows it, empty for a text that starts empty. */
-    static String standard(Setting<?> setting, SettingsCatalog catalog) {
-        Object value = setting.defaultValue();
+    /** What Reset puts a setting back to, as the screen shows it, empty for a text that starts empty. */
+    static String standard(Setting<?> setting, Settings settings, SettingsCatalog catalog) {
+        Object value = settings.presetValue(setting);
         return switch (setting.kind()) {
             case TOGGLE -> (Boolean) value ? "on" : "off";
             case WHOLE_NUMBER -> String.format(Locale.ROOT, "%,d", (Long) value);

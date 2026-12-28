@@ -1402,7 +1402,7 @@ The route redraws when piles, order or settings change or you move over a block.
 
 **The way out.** With [walked paths](#walked-paths-worldwalked_paths) on, the line goes on from the last pile to the mouth,
 faint while piles are left. After the last pickup it starts at you, in full strength. It follows ground you have walked, else
-the ready-made way (dashed): over the ledges, up to the "tonsils" you punch and through the mouth above them. A ready-made
+the ready-made way (hollow dots): over the ledges, up to the "tonsils" you punch and through the mouth above them. A ready-made
 way exists in the data from all 179 places there, from the floor at y 12 up; between ledges it dips by up to 3 blocks. A way
 that leads further down than 4 blocks is not shown. It belongs to `route` and ends when the sidebar leaves the Belly or you
 die. Without a known way there is only `Pearls done · exit`, as before. A pickup counts after the pile is gone for a second,
@@ -4359,6 +4359,15 @@ Ashfang) or always. The card keeps counting.
 
 Outside #355 are per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
+
+### Best hit moment (`combat.best_hit`)
+
+A hit that beats the best of this profile lands large beside the crosshair, with "Your best hit" under it, for under three
+seconds and at most twice a minute; the record itself (`combat.damage_best`) always counts. The first hit of a profile beats
+nothing and stays quiet. It never covers the crosshair, waits behind menus, makes no sound and stands still with Reduce motion.
+`combat.best_hit.look` is `heavy` in Overhaul and Lite, `off` in Vanilla. **Whose hit it is, the game does not say:** as on the Damage card, a number that first
+shows within `dps_range` blocks counts, so a teammate's hit on the same mob can be taken for yours. A smaller range makes that
+rarer. The counting is one shared reading (`HitReading`), so this works with `combat.damage` off and the other way round.
 
 ### Mob type names (#588, `combat.mob_types`)
 
@@ -8069,8 +8078,8 @@ It disappears below one block per second of progress or after a jump over 30 blo
 
 For columns, y is −1 and `has_y` is false on set.
 
-With [walked paths](#walked-paths-worldwalked_paths) on, the line leads around walls: solid over ground you
-have walked, dashed over ready-made paths, and only its last, unknown part is straight.
+With [walked paths](#walked-paths-worldwalked_paths) on, the line leads around walls: filled dots over ground you
+have walked, hollow ones over ready-made paths, and only its last, unknown part is straight.
 
 ### Not verified yet
 
@@ -8091,8 +8100,10 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 [relic](#spiders-den-relics-worldrelics) and [Enigma Soul](#enigma-souls-382), and the nearest
 [gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission or your chosen gem asks for.
 
-- **Solid** is ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
-  marks to show through walls. **Dashed** is a ready-made path: you have not walked it, and the map may have
+- The line lies on the ground as small square dots, one a block, so it never covers a mob. **Appearance > Guide line**
+  (`appearance.style.guide_line`) turns it back into a drawn line, solid and dashed.
+- **Filled dots** (a solid line) are ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
+  marks to show through walls. **Hollow dots** (dashes) are a ready-made path: you have not walked it, and the map may have
   changed since. **Faint and straight** is a stretch nobody knows: the last part to the target, or the first
   part when you stand beside a known way. A launch or teleport pad is a faint line to where it puts you. The
   next 48 places are drawn.
@@ -8254,7 +8265,7 @@ way can be read from them. Other features should ask the experimental `api.world
 On Hypixel: that launch pads and Etherwarp leave no step, lag corrections do not cut ways too often,
 speeds of 400 and more still learn while jumping, and lines on stairs and slopes read well.
 No ready-made path has been walked by us on the live server. Look for: steps through ground or air, ways up that need an
-item, doors that close a step although you can open them, pads that need a quest, and whether dashes read well.
+item, doors that close a step although you can open them, pads that need a quest, and whether hollow dots read well.
 
 ### Not done yet
 
@@ -9364,7 +9375,7 @@ moves the beam, its label or the distance; it only tells the line where to go. `
 off leaves out your own spots, not these places: they were never learned.
 
 **The way there.** With `world.walked_paths` on, a line in the hotspot colour follows
-known ground, dashed where you have not walked yet. For a guess it leads to the nearest
+known ground, hollow dots where you have not walked yet. For a guess it leads to the nearest
 bundled place within 15 blocks of it, where one can stand, else towards the guess itself.
 Its faint, straight last stretch always points at the beam. It has the same `radar`
 switch, ends with the beam or once you reach the end of known ground, and blocks hide it.

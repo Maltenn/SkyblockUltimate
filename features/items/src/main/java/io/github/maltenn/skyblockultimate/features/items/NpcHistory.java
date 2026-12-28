@@ -24,7 +24,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -187,7 +186,6 @@ public final class NpcHistory implements Feature, ModCommands.Command {
     }
 
     private static String ago(long seconds) {
-        return seconds < 60 ? "just now" : SkyblockCalendar.countdown(Duration.ofSeconds(seconds / 60 * 60))
-                .replace(" 0s", "").replace(" 0m", "").replace(" 0h", "") + " ago";
+        return seconds < 60 ? "just now" : SkyblockCalendar.countdown(seconds / 60 * 60) + " ago";
     }
 }

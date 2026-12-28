@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -81,8 +82,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
 
     static String age(long millis) {
         long minutes = Math.max(0, millis / 60000);
-        long hours = minutes / 60;
-        if (hours >= 24) return hours / 24 + "d " + hours % 24 + "h";
-        return hours > 0 ? hours + "h" : minutes + "m";
+        if (minutes == 0) return "0m";
+        return minutes < 24 * 60 ? SkyblockCalendar.rough(minutes * 60) : SkyblockCalendar.countdown(minutes * 60);
     }
 }

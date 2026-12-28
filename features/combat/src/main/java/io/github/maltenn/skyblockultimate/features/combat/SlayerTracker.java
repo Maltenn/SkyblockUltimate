@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -333,6 +334,17 @@ public final class SlayerTracker implements Feature {
         return Optional.empty();
     }
 
+    /** The boss's own clock, {@code 02:41}, as every other time here is written. */
+    static String timeLeft(String clock) {
+        int colon = clock.indexOf(':');
+        try {
+            return SkyblockCalendar.countdown(Long.parseLong(clock.substring(0, Math.max(0, colon))) * 60
+                    + Long.parseLong(clock.substring(colon + 1)));
+        } catch (NumberFormatException e) {
+            return clock;
+        }
+    }
+
     static Element content(ValueReader values) {
         return content(values, SPAWN_SOON_KILLS.defaultValue(), KILLS_BY_MOB_ROWS.defaultValue());
     }
@@ -367,7 +379,7 @@ public final class SlayerTracker implements Feature {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
-            rows.add(Ui.row("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.keyRow("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
             if (others > 0) {
                 values.get(KILLS_LEFT_BY_MOB).ifPresent(list -> {
                     String hint = java.util.Arrays.stream(list.split(" · "))
@@ -430,7 +442,7 @@ public final class SlayerTracker implements Feature {
         }
         if (health.isPresent()) {
             rows.add(Ui.row("Boss health", shortNumber(health.get())));
-            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t.length() == 5 && t.startsWith("0") ? t.substring(1) : t)));
+            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", timeLeft(t))));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }
         if (session > 0 || rate > 0) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
@@ -444,9 +456,7 @@ public final class SlayerTracker implements Feature {
             rows.add(Ui.itemRow(COIN_ICON, "Session profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
-        average.ifPresent(a -> rows.add(Ui.row("Avg boss time", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(Long.toString(a % 60), ThemeTokens.TEXT),
-                Span.of("s", ThemeTokens.HUD_LABEL))));
+        average.ifPresent(a -> rows.add(Ui.row("Avg boss time", SkyblockCalendar.countdown(a))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));

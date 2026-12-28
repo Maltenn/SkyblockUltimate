@@ -77,7 +77,7 @@ class MiningHudRowsTest {
         data.put(MiningDailies.CULT_ACTIVE, false);
         shows(Ui.row("Star Cult", "in 1m 5s"));
         data.put(MiningDailies.CULT_SECONDS, 3600L);
-        shows(Ui.row("Star Cult", "in 1h 0m"));
+        shows(Ui.row("Star Cult", "in 1h"));
     }
 
     @Test

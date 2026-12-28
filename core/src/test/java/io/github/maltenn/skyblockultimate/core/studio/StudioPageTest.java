@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
@@ -403,7 +404,7 @@ class StudioPageTest {
             }
             click("New");
             key(Key.ESCAPE);
-            if (tab == 0) click(((Segmented) page.children().getFirst()).segment(1));
+            if (tab == 0) click(((TabRow) page.children().getFirst()).tab(1));
         }
         assertTrue(page.rules());
         page.commit();
@@ -931,7 +932,7 @@ class StudioPageTest {
     void aRowDoesNotMoveAwayBetweenPressAndRelease() {
         content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title x"));
         open(true);
-        root.resize(new Rect(0, 0, 480, 248));
+        root.resize(new Rect(0, 0, 480, 268));
         draw();
         float cut = page.control("name").parent().bounds().bottom();
         Rect at = page.control("valuetextchat").bounds();

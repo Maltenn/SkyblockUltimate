@@ -89,6 +89,8 @@ class TeammatesTest {
         return switch (e) {
             case Element.Text t -> t.spans().stream().map(Span::text).collect(Collectors.joining());
             case Element.Box b -> text(b.child());
+            case Element.Columns row -> text(row.label()) + " " + row.cells().stream().map(TeammatesTest::text)
+                    .collect(Collectors.joining(" | "));
             case Element.Flow f -> f.children().stream().map(TeammatesTest::text).collect(Collectors.joining(" "));
             default -> "";
         };
@@ -103,7 +105,7 @@ class TeammatesTest {
         assertEquals(Element.EMPTY, TeamCard.render(values));
         var widget = TeamCard.widget();
         assertTrue(text(widget.content().apply(widget.previewReader())).contains("Dead 14s"));
-        assertTrue(text(widget.content().apply(widget.previewReader())).contains(" · 9 m"));
+        assertTrue(text(widget.content().apply(widget.previewReader())).contains("| 9 m"));
         assertFalse(widget.activity().contains(TeamSight.SEEN.id()), "walking about does not wake the card");
         tab("Mage XL");
         score("The Catacombs (F3)", "[M] Ash [Lvl42]", "[T] Bay [Lv40]", "[A] Oak");
@@ -175,13 +177,13 @@ class TeammatesTest {
         assertTrue(game.session().mobs().watchedBodies().contains("minecraft:player"));
         around(player(1, "Ash", 7), player(2, "Bay", 20), player(3, "Stranger", 3));
         assertEquals(List.of(0xFF000000 | DungeonClass.MAGE.tint, 0xFF000000 | DungeonClass.TANK.tint), outlines());
-        assertTrue(card().contains(" · 7 m"), card());
+        assertTrue(card().contains("| 7 m"), card());
         var quiet = values.get(TeamCard.KEY).orElseThrow();
         assertFalse(card().contains("20 m"), card());
         assertFalse(card().contains("Stranger"), card());
         walls.clear();
         around(player(1, "ASH", 8), player(2, "Bay", 20));
-        assertTrue(card().contains(" · 8 m") && card().contains(" · 20 m"), card());
+        assertTrue(card().contains("| 8 m") && card().contains("| 20 m"), card());
         assertEquals(quiet, values.get(TeamCard.KEY).orElseThrow());
         chat(" ☠ Bay was killed by Zombie and became a ghost.");
         around(player(1, "Ash", 8), player(2, "Bay", 20));
@@ -190,7 +192,7 @@ class TeammatesTest {
         settings.set(Teammates.OUTLINE, false);
         around(player(1, "Ash", 9));
         assertTrue(outlines().isEmpty());
-        assertTrue(card().contains(" · 9 m"), card());
+        assertTrue(card().contains("| 9 m"), card());
         settings.set(Teammates.DISTANCE, false);
         assertFalse(game.session().mobs().watchedBodies().contains("minecraft:player"));
         assertFalse(card().contains(" m"), card());
@@ -262,7 +264,7 @@ class TeammatesTest {
         assertEquals(3L, values.get(ALIVE).orElseThrow());
         now = now.plusSeconds(14);
         game.ticks(20);
-        assertTrue(card().contains("Dead 14s · 1 death"), card());
+        assertTrue(card().contains("Dead 14s | 1 death"), card());
         chat("❣ Ash was revived by Sun!");
         hp("5000");
         assertEquals(List.of(Map.of("player", "Ash", "class", "mage", "self", false,

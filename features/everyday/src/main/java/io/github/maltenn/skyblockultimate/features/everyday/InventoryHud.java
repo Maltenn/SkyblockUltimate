@@ -174,7 +174,7 @@ public final class InventoryHud implements Feature {
     private Element inventory(ValueReader values) {
         var data = values.get(STORAGE).orElse(null);
         if (data == null || data.details && !values.get(HudWidget.EXPANDED).orElse(false)) return Element.EMPTY;
-        var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + " free");
+        var count = Ui.keyRow("Inventory", data.free == 0 ? "Full" : data.free + " free");
         String look = settings.get(LOOK);
         if (look.equals("count")) return Ui.card(count, Ui.meter((MAIN - data.free) / (float) MAIN));
         boolean tall = settings.get(SHAPE).equals("tall");

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.List;
@@ -119,16 +120,9 @@ final class MiningTab {
         return OptionalLong.of(total);
     }
 
-    /** Seconds as {@code 2h 5m}, {@code 4m 12s} or {@code 38s}. */
+    /** Seconds as {@code 2h 5m}, {@code 4m 12s} or {@code 38s}: the shared form. */
     static String duration(long seconds) {
-        long s = Math.max(0, seconds);
-        if (s >= 3_600) {
-            return s / 3_600 + "h " + s % 3_600 / 60 + "m";
-        }
-        if (s >= 60) {
-            return s / 60 + "m " + s % 60 + "s";
-        }
-        return s + "s";
+        return SkyblockCalendar.countdown(seconds);
     }
 
     /** {@code 1.2M}, {@code 38k}, {@code 512}. */

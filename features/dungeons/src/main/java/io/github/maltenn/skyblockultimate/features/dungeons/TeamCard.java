@@ -22,6 +22,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.StringJoiner;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
@@ -87,16 +89,30 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
     }
 
     private Element card(Map<String, Integer> metres) {
-        long alive = mates.stream().filter(Mate::living).count();
-        Tone tone = mates.stream().anyMatch(m -> m.state() == State.DEAD) ? Tone.DANGER
-                : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
+        // Plain loops: the card is made again with every step of a teammate.
+        int alive = 0, shown = 0;
+        Tone tone = Tone.NEUTRAL;
+        boolean roles = false, away = false, notes = false, badges = chips;
+        for (Mate m : mates) {
+            if (m.living()) alive++;
+            if (m.state() == State.DEAD) tone = Tone.DANGER;
+            else if (m.state() == State.LOW && tone != Tone.DANGER) tone = Tone.WARNING;
+            if (m.self() && !showSelf) continue;
+            shown++;
+            boolean badge = chips && m.cls().isPresent();
+            roles |= !badge || levels && m.level().isPresent();
+            badges &= badge;
+            away |= metres.getOrDefault(m.name(), -1) >= 0;
+            notes |= noted(m);
+        }
         var rows = new ArrayList<Element>();
         if (!missing.isEmpty()) rows.add(Ui.hint("Missing: " + missing));
         if (!doubled.isEmpty()) rows.add(Ui.hint("Twice: " + doubled));
+        if (shown > 1 && (roles || away || notes)) rows.add(names(roles, badges, away, notes));
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
-            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1)));
+            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1), roles, away, notes));
             if (meters && m.living() && m.percent().isPresent()) {
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }
@@ -112,32 +128,67 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return facts.toArray(Span[]::new);
     }
 
-    private Element row(Mate m, long age, int metres) {
-        var spans = new ArrayList<Span>();
-        // The badge in front already names the class.
-        boolean badge = chips && m.cls().isPresent();
-        String role = badge ? "" : m.cls().map(c -> c.display).orElse("Class unknown");
-        if (levels && m.level().isPresent()) role += (badge ? "Lv " : " ") + m.level().getAsInt();
-        if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
+    /** The class, unless the badge in front already names it, and its level. */
+    private String role(Mate m) {
+        String level = levels && m.level().isPresent() ? Integer.toString(m.level().getAsInt()) : "";
+        if (chips && m.cls().isPresent()) return level;
+        return m.cls().map(c -> c.display).orElse("Unknown") + (level.isEmpty() ? "" : " " + level);
+    }
+
+    private static Element names(boolean roles, boolean badges, boolean away, boolean notes) {
+        return NAMES.computeIfAbsent((roles ? 1 : 0) | (badges ? 2 : 0) | (away ? 4 : 0) | (notes ? 8 : 0), ignored -> {
+            var names = new ArrayList<String>();
+            if (roles) names.add(badges ? "level" : "class");
+            names.add("health");
+            if (away) names.add("away");
+            if (notes) names.add("");
+            return Ui.columnNames(names.toArray(String[]::new));
+        });
+    }
+
+    /** The names over the columns, one row for each choice of columns. */
+    private static final Map<Integer, Element> NAMES = new ConcurrentHashMap<>();
+
+    private boolean noted(Mate m) {
+        return deaths && m.deaths() > 0 || m.revives() > 0 || m.ult().isPresent() && !notes(m).isEmpty();
+    }
+
+    /** What only some teammates have. */
+    private String notes(Mate m) {
+        if (!(deaths && m.deaths() > 0) && m.revives() == 0 && m.ult().isEmpty()) return "";
+        var facts = new StringJoiner(" · ");
+        if (deaths && m.deaths() > 0) facts.add(m.deaths() + (m.deaths() == 1 ? " death" : " deaths"));
+        if (m.revives() > 0) facts.add(m.revives() + (m.revives() == 1 ? " revive" : " revives"));
+        m.ult().filter(left -> ready(m) || left.endsWith("s"))
+                .ifPresent(left -> facts.add(ready(m) ? "Ultimate ready" : "Ultimate in " + left));
+        return facts.toString();
+    }
+
+    private static boolean ready(Mate m) {
+        return m.ult().filter("ready"::equalsIgnoreCase).isPresent();
+    }
+
+    private Element row(Mate m, long age, int metres, boolean roles, boolean away, boolean notes) {
+        var cells = new ArrayList<Element>(4);
+        if (roles) cells.add(Ui.value(role(m)));
         if (m.state() == State.DEAD) {
-            spans.add(Span.of(" · Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER.text()));
+            cells.add(Ui.value("Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER));
         } else if (m.state() == State.OFFLINE) {
-            spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
+            cells.add(Ui.value("Offline"));
         } else if (m.health().isPresent()) {
-            long hp = m.health().getAsLong();
-            String amount = ShortNumber.of(hp);
-            amount += " HP";
             // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
-            if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%" + (metres < 0 ? "" : " HP");
-            spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
+            String amount = m.percent().isPresent() ? m.percent().getAsInt() + "%" : "";
+            if (amount.isEmpty() || !away) {
+                amount = ShortNumber.of(m.health().getAsLong()) + " HP" + (amount.isEmpty() ? "" : " · " + amount);
+            }
+            cells.add(Ui.value(amount, m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL));
+        } else {
+            cells.add(Ui.value("–"));
         }
-        if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
-        if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
-        if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
-        if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ultimate ready", Tone.SUCCESS.text()));
-        m.ult().filter(left -> left.endsWith("s")).ifPresent(left -> spans.add(Span.of(" · Ultimate in " + left, Tone.NEUTRAL.text())));
-        if (m.self()) spans.add(Span.of(" · you", Tone.NEUTRAL.text()));
-        Element row = Ui.row(m.name(), joined(spans));
-        return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;
+        if (away) cells.add(Ui.value(m.self() ? "you" : metres < 0 ? "–" : metres + " m"));
+        if (notes) cells.add(Ui.value(notes(m), ready(m) ? Tone.SUCCESS : Tone.NEUTRAL));
+        Element name = Ui.hint(m.name() + (m.self() && !away ? " (you)" : ""));
+        return Ui.columns(chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), name)
+                : name, cells);
     }
 }

@@ -293,9 +293,10 @@ public final class CoordShare implements Feature {
         Element render(boolean hovered) {
             List<Element> body = new ArrayList<>();
             for (Row row : rows) {
-                String detail = row.note() + row.bearing() + " · " + TimeText.clock(row.seconds()) + " left" + (row.kept() ? " · kept" : "");
-                body.add(Ui.row(row.sender(), detail.startsWith(" · ") ? detail.substring(3) : detail,
-                        row.kept() ? Tone.SUCCESS : row.seconds() <= 10 ? Tone.WARNING : Tone.NEUTRAL));
+                String bearing = row.bearing();
+                body.add(Ui.columns(row.sender(), Ui.value(row.note()), Ui.value(bearing.isEmpty() ? "" : bearing.substring(3)),
+                        Ui.value(TimeText.clock(row.seconds()) + " left" + (row.kept() ? " · kept" : ""),
+                                row.kept() ? Tone.SUCCESS : row.seconds() <= 10 ? Tone.WARNING : Tone.NEUTRAL)));
             }
             if (hovered && keep) body.add(Ui.hint("Click: keep newest as a waypoint"));
             return Ui.card(Ui.header("Shared spots", TimeText.more(count - rows.size())), body);

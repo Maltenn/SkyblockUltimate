@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
@@ -62,6 +64,9 @@ class HudCardsTest {
         assertTrue(cards.size() > 100, cards.size() + " cards");
     }
 
+    /** Not a card: Marc's pick of round 17, an outlined arrow and distance below the crosshair. The ladder names the step. */
+    private static final java.util.Set<String> BARE = java.util.Set.of("dungeons.copilot_aim");
+
     /** Text straight over the world is hard to read and looks like a bug next to the other cards. */
     @Test
     void everyCardHasItsPanel() {
@@ -69,8 +74,10 @@ class HudCardsTest {
         cards.forEach((id, widget) -> {
             Element card = widget.content().apply(widget.previewReader());
             if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
+                    && !BARE.contains(id.value())
                     && !Ui.isSlots(card) // its slots are its panel, as see-through as the player asked for
-                    && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style()))) {
+                    && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.background().equals(box.style().background())
+                            && BoxStyle.HUD_PANEL.border().equals(box.style().border()))) { // its room may be its own
                 bad.add(id.value());
             }
         });
@@ -141,7 +148,7 @@ class HudCardsTest {
             // A number on a slot is how many of its item, as in every inventory.
             if (Ui.isSlots(widget.content().apply(widget.previewReader()))) return;
             boolean stopwatch = id.value().startsWith("everyday.timer_"); // its header is the timer's name
-            if (!stopwatch && text.matches(".*\\d.*") && !WORD.matcher(text).find()) {
+            if (!stopwatch && !BARE.contains(id.value()) && text.matches(".*\\d.*") && !WORD.matcher(text).find()) {
                 bad.add(id + ": " + line);
             }
         }));
@@ -152,15 +159,19 @@ class HudCardsTest {
     @Test
     void aLengthOfTimeSaysWhichWayItRuns() {
         List<String> bad = new ArrayList<>();
-        cards.forEach((id, widget) -> lines(widget).forEach(line -> {
-            String text = ICON.matcher(line).replaceAll("").strip();
-            for (String part : text.split(" · |  ")) {
-                String p = part.strip();
-                if (!p.isEmpty() && DURATION.matcher(p).matches() && !TIME_WORD.matcher(text).find()) {
-                    bad.add(id + ": " + line);
+        cards.forEach((id, widget) -> {
+            boolean named = false; // the names over the columns say it for every row below
+            for (String line : lines(widget)) {
+                if (line.startsWith(HudCards.NAMES)) named = TIME_WORD.matcher(line).find();
+                String text = ICON.matcher(line).replaceAll("").strip();
+                for (String part : text.split(" · |  ")) {
+                    String p = part.strip();
+                    if (!p.isEmpty() && DURATION.matcher(p).matches() && !named && !TIME_WORD.matcher(text).find()) {
+                        bad.add(id + ": " + line);
+                    }
                 }
             }
-        }));
+        });
         assertEquals(List.of(), bad, "lengths of time without in / left / ago / time");
     }
 
@@ -188,5 +199,50 @@ class HudCardsTest {
             }
         }));
         assertEquals(List.of(), bad, "numbers written another way");
+    }
+
+    /**
+     * "One number" (round 17): a value is plain or has the colour of its state, and at most one on a card, the one the
+     * player came for, is in the key colour. Mark it with {@code Ui.key} or {@code Ui.keyRow}; never colour text yourself.
+     */
+    @Test
+    void aCardHasOneKeyNumberAndNoOtherAccent() {
+        List<String> bad = new ArrayList<>();
+        cards.forEach((id, widget) -> {
+            List<String> keys = new ArrayList<>(), accents = new ArrayList<>();
+            colours(widget.content().apply(widget.previewReader()), keys, accents);
+            if (keys.size() > 1) bad.add(id + " has " + keys.size() + " keys: " + keys);
+            if (!accents.isEmpty()) bad.add(id + " colours " + accents);
+        });
+        assertEquals(List.of(), bad, "cards with two key numbers or an accent of their own");
+    }
+
+    private static final Pattern WORDS = Pattern.compile("[A-Za-z0-9]");
+    private static final List<ColorRef> ACCENTS = List.of(ThemeTokens.ACCENT, ThemeTokens.ACCENT_TEXT, ThemeTokens.INFO);
+
+    private static void colours(Element element, List<String> keys, List<String> accents) {
+        switch (element) {
+            case Element.Text text -> text.spans().forEach(span -> {
+                if (ThemeTokens.KEY_VALUE.equals(span.color())) keys.add(span.text());
+                // A mark such as a star or an arrow is a sign, not a value.
+                if (span.color() != null && ACCENTS.contains(span.color()) && WORDS.matcher(span.text()).find()) {
+                    accents.add(span.text());
+                }
+            });
+            case Element.Box box -> {
+                // A chip, a button or a choice has a surface of its own.
+                if (box.style().background() == null || BoxStyle.HUD_PANEL.equals(box.style())) {
+                    colours(box.child(), keys, accents);
+                }
+            }
+            case Element.Flex flex -> colours(flex.child(), keys, accents);
+            case Element.Flow flow -> flow.children().forEach(child -> colours(child, keys, accents));
+            case Element.Stack stack -> stack.children().forEach(child -> colours(child, keys, accents));
+            case Element.Columns row -> {
+                colours(row.label(), keys, accents);
+                row.cells().forEach(cell -> colours(cell, keys, accents));
+            }
+            default -> { }
+        }
     }
 }

@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -229,5 +231,65 @@ class HudMotionTest {
         assertTrue(calls.stream().noneMatch(c -> c.startsWith("clip")));
         assertEquals(home, textY(calls, "Two"), 0.001f);
         assertFalse(hud.animating());
+    }
+
+    private static Element slot(String item) {
+        return new Element.Box(Element.ItemIcon.landing(item, 16, 0xFFAA00), BoxStyle.NONE.withPadding(Insets.all(1)));
+    }
+
+    private static float itemY(List<String> calls) {
+        String call = calls.stream().filter(c -> c.startsWith("item ")).findFirst().orElse("item none 0,-999");
+        return Float.parseFloat(call.split(" ")[2].split(",")[1]);
+    }
+
+    @Test
+    void aNewItemFallsIntoItsSlotOnce() {
+        content = slot("SCYTHE_BLADE");
+        add(Anchor.TOP_CENTER);
+        frame();
+        float last = -999;
+        float highest = 0;
+        for (int ms = 0; ms < 700; ms += FRAME) {
+            clock.advanceMillis(FRAME);
+            float y = itemY(frame());
+            assertTrue(y >= last, last + " then " + y);
+            highest = y > -999 ? Math.min(highest, y) : highest;
+            last = y;
+        }
+        assertTrue(highest < -20, "it came from above: " + highest);
+        assertEquals(1, last);
+        assertTrue(hud.animating(), "its bits still fly");
+        rest();
+        List<String> still = frame();
+        hud.invalidate(CARD);
+        assertEquals(still, frame(), "a value that changes does not drop it again");
+        say(slot("WARDEN_HEART"));
+        assertEquals(-999, itemY(frame()), "the next one falls too");
+    }
+
+    @Test
+    void withReducedMotionTheItemLiesInItsSlot() {
+        clock.setReducedMotion(true);
+        content = slot("SCYTHE_BLADE");
+        add(Anchor.TOP_CENTER);
+        frame();
+        assertEquals(1, itemY(frame()));
+        assertFalse(hud.animating());
+    }
+
+    @Test
+    void aSeasonDressesCardsAndTakesNoRoom() {
+        content = card("One");
+        add(Anchor.TOP_LEFT);
+        rest();
+        List<String> plain = frame();
+        var place = hud.drawnRects();
+        hud.setSeason(Season.CHRISTMAS);
+        List<String> dressed = frame();
+        assertEquals(plain, dressed.subList(0, plain.size()), "the card itself stays");
+        assertTrue(dressed.size() > plain.size() + 20);
+        assertEquals(place, hud.drawnRects());
+        hud.setSeason(null);
+        assertEquals(plain, frame());
     }
 }

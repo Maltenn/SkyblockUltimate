@@ -19,7 +19,8 @@ class ServerCardTest {
         String compact = card.content(false).toString();
         assertTrue(compact.contains("Back") && compact.contains("Hub") && compact.contains("12m"));
         assertFalse(compact.contains("6m"));
-        assertTrue(card.content(true).toString().contains("14m ago · stayed 6m"));
+        String details = io.github.maltenn.skyblockultimate.core.ui.ElementText.of(card.content(true));
+        assertTrue(details.contains("Hub  14m ago  stayed 6m"), details);
         assertTrue(new ServerCard("", "restarted", 0, 0, List.of()).content(false).toString().contains("Restarted"));
     }
 }

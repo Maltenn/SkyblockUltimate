@@ -112,7 +112,17 @@ public final class WaypointsPage extends ListPage {
 
     @Override
     protected List<Component> tools() {
-        return islands == null ? List.of(bringIn, sendOut) : List.of(islands, bringIn, sendOut);
+        return islands == null ? List.of() : List.of(islands);
+    }
+
+    @Override
+    protected List<Button> listActions() {
+        return List.of(bringIn, sendOut);
+    }
+
+    @Override
+    protected boolean searchable() {
+        return true;
     }
 
     @Override
@@ -175,7 +185,8 @@ public final class WaypointsPage extends ListPage {
         var answer = WaypointCodec.read(clipboard().get(), Optional.empty(), host.islands());
         var cancel = new Button("Cancel", this::uncover);
         if (answer instanceof WaypointCodec.Read.Failed failed) {
-            var panel = new TickPanel("Import from the clipboard", "", null, List.of(cancel), () -> { });
+            var panel = new TickPanel("Import from the clipboard", "", null,
+                    List.of(new Button("Import", this::openImport), cancel), () -> { });
             boolean empty = clipboard().get().isBlank();
             panel.line(empty ? "Copy waypoints from SBU, Skyblocker, Skytils, Coleweight or chat first" : failed.reason(), !empty);
             open(panel, cancel);

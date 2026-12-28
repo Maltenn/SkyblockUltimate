@@ -33,12 +33,13 @@ public final class DrawList implements Painter {
     private static final int DRIFT = 14;
     private static final int LAYER = 15;
     private static final int WORN = 16;
+    private static final int LANDING = 17;
     /** Set on the operation that fills a meter, so {@link ListChange} can ease it. */
     private static final int GAUGE = 1 << 8;
     /** How many floats, ints and objects each operation holds, by its number. */
-    private static final int[] FLOATS = {0, 5, 6, 2, 4, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4};
-    private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0};
-    private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+    private static final int[] FLOATS = {0, 5, 6, 2, 4, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4, 3};
+    private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0, 1};
+    private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1};
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private static final int[] NO_INTS = {};
@@ -56,6 +57,7 @@ public final class DrawList implements Painter {
     private int objectCount;
     private float fade = 1;
     private int mark;
+    private String landing;
 
     /**
      * Records everything that follows at {@code opacity} (0 to 1) of its own, until set back: for a
@@ -75,6 +77,7 @@ public final class DrawList implements Painter {
     public void clear() {
         fade = 1;
         mark = 0;
+        landing = null;
         opCount = 0;
         floatCount = 0;
         intCount = 0;
@@ -146,6 +149,20 @@ public final class DrawList implements Painter {
         op(ITEM);
         f(x, y, size, opacity);
         o(itemId);
+    }
+
+    /** An item falling into its slot ({@link Landing}); lying in it when replayed without a time. */
+    void landing(String itemId, float x, float y, float size, int rgb) {
+        op(LANDING);
+        f(x, y, size);
+        i(rgb);
+        o(itemId);
+        landing = itemId;
+    }
+
+    /** The item that lands in this list, or null. */
+    public String landing() {
+        return landing;
     }
 
     @Override
@@ -257,6 +274,9 @@ public final class DrawList implements Painter {
 
     /** Appends every command of another list. */
     public void append(DrawList other) {
+        if (other.landing != null) {
+            landing = other.landing;
+        }
         for (int n = 0; n < other.opCount; n++) {
             op(other.ops[n]);
         }
@@ -323,8 +343,13 @@ public final class DrawList implements Painter {
      * @param change what changed, or {@code null} for a list at rest
      * @param now UI time in milliseconds
      */
-    @SuppressWarnings("unchecked")
     public void replay(Painter painter, ListChange change, double now) {
+        replay(painter, change, now, Landing.DONE);
+    }
+
+    /** @param landed milliseconds since the item of {@link #landing()} began to fall; {@link Landing#DONE} at rest */
+    @SuppressWarnings("unchecked")
+    public void replay(Painter painter, ListChange change, double now, double landed) {
         int texts = 0;
         int gauges = 0;
         float[] fl = floats;
@@ -367,6 +392,12 @@ public final class DrawList implements Painter {
                 case WORN -> {
                     painter.worn((List<WornPiece>) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3]);
                     fi += 4;
+                    oi += 1;
+                }
+                case LANDING -> {
+                    Landing.paint(painter, (String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2], in[ii], landed);
+                    fi += 3;
+                    ii += 1;
                     oi += 1;
                 }
                 case CLIP -> {

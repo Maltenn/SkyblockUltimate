@@ -47,11 +47,19 @@ public sealed interface Shape {
         }
     }
 
-    /** A line between two points. */
-    record Line(Vec3 from, Vec3 to, int argb, boolean throughWalls) implements Shape {
+    /**
+     * A line between two points.
+     * @param ground null for a plain line. Else it is a step of a way over the ground, a little above it, drawn the
+     *     way the player chose for guide lines: walked and ready-made ground stay apart, a leap is thin
+     */
+    record Line(Vec3 from, Vec3 to, int argb, boolean throughWalls, WalkedPaths.Ground ground) implements Shape {
         public Line {
             Objects.requireNonNull(from, "from");
             Objects.requireNonNull(to, "to");
+        }
+
+        public Line(Vec3 from, Vec3 to, int argb, boolean throughWalls) {
+            this(from, to, argb, throughWalls, null);
         }
     }
 
@@ -160,11 +168,16 @@ public sealed interface Shape {
      * A line from just ahead of the player's body, at chest height, towards a point. The near end is worked out
      * again every frame, so it does not lag behind at speed or on a mount.
      * @param level the far end keeps the near end's height, for a target whose height is not known
+     * @param ground null for a plain line, else what the ground up to {@code to} is made of, as for a {@link Line}
      */
     @Experimental
-    record Guide(Vec3 to, boolean level, int argb, boolean throughWalls) implements Shape {
+    record Guide(Vec3 to, boolean level, int argb, boolean throughWalls, WalkedPaths.Ground ground) implements Shape {
         public Guide {
             Objects.requireNonNull(to, "to");
+        }
+
+        public Guide(Vec3 to, boolean level, int argb, boolean throughWalls) {
+            this(to, level, argb, throughWalls, null);
         }
 
         /** The near end for a player at {@code feet}: clear of the crosshair, and never past a close target. */

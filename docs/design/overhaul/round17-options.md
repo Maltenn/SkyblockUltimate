@@ -1,5 +1,7 @@
 # Round 17: new choices to pick from
 
+**Answered on 2026-12-28:** [feedback-round17.md](feedback-round17.md).
+
 The page is [mocks/r17.html](mocks/r17.html). Every part has an address (`#frame`, `#xp` and so on), its version of
 today, and a few designs that really differ. Arrow keys change the design, `H` hides the bar, and **Pick** keeps your
 choice on the last tab (`#picks`), which you can copy as text.

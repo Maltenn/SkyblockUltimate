@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.pack.Pack;
 import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
@@ -19,6 +20,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.FeaturedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
@@ -95,6 +97,7 @@ final class ListsGameTest {
             pack();
             featured();
             fromTheSettings();
+            theFrame();
             check.accept("the lists send nothing " + sent, sent.stream().allMatch(c -> c.startsWith("sbu ")));
         } finally {
             Subscription open = watch;
@@ -333,6 +336,47 @@ final class ListsGameTest {
         check.accept("Edit in the settings opens the list", pressed && client(() -> screen() instanceof ListScreen));
         type(InputConstants.KEY_ESCAPE);
         check.accept("and closing it returns there", client(() -> screen() instanceof SettingsScreen));
+    }
+
+    /** Every sheet of ours: the cards leave behind it, and the cross closes it as the mouse button comes up. */
+    private void theFrame() {
+        for (int size : new int[] {4, 2}) {
+            scale(size);
+            context.setScreen(() -> new SettingsScreen(mod.kernel(), mod.hud(), ""));
+            cross("the settings");
+            for (String word : List.of("todo edit", "log", "key edit", "waypoint edit", "widget edit", "pack")) {
+                command(word);
+                context.waitTicks(6);
+                cross("/sbu " + word);
+            }
+        }
+        long before = client(() -> mod.hud().frames());
+        context.waitTicks(6);
+        check.accept("the cards are back in the game", client(() -> mod.hud().frames()) > before);
+    }
+
+    private void cross(String name) {
+        context.waitTicks(12);
+        long cards = client(() -> mod.hud().frames());
+        context.waitTicks(6);
+        check.accept(name + ": the cards are gone behind it", client(() -> mod.hud().frames()) == cards);
+        Rect at = client(() -> {
+            if (screen() instanceof SettingsScreen s) return s.page().closeButton().bounds();
+            var page = screen() instanceof CollectionLogScreen log ? log.page() : screen() instanceof PageScreen<?> p ? p.page() : null;
+            return page instanceof CloseButton.Host host ? host.closeButton().bounds() : null;
+        });
+        check.accept(name + ": it has a cross", at != null);
+        if (at == null) return;
+        double scale = client(() -> (double) Minecraft.getInstance().getWindow().getGuiScale());
+        context.getInput().setCursorPos(at.centerX() * scale, at.centerY() * scale);
+        context.waitTicks(2);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        check.accept(name + ": still open while the cross is held", client(() -> screen() != null));
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        check.accept(name + ": the cross closes it", client(() -> screen() == null));
+        context.setScreen(() -> null);
     }
 
     private static Component find(List<Component> all) {

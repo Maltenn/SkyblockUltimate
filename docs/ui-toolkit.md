@@ -91,6 +91,21 @@ weight), `Stack` (layers aligned to an anchor), `Box` (padding, background, bord
 minimum size). No general constraint solver: it stays fast and predictable. Golden tests draw
 layouts as ASCII with `TextCanvas`.
 
+### One number, and facts in columns (round 17)
+
+- **`Ui.key`** marks the one number of a card the player came for; `Ui.keyRow`, `Ui.keyItemRow` and `Ui.keySpan`
+  are its row forms. `Ui.card` gives the key colour to a plain number beside its title by itself, unless a row
+  carries the key. `Ui.row`, `Ui.value` and `Ui.itemRow` with a `Tone` colour only `SUCCESS`, `WARNING` and
+  `DANGER`; every other tone is plain. The theme decides the colour (token `key_value`).
+- **`Ui.columns(label, facts...)`** is a row with one to four facts, each `Ui.value` or `Ui.key`, for cards that
+  list the same facts for several things. All such rows of a card, also those in its groups, share one grid
+  (`core.ui.ColumnRows`): columns are right-aligned, 9 px apart, 5 px at least when the card is narrow. When
+  even that does not fit, every row turns into the usual text with dots, which wraps on narrow panels. A row
+  with fewer facts fills the last columns; `Ui.value("")` leaves one empty, and a column that is empty in every
+  row takes no space. `Ui.itemColumns` puts an item icon in front.
+- **`Ui.columnNames("time", "to best")`** names the columns. It is not one of a closed card's lines and shows
+  only above two rows or more.
+
 ### Menu panels on small screens
 
 Standing panels use their natural width on the right, then the left. If neither side fits,
@@ -356,7 +371,9 @@ vanilla HUD element (hotbar, boss bar, sidebar, …) whose position the platform
 `HudLayout` holds a base layout plus sparse overrides per context id (for example
 `island.garden`, `dungeon.f7`, `menu`). An override contains only the widgets changed there; the
 rest comes from the base. Entries for widgets that are not installed are kept untouched. Global
-HUD scale and "constant pixel size" are stored with the layout.
+HUD scale and "constant pixel size" are stored with the layout. So is `card_scale`, the size of every card the player did
+not size by hand; the setting `appearance.style.card_size` is what counts, the editor writes both. An entry keeps its
+own size when its scale is not 1 or it is marked `"sized": true` (a card set to exactly 100 %).
 
 Saved in its own file, `hud_layout.json` (format 1, crash-safe write with backup, one broken entry
 skipped and reported, never the whole file). An entry marked `"default": true` was switched, locked or

@@ -197,7 +197,7 @@ final class MinionHoppers {
             long now = clock.millis();
             book.all().stream().filter(h -> h != own && h.coins() > 0)
                     .sorted(Comparator.comparingLong(HopperBook.Hopper::coins).reversed()).limit(OTHERS)
-                    .forEach(h -> rows.add(Ui.row(h.label(), Format.coins(h.coins()) + " · " + age(now - h.at()))));
+                    .forEach(h -> rows.add(Ui.columns(h.label(), Ui.value(Format.coins(h.coins())), Ui.value(age(now - h.at())))));
         }
         return Ui.card(Ui.header("Hopper", Ui.value(Format.coins(inside.orElse(0)))), rows);
     }

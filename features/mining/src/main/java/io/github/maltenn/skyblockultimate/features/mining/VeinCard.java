@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 
 record VeinCard(List<Row> rows, int known) {
+    /** @param tone accent for a gem the player asked for */
     record Row(String name, String detail, Tone tone) {}
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
     static final VeinCard PREVIEW = new VeinCard(List.of(new Row("Onyx", "34 m ↗", Tone.ACCENT),
@@ -36,7 +38,7 @@ record VeinCard(List<Row> rows, int known) {
         String detail = Math.round(v.distance(feet)) + " m" + look.map(l -> arrow(feet, v.anchor(), l)).orElse("");
         Long age = ages.get(v.anchor());
         if (age == null && v.place()) detail += " · not seen yet";
-        if (age != null) detail += " · mined " + (age < 60 ? age + "s" : age / 60 + "m") + " ago";
+        if (age != null) detail += " · mined " + SkyblockCalendar.rough(age) + " ago";
         return new Row(v.gem().label(), detail, tone);
     }
 
@@ -47,7 +49,11 @@ record VeinCard(List<Row> rows, int known) {
 
     Element render() {
         List<Element> lines = new ArrayList<>();
-        for (Row row : rows) lines.add(Ui.row(row.name(), row.detail(), row.tone()));
+        for (Row row : rows) {
+            // The gems somebody asked for stand first: the nearest of them is the one to walk to.
+            lines.add(lines.isEmpty() && row.tone() == Tone.ACCENT ? Ui.keyRow(row.name(), row.detail())
+                    : Ui.row(row.name(), row.detail()));
+        }
         lines.add(Ui.hint(known == VeinBook.LIMIT ? "List full: " + known + " veins" : known + (known == 1 ? " vein seen" : " veins seen")));
         return Ui.card(Element.EMPTY, lines);
     }

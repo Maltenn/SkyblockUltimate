@@ -82,7 +82,7 @@ class InvincibilityTest {
         assertEquals(30L, values.get(INVINCIBLE_TENTHS).orElseThrow());
         assertEquals(0f, slots.bar(mask).orElseThrow().fill());
         assertEquals("42", slots.decoration(mask, Optional.empty()).orElseThrow().text().orElseThrow());
-        assertEquals(List.of(new TooltipLine("Cooldown left: 0:42", TooltipLine.GOLD)),
+        assertEquals(List.of(new TooltipLine("Cooldown left: 42s", TooltipLine.GOLD)),
                 game.services().tooltips().lines(mask));
         advance(3000);
         assertTrue(values.get(INVINCIBLE_TENTHS).isEmpty());

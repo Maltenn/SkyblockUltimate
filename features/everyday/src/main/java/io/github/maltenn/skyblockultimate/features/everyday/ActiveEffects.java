@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -366,10 +367,7 @@ public final class ActiveEffects implements Feature {
     }
 
     static String shortTime(long seconds) {
-        if (seconds >= 86400) return seconds / 86400 + "d";
-        if (seconds >= 3600) return seconds / 3600 + "h";
-        if (seconds >= 60 && seconds % 60 == 0) return seconds / 60 + "m";
-        return seconds >= 60 ? seconds / 60 + "m " + seconds % 60 + "s" : seconds + "s";
+        return seconds >= 3600 ? SkyblockCalendar.rough(seconds) : SkyblockCalendar.countdown(seconds);
     }
 
     private record Card(long god, boolean off, boolean incomplete, long threshold, List<EffectBook.Effect> rows) {

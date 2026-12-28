@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -137,8 +138,7 @@ public final class BestCrop implements Feature {
         toggle(context, HUD, () -> hud.add(widget()));
         toggle(context, PANEL, () -> panels.add(context.featureId(), contents ->
                 contents.menu().filter(menu -> MENU.equals(menu.type())).isPresent()
-                        ? panel() : Element.EMPTY, element -> element == header
-                ? Optional.of(PanelPart.local(this::nextOrder)) : Optional.empty()));
+                        ? panel() : Element.EMPTY, this::part));
     }
 
     private void toggle(FeatureContext context, Setting<Boolean> key, Supplier<Subscription> add) {
@@ -270,12 +270,28 @@ public final class BestCrop implements Feature {
                 .build();
     }
 
+    /** The XP of each crop's line, for the pointer. */
+    private final Map<Element, PanelPart> perHour = new IdentityHashMap<>();
+
+    private Optional<PanelPart> part(Element element) {
+        return element == header ? Optional.of(PanelPart.local(this::nextOrder)) : Optional.ofNullable(perHour.get(element));
+    }
+
     private Element panel() {
+        perHour.clear();
         var data = values.get(DISPLAY).orElse(null);
         if (data == null) return Element.EMPTY;
-        header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : data.xp() ? "Garden XP/h · next tier" : "Time to next tier");
+        header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : "Time to next tier");
         List<Element> rows = rows(values, data, true);
+        for (int i = 0; i < data.picks().size(); i++) {
+            var pick = data.picks().get(i);
+            if (pick.xpPerHour() <= 0) continue;
+            Element card = Ui.card(Ui.header(pick.crop()), List.of(Ui.row("Garden XP/h",
+                    (pick.estimated() ? "~" : "") + GardenHud.compact(pick.xpPerHour()))));
+            perHour.put(rows.get(i), PanelPart.card(shift -> card));
+        }
         if (!data.average().isEmpty()) rows.add(Ui.row("Average tier", data.average()));
+        if (data.xp() && !data.picks().isEmpty()) rows.add(Ui.hint("Most Garden XP/h first"));
         rows.add(Ui.hint("Click the title to re-sort"));
         return Ui.card(header, rows);
     }
@@ -315,8 +331,8 @@ public final class BestCrop implements Feature {
     private static Element row(CropRanking.Pick pick, boolean xp, boolean panel, boolean farming, boolean contest) {
         String about = pick.estimated() ? "~" : "";
         String time = SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
-        // On the panel the title names both numbers, and the crop's slot shows its tier.
-        String text = panel ? about + (xp ? GardenHud.compact(pick.xpPerHour()) + " · " : "") + time
+        // On the panel the title names the number, the crop's slot shows its tier and the pointer its XP.
+        String text = panel ? about + time
                 : "Tier " + pick.target() + " in " + about + time
                         + (xp ? " · " + about + GardenHud.compact(pick.xpPerHour()) + " XP/h" : "");
         return line(pick.crop(), text, farming, contest);
@@ -325,7 +341,7 @@ public final class BestCrop implements Feature {
     private static Element line(String crop, String text, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(crop))
                 .map(FarmingRate.Crop::icon).findFirst().orElse(crop.equals("Moonflower") ? "blue_orchid" : "");
-        Span detail = Span.of(text, (farming ? Tone.ACCENT : Tone.NEUTRAL).text());
+        Span detail = farming ? Ui.keySpan(text) : Span.of(text, Tone.NEUTRAL.text());
         Span next = Span.of(contest ? " · Contest" : "", Tone.NEUTRAL.text());
         return icon.isEmpty() ? Ui.row(crop, detail, next) : Ui.itemRow(icon, crop, detail, next);
     }

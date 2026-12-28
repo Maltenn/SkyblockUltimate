@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -451,8 +452,7 @@ public final class TreeRegrow implements Feature {
     }
 
     static String time(long millis) {
-        long seconds = Math.ceilDiv(millis, 1000L);
-        return seconds < 60 ? seconds + "s" : seconds / 60 + "m " + seconds % 60 + "s";
+        return SkyblockCalendar.countdown(Math.ceilDiv(millis, 1000L));
     }
 
     private void draw(List<Shape> shapes) {

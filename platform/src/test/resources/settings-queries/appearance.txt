@@ -1,7 +1,14 @@
 change theme > appearance.style
+guide line dots > appearance.style
 font > appearance.style
 card opacity > appearance.style
+docked hud > appearance.style
+separate cards > appearance.style
+size of all cards > appearance.style
+hud size > appearance.style
+bigger cards > appearance.style
 colours of the mod > appearance.style
+green theme > appearance.style
 minecraft look back > appearance.style
 scoreboard > appearance.game_ui
 hide sidebar > appearance.game_ui
@@ -30,3 +37,19 @@ big chat text > appearance.chat
 accessibility > appearance.chat
 compact tab list > appearance.game_ui
 hide tab section > appearance.game_ui
+change xp bar style > appearance.game_ui
+hotbar style > appearance.game_ui
+
+tab list design > appearance.game_ui
+three numbers > appearance.game_ui
+boss bar design > appearance.game_ui
+turn on popups > appearance.style
+small notices > appearance.style
+toast notifications > appearance.style
+settings rows > appearance.style
+title screen buttons > appearance.style
+main menu layout > appearance.style
+
+holiday decorations > appearance.style
+snow on cards > appearance.style
+warp loading screen > appearance.style

@@ -313,7 +313,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         if (settings.get(SIGN) && !anyLevel) {
             rows.add(Ui.hint("Tab in the price sign fills it in"));
         }
-        return Ui.card(Ui.header(item.id(), label, anyLevel ? Element.EMPTY : Ui.value(display, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header(item.id(), label, anyLevel ? Element.EMPTY : Ui.value(display)), rows);
     }
 
     private static int level(PetInfo pet) {

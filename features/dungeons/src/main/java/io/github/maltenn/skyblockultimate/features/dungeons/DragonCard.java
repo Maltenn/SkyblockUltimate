@@ -36,10 +36,9 @@ record DragonCard(int alive, int done, List<Row> rows) {
     Element render() {
         var body = new ArrayList<Element>();
         for (var row : rows) {
+            String value = row.fraction < 0 ? "in " + row.value : row.value + " HP" + (row.sprayed ? " · Sprayed" : "");
             // The dragon to fight first stands on top and is the one coloured value.
-            body.add(Ui.row(row.kind.label,
-                    row.fraction < 0 ? "in " + row.value : row.value + " HP" + (row.sprayed ? " · Sprayed" : ""),
-                    row.priority ? Tone.ACCENT : Tone.NEUTRAL));
+            body.add(row.priority ? Ui.keyRow(row.kind.label, value) : Ui.row(row.kind.label, value));
             if (row.fraction >= 0) body.add(Ui.meter(row.fraction, Tone.ACCENT));
         }
         String count = done > 0 ? done + "/5 done" : alive > 0 ? alive + " alive" : "";

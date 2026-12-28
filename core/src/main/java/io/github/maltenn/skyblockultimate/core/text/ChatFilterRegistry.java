@@ -74,6 +74,15 @@ public final class ChatFilterRegistry implements ChatFilter {
         };
     }
 
+    private java.util.function.Consumer<String> ear = line -> { };
+    private java.util.function.BooleanSupplier listening = () -> false;
+
+    /** The mod itself listens to the lines that show, for what it would say too; nothing at all while it does not. */
+    public void hear(java.util.function.Consumer<String> ear, java.util.function.BooleanSupplier listening) {
+        this.ear = Objects.requireNonNull(ear);
+        this.listening = Objects.requireNonNull(listening);
+    }
+
     private Predicate<List<String>> chat = lines -> false;
 
     /** @param chat takes these lines out of the shown chat, all or none, and says whether it did */
@@ -129,6 +138,9 @@ public final class ChatFilterRegistry implements ChatFilter {
     public Decision decide(String line, List<String> hover) {
         Decision decision = choose(line, hover);
         if (!decision.hide() && decision.replacement().isEmpty()) {
+            if (listening.getAsBoolean()) {
+                ear.accept(line);
+            }
             for (Listener entry : listeners) {
                 try {
                     entry.listener().accept(line);
@@ -198,7 +210,7 @@ public final class ChatFilterRegistry implements ChatFilter {
     }
 
     public boolean isEmpty() {
-        return filters.isEmpty() && groups.isEmpty() && listeners.isEmpty();
+        return filters.isEmpty() && groups.isEmpty() && listeners.isEmpty() && !listening.getAsBoolean();
     }
 
     /** Lines hidden and replaced since start, for {@code /sbu status}. */

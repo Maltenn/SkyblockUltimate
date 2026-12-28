@@ -6,16 +6,26 @@ import java.util.List;
 
 /** Client ticks. Waiting cards start their lifetime only when a slot opens. */
 final class ToastStack {
-    /** What a card shows. {@code left} counts down in twentieths of its time, for the line under it. */
-    record Card(String item, String title, String text, long count, int left) {
+    /**
+     * What a card shows. {@code left} counts down in twentieths of its time, for the line under it, and
+     * {@code closing} says that the next look at the clock takes it away.
+     */
+    record Card(String item, String title, String text, long count, int left, boolean closing) {
+        Card(String item, String title, String text, long count, int left) {
+            this(item, title, text, count, left, false);
+        }
+
         Card(String title, String text, long count) {
             this("", title, text, count, STEPS);
         }
 
-        private Card at(int steps) {
-            return steps == left ? this : new Card(item, title, text, count, steps);
+        private Card at(int steps, boolean last) {
+            return steps == left && last == closing ? this : new Card(item, title, text, count, steps, last);
         }
     }
+
+    /** How often the clock is looked at while a card shows. */
+    static final int EVERY = 5;
 
     static final int STEPS = 20;
 
@@ -49,7 +59,8 @@ final class ToastStack {
     void advance(long now) {
         visible.removeIf(entry -> entry.expires <= now);
         visible.replaceAll(entry -> entry.card.item.isEmpty() ? entry : new Entry(
-                entry.card.at((int) Math.ceilDiv((entry.expires - now) * STEPS, (long) entry.duration)),
+                entry.card.at((int) Math.ceilDiv((entry.expires - now) * STEPS, (long) entry.duration),
+                        entry.expires - now <= EVERY),
                 entry.expires, entry.duration));
         while (!starts.isEmpty() && starts.getFirst() <= now - 20) {
             starts.removeFirst();

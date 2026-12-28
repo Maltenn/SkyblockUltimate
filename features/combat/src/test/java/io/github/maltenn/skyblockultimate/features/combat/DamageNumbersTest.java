@@ -176,4 +176,50 @@ class DamageNumbersTest {
         assertTrue(values.get(AbilityHits.BEST).isEmpty());
         assertEquals(500L, values.get(AbilityHits.DAMAGE).orElseThrow());
     }
+
+    private List<String> moments() {
+        return game.services().moments().waiting().stream().map(each -> each.label() + " " + each.after()).toList();
+    }
+
+    @Test
+    void aNewBestHitIsShownAtMostTwiceAMinute() {
+        now = Instant.ofEpochSecond(1_000_000);
+        profile(6);
+        read(1, "1000");
+        assertEquals(List.of(), moments(), "the first hit ever beats nothing");
+        read(2, "900", "2,500,000");
+        assertEquals(List.of("Your best hit 2.5M"), moments());
+        now = now.plusSeconds(29);
+        read(4, "3,000,000");
+        assertEquals(1, moments().size());
+        assertEquals(3_000_000L, values.get(BEST).orElseThrow());
+        now = now.plusSeconds(2);
+        read(5, "2,900,000");
+        read(6, "4,000,000");
+        assertEquals(List.of("Your best hit 2.5M", "Your best hit 4M"), moments());
+    }
+
+    @Test
+    void eachWorksWithTheOtherOff() {
+        now = Instant.ofEpochSecond(1_000_000);
+        var damage = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.damage.enabled", true);
+        var best = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.best_hit.enabled", true);
+        profile(6);
+        settings.set(damage, false);
+        game.kernel().features().refresh();
+        game.ticks(3);
+        read(1, "1000");
+        read(2, "2000");
+        assertEquals(1, moments().size());
+        settings.set(damage, true);
+        settings.set(best, false);
+        game.kernel().features().refresh();
+        game.ticks(3);
+        now = now.plusSeconds(60);
+        read(3, "5000");
+        assertEquals(1, moments().size());
+        assertEquals(5000L, values.get(BEST).orElseThrow());
+        assertEquals(8000L, values.get(SESSION).orElseThrow(), "the session goes on while one of them is on");
+        assertEquals(List.of(), game.errors());
+    }
 }

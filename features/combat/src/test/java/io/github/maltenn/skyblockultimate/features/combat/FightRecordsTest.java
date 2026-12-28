@@ -37,7 +37,7 @@ class FightRecordsTest {
         assertEquals(3, book.fights(IV));
         assertEquals(1100, book.average(IV));
         assertEquals(new FightRecords.Best(999, 20), book.best(IV).orElseThrow());
-        assertEquals("Revenant V 1:12.4 · Revenant IV 1.0s · Sven IV 52.3s", book.summary());
+        assertEquals("Revenant V 1m 12.4s · Revenant IV 1.0s · Sven IV 52.3s", book.summary());
     }
 
     @Test

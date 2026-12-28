@@ -257,9 +257,11 @@ public final class RiftVermin implements Feature {
     private static Element card(View view) {
         Tone tone = view.goal > 0 && view.left == 0 ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
+        rows.add(Ui.columnNames("all time", "this session"));
         for (Kind kind : Kind.values()) {
             Count count = view.counts.get(kind.ordinal());
-            rows.add(Ui.row(kind.display, count.lifetime + (count.session > 0 ? " · +" + count.session + " this session" : "")));
+            rows.add(Ui.columns(kind.display, Ui.value(Long.toString(count.lifetime)),
+                    Ui.value(count.session > 0 ? "+" + count.session : "–")));
         }
         if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin)));
         if (view.goal > 0) {

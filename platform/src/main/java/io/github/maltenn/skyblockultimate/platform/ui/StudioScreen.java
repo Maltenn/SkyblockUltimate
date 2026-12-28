@@ -118,6 +118,11 @@ public final class StudioScreen extends PageScreen<StudioPage> {
     }
 
     @Override
+    public boolean clearsCards() {
+        return !demo();
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
         if (!demo()) super.extractBackground(graphics);
     }

@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -40,6 +41,7 @@ import io.github.maltenn.skyblockultimate.features.foraging.HotfCosts.Plan;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -205,7 +207,8 @@ public final class Hotf implements Feature {
                 TYPE.equals(menu.type()) ? decorate(name, lore, settings.get(DISABLED_HIGHLIGHT)) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 contents.menu().filter(m -> TYPE.equals(m.type()) && settings.get(PANEL))
-                        .map(ignored -> panel()).orElse(Element.EMPTY)));
+                        .map(ignored -> panel()).orElse(Element.EMPTY),
+                element -> Optional.ofNullable(perkRows.get(element)).map(name -> PanelPart.card(shift -> card(name)))));
         context.own(context.service(MenuPanels.class).addHover(context.featureId(),
                 (menu, item, held) -> hover(menu, item)));
         context.own(context.service(Hud.class).add(HudWidget.builder("foraging.hotf").hiddenByDefault().name(HEART)
@@ -557,7 +560,8 @@ public final class Hotf implements Feature {
     private Element panel() {
         var state = new PanelState(version, balance, 0, 0);
         if (!state.equals(shown)) {
-            shownPanel = panel(plans, learning, balance, returns);
+            perkRows.clear();
+            shownPanel = panel(plans, learning, balance, perkRows);
             shown = state;
         }
         return shownPanel;
@@ -568,8 +572,18 @@ public final class Hotf implements Feature {
     private PanelState hoverState;
 
     private Element hover(Menu menu, MenuItem item) {
-        if (!TYPE.equals(menu.type()) || !settings.get(HOVER)) return Element.EMPTY;
-        Plan plan = plans.get(HotfCosts.key(item.name()));
+        if (!TYPE.equals(menu.type())) return Element.EMPTY;
+        if (ForagingPatterns.RESET.compiled().matcher(item.name().strip()).matches()) {
+            return returns.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Reset"), List.of(Ui.row("Gives back", returns)));
+        }
+        return settings.get(HOVER) ? card(HotfCosts.key(item.name())) : Element.EMPTY;
+    }
+
+    /** The perk of each line of the panel, for the pointer. */
+    private final Map<Element, String> perkRows = new IdentityHashMap<>();
+
+    private Element card(String perk) {
+        Plan plan = plans.get(perk);
         if (plan == null) return Element.EMPTY;
         int count = settings.get(LEVELS).intValue();
         var state = new PanelState(version, balance, available(), count);
@@ -609,14 +623,18 @@ public final class Hotf implements Feature {
                 ? Ui.value(plan.level() + "/" + (plan.level() + left)) : Element.EMPTY), rows);
     }
 
-    static Element panel(Map<String, Plan> plans, Map<String, HotfLearn> learning, long balance, String preview) {
+    static Element panel(Map<String, Plan> plans, Map<String, HotfLearn> learning, long balance,
+                         Map<Element, String> perks) {
         List<Element> rows = new ArrayList<>();
         if (balance >= 0) rows.add(Ui.row("Whispers", format(balance)));
         var ranked = HotfCosts.cheapest(plans.values());
         if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
-        ranked.stream().limit(5).forEach(p -> rows.add(Ui.row(p.name(), format(p.next().orElseThrow().amount()),
-                tone(p, balance, learning.getOrDefault(p.name(), HotfLearn.EMPTY)))));
-        if (!preview.isEmpty()) rows.add(Ui.row("Reset returns", preview));
+        ranked.stream().limit(5).forEach(p -> {
+            Element row = Ui.row(p.name(), format(p.next().orElseThrow().amount()),
+                    tone(p, balance, learning.getOrDefault(p.name(), HotfLearn.EMPTY)));
+            perks.put(row, p.name());
+            rows.add(row);
+        });
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(HEART), rows);
     }
 

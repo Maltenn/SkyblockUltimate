@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 
 record WeightCard(String score, WeightHistory.Gains gains, Details details) {
     static final ValueKey<WeightCard> KEY = ValueKey.of("mining.weight_card", WeightCard.class);
@@ -33,7 +32,7 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
         var rows = new ArrayList<Element>();
         if (gains.session() > 0) rows.add(Ui.row("This session", "+" + format(gains.session())));
         if (gains.today() > 0 && gains.today() != gains.session()) rows.add(Ui.row("Today", "+" + format(gains.today())));
-        if (gains.hourly() > 0) rows.add(Ui.row("Per hour", String.format(Locale.ROOT, "%.2f", gains.hourly())));
+        if (gains.hourly() > 0) rows.add(Ui.row("Per hour", format(Math.round(gains.hourly() * 100))));
         if (expanded && details != null) details.lines().forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.NEUTRAL)), rows);
     }

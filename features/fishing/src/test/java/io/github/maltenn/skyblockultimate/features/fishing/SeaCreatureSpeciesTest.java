@@ -120,8 +120,8 @@ class SeaCreatureSpeciesTest {
         assertTrue(SeaCreatureSpecies.content(values).toString().contains("Most caught"));
         var details = values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED);
         details.set(true);
-        String card = SeaCreatureSpecies.content(values).toString();
-        assertTrue(card.contains("3 · 60%") && !card.contains("Most caught"), card);
+        String card = io.github.maltenn.skyblockultimate.core.ui.ElementText.of(SeaCreatureSpecies.content(values));
+        assertTrue(card.contains("Squid  3  60%") && !card.contains("Most caught"), card);
         details.clear();
         assertEquals("Water 5 · Crimson 2", values.get(SeaCreatureSpecies.CATEGORIES).orElseThrow());
         assertEquals(5, tracker.total("category.water"));

@@ -207,7 +207,7 @@ public final class GameSession {
         patterns.observed("SkyHanni CompactJacobClaim.kt", PayoutPatterns.CLAIM_OPEN, PayoutPatterns.CLAIM_CONTEST,
                 PayoutPatterns.CLAIM_TICKET, PayoutPatterns.CLAIM_MEDAL, PayoutPatterns.CLAIM_BITS,
                 PayoutPatterns.CLAIM_BOOK, PayoutPatterns.CLAIM_OVERCLOCKER);
-        patterns.observed("SkyHanni CompactBingoChat.kt", PayoutPatterns.SKILL_UP, PayoutPatterns.SKYBLOCK_UP,
+        patterns.observed("SkyHanni CompactBingoChat.kt", PayoutPatterns.SKILL_UP, PayoutPatterns.SKYBLOCK_UP, PayoutPatterns.LEVEL_STEP,
                 PayoutPatterns.COLLECTION_UP, PayoutPatterns.UNLOCK, PayoutPatterns.RECIPE);
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.PROFESSOR, NucleusPatterns.VAULT,
                 NucleusPatterns.EXPLORE, MetalPatterns.PICKUP);

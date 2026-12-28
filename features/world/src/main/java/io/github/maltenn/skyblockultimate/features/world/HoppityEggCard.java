@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.*;
@@ -38,8 +37,7 @@ record HoppityEggCard(List<Egg> eggs, EggMeal next, long ends, Hitman hitman, Ma
     private static final EggMeal[] MEALS = EggMeal.values();
 
     static String time(long seconds) {
-        if (seconds >= 60 && seconds < 3600) return seconds / 60 + "m";
-        return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+        return seconds < 3600 ? SkyblockCalendar.rough(seconds) : SkyblockCalendar.countdown(seconds);
     }
 
     /** The shortest time that {@link #time} shows the same way. */

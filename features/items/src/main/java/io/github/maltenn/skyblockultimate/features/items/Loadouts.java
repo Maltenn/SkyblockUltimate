@@ -250,8 +250,7 @@ public final class Loadouts implements Feature, CompletionSource {
             if (info.page() != page) number += " · page " + info.page();
             if (info.state() == State.EQUIPPED) number += " ✓";
             if (book.favourite(kind, info.number())) number += " ★";
-            Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS
-                    : book.favourite(kind, info.number()) ? Tone.ACCENT : Tone.NEUTRAL;
+            Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(number, label(info), tone));
         }
         if (entries.size() > limit) rows.add(Ui.hint("+" + (entries.size() - limit) + " more"));

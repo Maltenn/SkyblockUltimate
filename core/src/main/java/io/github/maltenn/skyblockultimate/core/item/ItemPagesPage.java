@@ -20,14 +20,17 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
-import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,12 +52,15 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
     }
 
     static final int COLUMNS = 9;
-    static final float PAD = 6, HEAD = 24, GAP = 6, TITLE = 12, GUTTER = 6;
+    static final float PAD = 6, HEAD = SheetFrame.BAR + 5, GAP = 6, TITLE = 12, GUTTER = 6;
     /** Slots as large as the game's, or without a gap where that fits one more page beside the others. */
     static final float CELL = 18, SMALL_CELL = 16;
     /** A line of a list: the name over where it is. */
     static final float ROW = 22;
-    private static final float FIELD = 130;
+    /** A lower window keeps the room of the tabs for the pages. */
+    private static final float TABS_FROM = 300;
+    private static final int MOST_TABS = 6;
+    private static final String ALL = "All";
     /** Room under the header for the line that says why there is no page. */
     static final float EMPTY = 20;
     /** Pages drawn on one layer of the game's. */
@@ -67,6 +73,12 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
     private final Source source;
     private final TextField field;
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
+    /** One for each kind of place whose pages are numbered, such as every Ender Chest page. */
+    private final TabRow tabs = adopt(new TabRow("Places", List.of(ALL), 0, this::openTab).noStop());
+    private ItemPages all;
+    private String kind = ALL;
+    private float head = HEAD;
     private ItemPages shown;
     private Button other;
     private Rect sheet = Rect.EMPTY;
@@ -130,7 +142,41 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
             other = pages.other().map(action -> adopt(new Button(action.label(), () -> source.press(action.slot())))).orElse(null);
             if (focused) field.requestFocus();
         }
-        shown = pages;
+        boolean anew = all == null || !all.title().equals(pages.title()) || !all.other().equals(pages.other());
+        all = pages;
+        var kinds = new LinkedHashSet<>(anew ? List.of(ALL) : tabs.tabs());
+        pages.pages().forEach(each -> kinds.add(kindOf(each)));
+        if (!kinds.contains(kind)) kind = ALL;
+        tabs.tabs(List.copyOf(kinds));
+        tabs.show(tabs.tabs().indexOf(kind));
+        filter();
+    }
+
+    /** What a page is without its number. */
+    private static String kindOf(Page page) {
+        return page.title().replaceFirst(" #?\\d+$", "");
+    }
+
+    private void filter() {
+        shown = kind.equals(ALL) ? all : new ItemPages(all.title(), all.summary(), all.empty(),
+                all.pages().stream().filter(each -> kindOf(each).equals(kind)).toList(), all.other());
+    }
+
+    private void openTab(int index) {
+        kind = tabs.tabs().get(index);
+        filter();
+        page = -1;
+        active = null;
+        tip = Optional.empty();
+        scroll = drawn = 0;
+        requestFocus();
+        relayout();
+    }
+
+    /** Tabs say something only where pages of one kind are many and the kinds are few. */
+    private boolean tabbed(float height) {
+        int kinds = tabs.tabs().size() - 1;
+        return height >= TABS_FROM && kinds >= 2 && kinds <= MOST_TABS && all.pages().stream().anyMatch(each -> !kindOf(each).equals(each.title()));
     }
 
     private void typed(String words) {
@@ -168,6 +214,8 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
         context = ctx;
         Rect b = bounds();
         float margin = b.width() < 640 ? 4 : 10;
+        boolean row = tabbed(b.height()) || !kind.equals(ALL);
+        head = HEAD + (row ? SheetFrame.TABS : 0);
         float widest = b.width() - 2 * margin - 2 * PAD - GUTTER;
         most = Math.max(most, shown.pages().size());
         float size = across(widest, CELL) < 3 && across(widest, SMALL_CELL) > across(widest, CELL) ? SMALL_CELL : CELL;
@@ -180,17 +228,13 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
         tallest = Math.max(tallest, content);
         float w = across * (COLUMNS * cell + GAP) - GAP + 2 * PAD + GUTTER;
         float room = b.height() - 2 * margin;
-        float full = Math.min(room, HEAD + tallest + PAD);
-        float h = Math.min(room, HEAD + content + PAD);
+        float full = Math.min(room, head + tallest + PAD);
+        float h = Math.min(room, head + content + PAD);
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - full) / 2), w, Math.round(h));
-        view = Rect.between(sheet.x() + PAD, sheet.y() + HEAD, sheet.right() - PAD - GUTTER, sheet.bottom() - PAD);
-        float right = close.place(sheet, sheet.y() + HEAD / 2, ctx) - 4;
-        if (other != null) {
-            float bw = Math.round(other.measure(ctx, Constraints.UNBOUNDED).width());
-            other.setBounds(new Rect(right - bw, sheet.y() + 5, bw, 15), ctx);
-            right -= bw + 5;
-        }
-        field.setBounds(new Rect(right - FIELD, sheet.y() + 5, FIELD, 14), ctx);
+        view = Rect.between(sheet.x() + PAD, sheet.y() + head, sheet.right() - PAD - GUTTER, sheet.bottom() - PAD);
+        frame.place(sheet, row ? tabs : null, false, ctx);
+        if (!row) tabs.setBounds(Rect.EMPTY, ctx);
+        frame.bar(shown.title(), shown.summary(), field, other == null ? List.of() : List.of(other), ctx);
         scrollTo(scroll);
         drawn = Math.clamp(drawn, 0, most());
         if (page >= 0 && keys) reveal(); // after the wheel or the pointer the sheet stays where it is
@@ -565,13 +609,8 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
         Theme theme = ctx.theme();
         glide(ctx);
         point();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        float x = sheet.x() + PAD;
-        text(out, shown.title(), x, sheet.y() + 8, 80, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
-        x += ctx.measurer().width(shown.title(), TextStyle.TITLE) + 7;
-        float room = field.bounds().x() - 6 - x;
-        text(out, whole(shown.summary(), room), x, sheet.y() + 8, room, TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
+        frame.paint(out, ctx);
+        if (tabs.bounds().height() > 0) tabs.paint(out, ctx);
         field.paint(out, ctx);
         close.paint(out, ctx);
         if (other != null) other.paint(out, ctx);
@@ -599,15 +638,6 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
             out.fillRect(thumb.x(), thumb.y(), thumb.width(), thumb.height(), 0,
                     theme.color(hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED));
         }
-    }
-
-    /** As many of the parts between the dots as have room: a number cut in half says nothing. */
-    private String whole(String summary, float room) {
-        String kept = summary;
-        for (int dot; context.measurer().width(kept, TextStyle.CAPTION) > room && (dot = kept.lastIndexOf(" · ")) > 0;) {
-            kept = kept.substring(0, dot);
-        }
-        return kept;
     }
 
     /** One kind after the other: in turns, icons, veils and numbers would need a layer each for the game. */

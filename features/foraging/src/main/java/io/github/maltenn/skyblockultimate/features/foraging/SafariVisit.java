@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.features.foraging.SafariCritter.Biome;
 import java.util.Comparator;
@@ -79,8 +80,7 @@ record SafariVisit(long start, long end, long coins, Set<String> own, Set<String
     }
 
     String time() {
-        long seconds = seconds();
-        return (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        return SkyblockCalendar.countdown(seconds());
     }
 
     String encode() {

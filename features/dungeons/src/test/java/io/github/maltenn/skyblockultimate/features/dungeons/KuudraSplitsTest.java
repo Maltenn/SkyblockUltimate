@@ -124,7 +124,7 @@ class KuudraSplitsTest {
         assertEquals(5, runs.getFirst().get("tier"));
         assertEquals(false, runs.getFirst().get("new_best"));
         assertEquals(0, runs.getFirst().get("phase_bests"));
-        assertEquals("Kuudra T5 0:05.0 · first", line());
+        assertEquals("Kuudra T5 5.0s · first", line());
         assertTrue(card().contains("T5 done"));
         assertTrue(details().contains("ticks"));
         assertTrue(details().contains("2m 51s"));
@@ -156,7 +156,7 @@ class KuudraSplitsTest {
         assertFalse(details().contains("ticks"));
         assertEquals(-1.0, phases.getFirst().get("ticks"));
         assertEquals(-1.0, runs.getFirst().get("lag"));
-        assertEquals("Kuudra T2 0:09.0 · first", line());
+        assertEquals("Kuudra T2 9.0s · first", line());
         cue(START, 0);
         waitFor(1000);
         assertEquals(9.0, values.get(BEST).orElseThrow());
@@ -165,13 +165,13 @@ class KuudraSplitsTest {
         assertEquals(-2.0, values.get(DELTA).orElseThrow());
         assertTrue(details().contains("Pace"));
         basic(2000);
-        assertEquals("Kuudra T2 0:06.0 · −3.0s, new best", line());
+        assertEquals("Kuudra T2 6.0s · −3.0s, new best", line());
         assertTrue(card().contains("New best"));
         assertEquals(3, runs.getLast().get("phase_bests"));
         assertEquals(true, phases.getLast().get("new_best"));
         assertEquals(-1.0, phases.getLast().get("delta"));
         basic(4000);
-        assertEquals("Kuudra T2 0:12.0 · +6.0s vs best", line());
+        assertEquals("Kuudra T2 12.0s · +6.0s vs best", line());
         assertTrue(card().contains("Supplies"));
         assertEquals(List.of("sound LEVEL_UP"), game.alerts());
         assertTrue(game.services().trackers().tracker(Id.of("dungeons.splits")).label("T2.history").isEmpty());
@@ -182,7 +182,7 @@ class KuudraSplitsTest {
         assertTrue(values.get(SPLIT).isEmpty());
         profile(2);
         basic(1000);
-        assertEquals("Kuudra T2 0:03.0 · first", line());
+        assertEquals("Kuudra T2 3.0s · first", line());
         game.services().trackers().flush();
         healthy();
         setup();

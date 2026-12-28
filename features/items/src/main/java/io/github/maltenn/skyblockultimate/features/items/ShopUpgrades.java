@@ -336,7 +336,7 @@ public final class ShopUpgrades implements Feature {
                 rows.add(left <= 0 ? Ui.row(title, "Ready", Tone.SUCCESS) : Ui.row(title, (upgrade.rough ? "< " : "")
                         + SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " left"));
             } else if (shown.stream().anyMatch(o -> kind(o).equals(kind) && o.status() == Status.STARTABLE)) {
-                rows.add(Ui.row(title, "Free", Tone.ACCENT));
+                rows.add(Ui.row(title, "Free"));
             }
         }
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Upgrades"), rows);

@@ -67,7 +67,7 @@ final class AccessoryCards {
             body.add(Ui.hint("Open pages " + ranges + " to see all"));
         }
         if (advice.npc) body.add(Ui.hint("No market on this profile"));
-        return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP", Tone.ACCENT))
+        return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP"))
                 : Ui.header("Accessories"), body);
     }
 

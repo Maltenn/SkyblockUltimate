@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -460,7 +461,7 @@ final class SlayerRng {
             return count;
         }
         long minutes = (long) Math.ceil(bosses * 60.0 / rate);
-        return count + " · ~" + (minutes >= 60 ? minutes / 60 + "h " : "") + minutes % 60 + "m";
+        return count + " · ~" + SkyblockCalendar.countdown(minutes * 60);
     }
 
     static void rows(List<Element> rows, ValueReader values, long rate) {

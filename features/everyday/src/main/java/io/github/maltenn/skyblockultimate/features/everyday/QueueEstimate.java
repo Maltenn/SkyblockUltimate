@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -143,8 +144,6 @@ public final class QueueEstimate implements Feature {
 
     private static String duration(long seconds) {
         if (seconds < 60) return "<1m";
-        long minutes = seconds / 60;
-        if (minutes < 60) return minutes + "m";
-        return minutes / 60 + "h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "m");
+        return SkyblockCalendar.countdown(seconds / 60 * 60);
     }
 }

@@ -1,21 +1,21 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
-import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
-import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
-import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
-import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.world.entity.LivingEntity;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HeldNameStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HotbarSlab;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
@@ -25,9 +25,13 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Objective;
@@ -80,6 +84,17 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
         }
     }
 
+    /** The hotbar's own pictures as our block (round 17); everything drawn on it stays the game's. */
+    @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"),
+            require = 0)
+    private void sbu$slab(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y,
+            int width, int height, Operation<Void> original) {
+        if (!HotbarSlab.draw(graphics, sprite, x, y)) {
+            original.call(graphics, pipeline, sprite, x, y, width, height);
+        }
+    }
+
     @Inject(method = "extractSlot", at = @At("TAIL"), require = 0)
     private void sbu$hotbarMark(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
                                 int seed, CallbackInfo ci) {
@@ -103,7 +118,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
         // On a small window the death screen's buttons lie over the scoreboard.
         boolean dead = graphics.guiWidth() < 560 && Minecraft.getInstance().gui.screen() instanceof DeathScreen;
-        if (dead || TabListStyle.open() || SidebarStyle.draw(graphics, objective)) {
+        if (dead || TabListStyle.open() || HudHost.cardsAway() || SidebarStyle.draw(graphics, objective)) {
             ci.cancel();
         }
     }

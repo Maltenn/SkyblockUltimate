@@ -192,6 +192,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -284,6 +285,7 @@ public final class StandardServices {
     private final ReeledItemRegistry reeledItems;
     private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
+    private final io.github.maltenn.skyblockultimate.core.hud.MomentStage moments;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
     private final ItemLookRegistry itemLooks;
@@ -309,8 +311,11 @@ public final class StandardServices {
         services.register(Triggers.class, triggers);
         alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
         alerts.setFlash(() -> kernel.settings().get(Alerts.FLASH));
+        BooleanSupplier unrolls = () -> kernel.settings().get(AlertCenter.DESIGN).equals("unroll");
+        alerts.setNotices(() -> kernel.settings().get(AlertCenter.CARDS), unrolls);
         alerts.register(hud);
         if (hud instanceof io.github.maltenn.skyblockultimate.core.hud.HudRuntime cards) {
+            cards.setNewsUnrolls(unrolls);
             kernel.settings().onEffect(cards::invalidateAll);
         }
         services.register(Alerts.class, alerts);
@@ -638,6 +643,7 @@ public final class StandardServices {
         services.register(SlotOverlays.class, slotOverlays);
         chatDisplay = new ChatDisplayRegistry(kernel.clientThread(), errors);
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
+        chatFilter.hear(alerts::heard, () -> !kernel.pause().paused() && !kernel.settings().get(AlertCenter.CARDS));
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
         services.register(ChatDisplay.class, chatDisplay);
         textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(
@@ -716,6 +722,8 @@ public final class StandardServices {
         services.register(HudLayer.class, hudLayer);
         hudParts = new io.github.maltenn.skyblockultimate.core.hud.VanillaMoves(kernel.clientThread());
         services.register(io.github.maltenn.skyblockultimate.api.hud.HudParts.class, hudParts);
+        moments = new io.github.maltenn.skyblockultimate.core.hud.MomentStage(kernel.clientThread());
+        services.register(io.github.maltenn.skyblockultimate.api.hud.HudMoments.class, moments);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
@@ -1003,6 +1011,7 @@ public final class StandardServices {
     public MenuScaleRegistry menuScale() { return menuScale; }
 
     public HeldLayerState hudLayer() { return hudLayer; }
+    public io.github.maltenn.skyblockultimate.core.hud.MomentStage moments() { return moments; }
     public io.github.maltenn.skyblockultimate.core.hud.VanillaMoves hudParts() { return hudParts; }
 
     public RenderLimitRegistry renderLimits() {

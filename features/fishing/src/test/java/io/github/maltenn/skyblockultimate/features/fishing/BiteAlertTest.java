@@ -259,8 +259,8 @@ class BiteAlertTest {
         io.github.maltenn.skyblockultimate.api.value.ValueReader reader = values::get;
         assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY, BiteAlert.line(reader));
         cast("water", 41);
-        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Bobber out", "4.1s"), BiteAlert.line(reader));
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.keyRow("Bobber out", "4.1s"), BiteAlert.line(reader));
         countdown.set(14L);
-        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Bite in", "1.4s"), BiteAlert.line(reader));
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.keyRow("Bite in", "1.4s"), BiteAlert.line(reader));
     }
 }

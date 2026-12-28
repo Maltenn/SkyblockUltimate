@@ -52,6 +52,8 @@ public final class StatBars {
     /** The bar starts here, one gp after its icon. */
     static final int BAR_X = ICON + 1;
     static final int BAR_W = ROW_W - BAR_X;
+    /** The experience bar is as wide as the hotbar. */
+    static final int XP_W = 182;
     /** The bar with its outline: five rows of fill between two of outline. */
     static final int BAR_H = 7;
     /** The bar's bottom above the vanilla rows' bottom; the icon, one gp taller each way, ends on it. */
@@ -73,10 +75,12 @@ public final class StatBars {
     private static final int[] MANA_ROWS = {0xFF1594B8, 0xFF5CEBFA, 0xFF22C9E4, 0xFF1AB2D0, 0xFF0E7390};
     private static final int[] GOLD_ROWS = {0xFFC08A12, 0xFFFFE066, 0xFFF5BE2C, 0xFFDDA21E, 0xFF96690E};
     private static final int[] OVERFLOW_ROWS = {0xFF6A22C4, 0xFFB873FF, 0xFF9340F0, 0xFF7F30DA, 0xFF521A99};
+    private static final int[] XP_ROWS = {0xFF4F9E22, 0xFFC4F872, 0xFF8FE344, 0xFF76C632, 0xFF3F7F1E};
     private static final int[] EMPTY_ROWS = {0xFF15141C, 0xFF1E1D28, 0xFF24232F, 0xFF282734, 0xFF2E2D3B};
     private static final int HEALTH_TEXT = 0xFFFF7D7D;
     private static final int LOW_TEXT = 0xFFFFD6DC;
     private static final int MANA_TEXT = 0xFF74EAF8;
+    private static final int XP_TEXT = 0xFFB4F26C;
     private static final int GOLD_TEXT = 0xFFFFDC6B;
     private static final int OVERFLOW_TEXT = 0xFFC99BFF;
     /** Our own pixel art: K outline, W glint, L light, M middle, D dark. */
@@ -281,7 +285,7 @@ public final class StatBars {
 
     /** Whether the chat reaches over to the health bar at this width. */
     static boolean chatMeetsBar(int screenWidth) {
-        return ChatStyle.width() + 10 > screenWidth / 2f - 91 - 6;
+        return ChatStyle.reach() > screenWidth / 2f - 91 - 6;
     }
 
     /** Whether the health bar replaces the hearts now. */
@@ -397,27 +401,57 @@ public final class StatBars {
         float top = snap(bottom - BAR_LIFT - BAR_H);
         int[] tone = bar.health ? HEALTH_ROWS : MANA_ROWS;
         icon(painter, bar.health ? HEART : CRYSTAL, tone, snap(x), top - 1, 0.35f * flash + 0.35f * pulse);
-        outline(painter, bx, top);
+        outline(painter, bx, top, BAR_W);
 
         float inner = BAR_W - 2;
-        rows(painter, bx, top, 0, inner, EMPTY_ROWS, 0xFF8A0D1B, low ? 0.25f + 0.4f * pulse : 0);
+        rows(painter, bx, top, BAR_W, 0, inner, EMPTY_ROWS, 0xFF8A0D1B, low ? 0.25f + 0.4f * pulse : 0);
         float shown = snap(inner * bar.shown);
         float light = 0.45f * flash;
         if (bar.trail > bar.shown + 0.002f) {
-            rows(painter, bx, top, shown, snap(inner * bar.trail), tone, 0xFFFFF1EC, 0.65f);
+            rows(painter, bx, top, BAR_W, shown, snap(inner * bar.trail), tone, 0xFFFFF1EC, 0.65f);
         }
         float bonusEnd = Math.min(shown, snap(inner * (bonus / (float) capacity)));
-        rows(painter, bx, top, 0, bonusEnd, bar.health ? GOLD_ROWS : OVERFLOW_ROWS, 0xFFFFFFFF, light);
-        rows(painter, bx, top, bonusEnd, shown, tone, 0xFFFFFFFF, light);
+        rows(painter, bx, top, BAR_W, 0, bonusEnd, bar.health ? GOLD_ROWS : OVERFLOW_ROWS, 0xFFFFFFFF, light);
+        rows(painter, bx, top, BAR_W, bonusEnd, shown, tone, 0xFFFFFFFF, light);
         if (shimmer >= 0) {
             float at = snap(shimmer * (shown + 8) - 8);
             int[] glint = new int[EMPTY_ROWS.length];
             java.util.Arrays.fill(glint, Colors.withAlpha(0xFFFFFF, Math.round(0x80 * bar.shimmerStrength)));
-            rows(painter, bx, top, Math.max(0, at), Math.min(shown, at + 8), glint, 0, 0);
+            rows(painter, bx, top, BAR_W, Math.max(0, at), Math.min(shown, at + 8), glint, 0, 0);
         }
         if (ChatStyle.numbers()) {
             number(painter, bar, value, bonus, bx, top, low);
         }
+    }
+
+    /**
+     * The experience bar as the third of the family (round 17): the same outline and bands in green, as wide as the
+     * hotbar, and the level in the same letters.
+     *
+     * @param x the bar's left edge
+     * @param top the top of its outline
+     * @param level the number, or -1 for none
+     * @param line where the number's digits end: on the line of the health and mana numbers, or over the bar's own edge
+     */
+    static void drawXp(MinecraftPainter painter, float x, float top, float progress, int level, float line) {
+        outline(painter, x, top, XP_W);
+        float inner = XP_W - 2;
+        rows(painter, x, top, XP_W, 0, inner, EMPTY_ROWS, 0, 0);
+        rows(painter, x, top, XP_W, 0, snap(inner * Math.clamp(progress, 0, 1)), XP_ROWS, 0, 0);
+        if (level >= 0) {
+            String text = Integer.toString(level);
+            strong(painter, text, snap(x + (XP_W - MEASURE.width(text, VALUE)) / 2), digitTop(line), VALUE, XP_TEXT);
+        }
+    }
+
+    /** Where the numbers of health and mana end above the screen's bottom, for the level between them. */
+    static float numberLine(int screenHeight) {
+        return screenHeight - ROWS_BOTTOM - BAR_LIFT - BAR_H + NUMBER_DIP;
+    }
+
+    /** Where a line of {@link #VALUE} starts so that its digits end at {@code line}. */
+    private static float digitTop(float line) {
+        return snap(line - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * VALUE.size());
     }
 
     /** {@code v} on the device pixel grid. */
@@ -427,12 +461,12 @@ public final class StatBars {
     }
 
     /** The pill's outline: one gp of near-black, stepped at the four corners. */
-    private static void outline(MinecraftPainter painter, float x, float y) {
-        painter.fillRect(x + 2, y, BAR_W - 4, 1, 0, LINE);
-        painter.fillRect(x + 2, y + BAR_H - 1, BAR_W - 4, 1, 0, LINE);
+    private static void outline(MinecraftPainter painter, float x, float y, float width) {
+        painter.fillRect(x + 2, y, width - 4, 1, 0, LINE);
+        painter.fillRect(x + 2, y + BAR_H - 1, width - 4, 1, 0, LINE);
         for (int side = 0; side < 2; side++) {
-            painter.fillRect(side == 0 ? x : x + BAR_W - 1, y + 2, 1, BAR_H - 4, 0, LINE);
-            float step = side == 0 ? x + 1 : x + BAR_W - 2;
+            painter.fillRect(side == 0 ? x : x + width - 1, y + 2, 1, BAR_H - 4, 0, LINE);
+            float step = side == 0 ? x + 1 : x + width - 2;
             painter.fillRect(step, y + 1, 1, 1, 0, LINE);
             painter.fillRect(step, y + BAR_H - 2, 1, 1, 0, LINE);
         }
@@ -442,12 +476,12 @@ public final class StatBars {
      * Part of the bar's inside, {@code from} to {@code to} gp from its left end, one colour per
      * pixel row; the first and last rows stop one gp short so the fill follows the stepped corners.
      */
-    private static void rows(MinecraftPainter painter, float x, float y, float from, float to, int[] colors,
-            int tint, float amount) {
+    private static void rows(MinecraftPainter painter, float x, float y, float width, float from, float to,
+            int[] colors, int tint, float amount) {
         for (int row = 0; row < colors.length; row++) {
             int inset = row == 0 || row == colors.length - 1 ? 1 : 0;
             float start = Math.max(from, inset);
-            float end = Math.min(to, BAR_W - 2 - inset);
+            float end = Math.min(to, width - 2 - inset);
             if (end > start) {
                 int color = amount > 0 ? Colors.mix(colors[row], tint, Math.min(1, amount)) : colors[row];
                 painter.fillRect(x + 1 + start, y + 1 + row, end - start, 1, 0, color);
@@ -498,8 +532,7 @@ public final class StatBars {
             v = compact(value);
         }
         float width = MEASURE.width(v, VALUE);
-        float ty = snap(top + NUMBER_DIP
-                - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * VALUE.size());
+        float ty = digitTop(top + NUMBER_DIP);
         float tx = snap(x + (BAR_W - width - gap - plusWidth) / 2);
         int color = !bar.health ? MANA_TEXT : bonus > 0 ? GOLD_TEXT : low ? LOW_TEXT : HEALTH_TEXT;
         if (!plus.isEmpty()) {

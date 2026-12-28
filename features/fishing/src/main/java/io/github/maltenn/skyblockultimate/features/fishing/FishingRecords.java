@@ -294,8 +294,8 @@ public final class FishingRecords implements Feature {
         if (view == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         for (var row : view.rows()) {
-            rows.add(Ui.row(row.record().label(), row.current() + " · best " + row.best(),
-                    row.current() > 0 && row.current() == row.best() ? Tone.SUCCESS : Tone.NEUTRAL));
+            rows.add(Ui.columns(row.record().label(), Ui.value(Long.toString(row.current()),
+                    row.current() > 0 && row.current() == row.best() ? Tone.SUCCESS : Tone.NEUTRAL), Ui.value("best " + row.best())));
         }
         if (view.detail() != null) rows.add(Ui.hint(view.detail()));
         return Ui.card(Ui.header("Fishing records", Ui.value("This session")), rows);

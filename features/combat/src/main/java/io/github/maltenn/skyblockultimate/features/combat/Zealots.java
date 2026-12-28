@@ -245,7 +245,7 @@ public final class Zealots implements Feature {
         long hourly = Math.round(values.get(KPH).orElse(0.0));
         double eyes = values.get(EPH).orElse(0.0);
         return Ui.card(
-                Ui.row("Since last eye", streak + (streak == 1 ? " kill" : " kills")),
+                Ui.keyRow("Since last eye", streak + (streak == 1 ? " kill" : " kills")),
                 values.get(LEFT).flatMap(max -> values.get(EXPECTED).map(mean ->
                         Ui.row("Special Zealot", max == 1 ? "next kill" : mean + " kills avg, " + max + " max")))
                         .orElse(Element.EMPTY),

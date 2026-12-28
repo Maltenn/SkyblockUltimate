@@ -64,6 +64,20 @@ public final class ChatBacking {
     private ChatBacking() {
     }
 
+    /** Whether the closed chat belongs to the docked HUD: a panel at the cards' margin with a card's edge. */
+    private static boolean docked() {
+        var host = VanillaStyle.host();
+        return host != null && host.runtime().dock() != null && ChatStyle.on();
+    }
+
+    /**
+     * How far right the closed chat is drawn, so that its panel stands where the cards do; 0 when it is not docked.
+     * The game starts the text 4 of the chat's own pixels in, and the panel starts {@link #PAD_LEFT} before the text.
+     */
+    public static float inset() {
+        return docked() ? Math.max(0, SidebarStyle.MARGIN - (4 - PAD_LEFT) * ChatStyle.scale()) : 0;
+    }
+
     /**
      * The chat starts drawing: {@code widthOf} gives the text width of the line drawn at an index
      * from the bottom, below {@code count}; both are asked only for lines that draw. And the geometry is the game's ({@code chatBottom} and the height
@@ -232,7 +246,7 @@ public final class ChatBacking {
         }
         float scale = ChatStyle.scale();
         // Text starts 4 in; the chat may stand higher, over the health bar or the dialogue box.
-        shown = new Rect(0, (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
+        shown = new Rect(inset(), (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
                 (width + PAD_RIGHT + 4) * scale, (bottom - top + 2 * PAD_Y) * scale);
         linesAt = System.nanoTime();
         if (!ChatStyle.backed()) {
@@ -244,11 +258,20 @@ public final class ChatBacking {
             // The lines fade by scaling the game's own opacity: keep that fade on the player's opacity.
             int shown = Math.round(Math.min(1f, alpha / (backgroundOpacity * 255f)) * ChatStyle.panelOpacity() * 255f);
             // Text starts at 0 in the chat's own coordinates; the game's fills start 4 left of it.
-            float w = width + PAD_LEFT + PAD_RIGHT;
+            // Docked it is as wide as the chat, so it does not jump with every line; where that would reach the
+            // bars in the middle, only as wide as its lines.
+            boolean dock = docked();
+            boolean whole = dock && !StatBars.chatMeetsBar(graphics.guiWidth());
+            float w = (whole ? Math.max(width, net.minecraft.util.Mth.ceil(ChatStyle.width() / scale)) : width) + PAD_LEFT + PAD_RIGHT;
             float h = bottom - top + 2 * PAD_Y;
             MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
             try {
                 panel(painter, theme, -PAD_LEFT, top - PAD_Y, w, h, shown);
+                if (dock) {
+                    float line = 1 / scale;
+                    painter.strokeRect(-PAD_LEFT - line, top - PAD_Y - line, w + 2 * line, h + 2 * line, line, 0,
+                            Colors.scaleAlpha(Surfaces.hudOutline(theme), Math.min(1, shown / 255f / 0.4f)));
+                }
                 VanillaStyle.drawn(VanillaStyle.Area.CHAT);
                 lastX = -PAD_LEFT;
                 lastY = top - PAD_Y;

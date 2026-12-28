@@ -67,6 +67,8 @@ class WarpPageTest {
         }
         public List<String> recent() { return List.copyOf(recent); }
         public String search() { return start; }
+        public String here() { return "garden"; }
+        public double facing() { return 90; }
         public void sent(String word) { told.add(word); }
     };
 

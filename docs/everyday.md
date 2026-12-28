@@ -257,7 +257,7 @@ minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings ar
 
 A mayor with **QUAD TAXES!!!** takes four times the taxes from the moment he takes office, and nobody knows the winner before.
 So this goes by the candidate who leads the vote: one chat line, 24 hours before voting closes, such as
-`If Derpy wins, AH and Bazaar taxes are 4x in 1d 0h · 2 auctions still open · minions make double, so empty them first`.
+`If Derpy wins, AH and Bazaar taxes are 4x in 1d · 2 auctions still open · minions make double, so empty them first`.
 A second line comes in the last hour, only while you still have auctions running. Both come once per election and
 profile, also after a warp or restart. It stays silent when he is behind, when his perks do not include Quad Taxes,
 when no votes are known, or on a profile that never opened the Auction House (Ironman, new players).
@@ -969,7 +969,7 @@ No extra alert, and nothing at all while it cannot be acted on: an unread purse,
 (in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. On those two the event has no reminder and no place on the card; its
 values and triggers go on. The amount is from both wikis; nobody has recorded being turned away at the door.
 
-**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m 0s`, and the cake counter leaves its own
+**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m`, and the cake counter leaves its own
 line out for ten minutes. Its last call ten minutes before the end stays. On Stranded the event keeps its name.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
@@ -3587,6 +3587,15 @@ an old date, which makes the PC look fast: it is called fast only when every rec
 hosts do. Slow downloads do not count, and a clock set in the meantime starts the comparison over. `pc.clock_off_seconds`
 holds the difference, above zero when the PC is ahead.
 
+## Level up moment (`everyday.level_moment`)
+
+A new skill or SkyBlock level lifts out of the experience bar, turns from the old number to the new one and is gone after
+three seconds. It reads the game's `SKILL LEVEL UP` and `SKYBLOCK LEVEL UP` lines (known from a reference mod, not seen live
+yet) and leaves the chat alone; collections show nothing. Several levels at once come one after the other. It stands above the action
+bar, or at the experience bar where the player moved it, and never over the crosshair. Behind a menu it waits up to six
+seconds. `everyday.level_moment.look` is `lift` in Overhaul and Lite, `off` in Vanilla; still with Reduce motion. Features show such a moment through the
+experimental `api.hud.HudMoments`.
+
 ## Muted narrator warning (`everyday.narrator_check`)
 
 Minecraft's narrator can be on without anyone hearing it: with Master Volume or Narrator/Voice at 0 it still reads every
@@ -4203,7 +4212,8 @@ coordinates into a waypoint.
 
 `/sbu warps`, or the key **Warp screen** in Controls (unbound), opens the SkyBlock islands as one picture. Each
 island is the button of its own warp, and its other warps stand beside it. One click sends one `/warp` and closes the
-screen. It is a menu, not a map: no players, no mobs, not where you are.
+screen. It is a menu, not a map: no other players and no mobs. A dot on an island says that you
+are there and which way you looked when it opened (not on somebody else's island).
 
 - **Type** and what does not fit fades. The best match is ringed and Enter takes it. Every name a warp answers to
   counts (`golem`, `gold`), and so does its island. `/sbu warps crypts` opens it with that word typed.

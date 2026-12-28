@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.bench;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -25,7 +26,8 @@ import java.util.stream.Stream;
 
 /**
  * What someone who just installed the mod sees and hears: the live recordings at their real speed, every feature and
- * setting at its default. {@code ./gradlew :bench:firstHours} prints the cards on screen and everything that spoke up.
+ * setting as the preset Everything has it, which is where a new player starts, and again with Balanced, the code's own
+ * defaults. {@code ./gradlew :bench:firstHours} prints the cards on screen and everything that spoke up.
  * {@code FirstHoursTest} keeps it quiet. What needs mobs, blocks or particles is not in the recordings.
  */
 public final class FirstHours {
@@ -60,14 +62,24 @@ public final class FirstHours {
     }
 
     public static void main(String[] args) throws IOException {
-        for (Path file : files(Path.of(args[0]))) {
-            Path folder = Files.createTempDirectory("sbu-first");
-            try {
-                print(file.getFileName().toString(), watch(Recording.read(file), folder));
-            } finally {
-                try (Stream<Path> made = Files.walk(folder)) {
-                    made.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+        Path folder = Files.createTempDirectory("sbu-first");
+        try {
+            for (String level : List.of(Presets.EVERYTHING, Presets.BALANCED)) {
+                System.out.println("\n#### " + level + (level.equals(Presets.EVERYTHING) ? ", what a new player starts with" : ""));
+                for (Path file : files(Path.of(args[0]))) {
+                    String name = file.getFileName().toString();
+                    print(name, watch(Recording.read(file), folder.resolve(level + name), level));
                 }
+            }
+            List<Recording> recordings = Bench.recordings(Path.of(args[0]));
+            for (String level : List.of(Presets.MINIMAL, Presets.BALANCED, Presets.EVERYTHING)) {
+                System.out.println("\nCost with " + level);
+                Bench.cost(recordings, folder.resolve("cost"), level, 6).forEach((work, cost) ->
+                        System.out.printf(Locale.ROOT, "  %-18s %8.2f us %8.0f bytes%n", work, cost[0], cost[1]));
+            }
+        } finally {
+            try (Stream<Path> made = Files.walk(folder)) {
+                made.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
             }
         }
     }
@@ -78,11 +90,13 @@ public final class FirstHours {
         }
     }
 
-    static Seen watch(Recording recording, Path folder) {
+    /** What a player with this preset meets who changed nothing. A new player has Everything. */
+    static Seen watch(Recording recording, Path folder, String level) {
         long[] millis = {Instant.parse("2026-12-14T18:00:00Z").toEpochMilli()};
         AnimationClock motion = new AnimationClock();
         ReplayHarness harness = ReplayHarness.withMotion(folder, () -> Instant.ofEpochMilli(millis[0]), motion,
                 Bench.modules().toArray(ModuleDescriptor[]::new));
+        Bench.preset(harness, level);
         HudSpace space = HudSpace.of(960, 540, 2, harness.hud().layout());
         Painter painter = Bench.nothing();
         Map<Integer, Integer> cards = new TreeMap<>();

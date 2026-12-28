@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -33,8 +34,7 @@ final class MobyProgress {
     }
 
     static String duration(long seconds) {
-        long hours = seconds / 3600;
-        return (hours > 0 ? hours + "h " : "") + seconds / 60 % 60 + "m";
+        return seconds < 60 ? "0m" : SkyblockCalendar.countdown(seconds / 60 * 60);
     }
 
     record Best(long held, int count) {}

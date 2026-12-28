@@ -194,15 +194,54 @@ public final class VanillaMenus {
         }
         int x = titleX(width);
         int y = titleTop(height);
+        VanillaSkin.setShortLabel(options, "Options");
+        VanillaSkin.setShortLabel(quit, "Quit");
+        if (copyright != null) {
+            int cw = (int) Math.ceil(VanillaSkin.measurer().width(copyright.getMessage().getString(), TextStyle.CAPTION));
+            copyright.setWidth(cw);
+            copyright.setPosition(width - cw - 6, height - 12);
+        }
+        boolean showRealms = realms != null && VanillaSkin.settings().get(Appearance.TITLE_REALMS);
+        if (realms != null) {
+            realms.setVisible(showRealms);
+        }
+        Button join = null;
         if (VanillaSkin.settings().get(Appearance.TITLE_HYPIXEL)) {
-            Button join = Button.builder(Component.literal("Hypixel"), _ -> HypixelJoin.join(screen))
+            join = Button.builder(Component.literal("Hypixel"), _ -> HypixelJoin.join(screen))
                     .bounds(x, y, TITLE_WIDTH, HERO_ROW).build();
-            VanillaSkin.setRole(join, VanillaSkin.Role.HERO);
-            VanillaSkin.setLeftAligned(join, true);
             widgets.add(join);
             JOIN.put(screen, new WeakReference<>(join));
             HypixelJoin.ask();
             ScreenEvents.remove(screen).register(_ -> HypixelJoin.close());
+        }
+        String design = VanillaSkin.settings().get(Appearance.TITLE_BUTTONS);
+        if (!design.equals("column")) {
+            List<AbstractWidget> small = new ArrayList<>();
+            for (AbstractWidget w : new AbstractWidget[] {language, accessibility, friends}) {
+                if (w != null) {
+                    small.add(w);
+                }
+            }
+            AbstractWidget shownRealms = showRealms ? realms : null;
+            if (design.equals("words")) {
+                titleWords(screen, inOrder(join, single, multi, shownRealms, options, quit), others, small, width, height);
+                TITLES.put(screen, new Title("words", wordsTop(height, 6)));
+                return;
+            }
+            List<AbstractWidget> second = new ArrayList<>(others);
+            if (shownRealms != null) {
+                second.addFirst(shownRealms);
+            }
+            second.addAll(small);
+            if (titleRow(inOrder(single, multi, join, options, quit), join != null ? join : multi, second, width, height)) {
+                TITLES.put(screen, new Title("row", rowWordTop(height)));
+                return;
+            }
+        }
+        TITLES.put(screen, new Title("column", y));
+        if (join != null) {
+            VanillaSkin.setRole(join, VanillaSkin.Role.HERO);
+            VanillaSkin.setLeftAligned(join, true);
             y += HERO_ROW + 2 * GAP;
         } else if (multi != null) {
             VanillaSkin.setRole(multi, VanillaSkin.Role.HERO);
@@ -219,16 +258,10 @@ public final class VanillaMenus {
             }
             y += ROW + GAP;
         }
-        if (realms != null) {
-            boolean show = VanillaSkin.settings().get(Appearance.TITLE_REALMS);
-            realms.setVisible(show);
-            if (show) {
-                place(realms, x, y, TITLE_WIDTH);
-                y += ROW + GAP;
-            }
+        if (showRealms) {
+            place(realms, x, y, TITLE_WIDTH);
+            y += ROW + GAP;
         }
-        VanillaSkin.setShortLabel(options, "Options");
-        VanillaSkin.setShortLabel(quit, "Quit");
         VanillaSkin.setLeftAligned(options, true);
         // "Quit" is ours and short; other languages have the game's longer words, which would scroll in that little room.
         int quitWidth = Math.clamp((int) Math.ceil(VanillaSkin.labelWidth(quit)) + 10, QUIT_WIDTH, 80);
@@ -247,11 +280,156 @@ public final class VanillaMenus {
             place(other, x, y, w);
             y += other.getHeight() + GAP;
         }
-        if (copyright != null) {
-            float w = VanillaSkin.measurer().width(copyright.getMessage().getString(), TextStyle.CAPTION);
-            int cw = (int) Math.ceil(w);
-            copyright.setWidth(cw);
-            copyright.setPosition(width - cw - 6, height - 12);
+    }
+
+    /** Which design a title screen was laid out in, and where the buttons begin under our name. */
+    private record Title(String design, int top) {
+    }
+
+    private static final Map<Screen, Title> TITLES = new WeakHashMap<>();
+    /** The bottom row: its height, the hero's, the gap, and the room under it for the footer. */
+    private static final int BAR = 30;
+    private static final int BAR_HERO = 40;
+    private static final int BAR_GAP = 6;
+    private static final int BAR_FOOT = 22;
+    private static final float BAR_HERO_SHARE = 1.7f;
+    /** The words: a row's height and the room after its longest word. */
+    private static final int WORD_ROW = 23;
+    private static final int WORD_GAP = 1;
+    private static final int OTHER_WIDTH = 98;
+
+    private static List<AbstractWidget> inOrder(AbstractWidget... widgets) {
+        List<AbstractWidget> out = new ArrayList<>();
+        for (AbstractWidget w : widgets) {
+            if (w != null) {
+                out.add(w);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The main buttons side by side along the bottom, everything else small above them on the right.
+     *
+     * @return {@code false}, with nothing moved, when the words of this language have no room beside each other
+     */
+    private static boolean titleRow(List<AbstractWidget> main, AbstractWidget hero, List<AbstractWidget> second, int width,
+            int height) {
+        float[] words = new float[main.size()];
+        for (int i = 0; i < words.length; i++) {
+            words[i] = VanillaSkin.labelWidth(main.get(i),
+                    VanillaSkin.labelStyle(main.get(i) == hero ? VanillaSkin.Role.HERO_LARGE : null));
+        }
+        int[] widths = barWidths(width - 2 * titleX(width), words, main.indexOf(hero));
+        if (widths == null) {
+            return false;
+        }
+        int x = titleX(width);
+        int foot = height - BAR_FOOT;
+        for (int i = 0; i < widths.length; i++) {
+            AbstractWidget w = main.get(i);
+            int h = w == hero ? BAR_HERO : BAR;
+            place(w, x, foot - h, widths[i]);
+            w.setHeight(h);
+            x += widths[i] + BAR_GAP;
+        }
+        if (hero != null) {
+            VanillaSkin.setRole(hero, VanillaSkin.Role.HERO_LARGE);
+        }
+        int right = width - titleX(width);
+        int y = foot - BAR_HERO - BAR_GAP - ROW;
+        int at = right;
+        for (AbstractWidget w : second.reversed()) {
+            int wide = Math.min(w.getWidth(), OTHER_WIDTH);
+            if (at - wide < titleX(width) && at < right) {
+                at = right;
+                y -= ROW + GAP;
+            }
+            place(w, at - wide, y + (ROW - w.getHeight()) / 2, wide);
+            at -= wide + GAP;
+        }
+        return true;
+    }
+
+    /**
+     * How wide each button of the bottom row is: the hero 1.7 times the others, or, where a word would not fit so, as
+     * wide as its word and an equal share of the rest. {@code null} when even that is too little.
+     */
+    static int[] barWidths(int room, float[] words, int hero) {
+        int n = words.length;
+        float left = room - BAR_GAP * (n - 1);
+        float unit = left / (n - 1 + (hero < 0 ? 1 : BAR_HERO_SHARE));
+        float sum = 0;
+        boolean even = true;
+        for (int i = 0; i < n; i++) {
+            sum += words[i];
+            even &= words[i] + 12 <= (i == hero ? BAR_HERO_SHARE : 1) * unit;
+        }
+        float spare = (left - sum) / n;
+        if (!even && spare < 5) {
+            return null;
+        }
+        int[] out = new int[n];
+        float at = 0;
+        for (int i = 0; i < n; i++) {
+            float to = at + (even ? (i == hero ? BAR_HERO_SHARE : 1) * unit : words[i] + spare);
+            out[i] = Math.round(to) - Math.round(at);
+            at = to;
+        }
+        return out;
+    }
+
+    /** The bottom row's name stands at the top left, over the free middle of the screen. */
+    static int rowWordTop(int height) {
+        return Math.max(40, Math.round(height * 0.36f));
+    }
+
+    /** Where the words begin: a third down, higher when the rows and the small buttons would not fit. */
+    static int wordsTop(int height, int rows) {
+        int all = rows * (WORD_ROW + WORD_GAP) + 2 * GAP + ROW;
+        return Math.max(4, Math.min(Math.round(height * 0.33f), height - all - 18));
+    }
+
+    /** The buttons as large words under each other, with those of other mods; pictures stay small buttons below. */
+    private static void titleWords(Screen screen, List<AbstractWidget> main, List<AbstractWidget> others,
+            List<AbstractWidget> pictures, int width, int height) {
+        int left = titleX(width);
+        int top = wordsTop(height, 6);
+        int x = left;
+        int y = top;
+        int widest = 0;
+        List<AbstractWidget> words = new ArrayList<>(main);
+        List<AbstractWidget> small = new ArrayList<>(pictures);
+        for (AbstractWidget other : others) {
+            // A picture, or words of its own colour or length: it keeps its face.
+            boolean word = !(other instanceof SpriteIconButton) && other.getWidth() > 30
+                    && !VanillaSkin.hasOwnColour(other.getMessage()) && !other.getMessage().getString().isBlank()
+                    && VanillaSkin.labelWidth(other, VanillaSkin.WORDS) <= TITLE_WIDTH;
+            (word ? words : small).add(other);
+        }
+        int foot = height - 18 - ROW - GAP;
+        boolean first = true;
+        for (AbstractWidget w : words) {
+            if (y + WORD_ROW > foot && y > top) { // more buttons than rows: a second column
+                x += widest + 28;
+                y = top;
+                widest = 0;
+            }
+            int wide = (int) Math.ceil(VanillaSkin.labelWidth(w, VanillaSkin.WORDS)) + VanillaSkin.WORD_STEP + 4;
+            VanillaSkin.setRole(w, first ? VanillaSkin.Role.WORD_FIRST : VanillaSkin.Role.WORD);
+            first = false;
+            place(w, x, y, wide);
+            w.setHeight(WORD_ROW);
+            widest = Math.max(widest, wide);
+            y += WORD_ROW + WORD_GAP;
+        }
+        x = left;
+        y = Math.min(height - 18 - ROW, top + Math.max(1, Math.min(words.size(), (foot - top) / (WORD_ROW + WORD_GAP)))
+                * (WORD_ROW + WORD_GAP) + 2 * GAP);
+        for (AbstractWidget w : small) {
+            int wide = Math.min(w.getWidth(), OTHER_WIDTH);
+            place(w, x, y, wide);
+            x += wide + GAP;
         }
     }
 
@@ -271,8 +449,11 @@ public final class VanillaMenus {
      * over the column is low. Returns {x, y, width, height}.
      */
     static int[] titleWord(int width, int height) {
+        return titleWord(width, height, titleTop(height));
+    }
+
+    static int[] titleWord(int width, int height, int top) {
         int x = titleX(width);
-        int top = titleTop(height);
         int w = Math.min(Math.round(width * 0.45f), 300);
         int h = Math.round(w * WORD_RATIO);
         int most = Math.max(10, top - 20);
@@ -312,28 +493,103 @@ public final class VanillaMenus {
         if (!VanillaSkin.activeOn(VanillaSkin.Hook.TITLE_SCREEN, screen) || !restyledLayout(screen)) {
             return false;
         }
-        return VanillaSkin.run(VanillaSkin.Hook.TITLE_SCREEN, graphics, (out, theme) -> {
-            int w = screen.width;
-            int h = screen.height;
-            int scrim = theme.color(ThemeTokens.SCRIM);
-            hub(graphics, w, h);
-            // Dark behind the column so its text reads, clear from the middle on.
-            int solid = Math.round(w * 0.3f);
-            out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, 225));
-            int steps = 24;
-            for (int i = 0; i < steps; i++) {
-                int from = solid + Math.round(w * 0.24f * i / steps);
-                int to = solid + Math.round(w * 0.24f * (i + 1) / steps);
-                float ease = 1 - (i + 0.5f) / steps;
-                out.fillRect(from, 0, to - from, h, 0, Colors.withAlpha(scrim, Math.round(225 * ease * ease * (3 - 2 * ease))));
+        return VanillaSkin.run(VanillaSkin.Hook.TITLE_SCREEN, graphics, (out, theme) -> titleBackdrop(graphics, out, theme,
+                screen.width, screen.height, TITLES.getOrDefault(screen, new Title("column", titleTop(screen.height)))));
+    }
+
+    private static void titleBackdrop(GuiGraphicsExtractor graphics, Painter out, Theme theme, int w, int h, Title title) {
+        int scrim = theme.color(ThemeTokens.SCRIM);
+        hub(graphics, w, h);
+        boolean row = title.design().equals("row");
+        // Dark behind the column so its text reads, clear from the middle on; under a bottom row dark along the
+        // foot, and only a little behind our name.
+        int solid = row ? 0 : Math.round(w * 0.3f);
+        float fades = row ? 0.45f : 0.24f;
+        int dark = row ? 170 : 225;
+        out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, dark));
+        int steps = Surfaces.pixel(theme) ? 12 : 24; // the pixel look steps where the lit one fades
+        for (int i = 0; i < steps; i++) {
+            int from = solid + Math.round(w * fades * i / steps);
+            int to = solid + Math.round(w * fades * (i + 1) / steps);
+            float ease = 1 - (i + 0.5f) / steps;
+            out.fillRect(from, 0, to - from, h, 0, Colors.withAlpha(scrim, Math.round(dark * ease * ease * (3 - 2 * ease))));
+        }
+        if (row) {
+            int from = Math.round(h * 0.5f);
+            int to = Math.round(h * 0.86f);
+            out.fillGradient(0, from, w, to - from, 0, Colors.withAlpha(scrim, 0), Colors.withAlpha(scrim, 120), 0.5f,
+                    Colors.withAlpha(scrim, 225));
+            out.fillRect(0, to, w, h - to, 0, Colors.withAlpha(scrim, 225));
+        }
+        aurora(out, theme, w, h);
+        int[] word = titleWord(w, h, title.top());
+        graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
+        out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
+        int fade = Colors.withAlpha(scrim, 179);
+        if (Surfaces.pixel(theme)) {
+            for (int i = 0; i < 4; i++) {
+                out.fillRect(0, h - 24 + 6 * i, w, 6, 0, Colors.withAlpha(scrim, 179 * (i + 1) / 4));
             }
-            aurora(out, theme, w, h);
-            int[] word = titleWord(w, h);
-            graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
-            out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
-            int fade = Colors.withAlpha(scrim, 179);
-            out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
-        });
+            return;
+        }
+        out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
+    }
+
+    /** The title screen in one of its designs, {@code w} by {@code h} at 0, 0, for the setup tour. */
+    public static void titleSample(GuiGraphicsExtractor graphics, Painter out, Theme theme, String design, int w, int h) {
+        int x = titleX(w);
+        switch (design) {
+            case "words" -> {
+                int y = wordsTop(h, 6);
+                titleBackdrop(graphics, out, theme, w, h, new Title(design, y));
+                String[] words = {"Hypixel", "Singleplayer", "Multiplayer", "Options", "Quit"};
+                for (int i = 0; i < words.length; i++) {
+                    // The first one is lit, as while the pointer is on none of them.
+                    if (i == 0) {
+                        out.fillRect(x, y + (WORD_ROW - 7) / 2f, 7, 7, 0, theme.color(ThemeTokens.ACCENT));
+                    }
+                    out.text(words[i], x + (i == 0 ? VanillaSkin.WORD_STEP : 0),
+                            y + (WORD_ROW - VanillaSkin.WORDS.size()) / 2f, VanillaSkin.WORDS,
+                            theme.color(i == 0 ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                    y += WORD_ROW + WORD_GAP;
+                }
+            }
+            case "row" -> {
+                titleBackdrop(graphics, out, theme, w, h, new Title(design, rowWordTop(h)));
+                String[] words = {"Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"};
+                float[] wide = new float[words.length];
+                for (int i = 0; i < words.length; i++) {
+                    wide[i] = VanillaSkin.measurer().width(words[i], TextStyle.MEDIUM);
+                }
+                int[] widths = barWidths(w - 2 * x, wide, 2);
+                for (int i = 0; widths != null && i < words.length; i++) {
+                    int tall = i == 2 ? BAR_HERO : BAR;
+                    sampleButton(out, theme, words[i], x, h - BAR_FOOT - tall, widths[i], tall, i == 2, false);
+                    x += widths[i] + BAR_GAP;
+                }
+            }
+            default -> {
+                int y = titleTop(h);
+                titleBackdrop(graphics, out, theme, w, h, new Title("column", y));
+                sampleButton(out, theme, "Hypixel", x, y, TITLE_WIDTH, HERO_ROW, true, true);
+                y += HERO_ROW + 2 * GAP;
+                sampleButton(out, theme, "Singleplayer", x, y, TITLE_WIDTH, ROW, false, true);
+                y += ROW + GAP;
+                sampleButton(out, theme, "Multiplayer", x, y, TITLE_WIDTH, ROW, false, true);
+                y += ROW + GAP;
+                sampleButton(out, theme, "Options", x, y, TITLE_WIDTH - QUIT_WIDTH - GAP, ROW, false, true);
+                sampleButton(out, theme, "Quit", x + TITLE_WIDTH - QUIT_WIDTH, y, QUIT_WIDTH, ROW, false, false);
+            }
+        }
+    }
+
+    private static void sampleButton(Painter out, Theme theme, String label, int x, int y, int w, int h, boolean hero,
+            boolean left) {
+        Surfaces.control(out, theme, hero ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, x, y, w, h, Surfaces.BUTTON_DEPTH, 0,
+                theme.color(hero ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
+        float at = left ? x + 6 : x + (w - VanillaSkin.measurer().width(label, TextStyle.MEDIUM)) / 2;
+        out.text(label, Math.round(at), y + (h - 10) / 2, TextStyle.MEDIUM,
+                theme.color(hero ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }
 
     /**
@@ -534,8 +790,15 @@ public final class VanillaMenus {
                 HypixelJoin.tick();
                 if (join != null && HypixelJoin.ping().isPresent()) {
                     String ms = HypixelJoin.ping().getAsLong() + " ms";
-                    float x = join.getRight() - 8 - VanillaSkin.measurer().width(ms, TextStyle.CAPTION);
-                    int ink = theme.color(ThemeTokens.TEXT_ON_ACCENT);
+                    float wide = VanillaSkin.measurer().width(ms, TextStyle.CAPTION);
+                    VanillaSkin.Role role = VanillaSkin.role(join);
+                    float word = VanillaSkin.labelWidth(join, VanillaSkin.labelStyle(role));
+                    boolean plain = role != null && role.word();
+                    if (role == VanillaSkin.Role.HERO_LARGE && (join.getWidth() - word) / 2 < wide + 18) {
+                        return; // no room beside its centred word
+                    }
+                    float x = plain ? join.getX() + word + VanillaSkin.WORD_STEP + 16 : join.getRight() - 8 - wide;
+                    int ink = theme.color(plain ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_ON_ACCENT);
                     out.text(ms, x, join.getY() + (join.getHeight() - 9) / 2f + 1, TextStyle.CAPTION, ink, TextShadow.NONE);
                     out.fillRect(x - 7, join.getY() + join.getHeight() / 2f - 1.5f, 4, 4, 0, theme.color(ThemeTokens.SUCCESS));
                 }

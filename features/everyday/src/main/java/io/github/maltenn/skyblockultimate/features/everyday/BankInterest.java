@@ -520,8 +520,7 @@ public final class BankInterest implements Feature {
     }
 
     static String time(long minutes) {
-        return minutes < 60 ? minutes + "m" : minutes % 60 == 0 ? minutes / 60 + "h"
-                : minutes / 60 + "h " + minutes % 60 + "m";
+        return minutes < 1 ? "0m" : SkyblockCalendar.countdown(minutes * 60);
     }
 
     static Element content(ValueReader r) {
@@ -536,7 +535,7 @@ public final class BankInterest implements Feature {
                     + " for " + Format.shortNumber(r.get(DEPOSIT).orElse(0L)), Tone.SUCCESS));
             if (expected != null) rows.add(Ui.row("Next payout", Format.shortNumber(expected)));
         } else {
-            rows.add(Ui.itemRow(CoinTracker.COIN_ICON, next, expected == null ? "" : Format.shortNumber(expected),
+            rows.add(Ui.keyItemRow(CoinTracker.COIN_ICON, next, expected == null ? "" : Format.shortNumber(expected),
                     Tone.NEUTRAL));
         }
         r.get(LOSS).ifPresent(n -> rows.add(Ui.row("Lost on death", Format.shortNumber(n), Tone.WARNING)));

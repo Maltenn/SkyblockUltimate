@@ -14,16 +14,27 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.NoticeSample;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
+import io.github.maltenn.skyblockultimate.core.hud.MomentMotion;
+import io.github.maltenn.skyblockultimate.core.hud.Season;
+import io.github.maltenn.skyblockultimate.core.hud.SeasonEdge;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.CardEffect;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
@@ -34,28 +45,39 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.features.dungeons.DungeonCopilot;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -105,6 +127,7 @@ public final class TourStage {
     private final StatBars.Bar health = new StatBars.Bar(true);
     private final StatBars.Bar mana = new StatBars.Bar(false);
     private final StatBars.Bar tileHealth = new StatBars.Bar(true);
+    private final SeasonEdge edges = new SeasonEdge();
     private final NpcDialogue dialogue = new NpcDialogue();
     private GuiGraphicsExtractor graphics;
     private MinecraftPainter out;
@@ -180,6 +203,36 @@ public final class TourStage {
                     veil();
                     hotbar(Math.min(2.5f, (w - 16) / 190), true);
                 }
+                case "tab" -> {
+                    hotbar(1, false);
+                    veil();
+                    tabList();
+                }
+                case "notices" -> {
+                    hotbar(1, false);
+                    veil();
+                    notices();
+                }
+                case "screens" -> {
+                    veil();
+                    screens();
+                }
+                case "way" -> {
+                    veil();
+                    way();
+                }
+                case "safe" -> {
+                    veil();
+                    safe();
+                }
+                case "preset" -> {
+                    hotbar(1, false);
+                    String level = host.kernel().presets().global();
+                    if (!level.equals(Presets.MINIMAL)) {
+                        board(h);
+                    }
+                    cards(1, level.equals(Presets.MINIMAL) ? 1 : level.equals(Presets.BALANCED) ? 2 : 3);
+                }
                 case "tooltips" -> {
                     veil();
                     tooltip();
@@ -247,11 +300,37 @@ public final class TourStage {
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM)) && look != CardLook.TILES && look != CardLook.BARE) {
+            List<Element.Box> cards = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                cards.add(card(i));
+            }
+            DrawList list = new DrawList();
+            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, theme, MEASURE, 122, list);
+            out.pushTransform(8, 8, scale);
+            list.replay(out);
+            if (settings.get(Appearance.SEASON)) {
+                Season season = Season.on(LocalDate.now());
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, 0);
+            }
+            out.popTransform();
+            out.withEdge(null);
+            return;
+        }
         for (int i = 0; i < count; i++) {
             DrawList list = new DrawList();
             Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);
             out.pushTransform(8, Math.round(y), scale);
             list.replay(out);
+            if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
+                // Outside the holidays the snow stands for them all.
+                Season season = Season.on(LocalDate.now());
+                boolean badge = look == CardLook.BADGE;
+                float inset = badge ? CardLook.BADGE_OUT : 0;
+                out.pushTransform(inset, inset, 1);
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width() - inset, i == 0 ? 7 : 4 + inset, badge, i);
+                out.popTransform();
+            }
             out.popTransform();
             y += (size.height() + 5) * scale;
         }
@@ -394,18 +473,45 @@ public final class TourStage {
     private void hotbar(float scale, boolean moving) {
         out.pushTransform(Math.round(w / 2 - 91 * scale), Math.round(h - 60 * scale), scale);
         // From here the hotbar's own corner is at 0, 38 of a 182 by 60 box.
-        blit("hud/hotbar", 0, 38, 182, 22);
-        blit("hud/hotbar_selection", -1, 37, 24, 23);
+        if ("slab".equals(settings.get(VanillaStyle.HOTBAR))) {
+            HotbarSlab.slab(out, theme, 0, 38, 9);
+            HotbarSlab.selected(out, theme, 2, 40);
+        } else {
+            blit("hud/hotbar", 0, 38, 182, 22);
+            blit("hud/hotbar_selection", -1, 37, 24, 23);
+        }
         for (int i = 0; i < HOTBAR.length; i++) {
             if (HOTBAR[i] != null) {
                 out.item("minecraft:" + HOTBAR[i], 3 + i * 20, 41, 16);
             }
         }
-        blit("hud/experience_bar_background", 0, 31, 182, 5);
+        xp("matching".equals(settings.get(VanillaStyle.XP_BAR)), !chatOver && ourStats());
         if (!chatOver) {
             stats(0, 30, moving);
         }
         out.popTransform();
+    }
+
+    /** The experience bar in a 182 by 60 box; {@code beside} our health and mana the level stands on their line. */
+    private void xp(boolean ours, boolean beside) {
+        if (ours) {
+            StatBars.drawXp(out, 0, 30, 0.62f, 39, beside ? StatBars.numberLine(60) : 30 + StatBars.NUMBER_DIP);
+            return;
+        }
+        blit("hud/experience_bar_background", 0, 31, 182, 5);
+        out.pushClip(0, 31, 113, 5);
+        blit("hud/experience_bar_progress", 0, 31, 182, 5);
+        out.popClip();
+        Font font = Minecraft.getInstance().font;
+        int x = 91 - font.width("39") / 2;
+        for (int[] at : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+            graphics.text(font, "39", x + at[0], 25 + at[1], 0xFF000000, false);
+        }
+        graphics.text(font, "39", x, 25, 0xFF80FF20, false);
+    }
+
+    private boolean ourStats() {
+        return ChatStyle.actionBarOn() && settings.get(ChatStyle.STAT_BARS);
     }
 
     /** What the sample player carries: item, count and rarity, from the first storage slot on. */
@@ -448,7 +554,7 @@ public final class TourStage {
     }
 
     private void stats(float x, float bottom, boolean moving) {
-        if (ChatStyle.actionBarOn() && settings.get(ChatStyle.STAT_BARS)) {
+        if (ourStats()) {
             // A hit, then healing: how the bars move is part of choosing them.
             int beat = moving && !still() ? (int) (now() / 1600) % 3 : 0;
             long hp = beat == 1 ? 1310 : beat == 2 ? 1980 : 2450;
@@ -467,6 +573,288 @@ public final class TourStage {
         for (int i = 0; i < count; i++) {
             blit("hud/heart/container", x + i * 8, y, 9, 9);
             blit("hud/heart/full", x + i * 8, y, 9, 9);
+        }
+    }
+
+    // ---- tab list -------------------------------------------------------------------------------
+
+    /** The player list in the design in force, smaller where the stage has no room for it. */
+    private void tabList() {
+        if (!settings.get(VanillaStyle.TAB_LIST)) {
+            gameTab();
+            return;
+        }
+        for (int tenths = 10; tenths > 3; tenths--) {
+            float scale = tenths / 10f;
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().scale(scale);
+                if (TabListStyle.sample(graphics, settings.get(VanillaStyle.TAB_DESIGN), (int) (w / scale), (int) (h / scale),
+                        theme)) {
+                    return;
+                }
+            } finally {
+                graphics.pose().popMatrix();
+            }
+        }
+    }
+
+    /** The game's own list: four columns as Hypixel fills them. */
+    private void gameTab() {
+        Font font = Minecraft.getInstance().font;
+        int column = 0;
+        for (String[] rows : TabListStyle.SAMPLE) {
+            for (String row : rows) {
+                column = Math.max(column, font.width(row) + 10);
+            }
+        }
+        int wide = 4 * column + 15;
+        float scale = Math.min(1, (w - 8) / wide);
+        out.pushTransform(Math.round((w - wide * scale) / 2), 10 * scale, scale);
+        out.fillRect(-1, -1, wide + 2, 182, 0, 0x80000000);
+        for (int c = 0; c < 4; c++) {
+            String[] rows = TabListStyle.SAMPLE[c];
+            int x = c * (column + 5);
+            for (int i = 0; i < 20; i++) {
+                out.fillRect(x, i * 9, column, 8, 0, 0x20FFFFFF);
+                if (i < rows.length && !rows[i].isEmpty()) {
+                    PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), x, i * 9, 8);
+                    graphics.text(font, rows[i], x + 10, i * 9, -1, true);
+                }
+            }
+        }
+        out.popTransform();
+    }
+
+    // ---- boss bars, notices and moments -----------------------------------------------------------
+
+    /** The new level plays first, the best hit after it, then both again. */
+    private static final double HIT_AT = 4000;
+    private static final double ROUND = 7600;
+    private static final BossEvent[] BOSSES = {boss("§5§lEnder Dragon", 0.62f, BossEvent.BossBarColor.PURPLE),
+        boss("§c§lBarbarian Duke X", 0.35f, BossEvent.BossBarColor.RED)};
+    private String[] played = {"", "", ""};
+    private double roundAt;
+
+    private static BossEvent boss(String name, float progress, BossEvent.BossBarColor color) {
+        return new LerpingBossEvent(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), Component.literal(name),
+                progress, color, BossEvent.BossBarOverlay.PROGRESS, false, false, false);
+    }
+
+    private void notices() {
+        int left = Math.round(w / 2) - 91;
+        for (int i = 0; i < BOSSES.length; i++) {
+            int y = 12 + i * 19;
+            if (BossBarStyle.bar(graphics, left, y, BOSSES[i])) {
+                BossBarStyle.name(graphics, BOSSES[i].getName(), left + 91, y - 9);
+            } else {
+                gameBoss(BOSSES[i], left, y);
+            }
+        }
+        String level = settings.get(Looks.LEVEL_MOMENT);
+        String hit = settings.get(Looks.BEST_HIT);
+        String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN)};
+        if (!Arrays.equals(wanted, played)) {
+            // What was just picked plays at once.
+            boolean onlyHit = !wanted[1].equals(played[1]) && wanted[0].equals(played[0]) && wanted[2].equals(played[2]);
+            roundAt = now() - (onlyHit ? HIT_AT : 0);
+            played = wanted;
+        }
+        double at = still() ? 0 : (now() - roundAt) % ROUND;
+        boolean wide = w / 2 + 91 + 190 <= w;
+        notice(at, wide ? 8 : 48);
+        if (!level.equals("off") && at < MomentMotion.LENGTH_MS) {
+            MomentLayer.sampleLevel(out, theme, at, still(), Math.round(w), Math.round(h), h - 75);
+        }
+        // Standing still both would lie over each other on a small stage.
+        if (!hit.equals("off") && (still() ? wide : at >= HIT_AT && at < HIT_AT + MomentMotion.LENGTH_MS)) {
+            MomentLayer.sampleHit(out, at - HIT_AT, still(), Math.round(w), Math.round(h));
+        }
+    }
+
+    private void gameBoss(BossEvent event, int x, int y) {
+        String color = event.getColor() == BossEvent.BossBarColor.RED ? "red" : "purple";
+        blit("boss_bar/" + color + "_background", x, y, 182, 5);
+        out.pushClip(x, y, 182 * event.getProgress(), 5);
+        blit("boss_bar/" + color + "_progress", x, y, 182, 5);
+        out.popClip();
+        Font font = Minecraft.getInstance().font;
+        graphics.text(font, event.getName(), x + 91 - font.width(event.getName()) / 2, y - 9, -1, true);
+    }
+
+    private void notice(double at, float y) {
+        if (!settings.get(AlertCenter.CARDS)) {
+            Font font = Minecraft.getInstance().font;
+            String line = "§9[SBU] §f" + NoticeSample.chat();
+            out.fillRect(2, h - 62, font.width(line) + 8, 11, 0, 0x80000000);
+            graphics.text(font, line, 6, Math.round(h) - 60, -1, true);
+        } else if ("unroll".equals(settings.get(AlertCenter.DESIGN))) {
+            NoticeSample.unroll(out, MEASURE, theme, at, still(), w - 1, y);
+        } else if (still() || at < NoticeSample.LENGTH_MS) {
+            DrawList list = new DrawList();
+            Size size = CardSample.record(NoticeSample.card(), NoticeSample.WIDGET,
+                    CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+            out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+            out.pushTransform(Math.round(w - 8 - size.width()), y, 1);
+            list.replay(out);
+            out.popTransform();
+            out.withEdge(null);
+        }
+    }
+
+    // ---- title screen and settings ----------------------------------------------------------------
+
+    private static final int TITLE_W = 480;
+    private static final int TITLE_H = 270;
+    private static final int ROWS_H = 86;
+
+    private void screens() {
+        float tall = Math.min(h - ROWS_H - 30, (w - 24) * TITLE_H / TITLE_W);
+        float wide = tall * TITLE_W / TITLE_H;
+        float x = Math.round((w - wide) / 2);
+        float y = Math.round((h - ROWS_H - 12 - tall) / 2);
+        out.strokeRect(x - 1, y - 1, wide + 2, tall + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        title(settings.get(Appearance.VANILLA_MENUS) ? settings.get(Appearance.TITLE_BUTTONS) : "", new Rect(x, y, wide, tall));
+        float rows = Math.min(w - 24, 220);
+        rows(settings.get(SettingsPage.ROWS), Math.round((w - rows) / 2), Math.round(y + tall + 12), rows);
+    }
+
+    /** The title screen in a design, or the game's own for an empty one. */
+    private void title(String design, Rect r) {
+        out.pushClip(r.x(), r.y(), r.width(), r.height());
+        out.pushTransform(r.x(), r.y(), r.width() / TITLE_W);
+        try {
+            if (!design.isEmpty()) {
+                VanillaMenus.titleSample(graphics, out, Themes.blocky(theme), design, TITLE_W, TITLE_H);
+                return;
+            }
+            out.fillGradient(0, 0, TITLE_W, TITLE_H, 0, 0xFF6F9AD2, 0xFF8FA9B4, 0.6f, 0xFF486A38);
+            Font font = Minecraft.getInstance().font;
+            out.pushTransform(TITLE_W / 2f, 34, 4);
+            graphics.centeredText(font, "MINECRAFT", 0, 0, 0xFFD8D8D8);
+            out.popTransform();
+            String[] rows = {"Singleplayer", "Multiplayer", "Minecraft Realms"};
+            for (int i = 0; i < rows.length; i++) {
+                gameButton(rows[i], TITLE_W / 2 - 100, 114 + i * 24, 200);
+            }
+            gameButton("Options...", TITLE_W / 2 - 100, 198, 98);
+            gameButton("Quit Game", TITLE_W / 2 + 2, 198, 98);
+        } finally {
+            out.popTransform();
+            out.popClip();
+        }
+    }
+
+    private void gameButton(String label, int x, int y, int width) {
+        blit("widget/button", x, y, width, 20);
+        graphics.centeredText(Minecraft.getInstance().font, label, x + width / 2, y + 6, -1);
+    }
+
+    private void rows(String design, float x, float y, float width) {
+        DrawList list = new DrawList();
+        SettingsPage.rowsSample(list, new UiContext(MEASURE, Themes.blocky(theme), host.clock(), new Clipboard.Memory()),
+                design.equals("block"), width);
+        out.pushTransform(x, y, 1);
+        list.replay(out);
+        out.popTransform();
+    }
+
+    // ---- guide lines and the next step ------------------------------------------------------------
+
+    private static List<Element> steps;
+
+    private static Element step(String style) {
+        if (steps == null) {
+            steps = DungeonCopilot.samples();
+        }
+        return steps.get(Math.max(0, DungeonCopilot.STYLE.choices().indexOf(style)));
+    }
+
+    private void way() {
+        guide("line".equals(settings.get(Appearance.GUIDE_LINE)), new Rect(0, h * 0.52f, w, h * 0.48f), 1);
+        String style = settings.get(DungeonCopilot.STYLE);
+        DrawList list = new DrawList();
+        Size size = record(step(style), list);
+        out.pushTransform(Math.round((w - size.width()) / 2), 10, 1);
+        list.replay(out);
+        out.popTransform();
+        blit("hud/crosshair", Math.round(w / 2) - 7, Math.round(h / 2) - 7, 15, 15);
+        if (style.equals("waypoint")) {
+            DrawList aim = new DrawList();
+            Size wide = record(steps.getLast(), aim);
+            out.pushTransform(Math.round((w - wide.width()) / 2), Math.round(h / 2) + 15, 1);
+            aim.replay(out);
+            out.popTransform();
+        }
+    }
+
+    private Size record(Element element, DrawList list) {
+        ElementLayout layout = new ElementLayout(MEASURE, Ui.DEFAULT_ROWS, false);
+        LayoutNode node = layout.layout(element, Constraints.UNBOUNDED);
+        layout.paint(node, 0, 0, theme, list);
+        return new Size(node.width(), node.height());
+    }
+
+    /** A way over the ground, from the player's feet to the far end of {@code r}. */
+    private void guide(boolean line, Rect r, float size) {
+        int color = theme.color(ThemeTokens.ACCENT) | 0xFF000000;
+        // Near the player a step covers more of the screen than far away.
+        for (float depth = 0.97f; depth > 0.12f; depth -= line ? 0.6f / r.height() : Math.max(0.035f, depth * 0.13f)) {
+            float y = r.y() + r.height() * depth;
+            float x = r.centerX() + (float) Math.sin((1 - depth) * 4.2f) * r.width() * 0.13f;
+            float wide = Math.max(1, (line ? 4 : 11) * depth * size);
+            float tall = line ? 1.5f : Math.max(1, wide * 0.45f);
+            if (!line) {
+                out.fillRect(x - wide / 2 - 1, y - tall / 2 - 1, wide + 2, tall + 2, 0, 0xB207061A);
+            }
+            out.fillRect(x - wide / 2, y - tall / 2, wide, tall, 0, color);
+        }
+    }
+
+    // ---- color-blind colors -----------------------------------------------------------------------
+
+    private static final String[] MARKS = {"Ready", "Soon", "Danger"};
+    private static final int[] SLOT_MARKS = {0xFF55FF55, 0xFFFFAA00, 0xFFFF5555};
+    private static final int[] WORLD_MARKS = {0xFF50FA7B, 0xFFFFB454, 0xFFFF5252};
+
+    /** What says something by its color: values on cards, marks on slots and marks in the world. */
+    private void safe() {
+        boolean safe = settings.get(Appearance.SAFE_COLORS);
+        Map<Id, Element> cards = new LinkedHashMap<>();
+        cards.put(CARDS[0], Ui.card(Ui.row("Pest cooldown", "Ready", Tone.SUCCESS)));
+        cards.put(Id.of("items.cookie_bits"), Ui.card(Ui.row("Cookie buff", "2h left", Tone.WARNING)));
+        cards.put(CARDS[1], Ui.card(Ui.row("Farming tool", "Wrong one", Tone.DANGER)));
+        float middle = Math.round(w / 2);
+        float y = Math.max(10, Math.round(h / 2 - 100));
+        CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
+        out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        for (Map.Entry<Id, Element> card : cards.entrySet()) {
+            DrawList list = new DrawList();
+            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, theme, MEASURE, list);
+            out.pushTransform(Math.round(middle - size.width() / 2), Math.round(y), 1);
+            list.replay(out);
+            out.popTransform();
+            y += size.height() + 5;
+        }
+        out.withEdge(null);
+        y = Math.round(y + 8);
+        Theme skin = menuTheme();
+        panel(skin, middle - 45, y, 90, 30);
+        for (int i = 0; i < 3; i++) {
+            float x = middle - 39 + i * 30;
+            slot(out, skin, x, y + 6, CHEST[i * 2], false);
+            int color = safe ? SafeColors.mapSlot(SLOT_MARKS[i]) : SLOT_MARKS[i];
+            out.fillRect(x + 1, y + 7, 16, 16, 0, Colors.withAlpha(color, 0x40));
+            out.strokeRect(x + 1, y + 7, 16, 16, 1, 0, color);
+        }
+        y += 52;
+        for (int i = 0; i < 3; i++) {
+            float x = middle - 78 + i * 64;
+            int color = safe ? SafeColors.map(WORLD_MARKS[i]) : WORLD_MARKS[i];
+            out.fillRect(x, y, 28, 28, 0, Colors.withAlpha(color, 0x38));
+            out.strokeRect(x, y, 28, 28, 2, 0, color);
+            float wide = MEASURE.width(MARKS[i], TextStyle.MEDIUM);
+            out.text(MARKS[i], Math.round(x + 14 - wide / 2), y - 13, TextStyle.MEDIUM, color, TextShadow.OUTLINE);
         }
     }
 
@@ -739,6 +1127,24 @@ public final class TourStage {
                 case "menu" -> menuPicture("false".equals(value(values, "appearance.style.menu_look")) ? null
                         : Themes.blocky(plain(value(values, "appearance.style.menu_skin"),
                                 settings.get(Appearance.ACCENT))), r);
+                case "xp" -> middle(r, 91, 28, () -> xp("matching".equals(value(values, "appearance.game_ui.xp_bar")), false));
+                case "hotbar" -> middle(r, 31, 49, () -> hotbarPicture("slab".equals(value(values, "appearance.game_ui.hotbar"))));
+                case "tab" -> tabPicture("false".equals(value(values, "appearance.game_ui.tab_list")) ? ""
+                        : value(values, "appearance.game_ui.tab_design"), r);
+                case "boss" -> bossPicture("false".equals(value(values, "appearance.game_ui.boss_bar")) ? ""
+                        : value(values, "appearance.game_ui.boss_bar_design"), r);
+                case "notice" -> noticePicture("false".equals(value(values, "appearance.notices.show")) ? ""
+                        : value(values, "appearance.notices.design"), r);
+                case "title" -> title("false".equals(value(values, "appearance.style.vanilla_menus")) ? ""
+                        : value(values, "appearance.style.title_buttons"), whole(r));
+                case "rows" -> fitted(r, 190, ROWS_H, () -> rows(value(values, "appearance.style.setting_rows"), 0, 0, 190));
+                case "guide" -> guide("line".equals(value(values, "appearance.style.guide_line")), r, 0.7f);
+                case "next" -> {
+                    DrawList list = new DrawList();
+                    Size size = record(step(value(values, "dungeons.copilot.style")), list);
+                    fitted(r, size.width(), size.height(), () -> list.replay(out));
+                }
+                case "safe" -> safePicture("true".equals(value(values, "appearance.style.safe_colors")), r);
                 case "level" -> fitted(r, 130, 36,
                         () -> level(value(values, "appearance.style.level_display"), 0, 18, 130));
                 default -> { }
@@ -832,9 +1238,153 @@ public final class TourStage {
 
     private void accent(String name, Rect r) {
         Theme one = plain("modern", name);
+        // Some turn the panels as well, so each stands on its own.
+        out.fillRect(r.x(), r.y(), r.width(), r.height(), 0, one.color(ThemeTokens.SURFACE) | 0xFF000000);
         float side = Math.round(Math.min(r.height() - 10, r.width() - 12));
         Surfaces.control(out, one, Surfaces.Kind.ACCENT, Math.round(r.centerX() - side / 2),
                 Math.round(r.y() + (r.height() - side) / 2), side, side, 2, 0, one.color(ThemeTokens.ACCENT));
+    }
+
+    /** Shows the part of a drawing around {@code (x, y)} at its own size. */
+    private void middle(Rect r, float x, float y, Runnable drawing) {
+        out.pushTransform(Math.round(r.centerX() - x), Math.round(r.y() + r.height() / 2 - y), 1);
+        try {
+            drawing.run();
+        } finally {
+            out.popTransform();
+        }
+    }
+
+    /** The place of a whole title screen in {@code r}: every design is told apart by where its buttons stand. */
+    private static Rect whole(Rect r) {
+        float scale = Math.min(r.width() / TITLE_W, r.height() / TITLE_H);
+        return new Rect(r.x() + (r.width() - TITLE_W * scale) / 2, r.y() + (r.height() - TITLE_H * scale) / 2,
+                TITLE_W * scale, TITLE_H * scale);
+    }
+
+    private void hotbarPicture(boolean slab) {
+        if (slab) {
+            HotbarSlab.slab(out, theme, 0, 38, 9);
+            HotbarSlab.selected(out, theme, 22, 40);
+        } else {
+            blit("hud/hotbar", 0, 38, 182, 22);
+            blit("hud/hotbar_selection", 19, 37, 24, 23);
+        }
+        for (int i = 0; i < 4; i++) {
+            out.item("minecraft:" + HOTBAR[i], 3 + i * 20, 41, 16);
+        }
+    }
+
+    /** Where a list stands and what is large on it; its rows would be too small to read here. */
+    private void tabPicture(String design, Rect r) {
+        int back = design.isEmpty() ? 0xA0000000 : theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000;
+        int text = Colors.withAlpha(theme.color(ThemeTokens.TEXT_SECONDARY), 0xB0);
+        int accent = theme.color(ThemeTokens.ACCENT) | 0xFF000000;
+        float x = r.x() + 5;
+        float y = r.y() + 4;
+        float wide = r.width() - 10;
+        float tall = r.height() - 8;
+        switch (design) {
+            case "strip" -> {
+                float strip = Math.round(wide * 0.36f);
+                out.fillRect(r.x(), r.y(), strip + 4, r.height(), 0, back);
+                lines(r.x() + 3, y, strip - 3, tall, text, accent);
+            }
+            case "numbers" -> {
+                out.fillRect(x, y, wide, tall, 0, back);
+                float each = (wide - 4) / 3;
+                float high = Math.round(tall * 0.3f);
+                for (int i = 0; i < 3; i++) {
+                    out.fillRect(Math.round(x + 3 + i * each), y + 3, Math.round(each - 3), high, 0, accent);
+                }
+                float from = y + high + 6;
+                lines(x + 3, from, wide / 2 - 5, y + tall - from - 1, text, text);
+                lines(x + wide / 2 + 1, from, wide / 2 - 4, y + tall - from - 1, text, text);
+            }
+            case "" -> {
+                for (int i = 0; i < 4; i++) {
+                    float left = Math.round(x + i * (wide + 1) / 4);
+                    out.fillRect(left, y, Math.round(wide / 4) - 1, tall, 0, back);
+                    lines(left + 1, y + 1, wide / 4 - 3, tall - 1, 0x90FFFFFF, 0x90FFFFFF);
+                }
+            }
+            default -> {
+                float half = Math.round(wide / 2);
+                out.fillRect(x, y, wide, tall, 0, back);
+                lines(x + 3, y + 3, half - 5, tall - 4, text, accent);
+                lines(x + half + 2, y + 3, wide - half - 5, tall - 4, text, accent);
+            }
+        }
+    }
+
+    private void lines(float x, float y, float wide, float tall, int color, int first) {
+        float[] share = {0.6f, 1, 0.8f, 0.9f, 0.55f, 0.95f, 0.7f};
+        for (int i = 0; i * 3 + 1 <= tall; i++) {
+            out.fillRect(x, y + i * 3, Math.max(1, Math.round(wide * share[i % share.length])), 1, 0, i == 0 ? first : color);
+        }
+    }
+
+    private void bossPicture(String design, Rect r) {
+        float x = r.x() + 5;
+        int wide = Math.round(r.width() - 10);
+        float middle = Math.round(r.y() + r.height() / 2);
+        float full = Math.round(wide * 0.62f);
+        if (design.isEmpty()) {
+            blit("boss_bar/purple_background", x, middle + 1, wide, 5);
+            out.pushClip(x, middle + 1, full, 5);
+            blit("boss_bar/purple_progress", x, middle + 1, wide, 5);
+            out.popClip();
+            graphics.centeredText(Minecraft.getInstance().font, "Boss", Math.round(r.centerX()), Math.round(middle) - 8, -1);
+            return;
+        }
+        boolean inside = design.equals("inside");
+        float top = inside ? middle - 6 : middle + 2;
+        float tall = inside ? 12 : 5;
+        out.strokeRect(x - 1, top - 1, wide + 2, tall + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(x, top, wide, tall, 0, theme.color(ThemeTokens.BAR_TRACK) | 0xFF000000);
+        int accent = theme.color(ThemeTokens.ACCENT) | 0xFF000000;
+        out.fillRect(x, top, full, tall, 0, inside ? Colors.mix(accent, 0xFF10122A, 0.4f) : accent);
+        float text = inside ? middle - 4 : middle - 8;
+        float inset = inside ? 3 : 0;
+        if (wide > 46) {
+            out.text("Boss", x + inset, text, TextStyle.CAPTION, 0xFFFFFFFF, TextShadow.NONE);
+        }
+        out.text("62%", x + wide - inset - MEASURE.width("62%", TextStyle.CAPTION), text, TextStyle.CAPTION, 0xFFFFFFFF,
+                TextShadow.NONE);
+    }
+
+    private void noticePicture(String design, Rect r) {
+        float middle = Math.round(r.y() + r.height() / 2);
+        int text = theme.color(ThemeTokens.TEXT) | 0xFF000000;
+        if (design.isEmpty()) {
+            float y = r.bottom() - 9;
+            float wide = Math.round(r.width() * 0.8f);
+            out.fillRect(r.x(), y - 4, wide, 10, 0, 0x80000000);
+            out.fillRect(r.x() + 3, y, 7, 2, 0, 0xFF5B6BFF);
+            out.fillRect(r.x() + 12, y, wide - 16, 2, 0, text);
+            return;
+        }
+        boolean unroll = design.equals("unroll");
+        float wide = r.width() - (unroll ? 6 : 10);
+        float x = unroll ? r.right() - wide : r.x() + 5;
+        float tile = unroll ? r.right() - 16 : x;
+        out.strokeRect(x - 1, middle - 8, wide + 2, 17, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(x, middle - 7, wide, 15, 0, theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
+        out.fillRect(tile, middle - 7, 16, 15, 0, 0x20FFFFFF);
+        out.item("minecraft:chest", tile + 2, middle - 6, 12);
+        float words = unroll ? x + 4 : x + 19;
+        out.fillRect(words, middle - 3, wide - 24, 2, 0, text);
+        out.fillRect(words, middle + 1, (wide - 24) * 0.7f, 2, 0, theme.color(ThemeTokens.TEXT_MUTED) | 0xFF000000);
+        out.fillRect(x, middle + 7, wide * 0.6f, 1, 0, theme.color(ThemeTokens.ACCENT) | 0xFF000000);
+    }
+
+    /** The same three meanings in both sets of colors, so they can be compared at a glance. */
+    private void safePicture(boolean safe, Rect r) {
+        float each = (r.width() - 10) / 3;
+        for (int i = 0; i < 3; i++) {
+            out.fillRect(Math.round(r.x() + 5 + i * each), r.y() + 4, Math.round(each) - 2, Math.round(r.height() - 8), 0,
+                    safe ? SafeColors.map(WORLD_MARKS[i]) : WORLD_MARKS[i]);
+        }
     }
 
     private void boardPicture(BoardLook look, Rect r) {

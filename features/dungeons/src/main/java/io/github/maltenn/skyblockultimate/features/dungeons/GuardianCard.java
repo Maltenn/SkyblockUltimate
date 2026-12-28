@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -64,8 +65,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
     }
 
     static GuardianCard summary(long seconds, long revives) {
-        String text = String.format(Locale.ROOT, "%d:%02d · %d revive%s", seconds / 60, seconds % 60,
-                revives, revives == 1 ? "" : "s");
+        String text = SkyblockCalendar.countdown(seconds) + " · " + revives + (revives == 1 ? " revive" : " revives");
         return new GuardianCard("Done", text, null, null, null);
     }
 

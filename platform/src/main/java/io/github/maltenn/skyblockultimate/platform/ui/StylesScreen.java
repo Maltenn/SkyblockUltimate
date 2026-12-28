@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TourStage;
 import java.util.ArrayList;
@@ -42,6 +43,10 @@ public final class StylesScreen extends SheetScreen {
     private static final float GAP = 8;
     private static final float TILE_H = 75;
     private static final float NAME_H = 16;
+    /** The line over the foot that says what just happened. */
+    private static final float SAID_H = 18;
+    private static final float NARROW = 390;
+    private static final String PASTE = "Paste a code";
     private static final int CARET_MS = 530;
 
     private final TourStage stage;
@@ -318,17 +323,19 @@ public final class StylesScreen extends SheetScreen {
         float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
         base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
         Painter out = there < 1 ? fade.wrap(base, there) : base;
-        Surfaces.sheet(out, theme, s.x(), s.y(), s.width(), s.height(), 0, solid(theme), true);
-        out.grain(s.x(), s.y(), s.width(), s.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
-        out.text("Styles", s.x() + PAD, s.y() + PAD - 1, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-        button(out, theme, "Paste a code", "paste", new Rect(s.right() - 30 - 92, s.y() + PAD - 4, 92, 18), false, this::paste);
-        cross(out, theme, new Rect(s.right() - 26, s.y() + PAD - 5, 20, 20));
+        // Too narrow for all of the actions in one row: this one goes up into the bar.
+        boolean narrow = s.width() < NARROW;
+        float room = s.right() - 30 - (narrow ? 88 : 0);
+        frame(out, theme, s, "Styles", count(), room - 4);
+        if (narrow) {
+            button(out, theme, PASTE, PASTE, new Rect(room, s.y() + 5, 84, SheetFrame.CONTROL), false, this::paste);
+        }
 
-        float foot = s.bottom() - PAD - 20;
-        Rect grid = new Rect(s.x() + PAD, s.y() + PAD + 20, s.width() - 2 * PAD, foot - 20 - (s.y() + PAD + 20));
+        float top = s.y() + SheetFrame.BAR + 7, foot = s.bottom() - SheetFrame.FOOT;
+        Rect grid = new Rect(s.x() + SheetFrame.PAD, top, s.width() - 2 * SheetFrame.PAD, Math.max(0, foot - SAID_H - top));
         int pointed = grid(out, base, graphics, theme, grid);
-        said(out, theme, s.x() + PAD, foot - 14, s.width() - 2 * PAD);
-        footer(out, theme, s.x() + PAD, foot, s.width() - 2 * PAD);
+        said(out, theme, s.x() + SheetFrame.PAD, foot - SAID_H + 5);
+        footer(out, theme, s, !narrow);
         base.popTransform();
         int tried = pointed >= 0 ? pointed : selected;
         Map<String, JsonElement> values = entry(tried) == null || naming != null ? Map.of()
@@ -341,7 +348,7 @@ public final class StylesScreen extends SheetScreen {
     Rect sheetRect() {
         Rect full = super.sheetRect();
         int rows = Math.ceilDiv(Math.max(1, count()), ACROSS);
-        float h = Math.min(full.height(), 2 * PAD + 60 + rows * (TILE_H + GAP) - GAP);
+        float h = Math.min(full.height(), SheetFrame.BAR + 7 + SAID_H + SheetFrame.FOOT + rows * (TILE_H + GAP) - GAP);
         return new Rect(full.x(), Math.round((height - h) / 2), full.width(), h);
     }
 
@@ -436,7 +443,7 @@ public final class StylesScreen extends SheetScreen {
         }
     }
 
-    private void said(Painter out, Theme theme, float x, float y, float w) {
+    private void said(Painter out, Theme theme, float x, float y) {
         String text = !said.isEmpty() ? said : shown.isEmpty() ? "Save your look, or paste a friend's code."
                 : "Point at a style to try it on.";
         out.text(text, x, y, TextStyle.BODY, theme.color(said.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_SECONDARY),
@@ -447,44 +454,37 @@ public final class StylesScreen extends SheetScreen {
         }
     }
 
-    /** Back at the left when the setup led here; at the right what the selected style allows, the main thing last. */
-    private void footer(Painter out, Theme theme, float x, float y, float w) {
+    /** Back first when the setup led here, then what can be passed on; right of the gap Delete and the main thing. */
+    private void footer(Painter out, Theme theme, Rect s, boolean paste) {
+        List<Action> usual = new ArrayList<>(), last = new ArrayList<>();
         if (step) {
-            button(out, theme, "Back", "back", new Rect(x, y, 46, 20), false, this::onClose);
+            usual.add(new Action("Back", false, this::onClose));
         }
-        float right = x + w;
-        Entry entry = entry(selected);
-        if (entry == null) {
+        usual.add(new Action("Copy code", false, this::copy));
+        if (paste) {
+            usual.add(new Action(PASTE, false, this::paste));
+        }
+        if (entry(selected) == null) {
             if (edited.isPresent()) {
-                right = key(out, theme, "Save changes", right, y, true, this::saveChanges);
-                right = key(out, theme, "Save as new", right, y, false, this::save);
+                last.add(new Action("Save as new", false, this::save));
+                last.add(new Action("Save changes", true, this::saveChanges));
             } else {
-                right = key(out, theme, "Save this look", right, y, true, this::save);
+                last.add(new Action("Save this look", true, this::save));
             }
-            key(out, theme, "Copy code", right, y, false, this::copy);
-            return;
-        }
-        if (!worn(selected) && style(selected).isPresent()) {
-            right = key(out, theme, "Use", right, y, true, this::use);
-        }
-        right = key(out, theme, "Copy code", right, y, false, this::copy);
-        right = key(out, theme, "Rename", right, y, false, () -> {
-            if (naming != null) {
-                endNaming(true);
-            } else {
-                rename();
+        } else {
+            usual.add(new Action("Rename", false, () -> {
+                if (naming != null) {
+                    endNaming(true);
+                } else {
+                    rename();
+                }
+            }));
+            last.add(new Action("Delete", false, this::delete));
+            if (!worn(selected) && style(selected).isPresent()) {
+                last.add(new Action("Use", true, this::use));
             }
-        });
-        key(out, theme, "Delete", right, y, false, this::delete);
-    }
-
-    private float key(Painter out, Theme theme, String label, float right, float y, boolean primary, Runnable action) {
-        float w = Math.max(primary ? 64 : 0, Math.round(measure.width(label, TextStyle.MEDIUM)) + 18);
-        button(out, theme, label, label, new Rect(right - w, y, w, 20), primary, () -> {
-            click(1);
-            action.run();
-        });
-        return right - w - 5;
+        }
+        foot(out, theme, s, usual, last);
     }
 
     // ---- input ----------------------------------------------------------------------------------

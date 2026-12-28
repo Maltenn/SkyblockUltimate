@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SearchBox;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
@@ -19,6 +21,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -41,11 +45,15 @@ import org.slf4j.LoggerFactory;
 public final class ClientMenuScreen extends ContainerScreen implements ClientOnlyScreen {
     private static final List<MenuType<ChestMenu>> TYPES = List.of(MenuType.GENERIC_9x1, MenuType.GENERIC_9x2,
             MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5, MenuType.GENERIC_9x6);
+    /** The room the cross takes of the title row. */
+    public static final int CROSS = 16;
     private static final Set<String> UNKNOWN = new HashSet<>();
     private final ClientMenuHost.Handle handle;
     final int rows;
     private final MenuSearchState search;
     private Rect box = Rect.EMPTY;
+    private Rect cross = Rect.EMPTY;
+    private boolean closing;
     private boolean broken;
     private int lastSlot = -1;
     private int lastButton = -1;
@@ -94,6 +102,11 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (cross.contains((float) event.x(), (float) event.y())) {
+            // Closes as the button comes up, so nothing behind the menu gets half a click.
+            closing = MouseButtons.toolkit(event) == 0;
+            return true;
+        }
         if (!box.equals(Rect.EMPTY)) {
             boolean inside = box.contains((float) event.x(), (float) event.y());
             search.focus(inside);
@@ -128,9 +141,23 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     @Override protected void slotClicked(SlotWidget slot, int index, int button, ContainerInput input) {}
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) { return true; }
-    @Override public boolean mouseReleased(MouseButtonEvent event) { return true; }
     @Override public boolean keyReleased(KeyEvent event) { return true; }
 
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        boolean closes = closing && cross.contains((float) event.x(), (float) event.y());
+        closing = false;
+        if (closes) onClose();
+        return true;
+    }
+
+    @Override
+    protected void updateNarrationState(NarrationElementOutput output) {
+        super.updateNarrationState(output);
+        if (over(cross)) {
+            output.add(NarratedElementType.HINT, Component.literal("Close"));
+        }
+    }
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (!event.isEscape() && typed(event)) return true;
@@ -177,6 +204,38 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             LoggerFactory.getLogger("skyblockultimate").warn("Menu marks unavailable", error);
         }
     }
+
+    private static boolean over(Rect place) {
+        var client = Minecraft.getInstance();
+        return place.contains((float) client.mouseHandler.getScaledXPos(client.getWindow()),
+                (float) client.mouseHandler.getScaledYPos(client.getWindow()));
+    }
+
+    /** The cross at the right of the title row, as on every sheet of ours; the chest keeps its place. */
+    void drawCross(GuiGraphicsExtractor graphics, HudHost hud) {
+        cross = Rect.EMPTY;
+        var frame = broken ? null : ContainerStyle.frame(this);
+        if (frame == null) return;
+        Rect place = new Rect(frame.right() - CROSS - 3, frame.y() + 1, CROSS, CROSS);
+        try {
+            var painter = hud.painter().begin(graphics);
+            if (ContainerStyle.ours() || over(place)) {
+                CloseButton.paint(painter, hud.runtime().theme(), place, over(place));
+            } else {
+                // On the game's own panel, in the color of its title.
+                Marks.cross(painter, Math.round(place.centerX() - 3.5f), Math.round(place.centerY() - 3.5f), 7, 0xFF404040);
+            }
+            cross = place;
+        } catch (RuntimeException | LinkageError error) {
+            broken = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Close button unavailable", error);
+        } finally {
+            hud.painter().end();
+        }
+    }
+
+    /** Where the cross was last drawn, for the client game test. */
+    public Rect cross() { return cross; }
 
     void drawSearch(GuiGraphicsExtractor graphics, HudHost hud) {
         box = Rect.EMPTY;

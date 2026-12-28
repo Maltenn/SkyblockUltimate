@@ -154,6 +154,12 @@ final class ItemsHelpGameTest {
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(4);
         check.accept("Escape closes the book", context.computeOnClient(c -> c.gui.screen() == null));
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu recipe golden plate"));
+        context.waitTicks(6);
+        point(context.computeOnClient(c -> ((ClientMenuScreen) c.gui.screen()).cross()));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+        check.accept("the cross closes the book", context.computeOnClient(c -> c.gui.screen() == null));
     }
 
     private void minions() {

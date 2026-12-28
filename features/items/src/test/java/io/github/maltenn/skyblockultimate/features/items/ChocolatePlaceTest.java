@@ -59,7 +59,7 @@ class ChocolatePlaceTest {
         look("You are #5,127 in all-time");
         look("You are #5,127 in all-time");
         assertEquals(1, said().size());
-        assertTrue(said().getFirst().contains("#5,127 \u00B7 up 12 in 2h 0m"), said().toString());
+        assertTrue(said().getFirst().contains("#5,127 \u00B7 up 12 in 2h"), said().toString());
         later(4_000);
         look("You are #5,128");
         assertTrue(said().getLast().contains("down 1 in"), said().toString());

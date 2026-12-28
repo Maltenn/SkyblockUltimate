@@ -106,7 +106,22 @@ public final class CardSwitches implements Settings {
         if (card.own() != null) {
             settings.reset(card.own());
         }
-        show(card.widget(), hud.known(card.widget()).shownByDefault());
+        show(card.widget(), !hud.known(card.widget()).layout().hidden());
+    }
+
+    @Override
+    public <T> T presetValue(Setting<T> setting) {
+        Card card = cards.get(setting.id());
+        if (card == null) {
+            return settings.presetValue(setting);
+        }
+        return setting.valueType().cast((card.own() == null || settings.presetValue(card.own()))
+                && !hud.known(card.widget()).layout().hidden());
+    }
+
+    @Override
+    public boolean isChanged(Setting<?> setting) {
+        return cards.containsKey(setting.id()) ? Settings.super.isChanged(setting) : settings.isChanged(setting);
     }
 
     @Override
@@ -141,7 +156,10 @@ public final class CardSwitches implements Settings {
             return;
         }
         HudLayout layout = hud.layout();
-        layout.put(null, widget, layout.at(null, widget).orElseGet(() -> hud.known(widget).layout()).withHidden(!show));
+        WidgetLayout start = hud.known(widget).layout();
+        WidgetLayout next = layout.at(null, widget).orElse(start).withHidden(!show);
+        // As it starts anyway is no choice of the player's: the next preset may change it again.
+        layout.put(null, widget, next.equals(start) && layout.preset(widget).isPresent() ? null : next);
         layout.overrides().forEach((scope, entries) -> {
             if (!HeldLayer.is(scope) && entries.containsKey(widget)) {
                 layout.put(scope, widget, entries.get(widget).withHidden(!show));

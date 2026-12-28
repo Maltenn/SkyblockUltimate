@@ -115,7 +115,12 @@ public final class StyleCode {
         return problems;
     }
 
-    /** @throws IllegalArgumentException when a value is missing or has no place in the table */
+    /**
+     * The code of a style. A value the table has no place for (one of a newer version, or of a hand-edited file) is
+     * written as the first of its row, a number as the nearest that fits: copying a style must never fail for it.
+     *
+     * @throws IllegalArgumentException when a value is missing
+     */
     public String write(Style style) {
         Bits bits = new Bits();
         bits.add(rows.size(), COUNT_BITS);
@@ -127,10 +132,7 @@ public final class StyleCode {
             }
             long number = !row.values().isEmpty() ? place(row.values(), value.getAsString())
                     : value.getAsJsonPrimitive().isBoolean() ? value.getAsBoolean() ? 1 : 0 : value.getAsLong();
-            if (number < 0 || number >= 1L << row.bits()) {
-                throw new IllegalArgumentException(value + " does not fit " + row.setting());
-            }
-            bits.add(number, row.bits());
+            bits.add(Math.clamp(number, 0, (1L << row.bits()) - 1), row.bits());
         }
         byte[] body = bits.bytes();
         int crc = crc(body, body.length);
@@ -141,11 +143,7 @@ public final class StyleCode {
     }
 
     private static int place(List<String> values, String value) {
-        int at = values.indexOf(value);
-        if (at < 0) {
-            throw new IllegalArgumentException("unknown value " + value);
-        }
-        return at;
+        return Math.max(0, values.indexOf(value));
     }
 
     /**

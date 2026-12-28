@@ -226,7 +226,7 @@ Read the last one before picking up anything the other side started.
   Nodes in SkyHanni-REPO's `island_graphs` are at eye height: the block to stand on is two lower.
 
 - **Ready-made paths (#1296, PR #1301, 2026-12-24):** guide lines lead around walls from the first visit on 15 islands (`world.walked_paths.mapped`,
-  dashed; ground the player walked is solid and wins). A feature that leads somewhere asks the experimental `WalkedPaths.trail()` at least every
+  hollow dots; ground the player walked is filled and wins; `Shape.Line` and `Shape.Guide` carry the `Ground`). A feature that leads somewhere asks the experimental `WalkedPaths.trail()` at least every
   10 ticks, also while the player stands still: ways load in the background. Rebuild the data with `tools/world/build_ways.py`.
   A guide with several places to choose from uses `collect/Lead` in `features/world`, which holds one place on a detour (Fairy Souls, relics and Enigma Souls, PR #1303).
   It visits them in a round by walking distance (experimental `WalkedPaths.round()`, PR #1307). Ways do not avoid guards or other dangers: never call one safe.
@@ -289,6 +289,11 @@ Read the last one before picking up anything the other side started.
   shared reading `BossRoom` says which phase runs), `/sbu runs` lists the last runs, the Next card counts who leaped to you and reminds of
   Maxor's crystal, and the Goldor card shows who is on Melody. A new dungeon notice goes on the Next card (`CopilotRules`), not on a card of its own.
 
+- **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
+  (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
+  Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
+  Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
@@ -297,7 +302,7 @@ Read the last one before picking up anything the other side started.
 
 - **The look of everything (#160, 2026-12-25):** every card, menu, panel, alert and world mark went through all three looks. Rules for new cards
   ([design-language.md](docs/design/overhaul/design-language.md)): values are plain; `WARNING` only for something unusual, `DANGER` for loss, `SUCCESS` for gain or
-  ready, `ACCENT` only for what the player picked; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
+  ready, one value per card, the number the player came for, is marked with `Ui.key` (round 17; a plain number beside the title gets it by itself), lists of the same facts use `Ui.columns`; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
   "/crypt runs /warp crypt" (no arrows). An action on a panel is a `Ui.chip(label, Tone.ACCENT)`, never a grey hint. A mark on a mob that shows its own name tag has no name.
 
 - **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,

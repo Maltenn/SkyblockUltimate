@@ -42,7 +42,7 @@ own setting. The preset values, the first-launch setup and how to add an option 
 | One line | Everything restyled: the full purple-blue MMO look, smooth and lit | Our own UI, pixel-crisp in indigo like the game's own GUI; vanilla Minecraft kept | The SkyBlock look plus every QoL feature; our widgets dressed like vanilla |
 
 `LITE` is `MODERN` with `Theme.derive` changes, not a new palette: grain peaks 0, the signature
-gradient drawn flat (`accent`), no key light, shadows at half strength, `hud_background` at 85 %,
+gradient drawn flat (`accent`), no key light, shadows at half strength, `hud_background` at 73 % (round 17),
 and the round 1 flat surfaces wherever round 2 lights them. It passes the same contrast test
 (design-language.md 2.9). `VANILLA` already exists: square corners, the game's text shadow, the
 game's aqua accent, no shadows; it gains the few new tokens below.
@@ -53,10 +53,10 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 
 | Surface | Overhaul | Lite | Classic | Settings it drives |
 | --- | --- | --- | --- | --- |
-| **Title screen** | Our layout and pixel-art world (9.1, r4-title) | Vanilla | Vanilla | `appearance.style.vanilla_menus` (split *new*: `appearance.surface.title`) |
+| **Title screen** | Our layout and pixel-art world (9.1, r4-title) | The same, stepped shades and the game font (round 17) | Vanilla | `appearance.style.vanilla_menus` (split *new*: `appearance.surface.title`) |
 | **Pause menu** | Our stack with the player's head, name plate and SkyBlock level at its right (round 10; `appearance.style.level_display`) | The same, flat and in the game font | Vanilla | `appearance.surface.pause` |
-| **Options and other vanilla screens** | Restyled through the built-in pack and text hook (9.3) | Vanilla | Vanilla | `appearance.style.vanilla_menus` |
-| **Inventory and vanilla containers** | Lit panel, wells, hover well (9.4) | Vanilla textures | Vanilla textures | `appearance.style.menu_look` (split *new*: `appearance.surface.containers`) |
+| **Options and other vanilla screens** | Restyled through the built-in pack and text hook (9.3) | The same with hard edges and the game font (round 17) | Vanilla | `appearance.style.vanilla_menus` |
+| **Inventory and vanilla containers** | Lit panel, wells, hover well (9.4) | Flat panel, square 18 px wells (round 17) | Vanilla textures | `appearance.style.menu_look` (split *new*: `appearance.surface.containers`) |
 | **SkyBlock chest menus** | Full menu look: key light, wells, title row, rarity tint, filler hidden (9.5) | Pixel: flat `surface` panel with the game's bevel and a fixed pixel grain (round 7), every button in a sunken slot well, our title row, rarity tint, filler hidden; rows that hold only hidden filler at the top and foot are cut off so the panel hugs its buttons with the title right above them | Vanilla textures (or the player's pack); filler shown; menu search still works with a vanilla-style outline | `menu_look`, `filler_panes`, `rarity_tint`, *new* `appearance.surface.chest_menus` (`full`, `light`, `off`) |
 | **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Pixel (round 7, after Hypixel's own pack): a near-opaque navy box with the game's cut corners, one 1 px frame in the rarity colour (indigo without one) with small corner brackets, no bar or band; the game font with its shadow on every line, the game's own colours, never italic; our footer tray under a 1 px rule | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
 | **Server colours** (`§` table) | Tuned | Tuned | Original | `appearance.game_ui.original_colors` |
@@ -65,7 +65,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Health and mana** | Pixel bars with a heart and a mana crystal in the hearts and hunger rows, the number across the bar's top edge, after Marc's example of 2026-12-19; damage trail, low-health pulse and heal light; no defence, armour row hidden (built, 9.10) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars` |
 | **Hotbar and XP bar** | HUD-card hotbar, accent XP meter (9.10) | Vanilla | Vanilla | *new* `appearance.surface.hotbar` |
 | **Boss bar** | Our palette, Oxanium name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
-| **HUD cards** | `MODERN` cards: lit, grain, drifting meters; round 7: blocky (square, 1 px bevel inside, dark outline, `hud_blocky`) | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_look` (icon block, plain, big number; round 10), `card_opacity`, `text_only` |
+| **HUD cards** | `MODERN` cards: lit, grain, drifting meters; round 7: blocky (square, 1 px bevel inside, dark outline, `hud_blocky`) | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_look` (icon block, plain, big number; round 10), `hud_rhythm` (docked or separate, docked in all three; round 17), `card_size`, `card_opacity`, `text_only` |
 | **Tab list** | Parsed and restyled (9.8) | Parsed and restyled with `LITE` (it is our widget there) | Vanilla | `appearance.game_ui.tab_list`, `tab_header` |
 | **Scoreboard** | **Frame** (Marc and Lucas's pick; round 10): a thin double frame and almost no fill, the location with the time and date under it, narrow and tall, numbers rise when they change. Before it **Glass** (round 8, still a choice): the world blurred behind a neutral, square pane with a lit rim and a stepped reflection; the location with the time stacked over the date at its right; outlined, top-lit text; then words and values (Purse, Bits, Objective over the goal, and Hypixel's other lines with their own words), no symbols; server line, date and lobby id, website and blank lines dropped ([round 6 study](design/overhaul/r6-scoreboard.md)) | Round 7: **vanilla**, Hypixel's own scoreboard (Marc: "should probably just be the Minecraft Hypixel one"); a player can still pick any style | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_style` (Look's own, Frame, Glass, Fade, Compact, Minimal, Edge strip, Pixel, Card), `scoreboard_title`, `scoreboard_server` |
 | **Potion effects** | Hidden (round 5: "never displayed"): no icons at the top right, no boxes beside the inventory | Hidden | Hidden | `appearance.game_ui.potion_effects` (off; on brings the game's icons and boxes back in every look) |
@@ -116,14 +116,12 @@ Rules behind the table:
     "lite": { "settings": {
       "appearance.style.theme": "lite",
       "appearance.style.ambient_motion": false,
-      "appearance.style.vanilla_menus": false,
       "appearance.surface.hotbar": false,
       "appearance.chat.smooth_font": false,
       "appearance.chat.roomy": false,
       "appearance.chat.action_bar": false,
       "appearance.chat.stat_bars": false,
       "appearance.game_ui.boss_bar": false,
-      "appearance.surface.containers": false,
       "appearance.surface.chest_menus": "light",
       "appearance.game_ui.tooltips": "light"
     } },
@@ -242,10 +240,10 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
   applying a level sets its values and resets every other value any level names; the look is read
   back from the values; bad entries, feature switches and keys are refused). `platform/ui/Looks`
   applies it as one batch.
-- **Per-surface settings built:** `appearance.surface.containers` (Lite: the inventory and plain
-  chests vanilla, SkyBlock menus ours and flat) and `appearance.surface.npc_dialogue` (Classic: the
+- **Per-surface settings built:** `appearance.surface.containers` (on in Overhaul and, since round 17,
+  Lite) and `appearance.surface.npc_dialogue` (Classic: the
   NPC's lines stay in chat). The others in section 4.1 are not split yet: title, pause and options
-  still follow `vanilla_menus` together (Lite and Classic turn it off), there is no restyled hotbar
+  still follow `vanilla_menus` together (Classic turns it off; Lite did until round 17), there is no restyled hotbar
   yet to switch, and the tooltip and chest menu "light" levels follow the theme instead of a third
   setting value (the `lite` theme *is* the light recipe). The tooltip keeps one font in Lite: the
   game-font lore under a smooth name (the table above) looked mixed in the game test, so the whole

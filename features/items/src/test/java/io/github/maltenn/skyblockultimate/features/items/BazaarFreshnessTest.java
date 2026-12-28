@@ -31,14 +31,14 @@ class BazaarFreshnessTest {
     }
 
     @Test void scheduleAndRetry() {
-        assertEquals("in 1:40", countdown(100, false, false).display().row());
-        assertEquals("in 0:05", countdown(5, false, false).display().row());
+        assertEquals("in 1m 40s", countdown(100, false, false).display().row());
+        assertEquals("in 5s", countdown(5, false, false).display().row());
         assertEquals("now", countdown(0, false, false).display().row());
         assertEquals(0L, countdown(-1, false, false).seconds());
         assertEquals("now", countdown(10, true, true).display().row());
         assertNull(countdown(10, true, true).seconds());
         var retry = countdown(190, false, true);
-        assertEquals("retry in 3:10", retry.display().row());
+        assertEquals("retry in 3m 10s", retry.display().row());
         assertEquals(Tone.WARNING, retry.display().rowTone());
         var unknown = BazaarFreshness.at(null, null, NOW);
         assertEquals("", unknown.display().chip());

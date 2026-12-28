@@ -166,7 +166,7 @@ class KuudraSuppliesTest {
         assertEquals(6, rows.size());
         assertEquals(new SupplyTimes.Row(2, "Me", 25_000, true), rows.get(1));
         String card = content(values).toString();
-        for (String text : List.of("You", "25.0s", "Alex", "1:11.0")) assertTrue(card.contains(text), card);
+        for (String text : List.of("You", "25.0s", "Alex", "1m 11.0s")) assertTrue(card.contains(text), card);
         assertFalse(card.contains("Nearest"), card);
         settings.set(TIMES, "off");
         assertFalse(content(values).toString().contains("25.0s"));

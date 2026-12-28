@@ -297,7 +297,7 @@ class WaypointsPageTest {
         click(named("Import"));
         assertTrue(panel().line().startsWith("Copy waypoints from"));
         clipboard.set("hello");
-        click(named("Import"));
+        press("Import");
         assertTrue(panel().line().startsWith("Not a waypoint export"));
         press("Cancel");
         assertEquals("Bank", page.chosen().name());
@@ -327,9 +327,10 @@ class WaypointsPageTest {
         }
         for (String each : List.of("Island", "Import", "Export", "Share", "Lead", "Name", "Shown", "Delete"))
             assertTrue(root.focusOrder().stream().anyMatch(c -> c.label().equals(each)), each);
-        var tools = List.of(named("Island"), named("Import"), named("Export"));
+        var tools = List.of(named("New"), named("Share"), named("Lead"), named("Import"), named("Export"), named("Delete"));
         for (int i = 1; i < tools.size(); i++) assertTrue(tools.get(i - 1).bounds().right() < tools.get(i).bounds().x());
-        assertTrue(named("Lead").bounds().right() < named("Delete").bounds().x());
+        assertTrue(named("Search").bounds().right() < page.closeButton().bounds().x());
+        assertTrue(named("Island").bounds().right() < named("Search").bounds().x());
     }
 
     @Test

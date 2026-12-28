@@ -96,6 +96,7 @@ public final class CardIcons {
             Map.entry("dungeons.next_run", new Icon("minecraft:ender_pearl", 0x42CABA)),
             Map.entry("dungeons.m7_dragons", new Icon("minecraft:dragon_head", 0xB58CFF)),
             Map.entry("dungeons.copilot", new Icon("minecraft:compass", 0x8FE6FF)),
+            Map.entry("dungeons.copilot_aim", new Icon("minecraft:compass", 0x8FE6FF)),
             Map.entry("dungeons.rooms", new Icon("minecraft:blue_terracotta", 0x91ABCB)),
             Map.entry("dungeons.map", new Icon("minecraft:filled_map", 0x91ABCB)),
             Map.entry("dungeons.puzzle_status", new Icon("minecraft:redstone_torch", 0xFF7A7A)),

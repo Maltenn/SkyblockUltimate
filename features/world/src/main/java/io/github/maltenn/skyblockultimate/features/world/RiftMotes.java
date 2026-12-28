@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -321,7 +322,7 @@ public final class RiftMotes implements Feature {
                 + (visit.perHour(now) > 0 ? " · " + display.compact(visit.perHour(now)) + "/h" : "")
                 + (visit.spent() > 0 ? " · spent " + display.compact(visit.spent()) : "");
         context.service(Alerts.class).chat(text, split(visit.orbs(), visit.sold(), visit.other())
-                + " · " + minutes + "m " + visit.elapsed(now) / 1000 % 60 + "s");
+                + " · " + SkyblockCalendar.countdown(visit.elapsed(now) / 1000));
     }
 
     private String split(double pickups, double sales, double other) {
@@ -342,7 +343,7 @@ public final class RiftMotes implements Feature {
         List<Element> rows = new ArrayList<>();
         boolean preview = reader.get(SkyblockValues.ISLAND).isEmpty();
         reader.get(SkyblockValues.MOTES_EXACT).filter(amount -> preview || visit.hasBalance()).ifPresent(amount ->
-                rows.add(Ui.row("Balance", display.compact(amount))));
+                rows.add(Ui.keyRow("Balance", display.compact(amount))));
         long gain = reader.get(EARNED).orElse(0L);
         long hourly = reader.get(RATE).orElse(0L);
         rows.add(Ui.row("This visit", "+" + display.compact(gain)

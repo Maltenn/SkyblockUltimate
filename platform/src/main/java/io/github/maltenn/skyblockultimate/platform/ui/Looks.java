@@ -4,8 +4,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
+import io.github.maltenn.skyblockultimate.features.dungeons.DungeonCopilot;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -34,6 +38,9 @@ public final class Looks {
     /** Set once the first-launch tour has opened, so it opens once. Not listed in the settings screen. */
     public static final Setting<Boolean> WELCOME_SEEN = Setting.toggle("appearance.welcome.seen", false);
 
+    /** Set with every look chosen since Lite draws the game's own screens too (core {@code SettingMoves}). Not listed. */
+    static final Setting<Boolean> PIXELS = Setting.toggle("appearance.look.pixels", false);
+
     /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
     public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
     /** The inventory on screen; its feature is in the same module. No look touches it: whether it is there is not a matter of style. */
@@ -45,6 +52,9 @@ public final class Looks {
     public static final Setting<Boolean> INVENTORY_RARITY = Setting.toggle("everyday.inventory_hud.rarity", false);
     static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
             INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
+    /** How a new level and a best hit are shown (round 17); their features live in other modules. */
+    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
+    public static final Setting<String> BEST_HIT = Setting.choice("combat.best_hit.look", "heavy", "off", "heavy");
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
@@ -65,7 +75,7 @@ public final class Looks {
     /** One line on what a look is, for the tour and the settings row. */
     public static String line(String look) {
         return switch (look) {
-            case "lite" -> "Minecraft's own look, cleaned up.";
+            case "lite" -> "Our screens in pixels, calm and flat.";
             case "classic" -> "SkyBlock as you know it, with every feature.";
             default -> "Every screen restyled.";
         };
@@ -102,9 +112,10 @@ public final class Looks {
                 VanillaStyle.TOOLTIP_SKIN, VanillaStyle.TOOLTIP_EFFECT, VanillaStyle.TOOLTIP_HEADER,
                 VanillaStyle.TOOLTIP_ENCHANTS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD,
                 VanillaStyle.SCOREBOARD_STYLE, VanillaStyle.SCOREBOARD_ICONS, VanillaStyle.BOSS_BAR,
+                VanillaStyle.XP_BAR, VanillaStyle.HOTBAR,
                 VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
                 ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
-                ChatStyle.BAR_NUMBERS)) {
+                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT)) {
             known.put(setting.id().value(), setting);
         }
         return known;
@@ -129,12 +140,30 @@ public final class Looks {
     /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
     public static Map<String, Setting<?>> tourKnown() {
         Map<String, Setting<?>> known = known();
-        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS, MenuSounds.MENUS,
-                MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
+                Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
+                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, DungeonCopilot.STYLE,
+                CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,
+                MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);
         }
         INVENTORY_SETTINGS.forEach(setting -> known.put(setting.id().value(), setting));
         return known;
+    }
+
+    /**
+     * Tells the store what each look says. Whoever chose Lite or Vanilla in an older version has nothing stored for the
+     * settings looks got since; those read as the look has them. To be called before the settings are loaded.
+     */
+    public static void underlay(SettingsStore settings) {
+        Map<String, Setting<?>> known = known();
+        Map<String, Map<String, JsonElement>> named = new LinkedHashMap<>();
+        for (String look : LEVELS) {
+            Map<String, JsonElement> values = new LinkedHashMap<>(preset().level(look));
+            values.keySet().retainAll(known.keySet());
+            named.put(look, values);
+        }
+        settings.looks(Appearance.LOOK, named, Appearance::batch);
     }
 
     /** Every value of a look: the ones it names, and the default for the settings only other looks name. */
@@ -172,6 +201,7 @@ public final class Looks {
     static void apply(Settings settings, String look) {
         Appearance.batch(() -> {
             int changed = preset().apply(settings, known(), look);
+            settings.set(PIXELS, true);
             LOG.info("Skyblock Ultimate: look {} applied ({} setting(s) changed)", look, changed);
         });
     }

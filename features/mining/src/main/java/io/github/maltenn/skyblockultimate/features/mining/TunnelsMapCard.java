@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Pointers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
@@ -15,7 +16,8 @@ final class TunnelsMapCard {
         rows.add(hint == null ? Ui.row(m.here(), m.heading())
                 : Ui.row(hint.name(), hint.text(), m.camp() == null ? Tone.NEUTRAL : Tone.WARNING));
         var g = expanded ? m.fitted() : m.local();
-        rows.add(MapGrid.row(MapGrid.render(g.cols(), g.rows(), m.size(), g.colors()::get)));
+        rows.add(MapGrid.row(MapGrid.render(g.cols(), g.rows(), m.size(), g.colors()::get), g.cols(), g.rows(), m.size(), g.you(),
+                Pointers.degrees(m.heading())));
         if (expanded) {
             rows.add(Ui.row("Here", m.here() + " " + m.heading() + (m.level().isEmpty() ? "" : " " + m.level())));
             var details = new ArrayList<Element>();

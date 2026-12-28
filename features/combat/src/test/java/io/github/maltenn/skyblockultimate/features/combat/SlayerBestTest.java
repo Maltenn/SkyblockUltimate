@@ -120,7 +120,7 @@ class SlayerBestTest {
         assertEquals(false, ends.getFirst().get("record"));
         assertTrue(records.isEmpty());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
-        assertEquals("Fight 41.2s · quest 1:01", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Fight 41.2s · quest 1m 1s", values.get(Id.of("sbu.alert.line")).orElseThrow());
 
         fight(34500);
         assertEquals(true, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
@@ -132,7 +132,7 @@ class SlayerBestTest {
         int alerts = game.alerts().size();
         fight(44100);
         assertEquals(alerts, game.alerts().size());
-        assertEquals("Fight 44.1s · best 34.5s (+9.6s) · quest 1:04", game.lastLine());
+        assertEquals("Fight 44.1s · best 34.5s (+9.6s) · quest 1m 4s", game.lastLine());
         assertEquals(false, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(1, records.size());
         assertEquals(3, starts.size());
@@ -267,7 +267,7 @@ class SlayerBestTest {
         sidebar(SlayerTracker.SLAY);
         now = now.plusSeconds(20);
         chat(KILL);
-        assertEquals("Fight 20.0s · quest 1:30", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Fight 20.0s · quest 1m 30s", values.get(Id.of("sbu.alert.line")).orElseThrow());
     }
 
     private String command(String line) {

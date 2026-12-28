@@ -20,12 +20,14 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.alert.NewsRoll;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
+import io.github.maltenn.skyblockultimate.core.ui.Landing;
 import io.github.maltenn.skyblockultimate.core.ui.ListChange;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
@@ -45,6 +47,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -105,6 +108,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
     private final ElementLayout previewLayout;
     private final ErrorSink errors;
+    private final TextMeasurer measurer;
     private final ClientThread clientThread;
     private final Map<Id, Slot> slots = new LinkedHashMap<>();
     private final List<Slot> order = new ArrayList<>();
@@ -115,6 +119,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final Map<Id, Slot> fronts = new HashMap<>();
     private Theme theme;
     private CardLook cardLook = CardLook.PLAIN;
+    /** The holiday the card edges wear, or null: then none of this costs anything. */
+    private Season season;
+    private final SeasonEdge edges = new SeasonEdge();
+    /** The panels drawn this frame, in GUI pixels, while a season is on. */
+    private final List<Edge> panels = new ArrayList<>();
+
+    /** @param pixel one of the card's pixels, in GUI pixels */
+    private record Edge(float x, float y, float width, float height, float pixel, float alpha, boolean badge, boolean edged, int variant) {
+    }
 
     /** The seats of one resolve, in drawing order. Empty between them. */
     private final List<Seat> seats = new ArrayList<>();
@@ -142,9 +155,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /**
      * Stacks drawn as one card (round 3, "merge related cards"): HUD cards stacked straight on
      * each other share one panel, with a hairline between them, instead of each drawing its own.
-     * Each group is in top-to-bottom order.
+     * Each group is in top-to-bottom order. The runs of the docked columns ({@link Dock}) are here too.
      */
-    private final List<List<Slot>> joined = new ArrayList<>();
+    private final List<Panel> joined = new ArrayList<>();
+    /** The docked columns' widths, or null while cards stand on their own; and the cards in them since the last resolve. */
+    private Dock.Widths dock;
+    private Map<Id, Dock.Side> docked = Map.of();
+    private Map<Dock.Side, Float> dockWidths = Map.of();
+    /** Our own scoreboard at its own place, in GUI pixels, or null. */
+    private Rect board;
+    private float dockRight;
     /** The widest gap between two cards of one joined panel; further apart they are separate cards. */
     private static final float JOIN_REACH = 40;
 
@@ -168,6 +188,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                       ClientThread clientThread, AnimationClock clock) {
         this.clock = clock;
         this.values = Objects.requireNonNull(values);
+        this.measurer = Objects.requireNonNull(measurer);
         this.layout = Objects.requireNonNull(layout);
         this.compactLayouts = new ElementLayout[Ui.DEFAULT_ROWS + 1];
         for (int rows = 1; rows <= Ui.DEFAULT_ROWS; rows++) {
@@ -317,6 +338,35 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
+    /**
+     * Docks the cards at the top left and right in one column a side, those that touch in one panel; null lets
+     * every card stand on its own.
+     */
+    public void setDock(Dock.Widths widths) {
+        if (!Objects.equals(widths, dock)) {
+            dock = widths;
+            dockRight = 0;
+            for (Slot slot : order) {
+                slot.previewDirty = true;
+            }
+            placementsDirty = true;
+        }
+    }
+
+    /** Where our own scoreboard shows, in GUI pixels, for the right column to hang under; null when it does not. */
+    public void setBoard(Rect place) {
+        if (!Objects.equals(place, board)) {
+            board = place;
+            placementsDirty = true;
+        }
+    }
+
+    /** How wide the docked cards make the right side, in GUI pixels, for the scoreboard to match; 0 without a dock. */
+    public float dockRight() {
+        return dock == null ? 0 : Math.max(dockRight, dock.right() * layout.cardScale()
+                * (lastSpace == null ? 1 : lastSpace.factor()));
+    }
+
     /** Whether cards that are off until the player adds them start on too (the replay tests). */
     public void setEveryCard(boolean value) {
         everyCard = value;
@@ -326,6 +376,60 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public HudLayout layout() {
         return layout;
+    }
+
+    /** Dresses the top edge of every card for a holiday; null takes it off again. */
+    public void setSeason(Season value) {
+        season = value;
+    }
+
+    public Season season() {
+        return season;
+    }
+
+    /** The edge of a panel that is no card (our scoreboard), its top left corner at the origin. */
+    public void seasonEdge(Painter painter, float width, float room) {
+        if (season != null) {
+            edges.paint(painter, season, width, room, false, 1);
+        }
+    }
+
+    /** Over every card, so that no card lies on a neighbour's edge. What stands above a card limits how far up it goes. */
+    private void dress(Painter painter) {
+        for (int i = 0; i < panels.size(); i++) {
+            Edge p = panels.get(i);
+            if (!p.edged) {
+                continue;
+            }
+            float room = p.y;
+            for (int j = 0; j < panels.size(); j++) {
+                Edge other = panels.get(j);
+                room = other == p ? room : under(room, p, other.x, other.y, other.width, other.height);
+            }
+            for (int j = 0; j < reserved.size(); j++) {
+                Rect r = reserved.get(j);
+                room = under(room, p, r.x(), r.y(), r.width(), r.height());
+            }
+            Painter target = p.alpha >= 1 ? painter : fader.wrap(painter, p.alpha);
+            target.pushTransform(p.x, p.y, p.pixel);
+            edges.paint(target, season, p.width / p.pixel, room / p.pixel, p.badge, p.variant);
+            target.popTransform();
+        }
+    }
+
+    private static float under(float room, Edge p, float x, float y, float width, float height) {
+        boolean above = y < p.y && x < p.x + p.width && x + width > p.x;
+        return above ? Math.min(room, Math.max(0, p.y - y - height)) : room;
+    }
+
+    /** Notes the panel of a card drawn at this place on its own. */
+    private void note(Slot slot, float x, float y, float width, float height, float pixel, float alpha) {
+        if (season == null || slot.bare) {
+            return;
+        }
+        float out = slot.hangs ? CardLook.BADGE_OUT * pixel : 0;
+        panels.add(new Edge(x + out, y + out, Math.max(0, width * pixel - out), Math.max(0, height * pixel - out), pixel, alpha, slot.hangs,
+                slot.edged && !slot.widget.system() && theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24 != 0, panels.size()));
     }
 
     /**
@@ -433,6 +537,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** The pop-ups at the top right. */
     private static final Id NEWS = Id.of("sbu.alert.toast");
+    private final NewsRoll newsRoll = new NewsRoll();
+    private BooleanSupplier newsUnrolls = () -> false;
+
+    /** Whether small notices unroll from the edge instead of standing as cards. */
+    public void setNewsUnrolls(BooleanSupplier unrolls) {
+        newsUnrolls = Objects.requireNonNull(unrolls);
+    }
 
     /**
      * Alert banners, lines and toasts stay where they are in focus mode: a playtest step often
@@ -573,9 +684,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Set<Id> cards = drawnRects().keySet();
         int count = 0;
         Set<Slot> counted = new HashSet<>();
-        for (List<Slot> group : joined) {
+        for (Panel panel : joined) {
             boolean any = false;
-            for (Slot s : group) {
+            for (Slot s : panel.members) {
                 counted.add(s);
                 any |= cards.contains(s.widget.id());
             }
@@ -634,6 +745,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * @param context the current layout context (island and so on), or {@code null}
      */
     public void frame(Painter painter, HudSpace space, Map<VanillaElement, Rect> vanillaGui, Id context) {
+        panels.clear();
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             if (slot.resting()) {
@@ -681,9 +793,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.drawList.replay(painter);
                 handle(slot, painter);
                 painter.popTransform();
+                note(slot, space.toGui(slot.drawX), space.toGui(slot.drawY), slot.size.width(), slot.size.height(),
+                        space.factor() * slot.scale, 1);
             } else {
                 animated(slot, painter, space);
             }
+        }
+        if (season != null) {
+            dress(painter);
         }
     }
 
@@ -712,6 +829,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.shownHeight.set(slot.size.height());
                 slot.away.set(swapping(slot) ? 0 : 1);
                 slot.change.reset();
+                slot.landsAt = clock.now();
             }
             // Going idle fades slowly (duration_slow); disappearing for good fades fast (duration_exit).
             String leave = present ? ThemeTokens.DURATION_SLOW : ThemeTokens.DURATION_EXIT;
@@ -730,6 +848,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.shownWidth.animateTo(slot.size.width(), glide, GLIDE);
             slot.shownHeight.animateTo(slot.size.height(), glide, GLIDE);
         }
+        if (slot.widget.id().equals(NEWS) && newsUnrolls.getAsBoolean() && (!want || newsRoll.paint(painter, slot.drawList,
+                values, measurer, theme, clock, space.toGui(slot.drawX), space.toGui(slot.drawY), space.factor() * slot.scale,
+                slot.size.width(), space.guiWidth()))) {
+            return; // the blocks have their own way in and out
+        }
         boolean ghost = slot.drawList.isEmpty();
         DrawList list = ghost ? slot.ghostList : slot.drawList;
         if (list.isEmpty()) {
@@ -744,15 +867,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double now = clock.now();
         ListChange change = !ghost && !clock.reducedMotion() && slot.change.moving(now) ? slot.change : null;
         if (ghost || slot.shownWidth.isDone() && slot.shownHeight.isDone()) {
-            list.replay(target, change, now);
+            list.replay(target, change, now, ghost ? Landing.DONE : landed(slot, now));
         } else {
             Painter sized = sizer.begin(target, slot.size.width(), slot.size.height(), settling(slot.shownWidth),
                     settling(slot.shownHeight));
-            list.replay(sized, change, now);
+            list.replay(sized, change, now, landed(slot, now));
             sizer.end();
         }
         handle(slot, target);
         target.popTransform();
+        if (!ghost) {
+            note(slot, x, y, settling(slot.shownWidth), settling(slot.shownHeight), space.factor() * slot.scale, p);
+        }
+    }
+
+    /** How long ago the item of a card began to fall into its slot. */
+    private double landed(Slot slot, double now) {
+        return slot.drawList.landing() == null || clock.reducedMotion() || now - slot.landsAt >= Landing.MS ? Landing.DONE
+                : now - slot.landsAt;
     }
 
     /** Where a gliding edge is, in the steps the look moves in; its exact place once it rests. */
@@ -838,7 +970,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * its foot gliding up as a fading member leaves, and a hairline divider where two members
      * meet. The members draw their content over it without their own panel.
      */
-    private void paintJoined(List<Slot> group, Painter painter, HudSpace space) {
+    private void paintJoined(Panel panel, Painter painter, HudSpace space) {
+        List<Slot> group = panel.members;
         int fill = theme.color(ThemeTokens.HUD_BACKGROUND);
         if (fill >>> 24 == 0) {
             return;
@@ -854,7 +987,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (int i = 0; i < group.size(); i++) {
             Slot s = group.get(i);
             float p = presence(s);
-            if (p <= 0 || s.size.width() <= 0) {
+            if (p <= 0 || width(s) <= 0) {
                 continue;
             }
             away = Math.min(away, s.away != null ? s.away.value() : 0);
@@ -863,7 +996,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             float y = space.toGui(s.glideY != null ? settling(s.glideY) : s.drawY);
             float foot = y + height(s) * k;
             left = Math.min(left, x);
-            right = Math.max(right, x + (s.shownWidth != null ? settling(s.shownWidth) : s.size.width()) * k);
+            right = Math.max(right, x + width(s) * k);
             if (Float.isNaN(top)) {
                 top = y;
                 bottom = foot;
@@ -883,6 +1016,31 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         right += away(group.getFirst(), away, true);
         top += away(group.getFirst(), away, false);
         bottom += away(group.getFirst(), away, false);
+        if (season != null) {
+            // Right under our scoreboard it is the same block: the holiday lies on the top of that, not on the seam.
+            boolean seam = panel.dock && board != null && Math.abs(top - board.bottom()) < 3 && left < board.right() && right > board.x();
+            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, !seam, panels.size()));
+        }
+        if (!panel.dock) {
+            paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
+            return;
+        }
+        // A docked panel stands for minutes: once nothing moves it is recorded and only replayed.
+        if (panel.stands(theme, left, right, top, bottom, alpha, k, space.factor())) {
+            if (panel.list.isEmpty()) {
+                paintPanel(panel, panel.list, space, left, right, top, bottom, alpha, k, fill);
+            }
+            panel.list.replay(painter);
+        } else {
+            panel.list.clear();
+            paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
+        }
+    }
+
+    private void paintPanel(Panel panel, Painter painter, HudSpace space, float left, float right, float top, float bottom,
+                            float alpha, float k, int fill) {
+        List<Slot> group = panel.members;
+        float away = group.getFirst().groupAway;
         Painter target = alpha >= 1 ? painter : fader.wrap(painter, alpha);
         float r = Surfaces.hudRadius(theme) * k;
         float w = right - left;
@@ -894,19 +1052,74 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float inset = theme.number(ThemeTokens.HUD_PADDING, 6) * k;
         float scale = Math.max(1, space.guiScale());
         float previousFoot = Float.NaN;
+        float before = 0; // how much of a card above shows
         for (int i = 0; i < group.size(); i++) {
             Slot s = group.get(i);
             float p = presence(s);
-            if (p <= 0 || s.size.width() <= 0) {
+            if (p <= 0 || width(s) <= 0) {
                 continue;
             }
             float y = space.toGui(s.glideY != null ? settling(s.glideY) : s.drawY) + away(group.getFirst(), away, false);
+            if (panel.dock) {
+                float shows = Math.min(alpha, Math.min(p, before));
+                if (shows > 0 && y > top) {
+                    float line = Dock.LINE * space.factor();
+                    (shows >= 1 ? painter : fader.wrap(painter, shows)).fillRect(left, y - line, w, line, 0,
+                            Surfaces.hudDivider(theme));
+                }
+                before = Math.max(before, p);
+                continue;
+            }
             if (!Float.isNaN(previousFoot) && y >= previousFoot) {
                 float line = Math.round((previousFoot + y) / 2 * scale) / scale;
                 Painter faded = p >= 1 ? target : fader.wrap(painter, Math.min(alpha, p));
                 Surfaces.line(faded, theme, left + inset, line, w - 2 * inset, 0, divider);
             }
             previousFoot = y + height(s) * k;
+        }
+    }
+
+    /** A card's width this frame; one that became empty keeps its last while it fades. */
+    private float width(Slot slot) {
+        return slot.shownWidth != null ? settling(slot.shownWidth) : slot.size.width();
+    }
+
+    /** Cards that share one panel, from top to bottom. */
+    private final class Panel {
+        final List<Slot> members;
+        /** A run of a docked column, which is a panel also with one card. */
+        final boolean dock;
+        final DrawList list = new DrawList();
+        private float[] last = new float[0];
+        private Theme lastTheme;
+
+        Panel(List<Slot> members, boolean dock) {
+            this.members = members;
+            this.dock = dock;
+        }
+
+        /** Whether it is drawn exactly as in the frame before. */
+        boolean stands(Theme theme, float... frame) {
+            int size = frame.length + 2 * members.size();
+            boolean same = last.length == size && lastTheme == theme;
+            if (last.length != size) {
+                last = new float[size];
+            }
+            lastTheme = theme;
+            int at = 0;
+            for (float value : frame) {
+                same &= last[at] == value;
+                last[at++] = value;
+            }
+            for (int i = 0; i < members.size(); i++) {
+                Slot s = members.get(i);
+                float y = s.glideY != null ? settling(s.glideY) : s.drawY;
+                float p = width(s) <= 0 ? 0 : presence(s);
+                same &= last[at] == y && last[at + 1] == p;
+                last[at++] = y;
+                last[at++] = p;
+            }
+            return same;
         }
     }
 
@@ -924,7 +1137,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (slot.presence != null && (!slot.presence.isDone() || slot.uncovered != null && !slot.uncovered.isDone()
                     || !slot.glideX.isDone() || !slot.glideY.isDone()
                     || !slot.shownWidth.isDone() || !slot.shownHeight.isDone() || !slot.away.isDone()
-                    || slot.change.moving(clock.now()))) {
+                    || slot.change.moving(clock.now()) || landed(slot, clock.now()) < Landing.MS)) {
                 return true;
             }
         }
@@ -980,9 +1193,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             for (Slot card : places().get(place)) {
                 card.turnTaken = card != slot;
             }
-            seats.add(front.seat.of(place, front.entry.withPlacement(entryFor(place, front, context).placement())));
+            seats.add(front.seat.of(place, front.entry.placedLike(entryFor(place, front, context))));
         }
-        StandIns away = standIns(context);
+        StandIns away = standIns(context).sharing(layout.cardScale());
         standIns = away.placements();
         // A card that shows nothing matters only while it fades and as the spot another one is placed against.
         for (int i = 0; i < seats.size(); i++) {
@@ -998,7 +1211,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             return !seat.needed;
         });
+        dock(away, space);
         stretchStacks();
+        if (dock != null) {
+            placementsDirty = false; // the sizes that changed since are the ones used below
+        }
         // Earlier cards keep their spot (CardFlow.settle); shared places make room for all the others.
         Map<Id, Size> sizes = new LinkedHashMap<>();
         for (int i = 0; i < seats.size(); i++) {
@@ -1027,23 +1244,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (focus == null) {
             // Cards still at their default spot make room for each other and for placed ones (round 8).
             Set<Id> free = new HashSet<>();
-            Set<Id> docked = new HashSet<>();
+            Set<Id> bars = new HashSet<>();
             Set<Id> loose = new HashSet<>();
             for (int i = 0; i < seats.size(); i++) {
                 Seat seat = seats.get(i);
                 if (alert(seat.slot)) {
                     loose.add(seat.id);
-                } else if (CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
+                } else if (!CardFlow.aimed(seat.entry.placement())
+                        && CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
                     free.add(seat.id);
                     if (CardFlow.docked(seat.entry.placement())) {
-                        docked.add(seat.id);
+                        bars.add(seat.id);
                     }
                 }
             }
             for (Id id : away.untouched()) {
                 free.add(id);
                 if (CardFlow.docked(placementOf(id))) {
-                    docked.add(id);
+                    bars.add(id);
                 }
             }
             List<Id> settled = new ArrayList<>(away.order());
@@ -1052,9 +1270,37 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 Seat seat = seat(id);
                 return seat != null && seat.slot.hangs ? CardLook.BADGE_OUT * seat.entry.placement().scale() : 0;
             };
-            CardFlow.flow(rects, settled, this::placementOf, free, docked, loose,
-                    keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(),
-                    reserved.stream().map(space::toLayout).toList(), hang, screen);
+            List<Rect> fixed = keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList();
+            List<Rect> kept = reserved.stream().map(space::toLayout).toList();
+            Dock.Scene scene = new Dock.Scene(settled, this::placementOf, docked,
+                    id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed, kept, hang,
+                    board == null ? null : space.toLayout(board), screen);
+            java.util.function.UnaryOperator<Map<Id, Rect>> again =
+                    known -> PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla, known);
+            List<List<Id>> runs = docked.isEmpty() ? null : Dock.flow(rects, scene, again, false);
+            if (runs == null) {
+                Map<Id, Rect> columns = docked.isEmpty() ? null : new HashMap<>(rects);
+                CardFlow.flow(rects, settled, this::placementOf, free, bars, loose, fixed, kept, hang, screen);
+                if (columns != null && Dock.crowded(rects, scene, true)) {
+                    runs = Dock.flow(columns, scene, again, true); // it is full either way: then in good order
+                    if (runs != null) {
+                        rects.putAll(columns);
+                    }
+                }
+            }
+            if (runs != null) {
+                for (List<Id> run : runs) {
+                    List<Slot> members = new ArrayList<>(run.size());
+                    for (Id id : run) {
+                        if (seat(id) != null) {
+                            members.add(seat(id).slot);
+                        }
+                    }
+                    if (!members.isEmpty()) {
+                        joined.add(new Panel(members, true));
+                    }
+                }
+            }
             // News at its own place steps under what the game draws at the top (a boss bar with its name), never onto it.
             Rect news = rects.get(NEWS);
             if (news != null && news.width() > 0 && !asleep.contains(NEWS)
@@ -1106,14 +1352,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 if (slot.visibility != null && slot.shown != onScreen(slot.widget.id())) slot.report(!slot.shown);
             }
         }
-        for (List<Slot> group : joined) {
-            group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
+        for (Panel panel : joined) {
+            if (!panel.dock) {
+                panel.members.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
+            }
         }
         // A stack that had to split around a placed card is not one panel any more.
-        joined.removeIf(group -> {
+        joined.removeIf(panel -> {
+            if (panel.dock) {
+                return false;
+            }
             boolean split = false;
             Slot above = null;
-            for (Slot slot : group) {
+            for (Slot slot : panel.members) {
                 if (asleep.contains(slot.seat.id)) {
                     continue;
                 }
@@ -1124,13 +1375,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             return split;
         });
         for (int i = 0; i < joined.size(); i++) {
-            List<Slot> group = joined.get(i);
+            List<Slot> group = joined.get(i).members;
             for (int j = 0; j < group.size(); j++) {
                 group.get(j).seat.joins = true;
             }
         }
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
+            if (slot.seat.id == null && slot.bare && dock != null && clock != null && presence(slot) > 0) {
+                continue; // another card has its turn on the same panel, and this one fades on it
+            }
             if (slot.seat.joins != slot.bare) {
                 slot.bare = slot.seat.joins;
                 slot.restretch();
@@ -1138,6 +1392,40 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.seat.joins = false;
         }
         seats.clear();
+    }
+
+    /** Finds the cards of the docked columns and how wide the columns are. */
+    private void dock(StandIns away, HudSpace space) {
+        docked = dock == null || focus != null ? Map.of() : Dock.sides(away.order(), this::placementOf, id -> {
+            Seat seat = seat(id);
+            if (board == null && Dock.onBoard(placementOf(id))) {
+                return false; // no board of ours, or the player moved it and the card goes with it
+            }
+            return seat == null ? away.untouched().contains(id) && !CardFlow.docked(placementOf(id))
+                    : seat.needed && !alert(seat.slot) && !seat.slot.widget.system() && !seat.entry.sized()
+                    && !CardFlow.docked(seat.entry.placement())
+                    && CardFlow.untouched(seat.entry.placement(), defaultPlacement(id));
+        });
+        Map<Dock.Side, Float> widest = new java.util.EnumMap<>(Dock.Side.class);
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            Slot slot = seat.slot;
+            Dock.Side side = docked.get(seat.id);
+            if (slot.gone) {
+                continue; // it fades as it was
+            }
+            if (slot.inside != (side != null)) {
+                slot.inside = side != null;
+                slot.restretch();
+            }
+            if (side != null && slot.placedAwake && slot.plain()) {
+                widest.merge(side, slot.natural.width() * seat.entry.placement().scale(), Math::max);
+            }
+        }
+        if (dock != null) {
+            dockWidths = Dock.widths(widest, dock, layout.cardScale(), board == null ? 0 : space.toLayout(board).width());
+            dockRight = space.toGui(Dock.width(Dock.Side.RIGHT, dock, widest.getOrDefault(Dock.Side.RIGHT, 0f), layout.cardScale()));
+        }
     }
 
     /** Hidden cards at the places of absent ones that others are placed against. */
@@ -1183,7 +1471,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         List<Id> shown = new ArrayList<>(seats.size());
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
-            if (!seat.slot.gone) {
+            if (!seat.slot.gone && !docked.containsKey(seat.id)) {
                 seat.root = seat;
                 shown.add(seat.id);
             }
@@ -1202,7 +1490,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
             Slot slot = seat.slot;
-            float want = seat.root != null && seat.root.members > 1
+            Dock.Side side = docked.get(seat.id);
+            if (side != null && (slot.gone || !slot.placedAwake)) {
+                continue; // on its way out: as wide as it was
+            }
+            float want = side != null ? slot.plain() ? dockWidths.get(side) / seat.entry.placement().scale() : 0
+                    : seat.root != null && seat.root.members > 1
                     ? CardFlow.width(slot.natural.width(), seat.root.widest) : 0;
             if (want != slot.stretch) {
                 slot.stretch = want;
@@ -1217,16 +1510,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (root != null && root.members > 1 && seat.slot.joinable() && seat.slot.stretch == root.widest) {
                 if (root.group == null) {
                     root.group = new ArrayList<>();
-                    joined.add(root.group);
+                    joined.add(new Panel(root.group, false));
                 }
                 root.group.add(seat.slot);
             }
         }
-        joined.removeIf(group -> group.size() < 2);
+        joined.removeIf(panel -> panel.members.size() < 2);
     }
 
     /** Shared places use the front card for the warning exemption. */
     private WidgetLayout entryFor(Id id, Slot owner, Id context) {
+        return layout.shown(id, storedFor(id, owner, context));
+    }
+
+    private WidgetLayout storedFor(Id id, Slot owner, Id context) {
         if (!held || alert(owner) || owner.alert) {
             return layout.effective(id, context).map(e -> e.at(() -> defaultPlacement(id))).orElseGet(() -> defaultLayout(id));
         }
@@ -1263,6 +1560,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             case Element.Flex f -> new Element.Flex(withShadow(f.child(), style), f.weight());
             case Element.Flow f -> new Element.Flow(f.horizontal(),
                     f.children().stream().map(c -> withShadow(c, style)).toList(), f.gap(), f.cross());
+            case Element.Columns row -> new Element.Columns(withShadow(row.label(), style),
+                    row.cells().stream().map(cell -> cell.withShadow(style.shadow())).toList(), row.names());
             case Element.Stack s -> new Element.Stack(
                     s.children().stream().map(c -> withShadow(c, style)).toList(), s.alignment());
             default -> e;
@@ -1273,18 +1572,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     record Known(Id id, Id place, Id feature, boolean shownByDefault, WidgetLayout layout) {
     }
 
+    /** As it starts with the preset of now, which may be another one than when the card was added. */
+    private Known now(Known card) {
+        return new Known(card.id(), card.place(), card.feature(), card.shownByDefault(),
+                card.layout().withHidden(!startsShown(card.id(), card.shownByDefault())));
+    }
+
     /** The one card of a feature: the one with its id, else its only one. */
     java.util.Optional<Known> cardOf(Id feature) {
         Known same = known.get(feature);
         if (same != null) {
-            return java.util.Optional.of(same);
+            return java.util.Optional.of(now(same));
         }
         List<Known> own = known.values().stream().filter(k -> k.feature().equals(feature)).toList();
-        return own.size() == 1 ? java.util.Optional.of(own.getFirst()) : java.util.Optional.empty();
+        return own.size() == 1 ? java.util.Optional.of(now(own.getFirst())) : java.util.Optional.empty();
     }
 
     Known known(Id widget) {
-        return known.get(widget);
+        return now(known.get(widget));
     }
 
     // ---- WidgetCatalog (for the editor) ---------------------------------------------------------
@@ -1333,7 +1638,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     private WidgetLayout defaultLayout(HudWidget widget) {
-        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
+        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!startsShown(widget.id(), widget.shownByDefault()));
+    }
+
+    /** Whether a card is there until the player says otherwise. */
+    private boolean startsShown(Id widget, boolean byDefault) {
+        return everyCard || layout.preset(widget).orElse(byDefault);
     }
 
     @Override
@@ -1378,9 +1688,51 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             out.append(slot.previewList);
             return;
         }
-        LayoutNode wide = slot.previewCards().layout(slot.dressed(slot.previewContent, slot.previewCards()),
+        LayoutNode wide = slot.previewCards().layout(slot.dressed(slot.previewContent, slot.previewCards(), false),
                 new Constraints(width, Float.POSITIVE_INFINITY, 0, Float.POSITIVE_INFINITY));
         slot.previewCards().paint(wide, 0, 0, theme, out);
+    }
+
+    @Override
+    public Dock.Widths dock() {
+        return dock;
+    }
+
+    @Override
+    public boolean docks(Id widget) {
+        Slot slot = slot(widget);
+        if (slot.previewDirty) {
+            slot.rebuildPreview();
+        }
+        return slot.style.isEmpty() && slot.plain(slot.previewContent);
+    }
+
+    @Override
+    public boolean sharesPanels() {
+        return cardLook.docks();
+    }
+
+    @Override
+    public Size dockedSize(Id widget) {
+        Slot slot = slot(widget);
+        if (slot.previewDirty) {
+            slot.rebuildPreview();
+        }
+        if (slot.dockedSize == null) {
+            LayoutNode node = slot.dockedPreview(Constraints.UNBOUNDED);
+            slot.dockedSize = new Size(node.width(), node.height());
+        }
+        return slot.dockedSize;
+    }
+
+    @Override
+    public void paintDocked(Id widget, float width, DrawList out) {
+        Slot slot = slot(widget);
+        if (slot.previewDirty) {
+            slot.rebuildPreview();
+        }
+        slot.previewCards().paint(slot.dockedPreview(new Constraints(width, Float.POSITIVE_INFINITY, 0, Float.POSITIVE_INFINITY)),
+                0, 0, theme, out);
     }
 
     @Override
@@ -1486,6 +1838,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         boolean covered;
         /** Whether a badge stands out of the card's panel. */
         boolean hangs;
+        /** Whether it has a panel a season can dress. */
+        boolean edged;
         boolean previewHangs;
         Tween glideX;
         Tween glideY;
@@ -1497,6 +1851,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float groupAway;
         /** What its last rebuild changed, while that settles. */
         final ListChange change = new ListChange();
+        /** The item that lands on it, and since when (UI time). */
+        String lands;
+        double landsAt = Double.NEGATIVE_INFINITY;
         java.util.function.Consumer<Boolean> visibility;
         boolean shown;
 
@@ -1516,6 +1873,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Size size = Size.ZERO;
         Size previewSize = Size.ZERO;
         Element previewContent = Element.EMPTY;
+        /** The preview's size in a docked panel, or null until the editor asks. */
+        Size dockedSize;
+        /** It stands in a docked column: its badge is inside the panel. */
+        boolean inside;
         /** The size the content wants on its own, before a stack stretches it. */
         Size natural = Size.ZERO;
         /** The width its stack gives it (the stack's widest card), or 0 alone. */
@@ -1704,6 +2065,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 record(drawList);
                 stale = true;
             }
+            if (!Objects.equals(lands, drawList.landing())) {
+                lands = drawList.landing();
+                landsAt = now();
+            }
             if (clock != null && !drawList.isEmpty() && !ghostList.isEmpty() && !wasEmpty) {
                 change.note(ghostList, drawList, now(), Surfaces.pixel(theme));
             }
@@ -1714,6 +2079,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
         void rebuildPreview() {
             previewDirty = false;
+            dockedSize = null;
             Element element;
             try {
                 element = widget.content().apply(widget.previewReader());
@@ -1729,11 +2095,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // The editor shows a card as the HUD does (round 3: an organised editor, not every row).
             ElementLayout cards = previewCards();
             previewContent = styled(element, style);
-            Element card = dressed(previewContent, cards);
+            Element card = dressed(previewContent, cards, false);
             previewHangs = CardLook.hangs(card);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
+        }
+
+        LayoutNode dockedPreview(Constraints constraints) {
+            return previewCards().layout(dressed(previewContent, previewCards(), true), constraints);
         }
 
         ElementLayout previewCards() {
@@ -1752,8 +2122,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             ElementLayout cards = widget.system() || focused(this) ? fullLayout
                     : expanded || widget.id().equals(hovered) ? detailLayout
                     : compactLayouts[cardLook.single() ? 1 : widget.rows()];
-            Element card = dressed(content, cards);
+            Element card = dressed(content, cards, inside);
             hangs = CardLook.hangs(card);
+            edged = CardLook.edged(card);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             Size before = natural;
             natural = new Size(node.width(), node.height());
@@ -1773,18 +2144,32 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
 
         /** The card in the player's chosen look, folded to the lines {@code cards} shows. */
-        Element dressed(Element card, ElementLayout cards) {
+        Element dressed(Element card, ElementLayout cards, boolean docked) {
             if (!(card instanceof Element.Box box) || widget.system()) {
                 return card;
             }
             // The player's own colour or padding is a box around the card.
-            return box.child() instanceof Element.Box inner ? new Element.Box(dressed(inner, cards), box.style())
-                    : cardLook.apply(cards.folded(box), widget.id(), cards == fullLayout || cards == detailLayout);
+            return box.child() instanceof Element.Box inner ? new Element.Box(dressed(inner, cards, docked), box.style())
+                    : cardLook.apply(cards.folded(box), widget.id(), cards == fullLayout || cards == detailLayout,
+                            docked);
         }
 
         /** A plain HUD card (the theme's panel, no player style), which can share a joined stack's panel. */
         boolean joinable() {
-            return cardLook.joins() && style.isEmpty() && content instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style());
+            return cardLook.joins() && plain();
+        }
+
+        boolean plain() {
+            return style.isEmpty() && plain(content);
+        }
+
+        boolean plain(Element card) {
+            return card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style());
+        }
+
+        /** Whether it shares a docked panel; a card that became empty still fades on the one it stood on. */
+        boolean dockable() {
+            return cardLook.docks() && (gone ? bare : plain());
         }
 
         private void updateDependencies(Set<Id> ids) {

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -157,7 +158,7 @@ public final class DungeonRun implements Feature {
     }
 
     static String clock(long seconds) {
-        return seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static Element bonusRow(ValueReader values) {
@@ -223,8 +224,8 @@ public final class DungeonRun implements Feature {
         // What counts all run long, as one block: it never folds away.
         List<Element> core = new ArrayList<>();
         floor.ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
-                elapsed.map(s -> Ui.value(clock(s))).orElse(Element.EMPTY))));
-        values.get(SCORE).ifPresent(n -> core.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
+                elapsed.map(s -> Ui.value(clock(s) + " in")).orElse(Element.EMPTY))));
+        values.get(SCORE).ifPresent(n -> core.add(Ui.keyRow("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {
             values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "all", Tone.SUCCESS)

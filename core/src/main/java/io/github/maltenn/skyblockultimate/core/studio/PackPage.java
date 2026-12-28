@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
-import io.github.maltenn.skyblockultimate.core.pack.Pack;
 import io.github.maltenn.skyblockultimate.core.pack.Pack.Part;
 import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.core.pack.PackPlan;
@@ -22,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ import java.util.Set;
  * changes it only when Try it or Add is pressed.
  */
 public final class PackPage extends Component implements CloseButton.Host {
-    static final float MAX_W = 460, MAX_H = 250, PAD = 8, ROW = 13, STEP = 20, LABEL = 74, BUTTON_H = 18;
+    static final float MAX_W = 460, MAX_H = 250, PAD = 8, ROW = 13, STEP = 20, LABEL = 74;
 
     public interface Host {
         /** Saves the code as a file and returns one short line for the player. */
@@ -61,14 +61,15 @@ public final class PackPage extends Component implements CloseButton.Host {
     private final Names names;
     private final Host host;
     private final ScrollList rows = adopt(new ScrollList(0, ROW, Row::new).gutter(8));
-    private final Button copy = adopt(new Button("Copy code", this::copy));
+    private final Button copy = adopt(new Button("Copy code", this::copy).primary());
     private final Button save = adopt(new Button("Save file", this::save));
     private final Button paste = adopt(new Button("Paste code", this::paste));
     private final Button undo = adopt(new Button("Undo last", this::undo));
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
     private final Button add = adopt(new Button("Add", this::add));
     private final Button back = adopt(new Button("Back", this::back));
-    private final Button tryIt = adopt(new Button("Try it", this::tryIt));
+    private final Button tryIt = adopt(new Button("Try it", this::tryIt).primary());
     private final Button browse = adopt(new Button("Featured", () -> host().browse()));
     private final Toggle exact = adopt(new Toggle("Exactly like theirs", false, on -> replan()));
     private List<Toggle> toggles = List.of();
@@ -306,7 +307,7 @@ public final class PackPage extends Component implements CloseButton.Host {
     public List<Component> children() {
         var all = new ArrayList<Component>(toggles);
         all.add(rows);
-        if (plan == null) all.addAll(List.of(browse, undo, paste, save, copy));
+        if (plan == null) all.addAll(List.of(browse, paste, undo, save, copy));
         else all.addAll(List.of(exact, back, add, tryIt));
         all.add(close);
         return all;
@@ -320,33 +321,19 @@ public final class PackPage extends Component implements CloseButton.Host {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = Form.rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
-        close.place(sheet, sheet.y() + 14, ctx);
-        float top = sheet.y() + 38, foot = sheet.bottom() - PAD - BUTTON_H, left = sheet.x() + PAD;
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, null, true, ctx);
+        frame.bar(title(), "", null, plan == null ? List.of(browse) : List.of(), ctx);
+        if (plan == null) frame.foot(List.of(paste, undo), save, copy, ctx);
+        else frame.foot(List.of(exact, back), add, tryIt, ctx);
+        // One line over the parts says what to do.
+        Rect body = frame.body();
+        float w = sheet.width(), top = body.y() + 12, bottom = body.bottom(), left = body.x();
         float partW = Math.min(104, Math.round(w * 0.28f));
-        float step = Math.min(STEP, (float) Math.floor((foot - 6 - top) / toggles.size()));
+        float step = Math.min(STEP, (float) Math.floor((bottom - top) / toggles.size()));
         for (int i = 0; i < toggles.size(); i++) toggles.get(i).setBounds(Form.rect(left, top + 2 + i * step, partW, Math.min(14, step)), ctx);
         float x = left + partW + PAD;
-        rows.setBounds(Form.rect(x, top, sheet.right() - PAD - x, foot - 6 - top), ctx);
-        float right = sheet.right() - PAD;
-        if (plan == null) {
-            for (Button button : List.of(copy, save, paste)) {
-                float bw = Math.round(button.measure(ctx, Constraints.UNBOUNDED).width());
-                button.setBounds(Form.rect(right - bw, foot, bw, BUTTON_H), ctx);
-                right -= bw + 4;
-            }
-            float uw = Math.round(undo.measure(ctx, Constraints.UNBOUNDED).width());
-            float fw = Math.round(browse.measure(ctx, Constraints.UNBOUNDED).width());
-            browse.setBounds(Form.rect(close.bounds().x() - 4 - fw, sheet.y() + 6, fw, BUTTON_H), ctx);
-            undo.setBounds(Form.rect(left, foot, uw, BUTTON_H), ctx);
-        } else {
-            for (Button button : List.of(tryIt, add, back)) {
-                button.setBounds(Form.rect(right - 46, foot, 46, BUTTON_H), ctx);
-                right -= 50;
-            }
-            exact.setBounds(Form.rect(left, foot + 2, right - left, 14), ctx);
-        }
+        rows.setBounds(Form.rect(x, top, sheet.right() - PAD - x, bottom - top), ctx);
         wrap(ctx, rows.bounds().width() - LABEL - 8 - 12);
     }
 
@@ -385,13 +372,11 @@ public final class PackPage extends Component implements CloseButton.Host {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         var theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
+        frame.paint(out, ctx);
         float x = sheet.x() + PAD, width = sheet.width() - 2 * PAD;
-        Picker.text(out, ctx, title(), x, sheet.y() + 9, width - CloseButton.SIZE, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
         String hint = !message.isEmpty() ? message : plan == null ? "Pick what to share, or paste a friend's code"
                 : (featured != null ? featured.line() + ". " : "") + "Nothing changes until you press Try it or Add";
-        Picker.text(out, ctx, hint, x, sheet.y() + 25, width, TextStyle.CAPTION, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
+        Picker.text(out, ctx, hint, x, frame.body().y() - 2, width, TextStyle.CAPTION, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
         Rect list = rows.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, list.x(), list.y(), list.width(), list.height(), Surfaces.round(theme, 2),
                 theme.color(ThemeTokens.SURFACE_SUNKEN));

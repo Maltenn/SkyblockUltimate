@@ -46,7 +46,7 @@ final class RareCropCard {
     }
 
     private static Element counts(String label, Row row) {
-        return Ui.row(label, "×" + GardenHud.compact(row.session())
-                + (row.total() == null ? "" : " · " + GardenHud.compact(row.total()) + " all time"));
+        return Ui.columns(label, Ui.value("×" + GardenHud.compact(row.session())),
+                Ui.value(row.total() == null ? "" : GardenHud.compact(row.total()) + " all time"));
     }
 }
