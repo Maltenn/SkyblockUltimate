@@ -336,7 +336,8 @@ public final class HudEditor {
     private void dock(StandIns away, Set<Id> off, Map<Id, Size> sizes) {
         Dock.Widths widths = catalog.dock();
         docked = widths == null ? Map.of() : Dock.sides(away.order(), this::knownPlacement, id -> {
-            if (CardFlow.docked(placementOf(id)) || id.value().startsWith("sbu.alert") || catalog.moves(id) != null) {
+            if (CardFlow.docked(placementOf(id)) || id.value().startsWith("sbu.alert") || catalog.moves(id) != null
+                    || board() == null && Dock.onBoard(placementOf(id))) {
                 return false;
             }
             return standIns.containsKey(id) ? away.untouched().contains(id)

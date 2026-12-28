@@ -154,9 +154,13 @@ public final class Surfaces {
         return blocky(theme) ? 0 : radius;
     }
 
-    /** The line between two cards of one docked panel: the outline's color, a little lighter than the edge itself. */
+    /**
+     * The line between two cards of one docked panel: the outline's color, a little lighter than the edge itself; on
+     * cards without an outline (Classic) a faint light one.
+     */
     public static int hudDivider(Theme theme) {
-        return Colors.scaleAlpha(hudOutline(theme), 0.8f * edgeFade(theme.color(ThemeTokens.HUD_BACKGROUND)));
+        int line = Colors.scaleAlpha(hudOutline(theme), 0.8f * edgeFade(theme.color(ThemeTokens.HUD_BACKGROUND)));
+        return line >>> 24 >= 24 ? line : Colors.scaleAlpha(theme.color(ThemeTokens.HUD_LABEL), 0.25f);
     }
 
     /** The color of a HUD card's edge, before it fades with the card. */

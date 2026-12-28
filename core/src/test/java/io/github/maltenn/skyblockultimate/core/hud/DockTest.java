@@ -161,6 +161,32 @@ class DockTest {
         assertEquals(new Rect(830, 60, 122, at(A).height()), at(A));
     }
 
+    /** Most cards at the right ask to be at the scoreboard: they dock under ours, and its width follows them. */
+    @Test
+    void cardsAtTheScoreboardDockUnderOurs() {
+        var sidebar = io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR;
+        add(A, new Placement(new Placement.Target.Vanilla(sidebar), Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1),
+                "A line that is really wide");
+        add(B, right(120), "Two");
+        Rect board = new Rect(960 - 8 - 130, 150, 130, 140);
+        Map<io.github.maltenn.skyblockultimate.api.hud.VanillaElement, Rect> game =
+                Map.of(sidebar, new Rect(board.x(), 150, 138, 140));
+        hud.setBoard(board);
+        hud.frame(new RecordingPainter(), space, game, null);
+        assertEquals(291, at(A).y());
+        assertEquals(952, at(A).right());
+        assertEquals(at(A).bottom() + 1, at(B).y());
+        assertEquals(at(A).width(), at(B).width());
+        assertTrue(at(A).width() > 130);
+        assertEquals(at(A).width(), hud.dockRight());
+        assertEquals(1, hud.panels());
+        // Without a board of ours it stays where its feature put it.
+        hud.setBoard(null);
+        hud.frame(new RecordingPainter(), space, game, null);
+        assertEquals(298, at(A).y());
+        assertEquals(List.of(), errors);
+    }
+
     @Test
     void aFullColumnGoesOnBesideItAndNothingOverlaps() {
         for (float[] size : new float[][] {{960, 540}, {640, 360}, {854, 480}, {427, 240}}) {

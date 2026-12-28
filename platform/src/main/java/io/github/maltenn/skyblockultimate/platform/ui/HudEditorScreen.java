@@ -279,10 +279,25 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     // ---- Input ----------------------------------------------------------------------------------
 
+    /** The list row of the last click and where that was, for a double click on it. */
+    private Id lastRow;
+    private float lastX;
+    private float lastY;
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         float x = (float) event.x();
         float y = (float) event.y();
+        Id row = lastRow;
+        lastRow = null;
+        if (doubleClick && row != null && MouseButtons.toolkit(event) == PointerEvent.LEFT
+                && Math.abs(x - lastX) <= 3 && Math.abs(y - lastY) <= 3) {
+            openCard(row); // the first click selected the card, and the list may have made room for its bar since
+            changed();
+            return true;
+        }
+        lastX = x;
+        lastY = y;
         if (chrome.covers(x, y)) {
             EditorChrome.Button button = MouseButtons.toolkit(event) == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
             if (button == null || button.action() != EditorChrome.Action.SCALE) {
@@ -290,8 +305,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             }
             if (button != null) {
                 perform(button);
-                if (doubleClick && button.action() == EditorChrome.Action.SELECT_WIDGET) {
-                    openCard(button.target());
+                if (button.action() == EditorChrome.Action.SELECT_WIDGET) {
+                    lastRow = button.target();
                 }
             }
             changed();

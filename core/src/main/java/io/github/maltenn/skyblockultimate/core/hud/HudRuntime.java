@@ -1286,6 +1286,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private void dock(StandIns away, HudSpace space) {
         docked = dock == null || focus != null ? Map.of() : Dock.sides(away.order(), this::placementOf, id -> {
             Seat seat = seat(id);
+            if (board == null && Dock.onBoard(placementOf(id))) {
+                return false; // no board of ours, or the player moved it and the card goes with it
+            }
             return seat == null ? away.untouched().contains(id) && !CardFlow.docked(placementOf(id))
                     : seat.needed && !alert(seat.slot) && !seat.slot.widget.system() && !seat.entry.sized()
                     && !CardFlow.docked(seat.entry.placement())

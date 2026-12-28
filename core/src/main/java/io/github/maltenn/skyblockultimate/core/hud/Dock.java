@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,7 +48,8 @@ public final class Dock {
     }
 
     /**
-     * The cards that dock, and where: at their default spot at the top left or top right, or under such a card.
+     * The cards that dock, and where: at their default spot at the top left or top right, at the scoreboard, or under
+     * such a card.
      *
      * @param placements each card's placement, or null for a card nobody knows
      * @param free whether a card may dock: the player neither placed nor sized it
@@ -78,6 +80,8 @@ public final class Dock {
             } else if (top && p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -CardFlow.MARGIN) {
                 side = Side.RIGHT;
             }
+        } else if (onBoard(p)) {
+            side = Side.RIGHT;
         } else if (p.target() instanceof Placement.Target.Widget(Id above) && under(p)) {
             side = placements.apply(above) == null ? Side.LEFT : side(above, placements, free, known, none);
         }
@@ -85,6 +89,12 @@ public final class Dock {
             known.put(id, side);
         }
         return side;
+    }
+
+    /** Whether a feature put the card straight under or over the scoreboard: with our board it docks at the right. */
+    static boolean onBoard(Placement p) {
+        return p.target() instanceof Placement.Target.Vanilla(VanillaElement element) && element == VanillaElement.SIDEBAR
+                && p.at().fx() == 1 && p.self().fx() == 1 && p.at().fy() + p.self().fy() == 1;
     }
 
     private static boolean under(Placement p) {
@@ -127,17 +137,21 @@ public final class Dock {
      *     without one on another, and {@code rects} is then as it was
      */
     public static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again) {
-        List<List<Id>> runs = flow(rects, s, again, s.reserved());
+        List<List<Id>> runs = flow(rects, s, again, s.reserved(), false);
         if (runs == null) {
             float foot = s.screen().bottom() - 2 * CardFlow.MARGIN;
             List<Rect> bars = s.reserved().stream().filter(r -> r.bottom() >= foot).toList();
-            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars);
+            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars, true);
         }
-        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of());
+        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of(), true);
     }
 
-    /** @param avoid the reserved places the columns keep out of */
-    private static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, List<Rect> avoid) {
+    /**
+     * @param avoid the reserved places the columns keep out of
+     * @param first whether the columns come before the other cards nobody placed, which then go around them
+     */
+    private static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, List<Rect> avoid,
+                                       boolean first) {
         Map<Id, Rect> before = new HashMap<>(rects);
         Set<Id> hangers = new HashSet<>();
         Map<Id, List<Id>> placedOn = new HashMap<>();
@@ -156,9 +170,11 @@ public final class Dock {
         aside.addAll(hangers);
         Set<Id> others = new HashSet<>(s.free());
         others.removeAll(aside);
-        if (!others.isEmpty()) {
-            Set<Id> bars = new HashSet<>(s.bars());
-            bars.retainAll(others);
+        Set<Id> bars = new HashSet<>(s.bars());
+        bars.retainAll(others);
+        if (first) {
+            aside.addAll(others);
+        } else if (!others.isEmpty()) {
             CardFlow.flow(rects, s.order(), s.placements(), others, bars, aside, s.fixed(), s.reserved(), s.hang(), s.screen());
         }
         List<Rect> taken = new ArrayList<>(s.fixed());
@@ -189,8 +205,11 @@ public final class Dock {
         Set<Id> rest = new HashSet<>(hangers);
         rest.retainAll(s.free());
         rest.addAll(left);
+        if (first) {
+            rest.addAll(others);
+        }
         if (!rest.isEmpty()) {
-            CardFlow.flow(rects, s.order(), s.placements(), rest, Set.of(), s.loose(), s.fixed(), s.reserved(), s.hang(), s.screen());
+            CardFlow.flow(rects, s.order(), s.placements(), rest, first ? bars : Set.of(), s.loose(), s.fixed(), s.reserved(), s.hang(), s.screen());
         }
         if (!left.isEmpty() && crowded(rects, s)) {
             rects.putAll(before);
@@ -373,7 +392,7 @@ public final class Dock {
         }
         tops.sort(Comparator.comparingDouble(id -> {
             Placement p = s.placements().apply(id);
-            return p.target() instanceof Placement.Target.Screen ? p.offsetY() : Float.MAX_VALUE;
+            return p.target() instanceof Placement.Target.Screen ? p.offsetY() : onBoard(p) ? -1 : Float.MAX_VALUE;
         }));
         List<Id> out = new ArrayList<>();
         tops.forEach(id -> collect(id, under, out));

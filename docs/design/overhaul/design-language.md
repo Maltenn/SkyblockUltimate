@@ -1628,7 +1628,7 @@ Session             1h 12m
   the panel's foot glides up with it. The default clock and skill cards are such a stack, so a
   Garden visit shows **2 cards**. The editor still moves each member on its own.
 - *Round 17, docked (Marc's pick, `appearance.style.hud_rhythm`; `core/hud/Dock`):* the cards at their
-  default spot at the top left and top right stand in **one column a side**, 8 gp from the edges. Cards that
+  default spot at the top left, at the top right and at our scoreboard stand in **one column a side**, 8 gp from the edges. Cards that
   touch are **one panel**: no gap, one outline around the run, a 1 gp line across between two cards
   (`Surfaces.hudDivider`), also when only one card is there. The left column is 122 gp wide while every card fits, else
   142 (134 and 148 with the game's font), and a card that needs more widens it. The right side is 122 (134), and the
