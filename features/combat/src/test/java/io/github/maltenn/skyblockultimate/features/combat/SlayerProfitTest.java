@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
@@ -52,6 +53,8 @@ class SlayerProfitTest {
         tracker = harness.kernel().services().get(Trackers.class).tracker(SlayerTracker.TRACKER);
         settings = harness.kernel().services().get(Settings.class);
         values = harness.kernel().services().get(Values.class);
+        // What a sale costs has its own test: the others count whole Bazaar prices.
+        settings.set(BazaarTax.SETTING, 0L);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
     }
@@ -119,6 +122,20 @@ class SlayerProfitTest {
         harness.ticks(21);
         assertEquals(0L, values.get(SlayerProfit.PROFIT_SESSION).orElseThrow());
         assertEquals(-49480L, values.get(SlayerProfit.PROFIT_TOTAL).orElseThrow());
+    }
+
+    /** A Tier IV quest for 50,000 and two Foul Flesh at 25,300: 600 up before the Bazaar tax, 32.50 down after it. */
+    @Test
+    void aSaleCostsFees() {
+        settings.set(BazaarTax.SETTING, 125L);
+        harness.prices().bazaar("FOUL_FLESH", 30_000, 25_300);
+        start(REV);
+        chat(KILL);
+        chat("VERY RARE DROP! (2x Foul Flesh)");
+        assertEquals("Foul Flesh ×2 50.6k", values.get(SlayerProfit.LAST_DROP).orElseThrow(), "the drop's own price");
+        assertEquals(-32.5, tracker.session("profit"), 1e-6);
+        chat(SUMMARY, " +2 Foul Flesh (Combat Sack)\n" + TOKENS);
+        assertEquals(-32.5 + 513.5, tracker.session("profit"), 1e-6, "told twice, sold once");
     }
 
     @Test

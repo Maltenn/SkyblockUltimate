@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -41,6 +42,8 @@ class DragonProfitTest {
         game = ReplayHarness.withServices(directory, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        // What a sale costs has its own test: the others count whole Bazaar prices.
+        settings.set(BazaarTax.SETTING, 0L);
         off("superior_dragon");
         off("area_bosses");
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -102,8 +105,8 @@ class DragonProfitTest {
         assertEquals(1, profits.size());
         assertEquals(false, profits.getFirst().get("partial"));
         assertEquals(2600000L, values.get(LAST_EYE_COST).orElseThrow());
-        assertEquals(800880L, values.get(PROFIT_TOTAL).orElseThrow());
-        assertEquals(48052800L, values.get(PROFIT_PER_HOUR).orElseThrow());
+        assertEquals(732880L, values.get(PROFIT_TOTAL).orElseThrow());
+        assertEquals(43972800L, values.get(PROFIT_PER_HOUR).orElseThrow());
         assertEquals(433L, values.get(LAST_WEIGHT).orElseThrow());
         assertEquals(1, game.hovers().size(), game.alerts().toString());
         String hover = game.hovers().getFirst();
@@ -112,6 +115,22 @@ class DragonProfitTest {
         assertTrue(values.get(RECENT).isPresent());
         waitSeconds(20);
         assertTrue(values.get(CARD).isEmpty());
+    }
+
+    /** Two found eyes (1.3M each) and leggings for 2.65M: 50,000 of profit before fees, 29,500 after them. */
+    @Test void aSaleCostsFees() {
+        settings.set(BazaarTax.SETTING, 125L);
+        settings.set(ESSENCE, false);
+        game.prices().lowestBin("OLD_DRAGON_LEGGINGS", 2_650_000);
+        chat(EYE, "☬ You placed a Summoning Eye! (2/8)", SPAWN, DOWN, TOP, OWN);
+        gain("OLD_DRAGON_LEGGINGS", 1);
+        waitSeconds(46);
+        assertEquals(2_567_500L, values.get(LAST_EYE_COST).orElseThrow());
+        assertEquals(2_597_000L, values.get(LAST_LOOT).orElseThrow());
+        assertEquals(29_500L, values.get(LAST_PROFIT).orElseThrow());
+        settings.set(EYE_COST, "buy");
+        chat(EYE, SPAWN);
+        assertEquals(1_400_000L, values.get(FIGHT_EYE_COST).orElseThrow(), "a bought eye costs its whole price");
     }
 
     @Test void recoveredBuyAndMissingSummary() {
@@ -209,7 +228,7 @@ class DragonProfitTest {
         game.kernel().events().post(new ItemGained("PET", "ENDER_DRAGON;4", "Ender Dragon", 1));
         waitSeconds(16);
         settings.set(LOOT_SECONDS, 15L);
-        assertEquals(100000100L, values.get(LAST_PROFIT).orElseThrow());
+        assertEquals(97000100L, values.get(LAST_PROFIT).orElseThrow());
         assertEquals(1L, values.get(PROFIT_FIGHTS).orElseThrow());
         assertTrue(values.get(PROFIT_TOTAL).isEmpty());
         assertEquals(10L, loot.getLast().get("count"));
