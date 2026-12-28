@@ -39,6 +39,10 @@ final class SettingMoves {
     /** The Wardrobe and Loadouts are two menus. What each does was not kept apart before {@link #WARDROBE_APART}. */
     private static final String LOADOUTS = "items.loadouts.", WARDROBE = "items.wardrobe.";
     private static final List<String> TO_WARDROBE = List.of("complete", "favourites.armor", "favourites.equipment");
+    /** The craft plan, which is a part of the shopping list now, and what keeps its name and meaning there. */
+    private static final String PLAN = "items.supercraft_presets.", LIST = "items.shopping_list.";
+    private static final List<String> TO_LIST = List.of("bazaar_click", "tooltip", "lore_minutes", "remember");
+    private static final String FOLLOWED = LIST + "follow_plans";
     /**
      * How far a settings file has come with moves that cannot tell from an id whether they were made: that id is still in
      * use. The file says so only where such an id is in it. Older versions skip the key, because it is no id.
@@ -79,6 +83,7 @@ final class SettingMoves {
         moves.inventoryLook();
         moves.taskbar();
         moves.fishingCrowd();
+        moves.shoppingList();
     }
 
     /**
@@ -192,6 +197,11 @@ final class SettingMoves {
         });
         for (String key : TO_WARDROBE) {
             if (old.containsKey(id(LOADOUTS + key)) && !old.containsKey(id(WARDROBE + key))) take(WARDROBE + key);
+        }
+        for (String key : TO_LIST) {
+            // Off as a whole, the plan wrote nothing on ingredients either.
+            boolean named = old.containsKey(id(PLAN + key)) || key.equals("tooltip") && old.containsKey(id(PLAN + "enabled"));
+            if (named && !old.containsKey(id(LIST + key))) take(LIST + key);
         }
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
@@ -366,6 +376,45 @@ final class SettingMoves {
         JsonElement rows = saved.get(id(LOADOUTS + "panel_rows"));
         if (rows == null) take(WARDROBE + "panel_rows");
         else put(WARDROBE + "panel_rows", rows);
+    }
+
+    /**
+     * Two lists of things to get, the buy list and the craft plan, are one. The targets of the plan wait under a hidden id,
+     * from where every profile's list takes them once. Who had turned the buy list off but used the plan gets the list with
+     * only what the plan did. Everyone else keeps the buy list as it was set, and a plan that was off brings nothing new.
+     */
+    private void shoppingList() {
+        boolean plan = on(PLAN + "enabled", true), list = on(LIST + "enabled", true), followed = on(FOLLOWED, true);
+        boolean panel = plan && on(PLAN + "panel", true);
+        String goals = text(PLAN + "targets"), amounts = text(PLAN + "amounts");
+        boolean aims = goals != null && !goals.isBlank(), checks = panel && amounts != null && !amounts.isBlank();
+        for (String key : List.of("enabled", "panel", "targets", "amounts")) take(PLAN + key);
+        take(FOLLOWED);
+        JsonElement cost = take(PLAN + "cost"), rows = take(PLAN + "hud_rows"), line = take(PLAN + "done_alert");
+        JsonElement depth = take(PLAN + "depth");
+        for (String key : TO_LIST) {
+            JsonElement value = take(PLAN + key);
+            if (value != null) saved.putIfAbsent(id(LIST + key), value);
+        }
+        if (!plan) put(LIST + "tooltip", new JsonPrimitive(false));
+        if (aims) put(LIST + "plans", new JsonPrimitive(goals));
+        if (checks) put(LIST + "amounts", new JsonPrimitive(amounts));
+        if (!plan || !aims && !checks) return;
+        if (list) {
+            if (panel && is(saved.get(id(LIST + "menu_panel")), false)) take(LIST + "menu_panel");
+            String own = text(LIST + "items");
+            if (aims && !followed && (own == null || own.isBlank())) put(LIST + "make", new JsonPrimitive("craft"));
+            return;
+        }
+        put(LIST + "enabled", new JsonPrimitive(true));
+        put(LIST + "make", new JsonPrimitive("craft"));
+        put(LIST + "menu_panel", new JsonPrimitive(panel));
+        for (String more : List.of("bazaar_panel", "sign")) put(LIST + more, new JsonPrimitive(false));
+        if (cost != null) put(LIST + "cost", cost);
+        if (rows != null) put(LIST + "rows", rows);
+        if (line != null) put(LIST + "done_line", line);
+        // The list counts the item itself as a step.
+        put(LIST + "depth", new JsonPrimitive((depth instanceof JsonPrimitive p && p.isNumber() ? p.getAsLong() : 2) + 1));
     }
 
     /** A code or a file made by hand can hold anything. */

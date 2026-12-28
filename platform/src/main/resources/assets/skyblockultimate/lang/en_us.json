@@ -489,7 +489,7 @@
   "key.skyblockultimate.slot_labels": "Slot labels",
   "key.skyblockultimate.tooltip_name": "Tooltips: name only (hold)",
   "key.skyblockultimate.sack_pin": "Pin or star hovered item",
-  "key.skyblockultimate.buy_list": "Hovered item on buy list",
+  "key.skyblockultimate.buy_list": "Hovered item on shopping list",
   "key.skyblockultimate.item_history": "Price history of hovered item",
   "skyblockultimate.feature.items.price_history": "Price history (Coflnet)",
   "skyblockultimate.feature.items.price_history.desc": "Opens an item's price history on Coflnet with a key or /sbu history.",

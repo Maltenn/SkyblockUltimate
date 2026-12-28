@@ -78,7 +78,7 @@ final class RecipeBookNow {
         Set<String> locked = new HashSet<>();
         Set<String> crafted = null;
         if (details.trackers() != null && details.values().get(SkyblockValues.PROFILE_ID).isPresent()) {
-            locked = CraftPlanBook.decode(details.trackers().tracker(Id.of("items.supercraft_presets"))::label).locked();
+            locked = CraftPlanBook.decode(details.trackers().tracker(CraftSteps.RECIPES)::label).locked();
             crafted = tiers(new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted());
         }
         var search = reach == Reach.READY ? null

@@ -10,11 +10,22 @@ record ShoppingListCard(Element normal, Element details) {
         return build(plan, limit, islands, mode, currency -> OptionalLong.empty());
     }
 
-    /** @param balance how much of a shop currency the player has, by its id */
     static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode,
                                   Function<String, OptionalLong> balance) {
-        if (plan.leaves().isEmpty() || !allowed(islands, mode)) return null;
-        var rows = rows(plan, limit, balance);
+        return build(plan, limit, islands, mode, balance, name -> Optional.empty(), true);
+    }
+
+    /**
+     * @param balance how much of a shop currency the player has, by its id
+     * @param lock what keeps the recipe of an item locked, by the item's name
+     * @param cost whether to say what it costs
+     */
+    static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode,
+                                  Function<String, OptionalLong> balance, Function<String, Optional<String>> lock, boolean cost) {
+        if (!allowed(islands, mode)) return null;
+        var rows = steps(plan, lock, 3);
+        rows.addAll(rows(plan, limit, balance, cost, null));
+        if (rows.isEmpty()) return null;
         if (plan.progress() > 0) rows.add(Ui.meter((float) plan.progress()));
         var details = new ArrayList<Element>();
         plan.errors().forEach(e -> details.add(Ui.hint(e)));
@@ -24,20 +35,22 @@ record ShoppingListCard(Element normal, Element details) {
             details.add(Ui.row(target.name(), status));
             target.details().forEach(line -> details.add(Ui.hint(line)));
         }
-        prices(details, plan.instant(), plan.order(), approximate(plan));
-        if (plan.instant() > 0 && plan.order() > 0 && plan.instant() != plan.order()) {
+        if (cost) prices(details, plan.instant(), plan.order(), approximate(plan));
+        if (cost && plan.instant() > 0 && plan.order() > 0 && plan.instant() != plan.order()) {
             details.add(Ui.row(plan.instant() > plan.order() ? "Buy orders save" : "Instant buy saves",
                     Format.coins(Math.abs(plan.instant() - plan.order()))));
         }
         for (var leaf : plan.leaves()) {
             var shop = leaf.price().shop();
+            long have = leaf.stock().amount();
+            if (have > 0) details.add(Ui.row(leaf.name(), "have " + leaf.stock().prefix() + count(have)));
             if (shop.isPresent()) {
                 if (!shop.get().where().isEmpty()) details.add(Ui.hint(leaf.name() + ": " + shop.get().where()));
-            } else if (!plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
+            } else if (cost && !plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
                 details.add(Ui.row(leaf.name(), "No price"));
             if (!leaf.stock().age().isEmpty()) details.add(Ui.hint(leaf.name() + leaf.stock().suffix()));
         }
-        return new ShoppingListCard(Ui.card(Ui.header("Buy list"), rows), Ui.card(Ui.header("Buy list"), details));
+        return new ShoppingListCard(Ui.card(Ui.header("Shopping list"), rows), Ui.card(Ui.header("Shopping list"), details));
     }
 
     static boolean allowed(String islands, String mode) {
@@ -79,14 +92,36 @@ record ShoppingListCard(Element normal, Element details) {
     }
 
     static List<Element> rows(ShoppingListPlan plan, int limit) {
-        return rows(plan, limit, currency -> OptionalLong.empty());
+        return rows(plan, limit, currency -> OptionalLong.empty(), true, null);
     }
 
-    private static List<Element> rows(ShoppingListPlan plan, int limit, Function<String, OptionalLong> balance) {
+    /** What can be made right now, parts before what they are for, and which targets are still locked. */
+    static List<Element> steps(ShoppingListPlan plan, Function<String, Optional<String>> lock, int limit) {
+        var rows = new ArrayList<Element>();
+        var said = new HashSet<String>();
+        for (var target : plan.targets()) {
+            var locked = target.steps().stream().flatMap(step -> lock.apply(step.name()).stream()).findFirst();
+            if (locked.isPresent()) {
+                rows.add(Ui.row(target.name(), locked.get().isEmpty() ? "Locked" : "Locked · " + locked.get()));
+                continue;
+            }
+            for (var step : target.steps()) {
+                if (!step.now() || !said.add(step.key())) continue;
+                if (step.key().equals(target.goal().key())) {
+                    rows.add(Ui.row(step.name(), (step.forge() ? "Ready to forge ×" : "Ready ×") + count(step.batches()), Tone.SUCCESS));
+                } else rows.add(Ui.row(step.forge() ? "Forge first" : "Craft first", step.name() + " ×" + count(step.batches())));
+            }
+        }
+        return rows.size() <= limit ? rows : new ArrayList<>(rows.subList(0, limit));
+    }
+
+    /** @param bazaar remembers which rows open the Bazaar on their item, or null where rows cannot be clicked */
+    static List<Element> rows(ShoppingListPlan plan, int limit, Function<String, OptionalLong> balance,
+                              boolean showCost, BazaarClick bazaar) {
         var rows = new ArrayList<Element>();
         for (var leaf : plan.leaves().stream().limit(limit).toList()) {
             String text = (leaf.stock().uncertain() ? "~" : leaf.stock().mark()) + "×" + count(leaf.units());
-            double cost = leaf.total(plan.orders());
+            double cost = showCost ? leaf.total(plan.orders()) : -1;
             if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "~" : "") + Format.coins(cost);
             var shop = leaf.price().shop();
             String chip = shop.isPresent() ? shop.get().text(leaf.units()) : switch (leaf.price().route()) {
@@ -95,10 +130,11 @@ record ShoppingListCard(Element normal, Element details) {
                 case GATHER -> "Gather";
                 case BAZAAR -> "";
             };
-            rows.add(Ui.row(leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip)));
+            var row = Ui.row(leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip));
+            rows.add(bazaar == null || leaf.price().route() != ShoppingListPrice.Route.BAZAAR ? row : bazaar.row(row, leaf.name()));
             if (!leaf.stored().isEmpty()) rows.add(Ui.hint(leaf.stored()));
         }
-        if (plan.cost() > 0) rows.add(Ui.row("Total",
+        if (showCost && plan.cost() > 0) rows.add(Ui.row("Total",
                 (plan.orders() && approximate(plan) ? "~" : "") + Format.coins(plan.cost())));
         currencies(rows, plan, balance);
         if (plan.leaves().size() > limit) rows.add(Ui.hint("+" + (plan.leaves().size() - limit) + " more"));

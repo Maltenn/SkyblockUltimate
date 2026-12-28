@@ -405,7 +405,7 @@ public final class CommandTable {
             cmd("shops", Group.TRACK, "What you bought from and sold to NPCs").also("trades", "purchases", "shophistory")
                     .needs("items.npc_history", SKYBLOCK).same(Map.of("list", "", "reset", "clear"))
                     .form("", "Your last trades").form("<item>", "Only this item", "bait").form("clear", "Forget them all"),
-            cmd("buy", Group.TRACK, "What you still have to buy").also("shopping", "shoppinglist", "buylist", "materials")
+            cmd("buy", Group.TRACK, "What you still have to get").also("shopping", "shoppinglist", "buylist", "materials", "plan", "craftplan")
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
                     .form("<item> <amount>", "How many you need", "Enchanted Iron 128")

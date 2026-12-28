@@ -118,7 +118,7 @@ class OrdinaryItemTooltipTest {
     @Test
     void whatFewPlayersAskWaitsForShift() {
         List<String> few = List.of("items.upgrade_audit", "items.details", "items.craft_cost", "items.bazaar_graph",
-                "items.reforge", "items.pet_leveling", "items.supercraft_presets");
+                "items.reforge", "items.pet_leveling", "items.shopping_list");
         items().forEach((name, item) -> {
             for (boolean card : new boolean[] {true, false}) {
                 List<String> early = lines(item, card, false).stream()

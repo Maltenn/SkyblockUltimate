@@ -292,7 +292,7 @@ class RecipeBookModelTest {
         open("SAND:1");
         menu.click(47, 0);
         assertEquals(List.of(new ShoppingListBook.Goal("SAND:1", 1)),
-                ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), "", game.prices(), recipes).goals());
+                ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), game.prices(), recipes).goals());
     }
 
     @Test void forgeTimeUnderCole() {
@@ -313,7 +313,7 @@ class RecipeBookModelTest {
         assertTrue(slot(40).lore().containsAll(List.of("500 coins", "6h")));
         menu.click(47, 0);
         assertEquals(List.of(new ShoppingListBook.Goal("GEM", 2), new ShoppingListBook.Goal("FROG;1", 1)),
-                ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), "", game.prices(), recipes).goals());
+                ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), game.prices(), recipes).goals());
         settings.set(Setting.toggle("items.shopping_list.enabled", true), false);
         open("gem");
         assertTrue(menu.items().stream().noneMatch(s -> s.slot() == 47));

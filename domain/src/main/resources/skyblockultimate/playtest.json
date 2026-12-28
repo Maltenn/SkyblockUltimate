@@ -2751,10 +2751,10 @@
         },
         {
           "id": "supercraft_plan",
-          "title": "Craft plan",
+          "title": "Craft from the list",
           "where": "Anywhere, /viewrecipe and /collections",
           "todo": [
-            "Set two targets and 64, 1k in /sbu settings craft",
+            "Set two items and craft amounts 64, 1k in /sbu settings shopping",
             "Open both targets' recipes once",
             "Open a collection whose next tier gives a recipe",
             "Supercraft one target once"
@@ -2771,7 +2771,7 @@
             "item-supercraft"
           ],
           "enable": [
-            "items.supercraft_presets",
+            "items.shopping_list",
             "items.supercraft_max",
             "items.sack_contents"
           ],
@@ -12863,7 +12863,7 @@
           "todo": [
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
-            "Click Add to buy list and check the buy list targets",
+            "Click Add to shopping list and check the list",
             "Type zealot in the box above the menu and open a mob"
           ],
           "judge": [
@@ -12883,11 +12883,11 @@
         },
         {
           "id": "shopping_list",
-          "title": "Buy list",
+          "title": "Shopping list",
           "where": "Any island with a Bazaar",
           "todo": [
             "Record with /sbu record",
-            "Set /sbu settings shopping › Items to `Enchanted Hay Bale:2`",
+            "Set /sbu settings shopping › What you want to get to `Enchanted Hay Bale:2`",
             "Open your sacks once",
             "Open Enchanted Hay Bale recipe (Crafting Table, Supercraft)",
             "Open the Bazaar page for Wheat",

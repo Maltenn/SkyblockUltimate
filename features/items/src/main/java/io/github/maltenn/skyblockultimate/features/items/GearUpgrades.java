@@ -37,7 +37,7 @@ import java.util.Set;
 
 /**
  * One list of what the worn armor and equipment and the weapon can still take, cheapest first. A small button
- * beside the player's own inventory opens it; a click on a row puts the part on the buy list.
+ * beside the player's own inventory opens it; a click on a row puts the part on the shopping list.
  */
 final class GearUpgrades {
     private static final int ROWS = 8;
@@ -66,7 +66,7 @@ final class GearUpgrades {
     private static final class State {
         private boolean open;
         private int start;
-        /** Rows whose part this list put on the buy list. Gone with a restart: {@link #allot} finds them again. */
+        /** Rows whose part this list put on the shopping list. Gone with a restart: {@link #allot} finds them again. */
         private final Set<String> bought = new HashSet<>();
     }
 
@@ -86,7 +86,7 @@ final class GearUpgrades {
     private WornFacts.Gear equipment = new WornFacts.Gear(List.of(), 0);
     private State state;
     private Plan plan;
-    /** The rows whose part the buy list holds, as of the last drawing. */
+    /** The rows whose part the shopping list holds, as of the last drawing. */
     private Set<String> onList = Set.of();
     private Element card;
     private Valuation valuation;
@@ -223,7 +223,7 @@ final class GearUpgrades {
         if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
         // Only while a slot is unread: with no equipment worn, a visit to the menu adds nothing.
         if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
-        if (full) body.add(Ui.hint("The buy list holds " + PinList.MOST + " items"));
+        if (full) body.add(Ui.hint("The shopping list holds " + ShoppingListBook.MOST + " items"));
         return Ui.card(Ui.header("Gear upgrades", chip), body);
     }
 
@@ -263,8 +263,8 @@ final class GearUpgrades {
     }
 
     /**
-     * The rows whose part is on the buy list. The rows this list put there come first. What the buy list holds beyond
-     * them goes to the rows that need it, from the top: after a restart the buy list is all that is left, and a
+     * The rows whose part is on the shopping list. The rows this list put there come first. What the shopping list holds beyond
+     * them goes to the rows that need it, from the top: after a restart the shopping list is all that is left, and a
      * click on such a row has to take the part off, not add it a second time.
      */
     private Set<String> allot(List<Row> rows) {
@@ -287,7 +287,7 @@ final class GearUpgrades {
         return found;
     }
 
-    /** On the buy list or off it again. Two pieces that need the same part add up. */
+    /** On the shopping list or off it again. Two pieces that need the same part add up. */
     private void buy(Row row) {
         var part = row.step().parts().entrySet().iterator().next();
         boolean off = listed(row);
@@ -311,7 +311,7 @@ final class GearUpgrades {
         OptionalDouble coins = row.step().coins();
         if (market && coins.isPresent()) body.add(Ui.row("Price", row.step().price(true)));
         source(row.step()).ifPresent(from -> body.add(Ui.row("From", from)));
-        if (buyable(row)) body.add(Ui.hint(listed(row) ? "Click: take off the buy list" : "Click: add to the buy list"));
+        if (buyable(row)) body.add(Ui.hint(listed(row) ? "Click: take off the shopping list" : "Click: add to the shopping list"));
         return Ui.card(Ui.header(row.piece().iconId(), row.piece().name(), Element.EMPTY), body);
     }
 

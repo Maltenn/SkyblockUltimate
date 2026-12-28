@@ -73,7 +73,7 @@ class ShoppingListReplayTest {
         key("WHEAT", "Wheat");
         assertEquals("WHEAT", settings.get(ITEMS));
         assertEquals(1, game.session().values().get(UNITS).orElseThrow());
-        assertEquals("Wheat is on the buy list", lines.getLast());
+        assertEquals("Wheat is on the shopping list", lines.getLast());
         key("WHEAT", "Wheat");
         assertEquals("", settings.get(ITEMS));
         set("Wheat:64");
@@ -81,22 +81,22 @@ class ShoppingListReplayTest {
         assertEquals("", settings.get(ITEMS), "also by the name it was typed with");
         key("", "Close");
         assertEquals("", settings.get(ITEMS));
-        assertEquals("Close can't go on the buy list", lines.getLast());
+        assertEquals("Close can't go on the shopping list", lines.getLast());
     }
 
     @Test void theCommandTakesAnAmount() {
         profile(1);
         var settings = game.kernel().settings();
         var commands = game.services().modCommands();
-        assertEquals("Wheat is on the buy list", commands.run("buy wheat 1.5k").text());
+        assertEquals("Wheat is on the shopping list", commands.run("buy wheat 1.5k").text());
         assertEquals("WHEAT:1500", settings.get(ITEMS));
-        assertEquals("Buy list: 1,500× Wheat", commands.run("buy").text());
+        assertEquals("Shopping list: 1,500× Wheat", commands.run("buy").text());
         assertEquals("Unknown item: nothing", commands.run("buy nothing 3").text());
         game.ticks(21);
-        assertTrue(List.of("Buy list copied", "Clipboard unavailable").contains(commands.run("buy copy").text()));
-        assertEquals("Wheat is off the buy list", commands.run("buy Wheat").text());
+        assertTrue(List.of("Shopping list copied", "Clipboard unavailable").contains(commands.run("buy copy").text()));
+        assertEquals("Wheat is off the shopping list", commands.run("buy Wheat").text());
         settings.set(ITEMS, "Wheat");
-        assertEquals("Buy list cleared", commands.run("buy clear").text());
+        assertEquals("Shopping list cleared", commands.run("buy clear").text());
         assertEquals("", settings.get(ITEMS));
     }
 
@@ -110,7 +110,7 @@ class ShoppingListReplayTest {
                 io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(
                         new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()));
         assertTrue(size.height() <= 12, "a button and no card while the list is empty: " + size);
-        click("Add to buy list");
+        click("Add to shopping list");
         assertEquals("WHEAT", game.kernel().settings().get(ITEMS));
         game.ticks(21);
         game.accept(new Facts.MenuClosed(1));
@@ -122,7 +122,7 @@ class ShoppingListReplayTest {
         game.accept(new Facts.MenuContents(2, List.of(slot(23, "Crafting Table", null), slot(25, "Wheat", "WHEAT"),
                 slot(32, "Supercraft", null))));
         game.ticks(21);
-        click("Take off buy list");
+        click("Take off shopping list");
         assertEquals("", game.kernel().settings().get(ITEMS));
     }
 
@@ -180,7 +180,7 @@ class ShoppingListReplayTest {
         held(20);
         assertEquals(1, events.size());
         assertEquals(List.of("Enchanted Wheat ready to craft"), lines);
-        assertTrue(values.get(CARD).isEmpty());
+        assertTrue(values.get(CARD).orElseThrow().normal().toString().contains("Ready ×1"), "only crafting is left");
         location("hub");
         game.ticks(21);
         held(20);
@@ -211,7 +211,7 @@ class ShoppingListReplayTest {
         game.prices().valuation(Valuation.NPC);
         set("Wheat:10");
         var values = game.session().values();
-        assertTrue(values.get(COST).isEmpty());
+        assertTrue(values.get(TOTAL).isEmpty());
         String text = values.get(CARD).orElseThrow().normal().toString();
         // The bundled catalogue unpacks a Hay Bale into nine Wheat, but without prices nothing says to get bales.
         assertEquals(10, values.get(UNITS).orElseThrow());

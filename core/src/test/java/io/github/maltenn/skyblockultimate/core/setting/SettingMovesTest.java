@@ -49,6 +49,51 @@ class SettingMovesTest {
     }
 
     @Test
+    void theCraftPlanMovesIntoTheShoppingList() {
+        moves("""
+                "items.shopping_list.items":"WHEAT:3","items.supercraft_presets.targets":"HYPERION:1","items.supercraft_presets.amounts":"64",
+                "items.supercraft_presets.bazaar_click":false,"items.supercraft_presets.lore_minutes":5,"items.supercraft_presets.depth":1,
+                "items.supercraft_presets.hud_rows":3,"items.shopping_list.menu_panel":false
+                """, """
+                "items.shopping_list.items":"WHEAT:3","items.shopping_list.plans":"HYPERION:1","items.shopping_list.amounts":"64",
+                "items.shopping_list.bazaar_click":false,"items.shopping_list.lore_minutes":5
+                """);
+        // Off, it brings nothing new, but what was typed is not lost.
+        moves("""
+                "items.supercraft_presets.enabled":false,"items.supercraft_presets.targets":"HYPERION","items.supercraft_presets.amounts":"64"
+                """, """
+                "items.shopping_list.tooltip":false,"items.shopping_list.plans":"HYPERION"
+                """);
+        moves("\"items.shopping_list.enabled\":false,\"items.supercraft_presets.panel\":false", "\"items.shopping_list.enabled\":false");
+        moves("""
+                "items.shopping_list.follow_plans":false,"items.supercraft_presets.targets":"HYPERION"
+                """, """
+                "items.shopping_list.plans":"HYPERION","items.shopping_list.make":"craft"
+                """);
+    }
+
+    @Test
+    void whoUsedOnlyTheCraftPlanKeepsWhatItDid() {
+        moves("""
+                "items.shopping_list.enabled":false,"items.supercraft_presets.targets":"HYPERION:2","items.supercraft_presets.cost":false,
+                "items.supercraft_presets.hud_rows":3,"items.supercraft_presets.depth":1,"items.supercraft_presets.done_alert":false
+                """, """
+                "items.shopping_list.enabled":true,"items.shopping_list.plans":"HYPERION:2","items.shopping_list.cost":false,
+                "items.shopping_list.rows":3,"items.shopping_list.depth":2,"items.shopping_list.done_line":false,
+                "items.shopping_list.make":"craft","items.shopping_list.menu_panel":true,"items.shopping_list.bazaar_panel":false,
+                "items.shopping_list.sign":false
+                """);
+    }
+
+    @Test
+    void aBackupTakesBackWhatAPackSaidAboutTheCraftPlan() {
+        var now = new LinkedHashMap<Id, JsonElement>();
+        now.put(Id.of("items.shopping_list.tooltip"), new JsonPrimitive(false));
+        var back = SettingMoves.backup(Map.of("items.supercraft_presets.enabled", JsonNull.INSTANCE), now);
+        assertEquals(JsonNull.INSTANCE, back.values().get("items.shopping_list.tooltip"));
+    }
+
+    @Test
     void whoTurnedLoadoutsOffGetsNoNumbersInTheWardrobe() {
         moves("\"items.loadouts.enabled\":false", """
                 "_moves":1,"items.loadouts.enabled":false,"items.wardrobe.numbers":false,

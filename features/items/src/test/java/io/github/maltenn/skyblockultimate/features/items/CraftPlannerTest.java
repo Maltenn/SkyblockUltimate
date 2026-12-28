@@ -137,7 +137,7 @@ class CraftPlannerTest {
         assertTrue(npc.cost().coins().isEmpty());
         assertEquals("no Bazaar on this profile", npc.cost().hint());
         var huge = plan("A:" + Long.MAX_VALUE, 1);
-        assertEquals(Long.MAX_VALUE, CraftPlanCard.units(huge.missing()));
+        assertEquals(Long.MAX_VALUE, huge.missing().stream().map(Missing::units).reduce(0L, CraftPlanner::add));
     }
 
     @Test

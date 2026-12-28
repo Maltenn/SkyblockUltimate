@@ -223,8 +223,8 @@ search everything i own > items.storage
 search sacks and wardrobe > items.storage
 how many can i supercraft > items.supercraft_max
 max craft amount > items.supercraft_max
-craft goal materials > items.supercraft_presets
-crafting plan > items.supercraft_presets
+craft goal materials > items.shopping_list
+crafting plan > items.shopping_list
 superpairs helper > items.superpairs
 remember superpairs cards > items.superpairs
 scroll tooltip > items.tooltip_scroll
@@ -352,7 +352,7 @@ sack of sacks left click > items.sack_guard
 blood god crest kills on icon > items.slot_text
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
-open bazaar for missing craft materials > items.supercraft_presets
+open bazaar for missing craft materials > items.shopping_list
 what sharing pets earn > items.exp_share
 stop selling items i need for museum > items.museum
 all armor sets on my character > items.wardrobe
