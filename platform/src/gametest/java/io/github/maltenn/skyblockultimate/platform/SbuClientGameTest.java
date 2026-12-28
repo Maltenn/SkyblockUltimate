@@ -784,6 +784,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
+            // As in the whole test: a card belongs to its feature, which runs only on SkyBlock.
+            context.runOnClient(client -> mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden")));
+            context.waitTicks(5);
             motion(context, world, mod);
             pauseMenu(context, mod);
         }

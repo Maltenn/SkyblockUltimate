@@ -79,7 +79,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         return new Element.Box(new Element.Flow(false, List.of(
                 Element.row(10, Element.flex(new Element.Flow(false, List.of(Ui.flat(name), Ui.flat(Span.of(where, ThemeTokens.HUD_LABEL))), 1,
                         Align.START)), new Element.Flow(false, right, 1, Align.END)),
-                new Element.Flow(true, slots, 2, Align.CENTER)), 6, Align.STRETCH), CARD);
+                new Element.Flow(false, List.of(new Element.Flow(true, slots, 2, Align.CENTER)), 0, Align.CENTER)), 6, Align.STRETCH), CARD);
     }
 
     /** Readable on the card: the dark rarities are nearly as dark as it. */
