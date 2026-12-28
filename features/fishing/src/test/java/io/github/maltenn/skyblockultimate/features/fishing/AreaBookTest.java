@@ -48,18 +48,18 @@ class AreaBookTest {
     @Test
     void denominatorsAndCoins() {
         Drop vial = drop("radioactive_vial");
-        Drop scriptures = drop("bobbin_scriptures");
+        Drop scriptures = drop("jawbus_scriptures");
         assertTrue(book.rate(vial).isEmpty());
         book.caught(crimson, SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), 2);
-        assertEquals("Vial ×0 · none in 2 · 0.5% chance", book.rows(crimson, 200).drops());
+        assertEquals("Vial ×0 · none in 2 · 1.25% chance", book.rows(crimson, 200).drops());
         assertEquals(2, book.dropped(crimson, vial, 1));
-        assertEquals("Vial ×1 · 1 in 2 · 0.5% chance", book.rows(crimson, 200).drops());
+        assertEquals("Vial ×1 · 1 in 2 · 1.25% chance", book.rows(crimson, 200).drops());
         book.caught(crimson, SeaCreatureCatalog.byKey("thunder").orElseThrow(), 1);
-        assertEquals(3, book.dropped(crimson, scriptures, 1));
+        assertEquals(2, book.dropped(crimson, scriptures, 1));
         assertEquals(0, book.dropSince(vial));
         assertEquals(0, book.dropSince(scriptures));
         assertEquals(0.5, book.rate(vial).orElseThrow());
-        assertEquals(1.0 / 3, book.rate(scriptures).orElseThrow());
+        assertEquals(0.5, book.rate(scriptures).orElseThrow());
         book.coins(200);
         book.coins(-100);
         assertEquals(200, book.tracker().session("coins"));
