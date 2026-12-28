@@ -105,7 +105,7 @@ public final class HarvestFeast implements Feature {
                 .name("hud.garden.harvest_feast").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 6))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(HarvestFeast::card).orElse(Element.EMPTY))
-                .preview(PANEL, new Panel("Harvest Feast", "24h 00m", true,
+                .preview(PANEL, new Panel("Harvest Feast", "1d", true,
                         List.of("Melon", "Carrot", "Potato", "Cactus"), "3h 20m", List.of("Wheat in 3h 20m"), 34)).build()));
         load();
     }
