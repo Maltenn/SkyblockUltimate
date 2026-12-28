@@ -109,9 +109,11 @@ public final class CollectionLog implements Feature {
     private ValuePublisher<Long> filled, size;
     private boolean betweenProfiles;
     /** What waits for its turn: also over an island change, on the same profile. */
-    private final Kept<ArrayDeque<CollectionBanner>> waiting = new Kept<>(ArrayDeque::new);
+    private static final Kept<ArrayDeque<CollectionBanner>> WAITING = new Kept<>(ArrayDeque::new);
     private ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
     private int settling;
+    /** Between two islands: what comes in now waits for the next one. */
+    private boolean leaving;
     private ItemUpgrades items;
     private CollectionBanner shown;
     private boolean visible;
@@ -155,12 +157,13 @@ public final class CollectionLog implements Feature {
         filled = context.own(values.publish(FILLED));
         size = context.own(values.publish(SIZE));
         visible = false;
-        queue = waiting.open(context);
+        queue = WAITING.open(context);
         settling = SETTLE_TICKS;
         context.own(context.service(Hud.class).add(CollectionBanner.widget(this::slots), this::visible));
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             betweenProfiles = id.isEmpty();
+            queue = WAITING.of(values);
             reload();
         }));
         context.own(values.observe(InFight.WHAT, what -> {
@@ -488,7 +491,7 @@ public final class CollectionLog implements Feature {
      * @param over the one on screen has had its time
      */
     private void next(boolean over) {
-        if (shown != null && !over) return;
+        if (leaving || shown != null && !over) return;
         if (settings.get(BANNER).equals("off")) queue.clear();
         long now = clock.millis();
         boolean danger = InFight.now(values) && !chestOpen && now >= chestOpenUntil;
@@ -504,6 +507,7 @@ public final class CollectionLog implements Feature {
     private void tick() {
         long now = clock.millis();
         if (settling > 0) settling -= 10;
+        if (settling <= 0) leaving = false;
         if (shown != null ? now >= bannerUntil : settling <= 0 && !queue.isEmpty()) next(true);
         if (!betweenProfiles && !book.pins().isEmpty()) {
             var here = context(Optional.empty(), now);
@@ -514,6 +518,7 @@ public final class CollectionLog implements Feature {
 
     /** On the way out nothing new comes up, and a banner that had no second to be read comes again on the next island. */
     private void leave() {
+        leaving = true;
         bookWithoutName();
         settling = SETTLE_TICKS;
         if (shown != null && bannerUntil - clock.millis() > Math.round(settings.get(SECONDS) * 1000) - 1000) {
