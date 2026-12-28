@@ -23,8 +23,8 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   `filled/size` and the rate, over the row of the log it belongs to (up to nine slots), and the item falls
   into its slot. **Look of the drop card** (`banner_look`) brings back the plain card with the whole log's
   count; Classic has that card anyway. With Reduce motion the item lies in its slot from the start.
-- Several queue. Nothing shows in a run or boss fight, or in the first three seconds on an island: what fell there
-  comes after it, also over a warp. An open reward chest shows its drops at once.
+- Several queue. Nothing shows in a run or boss fight: what fell there comes after it. What still waits at a warp
+  comes three seconds after the arrival. An open reward chest shows its drops at once.
 - `/sbu log kc <boss> <kills>` sets a kill count, for kills from before the mod was installed
   (a short name such as `revenant`, `f7`, `kuudra`, or words from the full name).
   `/sbu log add <item>` and `/sbu log remove <item>` fill or clear a slot by hand.

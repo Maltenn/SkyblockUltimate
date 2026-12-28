@@ -316,6 +316,7 @@ class CollectionLogTest {
         fight("Slay the boss!");
         chat("RARE DROP! Revenant Catalyst");
         game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        fight("Purse: 1");
         game.ticks(CollectionLog.SETTLE_TICKS + 20);
         assertEquals("Revenant Catalyst", banner().item());
         later(7000);
@@ -323,6 +324,11 @@ class CollectionLogTest {
         game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         game.ticks(CollectionLog.SETTLE_TICKS + 20);
         assertTrue(values.get(CollectionBanner.VIEW).isEmpty(), "said once");
+
+        chat("RARE DROP! Beheaded Horror");
+        game.warp("mini4", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(CollectionLog.SETTLE_TICKS + 20);
+        assertEquals("Beheaded Horror", banner().item(), "the warp left no time to read it");
     }
 
     /** The sidebar of a slayer quest. */

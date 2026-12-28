@@ -199,7 +199,7 @@ public final class CollectionLog implements Feature {
         });
         context.on(ItemGained.class, this::gained);
         // Last: what the other features still held arrives first.
-        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> bookWithoutName());
+        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> leave());
         context.scheduler().every(10, this::tick);
         // Last, so that it closes first: what it still holds belongs in the log.
         RareDrops.READING.join(context);
@@ -491,7 +491,7 @@ public final class CollectionLog implements Feature {
         if (shown != null && !over) return;
         if (settings.get(BANNER).equals("off")) queue.clear();
         long now = clock.millis();
-        boolean danger = InFight.now(values) && !chestOpen && now > chestOpenUntil;
+        boolean danger = InFight.now(values) && !chestOpen && now >= chestOpenUntil;
         shown = danger || betweenProfiles ? null : queue.pollFirst();
         if (shown == null) {
             banner.clear();
@@ -510,6 +510,17 @@ public final class CollectionLog implements Feature {
             if (!here.equals(place)) pins(here);
         }
         if (now > bookPendingUntil) bookWithoutName();
+    }
+
+    /** On the way out nothing new comes up, and a banner that had no second to be read comes again on the next island. */
+    private void leave() {
+        bookWithoutName();
+        settling = SETTLE_TICKS;
+        if (shown != null && bannerUntil - clock.millis() > Math.round(settings.get(SECONDS) * 1000) - 1000) {
+            queue.addFirst(shown);
+            shown = null;
+            banner.clear();
+        }
     }
 
     /** No book arrived (a full inventory sends it to the stash, or a warp came first): keep it as a plain discovery. */

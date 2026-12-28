@@ -32,4 +32,4 @@ compact tab list > appearance.game_ui
 hide tab section > appearance.game_ui
 holiday decorations > appearance.style
 snow on cards > appearance.style
-loading screen > appearance.style
+warp loading screen > appearance.style
