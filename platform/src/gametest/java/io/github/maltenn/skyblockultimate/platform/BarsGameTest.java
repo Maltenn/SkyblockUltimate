@@ -505,6 +505,7 @@ final class BarsGameTest {
         context.setScreen(() -> null);
         context.waitTicks(20);
         check.accept("the level shows when the menu closes", client(MomentLayer::frames) > before);
+        context.takeScreenshot("sbu-moment-level");
         check.accept("the level is off the crosshair", client(MomentLayer::lastPlace) != null && offCrosshair());
         context.waitTicks(70);
         long level = client(MomentLayer::frames);
@@ -512,6 +513,7 @@ final class BarsGameTest {
         check.accept("the level goes away", client(MomentLayer::frames) == level);
         context.runOnClient(c -> stage.show(new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M")));
         context.waitTicks(20);
+        context.takeScreenshot("sbu-moment-hit");
         check.accept("the hit shows off the crosshair", client(MomentLayer::frames) > level && offCrosshair());
         context.waitTicks(70);
     }
