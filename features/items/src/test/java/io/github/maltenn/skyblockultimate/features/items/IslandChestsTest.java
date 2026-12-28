@@ -287,8 +287,17 @@ class IslandChestsTest {
         open("Chest", 27);
         assertEquals(0, marks());
         close();
+        assertTrue(find("forget all").startsWith("Type it again within 10 seconds to forget "));
+        assertFalse(chests().isEmpty());
+        find("diamond"); // something else in between takes the question back
         find("forget all");
+        now += 10_001;
+        assertTrue(find("forget all").startsWith("Type it again"));
+        assertFalse(chests().isEmpty());
+        now += 10_000;
+        assertEquals("Forgot this profile’s island chests.", find("forget all"));
         assertTrue(chests().isEmpty());
+        assertEquals("No island chests are remembered on this profile.", find("forget all"));
         assertEquals(stock, game.session().values().get(StorageStock.STOCK).orElseThrow());
     }
 

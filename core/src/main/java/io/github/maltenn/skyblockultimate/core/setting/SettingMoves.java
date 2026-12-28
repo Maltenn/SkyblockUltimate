@@ -52,10 +52,29 @@ final class SettingMoves {
     private static final List<String> STILL_USED = List.of(LOADOUTS + "enabled", LOADOUTS + "numbers",
             LOADOUTS + "highlight_equipped", WARDROBE + "enabled");
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
+    private static final String OLD_COOKIE = "items.cookie_bits.enabled", BITS = "everyday.bits.", BITS_SHOP = BITS + "shop_value";
+    private static final List<String> BITS_VOICE = List.of("gain_line", "empty_alert", "drain_alert", "no_cookie_alert",
+            "cookie_ending", "cookie_tooltip");
+    private static final String FILTER = "everyday.chat_filter.", OLD_REPEAT = "everyday.chat_repeat.";
+    /** Chat lines are hidden in Chat filter only (Marc, 2026-12-28). The same switch under another id, with the same default. */
+    private static final Map<String, String> TO_FILTER = toFilter();
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
     private final Map<Id, JsonElement> saved;
+
+    private static Map<String, String> toFilter() {
+        var out = new LinkedHashMap<String, String>();
+        out.put(OLD_REPEAT + "enabled", FILTER + "repeats");
+        for (String key : List.of("window", "adjacent", "blank_lines", "keep_hover", "min_length", "burst")) {
+            out.put(OLD_REPEAT + key, FILTER + "repeats_" + key);
+        }
+        for (String key : List.of("stash_repeats", "stash_min")) out.put("everyday.chat_compact." + key, FILTER + key);
+        for (String key : List.of("separators", "lobby", "ability", "ads", "sky_mall", "sacks", "travel", "presence")) {
+            out.put("appearance.chat.fold_" + key, FILTER + "tab_" + key);
+        }
+        return out;
+    }
 
     private SettingMoves(Map<Id, JsonElement> saved) {
         this.saved = saved;
@@ -84,6 +103,53 @@ final class SettingMoves {
         moves.taskbar();
         moves.fishingCrowd();
         moves.shoppingList();
+        moves.oneBitsCard();
+        moves.chatFilter();
+    }
+
+    /** The last change of defaults in {@link #once}. */
+    static final int DEFAULTS = 1;
+
+    /**
+     * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
+     * same words mean what they say. A pack leaves such settings out, so whoever puts it on keeps their own.
+     *
+     * @param done the last change this file went through, or null
+     */
+    static void once(Map<Id, JsonElement> saved, JsonElement done) {
+        if (number(done) >= 1) return;
+        var moves = new SettingMoves(saved);
+        moves.reminders();
+        // The chat's look hid lines on its own. It does so through Chat filter now.
+        moves.filterForTheRest();
+        // Cookie and Bits was on without a word in the file. Whoever turned Bits off had it all the same.
+        if (is(saved.get(id(BITS + "enabled")), false)) saved.putIfAbsent(id(OLD_COOKIE), new JsonPrimitive(true));
+    }
+
+    /**
+     * Reminders of events became off (Marc, 2026-12-28). Whoever had set up when or of what they are reminded keeps the ones
+     * that were on for them; a choice that is saved stays what it is.
+     */
+    private void reminders() {
+        String clock = "everyday.event_timers.", contest = "garden.contest.";
+        String earlier = text(clock + "remind_earlier");
+        boolean chosen = saved.keySet().stream().anyMatch(id -> id.value().startsWith(clock + "remind."))
+                || saved.containsKey(id(clock + "remind_seconds")) || number(saved.get(id(clock + "soon_minutes"))) > 0
+                || on(clock + "remind", false) || earlier != null && !earlier.isBlank();
+        if (chosen && on(clock + "remind", true)) {
+            for (String event : List.of("dark_auction", "jacobs_contest", "spooky_festival", "fishing_festival", "traveling_zoo",
+                    "jerrys_workshop", "season_of_jerry", "new_year")) {
+                saved.putIfAbsent(id(clock + "remind." + event), new JsonPrimitive(true));
+            }
+        }
+        String crops = text(contest + "crops"), medal = text(contest + "medal");
+        JsonElement minutes = saved.get(id(contest + "warn_minutes"));
+        if (number(minutes) > 0 || minutes == null && (crops != null && !crops.isBlank() || medal != null && !medal.equals("off"))) {
+            saved.putIfAbsent(id(contest + "remind"), new JsonPrimitive(true));
+        }
+        if (on("mining.dailies.cult_anywhere", false)) {
+            saved.putIfAbsent(id("mining.dailies.cult_remind_seconds"), new JsonPrimitive(60));
+        }
     }
 
     /**
@@ -203,6 +269,14 @@ final class SettingMoves {
             boolean named = old.containsKey(id(PLAN + key)) || key.equals("tooltip") && old.containsKey(id(PLAN + "enabled"));
             if (named && !old.containsKey(id(LIST + key))) take(LIST + key);
         }
+        if (old.containsKey(id(OLD_COOKIE))) {
+            if (!old.containsKey(id(BITS_SHOP))) take(BITS_SHOP);
+            // On was its default, and a switch that nobody touched says nothing to the move.
+            if (old.get(id(OLD_COOKIE)).isJsonNull()) old.put(id(OLD_COOKIE), new JsonPrimitive(true));
+        }
+        TO_FILTER.forEach((before, now) -> {
+            if (old.containsKey(id(before)) && !old.containsKey(id(now))) take(now);
+        });
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -415,6 +489,36 @@ final class SettingMoves {
         if (line != null) put(LIST + "done_line", line);
         // The list counts the item itself as a step.
         put(LIST + "depth", new JsonPrimitive((depth instanceof JsonPrimitive p && p.isNumber() ? p.getAsLong() : 2) + 1));
+    }
+
+    /**
+     * Cookie and Bits is a part of Bits now. Who had only the first keeps the card and the coins per Bit, and hears
+     * nothing of what they had turned off. Who had only the second gets no line on shop items.
+     */
+    private void oneBitsCard() {
+        JsonElement cookie = take(OLD_COOKIE);
+        boolean bits = on(BITS + "enabled", true);
+        if (is(cookie, false) && bits) {
+            saved.putIfAbsent(id(BITS_SHOP), new JsonPrimitive(false));
+        } else if (is(cookie, true) && !bits) {
+            put(BITS + "enabled", new JsonPrimitive(true));
+            put(BITS + "warn_at", new JsonPrimitive(0));
+            for (String own : BITS_VOICE) put(BITS + own, new JsonPrimitive(false));
+        }
+    }
+
+    private void chatFilter() {
+        if (on(OLD_REPEAT + "enabled", false)) filterForTheRest();
+        TO_FILTER.forEach((old, now) -> {
+            JsonElement value = take(old);
+            if (value != null) saved.putIfAbsent(id(now), value);
+        });
+    }
+
+    /** Whoever had Chat filter off keeps chat as it was: it goes on, and none of its own kinds hides anything. */
+    private void filterForTheRest() {
+        if (!is(saved.get(id(FILTER + "enabled")), false)) return;
+        saved.keySet().removeIf(id -> id.value().startsWith(FILTER));
     }
 
     /** A code or a file made by hand can hold anything. */

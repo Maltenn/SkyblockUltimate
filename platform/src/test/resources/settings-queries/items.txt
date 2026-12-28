@@ -63,8 +63,9 @@ chronomatron helper > items.chronomatron
 experiment color order > items.chronomatron
 personal compactor > items.compactor
 personal deletor contents > items.compactor
-booster cookie time left > items.cookie_bits
-cookie buff timer > items.cookie_bits
+booster cookie time left > everyday.bits
+cookie buff timer > everyday.bits
+coins per bit > everyday.bits
 bits > everyday.bits
 cooldown on hotbar > items.cooldown_slots
 ability cooldown item > items.cooldown_slots

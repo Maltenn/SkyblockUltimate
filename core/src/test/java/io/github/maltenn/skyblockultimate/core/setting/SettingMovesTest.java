@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -32,6 +32,56 @@ class SettingMovesTest {
     void nothingSavedStaysNothing() {
         moves("", "");
         moves("\"addon.other\":3", "\"addon.other\":3");
+    }
+
+    private static final String EIGHT = """
+            "everyday.event_timers.remind.dark_auction":true,"everyday.event_timers.remind.jacobs_contest":true,
+            "everyday.event_timers.remind.spooky_festival":true,"everyday.event_timers.remind.fishing_festival":true,
+            "everyday.event_timers.remind.traveling_zoo":true,"everyday.event_timers.remind.jerrys_workshop":true,
+            "everyday.event_timers.remind.season_of_jerry":true,"everyday.event_timers.remind.new_year":true""";
+
+    /** Every reminder of an event is off by default since 2026-12-28. */
+    @Test
+    void whoSetUpRemindersKeepsThem() {
+        for (String own : List.of("\"everyday.event_timers.remind_seconds\":120", "\"everyday.event_timers.soon_minutes\":10",
+                "\"everyday.event_timers.remind_earlier\":\"dark auction 5m\"", "\"everyday.event_timers.remind\":true",
+                "\"everyday.event_timers.remind.hoppitys_hunt\":true")) {
+            moves(own, own + "," + EIGHT);
+        }
+        moves("\"everyday.event_timers.remind.new_year\":false",
+                EIGHT.replace("new_year\":true", "new_year\":false"));
+        for (String none : List.of("\"everyday.event_timers.remind\":false,\"everyday.event_timers.remind_seconds\":120",
+                "\"everyday.event_timers.soon_minutes\":0", "\"everyday.event_timers.remind_earlier\":\" \"",
+                "\"everyday.event_timers.shown\":3")) {
+            moves(none, none);
+        }
+    }
+
+    @Test
+    void whoChoseCropsKeepsTheContestReminder() {
+        for (String own : List.of("\"garden.contest.crops\":\"Wheat\"", "\"garden.contest.medal\":\"gold\"",
+                "\"garden.contest.warn_minutes\":5")) {
+            moves(own, own + ",\"garden.contest.remind\":true");
+        }
+        for (String none : List.of("\"garden.contest.crops\":\"\"", "\"garden.contest.medal\":\"off\"",
+                "\"garden.contest.crops\":\"Wheat\",\"garden.contest.warn_minutes\":0")) {
+            moves(none, none);
+        }
+    }
+
+    @Test
+    void whoIsRemindedOfTheCultElsewhereStillIs() {
+        moves("\"mining.dailies.cult_anywhere\":true",
+                "\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":60");
+        moves("\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":0",
+                "\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":0");
+    }
+
+    /** From the next save on, a time alone turns nothing on. */
+    @Test
+    void theNewDefaultsAreGoneThroughOnlyOnce() {
+        String own = "\"_defaults\":1,\"everyday.event_timers.remind_seconds\":120,\"garden.contest.crops\":\"Wheat\"";
+        moves(own, own.substring(own.indexOf(',') + 1));
     }
 
     @Test
@@ -258,6 +308,88 @@ class SettingMovesTest {
         party.put("garden.contest.flash", yes);
         var kept = SettingMoves.backup(party, now);
         assertEquals(yes, kept.values().getOrDefault("everyday.sounds.flash", yes));
+    }
+
+    /** Off for whoever never touched them since 2026-12-28. A saved choice is a choice. */
+    @Test
+    void soundsAndAlertsThatWereChosenStay() {
+        for (String own : List.of("combat.slayer_level.alert", "fishing.rare_highlight.others_sound", "world.diana_lobby.sound")) {
+            moves("\"" + own + "\":true", "\"" + own + "\":true");
+            moves("\"" + own + "\":false", "\"" + own + "\":false");
+        }
+    }
+
+    private static final String SILENT = """
+            "everyday.bits.enabled":true,"everyday.bits.warn_at":0,"everyday.bits.gain_line":false,"everyday.bits.empty_alert":false,
+            "everyday.bits.drain_alert":false,"everyday.bits.no_cookie_alert":false,"everyday.bits.cookie_ending":false,
+            "everyday.bits.cookie_tooltip":false""";
+
+    /** Two features are one since 2026-12-28: nobody hears more than before, and nobody loses a card. */
+    @Test
+    void bitsAndTheCookieAreOneFeature() {
+        moves("\"items.cookie_bits.enabled\":true", "");
+        moves("\"items.cookie_bits.enabled\":false", "\"everyday.bits.shop_value\":false");
+        moves("\"items.cookie_bits.enabled\":false,\"everyday.bits.enabled\":false", "\"everyday.bits.enabled\":false");
+        moves("\"items.cookie_bits.enabled\":true,\"everyday.bits.enabled\":false", SILENT);
+        moves("\"everyday.bits.enabled\":false,\"everyday.bits.warn_at\":900", SILENT);
+        // Turned off after the two were one.
+        moves("\"_defaults\":1,\"everyday.bits.enabled\":false", "\"everyday.bits.enabled\":false");
+        moves("\"items.cookie_bits.enabled\":3", "");
+    }
+
+    /** Only Chat filter hides lines since 2026-12-28. */
+    @Test
+    void whatHidLinesElsewhereIsInChatFilter() {
+        moves("""
+                "everyday.chat_repeat.enabled":true,"everyday.chat_repeat.window":30,"everyday.chat_repeat.adjacent":true,
+                "everyday.chat_compact.stash_repeats":false,"everyday.chat_compact.stash_min":50,"everyday.chat_compact.stash":true,
+                "appearance.chat.fold_lobby":false,"appearance.chat.fold_sky_mall":true,"appearance.chat.tabs":true
+                """, """
+                "everyday.chat_filter.repeats":true,"everyday.chat_filter.repeats_window":30,"everyday.chat_filter.repeats_adjacent":true,
+                "everyday.chat_filter.stash_repeats":false,"everyday.chat_filter.stash_min":50,"everyday.chat_compact.stash":true,
+                "everyday.chat_filter.tab_lobby":false,"everyday.chat_filter.tab_sky_mall":true,"appearance.chat.tabs":true
+                """);
+    }
+
+    @Test
+    void whoHadChatFilterOffKeepsChatAsItWas() {
+        moves("\"everyday.chat_filter.enabled\":false", "");
+        moves("""
+                "everyday.chat_filter.enabled":false,"everyday.chat_filter.logins":true,"everyday.chat_filter.preset":"quiet",
+                "appearance.chat.fold_travel":false
+                """, "\"everyday.chat_filter.tab_travel\":false");
+        moves("\"_defaults\":1,\"everyday.chat_filter.enabled\":false,\"everyday.chat_filter.logins\":true",
+                "\"everyday.chat_filter.enabled\":false,\"everyday.chat_filter.logins\":true");
+        moves("\"everyday.chat_filter.enabled\":true,\"everyday.chat_filter.logins\":true",
+                "\"everyday.chat_filter.enabled\":true,\"everyday.chat_filter.logins\":true");
+    }
+
+    @Test
+    void aBackupTakesTheRepeatsOfAPackBack() {
+        JsonElement no = new JsonPrimitive(false), yes = new JsonPrimitive(true);
+        assertEquals(Map.of("everyday.chat_filter.repeats", yes), SettingMoves.pack(Map.of("everyday.chat_repeat.enabled", yes)));
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("everyday.chat_repeat.enabled", JsonNull.INSTANCE);
+        var now = Map.of(Id.of("everyday.chat_filter.repeats"), yes);
+        assertEquals(JsonNull.INSTANCE, SettingMoves.backup(before, now).values().get("everyday.chat_filter.repeats"));
+        before.put("everyday.chat_repeat.enabled", no);
+        assertEquals(no, SettingMoves.backup(before, now).values().get("everyday.chat_filter.repeats"));
+    }
+
+    @Test
+    void aPackAndItsBackupKnowTheOneBitsFeature() {
+        JsonElement no = new JsonPrimitive(false), yes = new JsonPrimitive(true);
+        assertEquals(Map.of("everyday.bits.shop_value", no), SettingMoves.pack(Map.of("items.cookie_bits.enabled", no)));
+        // The pack had turned the cookie card off; the player had never touched it.
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("items.cookie_bits.enabled", JsonNull.INSTANCE);
+        var back = SettingMoves.backup(before, Map.of(Id.of("everyday.bits.shop_value"), no));
+        assertEquals(List.of(), back.lost());
+        assertEquals(JsonNull.INSTANCE, back.values().get("everyday.bits.shop_value"));
+        before.put("items.cookie_bits.enabled", no);
+        assertEquals(no, SettingMoves.backup(before, Map.of()).values().get("everyday.bits.shop_value"));
+        assertEquals(yes, SettingMoves.backup(Map.of("items.cookie_bits.enabled", yes, "everyday.bits.enabled", no), Map.of())
+                .values().get("everyday.bits.enabled"));
     }
 
     @Test

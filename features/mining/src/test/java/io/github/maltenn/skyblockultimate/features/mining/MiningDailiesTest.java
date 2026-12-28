@@ -49,6 +49,10 @@ class MiningDailiesTest {
                         .toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         game.kernel().settings().set(SOUND, true);
+        assertEquals(0L, game.kernel().settings().get(CULT_REMIND_SECONDS), "off until the player asks");
+        assertEquals(0L, game.kernel().settings().get(CULT_HUD_MINUTES));
+        game.kernel().settings().set(CULT_REMIND_SECONDS, 60L);
+        game.kernel().settings().set(CULT_HUD_MINUTES, 10L);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
     }
 
@@ -256,6 +260,18 @@ class MiningDailiesTest {
         assertEquals("", cultRow());
         at(MEETING);
         assertEquals("Star Cult now · 5m 0s left", cultRow());
+    }
+
+    @Test
+    void withoutTheReminderOnlyTheOwnRulesHearOfAMeeting() {
+        game.kernel().settings().reset(CULT_REMIND_SECONDS);
+        island(MINES);
+        var soon = listen("cult_soon");
+        now = MEETING.minusSeconds(60);
+        game.ticks(40);
+        assertEquals(List.of(), game.alerts());
+        assertTrue(values.get(LINE).isEmpty());
+        assertEquals(List.of(Map.of("seconds", 60L)), soon);
     }
 
     @Test

@@ -271,15 +271,15 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Ability areas · Ichor Pool](combat-fishing.md#ability-areas-combatability_areas) | Seconds left and whether you stand in one | `combat.ability_areas` with `ichor`, `ichor_color` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
-| Clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Fishing Festival when the mayor holds it, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
+| Clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Fishing Festival when the mayor holds it, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Reminders are off until you pick events. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers` and `period`, hidden by default |
 | [Earnings](everyday.md#earnings) | Coins from slayer, fishing, visitors and more today, this week, month, mayor or in all. Click to change the time | `everyday.earnings` with `period`, hidden by default; `/sbu earned [period]` |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `shards`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins`. Bank transfers do not count |
-| [Skill XP per hour](everyday.md#skill-goals) | One line: the skill trained last and its XP per hour, or the time left to the goal set with `/sbu skill farming 60`; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
+| [Skill XP per hour](everyday.md#skill-goals) | Hidden by default. One line: the skill trained last and its XP per hour, or the time left to the goal set with `/sbu skill farming 60`; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Collection progress](everyday.md#collection-progress-everydaycollections) | Left, time, rate and reward of the next tier while a chosen collection grows | `everyday.collections` with `which`, `panel`; `/sbu collection` |
 | [Bank interest](everyday.md#bank-interest-everydaybank_interest) | Time to the next interest, the expected amount, what a deposit from the purse adds, what was paid, coins lost on death. Comes up before a payout when a deposit helps | `everyday.bank_interest` with `.remind` (on), `.remind_minutes` 60, `.min_gain` 10000, `.min_purse` 1000000, `.death` (on), `.min_loss` 500000, `.menu_lines` (on) |
-| Skill XP per hour | One line: the skill trained last and its XP per hour; time, XP and actions left to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
+| Skill XP per hour | Hidden by default. One line: the skill trained last and its XP per hour; time, XP and actions left to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Item details](prices.md#item-details-itemsdetails) | On by default | `items.details.enabled`, `obtained` (shift, always, off), `drill`, `midas`, `pet_candy`, `egg` |
@@ -586,7 +586,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
 | [Party invites](everyday.md#party-invites-everydayparty_invite) | Who invited you, the seconds left and your key | `everyday.party_invite` with `.sound` |
 | [Command too early](everyday.md#command-too-early-everydaycommand_retry) | The refused command, when it is allowed and your key | `everyday.command_retry` |
-| [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
+| [Party roster](everyday.md#party-roster-565-everydayparty) | Who in the party needs help: offline, not in the run, too far for a boss's loot. On Always the whole party with distances | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
 | [Vermin](combat-fishing.md#rift-vermin-and-mcgrubber) | Lifetime and session counts by kind, bin, goal remaining and recent rate | `world.rift_vermin` with `.hud`, `.show_everywhere`, `.goal`, `.recent_minutes`, `.alert`, `.sound`, `.outline` |
 | [Larvas and Odonatas](combat-fishing.md#larvas-and-odonatas-worldrift_creatures) | Marks Larvas and Odonatas while you hold the hook or bottle, and times the bottle hold | `world.rift_creatures` with `.larva`, `.odonata`, `.range`, `.max_marks`, `.outline`, `.hold_timer`, `.bottle_range`, `.facing_degrees`, `.learn`, `.larva_textures` and `.odonata_textures` |
 | [Living Metal and defense blocks](combat-fishing.md#living-metal-and-defense-blocks-worldrift_metal) | Shows where a struck Living Metal block went and marks defense blocks to break | `world.rift_metal` with `.metal`, `.defense`, `.owner_line`, `.hide_particles`, `.range`, `.max_marks` and `.show_seconds` |
@@ -838,7 +838,7 @@ For a late-night reminder, try
 and `bits.earned_session` (Long, active buff only, absent at zero). Each gain fires
 `bits.gained` with `amount` and, if known, `available` after the gain. The silent line uses
 `everyday.bits.gain_line` (on) and `everyday.bits.gain_min` (100, range 0–5,000).
-Zero shows each gain. Neither setting filters triggers.
+Zero shows each gain. Neither setting filters triggers. `everyday.bits.shop_value` (on) is the line with the coins per Bit.
 
 [Held item cooldowns](prices.md#ability-cooldowns-on-slots-365) give rules
 `items.held_cooldown_left` in seconds and `items.held_cooldown_ready` during recovery and the ready flash.
@@ -1924,7 +1924,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 50 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 50 category switches, all off by default, and is the only place in the chat settings that hides lines. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1945,12 +1945,13 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 
 | Feature | Effect | Settings |
 | --- | --- | --- |
-| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
+| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_filterrepeats) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_filter` · `repeats` (off), `repeats_window`, `repeats_adjacent`, `repeats_blank_lines`, `repeats_keep_hover`, `repeats_min_length`, `repeats_burst` |
+| [System tab only](everyday.md#the-one-place-that-hides-lines) | Kinds that only the System tab shows | `everyday.chat_filter` · `tab_separators`, `tab_lobby`, `tab_ability`, `tab_ads`, `tab_sky_mall`, `tab_sacks`, `tab_travel`, `tab_presence` (all on) |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label`, `colour`, `name_colours` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Chat Markdown](everyday.md#chat-markdown-everydaychat_markdown) | Bold, italic and strike in player messages only | `everyday.chat_markdown` · `enabled`, `underscore`, `underline`, `spoilers` (all off) |
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
-| [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
+| [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash`, `stash_added` (both on); `everyday.chat_filter` · `stash_repeats` (hide those without news, on), `stash_min` (0) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
 | [Witches Stew](everyday.md#witches-stew-everydaywitch_stew) | Ingredients the stews not eaten still need, ticks on eaten and gold on ready stews. While the menu is open: `stew.eaten`, `stew.ready` (stews you can hand in) and `stew.missing` (ingredients you are short of, absent while any amount is unknown) | `everyday.witch_stew` · `panel` (on), `marks` (on), `rows` (8) |
 | [Century party and cake](everyday.md#century-party-and-cake-everydaycentury_guests) | Players in view the held Century Party Invitation or cake slice still works on. `everyday.century_colors_left` counts the missing level colours, `everyday.century_players_nearby` the players, both absent without the item | `everyday.century_guests` · `party`, `cake`, `outline` (on) |
@@ -2631,7 +2632,7 @@ within a session. The first reading after a warp or profile switch stays silent.
 ## Island chest search
 
 `items.island_chests` adds `/sbu find <words>`, `/sbu find clear` for marks and
-`/sbu find forget all` for this profile's saved island chests. `items.island_chests.stale_days`
+`/sbu find forget all`, typed twice, for this profile's saved island chests. `items.island_chests.stale_days`
 defaults to 7 and dims only the age. `items.island_chests_known` counts remembered chests
 (a double counts once) and `items.island_chests_free` sums their empty slots. Both clear
 while the profile is unknown. A saved observation fires `items.island_chest_saved` with

@@ -37,6 +37,7 @@ class TurboCropTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         settings = game.kernel().settings();
+        settings.set(ContestWatch.REMIND, true);
         game.warp("mini1", "garden", "Apple", PROFILE);
     }
 

@@ -359,7 +359,6 @@
   "skyblockultimate.setting.items.compactor.warn_listed": "Warn about items they take",
   "skyblockultimate.setting.items.compactor.warn_listed.desc": "A line on items your Deletor removes or your Compactor turns into others.",
   "skyblockultimate.setting.items.compactor.rows": "Items listed per device",
-  "skyblockultimate.feature.items.cookie_bits.words": "booster cookie buff timer expire bits left coins per bit cookie bits per coin worth",
   "skyblockultimate.feature.items.cooldown_slots.words": "cd hotbar ability timer ready bar recharge",
   "skyblockultimate.setting.items.cooldown_slots.bar": "Cooldown bar",
   "skyblockultimate.setting.items.cooldown_slots.text": "Seconds on the item",

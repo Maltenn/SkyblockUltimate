@@ -212,7 +212,7 @@ public final class CommandTable {
             cmd("find", Group.FIND, "Which chest on your island has it").also("chest", "chests")
                     .needs("items.island_chests", SKYBLOCK)
                     .form("<item>", "Mark the chests", "enchanted iron").form("clear", "Take the marks away")
-                    .form("forget all", "Forget every chest of this profile"),
+                    .form("forget all", "Forget every chest of this profile; it asks first"),
             cmd("storage", Group.FIND, "Search everything you own").also("backpack", "enderchest", "sacks", "items")
                     .needs("items.storage", SKYBLOCK)
                     .form("", "Open the storage screen")

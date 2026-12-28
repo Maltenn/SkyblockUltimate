@@ -24,6 +24,8 @@ final class PartyBook {
                   String leader, boolean ended) {}
 
     private final Map<String, String> memory;
+    /** Members who lost the connection, by name, and when. Hypixel takes them out after five minutes. */
+    private final Map<String, Long> offline;
     private final List<Entry> roster = new ArrayList<>();
     private final Set<String> listed = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     private final Set<String> knownOthers = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -40,6 +42,7 @@ final class PartyBook {
     /** A warp does not leave the party: names stay, and who was in it is what the next answer is compared with. */
     PartyBook(PartyBook previous) {
         memory = previous == null ? new HashMap<>() : previous.memory;
+        offline = previous == null ? new TreeMap<>(String.CASE_INSENSITIVE_ORDER) : previous.offline;
         // Two warps in a row can pass without an answer.
         before = previous != null && previous.before != null ? previous.before : previous;
     }
@@ -161,8 +164,16 @@ final class PartyBook {
     Change partyingWith(List<String> names) {
         return chat(() -> {
             if (roster.isEmpty()) roster.add(me.role(MEMBER));
+            names.forEach(offline::remove);
             names.forEach(name -> put(name, null));
         }, "left");
+    }
+
+    void disconnected(String name, long millis) { offline.put(name, millis); }
+    void rejoined(String name) { offline.remove(name); }
+    boolean offline(Entry entry, long millis) {
+        var since = entry.name().map(offline::get).orElse(null);
+        return since != null && millis - since < 300_000;
     }
 
     Change left(String name, String reason) {
@@ -170,6 +181,7 @@ final class PartyBook {
     }
 
     private void remove(String name) {
+        offline.remove(name);
         roster.removeIf(e -> name.equalsIgnoreCase(e.name().orElse("")));
     }
 
@@ -225,6 +237,7 @@ final class PartyBook {
     }
 
     Change ended(String reason) {
+        offline.clear();
         var change = chat(roster::clear, reason);
         official = false;
         return change;

@@ -2854,7 +2854,7 @@ Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves 
 once Zombie, Spider and Wolf are all at level VII.
 The `slayer_level` tracker saves levels and measured rewards per profile once its ID arrives.
 
-The `hud`, `panel`, `tooltip` and `alert` switches default on. Set `near_bosses` to 0–20
+The `hud`, `panel` and `tooltip` switches default on, `alert` off. Set `near_bosses` to 0–20
 (default 1, zero disables the near warning). An alert is one small line. Turning it off keeps rule triggers
 `slayer.level_up` (type, level reached) and `slayer.level_near` (type, current level, bosses,
 tier). Both fire once per line and level during a session. Under `slayer.level.`, rules can
@@ -3388,7 +3388,7 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
 - Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
-  `others_sound` and `despawn_alert` separately. A creature a party line told of a moment ago gets
+  `others_sound` (off) and `despawn_alert` separately. A creature a party line told of a moment ago gets
   neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
@@ -6991,7 +6991,7 @@ In the settings: **Diana lobby warning**.
 Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
 Four strangers arriving within 60 seconds give one local alert. The line shows the
 time between the first and last arrival. Hover for the ten newest names and a count
-of any others. Turn off `names`, `title` or `sound` independently. Nothing is sent
+of any others. `names` and `title` are on, `sound` is off. Nothing is sent
 to chat, and the feature never changes lobbies.
 
 The first five seconds of a populated tab list establish who was already there.
@@ -9113,7 +9113,7 @@ Changing profile, island or server, or switching off merging or the feature, cle
 
 GameCapture queues raw chat before display filtering. Trackers, alerts and rules still receive
 the original facts. Replay tests compare species and Double Hook totals with compacting on and
-off. Everyday rules, categories and ChatRepeat run first. If they hide or replace a line, their
+off. Everyday rules, categories and repeats run first. If they hide or replace a line, their
 decision wins. A catch hidden that way also consumes its hidden announcement.
 
 Under `fishing.compact_catch`, `enabled`, `double_hook` (merge announcements), `shorten`

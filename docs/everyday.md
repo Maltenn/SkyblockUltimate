@@ -198,8 +198,8 @@ guide includes optional steps for messages without a reference.
 
 ## Mayor and election
 
-Pin the Mayor and election card in `/sbu hud` to keep it visible. By default it appears for
-five minutes after voting opens, during the final five minutes, for five minutes after the
+Pin the Mayor and election card in `/sbu hud` to keep it visible. With `everyday.mayor.soon_minutes` (0, off) at 5 it
+also comes up for five minutes after voting opens, during the final five minutes, for five minutes after the
 result and within five minutes of Jerry's perk changes. Hold Left Alt for details, including
 perk names, the minister's perk and the predicted special candidate and election year.
 The switch is `everyday.mayor.enabled`.
@@ -279,7 +279,7 @@ gone from the game.
 
 In December, days of the Advent Calendar that you can open and took no gift from are tinted. Once a day a small line
 says that a new day is ready. It only comes if you opened a gift this December, not on a day you already looked at
-the calendar, and it stops after three days without a look. Settings: `mark` and `reminder`, both on.
+the calendar, and it stops after three days without a look. Settings: `mark` (on) and `reminder` (off).
 
 The texts come from our recording of 2026-12-14. **Not verified yet:** when a new day unlocks (we assume midnight in
 New York: on 14 and 17 December the last open day was that date). The first gift can still be taken on a later day. The second
@@ -416,8 +416,7 @@ purse: from a loss of a twelfth of it on, 2,000 coins at least ("A death costs u
 For them the Hub counts as dangerous, because of its Graveyard. That needs a known bank balance, `min_loss` at its default,
 and a profile with a banker (not Stranded). Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
 Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
-the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
-`items.cookie_bits`).
+the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown.
 
 Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
 same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
@@ -889,10 +888,14 @@ triggers stay, the card, the alert, the tooltip line and the slot marks go.
 ## Bits
 
 With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu
-to check Bits Available. This is the pool you can still earn. The existing Cookie Buff
-widget shows your spendable purse and buff timer. The diamond row below it reads **~4.8k left · 12h**.
+to check Bits Available. This is the pool you can still earn. One card (off by default, add it in `/sbu hud`) shows the
+Cookie Buff's time, **Off** in amber without one, and **Bits left to earn ~4.8k · 12h of play**; the Bits on hand, which
+the sidebar has too, wait for the details key. In the Bits shop an item says its coins per Bit after the Bazaar tax or the
+auction fees (`shop_value`, on), and nothing on Ironman. Until 2026-12-28 half of this was `items.cookie_bits`: its card's place,
+also in packs and shared layouts, went to this one (`CardMoves`), and whoever had turned one of the two off keeps that
+part quiet (`SettingMoves.oneBitsCard`).
 The tilde marks an estimate, including a restored balance. Opening a menu refreshes the exact
-count. **12k waiting** means the buff is off. **0** means the pool is empty: nothing left to earn until
+count. **12k · no Cookie active** means the buff is off. **0** means the pool is empty: nothing left to earn until
 the next Booster Cookie. The alerts compare with the stored pool, so a world change or restart never
 repeats them, and the drain warning comes at most once a day.
 
@@ -981,6 +984,14 @@ the total with the items at Bazaar prices, and the cheapest Legendary in the Auc
 cheaper. On Ironman and similar profiles only his price shows. The month pages name the pet on the zoo's days.
 Value: `event.traveling_zoo.pet`. The order comes from the wiki and agrees with SkyHanni; it was not checked at
 Oringo's shop yet.
+
+**Reminders are off until you choose** (Marc, 2026-12-28). `everyday.event_timers.remind` stays on as the switch for all of
+them, and every event has its own, `everyday.event_timers.remind.<event>`, all off. The card comes up only around events you
+picked. Off too: the Garden's contest notice (`garden.contest.remind`), the Baker (`everyday.cakes.reminder` and `last_call`), the
+Advent Calendar (`everyday.advent.reminder`), Hoppity's shop (`items.chocolate_shop.yearly_line`), the Star Cult
+(`mining.dailies.cult_remind_seconds` and `cult_hud_minutes`) and the mayor card around an election (`everyday.mayor.soon_minutes`).
+The triggers `event.starting_soon`, `event.started`, `garden.contest_soon` and `mining.cult_soon` still fire for your own rules. Whoever had
+already set up when or of what they are reminded keeps the reminders they had: `SettingMoves.reminders`, once per settings file.
 
 **More reminder times** (`everyday.event_timers.remind_earlier`, empty): `30m 10m` reminds at both before every event that is
 switched on, besides the usual reminder. An event can have its own: `30m; dark auction 10m 5m; zoo 1h`. Part of a name is
@@ -1555,7 +1566,7 @@ with over a day left and no upcoming expiry leaves the screen clear.
 The God Potion stands for its bundled effects. `/effects` lists them one by one with the
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
-The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
+The Cookie Buff stays with [Bits](#bits). Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
 unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
@@ -1790,6 +1801,20 @@ It shows the total and last category when the count changes and fades after idle
 Not hidden: a slayer quest call (`RING...`), because the same line announces an Abiphone call.
 Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachne's by the Arachne helper.
 
+### The one place that hides lines
+
+Since 2026-12-28 (Marc, #1577) chat lines are hidden here and nowhere else in the chat settings. What moved here, with what each
+player had chosen (`SettingMoves.chatFilter`):
+
+- `tab_separators`, `tab_lobby`, `tab_ability`, `tab_ads`, `tab_sky_mall`, `tab_sacks`, `tab_travel`, `tab_presence` (all on): the
+  kinds that only the **System** tab shows, before `appearance.chat.fold_<kind>`. The chat's look still does the work.
+- `repeats` with its six settings: [Chat repeats](#chat-repeats-547-everydaychat_filterrepeats), before `everyday.chat_repeat`.
+- `stash_repeats` and `stash_min`: [stash reminders](#stash-reminders-and-hub-selector), before under Compact chat.
+
+With Chat filter off none of them hides anything. Whoever had it off before keeps chat as it was: it goes on once with every kind
+of its own off. Compact chat still puts several lines into one and keeps the originals in the hover text, and a feature that
+replaces a game message keeps the switch for that message (Pest profit, RNG meter, Trophy Fish and others).
+
 ### Destinations (#366)
 
 Under `/sbu settings chat`, each of the 42 switches has a matching
@@ -1854,9 +1879,10 @@ warp and is forgotten when the game closes. Where two settings turn the same sou
 **Not verified yet:** Hypixel's pitches come in steps of 1/63, and one pitch covers half a step either way. Check on
 the live server that a pitch picked from the list catches the same sound again (`/sbu playtest` step `mute_sounds`).
 
-## Chat repeats (#547, `everyday.chat_repeat`)
+## Chat repeats (#547, `everyday.chat_filter.repeats`)
 
-Turn this on in `/sbu settings chat` to hide returning lines on SkyBlock. In a sequence
+A switch of [Chat filter](#chat-filter-339) since 2026-12-28 (#1577), before a feature of its own (`everyday.chat_repeat`). Turn
+it on in `/sbu settings chat filter` to hide returning lines on SkyBlock. In a sequence
 of **A, B, A, B**, only the first A and B show, provided each line meets the length
 limit and returns within the window. Each eligible copy renews its own timer, even
 when hidden. The filter remembers the 64 most recently used lines and compares the
@@ -1875,11 +1901,11 @@ hides a category first, Chat repeats never sees or counts that copy.
 
 ### Settings
 
-All keys start with `everyday.chat_repeat.`.
+The switch is `everyday.chat_filter.repeats`, the other keys start with `everyday.chat_filter.repeats_`.
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `enabled` | Off | Enable display filtering and counts on SkyBlock |
+| `everyday.chat_filter.repeats` | Off | Enable display filtering and counts on SkyBlock |
 | `window` | 10 | Seconds since the previous copy, 1–120 |
 | `adjacent` | Off | Hide consecutive copies |
 | `blank_lines` | Off | Hide empty or whitespace-only lines, which never enter the window |
@@ -2013,7 +2039,8 @@ Under Compact chat, **Fold complete stash reminders** shows a line like
 `Stash · 109 items (+9) · 2 types · Pick up`. The first reading has no change.
 Items and materials have separate totals. An unchanged total with a new type
 count still matters. A warp clears both readings and any unfinished reminder.
-The minimum includes its boundary. A lower reading is hidden but still counts
+What of it is hidden is up to Chat filter: `stash_repeats` (on, reminders without news) and `stash_min` (0, smaller
+stashes); with Chat filter off every reminder shows. The minimum includes its boundary. A lower reading is hidden but still counts
 toward the next change. Shortening the inventory overflow notice is independent.
 
 The original lines stay visible until both blank lines, the count, matching type
@@ -2464,7 +2491,8 @@ with Mob coins on, then sell to an NPC: only the first may count.
 menu from **Your Skills** and click the level on the card beside it; **+1**, **+5**, **−1** and **Remove** change it. One goal
 per skill, kept per profile. Only the ten skills with the common level table have goals (not Runecrafting, Social, Catacombs).
 
-The Skill XP card then leads with the time left to the goal. The details key adds XP per hour, XP left, actions left (from
+The Skill XP card then leads with the time left to the goal. It is off until you add it in `/sbu hud` or with **Show card** in
+the settings: the action bar already shows every gain (Marc, 2026-12-28). Whoever moved or changed the card before keeps it. The details key adds XP per hour, XP left, actions left (from
 your last ten gains), the next level and session XP. On reaching the goal one small line says so and the goal goes away.
 `everyday.skill_tracker.goal_notice` turns the line off.
 
@@ -3331,11 +3359,22 @@ counts, reading rates from lore and changes to the items module's `Equipment` ar
 
 ## Party roster (#565, `everyday.party`)
 
-The card appears on SkyBlock when someone else is in your party. It puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
+The card shows only while someone in your party needs help (Marc, 2026-12-28), not the whole time in a party. That is:
+
+- **offline**: they lost the connection, until they are back or five minutes later, when Hypixel takes them out;
+- **not here**: you are in a Kuudra run (or a dungeon, with **Also in dungeons**) and they are not on its server ten seconds
+  after you;
+- **too far**: during your slayer boss they were close enough for loot and went away.
+
+They stand first, in color. Dead, low on health or a missing class in a dungeon is on the Teammates card of
+`dungeons.teammates`, which also shows only then. To see the whole party all the time, set the card to **Always** in `/sbu hud`;
+holding the details key shows it for a moment. `party.needs_help` counts them for your own rules.
+
+After those who need help the card puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
 
 Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes. After a warp the first official answer is compared with the roster from before it, so rules hear only real joins, leaves and leader changes.
 
-A check shows a visible member inside your radius, turning amber in the last three blocks. It stays checked until they move more than one block beyond the radius. A cross means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
+A distance alone means a visible member inside your radius, `edge` the last three blocks of it. They count as inside until they move more than one block beyond the radius. `too far` means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
 
 ### Settings
 
@@ -3343,13 +3382,13 @@ Under `everyday.party`, `enabled` and `lootshare` start on. Turning off lootshar
 
 ### Values and rules
 
-Under `party.`, read `in_party`, `size` including you, `leader` when known, `you_lead`, `role` (leader, moderator or member), `members` excluding you and `source` (mod_api or chat). Range values are `in_range`, `out_of_range`, `away` including unseen members, `farthest` in blocks and `all_in_range`.
+Under `party.`, read `in_party`, `size` including you, `leader` when known, `you_lead`, `role` (leader, moderator or member), `members` excluding you and `source` (mod_api or chat). `needs_help` counts who needs help now. Range values are `in_range`, `out_of_range`, `away` including unseen members, `farthest` in blocks and `all_in_range`.
 
 Rules can listen for `party.joined` (player), `party.left` (player and reason), `party.ended` (reason), `party.leader_changed` (leader and previous), `party.member_out_of_range` (player and distance) and `party.all_in_range` (size, only on the transition to true).
 
 ### Not verified yet
 
-Use `/sbu record` with three players across login, a join, a leave, a transfer, promotion and demotion, a server switch and a disband. Check `party_info` timing after login and each line, roles and self flags. Check lobby names and their retention after switching, visible distances and marks against a measured 30 blocks, exact moderator wording (`chat.party.role_changed`), Kuudra Party Finder joins and manually requested `/party list` output. With other party mods installed, check for `RATE_LIMITED` replies.
+Use `/sbu record` with three players across login, a join, a leave, a transfer, promotion and demotion, a server switch and a disband. Check `party_info` timing after login and each line, roles and self flags. Check lobby names and their retention after switching, visible distances and marks against a measured 30 blocks, the lines when somebody loses the connection and comes back, exact moderator wording (`chat.party.role_changed`), Kuudra Party Finder joins and manually requested `/party list` output. With other party mods installed, check for `RATE_LIMITED` replies.
 
 ### Not in this run
 
@@ -3983,8 +4022,8 @@ reminders. A purchase or trade can therefore also silence them. No commands or c
 | `owned` | off | Mark owned years pink |
 | `ah_panel` | on | Show auction counts and the bag check |
 | `bag_panel` | on | Show collection beside the bag |
-| `reminder` | on | Remind once to visit the Baker |
-| `last_call` | on | Remind once in the final ten minutes if unclaimed |
+| `reminder` | off | Remind once to visit the Baker |
+| `last_call` | off | Remind once in the final ten minutes if unclaimed |
 
 Under `everyday.`, Long values are `cakes_owned` (absent at zero), `cakes_missing`,
 `cakes_newest` and `cakes_in_bag` (last lore bonus). Boolean `cake_claimed` exists only

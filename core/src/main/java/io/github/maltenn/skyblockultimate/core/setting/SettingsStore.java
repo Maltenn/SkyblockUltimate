@@ -36,6 +36,11 @@ public final class SettingsStore implements Settings {
     /** Key of the format version in the saved file. */
     public static final String VERSION_KEY = "_version";
     public static final int CURRENT_VERSION = 1;
+    /**
+     * Key of the last change of defaults this file went through, see {@link SettingMoves#once}. It is no format version: an
+     * older version of the mod reads such a file as before.
+     */
+    private static final String DEFAULTS_KEY = "_defaults";
     private static final int MAX_DECODED = 8192;
 
     private final ClientThread clientThread;
@@ -199,6 +204,7 @@ public final class SettingsStore implements Settings {
         root.addProperty(VERSION_KEY, CURRENT_VERSION);
         int moved = SettingMoves.done(userValues);
         if (moved > 0) root.addProperty(SettingMoves.DONE_KEY, moved);
+        root.addProperty(DEFAULTS_KEY, SettingMoves.DEFAULTS);
         userValues.forEach((id, value) -> {
             if (!sessionOnly.contains(id)) root.add(id.value(), value);
         });
@@ -214,6 +220,7 @@ public final class SettingsStore implements Settings {
     public void loadJson(String json) {
         clientThread.check("SettingsStore.loadJson");
         Map<Id, JsonElement> loaded = parse(json);
+        SettingMoves.once(loaded, JsonParser.parseString(json).getAsJsonObject().get(DEFAULTS_KEY));
         JsonElement moved = JsonParser.parseString(json).getAsJsonObject().get(SettingMoves.DONE_KEY);
         SettingMoves.file(loaded, moved instanceof JsonPrimitive p && p.isNumber() ? p.getAsInt() : 0);
         userValues.clear();

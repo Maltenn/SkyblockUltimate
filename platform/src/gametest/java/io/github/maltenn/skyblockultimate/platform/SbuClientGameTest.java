@@ -388,7 +388,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // Not the editor's first open: its hint and drawer would lie over the cards.
             mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
             mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
-            resetLayout(mod);
+            usualCards(mod);
             mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
             mod.hud().runtime().wake();
         });
@@ -1234,7 +1234,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The cards a Garden player keeps on: a HUD someone could really have, not every card at once. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"),
             Id.of("everyday.coin_tracker"), Id.of("everyday.skill_tracker"), Id.of("garden.hud"),
-            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("items.cookie_bits"));
+            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("everyday.bits"));
 
     private static void garden(TestSingleplayerContext world) {
         sidebar(world, SIDEBAR_GARDEN);
@@ -1255,7 +1255,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         context.runOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             var hud = mod.hud().runtime();
             for (Id id : hud.widgets()) {
                 if (!SCENE.contains(id)) {
@@ -1353,7 +1353,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             context.computeOnClient(client -> {
-                resetLayout(mod);
+                usualCards(mod);
                 mod.hud().runtime().preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
                 mod.hud().runtime().wake();
                 return null;
@@ -1416,6 +1416,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         for (Id id : mod.hud().runtime().widgets()) {
             mod.hud().layout().put(null, id, null);
         }
+    }
+
+    /** The default layout with the Skill XP card added, as a player does in the editor: the cards these tests work with. */
+    static void usualCards(SkyblockUltimateClient mod) {
+        resetLayout(mod);
+        mod.hud().layout().put(null, SKILL, mod.hud().runtime().defaultLayout(SKILL).withHidden(false));
     }
 
     private void hollowsShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -1532,7 +1538,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
         context.runOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             hud.preview(Set.of());
         });
         // The cards the scene woke rest again after ten quiet seconds; one that never does fails below.
@@ -1620,7 +1626,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         // When active: the clock unpinned leaves; with no XP for 10 s the skill card fades; the
         // Garden card stays while the farming goes on.
         context.computeOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             return null;
         });
         java.util.Set<Id> stays = java.util.Set.of(GARDEN);

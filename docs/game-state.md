@@ -3560,6 +3560,8 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.finder_delisted` | observed | SBO HypixelPartyFinder.kt (de-listed) · `Party Finder > Your group has been de-listed!` |
 | `chat.party.member_left` | observed | SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt · `246sweets has left the party.` |
 | `chat.party.member_offline` | observed | SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt · `Kicked [MVP+] Throwpo because they were offline.` |
+| `chat.party.disconnected` | observed | Odin PartyUtils.kt (leaderDisconnected), noammaddons PartyUtils.kt (memberDisconnected), Skysoft ChatTabMessageRouter.kt · `[MVP+] Alex has disconnected, they have 5 minutes to rejoin before they are removed from the party.` |
+| `chat.party.rejoined` | observed | Odin PartyUtils.kt (leaderRejoined), noammaddons PartyUtils.kt (rejoined), Skysoft ChatTabMessageRouter.kt · `[MVP+] Alex has rejoined.` |
 | `chat.party.transferred` | observed | SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt · `The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left` |
 | `chat.party.leader_promoted` | observed | SBO PartyFinderManager.kt (leaderChangeRegexes) · `[MVP+] Alex has promoted [VIP] Bob to Party Leader` |
 | `chat.party.role_changed` | unverified (no reference) | no reference · `[MVP+] Alex has promoted Bob to Party Moderator` |

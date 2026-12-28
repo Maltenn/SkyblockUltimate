@@ -232,7 +232,6 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
-| `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit after the Bazaar tax or the auction fees, and none on Ironman | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
@@ -1752,7 +1751,7 @@ upgrade!") on an item with a price, since upgrade menus use that line too. It re
 `menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
 and materials with quantities on either side. Names resolve through the item list.
 `items.essence_cost` maps to the corresponding Bazaar essence product.
-`items.cookie.bits_cost` leaves the entire trade to CookieAndBits for its coins-per-Bit line.
+`items.cookie.bits_cost` leaves the entire trade to [Bits](everyday.md#bits) for its coins-per-Bit line.
 
 Profit is the displayed stack’s net resale minus coins and what selling the materials would
 earn. Both sides use the same mode. Instant uses Bazaar instant sell, then for auction items
@@ -1820,8 +1819,8 @@ steps aside for chocolate entries, including in mixed shops.
 Point at a row to see how its rate comes about: worth, extra costs, gain, chocolate, how many you can buy and
 what all of them bring. Its slot is outlined in the shop meanwhile.
 
-**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year says so
-once the hunt runs (`yearly_line`, on). Opening the shop answers it for that year.
+**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year can say so
+once the hunt runs (`yearly_line`, off). Opening the shop answers it for that year.
 
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.
@@ -5299,7 +5298,7 @@ At home the nearest 16 matches get outlines and distance labels for 60 seconds. 
 a match removes its mark. The answer lists the same 16 chests and how many more match.
 Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
-to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+to remove marks or `/sbu find forget all`, twice within 10 seconds, to erase this profile's island chest history.
 [`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
 The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.

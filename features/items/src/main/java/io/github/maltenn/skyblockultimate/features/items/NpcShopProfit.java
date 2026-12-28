@@ -15,7 +15,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ShopPricer.ShopQ
 
 /**
  * Reads costs from lore so changing stock needs no update. Both sides use the same price
- * mode net of Bazaar tax or auction fees. Profit requires every price. CookieAndBits owns Bits.
+ * mode net of Bazaar tax or auction fees. Profit requires every price. What costs Bits is left to everyday.bits.
  */
 @RegisterFeature(id = "items.npc_shop")
 public final class NpcShopProfit implements Feature {

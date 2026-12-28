@@ -147,6 +147,7 @@ public final class ChatFilters implements Feature {
     public static final Setting<Boolean> ABILITY_DAMAGE_ON = ABILITY_DAMAGE.setting();
     public static final Setting<Boolean> AUTOPET_ON = AUTOPET.setting();
     public static final Setting<Boolean> ADS_ON = ADS.setting();
+    public static final Setting<Boolean> REPEATS_ON = ChatRepeat.ON;
     public static final Setting<Boolean> PROFILE_ON = PROFILE.setting();
     public static final Setting<Boolean> COOLDOWNS_ON = COOLDOWNS.setting();
     public static final Setting<Boolean> TRANSACTIONS_ON = TRANSACTIONS.setting();
@@ -245,6 +246,27 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_NETWORK = NETWORK.route();
     public static final Setting<String> ROUTE_REMINDERS = REMINDERS.route();
     public static final Setting<String> ROUTE_VISITORS = VISITORS.route();
+    /** The other kinds that the chat's look and Compact chat hid with switches of their own until 2026-12-28. */
+    public static final Setting<Long> REPEATS_WINDOW = ChatRepeat.WINDOW;
+    public static final Setting<Boolean> REPEATS_ADJACENT = ChatRepeat.ADJACENT;
+    public static final Setting<Boolean> REPEATS_BLANK_LINES = ChatRepeat.BLANK_LINES;
+    public static final Setting<Boolean> REPEATS_KEEP_HOVER = ChatRepeat.KEEP_HOVER;
+    public static final Setting<Long> REPEATS_MIN_LENGTH = ChatRepeat.MIN_LENGTH;
+    public static final Setting<Long> REPEATS_BURST = ChatRepeat.BURST;
+    /** Of the reminders that Compact chat puts in one line. */
+    public static final Setting<Boolean> STASH_REPEATS =
+            Setting.toggle("everyday.chat_filter.stash_repeats", true).more().onlyIf(ChatCompact.STASH);
+    public static final Setting<Long> STASH_MIN =
+            Setting.wholeNumber("everyday.chat_filter.stash_min", 0, 0, 1_000_000_000).more().onlyIf(ChatCompact.STASH);
+    /** Read by the chat's look (ChatStyle in platform), which has the tabs. Only the System tab shows these kinds. */
+    public static final Setting<Boolean> TAB_SEPARATORS = systemTab("separators");
+    public static final Setting<Boolean> TAB_LOBBY = systemTab("lobby");
+    public static final Setting<Boolean> TAB_ABILITY = systemTab("ability");
+    public static final Setting<Boolean> TAB_ADS = systemTab("ads");
+    public static final Setting<Boolean> TAB_SKY_MALL = systemTab("sky_mall");
+    public static final Setting<Boolean> TAB_SACKS = systemTab("sacks");
+    public static final Setting<Boolean> TAB_TRAVEL = systemTab("travel");
+    public static final Setting<Boolean> TAB_PRESENCE = systemTab("presence");
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
@@ -265,6 +287,10 @@ public final class ChatFilters implements Feature {
     private String island;
     private Subscription card;
     private long pickupUntil = Long.MIN_VALUE;
+
+    private static Setting<Boolean> systemTab(String kind) {
+        return Setting.toggle("everyday.chat_filter.tab_" + kind, true).more();
+    }
 
     private static Category category(String id, boolean preset, TextPattern... patterns) {
         return category(id, preset, Set.of(), Set.of(), patterns);
@@ -353,6 +379,7 @@ public final class ChatFilters implements Feature {
             }
         }
         context.own(context.service(ChatFilter.class).add(context.featureId(), new Session()));
+        ChatRepeat.join(context);
         // Last, so that every feature that folds a block still sees where it begins and ends.
         context.own(context.service(ChatFilter.class).addLast(context.featureId(), ChatFilter.Filter.named(
                 new ChatFilter.Kind(label(BLANK_LINES.id()), () -> showAgain(BLANK_LINES, settings)), line -> {

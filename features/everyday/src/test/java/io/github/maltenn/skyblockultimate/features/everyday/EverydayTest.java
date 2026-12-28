@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -49,6 +50,14 @@ class EverydayTest {
         values = harness.kernel().services().get(Values.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+    }
+
+    /** Every reminder is off until the player asks for it. */
+    private void remindOfEvents() {
+        for (SkyblockEvent event : List.of(SkyblockEvent.DARK_AUCTION, SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.NEW_YEAR,
+                SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.TRAVELING_ZOO)) {
+            harness.kernel().settings().set(Setting.toggle("everyday.event_timers.remind." + event.id(), false), true);
+        }
     }
 
     private void seconds(int count) {
@@ -150,6 +159,7 @@ class EverydayTest {
     void theClockShowsOnlyAroundAnEventThePlayerIsRemindedOf() {
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
+        remindOfEvents();
         var settings = harness.kernel().services().get(io.github.maltenn.skyblockultimate.api.setting.Settings.class);
         assertTrue(soon(now, settings), "90 s before the Dark Auction");
         assertTrue(soon(now.plusSeconds(150), settings), "a minute after it started");
@@ -165,10 +175,33 @@ class EverydayTest {
         assertFalse(soon(now, settings), "no reminders, no clock");
     }
 
+    /** Marc, 2026-12-28: no reminder of any event unless the player turns it on. A whole SkyBlock year of a new player. */
+    @Test
+    void nobodyIsRemindedOfAnEventWithoutAsking() {
+        start();
+        var fired = new ArrayList<String>();
+        harness.services().triggers().listen(Id.of("event.starting_soon"), fields -> fired.add((String) fields.get("event")));
+        var lines = new ArrayList<String>();
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        var settings = harness.kernel().settings();
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            if (event.needsMayor()) continue;
+            now = event.current(now).end().plusSeconds(1);
+            now = event.current(now).start().minusSeconds(70);
+            seconds(5);
+            assertFalse(soon(now, settings), event.id());
+            seconds(80);
+        }
+        assertTrue(fired.contains("dark_auction") && fired.contains("new_year"), "the player's own rules hear of them: " + fired);
+        assertEquals(List.of(), harness.alerts().stream().filter(a -> a.startsWith("title")).toList());
+        assertEquals(List.of(), lines);
+    }
+
     @Test
     void eventTimersCountDownAndRemindBeforeTheDarkAuction() {
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
+        remindOfEvents();
         assertEquals(Optional.of(90L), values.get(EventTimers.secondsKey(SkyblockEvent.DARK_AUCTION)));
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
@@ -187,6 +220,7 @@ class EverydayTest {
     void aSmallPurseIsNamedBeforeTheDarkAuctionOnlyWhenCoinsCanBeFetched() {
         now = Instant.parse("2026-12-14T16:49:00Z");
         start();
+        remindOfEvents();
         harness.accept(sidebar(120_000));
         seconds(1);
         assertTrue(card().contains("Dark Auction in 5m 59s"), "too early to act on: " + card());
@@ -233,6 +267,7 @@ class EverydayTest {
         for (String mode : List.of("Ⓑ Bingo", "☀ Stranded")) {
             now = Instant.parse("2026-12-14T16:53:30Z");
             start();
+            remindOfEvents();
             var fired = new ArrayList<String>();
             harness.services().triggers().listenAll((id, fields) -> {
                 if (id.value().startsWith("event.")) fired.add(id.value() + " " + fields.get("event"));
@@ -255,6 +290,9 @@ class EverydayTest {
     void theNewYearIsOneLineForItsOneErrand() {
         now = SkyblockEvent.NEW_YEAR.current(now).start().minusSeconds(90);
         start();
+        remindOfEvents();
+        harness.kernel().settings().set(Cakes.REMINDER, true);
+        harness.kernel().settings().set(Cakes.LAST_CALL, true);
         var lines = new ArrayList<String>();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         harness.warp("mini1B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
@@ -306,6 +344,7 @@ class EverydayTest {
     void theFishingFestivalFollowsMarinasPerk() {
         now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 1)).minusSeconds(90);
         start();
+        harness.kernel().settings().set(Setting.toggle("everyday.event_timers.remind.fishing_festival", false), true);
         var seconds = EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL);
         var active = EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL);
         assertEquals(Optional.empty(), values.get(seconds));
@@ -453,6 +492,7 @@ class EverydayTest {
         String profile = "00000000-0000-0000-0000-000000000001";
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
+        remindOfEvents();
         List<Map<String, Object>> soon = new ArrayList<>();
         List<Map<String, Object>> started = new ArrayList<>();
         harness.services().triggers().listen(Id.of("event.starting_soon"), soon::add);
@@ -629,6 +669,7 @@ class EverydayTest {
     void moreReminderTimesPerEvent() {
         now = Instant.parse("2026-12-14T16:44:30Z"); // the Dark Auction starts at 16:55
         start();
+        remindOfEvents();
         var settings = harness.kernel().services().get(Settings.class);
         settings.set(EventTimers.REMIND_EARLIER, "2h; dark auction 10m, 5m");
         seconds(31);
