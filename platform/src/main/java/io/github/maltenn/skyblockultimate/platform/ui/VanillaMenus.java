@@ -366,7 +366,7 @@ public final class VanillaMenus {
             even &= words[i] + 12 <= (i == hero ? BAR_HERO_SHARE : 1) * unit;
         }
         float spare = (left - sum) / n;
-        if (!even && spare < 6) {
+        if (!even && spare < 5) {
             return null;
         }
         int[] out = new int[n];

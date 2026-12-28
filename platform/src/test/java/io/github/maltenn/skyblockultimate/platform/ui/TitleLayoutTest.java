@@ -39,7 +39,7 @@ class TitleLayoutTest {
             int[] widths = VanillaMenus.barWidths(room, words, 2);
             int all = 4 * 6;
             for (int i = 0; i < widths.length; i++) {
-                assertTrue(widths[i] >= words[i] + 5, room + ": " + widths[i] + " for " + words[i]);
+                assertTrue(widths[i] >= words[i] + 4, room + ": " + widths[i] + " for " + words[i]);
                 all += widths[i];
             }
             assertEquals(room, all);

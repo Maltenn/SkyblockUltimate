@@ -63,7 +63,7 @@ final class ToldInChat {
                 case NEWS -> age < AGAIN && line.feature().equals(feature) && words(line.text()).equals(words(text));
                 // A line of the feature itself: one word in common is enough to know it is about the same thing.
                 case OWN -> age < JUST_NOW && line.feature().equals(feature) && shared(about, line) > 0;
-                case SERVER -> age < JUST_NOW && !about.isEmpty() && shared(about, line) * 2 >= about.size();
+                case SERVER -> age < JUST_NOW && !about.isEmpty() && shared(about, line) * 2 > about.size();
             };
             if (said) {
                 return false;

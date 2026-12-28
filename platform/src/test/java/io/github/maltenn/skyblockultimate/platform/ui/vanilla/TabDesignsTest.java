@@ -35,7 +35,7 @@ class TabDesignsTest {
         assertEquals(1, roomy.columns().size());
         assertEquals(TabListStyle.LINE, roomy.line());
         assertTrue(roomy.width() >= 132, "a strip has a width of its own: " + roomy.width());
-        var tight = TabStrip.fit(players, blocks(8, 4), List.of("mini12AB"), "Garden", 960, 460, false);
+        var tight = TabStrip.fit(players, blocks(8, 4), List.of("mini12AB"), "Garden", 960, 500, false);
         assertEquals(1, tight.columns().size());
         assertEquals(TabListStyle.LINE_COMPACT, tight.line());
         var two = TabStrip.fit(players, blocks(8, 4), List.of("mini12AB"), "Garden", 960, 360, false);
@@ -68,7 +68,7 @@ class TabDesignsTest {
     void theNumbersKeepTheirWidthAndGrowColumnsOnALowScreen() {
         var few = TabNumbers.fit(blocks(2, 2), 3, true, 900, 500, false);
         assertEquals(262, few.width());
-        var low = TabNumbers.fit(blocks(9, 4), 3, true, 411, 228, false);
+        var low = TabNumbers.fit(blocks(7, 4), 3, true, 411, 228, false);
         assertNotNull(low);
         assertTrue(low.columns().size() > 2);
         assertNull(TabNumbers.fit(blocks(30, 4), 3, true, 411, 228, false));

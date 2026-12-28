@@ -639,7 +639,7 @@ public final class StandardServices {
         services.register(SlotOverlays.class, slotOverlays);
         chatDisplay = new ChatDisplayRegistry(kernel.clientThread(), errors);
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
-        chatFilter.onShown(OWNER, alerts::heard);
+        chatFilter.hear(alerts::heard, () -> !kernel.pause().paused() && !kernel.settings().get(AlertCenter.CARDS));
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
         services.register(ChatDisplay.class, chatDisplay);
         textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(
