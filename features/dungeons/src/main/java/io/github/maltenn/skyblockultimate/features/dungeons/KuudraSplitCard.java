@@ -56,14 +56,17 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
 
     private Element phase(int i, boolean live) {
         var row = table.rows().get(i);
-        if (!live && row.time() == 0) return Ui.row(row.name(), "–");
-        String time = SplitTime.seconds(row.time(), !live) + "s";
-        if (!live && i < ticks.size() && ticks.get(i) >= 0) {
-            time += String.format(Locale.ROOT, " · %.2fs in ticks", ticks.get(i));
-        }
-        if (row.best() == 0) return Ui.row(row.name(), time);
-        return Ui.row(row.name() + " " + time, difference(row.time(), row.best(), true) + "s vs best",
-                row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
+        Element time = Ui.value(!live && row.time() == 0 ? "–" : SplitTime.seconds(row.time(), !live) + "s");
+        Element toBest = row.best() == 0 || !live && row.time() == 0 ? Ui.value("–")
+                : Ui.value(difference(row.time(), row.best(), true) + "s",
+                        row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
+        if (!inTicks()) return Ui.columns(row.name(), time, toBest);
+        boolean known = !live && i < ticks.size() && ticks.get(i) >= 0;
+        return Ui.columns(row.name(), time, Ui.value(known ? String.format(Locale.ROOT, "%.2fs", ticks.get(i)) : "–"), toBest);
+    }
+
+    private boolean inTicks() {
+        return ticks.stream().anyMatch(t -> t >= 0);
     }
 
     Element render(boolean expanded) {
@@ -72,6 +75,7 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
                 ? Element.row(4, Ui.value(clock(total), Tone.SUCCESS), Ui.chip("New best", Tone.SUCCESS))
                 : Ui.value(clock(total));
         List<Element> rows = new ArrayList<>();
+        if (expanded) rows.add(inTicks() ? Ui.columnNames("time", "in ticks", "to best") : Ui.columnNames("time", "to best"));
         rows.add(done ? result() : phase(table.current(), true));
         if (expanded) {
             for (int i = 0; i < table.current(); i++) rows.add(phase(i, false));

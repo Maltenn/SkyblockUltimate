@@ -225,7 +225,7 @@ public final class DungeonRun implements Feature {
         List<Element> core = new ArrayList<>();
         floor.ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
                 elapsed.map(s -> Ui.value(clock(s))).orElse(Element.EMPTY))));
-        values.get(SCORE).ifPresent(n -> core.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
+        values.get(SCORE).ifPresent(n -> core.add(Ui.keyRow("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {
             values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "all", Tone.SUCCESS)

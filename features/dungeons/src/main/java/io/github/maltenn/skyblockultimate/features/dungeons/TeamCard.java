@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
@@ -93,10 +94,20 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         var rows = new ArrayList<Element>();
         if (!missing.isEmpty()) rows.add(Ui.hint("Missing: " + missing));
         if (!doubled.isEmpty()) rows.add(Ui.hint("Twice: " + doubled));
+        var shown = mates.stream().filter(m -> showSelf || !m.self()).toList();
+        boolean roles = shown.stream().anyMatch(m -> !role(m).isEmpty());
+        boolean away = shown.stream().anyMatch(m -> metres.getOrDefault(m.name(), -1) >= 0);
+        boolean notes = shown.stream().anyMatch(m -> !notes(m).isEmpty());
+        var names = new ArrayList<String>();
+        if (roles) names.add(chips && shown.stream().allMatch(m -> m.cls().isPresent()) ? "level" : "class");
+        names.add("health");
+        if (away) names.add("away");
+        if (notes) names.add("");
+        if (names.size() > 1 && shown.size() > 1) rows.add(Ui.columnNames(names.toArray(String[]::new)));
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
-            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1)));
+            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1), roles, away, notes));
             if (meters && m.living() && m.percent().isPresent()) {
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }
@@ -112,32 +123,46 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return facts.toArray(Span[]::new);
     }
 
-    private Element row(Mate m, long age, int metres) {
-        var spans = new ArrayList<Span>();
-        // The badge in front already names the class.
-        boolean badge = chips && m.cls().isPresent();
-        String role = badge ? "" : m.cls().map(c -> c.display).orElse("Class unknown");
-        if (levels && m.level().isPresent()) role += (badge ? "Lv " : " ") + m.level().getAsInt();
-        if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
+    /** The class, unless the badge in front already names it, and its level. */
+    private String role(Mate m) {
+        String level = levels && m.level().isPresent() ? Integer.toString(m.level().getAsInt()) : "";
+        if (chips && m.cls().isPresent()) return level;
+        return m.cls().map(c -> c.display).orElse("Unknown") + (level.isEmpty() ? "" : " " + level);
+    }
+
+    /** What only some teammates have. */
+    private String notes(Mate m) {
+        var facts = new StringJoiner(" · ");
+        if (deaths && m.deaths() > 0) facts.add(m.deaths() + (m.deaths() == 1 ? " death" : " deaths"));
+        if (m.revives() > 0) facts.add(m.revives() + (m.revives() == 1 ? " revive" : " revives"));
+        m.ult().filter(left -> ready(m) || left.endsWith("s"))
+                .ifPresent(left -> facts.add(ready(m) ? "Ultimate ready" : "Ultimate in " + left));
+        return facts.toString();
+    }
+
+    private static boolean ready(Mate m) {
+        return m.ult().filter("ready"::equalsIgnoreCase).isPresent();
+    }
+
+    private Element row(Mate m, long age, int metres, boolean roles, boolean away, boolean notes) {
+        var cells = new ArrayList<Element>();
+        if (roles) cells.add(Ui.value(role(m)));
         if (m.state() == State.DEAD) {
-            spans.add(Span.of(" · Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER.text()));
+            cells.add(Ui.value("Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER));
         } else if (m.state() == State.OFFLINE) {
-            spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
+            cells.add(Ui.value("Offline"));
         } else if (m.health().isPresent()) {
-            long hp = m.health().getAsLong();
-            String amount = ShortNumber.of(hp);
-            amount += " HP";
+            String amount = ShortNumber.of(m.health().getAsLong()) + " HP";
             // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
-            if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%" + (metres < 0 ? "" : " HP");
-            spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
+            if (m.percent().isPresent()) amount = (away ? "" : amount + " · ") + m.percent().getAsInt() + "%";
+            cells.add(Ui.value(amount, m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL));
+        } else {
+            cells.add(Ui.value("–"));
         }
-        if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
-        if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
-        if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
-        if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ultimate ready", Tone.SUCCESS.text()));
-        m.ult().filter(left -> left.endsWith("s")).ifPresent(left -> spans.add(Span.of(" · Ultimate in " + left, Tone.NEUTRAL.text())));
-        if (m.self()) spans.add(Span.of(" · you", Tone.NEUTRAL.text()));
-        Element row = Ui.row(m.name(), joined(spans));
-        return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;
+        if (away) cells.add(Ui.value(m.self() ? "you" : metres < 0 ? "–" : metres + " m"));
+        if (notes) cells.add(Ui.value(notes(m), ready(m) ? Tone.SUCCESS : Tone.NEUTRAL));
+        Element name = Ui.hint(m.name() + (m.self() && !away ? " (you)" : ""));
+        return Ui.columns(chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), name)
+                : name, cells);
     }
 }
