@@ -31,14 +31,14 @@ class PointersTest {
         for (double[] way : ways) {
             double[] sum = new double[2];
             int[] dots = new int[1];
-            Pointers.you(way[0], (x, y, w, h, color) -> {
-                int argb = ((ColorRef.Fixed) color).argb();
-                if (argb == 0xFFFFFFFF) dots[0] += w * h;
-                else if ((argb & 0xFFFFFF) == 0xFFFFFF) for (int i = 0; i < w; i++) {
-                    sum[0] += x + i;
-                    sum[1] += y;
+            for (var run : Pointers.you(way[0]).runs()) {
+                int argb = ((ColorRef.Fixed) run.color()).argb();
+                if (argb == 0xFFFFFFFF) dots[0] += run.width();
+                else if ((argb & 0xFFFFFF) == 0xFFFFFF) for (int i = 0; i < run.width(); i++) {
+                    sum[0] += run.x() + i - Pointers.YOU / 2;
+                    sum[1] += run.y() - Pointers.YOU / 2;
                 }
-            });
+            }
             assertEquals(9, dots[0]);
             double far = Math.hypot(sum[0], sum[1]);
             assertEquals(way[1], sum[0] / far, .1);
@@ -51,17 +51,12 @@ class PointersTest {
     }
 
     private static int width(Element you) {
-        var dot = (Element.Flow) ((Element.Box) ((Element.Stack) you).children().get(1)).child();
-        int wide = 0;
-        for (var run : ((Element.Flow) dot.children().getFirst()).children()) {
-            wide += (int) (run instanceof Element.Bar b ? b.width() : ((Element.Spacer) run).width());
-        }
-        return wide;
+        return ((Element.Pixels) ((Element.Box) ((Element.Stack) you).children().get(1)).child()).width();
     }
 
     @Test
     void atAnEdgeTheViewIsCutAndTheDotStays() {
-        assertEquals(50 - 7.5f, left(Pointers.you(MAP, 100, 60, 50, 30, 0)));
+        assertEquals(43, left(Pointers.you(MAP, 100, 60, 50, 30, 0)));
         assertEquals(15, width(Pointers.you(MAP, 100, 60, 50, 30, 0)));
         var edge = Pointers.you(MAP, 100, 60, 2.5f, 30, 0);
         assertEquals(0, left(edge));

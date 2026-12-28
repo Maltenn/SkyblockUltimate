@@ -30,6 +30,11 @@ record CopilotView(String style, CopilotStep step, String done, String coming, S
         return m.find() ? Long.parseLong(m.group(1)) : -1;
     }
 
+    /** The same without what only stands under the crosshair. */
+    CopilotView still() {
+        return new CopilotView(style, step, done, coming, role, -1, meters, false, false);
+    }
+
     /** At the top of the screen. */
     Element top() {
         return switch (style) {

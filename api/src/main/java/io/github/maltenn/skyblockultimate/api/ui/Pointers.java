@@ -22,16 +22,13 @@ public final class Pointers {
     private static final double WIDE = Math.toRadians(34);
     private static final int ARROW_SIZES = 25;
 
-    private static final ColorRef[][] YOUS = new ColorRef[TURNS][];
-    private static final boolean[][][] SHAPES = new boolean[ARROW_SIZES][TURNS][];
+    private static final Element.Pixels[] YOUS = new Element.Pixels[TURNS + 1];
+    private static final java.util.Map<Arrow, Element.Pixels> MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private Pointers() {
+    private record Arrow(int size, int turn, ColorRef color) {
     }
 
-    /** Takes one piece of a picture. */
-    @FunctionalInterface
-    public interface Pixels {
-        void fill(int x, int y, int width, int height, ColorRef color);
+    private Pointers() {
     }
 
     /** The direction one of the eight arrow signs shows, in degrees clockwise from up; -1 for any other text. */
@@ -53,55 +50,58 @@ public final class Pointers {
      * @param degrees where they look, clockwise from the map's top, or below 0 when unknown: the dot alone
      */
     public static Element you(Element map, float width, float height, float x, float y, double degrees) {
-        float left = Math.clamp(x, 0, width) - YOU / 2f, top = Math.clamp(y, 0, height) - YOU / 2f;
-        int col = (int) Math.ceil(Math.max(0, -left)), row = (int) Math.ceil(Math.max(0, -top));
+        // Whole pixels, or its edges would be soft.
+        int left = Math.round(Math.clamp(x, 0, width) - YOU / 2f), top = Math.round(Math.clamp(y, 0, height) - YOU / 2f);
+        int col = Math.max(0, -left), row = Math.max(0, -top);
         int cols = Math.min(YOU, (int) Math.floor(width - left)) - col, rows = Math.min(YOU, (int) Math.floor(height - top)) - row;
         if (cols <= 0 || rows <= 0) return map;
-        var colors = colors(degrees);
-        var dot = picture(row, rows, col, cols, i -> colors[i], YOU);
+        var dot = you(degrees);
+        if (cols < YOU || rows < YOU) dot = cut(dot, col, row, cols, rows);
         return new Element.Stack(List.of(map, new Element.Box(dot, BoxStyle.NONE.withPadding(new Insets(left + col, top + row, 0, 0)))),
                 Anchor.TOP_LEFT);
     }
 
-    /** The same picture for a screen that draws itself, with its middle at 0. */
-    public static void you(double degrees, Pixels out) {
-        var colors = colors(degrees);
-        for (int y = 0; y < YOU; y++) {
-            for (int x = 0; x < YOU;) {
-                var color = colors[y * YOU + x];
-                int from = x++;
-                while (x < YOU && colors[y * YOU + x] == color) x++;
-                if (color != CLEAR) out.fill(from - YOU / 2, y - YOU / 2, x - from, 1, color);
-            }
-        }
+    /** The dot alone, its middle in the middle of {@link #YOU} pixels. */
+    public static Element.Pixels you(double degrees) {
+        int at = degrees < 0 ? TURNS : turn(degrees);
+        if (YOUS[at] == null) YOUS[at] = picture(YOU, make(degrees < 0 ? -1 : at));
+        return YOUS[at];
     }
 
     /** An arrow in a square of {@code size} GUI pixels, 5 to 24. */
-    public static Element arrow(int size, double degrees, ColorRef color) {
-        var shape = shape(size, turn(degrees));
-        return picture(0, size, 0, size, i -> shape[i] ? color : CLEAR, size);
+    public static Element.Pixels arrow(int size, double degrees, ColorRef color) {
+        if (size < 5 || size >= ARROW_SIZES) throw new IllegalArgumentException("An arrow is 5 to 24 wide: " + size);
+        // Only our own few colours and sizes: the pictures are kept.
+        return MADE.computeIfAbsent(new Arrow(size, turn(degrees), color), made -> {
+            var shape = shape(size, made.turn);
+            var colors = new ColorRef[size * size];
+            for (int i = 0; i < colors.length; i++) colors[i] = shape[i] ? color : CLEAR;
+            return picture(size, colors);
+        });
     }
 
-    private static Element picture(int row, int rows, int col, int cols, java.util.function.IntFunction<ColorRef> at, int wide) {
-        var lines = new ArrayList<Element>(rows);
-        for (int y = row; y < row + rows; y++) {
-            var runs = new ArrayList<Element>();
-            for (int x = col; x < col + cols;) {
-                var color = at.apply(y * wide + x);
-                int from = x++;
-                while (x < col + cols && at.apply(y * wide + x) == color) x++;
-                runs.add(color == CLEAR ? new Element.Spacer(x - from, 1) : new Element.Bar(1, x - from, 1, color, color));
+    private static Element.Pixels cut(Element.Pixels from, int col, int row, int cols, int rows) {
+        var runs = new ArrayList<Element.Pixels.Run>();
+        for (var run : from.runs()) {
+            int x0 = Math.max(run.x(), col), x1 = Math.min(run.x() + run.width(), col + cols);
+            if (x0 < x1 && run.y() >= row && run.y() < row + rows) {
+                runs.add(new Element.Pixels.Run(x0 - col, run.y() - row, x1 - x0, 1, run.color()));
             }
-            lines.add(Element.row(0, runs.toArray(Element[]::new)));
         }
-        return Element.column(0, lines);
+        return new Element.Pixels(cols, rows, runs);
     }
 
-    private static ColorRef[] colors(double degrees) {
-        if (degrees < 0) return make(-1);
-        int turn = turn(degrees);
-        if (YOUS[turn] == null) YOUS[turn] = make(turn);
-        return YOUS[turn];
+    private static Element.Pixels picture(int wide, ColorRef[] colors) {
+        var runs = new ArrayList<Element.Pixels.Run>();
+        for (int y = 0; y < wide; y++) {
+            for (int x = 0; x < wide;) {
+                var color = colors[y * wide + x];
+                int from = x++;
+                while (x < wide && colors[y * wide + x] == color) x++;
+                if (color != CLEAR) runs.add(new Element.Pixels.Run(from, y, x - from, 1, color));
+            }
+        }
+        return new Element.Pixels(wide, wide, runs);
     }
 
     private static ColorRef[] make(int turn) {
@@ -125,18 +125,14 @@ public final class Pointers {
     }
 
     private static boolean[] shape(int size, int turn) {
-        if (size < 5 || size >= ARROW_SIZES) throw new IllegalArgumentException("An arrow is 5 to 24 wide: " + size);
-        if (SHAPES[size][turn] == null) {
-            var out = new boolean[size * size];
-            double angle = turn * 2 * Math.PI / TURNS, sin = Math.sin(angle), cos = Math.cos(angle);
-            for (int i = 0; i < out.length; i++) {
-                double px = (i % size + .5) / size * 2 - 1, py = (i / size + .5) / size * 2 - 1;
-                // Turned back, so that it always points up here.
-                double x = Math.abs(px * cos + py * sin), y = -px * sin + py * cos;
-                out[i] = y >= -.95 && y <= .05 && x <= (y + .95) * .86 || y > .05 && y <= .9 && x <= .29;
-            }
-            SHAPES[size][turn] = out;
+        var out = new boolean[size * size];
+        double angle = turn * 2 * Math.PI / TURNS, sin = Math.sin(angle), cos = Math.cos(angle);
+        for (int i = 0; i < out.length; i++) {
+            double px = (i % size + .5) / size * 2 - 1, py = (i / size + .5) / size * 2 - 1;
+            // Turned back, so that it always points up here.
+            double x = Math.abs(px * cos + py * sin), y = -px * sin + py * cos;
+            out[i] = y >= -.95 && y <= .05 && x <= (y + .95) * .86 || y > .05 && y <= .9 && x <= .29;
         }
-        return SHAPES[size][turn];
+        return out;
     }
 }

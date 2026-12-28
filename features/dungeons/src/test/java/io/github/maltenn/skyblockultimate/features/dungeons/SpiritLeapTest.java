@@ -100,6 +100,7 @@ class SpiritLeapTest {
         Painter reader = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[]{Painter.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("text")) text.append(args[0]);
+                    else if (args != null && List.of(args).contains(MapCardTest.RIM)) text.append(MapCardTest.YOU);
                     return null;
                 });
         panels.drawList().replay(reader);

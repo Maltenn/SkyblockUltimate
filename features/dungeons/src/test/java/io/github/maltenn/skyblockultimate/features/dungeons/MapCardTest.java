@@ -128,8 +128,9 @@ class MapCardTest {
         assertSame(Element.EMPTY, MapCard.render(null));
     }
 
-    /** The view of the dot that stands for the player. */
-    static final String YOU = "argb=1090519039";
+    /** The rim of the dot that stands for the player. */
+    static final int RIM = 0xE607061A;
+    static final String YOU = "argb=" + RIM;
 
     @Test void noLegendOrUnopenedCellsWhenDisabled() {
         var card = MapCard.render(card(new MapFixtures().tile(0, GREEN).tile(1, 85), options(6, false, false)));

@@ -82,8 +82,12 @@ public final class DungeonCopilot implements Feature {
     private List<Shape> marked = List.of();
     private ValuePublisher<Element> aim;
     private CopilotState state;
-    private CopilotView view;
-    private Element top, under;
+    private CopilotView view, ladder;
+    private CopilotPlace place;
+    private int sought;
+    private String words = "", coming = "";
+    private Shape.Label label;
+    private Element under;
     private boolean away;
     private long wordsUntil;
 
@@ -153,7 +157,11 @@ public final class DungeonCopilot implements Feature {
         context.scheduler().every(1, () -> {
             if (dirty || steady.pending()) reevaluate();
         });
-        context.scheduler().every(3, this::draw);
+        context.scheduler().every(4, () -> {
+            // A room is entered or a nearer one opens; between the steps that is soon enough.
+            sought--;
+            draw();
+        });
     }
 
     private static CopilotView sample(String style) {
@@ -232,6 +240,10 @@ public final class DungeonCopilot implements Feature {
         }
         baseline = null;
         previous = line.id();
+        words = CopilotView.words(line.text());
+        coming = CopilotTrail.coming(shown, state);
+        place = null;
+        sought = 0;
         draw();
     }
 
@@ -239,8 +251,10 @@ public final class DungeonCopilot implements Feature {
     private void draw() {
         if (rendered == null || !settings.get(HUD)) {
             if (view == null) return;
-            view = null;
-            top = under = null;
+            view = ladder = null;
+            under = null;
+            place = null;
+            sought = 0;
             away = false;
             card.clear();
             aim.clear();
@@ -251,9 +265,12 @@ public final class DungeonCopilot implements Feature {
         String text = rendered.text();
         int turn = -1;
         long meters = CopilotView.meters(text);
-        CopilotPlace place = null;
         var feet = style.equals(CopilotView.CARD) ? null : player.feet().orElse(null);
-        if (feet != null) place = CopilotPlace.find(rendered.id(), state, values, settings, feet);
+        if (feet == null) place = null;
+        else if (sought <= 0) {
+            place = CopilotPlace.find(rendered.id(), state, values, settings, feet);
+            sought = 5;
+        }
         boolean gone = false;
         if (place != null) {
             double dx = place.at().x() - feet.x(), dz = place.at().z() - feet.z(), far = Math.hypot(dx, dz);
@@ -268,20 +285,23 @@ public final class DungeonCopilot implements Feature {
         }
         away = gone;
         String role = state.job() == null ? "" : state.job().title;
-        var next = new CopilotView(style, rendered, trail.done(), CopilotTrail.coming(shown, state), role, turn, meters,
-                clock.millis() < wordsUntil, away);
+        var next = new CopilotView(style, rendered, trail.done(), coming, role, turn, meters, clock.millis() < wordsUntil, away);
         if (!next.equals(view)) {
             view = next;
-            var now = next.top();
-            if (!now.equals(top)) card.set(top = now);
-            now = next.aim();
+            // A turn of the head changes nothing on the ladder.
+            var above = style.equals(CopilotView.WAYPOINT) ? next.still() : next;
+            if (!above.equals(ladder)) card.set((ladder = above).top());
+            var now = next.aim();
             if (now == Element.EMPTY) {
                 if (under != null) aim.clear();
                 under = null;
             } else if (!now.equals(under)) aim.set(under = now);
         }
-        mark(place == null || !place.mark() || !style.equals(CopilotView.WAYPOINT) ? List.of()
-                : List.of(new Shape.Label(place.at(), CopilotView.words(text), COLOR, place.walls(), settings.get(DISTANCES))));
+        if (place == null || !place.mark() || !style.equals(CopilotView.WAYPOINT)) mark(List.of());
+        else if (marked.isEmpty() || !label.position().equals(place.at()) || !label.text().equals(words)
+                || label.showDistance() != settings.get(DISTANCES)) {
+            mark(List.of(label = new Shape.Label(place.at(), words, COLOR, place.walls(), settings.get(DISTANCES))));
+        }
     }
 
     private void mark(List<Shape> next) {

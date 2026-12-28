@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.core.ui.page;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Island;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Model;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Warp;
-import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Pointers;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -738,8 +737,10 @@ public final class WarpPage extends Component implements CloseButton.Host {
             picture(out, mid - size / 2, y + level.art / 4 + 1 - size, size);
             if (locked) lock(out, mid - 2, y + Math.round(level.art * 0.3f), theme.color(ThemeTokens.TEXT_SECONDARY));
             if (island.id().equals(model.here())) {
-                float dx = Math.round(x + level.art * .82f), dy = Math.round(y + level.art / 8);
-                Pointers.you(model.facing(), (px, py, w, h, color) -> out.fillRect(dx + px, dy + py, w, h, 0, ((ColorRef.Fixed) color).argb()));
+                float dx = Math.round(x + level.art * .82f) - Pointers.YOU / 2, dy = Math.round(y + level.art / 8) - Pointers.YOU / 2;
+                for (var run : Pointers.you(model.facing()).runs()) {
+                    out.fillRect(dx + run.x(), dy + run.y(), run.width(), run.height(), 0, theme.color(run.color()));
+                }
             }
             if (favorite()) star(out, x, y - 1, theme.color(ThemeTokens.ACCENT_TEXT));
             String name = name(level);

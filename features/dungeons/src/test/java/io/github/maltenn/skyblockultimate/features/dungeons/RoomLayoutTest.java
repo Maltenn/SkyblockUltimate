@@ -93,7 +93,7 @@ class RoomLayoutTest {
                 case "everyday.contest" -> new Size(121, 23);
                 case "everyday.farming" -> new Size(111, 23);
                 case "dungeons.class_milestone" -> new Size(108, 36);
-                case "dungeons.copilot" -> new Size(190, 44);
+                case "dungeons.copilot" -> new Size(150, 40);
                 case "dungeons.copilot_aim" -> new Size(40, 10);
                 case "dungeons.guardians" -> new Size(196, 36);
                 case "dungeons.invincibility" -> new Size(88, 41);
