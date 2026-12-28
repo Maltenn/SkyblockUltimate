@@ -40,10 +40,10 @@ class PresetFilesTest {
     private static final List<String> LEVELS = List.of(Presets.MINIMAL, Presets.EVERYTHING);
     /**
      * Marc's own answers of 2026-12-28: off for a new player whatever a preset says. Written down in Everything even
-     * where the code has them off as well.
+     * where the code has them off as well. Event reminders and the Skill XP card are off or hidden in the code itself (#1577): the
+     * switch over all reminders has to stay on, or a single one picked in the settings would do nothing.
      */
-    private static final Set<String> ANSWERED_OFF = Set.of("everyday.event_timers.remind", "combat.slayer_level.alert",
-            "fishing.rare_highlight.others_sound", "world.diana_lobby.sound");
+    private static final Set<String> ANSWERED_OFF = Set.of("combat.slayer_level.alert", "fishing.rare_highlight.others_sound", "world.diana_lobby.sound");
     /** Never a preset's business: it hides things from the player, sends or goes online, or is the look of the game. */
     private static final String FORBIDDEN = "(performance|appearance|social|online|sbu|preset)\\..*|everyday\\.(streamer_mode|alias|radial)\\..*"
             + "|.*\\.(key|keys|command|share_channel)";
@@ -116,6 +116,10 @@ class PresetFilesTest {
             String area = id.substring(0, id.indexOf('.'));
             assertEquals(new JsonPrimitive(false), catalog.entries(area, Presets.EVERYTHING).settings().get(Id.of(id)), id);
         }
+        // Whatever comes to the files later: no preset turns a reminder on or brings the Skill XP card.
+        var everyday = catalog.entries("everyday", Presets.EVERYTHING);
+        assertTrue(everyday.settings().keySet().stream().noneMatch(id -> id.value().contains("remind")));
+        assertFalse(everyday.cards().containsKey(Id.of("everyday.skill_tracker")));
     }
 
     /** These join the HUD only once they hold something, so no game here has them. Each belongs to the feature of its name. */
@@ -196,9 +200,9 @@ class PresetFilesTest {
                     + "everyday.pet"),
             new Moment("crimson_isle", "fishing", "fishing.tracker fishing.trophy_collection fishing.volcano fishing.fights everyday.event_timers "
                     + "everyday.pet"),
-            new Moment("foraging_1", "foraging", "foraging.wood_rate foraging.sweep foraging.tree_progress everyday.event_timers everyday.pet"),
-            new Moment("foraging_2", "foraging", "foraging.wood_rate foraging.sweep foraging.critters foraging.shards everyday.event_timers "
-                    + "everyday.pet"));
+            new Moment("foraging_1", "foraging", "foraging.wood_rate foraging.sweep everyday.event_timers everyday.pet"),
+            new Moment("foraging_2", "foraging", "foraging.wood_rate foraging.sweep foraging.tree_progress foraging.critters foraging.shards "
+                    + "everyday.event_timers everyday.pet"));
 
     /** At GUI scale 3 on 1920 x 1080 and in the smallest window (854 x 480) no card covers another in any of them. */
     @Test
@@ -215,7 +219,10 @@ class PresetFilesTest {
             game.hud().widgets().forEach(id -> there.add(id.value()));
             List<String> missing = moment.cards().stream().filter(id -> !there.contains(id)
                     || game.hud().defaultLayout(Id.of(id)).hidden()).toList();
-            if (!missing.isEmpty()) report.add(moment.island() + " " + moment.activity() + " never shows " + missing);
+            if (!missing.isEmpty()) {
+                report.add(moment.island() + " " + moment.activity() + " never shows " + missing);
+                continue;
+            }
             for (int[] size : new int[][] {{640, 360, 3}, {427, 240, 2}}) {
                 Set<String> met = covered(game, moment.cards(), size, moment.activity());
                 if (met.isEmpty()) continue;

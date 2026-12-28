@@ -59,8 +59,9 @@ play a new player still meets three cards at most (`FirstHoursTest`). `PresetFil
 place, with everything that is really up together there (5 to 7 cards), and allows no overlap at 640 x 360 and 427 x 240.
 A new card in Everything goes into its moment there.
 
-**Off for a new player by Marc's word:** event reminders, the slayer level line, the sound for other players' rare catches, the
-Diana lobby sound. Written into Everything, whatever the code's default is.
+**Off for a new player by Marc's word:** the slayer level line, the sound for other players' rare catches and the Diana lobby sound
+are written into Everything, whatever the code's default is. Event reminders and the Skill XP card are off in the code itself
+(#1577), and no preset may bring them.
 
 **Cards that stay hidden:**
 

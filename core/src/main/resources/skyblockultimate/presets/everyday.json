@@ -23,8 +23,7 @@
   "everything": {
     "settings": {
       "everyday.distance_enchants.chumcap": true,
-      "everyday.magical_power.slots": true,
-      "everyday.event_timers.remind": false
+      "everyday.magical_power.slots": true
     },
     "cards": {
       "everyday.cooldowns": true,
