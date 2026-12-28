@@ -12,10 +12,11 @@ final class StormTimers {
     private static final int ONE_CRUSH = 100;
 
     /**
-     * In Master Mode he charges it in 5 seconds instead of 10 (docs/game/guides/master-mode.md). No source times it
-     * from his greeting there, so it can strike from this much sooner on.
+     * In Master Mode he charges it in 5 seconds instead of 10 (docs/game/guides/master-mode.md), and the one count from
+     * his greeting (Odin, 520 ticks) names no floor. If it is the F7 time, M7 strikes this much sooner; if it is the M7
+     * time, F7 strikes this much later. So each floor says "any moment" over its own half of that doubt.
      */
-    static final long MASTER_SOONER = 100;
+    static final long FLOOR_DOUBT = 100;
 
     private long lightningAfter = 520, pillarAfter = 55;
     private boolean master;
@@ -69,11 +70,13 @@ final class StormTimers {
         return edges;
     }
 
-    private long earliest() { return master ? Math.max(0, lightningAfter - MASTER_SOONER) : lightningAfter; }
+    private long earliest() { return master ? Math.max(0, lightningAfter - FLOOR_DOUBT) : lightningAfter; }
+
+    private long latest() { return master ? lightningAfter : lightningAfter + FLOOR_DOUBT; }
 
     /** Ticks until it can strike, zero while it may at any moment, empty once it struck. */
     OptionalLong lightning() {
-        return lightningDone && ticks >= lightningAfter ? OptionalLong.empty() : left(earliest() - ticks);
+        return lightningDone && ticks >= latest() ? OptionalLong.empty() : left(earliest() - ticks);
     }
 
     /** Ticks left, empty before the charge line and after the crush. */

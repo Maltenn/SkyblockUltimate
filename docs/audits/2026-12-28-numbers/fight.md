@@ -8,7 +8,7 @@ a recording settle it. Nothing else here was checked live. `MobTypes` belongs to
 
 | Where | Before | Now | Source |
 | --- | --- | --- | --- |
-| Storm's lightning on M7 (`dungeons.tick_timers`) | 520 ticks on both floors | M7 counts to the earliest moment, 420 ticks, then "any moment" until 520. F7 stays 520 | Giga Lightning charges 5 s in Master Mode, 10 s on F7 (guide, MCW). NoammAddons' on-screen count points to 2.7 to 5 s sooner. The exact time from his greeting is open |
+| Storm's lightning (`dungeons.tick_timers`) | 520 ticks on both floors, then the row went away | M7 counts to 420 ticks, then "any moment" until 520. F7 counts to 520, then "any moment" until 620 | Giga Lightning charges 5 s in Master Mode, 10 s on F7 (guide). Odin's 520 from his greeting names no floor, and there are two readings: it is the F7 time and M7 strikes about 100 ticks sooner, or it is the M7 time (Odin is mostly used there) and F7 strikes about 100 later. NoammAddons reads the game's own title count: the lightning ends 5.4 s after "4" on M7 and 8.1 s after "6" on F7, which fits both. The row stays until the later moment of either reading, so nobody leaves the pillar on our word |
 | Boss talk, F1 to F4 and F6 (`dungeons.boss_guide`) and Livid (`dungeons.livid`) | "Bonzo in 10s" | "Bonzo within 10s" | The times are the long talks. Patch 0.27.2 made them shorter for a party that has cleared the floor, by an amount no source gives |
 | Ashfang's recall (`combat.ashfang`) | "now" at 46.1 s, gone at 49.1 s | "any moment" from 46.1 to 51.1 s | SkyHanni 46.1 s, guide and MCW 50 s. With 50 the row went away before it happened |
 | Fire Veil duration (`combat.ability_areas`) | 5.5 s | 5 s | Recorded item text, MCW |
@@ -40,7 +40,7 @@ a recording settle it. Nothing else here was checked live. `MobTypes` belongs to
 
 ## Only the live game can answer
 
-1. Ticks from Storm's greeting to his lightning on M7.
+1. Ticks from Storm's greeting to his lightning, on F7 and on M7: one recorded run of each.
 2. How long each boss talks since 0.27.2 when everybody has cleared the floor.
 3. Ashfang: recall after 46 or 50 seconds, freeze of 3 (SkyHanni) or 5 seconds (MCW)?
 4. Fire Veil: a radius of 3.5 or 5 blocks?

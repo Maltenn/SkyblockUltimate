@@ -2528,7 +2528,7 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Card | Starts on | What to watch |
 | --- | --- | --- |
 | Storm pads | Storm greeting Maxor | Meter repeats every 20 ticks until Storm dies. |
-| Lightning (row on Storm's card) | Storm greeting Maxor | F7: count down 520 ticks, amber in the last five seconds, then the row goes away. M7: count down 420 ticks to the earliest moment, then **any moment** until 520. |
+| Lightning (row on Storm's card) | Storm greeting Maxor | F7: count down 520 ticks, amber in the last five seconds, then **any moment** until 620. M7: count down 420 ticks to the earliest moment, then **any moment** until 520. Then the row goes away. |
 | Purple pillar (row on Storm's card) | Storm's first “ENERGY HEED MY CALL!” or “THUNDER LET ME BE YOUR CATALYST!” | Count down 55 ticks to the crush under the purple pillar, then a **Crush Storm** alert. Later charge lines are ignored. |
 | Crushed (row on Storm's card) | “Oof” or “Ouch, that hurt!” | Storm's crushes so far. After the second one a **Last pillar** line: three of the four pillars work and each crushes him once, so at most one is left. |
 | Terminals in | First of Storm's two death lines received | Count down 64 ticks until terminals and devices work. A second line keeps the original timing. |
@@ -2552,7 +2552,7 @@ seen: no reference mod reads that line or tells a whole pillar from a broken one
 | Goldor cycle | 60 (all four) | none |
 | Storm pads | 20 (Odin, OdinLegacy, NoammAddons) | none |
 | Purple pillar | 55 (Odin) | 56 devonian, 62 NoammAddons |
-| Lightning | 520 (Odin only) | A guide (skykings.net, 2026-12-20) has the Giga Lightning last 10 s, 5 s in Master Mode. So on M7 it can strike from 100 ticks sooner on; the exact time there needs a recording |
+| Lightning | 520 (Odin only) | A guide (skykings.net, 2026-12-20) has the Giga Lightning last 10 s, 5 s in Master Mode. Odin names no floor for its 520: if it is the F7 time, M7 strikes 100 ticks sooner; if it is the M7 time, F7 strikes 100 later. Each floor says "any moment" over its half of that doubt; one recorded run of each settles it |
 | Necron | 60 (OdinLegacy only) | none |
 
 **Exact** counts the server's per-tick
