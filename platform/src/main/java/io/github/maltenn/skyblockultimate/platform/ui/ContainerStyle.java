@@ -106,6 +106,11 @@ public final class ContainerStyle {
                 f.sbuHeight() - cut);
     }
 
+    /** Whether the menu drawn last has our panel; else it is the game's light grey one. */
+    public static boolean ours() {
+        return instance != null && !instance.plan.isEmpty();
+    }
+
     /** The space between the chest panel and the inventory panel under it, in GUI pixels. */
     private static final int PANEL_GAP = 4;
     /** Panel edge to the slot cells next to the gap; vanilla leaves 13 px there in all. */

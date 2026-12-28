@@ -687,7 +687,8 @@ public class ListPage extends Component implements CloseButton.Host {
         Rect b = bounds();
         sheet = SheetFrame.centred(b, MAX_W, MAX_H);
         frame.place(sheet, null, true, ctx);
-        frame.bar(list.title(), shown.isEmpty() ? "" : Integer.toString(shown.size()), searchable() ? search : null, tools(), ctx);
+        frame.bar(list.title(), shown.isEmpty() ? "" : Integer.toString(shown.size()), searchable() && cover() == null ? search : null,
+                tools(), ctx);
         Rect body = frame.body();
         // It has its own actions, in the same foot.
         if (cover() != null) {

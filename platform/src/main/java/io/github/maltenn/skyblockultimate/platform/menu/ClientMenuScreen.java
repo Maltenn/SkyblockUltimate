@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SearchBox;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
@@ -217,7 +218,13 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
         if (frame == null) return;
         Rect place = new Rect(frame.right() - CROSS - 3, frame.y() + 1, CROSS, CROSS);
         try {
-            CloseButton.paint(hud.painter().begin(graphics), hud.runtime().theme(), place, over(place));
+            var painter = hud.painter().begin(graphics);
+            if (ContainerStyle.ours() || over(place)) {
+                CloseButton.paint(painter, hud.runtime().theme(), place, over(place));
+            } else {
+                // On the game's own panel, in the color of its title.
+                Marks.cross(painter, Math.round(place.centerX() - 3.5f), Math.round(place.centerY() - 3.5f), 7, 0xFF404040);
+            }
             cross = place;
         } catch (RuntimeException | LinkageError error) {
             broken = true;
