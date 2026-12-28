@@ -3330,7 +3330,7 @@ as 160 of them, or as many as the table below says where that differs. A total w
 with `~` until that form was collected itself.
 
 **Base XP before the first collection.** `features/items/src/main/resources/data/items/minion_xp.tsv`
-holds skill and XP for 225 items, built by
+holds skill and XP for 250 items, built by
 `python -I tools/recipes/build_minion_xp.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
 `constants/MinionXP.json` (MIT, notice beside the file). The word **base** after a number means that
 at least a part of it comes from this table: `~19.2 Mining XP base`. Learned and table shares are
@@ -3342,7 +3342,9 @@ When a collection shows another skill than the one learned, the game has changed
 - The source names 26 items by their display name (`CARROT`, `CLAY` for the ball). The script
   gives them the ids the game sends (`CARROT_ITEM`, `CLAY_BALL`), and `LOG-1` becomes `LOG:1`.
 - An item listed with 0 gives no XP: it shows nothing and does not count as missing.
-- Items it lacks, such as Acacia Logs, ink sacs and slayer drops, still need one collection.
+- 25 products the source lacks come from the wiki's minion pages (`ADDED`): Acacia Logs, copper, ink, Enchanted Wheat and Hay Bale, both
+  night and day flowers, Wild Roses and more. The script stops when a compacted one does not give what its material gives.
+- Items it lacks, such as slayer drops and Enchanted Cooked Pufferfish, still need one collection.
 - Seven rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
   Absolute Ender Pearl 480 (7,680), Enchanted Nether Wart 32 (48), Mutant Nether Wart 5,120 (7,680), Sunflower 0.3 Farming XP (0.2 Foraging),
   Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08).

@@ -51,6 +51,24 @@ FIXES = {
     "ENCHANTED_SUGAR": ("Farming", 16), "ENCHANTED_SUGAR_CANE": ("Farming", 2560),
 }
 
+# What the source lacks: id to skill and XP, from the wiki page of the minion that makes it (2026-12-28). Only items whose
+# compacted form gives what its material gives; main() stops on any other. The overview page Minions has 1,536 for the two
+# enchanted mushroom blocks, the Mushroom Minion's own page 7,680.
+ADDED = {
+    "LOG_2": ("Foraging", 0.1),
+    "COPPER_INGOT": ("Mining", 0.3), "COPPER_BLOCK": ("Mining", 2.7),
+    "ENCHANTED_COPPER_INGOT": ("Mining", 48), "ENCHANTED_COPPER_BLOCK": ("Mining", 7680),
+    "INK_SACK": ("Fishing", 0.5), "ENCHANTED_INK_SACK": ("Fishing", 40), "ENCHANTED_INK_PUDDLE": ("Fishing", 6400),
+    "ENCHANTED_CLAY_BLOCK": ("Fishing", 2560), "WHIPPED_MAGMA_CREAM": ("Combat", 5120),
+    "ENCHANTED_WHEAT": ("Farming", 32), "ENCHANTED_HAY_BALE": ("Farming", 5120),
+    "ENCHANTED_GOLDEN_CARROT": ("Farming", 2560), "ENCHANTED_COOKIE": ("Farming", 5120),
+    "ENCHANTED_COOKED_RABBIT": ("Farming", 2560),
+    "ENCHANTED_HUGE_MUSHROOM_1": ("Farming", 7680), "ENCHANTED_HUGE_MUSHROOM_2": ("Farming", 7680),
+    "ENCHANTED_SUNFLOWER": ("Farming", 48), "COMPACTED_SUNFLOWER": ("Farming", 7680),
+    "MOONFLOWER": ("Farming", 0.3), "ENCHANTED_MOONFLOWER": ("Farming", 48), "COMPACTED_MOONFLOWER": ("Farming", 7680),
+    "WILD_ROSE": ("Farming", 0.3), "ENCHANTED_WILD_ROSE": ("Farming", 48), "COMPACTED_WILD_ROSE": ("Farming", 7680),
+}
+
 
 def compacted():
     """Item to (material, amount), for items crafted from one material alone."""
@@ -81,6 +99,14 @@ def main():
     if FIXES.keys() - rows.keys():
         raise ValueError(f"Fixed but gone: {sorted(FIXES.keys() - rows.keys())}")
     rows.update(FIXES)
+    if ADDED.keys() & rows.keys():
+        raise ValueError(f"The source has these by now: {sorted(ADDED.keys() & rows.keys())}")
+    rows.update(ADDED)
+    materials = compacted()
+    for item in ADDED.keys() & materials.keys():
+        raw, amount = materials[item]
+        if rows[item][0] != rows[raw][0] or abs(rows[item][1] - rows[raw][1] * amount) > 0.001 * rows[item][1]:
+            raise ValueError(f"{item} does not give what {amount:g} {raw} give")
     lines = [
         "# Skill XP one item gives when collected from a minion, before any boost. 0: gives none.",
         "# From tools/recipes/build_minion_xp.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
@@ -88,6 +114,7 @@ def main():
         "# MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.",
         "# Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.",
         "# Seven rows (pearls, Nether Wart, Sunflower, sugar) corrected from the wiki, see FIXES in the script.",
+        f"# {len(ADDED)} rows the source lacks added from the wiki, see ADDED in the script.",
         "# Not checked in the game by us, and items are missing.",
         "# id\tskill\txp"]
     lines += [f"{item}\t{skill}\t{xp:g}" if xp < 1e5 else f"{item}\t{skill}\t{xp:.0f}"

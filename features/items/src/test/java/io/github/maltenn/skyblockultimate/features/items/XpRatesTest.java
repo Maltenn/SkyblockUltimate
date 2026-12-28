@@ -83,7 +83,7 @@ class XpRatesTest {
 
     @Test
     void tableUsesTheIdsTheGameSends() {
-        assertEquals(225, MinionXpTable.size());
+        assertEquals(250, MinionXpTable.size());
         Map<String, Double> expected = Map.ofEntries(Map.entry("LOG:1", 0.1), Map.entry("RAW_FISH:3", 1.0),
                 Map.entry("INK_SACK:4", 0.1), Map.entry("DOUBLE_PLANT:5", 0.2), Map.entry("INK_SACK:3", 0.2),
                 Map.entry("ENCHANTED_COCOA", 32.0), Map.entry("CLAY_BALL", 0.1), Map.entry("CLAY", 0.4),
@@ -98,8 +98,35 @@ class XpRatesTest {
         expected.forEach((id, xp) -> assertEquals(xp, MinionXpTable.find(id).orElseThrow().xpPerItem(), id));
         assertTrue(MinionXpTable.find("CARROT").isEmpty());
         // What a minion makes and the table lacks stays for the first collection.
-        assertEquals(List.of("COPPER_INGOT", "DERELICT_ASHE", "INK_SACK", "LOG_2", "WOLF_TOOTH"), MinionTable.names().stream().map(MinionTable.Minion::product)
+        assertEquals(List.of("DERELICT_ASHE", "WOLF_TOOTH"), MinionTable.names().stream().map(MinionTable.Minion::product)
                 .filter(id -> MinionXpTable.find(id).isEmpty()).sorted().toList());
+    }
+
+    @Test
+    void addedProductsGiveWhatTheirMaterialGives() {
+        Map<String, List<String>> chains = Map.of("LOG_2", List.of("ENCHANTED_ACACIA_LOG"),
+                "COPPER_INGOT", List.of("ENCHANTED_COPPER_INGOT", "ENCHANTED_COPPER_BLOCK"),
+                "WHEAT", List.of("ENCHANTED_WHEAT", "ENCHANTED_HAY_BALE"),
+                "INK_SACK:3", List.of("ENCHANTED_COCOA", "ENCHANTED_COOKIE"),
+                "CLAY_BALL", List.of("ENCHANTED_CLAY_BALL", "ENCHANTED_CLAY_BLOCK"),
+                "MAGMA_CREAM", List.of("ENCHANTED_MAGMA_CREAM", "WHIPPED_MAGMA_CREAM"),
+                "DOUBLE_PLANT", List.of("ENCHANTED_SUNFLOWER", "COMPACTED_SUNFLOWER"),
+                "MOONFLOWER", List.of("ENCHANTED_MOONFLOWER", "COMPACTED_MOONFLOWER"),
+                "WILD_ROSE", List.of("ENCHANTED_WILD_ROSE", "COMPACTED_WILD_ROSE"));
+        chains.forEach((raw, made) -> {
+            var one = MinionXpTable.find(raw).orElseThrow();
+            double xp = one.xpPerItem();
+            for (String id : made) {
+                xp *= 160;
+                var rate = MinionXpTable.find(id).orElseThrow();
+                assertEquals(xp, rate.xpPerItem(), 0.01, id);
+                assertEquals(one.skill(), rate.skill(), id);
+                assertTrue(rate.base(), id);
+            }
+        });
+        // An Enchanted Ink Sac takes 80.
+        assertEquals(40, MinionXpTable.find("ENCHANTED_INK_SACK").orElseThrow().xpPerItem());
+        assertEquals(6400, MinionXpTable.find("ENCHANTED_INK_PUDDLE").orElseThrow().xpPerItem());
     }
 
     @Test

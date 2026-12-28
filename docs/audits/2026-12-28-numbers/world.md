@@ -78,7 +78,8 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 4. Coins and time of Kat's first three Megalodon steps. We show only the last.
 5. Training Weights: 5,500 minutes to +50 Strength comes from one mod.
 6. XP of one collected Enchanted Ender Pearl, Enchanted Nether Wart and Sunflower: the bar should say 6, 32 and 0.3 without boosts.
-7. Does a Poisonous Potato from a minion give XP? We say none, the wiki 0.1 Farming XP (16 for the enchanted one).
+7. Sponge, Rabbit Hide and mushroom block forms: our table and the wiki's overview say 20, 115 and 0.3, the minions' own pages 80, 32 and 2.7.
+8. Does a Poisonous Potato from a minion give XP? We say none, the wiki 0.1 Farming XP (16 for the enchanted one).
 
 ## Not reached
 
