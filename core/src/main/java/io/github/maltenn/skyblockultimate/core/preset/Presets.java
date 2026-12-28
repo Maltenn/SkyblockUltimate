@@ -55,7 +55,8 @@ public final class Presets {
     }
 
     /**
-     * Lays the player's preset under their settings. Once at the start, after the settings were loaded.
+     * Lays the player's preset under their settings. Once at the start, after the settings were loaded and before the
+     * first feature starts.
      *
      * @param newPlayer nothing was ever saved here. They start on Everything. Anybody else without a preset has a
      *     file from before there were any and keeps exactly what they see: that is Balanced
@@ -69,9 +70,9 @@ public final class Presets {
         begun = true;
         catalog = from;
         if (!settings.isStored(GLOBAL)) settings.set(GLOBAL, newPlayer ? EVERYTHING : BALANCED);
-        settings.onChange(GLOBAL, level -> lay());
-        areas.values().forEach(area -> settings.onChange(area, level -> lay()));
-        lay();
+        settings.onChange(GLOBAL, level -> relay());
+        areas.values().forEach(area -> settings.onChange(area, level -> relay()));
+        lay(); // no feature starts yet: what they need may not be there
     }
 
     /** The HUD that shows the preset's cards. */
@@ -131,6 +132,10 @@ public final class Presets {
         cards = Map.copyOf(shown);
         if (layout != null) layout.preset(cards);
         settings.preset(values);
+    }
+
+    private void relay() {
+        lay();
         switched.run();
     }
 

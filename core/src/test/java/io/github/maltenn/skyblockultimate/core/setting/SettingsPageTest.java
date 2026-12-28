@@ -952,7 +952,7 @@ class SettingsPageTest {
             var garden = page.presetPicker("garden");
             press(root, garden.levels(), 0);
             assertFalse(store.get(PLOTS), "off switches the area off, " + width);
-            assertTrue(says(root, "Only here"), "" + width);
+            assertTrue(says(root, "Only this area"), "" + width);
             page.undo();
             assertTrue(store.get(PLOTS));
             assertEquals("everything", store.get(io.github.maltenn.skyblockultimate.core.preset.Presets.GLOBAL));

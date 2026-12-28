@@ -482,6 +482,7 @@ public final class Bench {
         });
         presets.pick(level);
         presets.setLayout(game.hud().layout());
+        game.kernel().features().refresh();
         return game;
     }
 

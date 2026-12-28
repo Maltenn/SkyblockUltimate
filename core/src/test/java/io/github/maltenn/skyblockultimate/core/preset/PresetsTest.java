@@ -110,6 +110,7 @@ class PresetsTest {
     @Test
     void listenersHearOfWhatReadsDifferentlyAndOnlyOfThat() {
         presets.begin(false, catalog());
+        assertEquals(0, switched, "at the start the features are not there yet");
         var heard = new ArrayList<Object>();
         store.onChange(AT, heard::add);
         store.onChange(SHOPS, heard::add);

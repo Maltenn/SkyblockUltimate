@@ -2488,8 +2488,8 @@ public final class SettingsPage {
         PresetRow(PresetItem model) {
             this.model = model;
             SettingsCatalog.Area one = model.area();
-            String line = one == null ? "How much the mod shows. Your own changes stay"
-                    : presets.apart(one.module()) ? "Only here. Everywhere else " + PresetPicker.nameOf(presets.global())
+            String line = one == null ? "How much the mod shows"
+                    : presets.apart(one.module()) ? "Only this area"
                     : "Same as everywhere";
             picker = adopt(new PresetPicker(one == null ? "" : one.label(), one == null ? Presets.LEVELS : Presets.AREA_LEVELS,
                     one == null ? presets.global() : presets.level(one.module()), line, one == null ? 6 : INDENT_FEATURE,
