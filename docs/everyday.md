@@ -210,7 +210,8 @@ API estimate. Missing vote totals leave the lead unknown.
 **2nd brings** is the one perk the runner-up would have as minister (the one with the star on the ballot). `EZPZ, stands again` means that the
 leader has Long Term Investment, so his minister may stand in the next election with all perks. The row stays away while a special candidate
 is first or second: then there is no minister. It also stays away while second place has the same number as the first or the third (the tab
-list shows whole percent). Voting in year Y opens on Late
+list shows whole percent). Not shown: Diaz in second place with Long Term Investment among the perks would stand again too, which the wiki
+lists as a bug ([mayors.md](game/guides/mayors.md)). Voting in year Y opens on Late
 Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
 from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections); the card
 names it as the game does, by the year the ballot closes (`Derpy Y537` opens in Year 536).

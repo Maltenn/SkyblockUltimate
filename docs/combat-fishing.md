@@ -4410,7 +4410,8 @@ collects up to 32 sorted code points such as `U+E08A` until the profile changes.
 | `\uE088` | `timid` | Timid | Tim | — | order |
 
 Name tags in our recordings of December 2026 show twelve of the icons on mobs of that type: Airborne, Animal, Aquatic, Arcane, Arthropod,
-Construct, Elusive, Ender, Humanoid, Skeletal, Undead and Wither.
+Construct, Elusive, Ender, Humanoid, Skeletal, Undead and Wither. The list of another mod (Devonian, GPL-3.0: compared only, nothing taken)
+has all 25 in the same order.
 
 #### Settings
 
@@ -4465,6 +4466,7 @@ does not fit and the feature stays silent: a player with 5 claimed would otherwi
 gets nothing from this feature, and one whose 12 or 13 types fit both ways round waits for the next claim. What is left: a count read long ago that by
 chance equals the number of coloured icons, and a waiting type without the words "Click to claim", which then counts as open until it is claimed.
 Whether a kill from before the first talk counts is not known, nor whether SkyBlock Leveling counts a type from the kill or from the claim (both fit).
+Should it count from the kill, the number to claim is cut down to 0 and the reminder to claim never comes (`TypeBook.waiting`): silence, no wrong claim.
 Playtest step `new_mob_types`.
 
 ## Player tags (`combat.player_tags`)
