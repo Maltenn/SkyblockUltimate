@@ -1,7 +1,7 @@
 # What to do at each event
 
 > **Topic:** every SkyBlock event, when it runs and what is worth doing there · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 1 to 4) · Own guides: [mayors](mayors.md), [Diana](diana.md), [Hoppity's Hunt](hoppity.md), [Jacob's contests](jacobs-contests.md), [fishing](fishing.md), [foraging](foraging.md), [SkyBlock Level](skyblock-level.md)
-> **Checked:** 2026-12-27 (dates and mayor) · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
+> **Checked:** 2026-12-28 (dates and ballot) · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2026-10-14](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_14) (858918), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
@@ -24,7 +24,7 @@
 4. **The Grand Feast runs now, until 12-31 23:15 UTC,** because Finnegan is minister. Farm the four crops in season for Seasoning and Kernels. In other years the Harvest Feast lasts 31 hours.
 5. **Until 31 December only:** Jerry's Workshop is open all day, Einary sells the gift talismans, and Generow pays for gifting.
 6. **Year of the Witch** gives 105 SkyBlock XP but comes only every 62 days. The next starts on **4 January 2027**.
-7. **The rest depends on the mayor.** Read the perks when a term starts ([mayors](mayors.md)), then plan the year.
+7. **The rest depends on the mayor.** Voting runs until 12-31 23:15 UTC: Diaz leads, Diana does not stand ([mayors](mayors.md#the-ballot-of-year-534)). So no burrows in the next term, and the Grand Feast ends with this one.
 8. **Skip without regret:** the Traveling Zoo when you do not want its Legendary pet, and the Dark Auction below a few million coins.
 
 ## The next dates (UTC) *(ours)*
