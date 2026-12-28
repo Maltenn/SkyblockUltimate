@@ -231,6 +231,9 @@ public final class SidebarStyle {
                 drawn.list().replay(SIZER.begin(painter, drawn.width(), drawn.height(), drawn.width(), tall));
                 SIZER.end();
             }
+            if (live && VanillaStyle.host() != null && !theme.id().value().contains("vanilla")) {
+                VanillaStyle.host().runtime().seasonEdge(painter, drawn.width(), top);
+            }
             painter.popTransform();
         } finally {
             if (hypixel) {

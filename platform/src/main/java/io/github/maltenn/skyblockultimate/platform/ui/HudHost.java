@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
+import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -122,6 +123,24 @@ public final class HudHost {
         edge = value;
     }
 
+    private static final int DAY_TICKS = 1200;
+    private boolean seasonal;
+    private int dayTicks;
+    /** The day the card edges go by; a test puts its own here. */
+    public static java.util.function.Supplier<java.time.LocalDate> today = java.time.LocalDate::now;
+
+    /** Whether the card edges are dressed at a holiday. */
+    void setSeasonal(boolean value) {
+        seasonal = value;
+        dressForToday();
+    }
+
+    /** Looks at the calendar now; it does so once a minute by itself. */
+    public void dressForToday() {
+        dayTicks = 0;
+        runtime.setSeason(seasonal ? Season.on(today.get()) : null);
+    }
+
     /** Hides the real HUD, the scoreboard and chat included, while a screen of ours stands in for them. */
     void setStaged(boolean value) {
         staged = value;
@@ -203,6 +222,9 @@ public final class HudHost {
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
     public void tick(Minecraft client) {
         vanilla.tick(client);
+        if (seasonal && ++dayTicks >= DAY_TICKS) {
+            dressForToday();
+        }
         Appearance.setHighContrast(this, client.options.highContrast().get());
         safeColors.set(runtime.theme().safeColors());
         noFlashes.set(clock.reducedMotion() || client.options.hideLightningFlash().get());
