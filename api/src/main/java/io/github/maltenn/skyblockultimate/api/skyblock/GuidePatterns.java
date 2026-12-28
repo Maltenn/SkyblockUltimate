@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -13,6 +14,13 @@ public final class GuidePatterns {
     /** Source: SkyHanni CrystalNucleusChatFilter.kt, as {@code chat.channel.npc}; OBSERVED */
     public static final TextPattern NPC = TextPattern.anchored("chat.world.guide_npc", "[NPC] ",
             "\\[NPC] (?<npc>[A-Za-z0-9'. -]{1,32}?): .+", "[NPC] Mort: Good luck.", "[NPC] Bazaar Agent: Hello!");
+    /**
+     * What Ike says before he takes the player on: his question, and where he sends who has not talked to Michael.
+     * Source: no reference (the wiki's page on Ike); UNVERIFIED
+     */
+    public static final TextPattern IKE_NOT_YET = TextPattern.anchored("chat.world.guide_ike_not_yet", "[NPC] Ike: ",
+            "\\[NPC] Ike: (?:You heard what Michael said about Mob Types\\?|Then go talk to him, bro\\.)",
+            "[NPC] Ike: Then go talk to him, bro.", "[NPC] Ike: You heard what Michael said about Mob Types?");
     /** Source: SkyHanni SkillApi.kt skill.tab.*, as {@code tab.profile.skill}; OBSERVED */
     public static final TextPattern TAB_SKILL = TextPattern.of("tab.world.guide_skill",
             " *" + SKILL + " +(?<level>[0-9]{1,3}) *: *.+",
@@ -31,9 +39,14 @@ public final class GuidePatterns {
     public static final TextPattern KUUDRA_DOWN = TextPattern.anchored("chat.world.guide_kuudra_down", "KUUDRA DOWN!",
             "\\s*KUUDRA DOWN!\\s*", "KUUDRA DOWN!", "    KUUDRA DOWN!  ");
 
-    public static final List<TextPattern> ALL = List.of(NPC, TAB_SKILL, MENU_SKILL, SLAYER_STARTED, SLAYER_DONE, KUUDRA_DOWN);
+    public static final List<TextPattern> ALL = List.of(NPC, IKE_NOT_YET, TAB_SKILL, MENU_SKILL, SLAYER_STARTED, SLAYER_DONE, KUUDRA_DOWN);
 
     private GuidePatterns() {}
+
+    /** Whether this line of an NPC ({@link #NPC}) says that the talk has not happened yet, so it counts for nothing. */
+    public static boolean notYet(SkyblockState state, TextMatch said) {
+        return state.compiled(IKE_NOT_YET).matcher(said.text()).matches();
+    }
 
     /** {@code XIV} or {@code 14}. */
     public static int level(String token) {

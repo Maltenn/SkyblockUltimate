@@ -206,6 +206,40 @@ class GuidesTest {
         assertEquals("Talk to Farmer Rigby", step());
     }
 
+    /** Sienna and the Lumber Jack speak before the work is done, and no line we know says when it is: the player ticks. */
+    @Test
+    void aQuestThatBeginsWithATalkIsNotTickedByIt() {
+        type("first days");
+        next(2);
+        chat("[NPC] Lazy Miner: Hello!");
+        chat("[NPC] Farmer Rigby: Hello!");
+        assertEquals("Visit Smelter Sienna", step());
+        chat("[NPC] Smelter Sienna: Hello!");
+        assertEquals("Visit Smelter Sienna", step());
+        next(1);
+        tab("Info", "Area: Hub", "Skills:", " Combat 1: 50%");
+        assertEquals("Talk to the Librarian", step());
+        chat("[NPC] Master Librarian: Hello!");
+        assertEquals("Help the Lumber Jack", step());
+        chat("[NPC] Lumber Jack: Hello!");
+        assertEquals("Help the Lumber Jack", step());
+    }
+
+    /** The wiki: Ike asks about Michael first, and sends away who has not talked to him. */
+    @Test
+    void ikeCountsOnlyOnceHeTakesThePlayerOn() {
+        type("first days");
+        var guide = GuideCatalog.bundled().stream().filter(g -> g.id().equals("first_days")).findFirst().orElseThrow();
+        while (!step().equals("Talk to Ike")) next(1);
+        chat("[NPC] Ike: You heard what Michael said about Mob Types?");
+        chat("[NPC] Ike: Then go talk to him, bro.");
+        assertEquals("Talk to Ike", step());
+        chat("[NPC] Ike: You heard what Michael said about Mob Types?");
+        chat("[NPC] Ike: Not to flex, but I've seen enough films to know about every mob type in existence.");
+        assertEquals("Kill five mob types", step());
+        assertEquals(17, guide.steps().size());
+    }
+
     /** Progress is the id of the step to do: the steps of the older guide keep their order, so nobody skips one. */
     @Test
     void whoWasHalfwayThroughTheOlderGuideSkipsNothingOfIt() {

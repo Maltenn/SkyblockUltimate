@@ -111,7 +111,9 @@ public final class NewMobTypes implements Feature {
         });
         context.on(KillCredited.class, this::killed);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), GuidePatterns.NPC, said -> {
-            if (said.group("npc").equals("Ike") && !profile.isEmpty()) tracker.setLabel("met", "yes");
+            if (said.group("npc").equals("Ike") && !profile.isEmpty() && !GuidePatterns.notYet(state, said)) {
+                tracker.setLabel("met", "yes");
+            }
         }));
     }
 

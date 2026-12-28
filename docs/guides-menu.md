@@ -64,6 +64,7 @@ The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Ta
 The Living and Globulate charms are ticked off by hand: the sidebar may say "Colosseum" outside its gate, and the Château also needs the Rift Boat.
 New steps stand behind the older ones of a guide where they can: progress is the id of the step to do, so a step that moved back would be skipped by
 a player who was there (Farmer Rigby stays right after the Lazy Miner for that reason, though first-day.md walks to him later).
-That Ike speaks as `[NPC] Ike:` is taken from the way every other NPC talks. What five mob types pay comes from one wiki page, so that step
+Smelter Sienna and the Lumber Jack speak before their work is done and no line we know says when it is, so the player ticks those two steps.
+That Ike speaks as `[NPC] Ike:`, and his two lines before he takes the player on (they tick nothing), are from the wiki alone. What five mob types pay comes from one wiki page, so that step
 ends with Combat VIII, whatever it came from.
 Whether a second dig after a creature counts as a burrow in chat is not known either, so that step waits for the end of the chain.

@@ -359,6 +359,15 @@ class NewMobTypesTest {
     }
 
     @Test
+    void whoWasSentToMichaelHasNotMetIke() {
+        game.accept(new Facts.Chat(GameText.of("[NPC] Ike: You heard what Michael said about Mob Types?"), false));
+        game.accept(new Facts.Chat(GameText.of("[NPC] Ike: Then go talk to him, bro."), false));
+        tasks(0);
+        game.ticks(200);
+        assertEquals(1, said().size(), said().toString());
+    }
+
+    @Test
     void whoMetIkeIsNotSentToHim() {
         game.accept(new Facts.Chat(GameText.of("[NPC] Ike: Hello!"), false));
         tasks(0);

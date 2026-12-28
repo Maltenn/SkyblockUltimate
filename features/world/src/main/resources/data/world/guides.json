@@ -53,7 +53,6 @@
           "title": "Visit Smelter Sienna",
           "text": ["Mine about 120 coal beside her", "Craft a Smelting Talisman, show it to her", "Opens the Golemforge"],
           "at": {"island": "hub", "kind": "npc", "name": "Smelter Sienna"},
-          "done": {"type": "npc", "name": "Smelter Sienna"},
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
@@ -77,7 +76,6 @@
           "title": "Help the Lumber Jack",
           "text": ["Talk to him first, then cut 20 oak logs", "He pays coins, so bank them next"],
           "at": {"island": "hub", "kind": "npc", "name": "Lumber Jack"},
-          "done": {"type": "npc", "name": "Lumber Jack"},
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
