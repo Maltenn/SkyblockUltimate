@@ -41,7 +41,7 @@ final class FactoryCards {
 
     /** @param barn an extra row, or null */
     static Element panel(Ranking r, long limit, Element barn) {
-        if (r.best() == null) return barn == null ? Element.EMPTY : Ui.card(Ui.header("Chocolate Factory"), List.of(barn));
+        if (r.plan().rows().isEmpty()) return barn == null ? Element.EMPTY : Ui.card(Ui.header("Chocolate Factory"), List.of(barn));
         var lines = new ArrayList<Element>();
         int count = (int) Math.min(limit, r.plan().rows().size());
         for (int index = 0; index < count; index++) {
@@ -64,6 +64,7 @@ final class FactoryCards {
         if (barn != null) lines.add(barn);
         timers(r, lines, true);
         var hints = new ArrayList<String>();
+        if (r.best() == null) hints.add("nothing pays back before you prestige");
         if (!r.plan().tower()) hints.add("without the Time Tower");
         if (!r.plan().reading().checked()) hints.add("rates may be off");
         if (r.plan().unread() > 0) hints.add(r.plan().unread() + " not read");
@@ -119,7 +120,8 @@ final class FactoryCards {
             if (row.upgrade().slot() != slot) continue;
             lines.add(new TooltipLine("+" + number(row.gain()) + " per second · pays back "
                     + duration(row.payback()), TooltipLine.AQUA));
-            lines.add(new TooltipLine(row == r.best() ? "Best upgrade" : row == r.buyNow()
+            if (r.late(row)) lines.add(new TooltipLine("Does not pay back before you prestige", TooltipLine.GOLD));
+            else lines.add(new TooltipLine(row == r.best() ? "Best upgrade" : row == r.buyNow()
                     ? "Best you can afford" : Math.round(100 * r.best().seconds() / row.seconds()) + "% of best",
                     TooltipLine.GREEN));
             Long wait = r.in(row);

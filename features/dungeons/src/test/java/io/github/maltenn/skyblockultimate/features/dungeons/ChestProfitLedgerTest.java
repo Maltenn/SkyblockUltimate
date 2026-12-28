@@ -118,16 +118,17 @@ class ChestProfitLedgerTest {
         assertEquals("Wood", ranking.best().tier());
         assertEquals("Gold", ranking.second().tier());
         assertEquals("1k+", ChestProfitCard.profit(ranking.rows().getLast()));
-        for (long margin : List.of(80L, 81L)) {
+        // A second chest takes a key, and a key is bought: 20, not the 10 a sale brings.
+        for (long margin : List.of(70L, 71L)) {
             var options = new Options(true, false, true, true, true, margin);
-            assertEquals(margin == 80, rank(chests, quotes, options).second() != null);
+            assertEquals(margin == 70, rank(chests, quotes, options).second() != null);
         }
         assertNull(rank(List.of(chest("Wood", 110, "Apple")), quotes, Options.DEFAULT).best());
         var opened = new Chest("Gold", List.of(drop("Apple x3")), 0, false, true, false);
         var remaining = rank(List.of(opened, chests.get(1)), quotes, Options.DEFAULT);
-        assertEquals(80, remaining.best().profit());
+        assertEquals(70, remaining.best().profit());
         assertEquals(remaining.best(), remaining.second());
-        var strict = new Options(true, false, true, true, true, 81);
+        var strict = new Options(true, false, true, true, true, 71);
         assertNull(rank(List.of(opened, chests.get(1)), quotes, strict).second());
     }
 
@@ -136,11 +137,19 @@ class ChestProfitLedgerTest {
         prices.averageBin("A", 99, 60);
         var used = new Chest("Wood", List.of(drop("Apple")), 0, true, false, true);
         var ranking = rank(List.of(used), quotes, Options.DEFAULT);
-        assertEquals(0, ranking.rows().getFirst().profit());
+        assertEquals(-30, ranking.rows().getFirst().profit(), "60 for the apple, 20 for the key, 70 for the feather");
+        assertEquals(20, ranking.rows().getFirst().key());
+        assertEquals(70, ranking.rows().getFirst().feather());
+        assertEquals(70, ranking.featherPrice());
         assertFalse(ranking.hint(ranking.rows().getFirst(), 100, true));
         var off = new Options(false, true, false, false, false, 0);
         var direct = rank(List.of(used), market(prices, off), off);
         assertEquals(80, direct.best().profit());
+        // A profile that cannot trade buys neither.
+        prices.npc("A", 25);
+        var own = rank(List.of(used), market(prices, Options.DEFAULT, true, io.github.maltenn.skyblockultimate.api.price.SaleFees.NONE),
+                Options.DEFAULT);
+        assertEquals(25, own.best().profit());
         var plain = rank(List.of(chest("Gold", 0, "Apple", "Undead Essence x10")), quotes, off);
         assertEquals(60, plain.best().profit());
         assertTrue(plain.hint(plain.best(), 61, true));

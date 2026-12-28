@@ -99,7 +99,7 @@ With `axe_only` on, the paused card hides when you put the axe away. Switch `coi
 and `xp` off to hide those rows. `price_source` defaults to `auto`: instant Bazaar sale,
 or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation). `insta_sell`,
 `sell_order` and `npc` fix it. Missing Bazaar prices fall back to NPC. Only priced woods
-contribute, at current base-log prices. With NPC prices `+` marks a total that misses a wood.
+contribute. A log counts as 1/160 of the enchanted log it is sold as, and never less than an NPC pays. With NPC prices `+` marks a total that misses a wood.
 
 Use `/sbu tracker reset foraging_wood` to restart. The tracker keeps `logs`,
 `logs_<type>` and `xp` across island trips. Active rates need one active minute

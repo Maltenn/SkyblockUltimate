@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -51,6 +52,7 @@ public final class Stonks implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private Prices prices;
+    private BazaarTax tax;
     private Election election;
     private ValuePublisher<Long> seconds, bid, position, bestProfit;
     private ValuePublisher<StonksCard> card;
@@ -73,6 +75,7 @@ public final class Stonks implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         election = context.service(Election.class);
         values = context.service(Values.class);
         help = context.own(context.service(HelpOffers.class).open(owner));
@@ -95,6 +98,7 @@ public final class Stonks implements Feature {
         context.own(chat.on(owner, StonksPatterns.RAISED, match -> confirmation(match, true)));
         context.on(MenuChanged.class, e -> menu(e.menu().orElse(null)));
         context.on(PricesUpdated.class, e -> reprice());
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> reprice()));
         context.on(ElectionUpdated.class, e -> tick());
         context.own(settings.onChange(HUD, ignored -> tick()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
@@ -177,7 +181,7 @@ public final class Stonks implements Feature {
 
     private void reprice() {
         if (ranks.isEmpty() && panel == StonksPanel.EMPTY) return;
-        panel = StonksPanel.build(ranks, prices);
+        panel = StonksPanel.build(ranks, prices, tax.rate());
         if (panel.best() == null) bestProfit.clear();
         else bestProfit.set(panel.best());
     }

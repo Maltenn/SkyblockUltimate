@@ -25,7 +25,7 @@ final class MinionStorageCard {
      * @param fuel what a Lava Bucket in the empty fuel slot brings in
      */
     record Around(Optional<String> makes, boolean plain, Optional<MinionChests.Chest> chest, boolean unread,
-                  boolean unknown, double mainItems, Optional<MinionPayback> next, Optional<Fuel> fuel) {}
+                  boolean unknown, double mainItems, Optional<MinionPayback> next, Optional<Fuel> fuel, boolean taxed) {}
 
     record Fuel(double perDay, double days) {}
 
@@ -66,6 +66,10 @@ final class MinionStorageCard {
         around.next().ifPresent(next -> payback(rows, next));
         around.fuel().ifPresent(fuel -> rows.add(Ui.row("Add Lava Bucket",
                 "+" + Format.coins(fuel.perDay()) + "/day · " + days(fuel.days()))));
+        // The Coins row above is at the price, so say why these come out a little lower.
+        if (around.taxed() && (around.fuel().isPresent() || around.next().filter(n -> n.days().isPresent()).isPresent())) {
+            rows.add(Ui.hint("Payback after tax"));
+        }
         if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));
         if (missing > 0 && !xp.totals().isEmpty()) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
         if (around.plain() && output.actionsPerHour() > 0) rows.add(Ui.hint("Tier speed, without fuel"));

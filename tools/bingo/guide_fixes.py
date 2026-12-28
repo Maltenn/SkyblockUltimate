@@ -61,9 +61,15 @@ GOAL = {
     "Sugar Cane Collector": [GARDEN_AXE],
     "Melon Collector": [(" You might want to save some copper to enchant the axe with Sunder.", "")],
     "Dirty Reforger": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge a weapon with it.", SAND.format("a weapon"))],
+    # Lapis Armor is crafted since 0.28 and no longer drops: docs/game/guides/mining-chapters.md.
+    "Lapis Warrior": [("Optimally you want to use a weapon with Luck 5+ and Looting 3+ and aim for good magic find. Grab the Century Cakes "
+                       "for +1 Magic Find for 2 days.", "Lapis Armor no longer drops. Craft it at Mining 5: each Prospector Armor piece "
+                       "plus 4 Enchanted Lapis Lazuli, 16 in all.")],
     "Ferocious": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge an uncommon+ rarity weapon with it.",
                    SAND.format("an uncommon+ rarity weapon"))],
 }
+# How hard a goal is now. The Bottle of Sand takes about 76,800 sand at Sand IX: docs/game/guides/bingo.md, "Traps".
+DIFFICULTY = {"Dirty Reforger": "hard", "Ferocious": "hard"}
 # For every goal.
 ALL = [("(25 copper)", "(25 Brass)"), ("Copper from Visitors", "Brass from Visitors"), ("grant more Copper", "grant more Brass")]
 
@@ -75,10 +81,14 @@ def fix(goal, text):
     return text
 
 
+def difficulty(goal, old):
+    return DIFFICULTY.get(goal, old)
+
+
 if __name__ == "__main__":
     lines = OUT.read_text(encoding="utf8").splitlines()
     for i, line in enumerate(lines):
         if not line.startswith("#"):
             cells = line.split("\t")
-            lines[i] = "\t".join([*cells[:4], *(fix(cells[1], c) for c in cells[4:])])
+            lines[i] = "\t".join([*cells[:2], difficulty(cells[1], cells[2]), cells[3], *(fix(cells[1], c) for c in cells[4:])])
     OUT.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")

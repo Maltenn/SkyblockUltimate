@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ComposterUpgradeSheet.*;
 
@@ -20,8 +21,9 @@ record ComposterPayback(List<Result> ranked, ComposterQuote quote, long hours, b
     }
 
     static ComposterPayback calculate(ComposterUpgradeSheet sheet, Prices prices, ComposterQuote quote,
-                                      boolean order, boolean countBrass, long hours) {
-        double rate = countBrass ? VisitorQuote.best(prices).map(VisitorQuote.Exchange::rate)
+                                      boolean order, boolean countBrass, long hours,
+                                      VisitorQuote.Fees fees) {
+        double rate = countBrass ? VisitorQuote.best(prices, fees).map(VisitorQuote.Exchange::rate)
                 .filter(Double::isFinite).orElse(0d) : 0;
         var rows = new ArrayList<Result>();
         var current = sheet.math();
@@ -71,8 +73,12 @@ record ComposterPayback(List<Result> ranked, ComposterQuote quote, long hours, b
         return id.isEmpty() ? Double.NaN : priceOf(prices, id.get(), order);
     }
 
-    /** Coins for one, NaN when neither the Bazaar nor the auction house has it. */
+    /** Coins for one, NaN when neither the Bazaar nor the auction house has it. Without them, what an NPC pays for it. */
     static double priceOf(Prices prices, String id, boolean order) {
+        if (prices.valuation() == Valuation.NPC) {
+            double npc = prices.npcSell(id).orElse(0);
+            return npc > 0 ? npc : Double.NaN;
+        }
         double bazaar = (order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(0);
         if (Double.isFinite(bazaar) && bazaar > 0) return bazaar;
         double bin = prices.lowestBin(id).orElse(0);

@@ -153,4 +153,15 @@ class CraftPlannerTest {
         held.put("C", new Stock(64, "?", ""));
         assertEquals("open your sacks once", planner(Valuation.MARKET).presets(recipe, PinList.parse("64")).rows().getFirst().status());
     }
+
+    @Test
+    void theForgeAsksForCoinsToo() {
+        // Divan's Drill costs 50M at the Forge besides its materials.
+        var drill = new Recipe(item("Drill"), 1, List.of(input("Alloy", 1)), false, true, 50_000_000);
+        book.save(new Saved(drill, 1, Map.of()));
+        prices.put("Alloy_ID", 300_000_000d);
+        assertEquals(350_000_000, plan("Drill", 0).cost().coins().orElse(0));
+        held.put("Alloy", new Stock(1, "", ""));
+        assertEquals(50_000_000, plan("Drill", 0).cost().coins().orElse(0));
+    }
 }

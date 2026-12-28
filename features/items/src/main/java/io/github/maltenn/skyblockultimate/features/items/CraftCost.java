@@ -121,9 +121,20 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         var sell = prices.bazaarSell(key);
         if (sell.isPresent()) return sell.getAsDouble() * count * (1 - tax / 10000.0);
         var clean = prices.cleanBin(key);
-        var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : prices.lowestBin(key);
+        var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : usual(prices, key);
         return ListingQuote.quote(bin, OptionalDouble.empty(), OptionalDouble.empty(),
                 count, true, false, "exact", 0, claim).net();
+    }
+
+    /** The lowest BIN, but no more than it usually is: a single dear listing is nobody's price. */
+    static OptionalDouble usual(Prices prices, String key) {
+        var lowest = prices.lowestBin(key);
+        if (lowest.isEmpty()) return lowest;
+        for (int days : new int[]{3, 1}) {
+            double median = prices.averageBin(key, days).orElse(0);
+            if (median > 0) return OptionalDouble.of(Math.min(median, lowest.getAsDouble()));
+        }
+        return lowest;
     }
 
     private void publish(String key) {

@@ -86,6 +86,14 @@ class HollowsVeinsTest {
         assertEquals(List.of(), game.alerts());
     }
 
+    /** Jasper lies only in Fairy Grottos (crystal-hollows.md), and a grotto is no zone: a choice for it could show nothing. */
+    @Test void noChoiceForAGemThatIsNeverRemembered() {
+        area("mini1A", "Fairy Grotto");
+        mine("minecraft:magenta_stained_glass", 0);
+        assertTrue(command("count").startsWith("No veins remembered yet"));
+        assertFalse(FILTER.choices().contains("jasper"));
+    }
+
     @Test void warpsAndCommands() {
         mine(RED, 0);
         enter("mini1A");

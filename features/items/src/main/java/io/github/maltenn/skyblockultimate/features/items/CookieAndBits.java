@@ -11,7 +11,10 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -19,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -40,7 +44,9 @@ public final class CookieAndBits implements Feature {
     public void activate(FeatureContext context) {
         CookieBuff.READING.join(context);
         Prices prices = context.service(Prices.class);
-        context.own(context.service(Tooltips.class).add(context.featureId(), item -> coinsPerBit(item, prices)));
+        Values values = context.service(Values.class);
+        context.own(context.service(Tooltips.class).add(context.featureId(), item -> coinsPerBit(item, prices,
+                BazaarTax.points(values), AuctionFees.claimRate(values))));
         context.own(context.service(Hud.class).add(HudWidget.builder("items.cookie_bits")
                 .name("hud.items.cookie_bits")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
@@ -71,7 +77,9 @@ public final class CookieAndBits implements Feature {
                 Ui.itemRow(BITS_ICON, "Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
     }
 
-    static List<TooltipLine> coinsPerBit(SkyblockItem item, Prices prices) {
+    /** What is left of the sale after tax and fees. Nothing on Ironman, where an item from the shop is not for sale. */
+    static List<TooltipLine> coinsPerBit(SkyblockItem item, Prices prices, long tax, double claim) {
+        if (prices.valuation() == Valuation.NPC) return List.of();
         List<String> lore = item.lore();
         for (int i = 0; i + 1 < lore.size(); i++) {
             if (!ItemMatches.matches(EssencePatterns.LABEL, lore.get(i).strip(), "Cost")) {
@@ -86,7 +94,10 @@ public final class CookieAndBits implements Feature {
             if (bits <= 0 || value.isEmpty()) {
                 return List.of();
             }
-            double stack = value.getAsDouble() * Math.max(1, item.count());
+            int count = Math.max(1, item.count());
+            double sale = CraftCost.sale(prices, tax, claim, prices.priceKey(item), count);
+            // Without a market an NPC still buys it, without a fee.
+            double stack = sale > 0 ? sale : value.getAsDouble() * count;
             return List.of(new TooltipLine("Coins per Bit: " + Format.coins(stack / bits),
                     TooltipLine.AQUA));
         }

@@ -38,6 +38,8 @@ final class CompassSolver {
 
     private static final List<Zone> ZONES = List.of(
             new Zone(202, 824, 31, 64, 202, 824, "Khazad-dum"),
+            // With all five crystals found the compass points here. The four zones meet in its middle.
+            new Zone(473, 553, 64, 189, 473, 553, "Crystal Nucleus"),
             new Zone(202, 512, 64, 189, 202, 512, "Jungle"),
             new Zone(512, 824, 64, 189, 202, 512, "Mines of Divan"),
             new Zone(202, 512, 64, 189, 512, 824, "Goblin"),

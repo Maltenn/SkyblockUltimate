@@ -41,10 +41,10 @@ class DianaGearPlanTest {
         book.read("storage/crown", Piece.named("CROWN_OF_AVARICE", "Crown"), 1);
         var rows = DianaGearPlan.build(book, new DianaGearMath(100d, 30d, Rarity.LEGENDARY), null,
                 new DianaGearPlan.Options(Valuation.NPC, "gain", 0, Set.of()), id -> fail("NPC quote")).rows();
-        assertEquals("GRIFFIN;5", rows.getFirst().id());
-        assertNull(rows.getFirst().percent());
         assertEquals(2, rows.size());
-        assertEquals("FOUR_EYED_FISH", rows.getLast().id());
+        assertEquals("FOUR_EYED_FISH", rows.getFirst().id());
+        assertEquals("GRIFFIN;5", rows.getLast().id(), "67M of upgrade stones without a known gain are no next step");
+        assertNull(rows.getLast().percent());
     }
 
     @Test void unknownReplacementThenMenuAndItemPrecedence() {

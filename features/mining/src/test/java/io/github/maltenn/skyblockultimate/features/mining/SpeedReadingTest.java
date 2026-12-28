@@ -29,7 +29,8 @@ class SpeedReadingTest {
         assertEquals(0, SpeedReading.lapidary(tool, false));
         for (var row : BlockTable.ROWS) {
             long expected = row.gem().isPresent() ? 1855 :
-                    List.of("Tungsten", "Umber").contains(row.name()) ? 1250 : 1000;
+                    List.of(BlockTable.Category.MITHRIL, BlockTable.Category.TITANIUM, BlockTable.Category.GLACITE_METAL)
+                            .contains(row.category()) ? 1250 : 1000;
             assertEquals(expected, SpeedReading.effective(1000, row, 141, lapidary, 50).total(), row.name());
         }
     }

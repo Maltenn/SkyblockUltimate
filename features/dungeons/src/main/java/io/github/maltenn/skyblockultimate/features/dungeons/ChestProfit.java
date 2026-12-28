@@ -13,8 +13,11 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -126,6 +129,8 @@ public final class ChestProfit implements Feature {
         }));
         context.on(MenuChanged.class, event -> change(event.menu().orElse(null)));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
+        for (var fee : List.of(BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT))
+            context.own(values.observe(fee, ignored -> invalidate(context)));
         for (var setting : List.of(PANEL, BREAKDOWN, HOVER, SLOT_MARKS, ESSENCE, PRICE, STEADY_PRICES,
                 KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, KEEP_FROM, FEATHERS, FAVORITES, ALERT_VALUE)) {
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
@@ -236,8 +241,9 @@ public final class ChestProfit implements Feature {
         if (menu == null || (current == null && !menu.type().equals("dungeon_rewards"))) return;
         var options = options(settings);
         npc = npc(prices, settings.get(PRICE));
-        var ranking = rank(tally.values(), market(prices, options, npc), options);
-        claims.see(ranking.rows());
+        var ranking = rank(tally.values(), market(prices, options, npc, SaleFees.of(values)), options);
+        // The choice counts what a sale leaves; the tracker takes loot at its price, like every other one.
+        claims.see(rank(tally.values(), market(prices, options, npc, SaleFees.NONE), options).rows());
         var favorites = new RareRewardList(settings.get(FAVORITES));
         var starred = tally.values().stream().flatMap(c -> c.drops().stream()).filter(d -> favorites.rare(d.name(), OptionalDouble.empty(), 0))
                 .map(ChestProfitReader.Drop::label).collect(Collectors.toSet());

@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from guide_fixes import fix
+from guide_fixes import difficulty, fix
 
 FILE = "constants/Bingo.json"
 SINCE = "2025-01-01T00:00:00Z"
@@ -59,7 +59,7 @@ def main():
                 continue  # Censored in the source, so it cannot match the menu.
             if key in found or not guide or tip["difficulty"] not in ("Easy", "Medium", "Hard"):
                 continue
-            found[key] = (tip["difficulty"].lower(), month, fix(key[1], clean(tip["note"])), fix(key[1], guide))
+            found[key] = (difficulty(key[1], tip["difficulty"].lower()), month, fix(key[1], clean(tip["note"])), fix(key[1], guide))
     rows = ["# SkyHanniStudios/SkyHanni-REPO " + FILE + ", commit " + commit + " and its history since " + SINCE[:10],
             "# https://github.com/SkyHanniStudios/SkyHanni-REPO, MIT, Copyright (c) 2022 hannibal2 (bingo_guides.LICENSE.txt)",
             "# Changed: newest text per goal, joined to one line, sentences about mods, videos and private islands left out.",

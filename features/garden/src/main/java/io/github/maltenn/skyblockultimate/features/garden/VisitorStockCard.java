@@ -45,7 +45,7 @@ final class VisitorStockCard {
                 var plan = row.plan();
                 long buy = plan.rawMissing().values().stream().mapToLong(Long::longValue).sum();
                 if (plan.craftableNow()) lines.add(Ui.chip("You can craft it", Tone.SUCCESS));
-                else if (buy > 0) lines.add(Ui.row("Buy to craft", GardenHud.compact(buy) + (buy == 1 ? " item" : " items")));
+                else if (buy > 0) lines.add(Ui.row("Missing to craft", GardenHud.compact(buy) + (buy == 1 ? " item" : " items")));
                 if (cost && plan.complete()) savings(lines, plan.buyCost() - plan.craftCost());
             }
             if (!visitor.stale() && !row.shared().isEmpty()) hint = "Shared with " + row.shared();
@@ -80,7 +80,7 @@ final class VisitorStockCard {
         }
         if (result.shopping().size() > limit) lines.add(Ui.hint("+" + (result.shopping().size() - limit) + " more"));
         if (!result.raw().isEmpty()) {
-            lines.add(Ui.chip("Buy to craft", Tone.ACCENT));
+            lines.add(Ui.chip("Missing to craft", Tone.ACCENT));
             result.raw().entrySet().stream().limit(limit).forEach(entry -> {
                 var line = Ui.row(entry.getKey(), "×" + entry.getValue(), Tone.ACCENT);
                 lines.add(line);
@@ -117,7 +117,7 @@ final class VisitorStockCard {
         long ready = result.visitors().values().stream().filter(Visitor::craftable).count();
         if (ready > 0) lines.add(Ui.chip("Craft for " + ready + (ready == 1 ? " visitor" : " visitors"), Tone.SUCCESS));
         if (!result.raw().isEmpty()) {
-            lines.add(Ui.header("Buy for crafting"));
+            lines.add(Ui.header("Missing for crafting"));
             result.raw().entrySet().stream().limit(limit)
                     .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + grouped(e.getValue()))));
             if (result.raw().size() > limit) lines.add(Ui.hint("+" + (result.raw().size() - limit) + " more"));

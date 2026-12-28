@@ -218,7 +218,7 @@ public final class Bingo implements Feature {
         return sheet.personal().filter(g -> !g.done())
                 .sorted(Comparator.comparing((BingoGoal g) -> !pins.contains(g.name()))
                         .thenComparing(BingoGoal::hidden)
-                        .thenComparing(g -> BingoGuides.find(g).map(BingoGuides.Guide::difficulty)
+                        .thenComparing(g -> BingoGuides.find(g).map(BingoGuides.Guide::rank)
                                 .orElse(BingoGuides.Difficulty.MEDIUM))
                         .thenComparing(BingoGoal::slot)).toList();
     }
@@ -259,7 +259,8 @@ public final class Bingo implements Feature {
         if (open.isEmpty()) return null;
         BingoGoal first = open.getFirst();
         var guide = BingoGuides.find(first);
-        String how = guide.map(g -> first.hidden() ? "Back then: " + g.was() : g.month() + ": " + g.how()).orElse("");
+        String how = guide.map(g -> first.hidden() ? "Back then: " + g.was()
+                : g.month() + (g.otherAmount() ? ", for " + g.was() : "") + ": " + g.how()).orElse("");
         long hint = sheet.nextHint() - clock.millis();
         return new BingoCard(sheet.done(), sheet.total(), open.stream().map(this::line).toList(), how,
                 sheet.nearest().map(n -> n.line().label() + " · " + bonus(n)).orElse(""),

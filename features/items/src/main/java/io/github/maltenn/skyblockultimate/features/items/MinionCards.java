@@ -40,8 +40,10 @@ final class MinionCards {
                     part.have() >= part.need() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (details) {
+            // Without a price (Ironman, for one) nothing says it can be bought: it is what is missing.
+            String missing = u.coins().isPresent() ? "Buy" : "Needs";
             u.buy().entrySet().stream().limit(3).forEach(e ->
-                    body.add(Ui.row("Buy", names.apply(e.getKey()) + " ×" + amount(e.getValue()))));
+                    body.add(Ui.row(missing, names.apply(e.getKey()) + " ×" + amount(e.getValue()))));
         }
         var price = price(u, purse);
         if (price != Element.EMPTY) body.add(price);

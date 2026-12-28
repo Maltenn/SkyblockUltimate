@@ -33,9 +33,10 @@ class CroesusKeysTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> time, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.warp("mini1", "dungeon_hub", "Apple", PROFILE);
         game.services().setInventory(match -> match.test(PuzzleStatusTest.item(DungeonStock.KEY)));
-        game.prices().name("APPLE", "Apple").lowestBin("APPLE", 1000).name("GEM", "Gem").lowestBin("GEM", 5000)
+        game.prices().name("APPLE", "Apple").bazaar("APPLE", 1000, 1000).name("GEM", "Gem").bazaar("GEM", 5000, 5000)
                 .bazaar("DUNGEON_CHEST_KEY", 300, 300);
     }
 
@@ -103,6 +104,19 @@ class CroesusKeysTest {
         settings.set(ChestProfit.KEY_ADVICE, false);
         page("Croesus", taken(10, "Finch"), taken(11, "River"));
         assertTrue(marked(10) && marked(11), "no advice wanted");
+    }
+
+    /** An apple for 1,000 in a chest for 690: 10 coins over the key before the Bazaar tax, 2.50 short of it after. */
+    @Test
+    void theMarkCountsWhatASaleCosts() {
+        page("Croesus", taken(10, "Finch"));
+        look(10, "690 Coins");
+        page("Croesus", taken(10, "Finch"));
+        assertTrue(marked(10));
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 125L);
+        look(10, "690 Coins");
+        page("Croesus", taken(10, "Finch"));
+        assertFalse(marked(10));
     }
 
     @Test

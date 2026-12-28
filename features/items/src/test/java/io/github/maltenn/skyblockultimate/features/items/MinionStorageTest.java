@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -157,6 +158,28 @@ class MinionStorageTest {
         game.kernel().settings().set(PAYBACK, true);
         game.accept(new Facts.MenuClosed(1));
         assertTrue(values.get(PAYBACK_DAYS).isEmpty());
+    }
+
+    /** A tier and a bucket are paid back by what a sale leaves; the Coins row stays at the price. */
+    @Test
+    void paybackCountsIncomeAfterTheBazaarTax() {
+        var settings = game.kernel().settings();
+        settings.set(BazaarTax.SETTING, 0L);
+        game.prices().bazaar("COBBLESTONE", 2, 1).bazaar("ENCHANTED_COBBLESTONE", 400, 390).npc("COBBLESTONE", 1);
+        open();
+        double untaxed = values.get(PAYBACK_DAYS).orElseThrow();
+        double coins = values.get(COINS).orElseThrow();
+        assertFalse(text(-1).contains("after tax"), text(-1));
+        settings.set(BazaarTax.SETTING, 200L);
+        open();
+        assertEquals(untaxed / 0.98, values.get(PAYBACK_DAYS).orElseThrow(), 1e-6);
+        assertEquals(coins, values.get(COINS).orElseThrow(), "the Coins row is at the price");
+        assertTrue(text(-1).contains("Payback after tax"), text(-1));
+        settings.set(PRICE, "npc");
+        assertEquals(untaxed, values.get(PAYBACK_DAYS).orElseThrow(), 1e-6, "an NPC takes no tax");
+        assertEquals(coins, values.get(COINS).orElseThrow());
+        assertFalse(text(-1).contains("after tax"), text(-1));
+        game.accept(new Facts.MenuClosed(1));
     }
 
     private String withFuel(String id, String name) {
@@ -331,6 +354,15 @@ class MinionStorageTest {
         game.kernel().events().post(new BlockUsed("minecraft:chest", new Vec3(11, 70, 10), now));
         game.accept(new Facts.MenuOpened(1, GameText.of(title), 27));
         game.accept(new Facts.MenuContents(1, List.of(slots)));
+    }
+
+    @Test
+    void aSvenMinionIsNotSaidToMakeWolfTeeth() {
+        game.prices().name("WOLF_TOOTH", "Wolf Tooth").bazaar("WOLF_TOOTH", 300, 290);
+        minion("Sven Minion V", stack(3, "", 1));
+        assertTrue(values.get(COINS).isEmpty());
+        assertTrue(values.get(MINUTES).isEmpty());
+        assertFalse(text(-1).contains("Wolf Tooth"), text(-1));
     }
 
     @Test

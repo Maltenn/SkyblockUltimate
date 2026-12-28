@@ -337,6 +337,15 @@ public final class Breakpoints implements Feature {
         return String.join("\n", lines);
     }
 
+    /** Strong Arm is in this tier: below it there is nothing to read. */
+    private static final long STRONG_ARM_TIER = 8;
+
+    /** While no tier was read, only the Glacite metals say that the player is far enough: Mithril is mined from tier 1 on. */
+    private boolean strongArmPossible(BlockTable.Row row) {
+        return values.get(Hotm.TIER).map(tier -> tier >= STRONG_ARM_TIER)
+                .orElse(row.category() == BlockTable.Category.GLACITE_METAL);
+    }
+
     private Card calculate(BlockTable.Row row) {
         return calculate(row, tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE));
     }
@@ -346,7 +355,7 @@ public final class Breakpoints implements Feature {
         int pro = SpeedReading.perk(tree, "Professional", settings.get(PROFESSIONAL));
         int arm = SpeedReading.perk(tree, "Strong Arm", settings.get(STRONG_ARM));
         boolean missing = (row.gem().isPresent() && pro < 0)
-                || (row.category() == BlockTable.Category.GLACITE_METAL && arm < 0);
+                || (SpeedReading.dwarvenMetal(row) && arm < 0 && strongArmPossible(row));
         var reading = SpeedReading.effective(base, row, pro, SpeedReading.lapidary(tool, settings.get(LAPIDARY)), arm);
         int power = tool.map(SpeedReading::power).orElse(-1);
         int shortfall = power < 0 ? -1 : Math.max(0, row.breakingPower() - power);

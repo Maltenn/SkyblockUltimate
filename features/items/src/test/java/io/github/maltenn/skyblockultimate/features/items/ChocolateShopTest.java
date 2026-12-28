@@ -103,7 +103,7 @@ class ChocolateShopTest {
         assertEquals(100.0, values.get(PRODUCTION).orElseThrow());
         var shop = menu("Chocolate Shop", cheap, bar, icon("Milestone", "Chocolate Spent: 1,500"));
         String text = panel(shop);
-        assertTrue(text.contains("Chocolate Shop") && text.contains("Balance worth") && text.contains("buys 5"), text);
+        assertTrue(text.contains("Chocolate Shop") && text.contains("Balance worth") && text.contains("up to ") && text.contains("buys 5"), text);
         assertEquals(SlotDecoration.text("4.2k", SlotText.GREEN), mark(shop, 1).orElseThrow());
         assertEquals(bar.name(), values.get(BEST).orElseThrow());
         assertEquals(4200, values.get(RATE).orElseThrow(), 0.001);
@@ -272,8 +272,10 @@ class ChocolateShopTest {
             found.put(part.slots(), canvas.toString());
         });
         assertEquals(List.of(List.of(11), List.of(10), List.of(12)), List.copyOf(found.keySet()));
-        assertTrue(found.get(List.of(11)).contains("You can buy") && found.get(List.of(11)).contains("Gain"),
+        assertTrue(found.get(List.of(11)).contains("Enough for") && found.get(List.of(11)).contains("Gain"),
                 found.toString());
+        // The shop has a limited stock a year, so nobody can sell as many as the chocolate would pay for.
+        assertFalse(found.get(List.of(11)).contains("All of them"), found.toString());
         assertTrue(found.get(List.of(12)).contains("Loss"), found.toString());
     }
 

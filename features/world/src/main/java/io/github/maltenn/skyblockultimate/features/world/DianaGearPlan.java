@@ -62,6 +62,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
                     fact.stat().equals("mf") ? fact.amount() : 0d, fact.stat().equals("tracking") ? fact.amount() : 0d,
                     level.need());
         });
+        // A row without a gain comes last: nothing says that it is the next thing to buy.
         String sort = options.valuation() == Valuation.NPC ? "gain" : options.sort();
         Comparator<Row> byGain = Comparator.comparingDouble((Row r) -> -r.percent());
         Comparator<Row> order = switch (sort) {
@@ -69,7 +70,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
             case "price" -> Comparator.comparing(Row::cost, Comparator.nullsLast(Comparator.naturalOrder()));
             default -> Comparator.comparingDouble(Row::value);
         };
-        builder.rows.sort(Comparator.comparingInt((Row r) -> r.percent() == null ? 0 : r.cost() == null ? 2 : 1)
+        builder.rows.sort(Comparator.comparingInt((Row r) -> r.percent() == null ? 2 : r.cost() == null ? 1 : 0)
                 .thenComparing(order).thenComparing(byGain).thenComparing(Row::id));
         return new DianaGearPlan(List.copyOf(builder.rows), unknown, hint,
                 sort.equals("value") ? "coins per +1%" : sort);

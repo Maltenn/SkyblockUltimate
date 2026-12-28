@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -144,9 +145,28 @@ class CommissionRouteTest {
         assertEquals(129, waypoints.on(MINES).getLast().x(), "two of the first five still to hand in");
         finished.add("done", 2);
         tab("Royal Mines Titanium: DONE");
-        assertEquals(-74, waypoints.on(MINES).getLast().x(), "Carlton is next to the player");
+        assertEquals(-74, waypoints.on(MINES).getFirst().x(), "Carlton is next to the player");
         tab("Tungsten Collector: DONE");
         assertEquals(236, waypoints.on(MINES).getLast().z(), "Lissandra");
+    }
+
+    private void tier(int tier) {
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
+        harness.accept(new Facts.MenuContents(1, List.of(new SlotItem(49, "minecraft:player_head", null, 1,
+                GameText.of("Heart of the Mountain"), List.of(GameText.of("Tier " + tier))))));
+        harness.accept(new Facts.MenuClosed(1));
+        harness.ticks(10);
+    }
+
+    @Test
+    void whoIsHotm3GoesToAnEmissaryFromTheFirstDay() {
+        feet = new Vec3(-74, 154, -20);
+        tier(2);
+        tab("Royal Mines Titanium: DONE");
+        assertEquals(129, waypoints.on(MINES).getLast().x(), "the King");
+        tier(3);
+        tab("Royal Mines Titanium: DONE", "Royal Mines Mithril: 5%");
+        assertEquals(-74, waypoints.on(MINES).getFirst().x(), "Carlton is next to the player");
     }
 
     @Test

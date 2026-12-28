@@ -21,7 +21,7 @@ final class ChocolateCards {
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
         lines.add(Ui.row("Best buy", best, Tone.SUCCESS));
         lines.add(Ui.row("Coins per 1M", shortNumber(rate), Tone.NEUTRAL));
-        lines.add(Ui.row("Balance worth", coins(worth) + " coins"));
+        lines.add(Ui.row("Balance worth", "up to " + coins(worth)));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
 
@@ -54,7 +54,8 @@ final class ChocolateCards {
             made.accept(row, lines.get(at));
         }
         if (hoppity) lines.add(Ui.row("To buy", Long.toString(available)));
-        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins")));
+        // The shop sells only so many of each a year, so the whole balance may not go into the best one.
+        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", "up to " + coins(v))));
         if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Coins per M chocolate");
         if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("nothing here makes a profit");
         if (unsold > 0) hints.add(unsold + " cannot be sold");
@@ -89,9 +90,7 @@ final class ChocolateCards {
             if (buys == 0) lines.add(Ui.row("Affordable", w.rate().orElse(0) > 0
                     ? "in " + row.affordability(w) : row.affordability(w), Tone.INFO));
             else {
-                lines.add(Ui.row("You can buy", "×" + shortNumber(buys), Tone.INFO));
-                if (buys > 1 && row.net().orElse(0) > 0) lines.add(Ui.row("All of them",
-                        coins(buys * row.net().getAsDouble()) + " coins", Tone.ACCENT));
+                lines.add(Ui.row("Enough for", "×" + shortNumber(buys), Tone.INFO));
             }
         });
         var best = ranking.best().orElse(null);

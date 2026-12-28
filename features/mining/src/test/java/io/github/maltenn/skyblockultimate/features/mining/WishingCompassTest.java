@@ -88,6 +88,9 @@ class WishingCompassTest {
         assertEquals("King Yolkar", CompassSolver.destination(goblin, unknown, Optional.of(false)).name());
         assertEquals("Lost Precursor City", CompassSolver.destination(TARGET.add(0, 0, 200), unknown, unknown).name());
         assertEquals("Khazad-dum", CompassSolver.destination(TARGET.add(0, -50, 0), unknown, unknown).name());
+        // All five crystals found: it leads to the Nucleus, whatever is in the bag.
+        assertEquals("Crystal Nucleus", CompassSolver.destination(new Vec3(513, 107, 551), unknown, unknown).name());
+        assertEquals("Crystal Nucleus", CompassSolver.destination(new Vec3(500, 107, 500), Optional.of(true), unknown).name());
     }
 
     @TempDir Path folder;

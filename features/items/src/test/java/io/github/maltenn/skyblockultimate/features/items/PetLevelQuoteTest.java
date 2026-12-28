@@ -63,4 +63,13 @@ class PetLevelQuoteTest {
         assertEquals("0.00", PetLevelQuote.perXp(0));
         assertEquals("-1.20", PetLevelQuote.perXp(-1.2));
     }
+
+    @Test
+    void nobodySellsPetsOnIronman() {
+        prices.lowestBin("BLUE_WHALE;4+100", 46e6);
+        assertTrue(whale().gain().isPresent());
+        prices.valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertTrue(whale().gain().isEmpty() && whale().net().isEmpty() && whale().coinsPerXp().isEmpty());
+        assertEquals(25353230, whale().xp());
+    }
 }

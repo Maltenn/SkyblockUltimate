@@ -9,8 +9,11 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -158,6 +161,11 @@ public final class MinionStorage implements Feature {
         }
         for (var perk : List.of(TURBO, MOAR_SKILLZ)) {
             context.own(values.observe(perk, ignored -> {
+                if (menu != null) refresh();
+            }));
+        }
+        for (var tax : List.of(BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
+            context.own(values.observe(tax, ignored -> {
                 if (menu != null) refresh();
             }));
         }
@@ -309,13 +317,23 @@ public final class MinionStorage implements Feature {
     }
 
     private OptionalDouble unitPrice(String id) {
+        return price(id, false);
+    }
+
+    /** What one brings once it is sold. A payback decides, so the Bazaar's tax or the Auction House's fees come off. */
+    private OptionalDouble netPrice(String id) {
+        return price(id, true);
+    }
+
+    private OptionalDouble price(String id, boolean net) {
         String source = settings.get(PRICE);
         if (source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
             var npc = prices.npcSell(id);
             return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
         }
-        var price = source.equals("bazaar_buy") ? prices.bazaarBuy(id) : prices.bazaarSell(id);
-        return price.isPresent() ? price : prices.lowestBin(id);
+        var price = MinionPrice.of(prices, id, source.equals("bazaar_buy"));
+        if (price == null) return OptionalDouble.empty();
+        return OptionalDouble.of(net ? price.after(SaleFees.of(values)) : price.coins());
     }
 
     private Optional<MinionPayback> payback(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,
@@ -395,7 +413,7 @@ public final class MinionStorage implements Feature {
         long now = clock.millis();
         boolean turbo = values.get(TURBO).orElse(false);
         var table = MinionTable.find(reading.name());
-        var product = table.map(MinionTable.Minion::product);
+        var product = table.filter(m -> m.harvest() > 0).map(MinionTable.Minion::product);
         // The menu's own numbers include every boost, so the table only stands in for missing ones.
         var stats = table.map(m -> m.stats(reading.tier())).orElse(MinionMenuReading.Stats.EMPTY);
         boolean plain = reading.actionSeconds().isEmpty() && stats.time().isPresent();
@@ -405,7 +423,7 @@ public final class MinionStorage implements Feature {
         var main = shown.mainItem().or(() -> product);
         double units = main.flatMap(id -> product.map(raw -> form(id).per(form(raw)).orElse(1))).orElse(1.0);
         double yield = settings.get(ITEMS_PER_ACTION);
-        if (yield <= 0) yield = product.map(ProductionEstimate::yield).orElse(1.0);
+        if (yield <= 0) yield = table.map(MinionTable.Minion::harvest).orElse(1.0);
         var alone = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
                 ? ignored -> OptionalDouble.empty() : this::unitPrice, main, units);
         var family = product.or(() -> main).map(this::form);
@@ -434,7 +452,11 @@ public final class MinionStorage implements Feature {
             items.clear();
         }
         output.coinsPerHour().ifPresentOrElse(coins::set, coins::clear);
-        var next = table.flatMap(m -> payback(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo));
+        // The Coins row counts the items at their price. What decides (a tier, a bucket) counts what a sale leaves.
+        var net = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
+                ? ignored -> OptionalDouble.empty() : this::netPrice, main, units).with(others, this::netPrice).coinsPerHour();
+        boolean taxed = net.isPresent() && net.getAsDouble() < output.coinsPerHour().orElse(0);
+        var next = table.flatMap(m -> payback(m, net, shown.actionSeconds().orElse(0), turbo));
         next.map(MinionPayback::days).filter(OptionalDouble::isPresent)
                 .ifPresentOrElse(d -> payback.set(d.getAsDouble()), payback::clear);
         if (reading.full()) minutes.set(0L);
@@ -451,7 +473,7 @@ public final class MinionStorage implements Feature {
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
                             .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
                             mainRate.isEmpty(), mainItems, next,
-                            table.flatMap(m -> fuel(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo)))));
+                            table.flatMap(m -> fuel(m, net, shown.actionSeconds().orElse(0), turbo)), taxed)));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {

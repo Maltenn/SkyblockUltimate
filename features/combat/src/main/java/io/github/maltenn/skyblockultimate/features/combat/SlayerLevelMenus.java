@@ -181,6 +181,15 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         return best;
     }
 
+    /** Zombie, Spider and Wolf at level VII take 4% off every quest. Source: docs/game/guides/slayers.md. */
+    private boolean cheaper() {
+        for (var line : List.of(SlayerLevels.ZOMBIE, SlayerLevels.SPIDER, SlayerLevels.WOLF)) {
+            var state = feature.state(line);
+            if (state == null || state.level() < 7) return false;
+        }
+        return true;
+    }
+
     private String summary(SlayerLevels line, SlayerLevelState state) {
         if (state.maxed()) return "Max";
         if (state.toNext() < 0) return "LVL " + state.level();
@@ -220,11 +229,12 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         if (state.xp() >= 0) rows.add(Ui.meter((float) line.percentInLevel(state.xp()) / 100f));
         Tier best = best(line);
         boolean half = values.get(SlayerLevel.SLASHED).orElse(false);
+        boolean cheaper = cheaper();
         for (int i = 1; i <= line.maxTier(); i++) {
             Tier tier = new Tier(line, i);
             if (locked.contains(tier)) continue;
             long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
-            long cost = count * tier.cost() / (half ? 2 : 1);
+            long cost = count * tier.cost() * (half ? 50 : 100) * (cheaper ? 96 : 100) / 10_000;
             long time = feature.seconds(count);
             rows.add(Ui.row("Tier " + tier.roman(), "×" + SlayerTracker.grouped(count) + " · " + SlayerTracker.shortNumber(cost) + " " + line.unit()
                     + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.SUCCESS : Tone.NEUTRAL));

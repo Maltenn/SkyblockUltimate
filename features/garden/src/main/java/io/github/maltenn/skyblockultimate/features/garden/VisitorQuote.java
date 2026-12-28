@@ -1,11 +1,14 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -56,16 +59,54 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         }
     }
 
-    static Optional<Exchange> best(Prices prices) {
+    /**
+     * What the Bazaar and the Auction House keep of a sale.
+     *
+     * @param gardenLevel the player's Garden level, 0 if nobody read it yet
+     */
+    record Fees(long tax, double claim, long gardenLevel) {
+        /** Jeff's quest Gearing Up opens the Garden Chips in SkyMart at Garden IV: docs/game/guides/garden.md. */
+        static final long CHIPS_FROM = 4;
+
+        Fees(long tax, double claim) {
+            this(tax, claim, 0);
+        }
+
+        static Fees of(ValueReader values) {
+            return new Fees(BazaarTax.points(values), AuctionFees.claimRate(values), values.get(GardenLevel.LEVEL).orElse(0L));
+        }
+
+        /** For a tracker: what was earned counts at its price, as in every other tracker. Only a choice counts after fees. */
+        static Fees atPrice(ValueReader values) {
+            return new Fees(-1, 0, values.get(GardenLevel.LEVEL).orElse(0L));
+        }
+
+        /** Whether SkyMart sells this yet. An unknown level changes nothing. */
+        boolean sold(String key) {
+            return gardenLevel <= 0 || gardenLevel >= CHIPS_FROM || !key.endsWith("_GARDEN_CHIP");
+        }
+
+        OptionalDouble sale(Prices prices, String key, long count) {
+            if (tax < 0) {
+                var worth = prices.worthOf(key);
+                return worth.isPresent() ? OptionalDouble.of(worth.getAsDouble() * Math.max(1, count)) : worth;
+            }
+            return ShopRates.resale(key, Math.clamp(count, 1, Integer.MAX_VALUE), prices, false, false, tax, claim);
+        }
+    }
+
+    /** The SkyMart purchase that sells for the most per Brass, after the fees of selling it. */
+    static Optional<Exchange> best(Prices prices, Fees fees) {
         Exchange best = null;
         for (Purchase purchase : SHOP) {
-            var value = prices.worthOf(purchase.key());
+            if (!fees.sold(purchase.key())) continue;
+            var value = fees.sale(prices, purchase.key(), 1);
             if (value.isEmpty()) {
                 var id = prices.idForName(purchase.name());
                 if (id.isEmpty()) {
                     continue;
                 }
-                value = prices.worthOf(id.get());
+                value = fees.sale(prices, id.get(), 1);
             }
             double rate = value.orElse(0) / purchase.cost();
             if (rate > 0 && (best == null || rate > best.rate())) {
@@ -75,11 +116,11 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         return Optional.ofNullable(best);
     }
 
-    static VisitorQuote price(VisitorOffer offer, Prices prices, boolean order, Optional<Exchange> exchange) {
-        var requests = offer.requests().stream().map(item -> line(item, prices, true, order)).toList();
+    static VisitorQuote price(VisitorOffer offer, Prices prices, boolean order, Optional<Exchange> exchange, Fees fees) {
+        var requests = offer.requests().stream().map(item -> line(item, prices, true, order, fees)).toList();
         var rewards = new ArrayList<Line>();
         for (var item : offer.rewards()) {
-            rewards.add(line(item, prices, false, order));
+            rewards.add(line(item, prices, false, order, fees));
         }
         if (offer.brass() > 0) {
             var value = exchange.isEmpty() ? OptionalDouble.empty()
@@ -93,15 +134,19 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         return new VisitorQuote(requests, List.copyOf(rewards), cost, income, net, prices.valuation() == Valuation.NPC);
     }
 
-    private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order) {
+    private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order, Fees fees) {
         var id = prices.idForName(item.name());
-        OptionalDouble price = OptionalDouble.empty();
-        if (id.isPresent()) {
-            String key = id.get();
-            price = !request ? prices.worthOf(key) : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
-        }
-        return new Line(item, price.orElse(0) > 0
-                ? OptionalDouble.of(price.getAsDouble() * item.count()) : OptionalDouble.empty());
+        if (id.isEmpty()) return new Line(item, OptionalDouble.empty());
+        String key = id.get();
+        if (!request) return new Line(item, positive(fees.sale(prices, key, item.count())));
+        // Without a Bazaar the player hands over an own harvest: it costs what an NPC would have paid for it.
+        var price = prices.valuation() == Valuation.NPC ? prices.npcSell(key)
+                : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
+        return new Line(item, positive(OptionalDouble.of(price.orElse(0) * item.count())));
+    }
+
+    private static OptionalDouble positive(OptionalDouble coins) {
+        return coins.orElse(0) > 0 ? coins : OptionalDouble.empty();
     }
 
     private static OptionalDouble sum(List<Line> lines) {

@@ -15,7 +15,16 @@ final class FactoryRank {
     record Plan(Reading reading, List<Row> rows, int unread, boolean tower) {}
     record Ranking(Plan plan, Long balance, Row buyNow, long affordable, Long prestigeIn, Long fullIn,
                    long active, double rate, double permanent) {
-        Row best() { return plan.rows.isEmpty() ? null : plan.rows.getFirst(); }
+        /** The soonest paid back, of those that do so before a prestige takes every upgrade away. */
+        Row best() { return plan.rows.stream().filter(row -> !late(row)).findFirst().orElse(null); }
+        /**
+         * A prestige resets employees and upgrades. One that has not paid for itself by then only cost chocolate
+         * (docs/game/guides/hoppity.md), which the shop would have taken.
+         */
+        boolean late(Row row) { return late(row, prestigeIn, until(row.cost())); }
+        private static boolean late(Row row, Long prestigeIn, Long wait) {
+            return prestigeIn != null && row.seconds + (wait == null ? 0 : wait) > prestigeIn;
+        }
         Row savingFor() { return balance != null && best() != buyNow ? best() : null; }
         Long in(Row row) {
             return row == null || row.overCap ? null : until(row.cost());
@@ -71,17 +80,17 @@ final class FactoryRank {
                 balance = Math.min(r.cap(), balance);
                 full = time(r.cap() - balance, active, rate, permanent);
             }
-            for (var row : plan.rows) {
-                if (balance >= row.cost()) {
-                    if (buy == null) buy = row;
-                    count++;
-                }
-            }
             var p = r.prestige();
             if (p != null && !p.maxed()) {
                 if (p.ready()) prestige = 0L;
                 else if (p.needs() > 0 && p.made() >= 0)
                     prestige = time(p.needs() - p.made() - made, active, rate, permanent);
+            }
+            for (var row : plan.rows) {
+                if (balance >= row.cost()) {
+                    if (buy == null && !Ranking.late(row, prestige, 0L)) buy = row;
+                    count++;
+                }
             }
         }
         return new Ranking(plan, balance, buy, count, prestige, full, active, rate, permanent);

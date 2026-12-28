@@ -47,6 +47,7 @@ public final class VisitorWorld implements Feature {
     private static final Kept<Map<String, Set<String>>> TOLD = new Kept<>(VisitorBook::told);
     private final VisitorBook book = new VisitorBook();
     private final VisitorMarks marks = new VisitorMarks();
+    private Values values;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -69,7 +70,7 @@ public final class VisitorWorld implements Feature {
     @Override
     public void activate(FeatureContext context) {
         GardenReadings.VISITORS.join(context);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         settings = context.service(Settings.class);
         listed = false;
         book.announced(TOLD.open(context));
@@ -184,7 +185,7 @@ public final class VisitorWorld implements Feature {
 
     private List<Rare> rares(VisitorOffer offer) {
         var wanted = VisitorRewards.parse(settings.get(REWARDS));
-        var quote = VisitorQuote.price(offer, prices, false, VisitorQuote.best(prices));
+        var quote = VisitorQuote.price(offer, prices, false, Optional.empty(), VisitorQuote.Fees.of(values));
         var result = new LinkedHashMap<String, Rare>();
         // The quote appends currency after the actual items.
         for (var line : quote.rewards().subList(0, offer.rewards().size())) {

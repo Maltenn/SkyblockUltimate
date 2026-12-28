@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.ArrayList;
@@ -48,6 +49,26 @@ class MinionUpgradesTest {
                 if (tier < 12) assertEquals(gone, RECIPES.producing(minion.key(tier)).isEmpty(), name + tier);
             }
         }
+    }
+
+    /** Items a day at Tier I and XI from docs/game/guides/minions.md. Logs there are with somebody home, 4 and not 3. */
+    @Test
+    void aDayBringsWhatTheGuideSays() {
+        assertEquals(3600 * 0.75, day("Spruce Minion", 1), 1);
+        assertEquals(6400 * 0.75, day("Oak Minion", 11), 1);
+        assertEquals(3323, day("Slime Minion", 1), 1);
+        assertEquals(7200, day("Slime Minion", 11), 1);
+        assertEquals(6171, day("Cobblestone Minion", 11), 1);
+        assertEquals(1137, day("Tropical Fish Minion", 1), 1);
+        // The recipe takes slayer drops, the minion makes something else.
+        assertEquals("STRING", MinionTable.find("Tarantula Minion").orElseThrow().product());
+        assertEquals("ROTTEN_FLESH", MinionTable.find("Revenant Minion").orElseThrow().product());
+        assertEquals(0, day("Sven Minion", 5), "nobody tells what it makes");
+    }
+
+    private static double day(String name, int tier) {
+        var minion = MinionTable.find(name).orElseThrow();
+        return 86_400 / (2 * minion.seconds()[tier - 1]) * minion.harvest();
     }
 
     /** Since 0.28 it cannot be crafted. Placed ones still work, so its numbers stay. */
@@ -133,6 +154,35 @@ class MinionUpgradesTest {
         var u = upgrades("REVENANT_VISCERA", 8).upgrade("Revenant Minion", 6).orElseThrow();
         assertTrue(u.coins().isEmpty());
         assertTrue(u.held() > 0 && u.held() < 1);
+    }
+
+    /** Without prices nothing says that Blocks of Diamond are the way to 160 Diamonds: the Diamonds are missing. */
+    @Test
+    void ironmanNeedsTheMaterialNotItsBlock() {
+        prices.valuation(Valuation.NPC);
+        var u = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(u.coins().isEmpty());
+        assertEquals(Map.of("DIAMOND", 160L), u.buy());
+    }
+
+    /** "Buy" is a word for a profile with a market. Where nothing has a price the card says what is missing. */
+    @Test
+    void withoutAPriceTheCardSaysNeedsNotBuy() {
+        var icon = new CraftedMinions.Icon("Diamond Minion", new java.util.TreeSet<>(List.of(1)),
+                new java.util.TreeSet<>(List.of(1, 2)));
+        prices.bazaar("DIAMOND", 8, 7);
+        var market = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(market.coins().isPresent());
+        var bought = market.buy().entrySet().iterator().next();
+        String card = MinionCards.hover(icon, Optional.of(market), 0, id -> id, true).toString();
+        assertTrue(card.contains(Ui.row("Buy", bought.getKey() + " ×" + bought.getValue()).toString()), card);
+        prices.valuation(Valuation.NPC);
+        var own = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(own.coins().isEmpty());
+        var missing = own.buy().entrySet().iterator().next();
+        card = MinionCards.hover(icon, Optional.of(own), 0, id -> id, true).toString();
+        assertTrue(card.contains(Ui.row("Needs", missing.getKey() + " ×" + missing.getValue()).toString()), card);
+        assertFalse(card.contains(Ui.row("Buy", missing.getKey() + " ×" + missing.getValue()).toString()), card);
     }
 
     @Test

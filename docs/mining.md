@@ -183,7 +183,7 @@ is the row text, empty when quiet and withdrawn outside the Hollows.
   giving the egg. Professor Robot's completion or acceptance of the Apparatus covers Sapphire.
   These observations survive returning to the same lobby in memory. The loot bundle clears them
   for the next run. Dropping a key in the Temple can look like a hand-in, and losing the scent
-  in water does not undo the recorded hand-in. Check both cases live.
+  (after 20 minutes, or in water) before the crystal is taken asks for another egg. Check both cases live.
 
 Locations stay local to the last eight lobbies in memory. An area entry moves toward the
 farthest point reached from the entrance in the first minute (lowest Y in Khazad-dûm).
@@ -444,7 +444,8 @@ Tunnels places in `data/mining/commission_places.csv` come from the island graph
 - **Empty:** Glacite (not in the source), Royal Palace and Dwarven Base Camp (no job leads there).
 
 Emissaries only take commissions from Milestone I on (5 commissions). Bundled emissaries are therefore used
-once `mining.commissions` has counted five finished and handed in on this profile. Until then the stop is the King.
+once `mining.commissions` has counted five finished and handed in on this profile, or once Heart of the Mountain 3
+was read, which nobody has with fewer. Until then the stop is the King.
 
 Your own places win over bundled ones. After three seconds inside
 a recognized sidebar area, the mod averages up to 200 position samples and saves them across
@@ -520,7 +521,8 @@ of a forward ray are needed for a principal-axis fit. A pair must differ by at l
 degrees from parallel in either direction. The least-squares intersection uses all good rays.
 Coordinates are limited to x/z 202–823 and y 31–188. The solved zone determines the name,
 even when starting in the Nucleus. A Jungle Key in inventory selects the Temple door and
-King's Scent in tab selects the Queen. Missing evidence leaves both possibilities visible.
+King's Scent in tab selects the Queen. A point in the middle is the Crystal Nucleus, where the
+compass leads once all five crystals are found. Missing evidence leaves both possibilities visible.
 
 When the particle hook is unavailable, aim along the trail and use the compass again within
 five seconds to correct the original look direction. Clicks always pass through to the game.
@@ -1337,7 +1339,8 @@ Record Stats wording and glyph, Breaking Power lore, all unverified rows above,
 the wiki's uncertain high-end metal and gem strengths and vanilla crosshair reach
 against the server's mining range. Compare tab speed with and without Professional,
 Lapidary, Strong Arm, Eager Adventurer, Mining Speed Boost, Sky Mall and Cold to
-check for omitted or double-counted modifiers.
+check for omitted or double-counted modifiers. Strong Arm counts for all four Dwarven metals
+(Mithril, Titanium, Tungsten, Umber); its extra +2,500 on Hard Stone is not counted.
 
 Outside #467 are the crack animation and break sound, Precision
 Mining's particle bonus, Gone with the Wind direction, a separate Cold penalty,
@@ -1374,7 +1377,7 @@ maximum, spent with the share of the total powder, and how many levels you can
 afford. Turn it off with `mining.hotm_cost.tooltip` (default on). `mining.hotm_cost.levels`
 (default 10, range 1–200) sets N, which stops at the cap. A level that costs a token
 shows it. Affording spends the current balances on that perk alone, including
-currency changes for Core, and does not check prerequisites. When the menu asks for
+currency changes for Core, and does not check prerequisites. A perk that is still locked says nothing about it. When the menu asks for
 another price than our table the card says so and counts the later levels as an estimate.
 A Blue Cheese Goblin Omelette shows every perk one level higher: when the price is that of the level shown, the
 level below it counts as the paid one, and a perk that still has a price is not marked as maxed (not seen live).
@@ -1457,7 +1460,7 @@ Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/sr
 on this profile. His chat stays visible. Our answer gives the name and your count or the
 estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
 shows e.g. `Claw Fossil? · 412k coins`. A question mark means a forecast. We prefer Bazaar
-instant buy, then lowest BIN, and omit the price without a quote.
+instant buy, then lowest BIN, and omit the price without a quote and on Ironman.
 
 The first inventory reading enables the row. A green count includes hotbar, inventory
 and any exact sack amount. An unknown sack entry contributes no information. If you
@@ -2011,7 +2014,7 @@ Settings under `mining.tunnel_gems.` apply immediately.
 - `show` defaults to `commission`, only wanted gems (#1118). Choose `all` to mark every gem.
   `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).
   The card can still guide you to distant veins. `recent_seconds` defaults
-  to 60 (0–600, zero disables the penalty).
+  to 180, the 3 minutes a Tunnel gem takes to come back (0–600, zero disables the penalty).
 - At 150 veins the hint says “List full”. To replace the list, clear or paste
   `learned`. Share that text with a friend to pass on recorded spots. It
   stores gem, inclusive bounds, anchor and count. Revisited blocks inside
@@ -2330,7 +2333,7 @@ across SkyBlock profiles. A rename starts a separate book. Changed books go to t
 background settings writer every ten seconds and on leaving. At 1,000 veins the oldest
 single find goes first. A damaged book starts empty.
 
-Only the five ordinary Hollows zones qualify. The Nucleus, structure areas, unknown
+Only the five ordinary Hollows zones qualify. So the gem filter offers no Jasper: it lies only in Fairy Grottos, which are no zone and stand elsewhere in every lobby. The Nucleus, structure areas, unknown
 areas and breaks within 16 blocks of a known structure location are excluded. The seven
 Hollows glass and pane colours come from BlockTable. Only [blocks you mined](#mined-blocks) count,
 not those of Mining Spread or of other players.

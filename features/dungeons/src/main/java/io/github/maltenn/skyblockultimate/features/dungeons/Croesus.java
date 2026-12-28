@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -110,7 +111,7 @@ public final class Croesus implements Feature {
             boolean list = menu != null && menu.type().equals("croesus");
             if (list && !atList) keys.back();
             atList = list;
-            open.filter(m -> m.type().equals("dungeon_rewards")).ifPresent(m -> remember(m, prices));
+            open.filter(m -> m.type().equals("dungeon_rewards")).ifPresent(m -> remember(m, prices, SaleFees.of(values)));
             if (menu == null) return;
             pages.observe(menu, now(), runs);
             if (menu.type().equals("croesus")) {
@@ -210,7 +211,7 @@ public final class Croesus implements Feature {
         return keys.poor(page.getAsInt(), icons, opened, settings.get(ChestProfit.KEY_MARGIN));
     }
 
-    private void remember(Menu menu, Prices prices) {
+    private void remember(Menu menu, Prices prices, SaleFees fees) {
         var offers = new ArrayList<CroesusKeys.Offer>();
         var chests = new ArrayList<ChestProfitReader.Chest>();
         for (var item : menu.items()) {
@@ -222,7 +223,8 @@ public final class Croesus implements Feature {
             }
         }
         var options = ChestProfit.options(settings);
-        var market = ChestProfitLedger.market(prices, options, ChestProfitLedger.npc(prices, settings.get(ChestProfit.PRICE)));
+        var market = ChestProfitLedger.market(prices, options, ChestProfitLedger.npc(prices, settings.get(ChestProfit.PRICE)),
+                fees);
         for (var row : ChestProfitLedger.rank(chests, market, options, true).rows()) {
             offers.add(new CroesusKeys.Offer(row.tier(), row.profit(), row.complete(), row.chest().opened()));
         }

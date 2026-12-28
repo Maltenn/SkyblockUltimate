@@ -190,8 +190,9 @@ final class SlayerRng {
             boolean unselected = none.getOrDefault(type, false);
             RngMeter target = unselected || recent.goal() > 0 ? recent : saved;
             long xp = observed.contains(type) ? recent.xp() : saved.xp();
+            RngMeter measured = recent.samples() > 0 ? recent : saved;
             RngMeter merged = new RngMeter(target.drop(), target.itemId(), xp, target.goal(),
-                    saved.gained() + recent.gained(), saved.samples() + recent.samples());
+                    measured.gained(), measured.samples());
             meters.put(type, merged);
             merged.save(tracker(type));
         }

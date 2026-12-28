@@ -65,11 +65,69 @@ class KeyBookTest {
         assertEquals(1000L, book.plan(HOT, r).repShort());
         book.widget(BARBARIAN, 7000L);
         book.widget(MAGE, 0L);
+        // Either faction opens the tier, but this Emissary only looks at his own (crimson-isle.md, Reputation titles).
         assertEquals(FIERY, book.target("auto"));
-        assertEquals(5000L, book.plan(INFERNAL, r).repShort());
+        assertEquals(12_000L, book.plan(INFERNAL, r).repShort());
+        assertEquals(1, KeyBook.best(Arrays.stream(KeyTier.values()).map(t -> book.plan(t, r)).toList()));
+        book.widget(BARBARIAN, null);
+        assertEquals(0L, book.plan(FIERY, r).repShort());
+        book.widget(MAGE, null);
         book.lastRun = HOT;
         assertEquals(HOT, book.target("auto"));
         assertEquals(BURNING, book.target("burning"));
+    }
+
+    /** docs/game/guides/crimson-isle.md, Tiers and keys: 5% less with each title. */
+    @Test
+    void theUsualPriceFollowsTheReputation() {
+        var r = stock(80, 2, 2_400_000L, false);
+        assertEquals(3_000_000, book.plan(INFERNAL, r).offer().coins());
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins());
+        assertEquals(1, book.plan(INFERNAL, r).affordable());
+        assertEquals(160_000, book.plan(BASIC, r).offer().coins());
+        book.widget(BARBARIAN, 3_000L);
+        assertEquals(675_000, book.plan(BURNING, r).offer().coins(), "his own reputation, not the other faction's");
+    }
+
+    /** Read as a Friendly Mage, looked at again as a Hero. */
+    @Test
+    void aSavedPriceFollowsANewTitle() {
+        var r = stock(80, 2, 0L, false);
+        book.widget(MAGE, 1_000L);
+        book.learn(new KeyShop.Reading(MAGE, Map.of(INFERNAL, new KeyShop.Offer(2_850_000, 80, 2, true))));
+        book.learn(null);
+        book.widget(MAGE, 2_999L);
+        assertEquals(2_850_000, book.plan(INFERNAL, r).offer().coins());
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins());
+        assertTrue(book.plan(INFERNAL, r).offer().materialsRead());
+        assertEquals(2_400_000, KeyBook.decode(book.encode()).plan(INFERNAL, r).offer().coins());
+    }
+
+    /** The Emissary asked the Hero's price while the tab list still showed the old reputation. */
+    @Test
+    void aPriceReadWithTheNewTitleKeepsItsOneDiscount() {
+        var r = stock(80, 2, 0L, false);
+        book.widget(MAGE, 1_000L);
+        book.learn(new KeyShop.Reading(MAGE, Map.of(INFERNAL, new KeyShop.Offer(2_400_000, 80, 2, true))));
+        book.learn(null);
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins(), "not 20% off a second time");
+        assertTrue(book.read(INFERNAL));
+    }
+
+    /** A price that fits neither title is not scaled: the usual price says so instead. */
+    @Test
+    void aPriceOfNoKnownTitleGivesWayToTheUsualOne() {
+        var r = stock(80, 2, 0L, false);
+        book.widget(MAGE, 1_000L);
+        book.learn(new KeyShop.Reading(MAGE, Map.of(INFERNAL, new KeyShop.Offer(2_700_000, 80, 2, true))));
+        book.learn(null);
+        assertEquals(2_700_000, book.plan(INFERNAL, r).offer().coins());
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins());
+        assertFalse(book.read(INFERNAL), "shown as the usual price until the shop is open again");
     }
 
     @Test
@@ -82,6 +140,7 @@ class KeyBookTest {
         assertTrue(p.stars().sacksUnknown());
         assertEquals(1, book.plan(HOT, stock(12, 2, 2_000_000L, false)).affordable());
         assertEquals(1, book.plan(HOT, stock(12, 8, 400_000L, false)).affordable());
+        assertEquals(0, book.plan(HOT, stock(12, 8, 379_999L, false)).affordable());
         var unknown = book.plan(HOT, stock(12, 8, null, false));
         assertNull(unknown.missingCoins());
         assertEquals(0, unknown.affordable());
@@ -89,11 +148,11 @@ class KeyBookTest {
         p = book.plan(HOT, r);
         assertEquals(0, p.affordable());
         assertFalse(p.material().sacksUnknown());
-        assertEquals(120000, p.missingCoins());
+        assertEquals(100_000, p.missingCoins());
         assertEquals(1, p.missingMaterial());
         assertEquals(2, p.missingStars());
         assertEquals(200d, p.buyCost());
-        assertEquals(400500d, p.keyCost());
+        assertEquals(380_500d, p.keyCost());
         book.widget(BARBARIAN, null);
         assertNull(book.plan(HOT, r).buyCost());
         assertNull(book.plan(HOT, r).keyCost());

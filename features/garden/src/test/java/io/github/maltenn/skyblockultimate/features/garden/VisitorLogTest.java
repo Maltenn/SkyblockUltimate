@@ -32,7 +32,8 @@ class VisitorLogTest {
                 .filter(f -> Set.of("garden.visitor_log", "garden.visitor_value").contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features));
         game.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6)
-                .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300).lowestBin("LARGE_WALNUT", 4500);
+                .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300).npc("LARGE_WALNUT", 4500);
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("garden");
         chat(PROFILE + "1");
@@ -78,6 +79,17 @@ class VisitorLogTest {
     }
 
     private long count(String key) { return values.get(VisitorLog.counter(key)).orElseThrow(); }
+
+    /** The offer is judged after the Bazaar tax. What it brought is booked at its price, like every tracker. */
+    @Test void anAcceptedOfferIsBookedAtItsPrice() {
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 125L);
+        offer();
+        assertEquals(-17307.5, values.get(VisitorValue.TOTAL).orElseThrow(), 1e-6);
+        chat("  OFFER ACCEPTED with Sam (RARE)");
+        tab("");
+        waitForTab();
+        assertEquals(-17300, count("profit_total"));
+    }
 
     @Test void earnedAndSeenAreIndependent() {
         offer();

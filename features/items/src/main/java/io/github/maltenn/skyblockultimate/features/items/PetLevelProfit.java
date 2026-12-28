@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -213,7 +214,7 @@ public final class PetLevelProfit implements Feature {
         refreshActive();
         picks = CANDIDATES.picks().stream().map(p -> new Row(p.type(), p.tier(), 0,
                         full(p.type(), p.tier())))
-                .filter(Row::priced).sorted(Row.ORDER).toList();
+                .filter(row -> row.priced() && row.rate() > 0).sorted(Row.ORDER).toList();
         if (picks.isEmpty()) {
             best.clear();
             bestRate.clear();
@@ -291,6 +292,7 @@ public final class PetLevelProfit implements Feature {
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
         if (!settings.get(TOOLTIP) || item.pet().filter(PetLevelProfit::valid).isEmpty()) return List.of();
+        if (prices.valuation() == Valuation.NPC) return List.of();
         PetInfo pet = item.pet().orElseThrow();
         String key = prices.priceKey(item) + (shift ? ":shift" : "");
         var last = cache.get(key);

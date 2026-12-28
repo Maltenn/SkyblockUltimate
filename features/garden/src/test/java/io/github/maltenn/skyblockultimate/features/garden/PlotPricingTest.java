@@ -29,6 +29,12 @@ class PlotPricingTest {
         assertEquals(1500, direct.coins().orElseThrow());
     }
 
+    @Test void noCoinsWhereCompostCannotBeBought() {
+        var prices = new FixedPrices().bazaar("COMPOST", 10, 8).lowestBin("COMPOST_BUNDLE", 900)
+                .valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertTrue(PlotPricing.read(prices, "buy", OptionalDouble.empty()).quote(Cost.of("Compost Bundle", 2)).coins().isEmpty());
+    }
+
     @Test void changedPriceReplacesOnlyFirstPurchase() {
         var map = new HashMap<>(PlotSheetTest.capture().entries());
         var e = map.get("17");

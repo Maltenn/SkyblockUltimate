@@ -4497,7 +4497,8 @@ On by default, and only visible beside the Carnival's own perk menus. There are 
 - **In a shop:** each unfinished perk with its level, the next tier and what is left ("150 of 600"), green when your
   tokens cover the next tier, and the tokens still missing for the whole shop.
 - **In Carnival Perks:** all shops, the one whose event comes next first (a running mayor event counts as now), up to
-  three tiers your tokens buy right now in that order, and what is missing for everything. A shop you have not opened
+  three tiers your tokens buy right now in that order, and what is missing for everything. A tier of 1,000 tokens or
+  more is not named while a known shop still has a cheaper one: each tier gives the same 2 SkyBlock XP. A shop you have not opened
   says "open once", and sums then end in `+`.
 - **Games left:** missing tokens divided by your own average over about the last ten finished games. Without a
   finished game it is left out.

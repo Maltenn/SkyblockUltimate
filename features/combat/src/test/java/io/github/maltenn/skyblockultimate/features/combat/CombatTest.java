@@ -66,12 +66,12 @@ class CombatTest {
         RngMeter meter = RngMeter.EMPTY.select("Blade", "", 0, 1_001);
         assertEquals(-1, meter.bossesLeft());
         meter = meter.afterBoss(100, true).afterBoss(300, true).afterBoss(300, true);
-        assertEquals(5, meter.bossesLeft());
+        assertEquals(4, meter.bossesLeft(), "as the last boss gave, not the average");
         assertEquals("~5 bosses · ~1h 15m", SlayerRng.estimate(5, 4));
         assertEquals("~1 boss", SlayerRng.estimate(1, 0));
         assertEquals(0, meter.afterBoss(1_100, true).bossesLeft());
         assertEquals(100, meter.afterBoss(1_100, true).percent());
-        assertEquals(7, meter.afterBoss(0, true).bossesLeft());
+        assertEquals(6, meter.afterBoss(0, true).bossesLeft());
     }
 
     private void meterMenu(String title, String... progress) {
@@ -137,6 +137,20 @@ class CombatTest {
         harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
         harness.accept(chat("   RNG Meter - 5,000 Stored XP"));
         assertEquals(Optional.of(10L), values.get(SlayerRng.LEFT));
+    }
+
+    /** Forty Tier III bosses (100 XP each), then the first Tier IV boss (500 XP). */
+    @Test
+    void theMeterFollowsAChangeOfTier() {
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror III"));
+        meterMenu("Zombie RNG Meter", "Slayer XP: 0/50,000");
+        for (int boss = 1; boss <= 40; boss++) {
+            harness.accept(chat(String.format(java.util.Locale.ROOT, "   RNG Meter - %,d Stored XP", 100 * boss)));
+        }
+        assertEquals(Optional.of(460L), values.get(SlayerRng.LEFT));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        harness.accept(chat("   RNG Meter - 4,500 Stored XP"));
+        assertEquals(Optional.of(91L), values.get(SlayerRng.LEFT));
     }
 
     @Test

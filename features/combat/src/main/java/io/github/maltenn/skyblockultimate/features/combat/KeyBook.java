@@ -47,9 +47,11 @@ final class KeyBook {
             Arrays.stream(KeyFaction.values()).map(faction -> faction.id), Stream.of(KeyTier.STAR))
             .flatMap(ids -> ids).collect(Collectors.toUnmodifiableSet());
 
-    /** What the wiki says, until the shop was open. */
-    private static final KeyShop.Offer[] USUAL = Arrays.stream(KeyTier.values())
-            .map(tier -> new KeyShop.Offer(tier.coins, tier.material, tier.stars, false)).toArray(KeyShop.Offer[]::new);
+    /** What the wiki says, until the shop was open: by title (5% less with each), then by tier. */
+    private static final KeyShop.Offer[][] USUAL = Arrays.stream(KeyTier.values())
+            .map(title -> Arrays.stream(KeyTier.values()).map(tier -> new KeyShop.Offer(
+                    tier.coins * paid(title.ordinal()) / 100, tier.material, tier.stars, false))
+                    .toArray(KeyShop.Offer[]::new)).toArray(KeyShop.Offer[][]::new);
 
     private final Map<KeyFaction, Long> reps = new EnumMap<>(KeyFaction.class);
     private final Map<KeyFaction, Map<KeyTier, KeyShop.Offer>> shops = new EnumMap<>(KeyFaction.class);
@@ -67,7 +69,10 @@ final class KeyBook {
 
     void widget(KeyFaction faction, Long count) {
         tab = faction;
-        if (count != null) reps.put(faction, count);
+        if (count != null) {
+            Long old = reps.put(faction, count);
+            if (old != null) reprice(faction, title(old), title(count));
+        }
         if (shop == null && tab != null) saved = tab;
     }
 
@@ -89,24 +94,64 @@ final class KeyBook {
         return changes;
     }
 
+    /** Titles come at the reputation that also opens the next tier: Friendly 1, Trusted 2, Honored 3, Hero 4. */
+    private static int title(Long reputation) {
+        int title = 0;
+        if (reputation != null) for (var tier : KeyTier.values()) if (reputation >= tier.gate) title = tier.ordinal();
+        return title;
+    }
+
+    /** Percent of the list price. Source: docs/game/guides/crimson-isle.md, Reputation titles. */
+    private static int paid(int title) { return 100 - 5 * title; }
+
+    /** A price read before a new title is not what the Emissary asks now. */
+    private void reprice(KeyFaction faction, int from, int to) {
+        var offers = shops.get(faction);
+        if (from == to || offers == null) return;
+        for (var entries = offers.entrySet().iterator(); entries.hasNext();) {
+            var entry = entries.next();
+            var offer = entry.getValue();
+            long list = entry.getKey().coins;
+            // The shop may have been open with the new title before the tab list said so: its discount is in already.
+            if (offer.coins() == list * paid(to) / 100) continue;
+            if (offer.coins() == list * paid(from) / 100) {
+                entry.setValue(new KeyShop.Offer(list * paid(to) / 100, offer.material(), offer.stars(), offer.materialsRead()));
+            } else {
+                // Nothing says which title this price had: the usual one stands in until the shop is open again.
+                entries.remove();
+            }
+        }
+    }
+
+    /** What is missing to buy the key: only the reputation with the Emissary's own faction counts. */
     private Long gate(KeyTier tier) {
-        if (reps.isEmpty()) return null;
-        long best = Long.MIN_VALUE;
-        for (long rep : reps.values()) best = Math.max(best, rep);
-        return Math.max(0, tier.gate - best);
+        Long reputation = reputation();
+        return reputation == null ? null : Math.max(0, tier.gate - reputation);
+    }
+
+    /** Whether the tier can be played: there either faction counts. */
+    private boolean opens(KeyTier tier) {
+        for (long reputation : reps.values()) if (reputation >= tier.gate) return true;
+        return false;
+    }
+
+    /** Whether the price of the key was read at this faction's Emissary. */
+    boolean read(KeyTier tier) {
+        var shop = faction() == null ? null : shops.get(faction());
+        return shop != null && shop.containsKey(tier);
     }
 
     private KeyShop.Offer offer(KeyFaction faction, KeyTier tier) {
         var shop = faction == null ? null : shops.get(faction);
         var offer = shop == null ? null : shop.get(tier);
-        return offer == null ? USUAL[tier.ordinal()] : offer;
+        return offer == null ? USUAL[title(faction == null ? null : reps.get(faction))][tier.ordinal()] : offer;
     }
 
     KeyTier target(String setting) {
         for (var tier : KeyTier.values()) if (tier.name().equalsIgnoreCase(setting)) return tier;
         if (lastRun != null) return lastRun;
         var result = KeyTier.BASIC;
-        for (var tier : KeyTier.values()) if (Long.valueOf(0).equals(gate(tier))) result = tier;
+        for (var tier : KeyTier.values()) if (opens(tier)) result = tier;
         return result;
     }
 

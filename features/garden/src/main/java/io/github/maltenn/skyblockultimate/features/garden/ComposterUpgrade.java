@@ -101,6 +101,7 @@ public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
             if (owned.take(event) && open != null) show();
         });
         ctx.on(PricesUpdated.class, ignored -> refresh());
+        ctx.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
         load();
         menu(ctx.service(SkyblockState.class).menu());
@@ -156,8 +157,11 @@ public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
 
     private void refresh() {
         boolean order = settings.get(ComposterCost.INPUT).equals("order");
-        var quote = ComposterQuote.read(INPUTS, prices, order, settings.get(ComposterCost.OUTPUT).equals("order"));
-        plan = ComposterPayback.calculate(sheet, prices, quote, order, settings.get(COUNT_BRASS), settings.get(REFILL_HOURS));
+        var fees = VisitorQuote.Fees.of(values);
+        var quote = ComposterQuote.read(INPUTS, prices, order, settings.get(ComposterCost.OUTPUT).equals("order"),
+                fees.tax() / 10_000.0);
+        plan = ComposterPayback.calculate(sheet, prices, quote, order, settings.get(COUNT_BRASS),
+                settings.get(REFILL_HOURS), fees);
         plan.best().ifPresentOrElse(r -> {
             level.set(r.entry().level() + 1L);
             cost.set(r.total().orElseThrow());

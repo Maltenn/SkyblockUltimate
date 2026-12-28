@@ -285,7 +285,9 @@ public final class CommissionRoute implements Feature {
         }
         // Finished here before, without those still to hand in. Until then only the King is sure to take them,
         // unless the player set an emissary's place.
-        boolean emissaries = finished.total("done") - done.size() >= EMISSARIES_AFTER;
+        // Who came to us later finished them unseen: nobody reaches HotM 3 with fewer.
+        boolean emissaries = finished.total("done") - done.size() >= EMISSARIES_AFTER
+                || values.get(Hotm.TIER).orElse(0L) >= 3;
         return places.names().stream().filter(n -> n.equals("King") || n.startsWith("Emissary "))
                 .flatMap(n -> places.spots(n).stream().filter(s -> emissaries || n.equals("King") || s.source().own()))
                 .min(Comparator.comparingDouble(s -> origin.distanceTo(s.pos())))

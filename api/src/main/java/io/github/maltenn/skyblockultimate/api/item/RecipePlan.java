@@ -112,6 +112,8 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
                         try {
                             var candidate = state.fork();
                             double value = expand(recipe, key, count, depth, candidate);
+                            // Without prices nothing says that a block is cheaper than what it is made of.
+                            if (value < 0 && unpacks(recipe, key)) continue;
                             if (path.stream().anyMatch(id -> candidate.missing.getOrDefault(id, 0L)
                                     > state.missing.getOrDefault(id, 0L))) continue;
                             if (path.size() == 1 && value >= 0 && (productionCost < 0 || value < productionCost))
@@ -138,6 +140,19 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
                 state.surplus = winner.surplus;
             }
             return best;
+        }
+
+        /** Nine wheat out of a Hay Bale that is itself made of wheat: the bale would be what is missing. */
+        boolean unpacks(Recipe recipe, String key) {
+            String block = recipe.inputs().getFirst().key();
+            long output = 0;
+            for (var stack : recipe.outputs()) if (stack.key().equals(key)) output += stack.count();
+            if (output <= 1 || !recipe.inputs().stream().allMatch(input -> input.key().equals(block))) return false;
+            for (var packing : recipes.producing(block)) {
+                if (kinds.contains(packing.kind()) && !packing.inputs().isEmpty()
+                        && packing.inputs().stream().allMatch(input -> input.key().equals(key))) return true;
+            }
+            return false;
         }
 
         double expand(Recipe recipe, String key, long count, int depth, State state) {

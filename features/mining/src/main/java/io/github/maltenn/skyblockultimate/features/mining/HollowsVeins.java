@@ -20,8 +20,9 @@ public final class HollowsVeins implements Feature {
     public static final Setting<Boolean> WALLS = Setting.toggle(ID + ".through_walls", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 48, 8, 128);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 5, 1, 15);
+    /** No Jasper: it lies only in Fairy Grottos, which stand elsewhere in every lobby and are never remembered. */
     public static final Setting<String> FILTER = Setting.choice(ID + ".gem", "all", "all", "commission",
-            "ruby", "amethyst", "jade", "sapphire", "amber", "topaz", "jasper");
+            "ruby", "amethyst", "jade", "sapphire", "amber", "topaz");
 
     /** How far a place to look at shows, and how far from a vein of the player's own it stands for the same one. */
     private static final int LOOK = 24, SAME = 8;

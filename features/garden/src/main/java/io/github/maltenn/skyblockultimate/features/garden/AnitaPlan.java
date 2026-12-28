@@ -10,7 +10,7 @@ import java.util.*;
 /** What all the remaining tiers of Anita's Extra Farming Fortune take, on hovering it in her shop. */
 @RegisterFeature(id = "garden.anita_plan")
 public final class AnitaPlan implements Feature {
-    private static final String TICKET = "JACOBS_TICKET";
+    static final String TICKET = "JACOBS_TICKET";
     private static final ValueKey<Long> GOLD = ValueKey.of("garden.medals_gold", Long.class);
 
     /** Gold medals and Jacob's Tickets per tier, as in SkyHanni-REPO's AnitaUpgradeCosts.json and docs/game/guides/jacobs-contests.md. */
@@ -48,6 +48,21 @@ public final class AnitaPlan implements Feature {
         return Optional.of(new Rest(done, Math.round((MEDALS.length - done) * offer.gain()), gold, Math.round(tickets)));
     }
 
+    /** Coins to buy one Jacob's Ticket now. Nothing where the Bazaar is closed. */
+    static OptionalDouble ticket(Prices prices) {
+        return prices.valuation() == Valuation.MARKET ? prices.bazaarBuy(TICKET) : OptionalDouble.empty();
+    }
+
+    /**
+     * What a Jacob's Ticket brings when sold: the Bazaar after its tax, or an NPC where that pays more.
+     *
+     * @param tax the Bazaar tax in hundredths of a percent, 125 for 1.25%
+     */
+    static OptionalDouble ticketSale(Prices prices, long tax) {
+        double best = Math.max(prices.npcSell(TICKET).orElse(0), prices.bazaarSell(TICKET).orElse(0) * (1 - tax / 10_000.0));
+        return best > 0 ? OptionalDouble.of(best) : OptionalDouble.empty();
+    }
+
     private static Element card(Rest rest, Prices prices, Values values) {
         var rows = new ArrayList<Element>();
         var have = values.get(GOLD);
@@ -55,11 +70,9 @@ public final class AnitaPlan implements Feature {
                 + String.format(Locale.ROOT, "%,d", rest.gold),
                 have.orElse(0L) >= rest.gold ? Tone.SUCCESS : Tone.NEUTRAL));
         rows.add(Ui.row("Jacob's Tickets", String.format(Locale.ROOT, "%,d", rest.tickets)));
-        if (prices.valuation() == Valuation.MARKET) {
-            var price = prices.worthOf(TICKET);
-            if (price.orElse(0) > 0) rows.add(Ui.row("Tickets cost", "~"
-                    + GardenHud.compact(Math.round(price.getAsDouble() * rest.tickets))));
-        }
+        var price = ticket(prices);
+        if (price.orElse(0) > 0) rows.add(Ui.row("Tickets cost", "~"
+                + GardenHud.compact(Math.round(price.getAsDouble() * rest.tickets))));
         long missing = rest.gold - have.orElse(0L);
         if (missing > 0) values.get(ContestRewards.GOLD_RATE).ifPresent(rate -> rows.add(Ui.row("At your medals",
                 "~" + ContestCards.contests((long) Math.ceil(missing / rate)))));

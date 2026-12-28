@@ -315,6 +315,25 @@ class WoodRateTest {
         game.kernel().events().post(new ChatReceived("[Sacks] +1 item. (Last 5s.)", List.of(row)));
     }
 
+    /** Prices of 2026-12-27: raw logs sell for next to nothing and are offered for twice what the wood is worth. */
+    @Test
+    void logsCountAsTheEnchantedLogTheyAreSoldAs() {
+        var prices = game.prices().npc("MANGROVE_LOG", 14).bazaar("MANGROVE_LOG", 24, 2.7)
+                .bazaar("ENCHANTED_MANGROVE_LOG", 3_200, 2_928)
+                .npc("LOG", 2).bazaar("LOG", 34.2, 1.4).bazaar("ENCHANTED_OAK_LOG", 2_672, 1_600)
+                .npc("HELIX_LOG", 20).bazaar("HELIX_LOG", 30, 16.3);
+        assertEquals(18.3, SellSource.log(prices, Woods.byType("mangrove"), "insta_sell").getAsDouble(), 1e-9);
+        assertEquals(16.7, SellSource.log(prices, Woods.byType("oak"), "sell_order").getAsDouble(), 1e-9);
+        assertEquals(20, SellSource.log(prices, Woods.byType("helix"), "insta_sell").getAsDouble());
+        assertEquals(14, SellSource.log(prices, Woods.byType("mangrove"), "npc").getAsDouble());
+        assertTrue(SellSource.log(prices, Woods.byType("fig"), "insta_sell").isEmpty());
+        xp("Foraging");
+        fig(0);
+        game.prices().bazaar("ENCHANTED_FIG_LOG", 4_000, 3_296).bazaar("FIG_LOG", 25, 10.9);
+        fig(10);
+        assertEquals(206, coins(), 1e-9);
+    }
+
     @Test
     void coinsStayAtThePriceOfTheMomentAndMovedLogsAddNone() {
         game.prices().bazaar("FIG_LOG", 4, 2);

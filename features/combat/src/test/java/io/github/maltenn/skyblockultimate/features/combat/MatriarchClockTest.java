@@ -10,12 +10,25 @@ class MatriarchClockTest {
     private static final Instant RESET = Instant.parse("2026-03-09T00:00:00Z");
 
     @Test
-    void easternEveningSurvivesBothClockChanges() {
+    void newPearlsComeAtMidnightUtcInSummerAndWinter() {
         assertEquals(RESET, MatriarchClock.nextReset(RESET.minusSeconds(60)));
-        assertEquals(RESET.plusSeconds(86400), MatriarchClock.nextReset(RESET.plusSeconds(60)));
+        assertEquals(RESET.plusSeconds(86400), MatriarchClock.nextReset(RESET));
         assertEquals(RESET, MatriarchClock.nextReset(Instant.parse("2026-03-08T01:00:00Z")));
-        assertEquals(Instant.parse("2026-11-02T01:00:00Z"),
-                MatriarchClock.nextReset(Instant.parse("2026-11-01T00:00:00Z")));
+        assertEquals(Instant.parse("2026-07-02T00:00:00Z"), MatriarchClock.nextReset(Instant.parse("2026-07-01T12:00:00Z")));
+        assertEquals(Instant.parse("2026-12-28T00:00:00Z"), MatriarchClock.nextReset(Instant.parse("2026-12-27T21:00:00Z")));
+    }
+
+    /** Three pearls taken at 00:30 UTC in winter belong to the new day: nothing is ready at 01:00. */
+    @Test
+    void pearlsOfAWinterNightDoNotComeBackAnHourLater() {
+        Instant night = Instant.parse("2026-12-28T00:30:00Z");
+        var clock = MatriarchClock.restore("", night);
+        clock.collect(3);
+        clock.clear(night);
+        assertNull(clock.advance(night.plusSeconds(1800)));
+        assertEquals(State.CLEARED, clock.state());
+        assertEquals(3, clock.today());
+        assertEquals(84_600, clock.remaining(night));
     }
 
     @Test

@@ -196,7 +196,7 @@ public final class Fortune implements Feature {
     }
 
     private void price() {
-        brass = VisitorQuote.best(prices).map(best -> OptionalDouble.of(best.rate())).orElse(OptionalDouble.empty());
+        brass = VisitorQuote.best(prices, VisitorQuote.Fees.of(values)).map(best -> OptionalDouble.of(best.rate())).orElse(OptionalDouble.empty());
         gearLines = List.of();
         gearPattern = null;
         tool = gear(values.get(SkyblockValues.HELD_ITEM));
@@ -343,7 +343,7 @@ public final class Fortune implements Feature {
         FortuneAdvice.crop(crop, book.upgrade(crop), brass, values.get(GardenLevel.LEVEL).orElse(0L)).ifPresent(options::add);
         options.addAll(FortuneAdvice.rank(book.plot(), values.get(COMPOST).orElse(0L),
                 coins.isPresent() ? OptionalDouble.of(coins.get()) : OptionalDouble.empty(),
-                book.anita(), book.anita() == null ? OptionalDouble.empty() : prices.bazaarSell("JACOBS_TICKET")));
+                book.anita(), AnitaPlan.ticket(prices), AnitaPlan.ticketSale(prices, BazaarTax.points(values))));
         return FortuneAdvice.best(options);
     }
 
