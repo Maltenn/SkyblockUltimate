@@ -320,7 +320,7 @@ public final class VanillaMenus {
             // Dark behind the column so its text reads, clear from the middle on.
             int solid = Math.round(w * 0.3f);
             out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, 225));
-            int steps = Surfaces.pixel(theme) ? 6 : 24; // the pixel look steps where the lit one fades
+            int steps = Surfaces.pixel(theme) ? 12 : 24; // the pixel look steps where the lit one fades
             for (int i = 0; i < steps; i++) {
                 int from = solid + Math.round(w * 0.24f * i / steps);
                 int to = solid + Math.round(w * 0.24f * (i + 1) / steps);
