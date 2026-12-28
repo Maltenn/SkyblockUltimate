@@ -5166,7 +5166,7 @@
           "title": "New mob types",
           "where": "Anywhere after talking to Ike, then the Spider's Den",
           "todo": [
-            "Type /mobtypes and hover an open, a claimed and a waiting type",
+            "In /mobtypes hover an open, a claimed and a waiting type",
             "Kill a mob that has (new) behind its type",
             "Open /mobtypes again and claim it"
           ],

@@ -631,7 +631,7 @@
   "skyblockultimate.setting.combat.mob_types.range": "Read types within, blocks",
   "skyblockultimate.feature.combat.new_mob_types": "New mob types",
   "skyblockultimate.feature.combat.new_mob_types.desc": "Shows which mob types Ike still pays you for, and what waits to be claimed.",
-  "skyblockultimate.feature.combat.new_mob_types.words": "ike mobtypes collect collection claim reward combat xp unique first kill spider's den",
+  "skyblockultimate.feature.combat.new_mob_types.words": "ike mobtypes which types are left open missing collect collection claim reward combat xp unique first kill spider's den",
   "skyblockultimate.setting.combat.new_mob_types.marks": "Write (new) on mobs of an open type",
   "skyblockultimate.setting.combat.new_mob_types.reminder": "Remind you of Ike and his rewards",
   "skyblockultimate.feature.combat.packmaster": "Packmaster helper",
