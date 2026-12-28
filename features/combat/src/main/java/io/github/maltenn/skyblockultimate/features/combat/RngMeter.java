@@ -33,8 +33,9 @@ record RngMeter(String drop, String itemId, long xp, long goal, long gained, lon
     RngMeter afterBoss(long stored, boolean baselineKnown) {
         // A reset, duplicate line or capped last kill isn't a measurement of XP per boss.
         boolean sample = baselineKnown && stored > xp && (goal == 0 || stored < goal);
-        return new RngMeter(drop, itemId, stored, goal,
-                sample ? gained + stored - xp : gained, sample ? samples + 1 : samples);
+        // The last boss alone: a tier gives up to five times the tier below, so an average over old bosses is wrong
+        // for a long time after a change of tier, of mayor or of the party.
+        return new RngMeter(drop, itemId, stored, goal, sample ? stored - xp : gained, sample ? 1 : samples);
     }
 
     double percent() {
