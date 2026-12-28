@@ -107,6 +107,7 @@ import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.api.world.Figures;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.FightWatch;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
@@ -178,6 +179,7 @@ import io.github.maltenn.skyblockultimate.core.world.ReeledItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
+import io.github.maltenn.skyblockultimate.core.world.FigureRegistry;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.HashSet;
@@ -253,6 +255,7 @@ public final class StandardServices {
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
+    private final FigureRegistry figures;
     private final MarkerLookRegistry markerLooks;
     private final MenuScaleRegistry menuScale;
     private final HeldLayerState hudLayer;
@@ -710,6 +713,8 @@ public final class StandardServices {
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
         markerLooks = new MarkerLookRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
+        figures = new FigureRegistry(kernel.clientThread(), System::nanoTime);
+        services.register(Figures.class, figures);
         services.register(MarkerLooks.class, markerLooks);
         menuScale = new MenuScaleRegistry(kernel.clientThread());
         services.register(MenuScale.class, menuScale);
@@ -1089,6 +1094,10 @@ public final class StandardServices {
 
     public CooldownShadeRegistry cooldownShades() {
         return cooldownShades;
+    }
+
+    public FigureRegistry figures() {
+        return figures;
     }
 
     public WorldShapeRegistry worldShapes() {

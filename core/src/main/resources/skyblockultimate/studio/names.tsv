@@ -3039,6 +3039,7 @@ world.fairy_souls_found	Souls found
 world.fairy_souls_island_found	Souls found on this island
 world.fairy_souls_island_missing	Souls missing on this island
 world.fairy_souls_island_total	All souls on this island
+world.fairy_souls_left	Places of the missing souls
 world.fairy_souls_next	Next soul
 world.fairy_souls_next_distance	Distance to the next soul in blocks
 world.fairy_souls_status	~State of the soul list

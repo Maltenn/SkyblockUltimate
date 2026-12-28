@@ -91,11 +91,10 @@ Steps 1 to 3 are built, except that the pictures show the look alone, without th
 4. Backend: `packs` table, list, get, share, delete, report. Then the Community tab, shown only when online features are on and open.
 5. Launcher and website.
 
-## 8. For Marc
+## 8. Marc's answers (2026-12-28)
 
-1. Is this the right shape? Featured is built with it, and easy to change.
-2. Which creators first? A real name or setup goes in only once that person has sent it. Lucas is the natural first one.
-3. Community opens with the rest of the online service, so with the beta. Nothing is published before.
-4. **For Marc and Lucas, open: a report button in Community?** On 2026-12-19 you decided against general moderation, so only what players do inside
-   our client gets a report path. A shared pack has a public title and name. Section 5 assumes that this counts; if not, Community starts
-   without reports, and we take a pack down by hand.
+1. The shape stays as it is.
+2. Creators are asked much later, only once Marc likes the current state. Until then Featured shows our own samples. A real name or
+   setup goes in only once that person has sent it.
+3. Community opens with the rest of the online service, at the beta. Nothing is published before.
+4. Community gets a **report button**, as section 5 describes.

@@ -148,6 +148,9 @@ public final class FixedPrices implements Prices {
         String key = priceKey(item);
         OptionalDouble price = bazaarSell(key);
         if (price.isEmpty()) {
+            price = lowestBin(exactKey(item));
+        }
+        if (price.isEmpty()) {
             price = lowestBin(key);
         }
         return price.isPresent() ? price : npcSell(item.id());

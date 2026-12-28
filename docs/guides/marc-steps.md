@@ -4,23 +4,13 @@ From Marc's answers to [Decisions for Marc](../decisions-for-marc.md) (2026-12-1
 creates an account, spends money or handles a key, so an assistant writes the steps and Marc does
 them. Tick an item off by commenting on its issue. In order of urgency.
 
-## 0. Discord: switch on the name map (2 minutes, now)
+## 0. Discord: switch on the name map
 
-Both Discord ids are now in `USER_MAP` (decision 1.3). An assistant has already copied the current
-`tools/discord` into `G:\SkyblockUltimate\discord-bot` (your `.env` is untouched). In that folder:
+**Done 2026-12-28.** After a change to `tools/discord`, run `npm run deploy` in `G:\SkyblockUltimate\discord-bot` again.
 
-```
-npm run register
-npm run deploy
-```
+## 1. Microsoft app and Mojang review (#80, decision 1.1)
 
-`deploy` makes the ids live (`/start` assigns the right person, `/next` with no option shows your
-own list). `register` is only needed once to add `/next` if it is not in Discord yet; running it
-again does no harm.
-
-## 1. Microsoft app and Mojang review (#80, decision 1.1, now)
-
-**Submitted to Mojang on 2026-12-17.** Reviews are weekly with no stated wait; until approval the launcher stays in profile mode. What was set up:
+**Done: approved on 2026-12-19.** What was set up:
 - **Project email:** `dev@skyblockultimate.com` (Cloudflare Email Routing, forwards to the project
   Outlook inbox). Its MX, SPF and DKIM records are in Cloudflare DNS. It can receive, not send;
   sending needs a mail host (for example Zoho Mail free) if we ever want it.
@@ -68,7 +58,7 @@ Two keys, each kept apart from every other key. For both: the private half goes 
 GitHub secret and onto a **written backup** (printed or handwritten) that you and Lucas each keep
 somewhere safe. Never commit it, paste it in chat or put it in a cloud note.
 
-**Content-signing key** (signs the launcher's mod list; Install in the launcher needs it). On your
+**Content-signing key: done.** The steps, in case it is ever replaced (signs the launcher's mod list; Install in the launcher needs it). On your
 PC, in `G:\SkyblockUltimate` after `git pull` (needs only Node):
 
 ```
@@ -97,21 +87,9 @@ npx @tauri-apps/cli signer generate -w %USERPROFILE%\sbu-updater.key
 3. Paste the contents of `sbu-updater.key.pub` into a comment on #144.
 4. Written backup of the private key and the password, as above; then delete the private key file.
 
-## 4. Domain skyblockultimate.com (#81, decision 2.1, before beta)
+## 4. Domain skyblockultimate.com (#81, decision 2.1)
 
-**Bought 2026-12-17 at Cloudflare Registrar** (#81). Email Routing is on (§1). Prices checked on 2026-12-15:
-
-| Registrar | First year | Renewal |
-| --- | --- | --- |
-| Cloudflare Registrar | $11.17 | $11.17 |
-| Porkbun | $11.81 | $11.81 |
-| Namecheap | $11.58 | $20.18 |
-| GoDaddy | $13.19 | $23.19 |
-
-Recommended: **Cloudflare Registrar** (at cost, no markup on renewal, and the backend already runs
-there). Cloudflare dashboard → Domain Registration → Register Domains → `skyblockultimate.com`,
-1 year, auto-renew on, contact details private (Cloudflare redacts them by default). Comment on #81
-when done.
+**Done: bought 2026-12-17 at Cloudflare Registrar**, $11.17 a year. Email Routing is on (§1).
 
 ## 5. Cloudflare terms (#102, decision 3.2, before beta)
 
@@ -130,38 +108,14 @@ Marc holds both, set up at the first beta. Not now.
 3. Under Rich Presence > Art Assets, upload a 512 x 512 image called `logo`.
 4. Later, upload artwork named after our island ids and add those ids to `DiscordApp.IMAGES`.
 
-## 8. A steady timer for the price updates (#1277, about 10 minutes, costs nothing)
+## 8. A steady timer for the price updates (#1277)
 
-**Why.** Our price job asks GitHub for a run every 15 minutes. From 2026-12-24 20:41 UTC, when the minutes were moved
-away from the busy ones, GitHub started 5 runs in 27.5 hours, with 4 to 7.5 hours between them. Auction prices in the
-mod are therefore up to 7.5 hours old. The 1-day and 3-day averages work since that day (about 2,800 items). A small
-Cloudflare Worker (`tools/prices-timer`) can start the job on time instead: every 15 minutes, 96 starts a day.
+**Marc set it up on 2026-12-28.** A Cloudflare Worker (`tools/prices-timer`) starts the price job every 15 minutes, because GitHub alone started
+it only every 4 to 7.5 hours. It costs nothing. Setup, if ever needed again: `npx wrangler@4 deploy` in `tools\prices-timer`, then the token below.
 
-**Cost.** Nothing. It uses one of the 5 timers and 96 of the 100,000 requests a day in
-[Cloudflare's free plan](https://developers.cloudflare.com/workers/platform/limits/), and GitHub runs jobs of public
-repositories free of charge. GitHub's own schedule stays on as a fallback.
-
-1. **Make the token.** On [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new):
-   - Token name: `prices-timer`. Resource owner: `Maltenn`. Expiration: the longest it offers (note the date, prices fall
-     back to GitHub's schedule after it).
-   - Repository access: **Only select repositories**, then `SkyblockUltimate-Data` alone.
-   - Permissions, Repository permissions: **Actions**, **Read and write**. Nothing else (Metadata is added by itself).
-   - **Generate token** and copy it. Do not send it to anyone, assistants included.
-2. **Put the timer online.** In PowerShell, signed in to Cloudflare as for the Discord bot:
-
-   ```powershell
-   Set-Location G:\SkyblockUltimate\tools\prices-timer
-   ```
-   ```powershell
-   npx wrangler@4 deploy
-   ```
-   ```powershell
-   npx wrangler@4 secret put GITHUB_TOKEN
-   ```
-
-   The last one asks for the value: paste the token there.
-3. **Check it.** After 15 to 30 minutes, the [prices runs](https://github.com/Maltenn/SkyblockUltimate-Data/actions/workflows/prices.yml)
-   show new ones marked "Manually run by Maltenn". In Cloudflare, the Worker's **Settings**, **Trigger Events**, **View events**
-   lists each start; a red one with 401 or 403 means that the token is wrong, has ended or lacks **Actions**.
+- The GitHub token ends one day. Then prices fall back to GitHub's own schedule: make a new one (only `SkyblockUltimate-Data`, **Actions** read
+  and write) and run `npx wrangler@4 secret put GITHUB_TOKEN` in `tools\prices-timer`. Never send it to anyone, assistants included.
+- The [prices runs](https://github.com/Maltenn/SkyblockUltimate-Data/actions/workflows/prices.yml) show whether it works. In Cloudflare: the
+  Worker's **Settings**, **Trigger Events**, **View events**. A red one with 401 or 403 means that the token is wrong, has ended or lacks **Actions**.
 
 To stop it: `npx wrangler@4 delete` in the same folder, and delete the token on GitHub.

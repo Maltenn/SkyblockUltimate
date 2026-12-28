@@ -1,8 +1,9 @@
 # Ghost guide: design
 
-**Status:** proposal for Marc and Lucas to react to (2026-12-21, issue #69). Nothing is built, and
-which client feature comes first is still open ([review-sheet.md](../../review-sheet.md), "Which
-client features come first").
+**Status:** being built since 2026-12-28 (issue #69). Marc chose it as the first client feature, with the settings
+recommended below. The free mod has the soul markers and the route line. Public parts built: figures in the world
+([section 8](#8-what-has-to-be-built)) and the [route recorder](../../guides/record-a-route.md). Lucas records the Hub (#1584).
+The guide itself is closed code and does not go into this repository.
 **Try it:** [interactive mockup](https://claude.ai/artifact/3eaGJWmniqXxYE7UnKDnBY) (Marc shares the
 link with Lucas), or open [mock/index.html](mock/index.html) from a local web server.
 
@@ -116,6 +117,10 @@ record live: both lines, the menu, and whether a found soul still shows its orb.
 
 ## 6. Route order
 
+**Since 2026-12-28 the order comes from our own round by walking distance** (`WalkedPaths.round`, 7,782 blocks on foot from the
+Hub's spawn; all 81 souls have a known way). It replaces the straight-line plan below, which stays as the mockup's order. The free line
+and the guide then agree. The list is `core/src/main/resources/skyblockultimate/walk/hub.tsv`.
+
 [order.py](order.py) plans an order from the 81 positions in
 [fairy-souls.md](../../game/guides/fairy-souls.md).
 
@@ -137,7 +142,7 @@ found soul lies on the way to the next one, the player simply walks past it.
 
 1. **Record.** A developer command stores position and look every tick between two souls, in 81
    short stretches. Any stretch can be redone alone. Today's `/sbu record` captures game text, not
-   movement, so this is new.
+   movement, so this is new. **Built** as `/sbu walk`.
 2. **Trim.** A tool drops pauses, straightens and thins the line, marks jumps and drops from the
    vertical speed, and checks that each stretch ends within reach of its soul.
 3. **Check.** Someone else follows it once in the game. Only then is it marked as checked.
@@ -158,9 +163,9 @@ later put the value of the closed parts on our servers. This design follows the 
 
 | Part | Where | Size | Notes |
 | --- | --- | --- | --- |
-| Soul positions data set, markers, found tracking, route line | Public mod (#103) | L | Useful on its own, needed first |
-| Draw a figure in the world: model, texture, pose, see-through, outline | Public `api.world` and `platform` | M | New small interface. `WorldShapes` has boxes, lines, beams and labels only |
-| Movement recorder and trim tool | Public dev command, private tool | M | |
+| Soul positions data set, markers, found tracking, route line | Public mod (#103) | L | **Built**: [Fairy Souls](../../combat-fishing.md#fairy-souls-worldfairy_souls) |
+| Draw a figure in the world: model, texture, pose, see-through, outline | Public `api.world` and `platform` | M | **Built**: `Figures`, `FigureModel`, `FigurePose` |
+| Movement recorder and trim tool | Public dev command, private tool | M | Recorder **built**: `/sbu walk`. The trim tool is part of the closed guide |
 | Guide logic (section 4), settings, card, key | Private `SkyblockUltimate-Plus` | M | Pure Java, tested by replaying recorded walks |
 | Route download for signed-in users | `tools/backend` | S | Signed like the data repository |
 | Mascot model and animations | #79, Lucas's brief | ? | Placeholder until then |
@@ -186,13 +191,12 @@ from our own list and never on something read from the world. That is the same a
 starting halfway. For each: the spirit is never more than the lead ahead, never leads through a wall
 after getting lost, and every soul is reached.
 
-## 9. Questions for Marc and Lucas
+## 9. Answers (Marc, 2026-12-28)
 
-The mockup has these as buttons with a copy button. Work continues on the recommended ones.
-
-1. **What does the free mod get?** Recommended: markers and a route line. SkyHanni gives both away.
-2. **Who records the Hub?** Recommended: Lucas, on video, which is also launch material.
-3. **Trail, marker, distance, see-through, card.** Recommended values are in section 3.
+1. **The free mod gets** markers and a route line.
+2. **Lucas records** the Hub, on video, which is also launch material.
+3. **Start with the recommended settings:** trail of dots, marker on the soul, 8 blocks ahead, half see-through, Badge card.
+4. **A stand-in figure** is used until the mascot (#79) is there.
 
 Later, not now: Dungeon Hub (7) and the Farming Islands (20) as the next routes, parkours, NPCs that are
 hard to find, routes shared by players, mascot cosmetics (#53).

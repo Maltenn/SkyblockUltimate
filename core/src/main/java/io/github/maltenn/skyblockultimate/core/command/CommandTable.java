@@ -622,6 +622,10 @@ public final class CommandTable {
                     .form("start", "Begin").form("stop", "End, and say where the file is"),
             cmd("guide", Group.DEVELOPER, "What is still worth recording")
                     .form("", "Show or hide the card").form("list", "List what is left").form("reset", "Start over"),
+            cmd("walk", Group.DEVELOPER, "Record the ways between the Hub's Fairy Souls")
+                    .form("", "How many are done").form("start", "Begin or go on")
+                    .form("start <number>", "Record one way again", "start 12")
+                    .form("redo", "Throw this try away").form("stop", "End, and say where the file is"),
             cmd("playtest", Group.DEVELOPER, "Walk through what needs testing").also("test")
                     .form("", "Show how far you are").form("start", "Begin or go on").form("start full", "With the extra steps")
                     .form("start <area>", "One area", "start dungeons")

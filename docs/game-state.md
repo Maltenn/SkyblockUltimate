@@ -179,6 +179,9 @@ Verified so far: the keys in `LiveEvidence` (domain/text), from a live recording
    from the tab list and ranked names everywhere become `Player1`, `Player2`, ...; profile ids are
    zeroed). Check the output for names it missed, then copy it to
    `testkit/src/test/resources/recordings/live/`, gzipped (`.jsonl.gz`) if it is large.
+   It also finds names without a rank in co-op lists, collection contributions, bank history, seller lines and profile titles.
+   A name it has no rule for stays, so read the co-op and profile menus once by eye before you commit. Names it made up
+   (`Player15`) stay as they are, so a committed recording can go through it again.
 3. Run `./gradlew :testkit:test -PskipPlatform` and open `testkit/build/reports/game-state/coverage.txt`.
    It lists the hits per pattern, the patterns the recording confirms ("Ready to mark VERIFIED"),
    and every text no reader recognised.

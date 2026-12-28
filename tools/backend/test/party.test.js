@@ -2,7 +2,7 @@ import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { cleanNote } from '../src/filter.js';
 import { housekeeping } from '../src/app.js';
-import { admin, call, env, player, setDiscord, signIn } from './helpers.js';
+import { admin, call, env, player, setDiscord, gateway, setHost, signIn } from './helpers.js';
 
 const listingBody = (extra = {}) => ({ tier: 'Voidgloom T4', slotsMax: 4, slotsFilled: 1, tags: ['chill'], ...extra });
 
@@ -151,7 +151,7 @@ describe('party finder', () => {
 });
 
 describe('voice channel pool', () => {
-  it('leases a channel with a Discord invite, and frees it when the listing ends', async () => {
+  it('leases a channel with a Discord invite, and frees it when its time runs out', async () => {
     const before = env.DISCORD_BOT_TOKEN;
     env.DISCORD_BOT_TOKEN = 'test-bot';
     setDiscord(async (req) => {
@@ -171,16 +171,18 @@ describe('voice channel pool', () => {
       expect(second.voice).toEqual({ unavailable: true });
       await call('DELETE', '/v1/party/fishing/listings/mine', { token: t2 });
       await call('DELETE', '/v1/party/carries/listings/mine', { token: t1 });
-      const again = (await call('POST', '/v1/party/fishing/listings', { token: t2, body: listingBody({ voice: true }) })).body.listing;
-      expect(again.voice.channelId).toBe('100000000000000001');
-      // Leases that ran out are freed by the cron.
+      // Leases that ran out are freed by the cron. The gateway says that nobody is inside.
       await env.DB.prepare('UPDATE voice_channels SET leased_until = 1').run();
+      setHost('https://gateway.discord.gg', () => gateway([{ id: '9', channels: [{ id: '100000000000000001' }], voice_states: [] }]));
       await housekeeping(env);
       expect(await env.DB.prepare('SELECT listing_id FROM voice_channels').first('listing_id')).toBeNull();
+      const again = (await call('POST', '/v1/party/fishing/listings', { token: t2, body: listingBody({ voice: true }) })).body.listing;
+      expect(again.voice.channelId).toBe('100000000000000001');
       await call('DELETE', '/v1/party/fishing/listings/mine', { token: t2 });
     } finally {
       env.DISCORD_BOT_TOKEN = before;
       setDiscord(null);
+      setHost('https://gateway.discord.gg', null);
       await admin('PUT', '/v1/admin/voice-channels', { channels: [] });
     }
   });

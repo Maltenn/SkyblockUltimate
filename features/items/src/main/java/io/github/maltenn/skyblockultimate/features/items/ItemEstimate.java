@@ -71,7 +71,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
     }
 
     private static Optional<Base> base(SkyblockItem item, Prices prices) {
-        String key = prices.priceKey(item);
+        String key = prices.exactKey(item);
         String name = prices.nameForId(item.id()).orElseGet(() -> Part.name(item.id()));
         var clean = prices.cleanBin(key).filter(bin -> bin.coins() > 0);
         if (clean.isPresent()) {

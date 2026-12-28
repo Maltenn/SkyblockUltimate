@@ -1,6 +1,6 @@
 # CI on Marc's PC (self-hosted GitHub Actions runner)
 
-**Status: prepared, not registered.** Marc decides (2026-12-16: his account used 100 % of the free
+**Status: dropped (Marc, 2026-12-28).** The repository is public, so GitHub's runners are free. Kept for the record. Before: (2026-12-16: his account used 100 % of the free
 Actions minutes for private repositories). Until then the manager runs build and test locally
 before merging (docs/guides/manager.md, "Batch PR").
 

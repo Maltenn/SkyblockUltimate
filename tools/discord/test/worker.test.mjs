@@ -53,6 +53,33 @@ const cmd = (name, options = {}) => ({
   data: { name, options: Object.entries(options).map(([n, value]) => ({ name: n, value })) },
 });
 
+test('to-do commands and buttons are for Developers only', async () => {
+  const { kp, pub } = await keys();
+  const run = async (interaction, more = {}) => {
+    const f = fakeFetch();
+    const waits = [];
+    const res = await makeHandler(f.fn)(await signed(kp, interaction), { ...env(pub), ...more }, { waitUntil: (p) => waits.push(p) });
+    await Promise.all(waits);
+    return { answer: await res.json(), github: f.calls.filter((c) => c.url.includes('api.github.com')), discord: f.calls.filter((c) => c.url.includes('discord.com')) };
+  };
+  const stranger = (name, roles) => ({ ...cmd(name, { title: 'x', number: 7 }), member: { user: { id: '43', username: 'someone' }, roles } });
+  for (const { name } of COMMANDS) {
+    const r = await run(stranger(name, []));
+    assert.deepEqual(r.github, [], name);
+    assert.equal(r.answer.data.flags, 64, name);
+    assert.match(r.discord[0].body.content, /Developers only/, name);
+  }
+  // No role set up, or something that is no role id, lets nobody in.
+  const role = '123456789012345678';
+  assert.deepEqual((await run(stranger('done', [role, '']))).github, []);
+  assert.deepEqual((await run(stranger('done', ['', '1']), { DEVELOPER_ROLES: ',1' })).github, []);
+  assert.notDeepEqual((await run(stranger('done', [role]), { DEVELOPER_ROLES: `1, ${role}` })).github, []);
+
+  const press = { type: 3, application_id: 'app', token: 'tok', member: stranger('x', []).member, data: { custom_id: 'rv|nav|all|0|0' } };
+  const r = await run(press);
+  assert.deepEqual([r.github, r.discord], [[], []]);
+});
+
 test('rejects bad signatures and answers pings', async () => {
   const { kp, pub } = await keys();
   const handler = makeHandler(fakeFetch().fn);

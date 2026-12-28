@@ -92,18 +92,25 @@ describe('voice invites', () => {
     waiting.ws.close();
   });
 
-  it('are not made for a refused listing, and are withdrawn when the listing ends', async () => {
+  it('are not made for a refused listing, last while the party has its channel, and are withdrawn by a ban', async () => {
     const leader = await someone();
     await post('slayer', leader.token, { voice: true });
     expect(creates()).toBe(1);
     expect((await post('slayer', leader.token, { voice: true })).status).toBe(409);
     expect((await post('diana', leader.token, { voice: true })).status).toBe(409);
     expect(creates()).toBe(1);
-    await drop('slayer', leader.token);
+    // Full: players who were accepted may still be on their way into the channel.
+    await call('PATCH', '/v1/party/slayer/listings/mine', { token: leader.token, body: { slotsFilled: 4 } });
+    expect(await list('slayer', leader.token)).toEqual([]);
+    expect(calls).not.toContain('DELETE /api/v10/invites/code1');
+    await post('diana', leader.token, { voice: true });
     expect(calls).toContain('DELETE /api/v10/invites/code1');
+    await admin('POST', '/v1/admin/flags', { uuid: leader.uuid, banned: true });
+    expect(calls.at(-1)).toMatch(/^DELETE \/api\/v10\/invites\//);
+    expect(await env.DB.prepare('SELECT leased_until FROM voice_channels WHERE listing_id IS NOT NULL').first('leased_until')).toBeLessThanOrEqual(Date.now());
   });
 
-  it('are lent from the channel that was free the longest', async () => {
+  it('are lent from a free channel, or from the one the last party of the leader still has', async () => {
     const [a, b] = [await someone(), await someone()];
     const first = (await post('slayer', a.token, { voice: true })).body.listing;
     expect(first.voice.channelId).toBe(A);
@@ -111,6 +118,14 @@ describe('voice invites', () => {
     // The old party may still sit in Party 1, so the next one gets Party 2.
     expect((await post('slayer', b.token, { voice: true })).body.listing.voice.channelId).toBe(B);
     await drop('slayer', b.token);
+    // Both are held until their time runs out. A new listing of the same leader gets the same channel again.
+    const c = await someone();
+    expect((await post('slayer', c.token, { voice: true })).body.listing.voice).toEqual({ unavailable: true });
+    expect((await post('mining', b.token, { voice: true })).body.listing.voice.channelId).toBe(B);
+    // A listing without voice gives the channel up, so nobody collects channels.
+    await post('mining', a.token);
+    expect(await env.DB.prepare('SELECT leased_until FROM voice_channels WHERE channel_id = ?1').bind(A).first('leased_until')).toBeLessThanOrEqual(Date.now());
+    for (const [activity, p] of [['slayer', c], ['mining', a], ['mining', b]]) await drop(activity, p.token);
   });
 
   it('are renewed for a listing that lives longer than its invite', async () => {

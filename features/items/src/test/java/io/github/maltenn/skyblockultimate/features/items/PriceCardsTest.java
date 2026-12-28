@@ -118,4 +118,34 @@ class PriceCardsTest {
         assertEquals(List.of("Skin 310"), rows(card));
         assertEquals(List.of("Price for any level"), card.notes());
     }
+
+    @Test
+    void newYearCakesHaveThePriceOfTheirYear() {
+        prices.lowestBin("NEW_YEAR_CAKE", 2_000_000).lowestBin("NEW_YEAR_CAKE;441", 9_000_000);
+        var old = item("{\"id\":\"NEW_YEAR_CAKE\",\"new_years_cake\":441}", 1);
+        var card = cards.card(old).orElseThrow();
+        assertEquals(9_000_000, card.coins());
+        assertFalse(card.notes().contains("Price for any year"));
+        assertEquals(9_000_000, prices.value(old).orElseThrow());
+        assertEquals(9_000_000, ItemValue.estimate(old, prices, null).orElseThrow());
+        assertEquals(9_000_000, FairPrice.Market.read(old, prices).lowest());
+
+        // Nobody sells that year: the price of any cake, and it says so.
+        var unlisted = cards.card(item("{\"id\":\"NEW_YEAR_CAKE\",\"new_years_cake\":12}", 1)).orElseThrow();
+        assertEquals(2_000_000, unlisted.coins());
+        assertTrue(unlisted.notes().contains("Price for any year"));
+    }
+
+    @Test
+    void petsWithASkinHaveThePriceOfThatSkin() {
+        prices.lowestBin("LION;4", 5_000_000).lowestBin("LION;4@LION_WHITE", 80_000_000).lowestBin("PET_SKIN_LION_BLACK", 7);
+        String pet = "{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"LION\\\",\\\"tier\\\":\\\"LEGENDARY\\\",\\\"exp\\\":0%s}\"}";
+        var white = cards.card(item(pet.replace("%s", ",\\\"skin\\\":\\\"LION_WHITE\\\""), 1)).orElseThrow();
+        assertEquals(80_000_000, white.coins());
+        assertEquals(List.of("Price with this skin, any level"), white.notes());
+        var black = cards.card(item(pet.replace("%s", ",\\\"skin\\\":\\\"LION_BLACK\\\""), 1)).orElseThrow();
+        assertEquals(5_000_000, black.coins());
+        assertEquals(List.of("Skin 7"), rows(black));
+        assertEquals(5_000_000, cards.card(item(pet.replace("%s", ""), 1)).orElseThrow().coins());
+    }
 }

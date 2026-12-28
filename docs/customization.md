@@ -2260,6 +2260,7 @@ Enable `mining.weight` and open [the source menus](mining.md#mining-weight-minin
 | `world.fairy_souls_island_total` | Long | Guide total, or how many places the bundled list has there (it is not complete) |
 | `world.fairy_souls_island_missing` | Long | Remaining count |
 | `world.fairy_souls_found` | Long | Larger of tab count and island sum |
+| `world.fairy_souls_left` | String | Places of the missing souls here, `x,y,z` with a space between two; empty when none is left |
 | `world.fairy_souls_next_distance` | Double | Blocks to next destination, absent without one or while nobody hunts |
 | `world.fairy_souls_next` | String | Next x, y, z, absent without a destination or while nobody hunts |
 | `world.fairy_souls_status` | String | Data revision, skipped rows or import result |

@@ -1,5 +1,5 @@
 """Replace player names and ids in a /sbu recording. Usage: scrub.py in.jsonl out.jsonl"""
-import sys,json,re,collections
+import sys,json,re,collections,itertools
 sys.stdout.reconfigure(encoding="utf-8")
 src,dst=sys.argv[1],sys.argv[2]
 lines=[json.loads(l) for l in open(src,encoding='utf-8')]
@@ -21,6 +21,21 @@ for o in lines:
         if o['type']=='tab_list':
             m=re.match(r'^(?:\[\d+\] )?([A-Za-z0-9_]{3,16})(?: .*)?$',p)
             if m and (p.startswith('[') or '(Offline' in p or m.group(0)==m.group(1)): names[m.group(1)]+=1
+# menus also name players without a rank: co-op lists, collection contributions, bank history, sellers, profiles
+NAME=r'([A-Za-z0-9_]{3,16})'
+LINE=re.compile(r"(?:.* ago by |.* coins(?: each)?(?: \(total [^)]*\))? by |(?:Player|Seller|Buyer|Bidder|Owner): |Co-op with )"+NAME+r"|(?:To )?"+NAME+r"'s (?:Profile|Museum)")
+BLOCKS=(('Co-op Contributions:',re.compile(NAME+r': [\d.,]+[kMB]?')),('Co-op with ',re.compile(r'- '+NAME)))
+for o in lines:
+    if o['type']=='menu_opened': pages=[[o['fact']['title']['plain']]]
+    elif o['type']=='menu_contents': pages=[[g['plain'] for g in [it['name'],*it['lore']]] for it in o['fact']['items']]
+    else: continue
+    for page in pages:
+        block=None
+        for p in map(str.strip,page):
+            if not p: block=None
+            m=LINE.fullmatch(p) or (block and block.fullmatch(p))
+            if m: names[next(g for g in m.groups() if g)]+=1
+            block=next((r for start,r in BLOCKS if p.startswith(start)),block)
 # a tab entry may cut a long name short ("sigilwe" for "sigilwet"): find full words that extend one
 allwords=collections.Counter()
 for o in lines:
@@ -29,16 +44,20 @@ for n in list(names):
     if len(n)>=6:
         for w in allwords:
             if w!=n and w.startswith(n) and len(w)<=16: names[w]+=1
-names.pop('Player',None)
 profiles=[e for o in lines if o['type']=='entities' for e in o['fact']['entities']
           if e['kind']=='player_profile']
 names.update(e['name'] for e in profiles if e.get('name'))
+# names made up by an earlier run stay as they are, so a scrubbed recording can go through again
+made={n for n in names if re.fullmatch(r'Player\d*',n)}
+for n in made: del names[n]
 order=sorted(names,key=lambda n:(-len(n),n))
-alias={n:f'Player{i+1}' for i,n in enumerate(sorted(names))}
+free=(n for n in (f'Player{i}' for i in itertools.count(1)) if n not in allwords)
+alias={n:next(free) for n in sorted(names)}
+alias.update((n,n) for n in made if n!='Player')
 for e in profiles:
     e['name']=alias.get(e.get('name'),'Player0')
     e['texture']=f"00000000-0000-4000-8000-{int(e['name'][6:]):012x}"
-print('names:',len(alias))
+print('names:',len(names))
 def plain_re(n): return re.compile(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])')
 def fmt_re(n): return re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))'+r'(?:§.)*'.join(re.escape(c) for c in n)+r'(?![A-Za-z0-9_])')
 pres=[(plain_re(n),alias[n]) for n in order]; fres=[(fmt_re(n),alias[n]) for n in order]

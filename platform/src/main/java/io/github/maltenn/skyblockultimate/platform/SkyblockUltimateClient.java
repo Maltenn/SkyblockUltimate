@@ -176,6 +176,7 @@ import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.ReeledItemWatch;
 import io.github.maltenn.skyblockultimate.platform.world.GroundItemWatch;
 import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
+import io.github.maltenn.skyblockultimate.platform.world.FigureRenderer;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
 import java.net.URI;
@@ -243,6 +244,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private HudHost hud;
     private GuideHost guide;
     private PlaytestHost playtest;
+    private WalkHost walk;
     private NoteHost notes;
     private NoticeHost notices;
     private StandardServices services;
@@ -510,6 +512,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
                 () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion)
                 .guides(() -> kernel.settings().get(Appearance.GUIDE_LINE).equals("dots")).register();
+        new FigureRenderer(services.figures(), () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
@@ -634,6 +637,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         playtest = new PlaytestHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 recorder, () -> tick);
         playtest.register(hud.runtime(), keyCategory);
+        walk = new WalkHost(kernel, session.values(), FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("walks"), io,
+                FabricLoader.getInstance().getModContainer(MOD_ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0"));
+        walk.register(hud.runtime());
+        services.modCommands().add(Id.of("sbu.walk"), "walk", walk);
         notes = new NoteHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("notes"), io);
         notes.register(playtest::flag);
         playtest.onFlagOutside(notes::box);
@@ -1017,6 +1024,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // The playtest card says what to do and where; the checklist would sit on top of it.
         safely("recording guide", () -> guide.tick(recorder.isRecording() && !playtest.running()));
         safely("playtest", playtest::tick);
+        safely("route recording", walk::tick);
         safely("notes", () -> notes.tick(client));
         safely("notices", notices::tick);
         safely("command keys", () -> commandKeys.tick(client));
@@ -1373,6 +1381,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     GuideHost guide() {
         return guide;
+    }
+
+    WalkHost walk() {
+        return walk;
     }
 
     PlaytestHost playtest() {

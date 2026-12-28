@@ -98,6 +98,7 @@ The plan of 2026-12-15 begins here.
    pick its own **area preset** (Off, Minimal, Balanced, Everything) on top.
 3. **Balanced is the code's own default** (a new player starts on Everything since 2026-12-28) and it obeys Density first: at most 3 HUD cards, 1 or 2
    rows each, "When active", only the alerts that matter.
+   **Changed by Marc on 2026-12-28: Everything is the shipped default** (#175). Not built yet; the text below still describes Balanced.
 4. The **player's own changes sit on top** of the preset, survive preset switches, and are marked;
    "Reset" puts a row, a feature, an area or everything back to the preset.
 5. `/sbu settings` has **Simple** (default: a preset picker and on/off rows) and **Advanced**
