@@ -7,8 +7,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** Plain menu text only. All patterns await a live recording, including bonus levels. */
 /**
+ * Plain menu text only. All patterns await a live recording, including bonus levels.
+ *
  * @param unlockable a locked perk whose menu says that a click unlocks it, and names nothing that is still missing.
  *                   Not saved: a perk read from a save never claims it.
  */
