@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
@@ -28,7 +29,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -118,6 +118,9 @@ class PresetFilesTest {
         }
     }
 
+    /** These join the HUD only once they hold something, so no game here has them. Each belongs to the feature of its name. */
+    private static final Set<String> LATER = Set.of("world.diana_info", "world.diana_mobs", "world.rift_motes", "world.warp_suggest");
+
     /** An entry for a card that is there (or not) anyway would undo itself in a shared layout (HudLayout.undoPreset). */
     @Test
     void everyCardIsThereAndChanges(@TempDir Path folder) {
@@ -128,7 +131,9 @@ class PresetFilesTest {
             for (String level : LEVELS) {
                 catalog.entries(area, level).cards().forEach((id, shown) -> {
                     String where = area + " " + level + " " + id + ": ";
-                    if (!cards.contains(id)) wrong.add(where + "no such card");
+                    if (LATER.contains(id.value()) && !cards.contains(id)) {
+                        if (!settings().containsKey(Id.of(id.value() + ".enabled"))) wrong.add(where + "no such feature");
+                    } else if (!cards.contains(id)) wrong.add(where + "no such card");
                     else if (!id.value().startsWith(area + ".")) wrong.add(where + "belongs to another area");
                     else if (game.hud().defaultLayout(id).hidden() != shown) wrong.add(where + "is so anyway");
                 });
@@ -148,6 +153,7 @@ class PresetFilesTest {
         Set<Id> cards = Set.copyOf(game.hud().widgets());
         for (String area : PresetCatalog.AREAS) {
             catalog.entries(area, Presets.EVERYTHING).cards().forEach((id, shown) -> {
+                if (LATER.contains(id.value()) && !cards.contains(id)) return;
                 assertTrue(cards.contains(id), id + " is of a feature that is off");
                 assertFalse(game.hud().defaultLayout(id).hidden(), id + " is hidden");
             });
@@ -155,52 +161,98 @@ class PresetFilesTest {
         assertEquals(List.of(), game.errors());
     }
 
-    /** Where the cards of an island may meet, the player on the preset Everything and nothing moved. */
-    private static final Map<String, String> ISLANDS = new TreeMap<>(Map.ofEntries(Map.entry("hub", "always"),
-            Map.entry("garden", "farming"), Map.entry("foraging_1", "foraging"), Map.entry("foraging_2", "foraging"),
-            Map.entry("mining_3", "mining"), Map.entry("crystal_hollows", "mining"), Map.entry("mineshaft", "mining"),
-            Map.entry("fishing_1", "fishing"), Map.entry("crimson_isle", "combat"), Map.entry("combat_1", "combat"),
-            Map.entry("combat_3", "combat"), Map.entry("kuudra", "kuudra"), Map.entry("dungeon", "dungeons"), Map.entry("rift", "rift")));
+    private record Moment(String island, String activity, List<String> cards) {
+        Moment(String island, String activity, String cards) {
+            this(island, activity, List.of(cards.split(" ")));
+        }
+    }
 
-    /**
-     * Every card of an island at once, each with its preview, which is about as full as it gets: more than ever shows
-     * together. At GUI scale 3 on 1920 x 1080 and in the smallest window none covers another, except where they do so
-     * without the preset as well.
-     */
+    /** As full as each place really gets on Everything: what one player does there has all of these up at once. */
+    private static final List<Moment> MOMENTS = List.of(
+            new Moment("hub", "always", "everyday.event_timers everyday.pet everyday.cooldowns everyday.effects everyday.quiver "
+                    + "everyday.pickup_log everyday.skyblock_xp"),
+            new Moment("garden", "farming", "garden.hud garden.best_crop garden.rare_crops garden.tool_level garden.harvest_feast "
+                    + "everyday.event_timers everyday.pet"),
+            new Moment("garden", "farming", "garden.hud garden.pest_profit garden.vacuum everyday.event_timers everyday.pet"),
+            new Moment("mining_3", "mining", "mining.hud mining.pickobulus mining.gem_profit mining.flowstate everyday.event_timers everyday.pet"),
+            new Moment("crystal_hollows", "mining", "mining.hud mining.hollows_map mining.nucleus_profit mining.chest_loot everyday.event_timers "
+                    + "everyday.pet"),
+            new Moment("mineshaft", "mining", "mining.hud mining.corpse_profit everyday.event_timers everyday.pet"),
+            new Moment("hub", "combat", "combat.slayer combat.slayer_profit combat.ability_areas combat.bestiary everyday.event_timers "
+                    + "everyday.pet everyday.cooldowns"),
+            new Moment("combat_1", "combat", "combat.slayer combat.slayer_profit combat.bestiary combat.stacks everyday.event_timers everyday.pet"),
+            new Moment("combat_3", "combat", "combat.zealots combat.bestiary combat.stacks combat.area_bosses everyday.event_timers everyday.pet "
+                    + "everyday.quiver"),
+            new Moment("combat_3", "combat", "combat.dragon_profit combat.summons everyday.event_timers everyday.pet everyday.quiver"),
+            new Moment("crimson_isle", "combat", "combat.slayer combat.slayer_profit combat.blaze_fire combat.bestiary everyday.event_timers "
+                    + "everyday.pet"),
+            new Moment("kuudra", "kuudra", "combat.kuudra_overview combat.kuudra_supplies dungeons.kuudra_splits "
+                    + "everyday.pet everyday.quiver"),
+            new Moment("dungeon", "dungeons", "dungeons.score dungeons.splits dungeons.map dungeons.puzzle_status dungeons.blessings "
+                    + "dungeons.breaker everyday.pet"),
+            new Moment("dungeon", "dungeons", "dungeons.score dungeons.splits dungeons.terminal_hud dungeons.term_times dungeons.blessings "
+                    + "everyday.pet"),
+            new Moment("fishing_1", "fishing", "fishing.tracker fishing.fights fishing.rare_highlight fishing.treasure everyday.event_timers "
+                    + "everyday.pet"),
+            new Moment("crimson_isle", "fishing", "fishing.tracker fishing.trophy_collection fishing.volcano fishing.fights everyday.event_timers "
+                    + "everyday.pet"),
+            new Moment("foraging_1", "foraging", "foraging.wood_rate foraging.sweep foraging.tree_progress everyday.event_timers everyday.pet"),
+            new Moment("foraging_2", "foraging", "foraging.wood_rate foraging.sweep foraging.critters foraging.shards everyday.event_timers "
+                    + "everyday.pet"));
+
+    /** At GUI scale 3 on 1920 x 1080 and in the smallest window (854 x 480) no card covers another in any of them. */
     @Test
-    void theCardsOfAnIslandFitTogether(@TempDir Path folder) {
+    void theBusiestMomentsFit(@TempDir Path folder) {
         List<String> report = new ArrayList<>();
-        Map<String, Set<String>> pairs = new TreeMap<>();
-        for (String level : List.of(Presets.BALANCED, Presets.EVERYTHING)) {
+        for (int i = 0; i < MOMENTS.size(); i++) {
+            Moment moment = MOMENTS.get(i);
+            ReplayHarness game = Bench.preset(ReplayHarness.withServices(folder.resolve("moment" + i),
+                    () -> Instant.parse("2026-12-14T18:00:00Z"), Bench.modules().toArray(ModuleDescriptor[]::new)), Presets.EVERYTHING);
+            game.warp("mini1", moment.island(), "Papaya", "00000000-0000-0000-0000-000000000000");
+            game.ticks(2);
+            game.hud().setCardLook(CardLook.BADGE);
+            Set<String> there = new java.util.HashSet<>();
+            game.hud().widgets().forEach(id -> there.add(id.value()));
+            List<String> missing = moment.cards().stream().filter(id -> !there.contains(id)
+                    || game.hud().defaultLayout(Id.of(id)).hidden()).toList();
+            if (!missing.isEmpty()) report.add(moment.island() + " " + moment.activity() + " never shows " + missing);
             for (int[] size : new int[][] {{640, 360, 3}, {427, 240, 2}}) {
-                ISLANDS.forEach((island, activity) -> {
-                    String where = size[0] + "x" + size[1] + " " + island;
-                    ReplayHarness game = Bench.preset(ReplayHarness.withServices(folder.resolve(level + size[0] + island),
-                            () -> Instant.parse("2026-12-14T18:00:00Z"), Bench.modules().toArray(ModuleDescriptor[]::new)), level);
-                    game.warp("mini1", island, "Papaya", "00000000-0000-0000-0000-000000000000");
-                    game.ticks(2);
-                    game.hud().setCardLook(CardLook.BADGE);
-                    HudEditor editor = new HudEditor(game.hud().layout(), game.hud(), id -> { });
-                    Rect board = new Rect(size[0] - 123, size[1] / 2f - 50, 123, 90);
-                    editor.setScreen(size[0], size[1], size[2], Map.of(VanillaElement.SIDEBAR, board,
-                            VanillaElement.BOSS_BAR, new Rect(size[0] / 2f - 91, 3, 182, 14)));
-                    editor.setKeepClear(Set.of(VanillaElement.BOSS_BAR));
-                    editor.setReserved(List.of(VanillaLayout.bottomZone(size[0], size[1]), board));
-                    editor.setActivity(activity);
-                    editor.rects();
-                    Set<String> met = new java.util.TreeSet<>();
-                    editor.overlaps().forEach(pair -> met.add(pair.toString()));
-                    pairs.put(where + " " + level, met);
-                    long shown = editor.widgets().stream().filter(editor::onCanvas).count();
-                    if (level.equals(Presets.EVERYTHING)) {
-                        met.removeAll(pairs.get(where + " " + Presets.BALANCED));
-                        System.out.println("PRESET FIT " + where + ": " + shown + " cards, new overlaps " + met);
-                        if (!met.isEmpty()) report.add(where + ", " + shown + " cards: " + met);
-                    }
-                });
+                Set<String> met = covered(game, moment.cards(), size, moment.activity());
+                if (met.isEmpty()) continue;
+                // Which of the preset's cards would have to go, for whoever has to decide.
+                List<String> cure = moment.cards().stream().filter(one -> covered(game, moment.cards().stream()
+                        .filter(id -> !id.equals(one)).toList(), size, moment.activity()).isEmpty()).toList();
+                report.add(size[0] + "x" + size[1] + " " + moment.island() + " " + moment.activity() + ": " + met + ", none without one of " + cure);
             }
         }
         assertEquals(List.of(), report);
+    }
+
+    private static Set<String> covered(ReplayHarness game, List<String> cards, int[] size, String activity) {
+        HudLayout layout = new HudLayout();
+        layout.preset(game.hud().layout().whole().base().entrySet().stream().collect(
+                java.util.stream.Collectors.toMap(Map.Entry::getKey, e -> !e.getValue().hidden())));
+        for (Id id : game.hud().widgets()) {
+            if (!cards.contains(id.value())) layout.put(null, id, game.hud().defaultLayout(id).withHidden(true));
+        }
+        HudEditor editor = new HudEditor(layout, game.hud(), id -> { });
+        Rect board = new Rect(size[0] - 123, size[1] / 2f - 50, 123, 90);
+        editor.setScreen(size[0], size[1], size[2], Map.of(VanillaElement.SIDEBAR, board,
+                VanillaElement.BOSS_BAR, new Rect(size[0] / 2f - 91, 3, 182, 14)));
+        editor.setKeepClear(Set.of(VanillaElement.BOSS_BAR));
+        editor.setReserved(List.of(VanillaLayout.bottomZone(size[0], size[1]), board));
+        editor.setActivity(activity);
+        // Picked cards are on the canvas whether or not they hold something right now.
+        editor.select(cards.stream().map(Id::of).toArray(Id[]::new));
+        Map<Id, Rect> rects = editor.rects();
+        Set<String> met = new java.util.TreeSet<>();
+        List<Id> shown = game.hud().widgets().stream().filter(id -> cards.contains(id.value()) && rects.containsKey(id)).toList();
+        for (int i = 0; i < shown.size(); i++) {
+            for (int j = i + 1; j < shown.size(); j++) {
+                if (rects.get(shown.get(i)).intersects(rects.get(shown.get(j)))) met.add(shown.get(i) + "/" + shown.get(j));
+            }
+        }
+        return met;
     }
 
     @Test

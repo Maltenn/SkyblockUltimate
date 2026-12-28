@@ -39,7 +39,6 @@
       "combat.summons": true,
       "combat.dragon_profit": true,
       "combat.area_bosses": true,
-      "combat.crimson_minibosses": true,
       "combat.kuudra_profit": true
     }
   }

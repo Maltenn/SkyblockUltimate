@@ -1,6 +1,9 @@
 # Settings presets and Advanced mode
 
-**Status:** plan, 2026-12-15. Issue [#175](https://github.com/Maltenn/SkyblockUltimate/issues/175),
+**Status:** the presets are built (2026-12-28, build steps 1 to 3): the format, the files, the layer under the player's settings
+and HUD, and the choice in the settings. [What is built](#0-what-is-built) wins over the plan below it. Open: Simple and
+Advanced mode, the Presets page with its pictures, delivery through the data repository and own presets.
+Issue [#175](https://github.com/Maltenn/SkyblockUltimate/issues/175),
 part of the visual overhaul [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160).
 Brief: Marc's walkthrough ([feedback-round3.md](design/overhaul/feedback-round3.md)): "Presets for
 everything: a default preset that is not overcrowded, and an advanced mode to tab into features and
@@ -9,13 +12,90 @@ customize them much more." The look follows
 Mock: [mocks/settings-presets.html](design/overhaul/mocks/settings-presets.html)
 ([screenshot](design/overhaul/mocks/settings-presets.png)).
 
+## 0. What is built
+
+Marc's answer of 2026-12-28: a new player starts on **Everything**. Balanced stays what the code's own defaults say, and
+everybody who played before keeps exactly that.
+
+**For the player.** `/sbu settings` begins with **Preset**: Minimal, Balanced, Everything. Each open area has the same row with Off
+beside them; an area that is not picked goes with the one for everything. What the player changed stays on top of every preset, has
+the usual mark, is counted on the row and goes back to the preset with **Reset** (for everything it asks once). Undo takes back a
+preset like any other change. Searching for "preset", "minimal" or "everything" finds the row.
+
+**Files.** `core/src/main/resources/skyblockultimate/presets/<area>.json`, one for each of the nine areas:
+
+```json
+{ "minimal":    { "settings": { "garden.chips.enabled": false }, "cards": { "garden.visitor_stock": false } },
+  "everything": { "settings": { "garden.mantid.enabled": true }, "cards": { "garden.best_crop": true } } }
+```
+
+- `settings` are by setting id, `cards` by widget id: whether the card is on the HUD. Where a card stands, its rows and when it
+  shows are not part of a preset: its feature decides that, and cards nobody moved make room for each other.
+- `PresetFilesTest` (project `bench`) reads the files against every feature, setting and card of the mod. It fails for an id that
+  does not exist, a value that is the default anyway, a feature that is unclear in the rules, and whatever a pack may not carry
+  either (`PackPolicy`). **Who renames a setting or changes a default runs into it: fix the line in the preset file.**
+- In the game a bad entry is left out with a line in the log.
+
+**Layers.** Code default, then the preset (of the area, else the one for everything), then the player's value, then the kill switch.
+`Settings.presetValue(setting)` and `Settings.isChanged(setting)` are the new api. A value set to what the preset says is no
+choice of the player's and is not stored. `Presets` (core, `kernel.presets()`) holds the choice: `preset.global` and `preset.area.<area>`.
+
+**Players from before.** A settings file or a HUD layout without `preset.global` gets `balanced` written into it once; nothing
+else in it is touched. Only when neither file exists is it `everything`. The file's version stays 1, so an older version of the mod
+still reads it (this replaces the version 2 of section 7). `PresetsTest` starts with old, customized and damaged files.
+
+**Packs and share codes** hold what the player really has, so whoever adds one sees the same on another preset. The choice of
+the preset itself does not travel. A diagnostics report names the preset and then only what differs from it.
+
+**Off** in an area switches its features off, but not one that guards items (`PackPolicy.mayTurnOff`).
+
+Differences from the plan: no Performance presets (`performance.preset` does that, and Everything must never hide things from a
+player unasked), no `show`, `rows` or `placement` in the files, rows in the list instead of a page with pictures.
+
+### What Everything leaves out
+
+The rule stays: quiet until there is something to act on now. The cards it adds show "When active", and in 16 minutes of recorded
+play a new player still meets three cards at most (`FirstHoursTest`). `PresetFilesTest` has a list of the busiest moments of each
+place, with everything that is really up together there (5 to 7 cards), and allows no overlap at 640 x 360 and 427 x 240.
+A new card in Everything goes into its moment there.
+
+**Off for a new player by Marc's word:** event reminders, the slayer level line, the sound for other players' rare catches, the
+Diana lobby sound. Written into Everything, whatever the code's default is.
+
+**Cards that stay hidden:**
+
+| Why | Cards |
+| --- | --- |
+| The same is on another card | Forge (Mining card), Mayor, Collection log drops and Earnings (`/sbu log`), rooms (dungeon map), slayer bests (`/sbu bosses`), slayer rewards (said in a line), fishing areas, species and records (Fishing tracker), visitor log and composter upgrades (Garden panel), sack changes (Pickups), Chocolate Shop and Hoppity rabbits (Chocolate Factory), Loadouts (its menu) |
+| Shows without something to do | Session coins ("+0" after every start), Crimson minibosses ("Not seen" five times), composter away from the Garden, SkyBlock level bar, local time, connection, server history, Magical Power, stats, distance enchantments, chat channel, compactor, cookie Bits, power stones, tuning, sack contents, gifts, Hoppity collection, mining, farming and other weights, Farming Fortune |
+| For a few players or one moment | Dice and Helmet ledgers, Jerry, Enchanted Clock, bite reaction, your own timers, tab sections, Bits, blocks per second and look angles, farm guide and start, contest calendar, shops, breakpoints, spread map, precision target, area walls, frozen treasure, cocoons, special mobs, damage, Ender Nodes, mob types, Kuudra records, starred mobs, plants, Heart of the Forest, Hunting Box, Safari runs, McGrubber, Diana lobby, times and Magic Find, Exp Sharing, shop upgrades, Supercraft presets |
+| How the game runs | all Performance cards |
+
+**Settings and features that stay off in Everything:**
+
+| Why | Which |
+| --- | --- |
+| Hides or mutes something of the game | quiet sounds (`fishing.mute`, `mining.quiet`, `garden.quiet`, `foraging.*_quiet`, `combat.enderman_sounds`), `fishing.clutter`, `fishing.quiet_common`, `items.inventory_tidy`, slayer and quest cleanup, `combat.kuudra_perks`, all of Performance |
+| Taste or look | sizes, colors, outlines, animations, chat format and Markdown, terminal sounds, `everyday.inventory_hud`, `world.block_outline`, everything in Appearance |
+| Adds sounds, chat lines or big messages | every such option that is off |
+| Unclear in the rules | `foraging.invisibug`, `garden.mouse_lock`, the Inferno minion guard |
+| Acts, sends, or is private | chest close, sack guard, Discord, online, streamer mode, player tags, screenshots, keys, command words |
+| Needs the player's own words | chat words, highlight lists |
+
+### What the setup tour would need
+
+No step was added. One would call `kernel.presets().pick(level)`. The choice belongs neither in a style code nor in `Looks`: it
+says how much there is, not how it looks. The launcher can write `preset.global` into `settings.json` before the first start.
+
 ## 1. In five lines
+
+The plan of 2026-12-15 begins here.
 
 1. A **preset** is a named, sparse set of values for feature switches, settings and HUD cards.
    It is data, not code, and never a snapshot of the whole config.
 2. One **global preset** (Minimal, Balanced, Everything) sets every area at once; each area can
    pick its own **area preset** (Off, Minimal, Balanced, Everything) on top.
-3. **Balanced is the shipped default** and it obeys Density first: at most 3 HUD cards, 1 or 2
+3. **Balanced is the code's own default** (a new player starts on Everything since 2026-12-28) and it obeys Density first: at most 3 HUD cards, 1 or 2
    rows each, "When active", only the alerts that matter.
 4. The **player's own changes sit on top** of the preset, survive preset switches, and are marked;
    "Reset" puts a row, a feature, an area or everything back to the preset.
@@ -250,7 +330,7 @@ never move. Reduce motion stops all of it.
 - `hud_layout.json` (LayoutCodec `FORMAT` 1) needs no format change: its entries are the player's
   layer. Entries equal to the preset's values are left alone (a moved card stays where the player
   put it).
-- **New players** start on Balanced with no prompt (Density first: no first-run wizard). The
+- **New players** start on Everything (Marc, 2026-12-28; the plan said Balanced) with no prompt. The
   Presets page is the first sidebar item, so the choice is one click away.
 - Downgrading: a version-1 mod refuses a version-2 file ("newer format version") and runs on
   defaults. Writing the preset values into the file for the old mod is rejected: it would turn
@@ -289,12 +369,13 @@ All in `core` and `testkit` unless noted; no Minecraft needed.
 
 ## 9. Build order
 
-1. Preset format, loader and validation, preset layer in `SettingsStore` and `HudLayout`
-   (tests 1 to 8). No UI change yet; Balanced = today.
-2. Write the Minimal and Everything files per area; Marc picks on screenshots.
-3. Settings screen: Presets page, area preset row, changed marks and resets.
-4. Simple and Advanced mode, `.simple()` in the api and processor, tabs.
-5. Data-repo delivery of preset files; later, own presets (4.2).
+1. **Done.** Preset format, loader and validation, preset layer in `SettingsStore` and `HudLayout`
+   (tests 1 to 7). Balanced = today.
+2. **Done.** The Minimal and Everything files per area.
+3. **Done** as rows in the list: the choice for everything and per area, changed marks and resets. The page with
+   pictures is open.
+4. Open: Simple and Advanced mode, `.simple()` in the api and processor, tabs.
+5. Open: data-repo delivery of preset files; later, own presets (4.2).
 
 ## 10. Better than SkyHanni / Skyblocker / SBO
 

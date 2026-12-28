@@ -53,6 +53,7 @@ import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
@@ -356,7 +357,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // Whoever has a settings file or a HUD of their own keeps what they see; only a new player starts on Everything.
         java.nio.file.Path hudFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve(HudHost.FILE_NAME);
         kernel.presets().begin(loaded == SettingsPersistence.LoadResult.FRESH && !java.nio.file.Files.exists(hudFile)
-                && !java.nio.file.Files.exists(io.github.maltenn.skyblockultimate.core.storage.AtomicFiles.backupOf(hudFile)),
+                && !java.nio.file.Files.exists(AtomicFiles.backupOf(hudFile)),
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.Cosmetics.class, online.backend());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.backend());

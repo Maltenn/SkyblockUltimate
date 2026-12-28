@@ -30,9 +30,7 @@
       "garden.rare_crops": true,
       "garden.harvest_feast": true,
       "garden.tool_level": true,
-      "garden.vacuum": true,
-      "garden.composter_away": true,
-      "garden.fortune": true
+      "garden.vacuum": true
     }
   }
 }

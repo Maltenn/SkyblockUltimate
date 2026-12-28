@@ -106,7 +106,8 @@ public final class SettingsStore implements Settings {
 
     /** The player's own value (or what their preset says), whatever {@link #override} shows in its place. */
     public <T> T own(Setting<T> setting) {
-        return userValue(setting).orElseGet(() -> presetValue(setting));
+        Optional<T> own = userValue(setting);
+        return own.isPresent() ? own.get() : presetValue(setting);
     }
 
     @Override
