@@ -374,8 +374,10 @@ public final class CrystalNucleus implements Feature {
         TabList tab = state.tabList();
         if (lastTab == tab) return false;
         lastTab = tab;
-        if (used.egg || !MiningTab.kingsScent(tab)) return false;
-        used.egg = true;
+        boolean scent = MiningTab.kingsScent(tab);
+        // The scent ends after 20 minutes and in water, and then the King wants another egg.
+        if (used.egg == scent || !scent && tab.footer().stream().allMatch(String::isBlank)) return false;
+        used.egg = scent;
         return true;
     }
 

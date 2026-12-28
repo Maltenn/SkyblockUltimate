@@ -353,6 +353,26 @@ class CrystalNucleusTest {
     }
 
     @Test
+    void theEggIsNeededAgainOnceTheScentIsGone() {
+        values.publish(SackStock.STOCK).set(sacks());
+        inventory("JUNGLE_KEY", "PRECURSOR_APPARATUS");
+        board("m1A", "Jungle");
+        chat(HEADER, "Topaz Crystal");
+        scent("King's Scent I");
+        expectBring("");
+        scent("");
+        expectBring("");
+        scent("Haste II");
+        expectBring("Goblin Egg");
+    }
+
+    private void scent(String footer) {
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.of(footer),
+                List.of(GameText.of("               Info"), GameText.of("Area: Crystal Hollows"))));
+        harness.ticks(5);
+    }
+
+    @Test
     void handInsSurviveOnlyThisLobbyAndRun() {
         values.publish(SackStock.STOCK).set(sacks());
         inventory("JUNGLE_KEY", "GOBLIN_EGG", "PRECURSOR_APPARATUS");
