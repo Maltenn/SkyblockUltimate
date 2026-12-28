@@ -42,8 +42,11 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
     Element render(boolean expanded) {
         if (!expanded && !near) return Element.EMPTY;
         List<Element> lines = new ArrayList<>();
+        boolean marked = false;
         for (Row row : rows) {
-            lines.add(Ui.row(row.name, row.detail, row.tone));
+            boolean key = !marked && row.tone == Tone.ACCENT; // the nearest one asked for
+            marked |= key;
+            lines.add(key ? Ui.keyRow(row.name, row.detail) : Ui.row(row.name, row.detail, row.tone));
             if (!expanded) break;
         }
         if (expanded) {
