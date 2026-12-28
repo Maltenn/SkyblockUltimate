@@ -99,7 +99,7 @@ final class ReforgeCard {
         if (!picked && verdict.state() == ReforgeVerdict.State.FITS && !verdict.job().isEmpty()) {
             rows.add(Ui.hint("Good for " + label(verdict.job())));
         } else {
-            target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
+            target.ifPresent(row -> rows.add(Ui.keyRow("You want", row.name())));
         }
         if (!aim) return Ui.card(Ui.header("Reforge"), rows);
         if (!picked) rows.add(Ui.hint("Click one to aim for it"));
