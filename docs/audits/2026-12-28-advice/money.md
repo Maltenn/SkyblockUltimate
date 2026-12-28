@@ -54,6 +54,9 @@ played on the live server.
   first one; both let the player choose buy orders or say what is counted.
 - Fusion profit is before the Bazaar tax on both sides, so it is 1.25% too high in size.
 - The accessory list buys at the lowest BIN, which is what the player pays, but one cheap listing can move an accessory up.
+- Log minions count 3 items a harvest and the Melon Minion 2.5, the numbers for an island nobody is on. With the player at home they
+  make more (4 logs), so the estimate is a little low then. Most of a minion's hours pass while the player is away.
+- Mithril 2, Hard Stone 2, Voidling 2.42 and Nether Wart 2.5 items a harvest come from wiki data. No table in our guides confirms them.
 
 ## Only the live game can answer
 
