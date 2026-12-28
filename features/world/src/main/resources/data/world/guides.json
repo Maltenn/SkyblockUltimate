@@ -41,6 +41,14 @@
           "source": "first-day.md#the-short-version"
         },
         {
+          "id": "rigby",
+          "title": "Talk to Farmer Rigby",
+          "text": ["Farm 10 wheat for him", "You get a Rookie Hoe"],
+          "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
+          "done": {"type": "npc", "name": "Farmer Rigby"},
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
+        },
+        {
           "id": "smelter_sienna",
           "title": "Visit Smelter Sienna",
           "text": ["Mine about 120 coal beside her", "Craft a Smelting Talisman, show it to her", "Opens the Golemforge"],
@@ -94,14 +102,6 @@
           "text": ["Spider, skeleton, zombie, animal, fish mob", "Then claim each one with /mobtypes", "They bring you to about Combat VIII"],
           "done": {"type": "skill", "name": "Combat", "amount": 8},
           "source": "first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day"
-        },
-        {
-          "id": "rigby",
-          "title": "Talk to Farmer Rigby",
-          "text": ["Farm 10 wheat for him", "You get a Rookie Hoe"],
-          "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
-          "done": {"type": "npc", "name": "Farmer Rigby"},
-          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
           "id": "level_3",

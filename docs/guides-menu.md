@@ -62,6 +62,8 @@ The line for new players and its button.
 Every place and text. The names NPCs speak under come from SkyHanni-REPO's map and may differ in chat; then the step waits for `next`.
 The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Tavern: the Slayer guide leads to the first place.
 The Living and Globulate charms are ticked off by hand: the sidebar may say "Colosseum" outside its gate, and the Château also needs the Rift Boat.
+New steps stand behind the older ones of a guide where they can: progress is the id of the step to do, so a step that moved back would be skipped by
+a player who was there (Farmer Rigby stays right after the Lazy Miner for that reason, though first-day.md walks to him later).
 That Ike speaks as `[NPC] Ike:` is taken from the way every other NPC talks. What five mob types pay comes from one wiki page, so that step
 ends with Combat VIII, whatever it came from.
 Whether a second dig after a creature counts as a burrow in chat is not known either, so that step waits for the end of the chain.

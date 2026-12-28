@@ -196,14 +196,24 @@ class GuidesTest {
         chat("Bob: [NPC] Lazy Miner: Hello!");
         assertEquals("Talk to the Lazy Miner", step());
         chat("[NPC] Lazy Miner: Hello!");
-        assertEquals("Visit Smelter Sienna", step());
+        assertEquals("Talk to Farmer Rigby", step());
         assertEquals(1, marks());
-        assertEquals("smelter_sienna", began.getLast().get("step"));
+        assertEquals("rigby", began.getLast().get("step"));
         assertEquals("Guide stopped, your place is kept", type("stop"));
         assertTrue(card().isEmpty());
         assertEquals(0, marks());
         type("first days");
-        assertEquals("Visit Smelter Sienna", step());
+        assertEquals("Talk to Farmer Rigby", step());
+    }
+
+    /** Progress is the id of the step to do: the steps of the older guide keep their order, so nobody skips one. */
+    @Test
+    void whoWasHalfwayThroughTheOlderGuideSkipsNothingOfIt() {
+        var steps = GuideCatalog.bundled().stream().filter(guide -> guide.id().equals("first_days")).findFirst()
+                .orElseThrow().steps().stream().map(GuideCatalog.Step::id).toList();
+        var older = List.of("getting_started", "minions", "hub", "lazy_miner", "rigby", "librarian", "bank", "level_3",
+                "elizabeth", "unique", "storage", "level_7");
+        assertEquals(older, steps.stream().filter(older::contains).toList());
     }
 
     @Test
@@ -479,7 +489,7 @@ class GuidesTest {
         screen.click(row("Guides", "First days").slot(), 0);
         assertEquals("Done", row("First days", "1. Do Jerry's first task").count());
         assertEquals("Now", row("First days", "2. Craft more minions").count());
-        screen.click(row("First days", "9. Bank your coins").slot(), 0);
+        screen.click(row("First days", "10. Bank your coins").slot(), 0);
         assertNull(screen);
         assertEquals("Bank your coins", step());
         open();
