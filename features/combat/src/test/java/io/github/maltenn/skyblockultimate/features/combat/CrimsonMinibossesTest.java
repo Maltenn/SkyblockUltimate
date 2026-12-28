@@ -95,13 +95,15 @@ class CrimsonMinibossesTest {
     void fullCycle() {
         chat(DOWN);
         assertEquals("waiting", value("bladesoul_state"));
-        assertEquals(120L, value("bladesoul_seconds"));
-        assertEquals(120L, value("bladesoul_earliest_seconds"));
+        assertEquals(300L, value("bladesoul_seconds"), "the wiki gives him about five minutes, the others two");
+        assertEquals(300L, value("bladesoul_earliest_seconds"));
         assertEquals("Bladesoul", value("zone_boss"));
         assertEquals("Bladesoul", value("next"));
-        assertEquals(Map.of("boss", "Bladesoul", "seconds_alive", 0L, "respawn_min", 120L,
-                "respawn_max", 120L, "learned", false), killed.getFirst());
+        assertEquals(Map.of("boss", "Bladesoul", "seconds_alive", 0L, "respawn_min", 300L,
+                "respawn_max", 300L, "learned", false), killed.getFirst());
         advance(105);
+        assertTrue(soon.isEmpty(), "two minutes are the others' time");
+        advance(180);
         assertEquals(Map.of("boss", "Bladesoul", "seconds", 15L), soon.getFirst());
         assertEquals(List.of("title Bladesoul soon", "sound WARNING"), game.alerts());
         advance(15);
@@ -128,7 +130,7 @@ class CrimsonMinibossesTest {
         assertNull(value("next"));
         advance(10);
         visit("mini1A", "Stronghold");
-        assertEquals(110L, value("bladesoul_seconds"));
+        assertEquals(290L, value("bladesoul_seconds"));
         game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "hub", null));
         chat(DOWN);
         chat(WARNING);
@@ -137,7 +139,7 @@ class CrimsonMinibossesTest {
         assertTrue(spawning.isEmpty());
         advance(15);
         visit("mini1A", "Stronghold");
-        assertEquals(95L, value("next_seconds"));
+        assertEquals(275L, value("next_seconds"));
     }
 
     @Test
@@ -145,7 +147,7 @@ class CrimsonMinibossesTest {
         settings.set(SHOW_UNKNOWN, false);
         settings.set(BLADESOUL, false);
         chat(DOWN);
-        advance(105);
+        advance(285);
         assertEquals(1, soon.size());
         assertEquals(15L, value("bladesoul_seconds"));
         assertNull(value("next"));
@@ -183,12 +185,14 @@ class CrimsonMinibossesTest {
         assertEquals(113L, value("bladesoul_earliest_seconds"));
         settings.set(LEARN, false);
         assertEquals(0L, value("learned"));
-        assertEquals(120L, value("bladesoul_seconds"));
-        assertEquals(120L, value("bladesoul_earliest_seconds"));
+        assertEquals(300L, value("bladesoul_seconds"));
+        assertEquals(300L, value("bladesoul_earliest_seconds"));
         advance(110);
         chat(WARNING);
         chat(DOWN);
-        assertEquals(120L, value("bladesoul_seconds"));
+        assertEquals(300L, value("bladesoul_seconds"));
+        settings.set(RESPAWN, 150L);
+        assertEquals(150L, value("bladesoul_seconds"), "a time the player chose counts for all five");
         assertEquals("118,120,121", tracker.label("respawn.bladesoul").orElseThrow());
     }
 
@@ -200,13 +204,13 @@ class CrimsonMinibossesTest {
         advance(5);
         chat(DOWN);
         read("Magma Boss", 5);
-        assertEquals(List.of("chat [SBU] Bladesoul down, back in 2:00–2:00"), game.alerts());
+        assertEquals(List.of("chat [SBU] Bladesoul down, back in about 5:00"), game.alerts());
         assertEquals(Ui.card("Minibosses", Ui.row("Magma Boss", "Alive", Tone.SUCCESS),
-                Ui.row("Ashfang", "in ~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~2:00", Tone.NEUTRAL),
+                Ui.row("Ashfang", "in ~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~5:00", Tone.NEUTRAL),
                 Ui.row("Mage Outlaw", "Not seen", Tone.NEUTRAL), Ui.row("Barbarian Duke X", "Not seen", Tone.NEUTRAL)),
                 content(values));
-        advance(105);
-        assertEquals("chat [SBU] Bladesoul respawns in 0:15", game.alerts().getLast());
+        advance(285);
+        assertEquals("chat [SBU] Bladesoul respawns in about 0:15", game.alerts().getLast());
     }
 
     @Test
@@ -239,7 +243,7 @@ class CrimsonMinibossesTest {
             game.accept(new Facts.Entities("Me", -295, 83, -518, List.of()));
         }
         assertEquals(0L, value("bladesoul_earliest_seconds"));
-        assertEquals(120L, value("bladesoul_seconds"));
+        assertEquals(300L, value("bladesoul_seconds"));
         assertTrue(game.alerts().isEmpty());
     }
 }

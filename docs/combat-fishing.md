@@ -1147,7 +1147,7 @@ boss afterward confirms it silently. A sighting without a warning can alert on i
 A kill announcement or nearby mob death starts a countdown. Signals within ten seconds
 count once. A missed deadline leaves **Probably alive** until new evidence arrives or the server expires.
 
-The wiki disagrees on respawn times. A `~` marks the unverified 120-second fallback.
+Nobody has timed the respawns for us. Until your own kills teach them, four bosses start at 120 seconds and Bladesoul at 300 (the wiki, 2026-12-28: "around 5 minutes"). A `~` on the card and "about" in the chat lines mark such a time.
 For each boss we time confirmed kills to the next warning on that server, accepting 30–900
 seconds. After three samples, the card shows the shortest to longest of the last ten,
 with five seconds of padding at each end. Samples and learned locations follow the profile.
@@ -1173,7 +1173,7 @@ default on. Turning off `bladesoul`, `ashfang`, `mage_outlaw`, `barbarian_duke_x
   `chat` defaults off and adds local kill and reminder lines.
   `remind_seconds` defaults to 15 (0–120). `alert_scope` defaults to `zone`:
   the local boss, or the next boss outside those areas. `all` covers every enabled boss. `off` silences all alerts.
-- `respawn_seconds` defaults to 120 (30–900). `learn` defaults on. Turning it off ignores
+- `respawn_seconds` defaults to 120 (30–900); Bladesoul starts at 300 while it stands at 120, and a time you set counts for all five. `learn` defaults on. Turning it off ignores
   saved samples and stops collecting them. `forget_minutes` defaults to 15 (1–60) away.
 
 #### Values and triggers

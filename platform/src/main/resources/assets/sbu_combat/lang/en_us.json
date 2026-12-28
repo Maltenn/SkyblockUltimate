@@ -241,7 +241,7 @@
   "skyblockultimate.choice.combat.crimson_minibosses.alert_scope.zone": "The one here, or the next one",
   "skyblockultimate.choice.combat.crimson_minibosses.alert_scope.off": "None",
   "skyblockultimate.setting.combat.crimson_minibosses.respawn_seconds": "Respawns after, seconds",
-  "skyblockultimate.setting.combat.crimson_minibosses.respawn_seconds.desc": "Until your own kills show the real time.",
+  "skyblockultimate.setting.combat.crimson_minibosses.respawn_seconds.desc": "Until your own kills show the real time. Bladesoul starts at 5 minutes.",
   "skyblockultimate.setting.combat.crimson_minibosses.learn": "Learn respawn times from kills",
   "skyblockultimate.setting.combat.crimson_minibosses.forget_minutes": "Remember a lobby for, minutes",
   "skyblockultimate.setting.combat.crimson_minibosses.show_unknown": "Show bosses you have not seen yet",
