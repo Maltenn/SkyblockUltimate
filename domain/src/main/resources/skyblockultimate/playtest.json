@@ -2557,7 +2557,7 @@
           "where": "Private Island, with an Inferno Minion",
           "todo": [
             "Record with /sbu record",
-            "Turn on the guard, open a fuelled Inferno Minion",
+            "Open a fuelled Inferno Minion",
             "Hover the fuel and the pickup button",
             "Click the fuel once and do not repeat",
             "Collect one stack, then use Collect All",
@@ -2565,7 +2565,7 @@
           ],
           "judge": [
             "Fuel kind and count match the slot",
-            "With the guard on, the first click is stopped",
+            "The first click is stopped, the second goes through",
             "Collect All is never stopped",
             "Profit rises by the loot, falls by the added fuel",
             "Note seconds between actions with and without fuel"

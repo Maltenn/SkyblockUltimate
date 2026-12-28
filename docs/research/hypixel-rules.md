@@ -99,3 +99,6 @@ Hypixel's approval of a backend or a future official route. Features must not as
 5. Keyless public endpoints only, cached; no keys; no proxy backend.
 6. Official Mod API implementation, tolerant of shared cooldowns.
 7. "Not affiliated with Hypixel" in README, mod description and settings screen.
+8. A guard may stop the player's own first click when it would lose something valuable, also by default (Marc, 2026-12-28, for the
+   Inferno Minion's fuel). The line: only that one click, only where we know what it costs, one line says why, the same click again
+   within three seconds goes through, and nothing is ever sent, changed or clicked in its place.
