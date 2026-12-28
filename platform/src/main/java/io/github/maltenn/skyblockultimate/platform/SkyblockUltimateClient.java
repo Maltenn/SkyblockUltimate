@@ -384,6 +384,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
+        io.github.maltenn.skyblockultimate.platform.ui.WarpWipe.install(hud, session);
         ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
         Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());

@@ -21,9 +21,11 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
 import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
 import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
@@ -175,6 +177,8 @@ final class CritiqueSheets {
         context.waitTicks(10);
         SbuClientGameTest.clearToasts(context);
         shot("hud");
+        seasons();
+        drop();
         context.runOnClient(client -> {
             var alerts = mod.services().alerts();
             alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
@@ -208,6 +212,51 @@ final class CritiqueSheets {
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
+    }
+
+    /** The card edges on each holiday. */
+    private void seasons() {
+        var settings = mod.kernel().settings();
+        for (String day : List.of("2026-12-24", "2026-10-31", "2027-03-28")) {
+            context.runOnClient(client -> {
+                HudHost.today = () -> java.time.LocalDate.parse(day);
+                settings.override(Appearance.SEASON, true);
+                mod.hud().dressForToday();
+            });
+            context.waitTicks(4);
+            shot("season-" + day.substring(5, 7));
+        }
+        context.runOnClient(client -> {
+            HudHost.today = java.time.LocalDate::now;
+            settings.override(Appearance.SEASON, false);
+            mod.hud().dressForToday();
+        });
+    }
+
+    /** The unlock moment of the collection log, at rest among the cards. */
+    private void drop() {
+        Id banner = Id.of("everyday.collection_banner");
+        var settings = mod.kernel().settings();
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, true);
+            mod.kernel().features().refresh();
+            var hud = mod.hud().runtime();
+            mod.hud().layout().put(null, banner, hud.defaultLayout(banner));
+            var shown = new java.util.HashSet<>(EVERYTHING ? hud.widgets() : SCENE);
+            shown.add(banner);
+            hud.preview(shown);
+            hud.wake();
+        });
+        context.waitTicks(6);
+        shot("drop");
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, false);
+            var hud = mod.hud().runtime();
+            if (!EVERYTHING) mod.hud().layout().put(null, banner, hud.defaultLayout(banner).withHidden(true));
+            hud.preview(EVERYTHING ? Set.copyOf(hud.widgets()) : Set.copyOf(SCENE));
+            hud.wake();
+        });
+        context.waitTicks(4);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. */

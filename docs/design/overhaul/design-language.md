@@ -837,6 +837,18 @@ screen and unroll when they gain a line, and a new value rises 3 gp into place. 
 always the true one from the first frame; it is never counted up. Exact constants: the Motion section
 of [design-system.md](../../design-system.md#motion).
 
+**Two moments of their own (round 17).** Both are off with Reduce motion.
+
+- **Block wipe between islands** (`BlockWipe`, `WarpWipe`; `appearance.style.warp_screen`): 16 x 9 blocks in the
+  colour of the island grow from the top left over the game's loading screen (13 ms a step, 200 ms a block), its
+  name in the middle, and shrink away the same way over the running game. It only draws: it never opens, holds
+  or closes a screen and takes no key, so a warp takes as long as without it. A load shorter than the wipe
+  turns the blocks round where they are; a second change of server goes on from there. After five seconds the
+  game's own screen shows again. Colours per island: `WarpPlace`; an unknown target uses the accent.
+- **Into the slot** (`Landing`): the item of a new drop falls 36 gp into its slot of the log's row in half a second,
+  a light in the colour of its rarity runs over the slot, and ten bits fly off. Any card can ask for it with
+  `ItemIcon.landing`, for one icon.
+
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
 | `instant` | 0 | n/a | Press, focus, values, slot contents, page swaps, drag position, close of a popover |
@@ -1598,6 +1610,11 @@ sidebar.
 
 ### 9.11 HUD cards
 
+**Holiday edges (round 17, off by default):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
+of our scoreboard, by the PC's calendar (`Season`: 18 October to 1 November, December to New Year's Day, the week before
+Easter to Easter Monday). They are a layer over finished cards (`SeasonEdge`): they take no room, keep to the
+top three rows and the outer five columns inside a card, and stay off whatever stands above it.
+
 **Anatomy:**
 ```text
 Farming 42             61%      title (hud_label) · most useful live value (text)
@@ -2206,6 +2223,9 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-28, round 17: three moments.** Holiday edges on cards (9.11), a new drop falls into its slot of the log, and
+blocks in the island's colour between two islands (7). Overhaul and Lite; Classic keeps its card and loading screen.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

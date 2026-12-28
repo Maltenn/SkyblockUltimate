@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.platform.radial.RadialScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.WarpWipe;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -77,6 +78,8 @@ final class MotionSheets {
             tabList(look);
             log(look);
             wheel(look);
+            drop(look);
+            wipe(look);
         }
         context.computeOnClient(client -> {
             Looks.choose(mod.kernel().settings(), "overhaul");
@@ -277,6 +280,40 @@ final class MotionSheets {
         var view = new CollectionView(tabs, 40, 120, java.util.Set.of());
         return (Values) java.lang.reflect.Proxy.newProxyInstance(MotionSheets.class.getClassLoader(), new Class<?>[] {Values.class},
                 (self, method, args) -> method.getReturnType() == Optional.class ? Optional.of(view) : null);
+    }
+
+    /** A new drop of the collection log falls into its slot. */
+    private void drop(String look) {
+        Id id = Id.of("everyday.collection_banner");
+        hold(true);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        context.runOnClient(client -> {
+            mod.hud().runtime().preview(java.util.Set.of(id));
+            mod.hud().runtime().wake(java.util.Set.of(id));
+        });
+        Rect area = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() / 2f - 115, 0, 230, 96));
+        sheet(look + "-drop-slot", clock, area, 0, 90, 90, 90, 90, 90, 90, 90, 60, 60, 90, 90, 90, 90, 90, 90);
+        context.runOnClient(client -> mod.hud().runtime().preview(java.util.Set.of()));
+        for (int i = 0; i < 80; i++) {
+            step(clock, 100);
+        }
+        hold(false);
+    }
+
+    /** The way to another island: over the game's loading screen, then off the running game. */
+    private void wipe(String look) {
+        context.runOnClient(client -> WarpWipe.anywhere = true);
+        context.waitTicks(3);
+        hold(true);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        context.runOnClient(client -> WarpWipe.sent("warp " + (look.equals("lite") ? "ch" : "garden")));
+        context.setScreen(GameScreenSheet::loadingScreen);
+        sheet(look + "-warp-in", clock, null, 0, 80, 80, 80, 100, 100, 100, 100);
+        context.setScreen(() -> null);
+        sheet(look + "-warp-out", clock, null, 0, 90, 90, 90, 90, 90, 90);
+        hold(false);
+        context.runOnClient(client -> WarpWipe.anywhere = false);
+        context.waitTicks(3);
     }
 
     /** The command wheel opening, then one tile leaning out. */

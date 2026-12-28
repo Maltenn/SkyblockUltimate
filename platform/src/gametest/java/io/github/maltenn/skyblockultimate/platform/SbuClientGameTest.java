@@ -341,7 +341,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("entity_capture", 25, () -> new EntityCaptureGameTest(context, world, mod, this::check).run()),
                 new Section("item_card_parts", 12, () -> new ItemCardPartsGameTest(context, world, mod, this::check).run()),
                 new Section("notices_privacy", 45, () -> new NoticesGameTest(context, world, mod, this::check).run()),
-                new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()));
+                new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()),
+                new Section("warp_wipe", 40, () -> new WarpWipeGameTest(context, world, mod, this::check, report::add).run()));
     }
 
     /** One section on a fresh scene. A section that stops half-way is a failure, and the others still run. */
