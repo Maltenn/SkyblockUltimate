@@ -2564,6 +2564,7 @@ party.in_party	You are in a party
 party.in_range	Members near you
 party.leader	Party leader
 party.members	Names of the members
+party.needs_help	Party members who need help
 party.out_of_range	Members far away
 party.previous_leader	Leader before the last transfer
 party.role	Your party role

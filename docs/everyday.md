@@ -3332,11 +3332,22 @@ counts, reading rates from lore and changes to the items module's `Equipment` ar
 
 ## Party roster (#565, `everyday.party`)
 
-The card appears on SkyBlock when someone else is in your party. It puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
+The card shows only while someone in your party needs help (Marc, 2026-12-28), not the whole time in a party. That is:
+
+- **offline**: they lost the connection, until they are back or five minutes later, when Hypixel takes them out;
+- **not here**: you are in a Kuudra run (or a dungeon, with **Also in dungeons**) and they are not on its server ten seconds
+  after you;
+- **too far**: during your slayer boss they were close enough for loot and went away.
+
+They stand first, in color. Dead, low on health or a missing class in a dungeon is on the Teammates card of
+`dungeons.teammates`, which also shows only then. To see the whole party all the time, set the card to **Always** in `/sbu hud`;
+holding the details key shows it for a moment. `party.needs_help` counts them for your own rules.
+
+After those who need help the card puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
 
 Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes. After a warp the first official answer is compared with the roster from before it, so rules hear only real joins, leaves and leader changes.
 
-A check shows a visible member inside your radius, turning amber in the last three blocks. It stays checked until they move more than one block beyond the radius. A cross means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
+A distance alone means a visible member inside your radius, `edge` the last three blocks of it. They count as inside until they move more than one block beyond the radius. `too far` means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
 
 ### Settings
 
@@ -3344,13 +3355,13 @@ Under `everyday.party`, `enabled` and `lootshare` start on. Turning off lootshar
 
 ### Values and rules
 
-Under `party.`, read `in_party`, `size` including you, `leader` when known, `you_lead`, `role` (leader, moderator or member), `members` excluding you and `source` (mod_api or chat). Range values are `in_range`, `out_of_range`, `away` including unseen members, `farthest` in blocks and `all_in_range`.
+Under `party.`, read `in_party`, `size` including you, `leader` when known, `you_lead`, `role` (leader, moderator or member), `members` excluding you and `source` (mod_api or chat). `needs_help` counts who needs help now. Range values are `in_range`, `out_of_range`, `away` including unseen members, `farthest` in blocks and `all_in_range`.
 
 Rules can listen for `party.joined` (player), `party.left` (player and reason), `party.ended` (reason), `party.leader_changed` (leader and previous), `party.member_out_of_range` (player and distance) and `party.all_in_range` (size, only on the transition to true).
 
 ### Not verified yet
 
-Use `/sbu record` with three players across login, a join, a leave, a transfer, promotion and demotion, a server switch and a disband. Check `party_info` timing after login and each line, roles and self flags. Check lobby names and their retention after switching, visible distances and marks against a measured 30 blocks, exact moderator wording (`chat.party.role_changed`), Kuudra Party Finder joins and manually requested `/party list` output. With other party mods installed, check for `RATE_LIMITED` replies.
+Use `/sbu record` with three players across login, a join, a leave, a transfer, promotion and demotion, a server switch and a disband. Check `party_info` timing after login and each line, roles and self flags. Check lobby names and their retention after switching, visible distances and marks against a measured 30 blocks, the lines when somebody loses the connection and comes back, exact moderator wording (`chat.party.role_changed`), Kuudra Party Finder joins and manually requested `/party list` output. With other party mods installed, check for `RATE_LIMITED` replies.
 
 ### Not in this run
 

@@ -1960,6 +1960,8 @@
           "where": "Hub, with one or two friends",
           "todo": [
             "Join or make a party before and after logging in",
+            "Have one member close the game, wait, then come back",
+            "Set the Party card to Always in /sbu hud",
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
@@ -1968,7 +1970,8 @@
             "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
-            "The card lists everyone with the right leader",
+            "No Party card until the member is offline; gone when back",
+            "On Always it lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
