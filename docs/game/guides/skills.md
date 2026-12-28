@@ -2,7 +2,7 @@
 
 > **Topic:** all thirteen skills from 0 to their caps: what pays XP, what multiplies it, the order to do them in · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (full XP table, level rewards) · Skills with a guide of their own: [foraging.md](foraging.md), [hunting.md](hunting.md), [enchanting.md](enchanting.md), [fishing.md](fishing.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes change no skill XP. Mob XP is from **0.27.2** (2026-10-06).
-> **Fact-checked:** 2026-12-25, second reader
+> **Fact-checked:** 2026-12-25, second reader; the start of Combat was redone on 2026-12-28
 > **Sources:**
 > - Patch notes on the Minecraft Wiki, searched for skill terms: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524).
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Skills) (MCW), page and revision: Skills 901947, Wisdom 841844, Farming 894984, Mining 897198, Combat 885883, Foraging 896995, Fishing 900592, Enchanting 886176, Alchemy 878221, Alchemy Guide 814358, Carpentry 832387, Taming 900591, Dungeoneering 903301, Runecrafting 841796, Social 844639, Combat Wisdom 902806, Mining Wisdom 901204, Fishing Wisdom 881260, Farming Wisdom 881158, Alchemy Wisdom 899800, Carpentry Wisdom 880257, Taming Wisdom 884073, Booster Cookie 880088, George 881445, Pets 903953, Visitors 895018, The Garden 893226, Minions 901212, Lazulian Brain 904811, Ghost 904532, Shaman Sword 898580, Flaming Spider 900468, Revenant Horror 892174, Moby-Duck: Collector's Edition 894205, Anita 897535.
@@ -171,7 +171,9 @@ XP = level x 1.5, both rounded down. Minibosses get much more. Ghosts, Flaming S
 
 | Mob | Health | Combat XP |
 | --- | --- | --- |
-| Spider's Den spiders, levels 42 / 45 / 50 | not read | 30 / 40 / 50 |
+| Graveyard Zombie | 100 | 5 |
+| Spiders of the Spider Mound, levels 4 to 7 | 160 to 220 | 6 to 10 |
+| Splitter Spider in Arachne's Burrow, levels 8 / 9 / 10 (42 / 45 / 50 before 0.27.2) | 310 / 370 / 440 | 30 / 40 / 50 (set by hand) |
 | Zealot | 13,000 | 109 |
 | Flaming Spider, Crimson Isle | 500,000 | 125 (set by hand) |
 | Zealot Bruiser | 65,000 | 172 |
@@ -188,7 +190,9 @@ XP = level x 1.5, both rounded down. Minibosses get much more. Ghosts, Flaming S
 
 **Order** *(ours)*:
 
-1. **To XII (22,425 XP):** Hub mobs, then the Spider's Den. Do Revenant I to III and Tarantula on the way for permanent Wisdom ([slayers.md](slayers.md)).
+1. **To XII (22,425 XP): mob types first.** Ike in the Spider's Den pays 1,000 Combat XP and 1,000 coins for each of the 25 types you kill for the first time.
+   Ten or eleven types bring a new player to Combat X; the five easiest are in [first-day.md](first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day). Claim with `/mobtypes`.
+   Fill the rest in Arachne's Burrow, 30 to 50 XP a spider. Do Revenant I to III and Tarantula on the way for permanent Wisdom ([slayers.md](slayers.md)).
 2. **XII to XXII:** [The End](dragons-and-the-end.md). About 6,300 Zealots with +75 Wisdom. You collect free Ender Armor and sell Summoning Eyes meanwhile.
    Take Bruisers from XX if you can one-hit them.
 3. **From XV:** some [dungeon](dungeons.md) runs a day, for Catacombs levels more than for Combat.

@@ -27,7 +27,7 @@
 
 | You have | Do | Until |
 | --- | --- | --- |
-| Nothing | [First day](first-day.md): Hub quests, Fishing Outpost, Golemforge. A Tier I minion in every slot. Skill level rewards | SkyBlock Level 7 |
+| Nothing | [First day](first-day.md): Hub quests, Fishing Outpost, Golemforge. A Tier I minion in every slot. Skill level rewards. The 28 [relics](npc-quests.md#spiders-den) of the Spider's Den pay 310,000 coins once, which covers David's training below | SkyBlock Level 7 |
 | Under 1M | The Park's log quests to Foraging XII, then Galatea and David's training ([foraging.md](foraging.md)). Agatha's contests. Garden visitors in between | Canopy Armor and a Fig Hew: about 0.5M and 0.1M to 0.4M [X 4:28, 5:59] |
 | 1M to 30M | Fig Trees, contests, Forge from Heart of the Mountain II, minions to Tier V | Heart of the Forest 4, Hunting 15 |
 | 30M to 300M | Critter Safari for each ticket; between visits cut trees or do Tarantula Slayer | the gear you want for your main method |
