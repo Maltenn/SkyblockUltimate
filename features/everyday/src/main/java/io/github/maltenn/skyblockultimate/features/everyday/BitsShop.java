@@ -1,13 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
-import io.github.maltenn.skyblockultimate.api.skyblock.EssencePatterns;
-import io.github.maltenn.skyblockultimate.api.text.Format;
 import java.util.List;
 import java.util.regex.Matcher;
 

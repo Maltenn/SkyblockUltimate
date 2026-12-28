@@ -226,6 +226,15 @@ class SettingMovesTest {
         assertEquals(yes, kept.values().getOrDefault("everyday.sounds.flash", yes));
     }
 
+    /** Off for whoever never touched them since 2026-12-28. A saved choice is a choice. */
+    @Test
+    void soundsAndAlertsThatWereChosenStay() {
+        for (String own : List.of("combat.slayer_level.alert", "fishing.rare_highlight.others_sound", "world.diana_lobby.sound")) {
+            moves("\"" + own + "\":true", "\"" + own + "\":true");
+            moves("\"" + own + "\":false", "\"" + own + "\":false");
+        }
+    }
+
     private static final String SILENT = """
             "everyday.bits.enabled":true,"everyday.bits.warn_at":0,"everyday.bits.gain_line":false,"everyday.bits.empty_alert":false,
             "everyday.bits.drain_alert":false,"everyday.bits.no_cookie_alert":false,"everyday.bits.cookie_ending":false,
