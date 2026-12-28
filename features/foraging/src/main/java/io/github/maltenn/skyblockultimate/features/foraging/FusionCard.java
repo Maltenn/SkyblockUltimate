@@ -87,6 +87,7 @@ final class FusionCard {
             if (!out.isEmpty()) out.append(" + ");
             out.append(i.required()).append(' ').append(i.stock().icon().name());
         }
+        if (p.listed()) out.append(" · not tried yet");
         return out.toString();
     }
 
@@ -98,7 +99,7 @@ final class FusionCard {
                 : progress.isEmpty() ? times : times + " · " + progress, Tone.SUCCESS);
     }
 
-    /** What this shard can make with fusions the player already knows. */
+    /** What this shard can make now: fusions the player did, and those of the list. */
     static Element uses(FusionPlan plan, String name, List<FusionPlan.Preview> fusions) {
         var lines = new ArrayList<Element>();
         for (var p : fusions.stream().limit(3).toList()) {

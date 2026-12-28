@@ -3835,6 +3835,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.visitor_rare_found	A rare visitor is seen
 !garden.visitor_rare_reward	A visitor offers a rare reward
 !garden.visitor_stock_changed	The items missing for visitors change
+!garden.visitor_stopped	Your click on a visitor's offer is stopped
 !garden.visitors_all_covered	You have all items for your visitors
 !garden.weight_complete	Your farming weight is fully known
 !garden.weight_milestone	Your farming weight passes a round number

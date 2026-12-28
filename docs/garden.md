@@ -1113,6 +1113,20 @@ mob. Check the barn bounds and Jacob and Anita at their desks before and after
 a skin change. Capture rune and enchanted book lore, `Offers Accepted`, arrival,
 partial delivery and barn skin chat. The `◆ Music Rune I` spelling is unverified.
 
+## Visitor guard (`garden.visitor_guard`)
+
+Off until you turn it on (Marc, 2026-12-28). It stops your **first** click on **Refuse Offer** or **Accept Offer** when you
+may regret it, and chat says why. Click again within 3 seconds and it goes through. Nothing is clicked or sent for you.
+
+- **Refuse** (`refuse`): the offer has a rare reward, by the same list and value as the visitor markers, or the visitor is new
+  to you (`new_visitors`).
+- **Accept** (`loss`): the items cost more than the rewards bring after tax and fees, at the price source of the visitor offers.
+  `loss_from` sets the smallest loss that counts (1). An offer with any unknown price is never a loss, nor is a first
+  visit or one with a rare reward.
+
+It works with the offer panel and the markers switched off. Trigger: `garden.visitor_stopped` (`name`, `button`). Packs never change it.
+**Not verified live:** both button names come from SkyHanni.
+
 ## Greenhouse (#596, `garden.greenhouse`)
 
 Use the Plant Diagnostics Tool on a crop. The Garden card shows the latest Next Stage

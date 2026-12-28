@@ -24,7 +24,7 @@ public final class PackPolicy {
             // A friend's setup never takes the guard off this player's items.
             "items.protection.", "items.protect_use.", "items.slot_lock.", "items.dungeon_salvage.", "items.quick_craft.",
             "items.sack_guard.", "items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "foraging.huntrap_guard.",
-            "garden.contest_cape.", "world.hoppity_fish.hold", "foraging.beacon.stop_done",
+            "garden.visitor_guard.", "garden.contest_cape.", "world.hoppity_fish.hold", "foraging.beacon.stop_done",
             "everyday.chat_confirm.",
             // Goes as its own part, with the look the player had kept.
             "appearance.",
