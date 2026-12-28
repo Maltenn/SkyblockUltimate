@@ -9,8 +9,11 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 /** A change of world with the block wipe and without: it takes the same time, and the game answers at once. */
@@ -18,8 +21,9 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                         BiConsumer<String, Boolean> check, Consumer<String> report) {
     private static final int ROUNDS = 4;
 
-    /** Counted at the end of each client tick: from the first with a loading screen to the first without. */
+    /** From the moment the game opens its loading screen to the end of the first client tick in the new world without it. */
     private static final class Load {
+        ResourceKey<Level> target;
         boolean loading;
         boolean done;
         boolean drawn;
@@ -28,23 +32,27 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         long began;
         double millis;
 
-        void reset() {
+        void opened(Screen screen) {
+            if (screen instanceof LevelLoadingScreen && !loading) {
+                loading = true;
+                began = System.nanoTime();
+            }
+        }
+
+        void reset(ResourceKey<Level> next) {
+            target = next;
             loading = done = drawn = over = false;
             ticks = 0;
         }
 
         void tick(Minecraft client) {
-            if (done) {
+            if (done || target == null) {
                 return;
             }
             if (client.gui.screen() instanceof LevelLoadingScreen) {
-                if (!loading) {
-                    loading = true;
-                    began = System.nanoTime();
-                }
                 ticks++;
                 drawn |= WarpWipe.active();
-            } else if (loading) {
+            } else if (loading && client.level != null && client.level.dimension() == target) {
                 done = true;
                 millis = (System.nanoTime() - began) / 1e6;
                 over = WarpWipe.active();
@@ -56,6 +64,7 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         var settings = mod.kernel().settings();
         var load = new Load();
         ClientTickEvents.END_CLIENT_TICK.register(load::tick);
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> load.opened(screen));
         String before = context.computeOnClient(c -> settings.get(Appearance.WARP_SCREEN));
         var pos = context.computeOnClient(c -> c.player.position());
         String look = context.computeOnClient(c -> c.player.getYRot() + " " + c.player.getXRot());
@@ -95,7 +104,10 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             check.accept("a change of world takes no longer with the wipe: " + with + " against " + without,
                     middle(with) <= middle(without) * 1.35 + 120);
 
-            context.runOnClient(c -> settings.set(Appearance.WARP_SCREEN, "blocks"));
+            context.runOnClient(c -> {
+                settings.set(Appearance.WARP_SCREEN, "blocks");
+                mod.hud().clock().hold(true); // a slow computer would be past it before the key is pressed
+            });
             travel(load, true);
             check.accept("no screen and a grabbed mouse while it clears", context.computeOnClient(c ->
                     c.gui.screen() == null && WarpWipe.active()));
@@ -103,6 +115,7 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.waitTicks(2);
             check.accept("a key works while it clears", context.computeOnClient(c -> c.gui.screen() != null));
             context.setScreen(() -> null);
+            context.runOnClient(c -> mod.hud().clock().hold(false));
             context.waitFor(c -> !WarpWipe.active(), 2000);
             check.accept("the wipe ends", context.computeOnClient(c -> !WarpWipe.active()));
 
@@ -111,6 +124,7 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             check.accept("reduced motion has no wipe", !load.drawn && !load.over);
         } finally {
             context.runOnClient(c -> {
+                mod.hud().clock().hold(false);
                 settings.set(Appearance.REDUCE_MOTION, false);
                 settings.set(Appearance.WARP_SCREEN, before);
                 WarpWipe.anywhere = false;
@@ -121,10 +135,16 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
     }
 
     private void travel(Load load, boolean away) {
-        context.runOnClient(c -> load.reset());
+        context.runOnClient(c -> load.reset(away ? Level.NETHER : Level.OVERWORLD));
         world.getServer().runCommand(away ? "execute in minecraft:the_nether run tp @a 0.5 200 0.5"
                 : "execute in minecraft:overworld run tp @a 20.5 -60 20.5 0 0");
-        context.waitFor(c -> load.done && (c.level.dimension() == Level.NETHER) == away, 1200);
+        for (int waited = 0; !context.computeOnClient(c -> load.done); waited++) {
+            if (waited > 1200) {
+                throw new AssertionError(context.computeOnClient(c -> "No new world: opened " + load.loading + ", " + load.ticks
+                        + " ticks, now " + c.gui.screen() + " in " + (c.level == null ? null : c.level.dimension())));
+            }
+            context.waitTicks(1);
+        }
     }
 
     private static double middle(List<Double> values) {
