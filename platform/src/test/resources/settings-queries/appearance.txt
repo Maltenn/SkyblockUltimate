@@ -2,6 +2,11 @@ change theme > appearance.style
 guide line dots > appearance.style
 font > appearance.style
 card opacity > appearance.style
+docked hud > appearance.style
+separate cards > appearance.style
+size of all cards > appearance.style
+hud size > appearance.style
+bigger cards > appearance.style
 colours of the mod > appearance.style
 green theme > appearance.style
 minecraft look back > appearance.style

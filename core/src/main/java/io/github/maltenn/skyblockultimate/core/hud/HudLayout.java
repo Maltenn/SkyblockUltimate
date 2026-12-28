@@ -23,6 +23,7 @@ public final class HudLayout {
     /** Cards the player's preset shows or hides where they have no entry. Not theirs: never saved nor compared. */
     private Map<Id, Boolean> preset = Map.of();
     private float hudScale = 1f;
+    private float cardScale = 1f;
     private boolean constantPixelSize;
     private int revision;
 
@@ -34,6 +35,29 @@ public final class HudLayout {
     public void setHudScale(float value) {
         hudScale = Float.isFinite(value) ? Math.max(0.25f, Math.min(4f, value)) : 1f;
         revision++;
+    }
+
+    public static final float MIN_CARDS = 0.5f;
+    public static final float MAX_CARDS = 2f;
+
+    /** One size for all cards: the scale of every card the player did not size by hand. */
+    public float cardScale() {
+        return cardScale;
+    }
+
+    /** In whole percents. */
+    public void setCardScale(float value) {
+        float next = Float.isFinite(value) ? Math.round(Math.clamp(value, MIN_CARDS, MAX_CARDS) * 100) / 100f : 1f;
+        if (next != cardScale) {
+            cardScale = next;
+            revision++;
+        }
+    }
+
+    /** An entry as it is drawn. Pop-ups and the game's own parts are no cards and keep their size. */
+    public WidgetLayout shown(Id widget, WidgetLayout entry) {
+        return entry.sized() || widget.value().startsWith("sbu.alert") || VanillaMoves.part(widget) != null ? entry
+                : entry.sharing(cardScale);
     }
 
     /** Keep widgets the same size on screen whatever the game's GUI scale is. */
@@ -114,8 +138,10 @@ public final class HudLayout {
     }
 
     /** Stores an entry at a scope ({@code null} = base); {@code null} removes it. */
-    public void put(Id scope, Id widget, WidgetLayout entry) {
+    public void put(Id scope, Id widget, WidgetLayout given) {
         Objects.requireNonNull(widget);
+        // The size of all cards is stored once, never in an entry.
+        WidgetLayout entry = given == null ? null : given.sharing(1);
         if (scope == null) {
             if (entry == null) {
                 base.remove(widget);
@@ -161,6 +187,7 @@ public final class HudLayout {
         overrides.clear();
         other.overrides.forEach((k, v) -> overrides.put(k, new LinkedHashMap<>(v)));
         hudScale = other.hudScale;
+        cardScale = other.cardScale;
         constantPixelSize = other.constantPixelSize;
         revision++;
     }
@@ -174,7 +201,8 @@ public final class HudLayout {
     @Override
     public boolean equals(Object o) {
         return o instanceof HudLayout other && base.equals(other.base) && overrides.equals(other.overrides)
-                && hudScale == other.hudScale && constantPixelSize == other.constantPixelSize;
+                && hudScale == other.hudScale && cardScale == other.cardScale
+                && constantPixelSize == other.constantPixelSize;
     }
 
     @Override

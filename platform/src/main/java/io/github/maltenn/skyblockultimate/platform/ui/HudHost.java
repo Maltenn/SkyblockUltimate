@@ -271,6 +271,7 @@ public final class HudHost {
             var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
             runtime.setReserved(vanilla.reserved());
+            runtime.setBoard(vanilla.board());
             runtime.setCovers(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()));
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));

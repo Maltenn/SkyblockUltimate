@@ -218,6 +218,8 @@ final class CritiqueSheets {
         context.waitTicks(10);
         SbuClientGameTest.clearToasts(context);
         shot("hud");
+        rhythm(io.github.maltenn.skyblockultimate.platform.ui.Appearance.HUD_RHYTHM, "free", "docked", "hud-free");
+        rhythm(io.github.maltenn.skyblockultimate.platform.ui.Appearance.CARD_SIZE, 80L, 100L, "hud-smaller");
         bars(server);
         seasons();
         drop();
@@ -272,6 +274,15 @@ final class CritiqueSheets {
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
+    }
+
+    /** The HUD with another setting, and back. */
+    private <T> void rhythm(io.github.maltenn.skyblockultimate.api.setting.Setting<T> setting, T value, T usual, String name) {
+        context.runOnClient(client -> mod.kernel().settings().set(setting, value));
+        context.waitTicks(10);
+        shot(name);
+        context.runOnClient(client -> mod.kernel().settings().set(setting, usual));
+        context.waitTicks(10);
     }
 
     /** Round 17: a filled hotbar under the bars, then a level up and a best hit on the way in and at rest. */

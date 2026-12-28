@@ -371,7 +371,9 @@ vanilla HUD element (hotbar, boss bar, sidebar, …) whose position the platform
 `HudLayout` holds a base layout plus sparse overrides per context id (for example
 `island.garden`, `dungeon.f7`, `menu`). An override contains only the widgets changed there; the
 rest comes from the base. Entries for widgets that are not installed are kept untouched. Global
-HUD scale and "constant pixel size" are stored with the layout.
+HUD scale and "constant pixel size" are stored with the layout. So is `card_scale`, the size of every card the player did
+not size by hand; the setting `appearance.style.card_size` is what counts, the editor writes both. An entry keeps its
+own size when its scale is not 1 or it is marked `"sized": true` (a card set to exactly 100 %).
 
 Saved in its own file, `hud_layout.json` (format 1, crash-safe write with backup, one broken entry
 skipped and reported, never the whole file). An entry marked `"default": true` was switched, locked or

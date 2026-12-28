@@ -112,7 +112,12 @@ public final class HudEditorView {
                 Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r);
             }
             preview.clear();
-            editor.catalog().paintPreview(editor.face(id), placed.width() / entry.placement().scale(), preview);
+            float width = placed.width() / entry.placement().scale();
+            if (editor.docked(id)) {
+                editor.catalog().paintDocked(editor.face(id), width, preview);
+            } else {
+                editor.catalog().paintPreview(editor.face(id), width, preview);
+            }
             out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
             preview.replay(editor.background(id) ? new io.github.maltenn.skyblockultimate.core.ui.AlphaPainter()
                     .wrap(out, BACKGROUND) : out);

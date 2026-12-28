@@ -243,6 +243,15 @@ public final class VanillaHudRects {
         return reserved;
     }
 
+    /**
+     * Our own scoreboard at its own place, as wide as it is seen: docked cards hang under it. Null while the game
+     * draws its own, and once the player moved it.
+     */
+    public Rect board() {
+        return board == null || moves.containsKey(VanillaElement.SIDEBAR) ? null
+                : new Rect(board.x(), board.y(), board.width() - SidebarStyle.MARGIN, board.height());
+    }
+
     /** What is measured now, for the game test and {@code /sbu status}. */
     public VanillaLayout.State state() {
         return state;

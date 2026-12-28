@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.hud.Season;
+import io.github.maltenn.skyblockultimate.core.hud.Dock;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.HighContrast;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
@@ -61,6 +62,16 @@ public final class Appearance {
     /** How a HUD card is arranged ({@link CardLook}). */
     public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "badge", "badge", "line",
             "ring", "number", "tiles", "bare");
+    /**
+     * How the cards at the top left and right stand (round 17, {@link io.github.maltenn.skyblockultimate.core.hud.Dock}):
+     * {@code docked}, one column a side whose touching cards are one panel, or {@code free}, each on its own.
+     */
+    public static final Setting<String> HUD_RHYTHM = Setting.choice("appearance.style.hud_rhythm", "docked", "docked", "free");
+    /** One size for all cards, in percent; the HUD editor's own control sets it too. */
+    public static final Setting<Long> CARD_SIZE = Setting.wholeNumber("appearance.style.card_size", 100, 50, 200);
+    /** The docked columns' widths in GUI pixels; the game's font is wider than Oxanium. */
+    private static final Dock.Widths SMOOTH_DOCK = new Dock.Widths(122, 142, 122);
+    private static final Dock.Widths GAME_DOCK = new Dock.Widths(134, 148, 134);
     /** The edge on text over the world: HUD cards, the scoreboard and chat. */
     public static final Setting<String> TEXT_EDGE = Setting.choice("appearance.style.text_edge", TextEdge.BOTH.id(),
             Arrays.stream(TextEdge.values()).map(TextEdge::id).toArray(String[]::new));
@@ -127,7 +138,7 @@ public final class Appearance {
 
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
-            TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE,
+            TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE, HUD_RHYTHM, CARD_SIZE,
             AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SEASON, WARP_SCREEN, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
@@ -154,6 +165,9 @@ public final class Appearance {
                         settings.get(TEXT_ONLY));
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
                 hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
+                hud.runtime().setDock(!"docked".equals(settings.get(HUD_RHYTHM)) ? null
+                        : "game".equals(settings.get(FONT)) ? GAME_DOCK : SMOOTH_DOCK);
+                hud.layout().setCardScale(settings.get(CARD_SIZE) / 100f);
                 hud.setTextEdge(TextEdge.of(settings.get(TEXT_EDGE)));
                 hud.setSeasonal(settings.get(SEASON));
                 String warp = settings.get(WARP_SCREEN);
@@ -179,6 +193,7 @@ public final class Appearance {
                 hud.setSeasonal(false);
                 WarpWipe.setOn(false);
                 hud.runtime().setCardLook(CardLook.PLAIN);
+                hud.runtime().setDock(null);
                 hud.runtime().setTheme(comfortable(Themes.MODERN));
             });
         };

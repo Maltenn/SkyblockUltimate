@@ -1314,6 +1314,9 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   fold off shows them again at once.
 - **Never hidden** by a fold or a tab: private messages, party, trade, friend and guild invites,
   rare drops and warnings. They show in every tab except Chat, which keeps only those from people.
+- **Docked HUD (round 17):** the closed chat's panel stands 8 gp from the edge like the cards, has a card's outline and
+  is as wide as the chat, so it does not change with every line; on a window where that would reach the bars in the
+  middle it is as wide as its lines. The open chat stays where the game puts it, since clicks go by the game's places.
 - **Merge repeats:** the chip is `×N` in a `surface_raised` pill (radius 3) behind it, 2 gp after
   the text.
 - **Open chat:** one floating `surface` sheet (92 %, grain 3 %, the signature highlight) from the
@@ -1726,6 +1729,20 @@ Session             1h 12m
   the card padding, centred in the gap between two members. When a member fades (When active),
   the panel's foot glides up with it. The default clock and skill cards are such a stack, so a
   Garden visit shows **2 cards**. The editor still moves each member on its own.
+- *Round 17, docked (Marc's pick, `appearance.style.hud_rhythm`; `core/hud/Dock`):* the cards at their
+  default spot at the top left, at the top right and at our scoreboard stand in **one column a side**, 8 gp from the edges. Cards that
+  touch are **one panel**: no gap, one outline around the run, a 1 gp line across between two cards
+  (`Surfaces.hudDivider`), also when only one card is there. The left column is 122 gp wide while every card fits, else
+  142 (134 and 148 with the game's font), and a card that needs more widens it. The right side is 122 (134), and the
+  scoreboard and the cards that hang right under it always have the same width. In a docked panel the badge's icon
+  stands at the panel's corner without its block. A full column goes on beside it (on the right first over the
+  scoreboard); a column goes around everything else. Only where a small screen has no room left it goes over the chat,
+  then over the end of the bars, never over another card or the scoreboard. **What the player moved or sized stays where
+  it is** and has its own panel; a default card under a moved one follows it, as before. Reset brings a card back.
+  Comings and goings glide (160 ms), at once with Reduce motion. A panel that stands is recorded once and replayed.
+  *Separate* is the HUD from before. Styled cards, Tiles and No panel keep their own boxes in the same columns.
+- *Round 17, one size for all cards* (`appearance.style.card_size`, 50 to 200 %): the size of every card the player did
+  not size by hand, set in Appearance or on top of the editor's card list. Pop-ups and the game's own parts keep theirs.
 - *Round 3 surface:* grain on every HUD card (`grain_hud` 4 %, no minimum height), a 14 % top
   highlight, a 16 % top edge tint and the 1 gp bottom shade (black 25 %) that sheets have, so a
   card reads as a lit object. `hud_label` is `#C6CAF0` (was `#B8BDE6`; Marc found the text muted).
@@ -2029,6 +2046,10 @@ yet:* the search field and dragging a card out of the list.
   card's edge.
 - Overlap shows a `warning` tint over the intersecting area only.
 - Alt bypasses snapping.
+
+**One size for all (round 17):** the first row of the card list reads *Size of all* with minus, the percent and plus, 10 %
+a click; a click on the percent goes back to 100. Undo works. A card's own page has *Reset* beside *All settings*: its
+place, its size and its switches go back, and it follows the size of all cards again.
 
 **Keys:**
 - Ctrl+click adds to the selection.
@@ -2393,6 +2414,12 @@ blocks in the island's colour between two islands (7). Overhaul and Lite; Classi
 - **Times:** `6m` and `1h` without a zero part, from one formatter.
 - **Panels:** Crop Milestones shows only the time, Heart of the Mountain and Forest only the next cost;
   the rest is a card over the line (or over the reset button).
+
+**2026-12-28, round 17: docked HUD** ([feedback-round17.md](feedback-round17.md)).
+
+- **HUD (9.11):** one column a side, touching cards in one panel, one width for the scoreboard and what hangs under it.
+- **Chat (9.7):** the closed chat at the cards' margin with a card's edge.
+- **HUD editor (9.13):** one size for all cards, and Reset on a card's page.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

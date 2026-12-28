@@ -148,6 +148,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.setCurrentContext(host.contextId());
         editor.setKeepClear(host.vanilla().showing());
         editor.setReserved(host.vanilla().reserved());
+        editor.setBoard(host.vanilla().board());
         chrome.setKeepClear(host.vanilla().state().bossBars() > 0
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
@@ -278,10 +279,25 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     // ---- Input ----------------------------------------------------------------------------------
 
+    /** The list row of the last click and where that was, for a double click on it. */
+    private Id lastRow;
+    private float lastX;
+    private float lastY;
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         float x = (float) event.x();
         float y = (float) event.y();
+        Id row = lastRow;
+        lastRow = null;
+        if (doubleClick && row != null && MouseButtons.toolkit(event) == PointerEvent.LEFT
+                && Math.abs(x - lastX) <= 3 && Math.abs(y - lastY) <= 3) {
+            openCard(row); // the first click selected the card, and the list may have made room for its bar since
+            changed();
+            return true;
+        }
+        lastX = x;
+        lastY = y;
         if (chrome.covers(x, y)) {
             EditorChrome.Button button = MouseButtons.toolkit(event) == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
             if (button == null || button.action() != EditorChrome.Action.SCALE) {
@@ -289,8 +305,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             }
             if (button != null) {
                 perform(button);
-                if (doubleClick && button.action() == EditorChrome.Action.SELECT_WIDGET) {
-                    openCard(button.target());
+                if (button.action() == EditorChrome.Action.SELECT_WIDGET) {
+                    lastRow = button.target();
                 }
             }
             changed();
@@ -330,6 +346,9 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         dirty = true;
     }
 
+    /** One click on the size of all cards. */
+    private static final float ALL_STEP = 0.1f;
+
     /** Carries out a click on the editor's controls. */
     private void perform(EditorChrome.Button button) {
         switch (button.action()) {
@@ -360,6 +379,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
             }
             case POSITION -> editor.toggleLocked();
+            case RESET -> {
+                editor.select(button.target());
+                editor.resetSelected();
+            }
+            case ALL_DOWN -> editor.setCardScale(editor.cardScale() - ALL_STEP);
+            case ALL_UP -> editor.setCardScale(editor.cardScale() + ALL_STEP);
+            case ALL_RESET -> editor.setCardScale(1);
             case BACK -> chrome.closeCard();
             case FEATURE -> toggleFeature(button.target());
             case MORE -> openSettings(featureOf(button.target()));
@@ -604,7 +630,10 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         for (EditHistory.Change change : changes) {
             current.put(change.scope(), change.widget(), change.after());
         }
-        editor.history().record(new EditHistory.Edit("Import", changes));
+        float size = current.cardScale();
+        current.setCardScale(incoming.cardScale());
+        editor.history().record(new EditHistory.Edit("Import", changes, size == current.cardScale() ? null
+                : new EditHistory.Size(size, current.cardScale())));
         say(I18n.get("skyblockultimate.hud_editor.pasted", changes.size()));
     }
 
@@ -635,6 +664,10 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     /** After any input: record the view again and read out a new selection. */
     private void changed() {
         dirty = true;
+        long size = Math.round(host.layout().cardScale() * 100.0);
+        if (host.kernel().settings().get(Appearance.CARD_SIZE) != size) {
+            host.kernel().settings().set(Appearance.CARD_SIZE, size);
+        }
         Set<Id> selection = editor.selection();
         if (!selection.equals(narratedSelection)) {
             narratedSelection = Set.copyOf(selection);
@@ -736,6 +769,31 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public float hang(Id widget) {
             return delegate.hang(widget);
+        }
+
+        @Override
+        public io.github.maltenn.skyblockultimate.core.hud.Dock.Widths dock() {
+            return delegate.dock();
+        }
+
+        @Override
+        public boolean docks(Id widget) {
+            return delegate.docks(widget);
+        }
+
+        @Override
+        public boolean sharesPanels() {
+            return delegate.sharesPanels();
+        }
+
+        @Override
+        public Size dockedSize(Id widget) {
+            return delegate.dockedSize(widget);
+        }
+
+        @Override
+        public void paintDocked(Id widget, float width, DrawList out) {
+            delegate.paintDocked(widget, width, out);
         }
 
         @Override
