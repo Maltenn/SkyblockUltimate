@@ -192,6 +192,7 @@ public final class CommandTable {
                     .form("remove <name>", "Take one away", "remove gate")
                     .form("import", "Look at waypoints you copied")
                     .form("import confirm", "Add them").form("import cancel", "Leave them out")
+                    .form("import undo", "Take the last import back")
                     .form("import sbu", "The same, read as one format: sbu, skyblocker, skytils, coleweight or text")
                     .form("share", "Copy this island's for a friend")
                     .form("export sbu", "Copy for a mod: sbu, skyblocker, skytils, coleweight or text")
@@ -294,8 +295,9 @@ public final class CommandTable {
                     .form("set <look>", "Change the nearest: color, shape, size, kind, class or phase", "set red box large")
                     .form("remove", "Take the nearest away")
                     .form("share", "Copy this room's").form("share all", "Copy every room's")
-                    .form("import", "Look at marks you copied").form("import confirm", "Add them")
+                    .form("import", "Look at marks you copied, also an Odin pack").form("import confirm", "Add them")
                     .form("import cancel", "Leave them out")
+                    .form("import undo", "Take the last import back")
                     .form("pack", "List your packs").form("pack use <pack>", "New marks go there", "pack use solo")
                     .form("clear mine", "Remove your marks in this room, or: clear mine all")
                     .form("clear learned", "Forget the secrets found here, or: clear learned all")
@@ -475,7 +477,8 @@ public final class CommandTable {
                     .form("clear <key number>", "Empty a key", "clear 1")
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
                     .form("import", "Look at the keys you copied").form("import confirm", "Take them")
-                    .form("import cancel", "Leave them out"),
+                    .form("import cancel", "Leave them out")
+                    .form("import undo", "Take the last import back"),
             cmd("alias", Group.LISTS, "Short commands, such as /crypt or /b 3").also("aliases", "shortcut", "command")
                     .needs("everyday.warp_alias", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")

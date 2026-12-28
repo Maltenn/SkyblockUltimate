@@ -9886,6 +9886,7 @@
             "/sbu room warp at a far ledge, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
+            "Have an Odin pack? Copy it, then /sbu room import",
             "Play more runs until the same room comes back",
             "First visit: follow the dashed line to a secret",
             "Same room again: follow the solid line",
@@ -9906,7 +9907,8 @@
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
             "Boss marks go with their phase and are back next run",
-            "Import shows a preview and changes nothing yet"
+            "Import shows a preview and changes nothing yet",
+            "Odin marks sit on their blocks, in long rooms too"
           ],
           "features": [
             "dungeon-room-waypoints"

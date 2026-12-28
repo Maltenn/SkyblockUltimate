@@ -1266,6 +1266,7 @@ whole book holds 600, including tentative finds. A boss room holds 100. New find
 | `copy [all]` | Copy placed and imported marks here or everywhere. Learned secrets stay private |
 | `import` | Preview the clipboard locally. A new attempt replaces the preview, even on failure |
 | `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
+| `import undo` | Take the last import back, also after a warp |
 
 In a boss room `set` also knows its phases, the five classes, `always` (the whole fight) and `everyone`: see [boss rooms](#marks-in-a-boss-room).
 
@@ -1279,6 +1280,32 @@ count as skipped. Existing blocks win. If any room or the book would overflow, n
 
 An imported pack never joins one that holds marks of your own: it becomes `Route 2`, so removing it leaves
 yours alone. A newer copy of a pack you imported before joins the first and adds what is new.
+
+### A pack from Odin
+
+Players may bring their own Odin waypoint packs ([decision](decisions.md)); we ship none. Copy a pack in Odin, or open its file in
+`config/odin/dungeon-waypoints/` and copy all of the text, then type `/sbu room import`. A chat line says what is in it, with **Add
+them**; the line after that has **Undo**. A link is never opened. Copying the whole file works up to 2 MiB.
+
+| Odin | Here |
+| --- | --- |
+| `NORMAL`, `NONE` or no type | Note, with its title |
+| `ETHERWARP` | Etherwarp spot |
+| `SECRET` (or the older `secret: true`) | The chest, lever, item, bat or essence our own list has at that place, otherwise a note called Secret |
+| Any other type | Note, and the chat line counts and names it |
+| Color, filled, size of the box | Color, box or edges, small, normal or large |
+| Depth check off (seen through walls) | Not taken over: our marks never show through walls |
+
+The rooms are matched by name; Odin's list of 140 names and ours are the same (compared 2026-12-28). Waypoints in other rooms are left
+out and the line names those rooms. The pack is called `Odin` and has limits of its own, 60 marks a room and 3,000 in all, so it never
+takes the room of your marks and finds. What does not fit is left out and counted. `/sbu room pack remove Odin` works as for any pack.
+
+Odin counts blocks from the same terracotta corner, but saves the world's height, and ours count from the roof. So these marks wait
+until you stand in the room, then keep the right height for good; they cannot be copied before. **Not checked live:** in rooms longer
+than one cell Odin assumes the first possible direction, while we read the terracotta. If such a room can be turned around, its marks
+sit on the wrong side there.
+
+The reader is our own; the format is that of Odin's `DungeonWaypointConfig.kt`.
 
 ### Packs, looks and the editor
 
