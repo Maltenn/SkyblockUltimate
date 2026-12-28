@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 /** A change of world with the block wipe and without: it takes the same time, and the game answers at once. */
 record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                         BiConsumer<String, Boolean> check, Consumer<String> report) {
-    private static final int ROUNDS = 4;
+    private static final int ROUNDS = 10;
 
     /** From the moment the game opens its loading screen to the end of the first client tick in the new world without it. */
     private static final class Load {
@@ -36,6 +36,7 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             if (screen instanceof LevelLoadingScreen && !loading) {
                 loading = true;
                 began = System.nanoTime();
+                drawn = WarpWipe.active(); // a short load is over before the next tick ends
             }
         }
 
@@ -73,8 +74,11 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.waitTicks(3);
             travel(load, true); // the first load of the other world is slower for everybody
             travel(load, false);
+            // By direction: the empty place far up is there at once, the ground takes its time.
             List<Double> with = new ArrayList<>();
             List<Double> without = new ArrayList<>();
+            List<Double> shortWith = new ArrayList<>();
+            List<Double> shortWithout = new ArrayList<>();
             List<Integer> ticksWith = new ArrayList<>();
             List<Integer> ticksWithout = new ArrayList<>();
             boolean drawn = true;
@@ -85,8 +89,12 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                 context.runOnClient(c -> settings.set(Appearance.WARP_SCREEN, on ? "blocks" : "game"));
                 for (boolean away : new boolean[] {true, false}) {
                     travel(load, away);
-                    (on ? with : without).add(load.millis);
-                    (on ? ticksWith : ticksWithout).add(load.ticks);
+                    if (away) {
+                        (on ? shortWith : shortWithout).add(load.millis);
+                    } else {
+                        (on ? with : without).add(load.millis);
+                        (on ? ticksWith : ticksWithout).add(load.ticks);
+                    }
                     if (on) {
                         drawn &= load.drawn;
                         clears &= load.over;
@@ -98,11 +106,13 @@ record WarpWipeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             report.accept(String.format(java.util.Locale.ROOT, "loading screen with the wipe %.0f ms, %d ticks; without %.0f ms, %d ticks (medians of %d)",
                     middle(with), ticksWith.stream().sorted().toList().get(ticksWith.size() / 2), middle(without),
                     ticksWithout.stream().sorted().toList().get(ticksWithout.size() / 2), with.size()));
+            report.accept(String.format(java.util.Locale.ROOT, "a load that is there at once with the wipe %.0f ms, without %.0f ms",
+                    middle(shortWith), middle(shortWithout)));
             check.accept("the wipe covers every loading screen", drawn);
             check.accept("the wipe is still clearing away when the world is there", clears);
             check.accept("nothing of it with the game's own screen", quiet);
             check.accept("a change of world takes no longer with the wipe: " + with + " against " + without,
-                    middle(with) <= middle(without) * 1.35 + 120);
+                    middle(with) <= middle(without) * 1.35 + 120 && middle(shortWith) <= middle(shortWithout) * 1.35 + 120);
 
             context.runOnClient(c -> {
                 settings.set(Appearance.WARP_SCREEN, "blocks");

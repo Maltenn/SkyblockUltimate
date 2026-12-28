@@ -142,7 +142,7 @@ public final class BlockWipe {
             return;
         }
         int place = color(now);
-        if (base) {
+        if (base && !(covering && now - turned >= MS)) { // whole blocks leave nothing of it to see
             out.fillRect(0, 0, width, height, 0, Colors.mix(place, NIGHT, 0.9f));
         }
         for (int row = 0; row < ROWS; row++) {
