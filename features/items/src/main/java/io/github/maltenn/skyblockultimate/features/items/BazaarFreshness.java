@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,7 +24,7 @@ record BazaarFreshness(Long minutes, Long seconds, Display display) {
                 // Round up so a fraction of a second left is still waiting.
                 seconds = Math.max(0, -Duration.between(refresh.next(), now).getSeconds());
                 if (seconds > 0) {
-                    row = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+                    row = SkyblockCalendar.countdown(seconds);
                     if (refresh.failed()) {
                         row = "retry in " + row;
                         rowTone = Tone.WARNING;

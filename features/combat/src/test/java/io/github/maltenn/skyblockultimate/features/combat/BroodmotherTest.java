@@ -99,7 +99,7 @@ class BroodmotherTest {
         advance(90);
         assertEquals(30L, values.get(LATEST).orElseThrow());
         tab("Soon");
-        assertEquals(1, alerts("Broodmother · Dormant · 1:30–2:00"));
+        assertEquals(1, alerts("Broodmother · Dormant · 1m 30s–2m"));
         assertEquals(Map.of("previous", "dormant", "stage", "soon", "exact", true, "source", "tab"), stages.getLast());
         assertEquals(2, stages.size());
         board("m1A", "Broodmother: Alive!");
@@ -135,7 +135,7 @@ class BroodmotherTest {
         advance(10);
         tab("Imminent");
         advance(11);
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:02", Tone.WARNING)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 2s", Tone.WARNING)), AreaBosses.content(values));
         assertEquals(1, old.size());
         assertEquals(1, soon.size());
         assertEquals(titles + 1, alerts("title Broodmother soon"));
@@ -158,7 +158,7 @@ class BroodmotherTest {
         tab("Alive!");
         advance(5);
         tab("Slain");
-        assertEquals(1, alerts("Broodmother slain · alive 0:05"));
+        assertEquals(1, alerts("Broodmother slain · alive 5s"));
     }
 
     private void body(int distance) {
@@ -244,7 +244,7 @@ class BroodmotherTest {
         assertEquals(1, soon.size());
         assertEquals(1, alerts("title Broodmother soon"));
         assertEquals(1, alerts("sound WARNING"));
-        assertEquals(1, alerts("Broodmother spawns in 0:00–0:30"));
+        assertEquals(1, alerts("Broodmother spawns in 0s–30s"));
         tab("Alive!");
         assertEquals(1, alerts("title Broodmother spawned"));
         assertEquals(1, alerts("sound MOB"));

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -14,7 +15,7 @@ record AshfangCard(long hp, long max, long seconds, long recallMs, long frozenMs
             2, 3, 2, 1, 1, 800_000, 40, 0, 12, null);
 
     static String duration(long seconds) {
-        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     /** One decimal, and none when it is a zero: "800k", "32.1M". */

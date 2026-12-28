@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -157,7 +158,7 @@ public final class DungeonRun implements Feature {
     }
 
     static String clock(long seconds) {
-        return seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static Element bonusRow(ValueReader values) {

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -28,12 +29,11 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
     }
 
     static String clock(long millis) {
-        long tenths = Math.round(millis / 100.0);
-        return SplitTime.clock(tenths / 10) + "." + tenths % 10;
+        return SkyblockCalendar.precise(millis);
     }
 
     private static String shortTime(long millis) {
-        return millis <= 0 ? "–" : SplitTime.clock(millis / 1000);
+        return millis <= 0 ? "–" : SkyblockCalendar.countdown(millis / 1000);
     }
 
     static String difference(long time, long best, boolean precise) {
@@ -78,7 +78,7 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
             if (!done) rows.add(Ui.row("Pace", shortTime(pace) + " · best " + shortTime(best())));
             rows.add(Ui.row("Sum of best", shortTime(table.sum())));
             lag.ifPresent(s -> rows.add(Ui.row("Lost to lag", String.format(Locale.ROOT, "%.1fs", s))));
-            if (sidebar >= 0) rows.add(Ui.row("Hypixel time", sidebar / 60 + "m " + sidebar % 60 + "s"));
+            if (sidebar >= 0) rows.add(Ui.row("Hypixel time", SkyblockCalendar.countdown(sidebar)));
         }
         return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier, trailing), rows);
     }

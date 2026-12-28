@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -153,12 +154,6 @@ final class AwayBook {
     }
 
     static String duration(long seconds) {
-        long minutes = seconds / 60;
-        if (minutes >= 60) return minutes / 60 + "h" + part(minutes % 60, "m");
-        return minutes == 0 ? seconds + "s" : minutes + "m" + part(seconds % 60, "s");
-    }
-
-    private static String part(long amount, String unit) {
-        return amount == 0 ? "" : " " + amount + unit;
+        return SkyblockCalendar.countdown(seconds);
     }
 }

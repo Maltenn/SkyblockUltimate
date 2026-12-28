@@ -141,13 +141,13 @@ class DungeonsTest {
         harness.accept(chat("Team Score: 287 (S)"));
         assertEquals(390L, settings.get(DungeonStats.best("F7")));
         assertTrue(harness.alerts().contains("sound LEVEL_UP"));
-        assertFalse(harness.alerts().contains("chat [SBU] New best on F7: 6:30"), "the run card says it");
+        assertFalse(harness.alerts().contains("chat [SBU] New best on F7: 6m 30s"), "the run card says it");
         settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("dungeons.score.enabled", true), false);
         harness.kernel().features().refresh();
         harness.accept(sidebar("06m 00s", "100% (300)"));
         harness.ticks(10);
         harness.accept(chat("Team Score: 287 (S)"));
-        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:00"));
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6m"));
         assertEquals(Optional.of(3L), values.get(DungeonStats.RUNS));
     }
 
@@ -164,7 +164,7 @@ class DungeonsTest {
             harness.ticks(10);
             harness.accept(chat("Team Score: 300 (S+)"));
         }
-        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"), harness.alerts().toString());
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6m 30s"), harness.alerts().toString());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -208,7 +208,7 @@ class DungeonsTest {
         var before = java.util.Locale.getDefault();
         try {
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"));
-            assertEquals("6:05", DungeonRun.clock(365));
+            assertEquals("6m 5s", DungeonRun.clock(365));
         } finally {
             java.util.Locale.setDefault(before);
         }

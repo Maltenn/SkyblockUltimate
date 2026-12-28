@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -135,8 +136,6 @@ public final class RiftUbik implements Feature {
     }
 
     static String remaining(long seconds) {
-        if (seconds < 60) return seconds + "s";
-        long minutes = seconds / 60;
-        return minutes < 60 ? minutes + "m" : minutes / 60 + "h " + minutes % 60 + "m";
+        return SkyblockCalendar.countdown(seconds < 60 ? seconds : seconds / 60 * 60);
     }
 }

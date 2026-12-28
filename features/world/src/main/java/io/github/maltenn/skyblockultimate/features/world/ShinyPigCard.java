@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static io.github.maltenn.skyblockultimate.features.world.DianaCrownCard.compact;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -19,7 +20,7 @@ record ShinyPigCard(List<Line> pigs, long profit, long done, long tokens, long l
     }
 
     static String clock(long seconds) {
-        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        return SkyblockCalendar.countdown(seconds);
     }
 
     Element render(boolean expanded) {

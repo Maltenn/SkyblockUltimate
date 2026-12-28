@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -36,7 +37,7 @@ record VeinCard(List<Row> rows, int known) {
         String detail = Math.round(v.distance(feet)) + " m" + look.map(l -> arrow(feet, v.anchor(), l)).orElse("");
         Long age = ages.get(v.anchor());
         if (age == null && v.place()) detail += " · not seen yet";
-        if (age != null) detail += " · mined " + (age < 60 ? age + "s" : age / 60 + "m") + " ago";
+        if (age != null) detail += " · mined " + SkyblockCalendar.rough(age) + " ago";
         return new Row(v.gem().label(), detail, tone);
     }
 

@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+
 final class TimerFormat {
     private TimerFormat() {}
 
@@ -15,8 +17,6 @@ final class TimerFormat {
     private static String two(long n) { return n < 10 ? "0" + n : Long.toString(n); }
 
     static String compact(long seconds) {
-        if (seconds < 60) return Math.max(0, seconds) + "s";
-        if (seconds % 3600 == 0) return seconds / 3600 + "h";
-        return seconds / 60 + "m" + (seconds % 60 == 0 ? "" : " " + seconds % 60 + "s");
+        return SkyblockCalendar.countdown(seconds);
     }
 }

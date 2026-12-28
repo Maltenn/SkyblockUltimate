@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -229,7 +230,7 @@ public final class Terracotta implements Feature {
     }
 
     private static String duration(long seconds) {
-        return SplitTime.clock(seconds);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static Element render(Card card) {

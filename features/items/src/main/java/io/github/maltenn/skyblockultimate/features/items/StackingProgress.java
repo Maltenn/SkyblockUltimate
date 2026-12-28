@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -75,12 +76,6 @@ final class StackingProgress {
 
     static String duration(long seconds) {
         if (seconds > 30 * 86400) return ">30d";
-        if (seconds >= 86400) return seconds / 86400 + "d" + remainder(seconds / 3600 % 24, "h");
-        if (seconds >= 3600) return seconds / 3600 + "h" + remainder(seconds / 60 % 60, "m");
-        return seconds < 60 ? "<1m" : seconds / 60 + "m";
-    }
-
-    private static String remainder(long amount, String unit) {
-        return amount == 0 ? "" : " " + amount + unit;
+        return seconds < 60 ? "<1m" : SkyblockCalendar.countdown(seconds / 60 * 60);
     }
 }

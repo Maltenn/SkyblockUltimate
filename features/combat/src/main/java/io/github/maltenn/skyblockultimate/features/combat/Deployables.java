@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -636,7 +637,7 @@ public final class Deployables implements Feature {
         if (seconds < 0) {
             return "";
         }
-        return (estimated ? "up to " : "") + (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        return (estimated ? "up to " : "") + SkyblockCalendar.countdown(seconds);
     }
 
     private record Row(DeployableKind kind, String time, float fraction, Tone tone) {}

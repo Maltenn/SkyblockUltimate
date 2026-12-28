@@ -520,8 +520,7 @@ public final class BankInterest implements Feature {
     }
 
     static String time(long minutes) {
-        return minutes < 60 ? minutes + "m" : minutes % 60 == 0 ? minutes / 60 + "h"
-                : minutes / 60 + "h " + minutes % 60 + "m";
+        return minutes < 1 ? "0m" : SkyblockCalendar.countdown(minutes * 60);
     }
 
     static Element content(ValueReader r) {

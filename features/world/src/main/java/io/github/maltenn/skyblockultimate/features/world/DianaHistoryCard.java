@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.DianaCrownCard.compact;
 
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -111,8 +112,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
 
     private static String duration(long millis) {
         long minutes = millis / 60_000;
-        if (minutes == 0) return Math.max(1, millis / 1000) + "s";
-        return (minutes >= 60 ? minutes / 60 + "h " : "") + minutes % 60 + "m";
+        return SkyblockCalendar.countdown(minutes == 0 ? Math.max(1, millis / 1000) : minutes * 60);
     }
 
     Element render(boolean expanded) {

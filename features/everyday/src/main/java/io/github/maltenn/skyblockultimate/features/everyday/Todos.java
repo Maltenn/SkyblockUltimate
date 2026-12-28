@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -392,7 +393,7 @@ public final class Todos implements Feature {
                 if (reset.isPresent()) {
                     long left = Duration.between(now, reset.get()).toSeconds();
                     soonest = Math.min(soonest, left);
-                    status += " · resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
+                    status += " · resets in " + SkyblockCalendar.countdown(left);
                 }
                 completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS, task.icon()));
             }

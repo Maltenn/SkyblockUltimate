@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -276,7 +277,7 @@ public final class RiftEffigies implements Feature {
                 if (next == null || slot.respawnAt < next.respawnAt) next = slot;
                 if (slot.soon(now, settings.get(SOON_SECONDS))) {
                     long left = row.seconds();
-                    alerts.line("Effigy " + slot.index + " in " + (left % 60 == 0 ? left / 60 + "m" : left + "s"), 3);
+                    alerts.line("Effigy " + slot.index + " in " + SkyblockCalendar.countdown(left), 3);
                 }
             }
             if (show && !(slot.state == State.BROKEN && settings.get(HIDE_BROKEN))) marker(markers, slot, row);

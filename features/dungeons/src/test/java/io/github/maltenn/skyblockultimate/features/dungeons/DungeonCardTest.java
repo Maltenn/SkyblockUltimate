@@ -64,7 +64,7 @@ class DungeonCardTest {
     void clearingShowsWhatCanStillRaiseTheScore() {
         clearing();
         String card = card();
-        for (String part : new String[] {"Catacombs F7", "1:48", "118 C", "37 more", "Crypts ", "0/5", "Puzzles ", "0/2"}) {
+        for (String part : new String[] {"Catacombs F7", "1m 48s", "118 C", "37 more", "Crypts ", "0/5", "Puzzles ", "0/2"}) {
             assertTrue(card.contains(part), part);
         }
         assertFalse(card.contains("Deaths"));

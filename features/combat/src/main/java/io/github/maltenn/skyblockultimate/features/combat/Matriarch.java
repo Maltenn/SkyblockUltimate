@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -221,9 +222,7 @@ public final class Matriarch implements Feature {
     }
 
     private static String waitText(long s) {
-        if (s < 600) return s / 60 + "m " + s % 60 + "s";
-        if (s < 3600) return s / 60 + "m";
-        return s / 3600 + "h " + s / 60 % 60 + "m";
+        return s >= 600 && s < 3600 ? SkyblockCalendar.rough(s) : SkyblockCalendar.countdown(s);
     }
 
     private void release() {

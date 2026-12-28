@@ -313,7 +313,7 @@ public final class GardenHud implements Feature {
             long seconds = values.get(Mantid.NEXT).orElse(0L);
             long group = values.get(Mantid.COUNT).orElse(0L);
             if (seconds > 0 && group > 0) {
-                String time = seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
+                String time = SkyblockCalendar.countdown(seconds);
                 lines.add(Ui.row("Mantid", n + "/20 · " + group + (group == 1 ? " ends in " : " end in ") + time));
             }
         });

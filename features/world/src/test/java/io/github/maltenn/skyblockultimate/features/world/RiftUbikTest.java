@@ -74,7 +74,7 @@ class RiftUbikTest {
         menu();
         assertEquals(7200, left());
         String estimate = card();
-        assertTrue(estimate.contains("Ubik's Cube") && estimate.contains("~2h 0m"), estimate);
+        assertTrue(estimate.contains("Ubik's Cube") && estimate.contains("~2h"), estimate);
         now += 60_000;
         menu();
         game.ticks(20);

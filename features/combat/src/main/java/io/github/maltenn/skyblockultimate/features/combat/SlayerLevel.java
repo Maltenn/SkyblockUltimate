@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -364,9 +365,7 @@ public final class SlayerLevel implements Feature {
     }
 
     static String duration(long seconds) {
-        if (seconds < 60) return "~" + seconds + "s";
-        long minutes = (seconds + 59) / 60;
-        return "~" + (minutes >= 60 ? minutes / 60 + "h " : "") + minutes % 60 + "m";
+        return "~" + SkyblockCalendar.countdown(seconds < 60 ? seconds : (seconds + 59) / 60 * 60);
     }
 
     static void rows(List<Element> rows, ValueReader values) {

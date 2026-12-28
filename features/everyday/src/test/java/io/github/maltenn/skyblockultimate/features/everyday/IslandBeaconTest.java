@@ -156,7 +156,7 @@ class IslandBeaconTest {
         restart(7200);
         advance(1);
         assertEquals(List.of("title Beacon out of power", "sound PING",
-                "chat [SBU] Your island Beacon ran out of power 1h 0m ago"), game.alerts());
+                "chat [SBU] Your island Beacon ran out of power 1h ago"), game.alerts());
         open("Beacon", "Fuel", "No power!");
         close();
         advance(1);

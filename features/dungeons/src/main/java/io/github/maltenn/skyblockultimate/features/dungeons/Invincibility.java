@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -344,7 +345,7 @@ public final class Invincibility implements Feature {
     private static long tenths(long millis) { return (millis + 99) / 100; }
     private static String duration(long tenths) { return tenths / 10 + "." + tenths % 10 + "s"; }
     private static String minutes(long seconds) {
-        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private record Row(Saver saver, long left, boolean worn) {}

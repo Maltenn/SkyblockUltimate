@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -32,9 +33,7 @@ final class FortuneCards {
     }
 
     private static String age(long seconds) {
-        if (seconds >= 86400) return seconds / 86400 + "d";
-        if (seconds >= 3600) return seconds / 3600 + "h";
-        return seconds >= 60 ? seconds / 60 + "m" : seconds + "s";
+        return SkyblockCalendar.rough(seconds);
     }
 
     static Element hud(Card card, boolean garden, boolean expanded) {

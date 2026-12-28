@@ -1107,7 +1107,7 @@
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
             "Open a busy product, hold Shift on it later",
-            "Keep a product open until Prices update reaches 0:00"
+            "Keep a product open until Prices update reaches 0s"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -12304,7 +12304,7 @@
           "judge": [
             "Verify the egg perk and a single reminder",
             "Same tune, quieter through the last two seconds",
-            "Wait resets to 0:30 and clears on a stray or expiry",
+            "Wait resets to 30s and clears on a stray or expiry",
             "Tooltips stay clear and closing always works"
           ],
           "features": [

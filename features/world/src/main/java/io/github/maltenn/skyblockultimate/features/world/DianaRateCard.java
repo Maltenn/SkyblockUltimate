@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.math.BigDecimal;
 import java.util.*;
@@ -30,7 +31,7 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
         if (at <= 0) return "";
         long minutes = Math.max(0, now - at) / 60_000;
         if (minutes == 0) return " just now";
-        return " " + (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago";
+        return " " + SkyblockCalendar.rough(minutes * 60) + " ago";
     }
 
     private static String number(double value) {

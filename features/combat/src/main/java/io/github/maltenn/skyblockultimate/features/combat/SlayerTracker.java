@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -444,9 +445,7 @@ public final class SlayerTracker implements Feature {
             rows.add(Ui.itemRow(COIN_ICON, "Session profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
-        average.ifPresent(a -> rows.add(Ui.row("Avg boss time", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(Long.toString(a % 60), ThemeTokens.TEXT),
-                Span.of("s", ThemeTokens.HUD_LABEL))));
+        average.ifPresent(a -> rows.add(Ui.row("Avg boss time", SkyblockCalendar.countdown(a))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));

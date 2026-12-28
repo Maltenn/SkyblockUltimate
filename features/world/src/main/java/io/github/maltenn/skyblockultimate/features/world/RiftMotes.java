@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -321,7 +322,7 @@ public final class RiftMotes implements Feature {
                 + (visit.perHour(now) > 0 ? " · " + display.compact(visit.perHour(now)) + "/h" : "")
                 + (visit.spent() > 0 ? " · spent " + display.compact(visit.spent()) : "");
         context.service(Alerts.class).chat(text, split(visit.orbs(), visit.sold(), visit.other())
-                + " · " + minutes + "m " + visit.elapsed(now) / 1000 % 60 + "s");
+                + " · " + SkyblockCalendar.countdown(visit.elapsed(now) / 1000));
     }
 
     private String split(double pickups, double sales, double other) {

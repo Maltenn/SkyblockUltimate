@@ -52,7 +52,7 @@ class MobyDuckTest {
         assertTrue(slots.playerSlotDecoration(3, Optional.of(duck), SlotSurface.MENU).isEmpty());
         assertEquals(expected, slots.decoration(duck, Optional.empty()));
         assertEquals(new ItemBar(.5f, TooltipLine.AQUA), slots.bar(duck).orElseThrow());
-        assertEquals(List.of(new TooltipLine("Evolves after 150h 0m more held · 50.0%", TooltipLine.AQUA)),
+        assertEquals(List.of(new TooltipLine("Evolves after 6d 6h more held · 50.0%", TooltipLine.AQUA)),
                 tips.lines(duck));
         settings.set(SLOT, false);
         assertTrue(slots.playerSlotDecoration(3, Optional.of(duck), SlotSurface.HOTBAR).isEmpty());

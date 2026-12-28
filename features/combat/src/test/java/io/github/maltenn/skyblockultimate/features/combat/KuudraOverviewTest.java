@@ -228,7 +228,7 @@ class KuudraOverviewTest {
             delta.set(-2.5);
             pace.set(90.5);
             assertTrue(card().toString().contains("−2.5s"));
-            assertTrue(card().toString().contains("~1:31"));
+            assertTrue(card().toString().contains("~1m 31s"));
         }
         assertFalse(card().toString().contains("Pace"));
         chat("KUUDRA DOWN!");

@@ -70,8 +70,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 String region = reader.get(FrogMask.REGION).orElse("");
                 long seconds = reader.get(FrogMask.LEFT).orElse(0L);
                 if (!region.isEmpty() && seconds > 0) {
-                    String time = seconds >= 60 ? seconds / 60 + "m"
-                            : SkyblockCalendar.countdown(java.time.Duration.ofSeconds(seconds));
+                    String time = SkyblockCalendar.rough(seconds);
                     lines.add(Ui.row("Frog Mask", region + " · " + time + " left",
                             reader.get(FrogMask.ACTIVE).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL));
                 }
@@ -92,7 +91,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
         if (view.goal > 0) {
             lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), reached ? tone : Tone.ACCENT));
             String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)
-                    .map(s -> "About " + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
+                    .map(s -> "About " + SkyblockCalendar.countdown(s < 60 ? s : (s + 59) / 60 * 60) + " to ").orElse("");
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
         if (rate == 0) return Ui.card(paused ? Ui.header("Wood", Ui.chip("Paused", Tone.NEUTRAL)) : Ui.header("Wood"), lines);
@@ -101,6 +100,6 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
 
     private static String minutes(double minutes) {
         long all = (long) Math.ceil(minutes);
-        return all < 60 ? all + "m" : all / 60 + "h " + all % 60 + "m";
+        return SkyblockCalendar.countdown(all * 60);
     }
 }

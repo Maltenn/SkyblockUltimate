@@ -104,7 +104,7 @@ prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readi
 
 While a slot is empty or finished, the Forge card (`mining.forge`, off by default like before) adds `Next: Refined Umber 287k/h`:
 the job with the most coins per slot hour. With the details key it lists two more and the best single run
-(`Best per run: Mithril Plate 1.6M in 18h 0m`), for who looks in once a day. Setting `advice` (default on).
+(`Best per run: Mithril Plate 1.6M in 18h`), for who looks in once a day. Setting `advice` (default on).
 
 - **Market:** material bought at once, product sold at once after your Bazaar tax. **NPC prices** (`prices.valuation`, Ironman):
   what the product sells for more than its material would. Any unknown price leaves the job out. So Auction House items are

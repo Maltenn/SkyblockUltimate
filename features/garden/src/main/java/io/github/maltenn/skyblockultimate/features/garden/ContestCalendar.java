@@ -188,9 +188,7 @@ public final class ContestCalendar implements Feature {
     }
 
     private static String in(long minutes) {
-        if (minutes < 60) return "in " + minutes + "m";
-        long hours = minutes / 60;
-        return hours < 24 ? "in " + hours + "h " + minutes % 60 + "m" : "in " + hours / 24 + "d " + hours % 24 + "h";
+        return "in " + SkyblockCalendar.countdown(minutes * 60);
     }
 
     private Element panel(Instant now) {

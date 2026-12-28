@@ -159,7 +159,7 @@ class GoldenFishTest {
         advance(20);
         advance(1);
         assertEquals(List.of(Map.of("elapsed", 181L)), events.get("lost"));
-        assertTrue(lines.contains("Golden Fish clock reset: no lava cast for 3m 0s"));
+        assertTrue(lines.contains("Golden Fish clock reset: no lava cast for 3m"));
         assertEquals("idle", get("state"));
         assertTrue(values.get(GoldenFish.SECONDS).isEmpty());
         assertEquals(Element.EMPTY, GoldenFish.content(values));

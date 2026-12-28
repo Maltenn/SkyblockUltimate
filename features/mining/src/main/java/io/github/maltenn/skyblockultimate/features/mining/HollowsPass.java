@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -211,6 +212,6 @@ public final class HollowsPass implements Feature {
 
     /** {@code 4h 12m} or {@code 24m}. */
     static String time(long minutes) {
-        return minutes >= 60 ? minutes / 60 + "h " + minutes % 60 + "m" : minutes + "m";
+        return minutes < 1 ? "0m" : SkyblockCalendar.countdown(minutes * 60);
     }
 }
