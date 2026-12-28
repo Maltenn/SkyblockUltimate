@@ -362,7 +362,8 @@ public final class MenuSkin {
 
     /** {@code color} times what turns the window grey into our panel colour. */
     private static int tint(int color) {
-        return tint(color, ThemeTokens.SURFACE_RAISED);
+        // Lite's panels are flat, so a furnace must have the very color of a chest; Overhaul's are lit from above.
+        return tint(color, Surfaces.pixel(theme(mode())) ? ThemeTokens.SURFACE : ThemeTokens.SURFACE_RAISED);
     }
 
     private static int tint(int color, ColorRef grey) {
