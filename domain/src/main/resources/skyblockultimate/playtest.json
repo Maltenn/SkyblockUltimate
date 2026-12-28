@@ -8494,6 +8494,29 @@
           ]
         },
         {
+          "id": "visitor_guard",
+          "title": "Visitor guard",
+          "todo": [
+            "Open an offer with a rare reward, or a visitor new to you",
+            "Click Refuse Offer once and read the chat",
+            "Open an offer that shows a loss and click Accept Offer once",
+            "Click again within 3 s if you want to go through with it"
+          ],
+          "judge": [
+            "The first click does nothing and chat says why",
+            "The second click goes through",
+            "Any other offer takes the first click"
+          ],
+          "features": [
+            "farm-visitor-guard"
+          ],
+          "enable": [
+            "garden.visitors",
+            "garden.visitor_guard"
+          ],
+          "optional": true
+        },
+        {
           "id": "composter",
           "title": "Composter",
           "todo": [

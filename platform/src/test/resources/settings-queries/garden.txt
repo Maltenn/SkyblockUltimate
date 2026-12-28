@@ -103,6 +103,8 @@ vistor logbook > garden.visitor_log
 what do i need to buy for visitors > garden.visitor_stock
 visitor shopping list > garden.visitor_stock
 bazaar search for visitor items > garden.visitor_stock
+stop me refusing a visitor by accident > garden.visitor_guard
+visitor guard > garden.visitor_guard
 is this visitor worth it > garden.visitor_value
 visitor profit > garden.visitor_value
 text above visitors > garden.visitor_world

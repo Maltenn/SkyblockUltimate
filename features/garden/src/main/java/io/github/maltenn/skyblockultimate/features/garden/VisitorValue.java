@@ -159,7 +159,7 @@ public final class VisitorValue implements Feature {
         long minimum = settings.get(RARE_MIN);
         panel = active.panel(offer, exchange, order, minimum, farm(offer));
         // A visitor served for the first time counts for the Garden for good, so no red on that offer.
-        tint = active.profit().isEmpty() || active.profit().getAsDouble() < 0 && firstVisit() ? Optional.empty()
+        tint = active.profit().isEmpty() || active.profit().getAsDouble() < 0 && VisitorWorld.firstVisit(menu) ? Optional.empty()
                 : Optional.of(SlotDecoration.highlight(active.profit().getAsDouble() < 0 ? 0x60FF5555 : 0x6055FF55));
         if (!fired && active.profit().isPresent()) {
             fired = true;
@@ -172,17 +172,6 @@ public final class VisitorValue implements Feature {
                         "item", line.item().name(), "value", line.value().getAsDouble()));
             }
         }
-    }
-
-    /** The visitor's own icon says that no offer of theirs was accepted yet. */
-    private boolean firstVisit() {
-        var count = VisitorWorldPatterns.OFFERS_ACCEPTED.compiled().matcher("");
-        for (var item : menu.map(Menu::items).orElse(List.of())) {
-            for (String line : item.lore()) {
-                if (count.reset(line.strip()).matches()) return count.group("count").equals("0");
-            }
-        }
-        return false;
     }
 
     private OptionalLong farm(VisitorOffer offer) {
