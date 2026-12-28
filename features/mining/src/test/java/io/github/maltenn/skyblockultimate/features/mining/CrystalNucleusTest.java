@@ -362,7 +362,9 @@ class CrystalNucleusTest {
         expectBring("");
         scent("");
         expectBring("");
-        scent("Haste II");
+        scent("Ranks, Boosters & MORE! STORE.HYPIXEL.NET");
+        expectBring("");
+        scent("Active Effects\nHaste II 4m");
         expectBring("Goblin Egg");
     }
 

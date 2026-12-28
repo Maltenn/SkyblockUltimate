@@ -375,8 +375,9 @@ public final class CrystalNucleus implements Feature {
         if (lastTab == tab) return false;
         lastTab = tab;
         boolean scent = MiningTab.kingsScent(tab);
-        // The scent ends after 20 minutes and in water, and then the King wants another egg.
-        if (used.egg == scent || !scent && tab.footer().stream().allMatch(String::isBlank)) return false;
+        // The scent ends after 20 minutes and in water, and then the King wants another egg. Right after a warp the
+        // footer is only the server's one line about its store, without the effects (live recordings): that says nothing.
+        if (used.egg == scent || !scent && tab.footer().stream().filter(line -> !line.isBlank()).count() < 2) return false;
         used.egg = scent;
         return true;
     }
