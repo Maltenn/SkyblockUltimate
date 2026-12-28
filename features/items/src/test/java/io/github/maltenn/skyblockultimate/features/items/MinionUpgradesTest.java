@@ -50,6 +50,26 @@ class MinionUpgradesTest {
         }
     }
 
+    /** Items a day at Tier I and XI from docs/game/guides/minions.md. Logs there are with somebody home, 4 and not 3. */
+    @Test
+    void aDayBringsWhatTheGuideSays() {
+        assertEquals(3600 * 0.75, day("Spruce Minion", 1), 1);
+        assertEquals(6400 * 0.75, day("Oak Minion", 11), 1);
+        assertEquals(3323, day("Slime Minion", 1), 1);
+        assertEquals(7200, day("Slime Minion", 11), 1);
+        assertEquals(6171, day("Cobblestone Minion", 11), 1);
+        assertEquals(1137, day("Tropical Fish Minion", 1), 1);
+        // The recipe takes slayer drops, the minion makes something else.
+        assertEquals("STRING", MinionTable.find("Tarantula Minion").orElseThrow().product());
+        assertEquals("ROTTEN_FLESH", MinionTable.find("Revenant Minion").orElseThrow().product());
+        assertEquals(0, day("Sven Minion", 5), "nobody tells what it makes");
+    }
+
+    private static double day(String name, int tier) {
+        var minion = MinionTable.find(name).orElseThrow();
+        return 86_400 / (2 * minion.seconds()[tier - 1]) * minion.harvest();
+    }
+
     /** Since 0.28 it cannot be crafted. Placed ones still work, so its numbers stay. */
     @Test
     void theOldFishingMinionHasNumbersButNoUpgrade() {
