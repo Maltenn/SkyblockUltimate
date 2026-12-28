@@ -2333,7 +2333,7 @@ across SkyBlock profiles. A rename starts a separate book. Changed books go to t
 background settings writer every ten seconds and on leaving. At 1,000 veins the oldest
 single find goes first. A damaged book starts empty.
 
-Only the five ordinary Hollows zones qualify. The Nucleus, structure areas, unknown
+Only the five ordinary Hollows zones qualify. So the gem filter offers no Jasper: it lies only in Fairy Grottos, which are no zone and stand elsewhere in every lobby. The Nucleus, structure areas, unknown
 areas and breaks within 16 blocks of a known structure location are excluded. The seven
 Hollows glass and pane colours come from BlockTable. Only [blocks you mined](#mined-blocks) count,
 not those of Mining Spread or of other players.
