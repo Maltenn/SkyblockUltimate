@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -193,7 +194,7 @@ public final class ChestReveal implements Feature {
         var options = new ChestProfitLedger.Options(settings.get(ChestProfit.ESSENCE),
                 settings.get(ChestProfit.PRICE).equals("buy"), settings.get(ChestProfit.STEADY_PRICES), false, false, 0);
         var market = ChestProfitLedger.market(context.service(Prices.class), options,
-                ChestProfitLedger.npc(context.service(Prices.class), settings.get(ChestProfit.PRICE)));
+                ChestProfitLedger.npc(context.service(Prices.class), settings.get(ChestProfit.PRICE)), SaleFees.of(values));
         var remaining = new ArrayList<>(stacks);
         var items = new ArrayList<RevealPlan.Loot>();
         for (var item : loot) {

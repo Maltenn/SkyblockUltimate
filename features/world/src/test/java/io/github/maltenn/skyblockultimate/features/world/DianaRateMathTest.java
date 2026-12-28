@@ -32,7 +32,10 @@ class DianaRateMathTest {
         double boosted = calculate(LEGENDARY, 0, 150).kills().get(CHIMERA);
         assertEquals(.05, boosted);
         assertEquals(.01, share(boosted));
-        assertEquals(1, calculate(MYTHIC, 0, 10000).kills().get(CHIMERA));
+        // The cap is 500 since patch 0.27.3.
+        assertEquals(.12, calculate(LEGENDARY, 0, 500).kills().get(CHIMERA), 1e-9);
+        assertEquals(.12, calculate(LEGENDARY, 0, 900).kills().get(CHIMERA), 1e-9);
+        assertEquals(.15, calculate(MYTHIC, 0, 10000).kills().get(CHIMERA), 1e-9);
         assertTrue(dry(.02, 50).isEmpty());
         assertEquals(Math.pow(.98, 51), dry(.02, 51).orElseThrow());
         assertEquals("12.5%", percent(.125));

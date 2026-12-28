@@ -2,12 +2,10 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.StringTokenizer;
 
 final class MatriarchClock {
-    private static final ZoneId EASTERN = ZoneId.of("America/New_York");
-
     enum State { UNKNOWN, READY, CLEARED, COOLDOWN }
 
     private State state = State.UNKNOWN;
@@ -16,9 +14,9 @@ final class MatriarchClock {
     private Instant lastLine;
     private long today;
 
+    /** New pearls come at midnight UTC, all year (docs/game/guides/crimson-isle.md). */
     static Instant nextReset(Instant now) {
-        var evening = now.atZone(EASTERN).toLocalDate().atTime(20, 0).atZone(EASTERN);
-        return evening.toInstant().isAfter(now) ? evening.toInstant() : evening.plusDays(1).toInstant();
+        return now.truncatedTo(ChronoUnit.DAYS).plus(1, ChronoUnit.DAYS);
     }
 
     State state() {

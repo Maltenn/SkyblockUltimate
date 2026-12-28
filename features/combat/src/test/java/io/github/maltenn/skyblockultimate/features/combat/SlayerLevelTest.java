@@ -345,6 +345,19 @@ class SlayerLevelTest {
         assertTrue(values.get(SlayerLevel.MAXED).orElseThrow());
     }
 
+    /** docs/game/guides/slayers.md: 4% off once Zombie, Spider and Wolf are all at level VII. */
+    @Test
+    void threeLinesAtSevenMakeQuestsCheaper() {
+        open("Slayer", item(1, "Tarantula Broodfather", "Spider Slayer: LVL 7"), item(2, "Sven Packmaster", "Wolf Slayer: LVL 7"));
+        harness.accept(new Facts.MenuClosed(1));
+        open("Revenant Horror", item(1, "Boss Leveling Rewards", "Zombie Slayer XP to LVL 7: 50,000/100,000"));
+        assertTrue(panel().containsKey("×100 · 5M coins"), panel().toString());
+        harness.accept(new Facts.MenuClosed(1));
+        open("Revenant Horror", item(1, "Boss Leveling Rewards", "Zombie Slayer XP to LVL 8: 300,000/400,000"));
+        assertTrue(panel().containsKey("×200 · 9.6M coins"), panel().toString());
+        harness.accept(new Facts.MenuClosed(1));
+    }
+
     @Test
     void withinLevelAndUnrecognisedGoals() {
         open("Revenant Horror", item(1, "Boss Leveling Rewards", "Zombie Slayer XP to LVL 8: 176,544/300,000"));

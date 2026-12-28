@@ -15,8 +15,10 @@ record DianaGearMath(Double mf, Double tracking, Rarity tier) {
         double m = mf + newM - oldM;
         double t = tracking + newT - oldT;
         if (m < 0 || t < 0 || mf < 0 || tracking < 0) return OptionalDouble.empty();
-        double ratio = base == 0 ? (100 + m) / (100 + mf)
-                : Math.min(1, base * (1 + m / 100)) / Math.min(1, base * (1 + mf / 100));
+        double now = Math.min(DianaRateMath.MAGIC_FIND_CAP, mf);
+        m = Math.min(DianaRateMath.MAGIC_FIND_CAP, m);
+        double ratio = base == 0 ? (100 + m) / (100 + now)
+                : Math.min(1, base * (1 + m / 100)) / Math.min(1, base * (1 + now / 100));
         double result = ratio * chance(t) / chance(tracking) - 1;
         return Double.isFinite(result) ? OptionalDouble.of(result) : OptionalDouble.empty();
     }

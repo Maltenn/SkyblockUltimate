@@ -155,6 +155,10 @@ public final class KuudraProfit implements Feature {
         context.on(InventorySnapshot.class, this::inventory);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CANNOT_AFFORD, ignored -> pending = null));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
+        for (var fee : List.of(BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT))
+            context.own(values.observe(fee, ignored -> {
+                if (menu != null) invalidate(context);
+            }));
         context.own(values.observe(ATTR, ignored -> {
             if (menu != null) invalidate(context);
         }));
@@ -379,7 +383,7 @@ public final class KuudraProfit implements Feature {
         double bonus = Math.max(settings.get(EXTRA), leech);
         if (settings.get(PET_BONUS)) bonus += bonus(Profiles.key(values).flatMap(history::last).orElse(null));
         var options = new Options(settings.get(ESSENCE), bonus, settings.get(KEY_COST),
-                settings.get(SALVAGE).equals("compare"), upgrades, settings.get(KISMET_COST), favorites);
+                settings.get(SALVAGE).equals("compare"), upgrades, settings.get(KISMET_COST), favorites, SaleFees.of(values));
         var results = new ArrayList<Result>();
         Result open = null;
         if (current != null) {
@@ -474,13 +478,13 @@ public final class KuudraProfit implements Feature {
         followReset();
         if (chest.paid()) pending = null;
         recentAt = clock.millis();
-        ledger.claim(chest.tier(), result.net(), recentAt / 1000);
+        ledger.claim(chest.tier(), result.tracked(), recentAt / 1000);
         if (identified()) ledger.save(tracker);
-        else unidentified.add(new UnidentifiedClaim(chest.tier(), result.net(), recentAt / 1000));
+        else unidentified.add(new UnidentifiedClaim(chest.tier(), result.tracked(), recentAt / 1000));
         totals();
         hud();
         triggers.fire(Id.of("combat.kuudra_run_profit"), Map.of("tier", chest.tier().number,
-                "profit", result.net(), "session", ledger.session, "runs", ledger.runs));
+                "profit", result.tracked(), "session", ledger.session, "runs", ledger.runs));
     }
 
     private void totals() {

@@ -15,6 +15,15 @@ class DianaGearMathTest {
         assertTrue(math.gain(null, 0d, 5d, 0d, .001).isEmpty());
     }
 
+    /** At 500 Magic Find more of it does nothing, Tracking still does. */
+    @Test void nothingAboveTheCap() {
+        var full = new DianaGearMath(505d, 0d, Rarity.MYTHIC);
+        assertEquals(0, full.gain(0d, 0d, 20d, 0d).orElseThrow());
+        assertTrue(full.gain(0d, 0d, 0d, 15d).orElseThrow() > .1);
+        assertEquals(600 / 590d - 1,
+                new DianaGearMath(490d, 0d, Rarity.MYTHIC).gain(0d, 0d, 20d, 0d).orElseThrow(), 1e-9);
+    }
+
     /** Its lore, in NotEnoughUpdates-REPO: +1 Magic Find per digit of the coins it ate. */
     @Test void avariceGivesMagicFindPerDigit() {
         var fact = DianaGearTable.DATA.get("CROWN_OF_AVARICE").getFirst();

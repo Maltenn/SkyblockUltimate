@@ -71,7 +71,7 @@ final class KuudraProfitCard {
         ledger.claim(KeyTier.INFERNAL, 1_200_000, 0);
         var chest = new KuudraChest.Chest("Paid", KeyTier.INFERNAL, List.of(), KeyTier.INFERNAL, false, false, false);
         return hud(new Result(chest, List.of(), List.of(), 3_600_000L, 2_400_000L,
-                "your shop", 1_200_000L, false, null, false, 0), ledger, ledger.perHour(600));
+                "your shop", 1_200_000L, false, null, false, 0, 0), ledger, ledger.perHour(600));
     }
 
     static final SlotDecoration STAR = SlotDecoration.corner("★", 0xFFD75E);

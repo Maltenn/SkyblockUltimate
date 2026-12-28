@@ -590,8 +590,11 @@ and Bingo get quantities without market estimates.
 The open shop determines faction, then the Reputation widget, then the saved faction.
 Without a faction we still check stars and purse. Each profile remembers both factions'
 reputation and shop readings separately. Auto follows the last sidebar tier, otherwise
-the highest wiki gate met, otherwise Basic. The wiki suggests either faction counts, so
-we use the higher known number. Gates inform the recommendation. Affordable counts
+the highest wiki gate met, otherwise Basic. Either faction opens a tier to play, so for that
+we use the higher known number. The right to buy a key and the discount look only at the reputation
+with that Emissary's faction ([titles](game/guides/crimson-isle.md#reputation-titles)): 5% off at 1,000, 10% at 3,000,
+15% at 7,000 and 20% at 12,000. The list price below gets that discount until your shop was read, and a saved
+shop price moves along when you reach a new title. Affordable counts
 whole recipes from stock alone. Unknown reputation allows only Basic in the recommendation.
 
 | Tier | List coins | Enchanted Mycelium (Mage) or Enchanted Red Sand (Barbarian) | Nether Stars | Wiki reputation |
@@ -619,7 +622,7 @@ adds a ping and starts off. `tier` defaults to `auto` or choose Basic through In
 
 Record both shop titles and every key's full lore, including locked keys, cost header,
 coin, material and star order, trade hints and refusal text. Check Barbarian amounts,
-how prices move with reputation and whether buying is gated by either or the current
+that prices move with reputation as in the guide and that buying is gated by the Emissary's own
 faction. Record the Reputation widget header, number, extra lines, whether it needs
 enabling and any reputation-gain chat. Check whether all three ingredients reach
 `SackStock` and whether the sidebar shows the tier before the run starts.
@@ -642,9 +645,11 @@ the missing names flag incomplete prices. The Crimson Isle has no profit HUD.
 The key uses the faction offer saved by Kuudra keys, plus the buy cost of material
 and Nether Stars. Without a learned offer, **usual price** uses the tier amounts and
 the cheaper priced material if faction is unknown. NPC valuation counts coins only.
-Free costs zero. For Crimson Essence we use the last Kuudra reading available from
-pet history. At level 100, Common adds 10%, Uncommon and Rare 15%, Epic and Legendary
-20%. Scale by level and add the larger of the manual percentage and the known,
+Free costs zero. What you sell counts after its fees (experimental `api.price.SaleFees`: the Bazaar tax, or
+listing and collecting at the Auction House), what you buy at its whole price.
+The tracker of opened chests takes loot at its price ([why](prices.md#before-or-after-fees)). For Crimson Essence we use the last Kuudra reading available from
+pet history. At level 100, Rare adds 15%, Epic and Legendary 20%; Common and Uncommon have no such perk
+since patch 0.24.2. Scale by level and add the larger of the manual percentage and the known,
 enabled Lava Leech level (1% each, capped at 10%). These bonuses apply to direct
 Crimson Essence drops only.
 
@@ -705,8 +710,8 @@ Record Paid and Free button slots and lore order, especially the line below Cost
 the doubled title, reward stack IDs and whether both chests can be claimed. Check
 the key actually leaves inventory and “You cannot afford this!” appears. Record
 Vesuvius icon names and the `Kuudra - <Tier> Tier` title. Compare received essence
-to lore to rule out applying a bonus twice. Both rivals multiply it, but SkyHanni
-gives Common and Uncommon zero. We use Skyblocker's table. Pet history only exposes
+to lore to rule out applying a bonus twice. Both rivals multiply it. SkyHanni
+gives Common and Uncommon zero, as we do; Skyblocker still has the table from before patch 0.24.2. Pet history only exposes
 the last pet per profile, so another pet can leave the Kuudra bonus unknown.
 
 UNVERIFIED until recorded in game are the armor amounts by star, bonuses on
@@ -1410,7 +1415,7 @@ for two seconds. Entry, individual pickups and death stay quiet. There is no car
 
 Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
 Own deaths count for three seconds after leaving and Cubs bonuses for ten.
-Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait,
+Clearing predicts the next midnight UTC, all year ([crimson-isle.md](game/guides/crimson-isle.md)). Death predicts a ten-minute wait,
 unless every pile was already taken. Then the daily reset still counts.
 The profile remembers both waits and the daily count. Re-entry cancels either wait.
 Walking into Matriarch's Lair early shows the wait at most once in five minutes.
@@ -1422,7 +1427,7 @@ while you are on the Crimson Isle.
 Under `combat.matriarch_`, `in_belly` reports presence on the isle. During a visit,
 `piles` and `belly_seconds` track progress and `pile_source` identifies `body` or
 `stack` while piles remain. Known `state` is `ready`, `cleared` or `cooldown`.
-`ready_in` gives seconds while waiting. `pearls_today` resets at 20:00 New York.
+`ready_in` gives seconds while waiting. `pearls_today` resets at midnight UTC.
 `pearls_session` includes Cubs bonuses. `value_session` uses the profile's current
 Heavy Pearl price and stays absent without a price.
 
@@ -1439,7 +1444,7 @@ skin hashes alongside the known skin in `HeadSkins` and starts empty.
 
 #### Not verified yet
 
-Pile detection, the ten minutes and the 20:00 New York reset are estimates pending
+Pile detection, the ten minutes and the midnight UTC reset are estimates pending
 a recording. Check both sidebar spellings, the apostrophe and any server change.
 Record the head item IDs, heights and stand counts for real and decorative piles.
 Check whether the slime appears in `bodies()`. Invisible slimes leave the stack
@@ -2844,7 +2849,8 @@ for 15 seconds after the sidebar clears. Cumulative XP and the meter disappear i
 goes backwards or the menu goal matches neither the cumulative threshold nor the level gap.
 Each tier learns from positive gains up to four times base XP, weighting each new sample at
 30% after the first. Until then a changed menu reward takes precedence over base XP with
-Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves fees.
+Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves fees, and they are 4% lower
+once Zombie, Spider and Wolf are all at level VII.
 The `slayer_level` tracker saves levels and measured rewards per profile once its ID arrives.
 
 The `hud`, `panel`, `tooltip` and `alert` switches default on. Set `near_bosses` to 0–20
@@ -4070,8 +4076,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   the panel's current session bosses/hour and appears once that rate is available. This estimates
   time to fill the meter. The drop can arrive earlier.
   - Each positive, uncapped change in stored XP after a baseline counts as one boss. Divide
-    remaining XP by the average gain and round up. Duplicate lines, resets and the first total
-    after a restart without a fresh menu reading don't teach the average.
+    remaining XP by what the last boss gave and round up: an average over older tiers stays wrong for hundreds of bosses. Duplicate lines, resets and the first total
+    after a restart without a fresh menu reading don't count.
   - The profile tracker `rng.slayer.<type>` keeps the selection, XP and samples across sessions
     and tiers. A future dungeon meter can use its own namespace. Until the profile UUID arrives
     readings stay in memory. Switching boss types restores the corresponding meter.
@@ -7099,7 +7105,8 @@ persists per profile, independently for each stat.
 weights and unlocks. Interpreting the 2025-11-04 Hypixel 0.23.6 changelog,
 multiply each unlocked Elusive weight by `1 + Tracking/100`, then divide by
 the sum of all adjusted unlocked weights. The 75% creature-burrow rate is
-irrelevant because the counter already counts creatures.
+irrelevant because the counter already counts creatures. Magic Find counts up to 500, the cap since patch 0.27.3,
+here and in the ranking of [Diana gear](#diana-gear-worlddiana_gear).
 
 | Griffin | Tracking | Inquisitor | King Minos |
 | --- | ---: | ---: | ---: |
@@ -7190,7 +7197,7 @@ below the 100% cap. It does not predict coins or kills per hour. Moving from
 300 to 305 MF gives 1.25%. Mythic Tracking 30 to 45 gives about 11%.
 Replacement estimates subtract the worn contribution. Unknown contributions
 stay unranked. Mythic Griffin unlocks Manticore and King Minos and changes
-base rates, so its unlock appears separately before the ratios.
+base rates, so its unlock has no ratio and stands last: no source says when it is the next thing to buy.
 
 **Prices.** The value order uses coins divided by `100 × gain`, including
 the shard count for the next level. Quotes compare Bazaar, BIN and craft,

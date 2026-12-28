@@ -16,9 +16,9 @@ final class KuudraChestValue {
             "Dusty Travel Scroll to the Kuudra Skull", "NETHER_FORTRESS_BOSS_TRAVEL_SCROLL");
 
     record Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades,
-                   boolean kismet, KuudraFavorites favorites) {
+                   boolean kismet, KuudraFavorites favorites, SaleFees fees) {
         Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades) {
-            this(essence, bonus, keyCost, compare, upgrades, true, KuudraFavorites.NONE);
+            this(essence, bonus, keyCost, compare, upgrades, true, KuudraFavorites.NONE, SaleFees.NONE);
         }
 
         Options(boolean essence, double bonus, String keyCost) {
@@ -33,8 +33,10 @@ final class KuudraChestValue {
     }
     record Line(String name, long coins, Salvage salvage, boolean favorite) {}
     record Result(Chest chest, List<Line> lines, List<String> missing, Long value, Long cost,
-                  String source, Long net, boolean npc, Long salvageNet, boolean estimated, long kismet) {
+                  String source, Long net, boolean npc, Long salvageNet, boolean estimated, long kismet, long fees) {
         boolean complete() { return net != null; }
+        /** What the trackers count: every tracker takes loot at its price, before the fees of a sale. */
+        long tracked() { return net + fees; }
         /** The feather is spent either way, so it says nothing about which chest to open. */
         long gain() { return net + kismet; }
         boolean best(long best) { return complete() && gain() == best; }
@@ -44,8 +46,8 @@ final class KuudraChestValue {
     static double bonus(PetReading pet) {
         if (pet == null || !"Kuudra".equalsIgnoreCase(pet.name()) || pet.rarity() == null) return 0;
         return Math.clamp(pet.level(), 0, 100) * switch (pet.rarity()) {
-            case COMMON -> 0.10;
-            case UNCOMMON, RARE -> 0.15;
+            // The perk starts at Rare since patch 0.24.2.
+            case RARE -> 0.15;
             case EPIC, LEGENDARY -> 0.20;
             default -> 0;
         };
@@ -84,12 +86,12 @@ final class KuudraChestValue {
         return false;
     }
 
-    private static Salvage salvage(Drop drop, String key, Prices prices, ItemUpgrades upgrades) {
+    private static Salvage salvage(Drop drop, String key, Prices prices, Options options) {
         if (key == null || drop.stars() < 0 || drop.stars() >= ARMOR.length) return null;
         int split = key.indexOf('_');
         boolean armor = split > 0 && SETS.contains(key.substring(0, split)) && PIECES.contains(key.substring(split + 1));
         if (!armor && !GEAR.contains(key) || drop.stack() != null && upgraded(drop.stack())) return null;
-        var returns = upgrades == null ? List.<UpgradeCost>of() : upgrades.salvages(key);
+        var returns = options.upgrades() == null ? List.<UpgradeCost>of() : options.upgrades().salvages(key);
         int base;
         if (returns.isEmpty()) {
             if (!armor) return null;
@@ -104,7 +106,8 @@ final class KuudraChestValue {
         }
         if (drop.count() > Long.MAX_VALUE / base) return null;
         long count = base * drop.count();
-        double value = prices.worthOf("ESSENCE_CRIMSON").orElse(0) * count;
+        double value = options.fees().after(prices, "ESSENCE_CRIMSON",
+                prices.worthOf("ESSENCE_CRIMSON").orElse(0) * count);
         return new Salvage(count, value, returns.isEmpty());
     }
 
@@ -113,6 +116,7 @@ final class KuudraChestValue {
         var missing = new ArrayList<String>();
         double total = 0;
         double gain = 0;
+        double before = 0;
         boolean estimated = false;
         for (var drop : chest.drops()) {
             if (drop.essence() != null && !options.essence()) continue;
@@ -126,7 +130,7 @@ final class KuudraChestValue {
             boolean stack = gear && drop.stack() != null;
             String key = stack ? drop.stack().id() : prices.idForName(drop.name()).orElseGet(() -> fallback(drop));
             var unit = stack ? prices.worth(drop.stack()) : key == null ? OptionalDouble.empty() : prices.worthOf(key);
-            var salvage = options.compare() && gear ? salvage(drop, key, prices, options.upgrades()) : null;
+            var salvage = options.compare() && gear ? salvage(drop, key, prices, options) : null;
             String label = drop.name() + (drop.count() > 1 ? " ×" + String.format(java.util.Locale.ROOT, "%,d", drop.count()) : "");
             if (unit.isEmpty()) {
                 missing.add(drop.name());
@@ -138,6 +142,8 @@ final class KuudraChestValue {
                 amount *= 1 + options.bonus() / 100;
                 label += " +" + KeyCard.compact(options.bonus()) + "%";
             }
+            before += amount;
+            amount = options.fees().after(prices, stack ? prices.priceKey(drop.stack()) : key, amount);
             total += amount;
             long sale = Math.round(amount);
             if (sale != 0 || salvage != null || favorite) lines.add(new Line(label, sale, salvage, favorite));
@@ -158,7 +164,7 @@ final class KuudraChestValue {
             var tier = chest.key();
             var offer = book.plan(tier, new KeyBook.Resources(Map.of(), null, false, null, prices)).offer();
             boolean coins = npc || options.keyCost().equals("coins");
-            source = (offer.materialsRead() || offer.coins() != tier.coins ? "your shop" : "usual price")
+            source = (book.read(tier) ? "your shop" : "usual price")
                     + (coins ? " · coins only" : "");
             if (coins) cost = offer.coins();
             else {
@@ -178,6 +184,6 @@ final class KuudraChestValue {
         Long bestUse = net != null && Math.round(total + gain) > value
                 ? Math.round(total + gain) - cost - kismet : null;
         return new Result(chest, List.copyOf(lines), List.copyOf(missing), value, cost, source, net, npc,
-                bestUse, estimated, kismet);
+                bestUse, estimated, kismet, value == null ? 0 : Math.round(before) - value);
     }
 }

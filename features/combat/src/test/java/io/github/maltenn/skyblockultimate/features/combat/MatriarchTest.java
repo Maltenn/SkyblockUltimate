@@ -157,7 +157,7 @@ class MatriarchTest {
         assertEquals(List.of(Map.of("count", 1L)), events.get("bonus"));
         area("Stronghold");
         area(LAIR);
-        assertEquals(List.of("Heavy Pearls in 2h 13m"), lines);
+        assertEquals(List.of("Heavy Pearls in 1h 13m"), lines);
         advance(11);
         chat(CUBS);
         assertEquals(4L, value("pearls_today"));

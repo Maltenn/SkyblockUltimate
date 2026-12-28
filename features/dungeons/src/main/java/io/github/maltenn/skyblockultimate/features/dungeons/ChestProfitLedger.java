@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Collection;
 import java.util.Comparator;
@@ -49,6 +50,8 @@ final class ChestProfitLedger {
     interface Market {
         // Negative means no quote. A real zero quote is distinct.
         double price(String id);
+        /** What so many bring after the fees of the sale. Costs never go through here. */
+        default double sale(String id, int count) { return price(id) * count; }
         default String resolve(String name) { return null; }
         default String stackKey(Drop drop) { return drop.stack().id(); }
     }
@@ -59,13 +62,20 @@ final class ChestProfitLedger {
     }
 
     static Market market(Prices prices, Options options) {
-        return market(prices, options, false);
+        return market(prices, options, false, SaleFees.NONE);
     }
 
-    static Market market(Prices prices, Options options, boolean npc) {
+    static Market market(Prices prices, Options options, boolean npc, SaleFees fees) {
         return new Market() {
             public String resolve(String name) { return prices.idForName(name).orElse(null); }
             public String stackKey(Drop drop) { return prices.priceKey(drop.stack()); }
+            public double sale(String id, int count) {
+                double coins = price(id) * count;
+                if (npc) return coins;
+                boolean bazaar = (options.buy ? prices.bazaarBuy(id) : prices.bazaarSell(id)).isPresent();
+                if (bazaar) return fees.afterBazaar(coins);
+                return prices.lowestBin(id).isPresent() ? fees.afterBin(coins) : coins;
+            }
             public double price(String id) {
                 if (npc) {
                     // Nobody on such a profile buys a key or a feather, so using one costs no coins.
@@ -158,15 +168,16 @@ final class ChestProfitLedger {
         } else if (essence.matches()) id = "ESSENCE_" + key(essence.group(1));
         else if (shard.matches()) id = ProductNames.shard(shard.group("name"));
         else if (ChestProfitReader.matches(ChestProfitPatterns.PET, name)) {
-            double low = Math.min(market.price("SPIRIT;3"), market.price("SPIRIT;4"));
-            return low < 0 ? unknown : new Line(drop.label(), low * drop.count(), Status.MINIMUM);
+            String cheap = market.price("SPIRIT;3") <= market.price("SPIRIT;4") ? "SPIRIT;3" : "SPIRIT;4";
+            return market.price(cheap) < 0 ? unknown
+                    : new Line(drop.label(), market.sale(cheap, drop.count()), Status.MINIMUM);
         } else {
             id = market.resolve(name);
             if (id == null) id = FALLBACK.get(name);
         }
         if (id == null) return unknown;
         double unit = market.price(id);
-        if (unit >= 0) return new Line(drop.label(), unit * drop.count(), Status.PRICED);
+        if (unit >= 0) return new Line(drop.label(), market.sale(id, drop.count()), Status.PRICED);
         return unsold(id) ? new Line(drop.label(), 0, Status.NO_MARKET) : unknown;
     }
 
