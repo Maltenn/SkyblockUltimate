@@ -92,6 +92,27 @@ class FactoryRankTest {
         assertEquals(2.5, r.plan().rows().getLast().gain());
     }
 
+    /** 1.2M chocolate to go at 400/s is 50 minutes. Bro pays back in 30 minutes, the coach in 4 hours. */
+    @Test void nothingThatPaysBackAfterThePrestigeIsBest() {
+        String state = "Chocolate this Prestige: 148,800,000";
+        var coach = item(4, "Coach Jackrabbit I", "by granting +0.01x Chocolate per second!", "Cost", "14,400 Chocolate");
+        var m = menu(production(), bro(1, 7200), coach,
+                item(3, "Chocolate Factory", state, "Requires 150M Chocolate this Prestige!"));
+        var r = rankAt(m, 100_000, 0, 0);
+        assertEquals(3000, r.prestigeIn());
+        assertEquals("Rabbit Bro 2", r.best().target());
+        assertEquals("Rabbit Bro 2", r.buyNow().target());
+        assertTrue(r.late(r.plan().rows().getLast()));
+        // Ready: every upgrade is gone with the click, so none is best, however many are affordable.
+        var ready = rankAt(menu(production(), bro(1, 7200), coach, item(3, "Chocolate Factory III", "Click to prestige!")),
+                100_000, 0, 0);
+        assertTrue(ready.ready());
+        assertNull(ready.best());
+        assertNull(ready.buyNow());
+        // Without a prestige ahead the same upgrades are ranked as before.
+        assertEquals("Rabbit Bro 2", rankAt(menu(production(), bro(1, 7200), coach), 100_000, 0, 0).best().target());
+    }
+
     @Test void capAndPrestige() {
         var m = menu(production(), bro(1, 60_000_000_001L), item(3, "Chocolate Factory",
                 "Max Chocolate: 60B", "Chocolate this Prestige: 149,999,200", "Requires 150M Chocolate this Prestige!"));
@@ -101,8 +122,10 @@ class FactoryRankTest {
         assertEquals(1, r.fullIn());
         assertTrue(r.soon());
         assertFalse(rankAt(m, 0, 0, 0).soon());
-        assertTrue(r.best().overCap());
-        assertNull(r.in(r.best()));
+        var bro = r.plan().rows().getFirst();
+        assertTrue(bro.overCap());
+        assertNull(r.in(bro));
+        assertNull(r.best(), "it would pay back long after the prestige");
         assertEquals(60_000_000_000L, rankAt(m, 59_999_999_600L, 0, 5).balance());
         assertTrue(rankAt(menu(item(3, "Chocolate Factory III", "Click to prestige!")), 0, 0, 0).ready());
         assertFalse(FactoryRead.read(menu(item(1, "Chocolate Production", "Base Chocolate: 7,174 per second",
