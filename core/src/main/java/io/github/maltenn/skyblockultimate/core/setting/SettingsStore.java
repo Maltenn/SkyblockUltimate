@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,8 +25,9 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
- * Holds setting values in two layers: what the user chose, and temporary overrides on top (the
- * remote kill switch, later also per-island and conditional overrides). Overrides are never saved.
+ * Holds setting values in three layers over the code's defaults: what the user's preset says, what the user chose, and
+ * temporary overrides on top (the remote kill switch, later also per-island and conditional overrides). Only what the
+ * user chose is ever saved.
  * Session-only user values also stay in memory and never schedule a save.
  *
  * <p>User values are kept as raw JSON by id. An id that no code declares (a removed feature, an
@@ -41,6 +43,8 @@ public final class SettingsStore implements Settings {
     private final ClientThread clientThread;
     private final Set<Id> sessionOnly = new HashSet<>();
     private final Map<Id, JsonElement> userValues = new TreeMap<>();
+    /** What the player's preset says, by id. Not theirs, and never saved. */
+    private Map<Id, JsonElement> preset = Map.of();
     private final Map<Id, Object> overrides = new HashMap<>();
     /** By setting, the first of a chain: an island change adds 1,500, nearly every one alone. */
     private final Map<Id, Listener<?>> listeners = new HashMap<>();
@@ -97,12 +101,55 @@ public final class SettingsStore implements Settings {
         if (setting.valueType().isInstance(override)) {
             return setting.valueType().cast(override);
         }
-        return userValue(setting).orElse(setting.defaultValue());
+        return own(setting);
     }
 
-    /** The player's own value (or the default), whatever {@link #override} shows in its place. */
+    /** The player's own value (or what their preset says), whatever {@link #override} shows in its place. */
     public <T> T own(Setting<T> setting) {
-        return userValue(setting).orElse(setting.defaultValue());
+        return userValue(setting).orElseGet(() -> presetValue(setting));
+    }
+
+    @Override
+    public <T> T presetValue(Setting<T> setting) {
+        JsonElement raw = preset.get(setting.id());
+        return raw == null ? setting.defaultValue() : LookPreset.decode(setting, raw).orElse(setting.defaultValue());
+    }
+
+    /** What the player has, not what a kill switch shows. */
+    @Override
+    public boolean isChanged(Setting<?> setting) {
+        return !own(setting).equals(presetValue(setting));
+    }
+
+    /** Whether the player has a value of their own here, the default included. */
+    public boolean isStored(Setting<?> setting) {
+        return userValues.containsKey(setting.id());
+    }
+
+    /** Lays another preset under the player's values. Those who listen hear of what reads differently now. */
+    public void preset(Map<Id, JsonElement> values) {
+        clientThread.check("SettingsStore.preset");
+        Map<Id, JsonElement> next = Map.copyOf(values);
+        Set<Id> touched = new HashSet<>(preset.keySet());
+        touched.addAll(next.keySet());
+        touched.removeIf(id -> Objects.equals(preset.get(id), next.get(id)));
+        if (touched.isEmpty()) {
+            return;
+        }
+        Map<Listener<?>, Object> before = new LinkedHashMap<>();
+        for (Id id : touched) {
+            for (Listener<?> one = listeners.get(id); one != null; one = one.next) {
+                before.put(one, get(one.setting));
+            }
+        }
+        preset = next;
+        decoded.clear();
+        before.forEach((listener, was) -> {
+            if (!was.equals(get(listener.setting))) {
+                listener.notifyChanged();
+            }
+        });
+        onEffect.run();
     }
 
     @Override
@@ -111,7 +158,14 @@ public final class SettingsStore implements Settings {
         if (setting.validate(Objects.requireNonNull(value)).isEmpty()) {
             throw new IllegalArgumentException(value + " is not valid for " + setting);
         }
-        change(setting, () -> userValues.put(setting.id(), encode(value)));
+        change(setting, () -> {
+            // What the preset says anyway is no choice of its own: the next preset may change it again.
+            if (preset.containsKey(setting.id()) && value.equals(presetValue(setting))) {
+                userValues.remove(setting.id());
+            } else {
+                userValues.put(setting.id(), encode(value));
+            }
+        });
         if (!sessionOnly.contains(setting.id())) onUserChange.run();
     }
 

@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,6 +20,8 @@ import java.util.Optional;
 public final class HudLayout {
     private final Map<Id, WidgetLayout> base = new LinkedHashMap<>();
     private final Map<Id, Map<Id, WidgetLayout>> overrides = new LinkedHashMap<>();
+    /** Cards the player's preset shows or hides where they have no entry. Not theirs: never saved nor compared. */
+    private Map<Id, Boolean> preset = Map.of();
     private float hudScale = 1f;
     private boolean constantPixelSize;
     private int revision;
@@ -45,6 +49,42 @@ public final class HudLayout {
     /** Changes on every edit, so the runtime can tell when to resolve placements again. */
     public int revision() {
         return revision;
+    }
+
+    /** Which cards the player's preset puts on the HUD ({@code true}) or takes off it. */
+    public void preset(Map<Id, Boolean> cards) {
+        if (!preset.equals(cards)) {
+            preset = Map.copyOf(cards);
+            revision++;
+        }
+    }
+
+    /** Whether the preset says something about a card, and what. */
+    public Optional<Boolean> preset(Id widget) {
+        return Optional.ofNullable(preset.get(widget));
+    }
+
+    /** This layout with the preset's cards as entries of its own, as it looks for somebody without that preset. */
+    public HudLayout whole() {
+        HudLayout out = copy();
+        preset.forEach((id, shown) -> {
+            if (!base.containsKey(id)) {
+                out.base.put(id, WidgetLayout.byDefault(Placement.screen(Anchor.TOP_LEFT, 0, 0)).withHidden(!shown));
+            }
+        });
+        return out;
+    }
+
+    /**
+     * Gives the preset's cards that have no entry the entry that undoes the preset: a layout from somebody else says
+     * nothing about them because they are at their default there.
+     */
+    public void undoPreset(HudLayout of) {
+        of.preset.forEach((id, shown) -> {
+            if (!base.containsKey(id)) {
+                put(null, id, WidgetLayout.byDefault(Placement.screen(Anchor.TOP_LEFT, 0, 0)).withHidden(shown));
+            }
+        });
     }
 
     /** Held island, held everywhere, then the ordinary island and base placements. */

@@ -128,6 +128,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         Pace.watch();
         // The first-launch tour would open over the first world; its own section below opens it.
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
+        check("a new game starts on the preset Everything", context.computeOnClient(client -> mod.kernel().presets().global().equals("everything")));
+        // The sections below are written against the code's own defaults. FirstHoursGameTest plays what a new player has.
+        context.runOnClient(client -> mod.kernel().presets().pick("balanced"));
         String language = System.getProperty("sbu.gametest.language");
         if (language != null) {
             speak(context, language);

@@ -1,0 +1,46 @@
+{
+  "area": "combat",
+  "minimal": {
+    "settings": {
+      "combat.area_minibosses.enabled": false,
+      "combat.ground_loot.enabled": false,
+      "combat.damage.enabled": false,
+      "combat.ability_areas.enabled": false,
+      "combat.shuriken.enabled": false,
+      "combat.mob_types.enabled": false,
+      "combat.new_mob_types.enabled": false,
+      "combat.special_mobs.enabled": false,
+      "combat.catch_ready.enabled": false,
+      "combat.atoms.enabled": false,
+      "combat.ender_nodes.enabled": false,
+      "combat.boss_rewards.enabled": false,
+      "combat.slayer_rewards.enabled": false
+    },
+    "cards": {
+      "combat.health": false,
+      "combat.deployables": false,
+      "combat.ragnarock": false,
+      "combat.kuudra_priority": false,
+      "combat.kuudra_spots": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "combat.deployables.show_range": true,
+      "combat.kuudra_overview.recap": true,
+      "combat.slayer_level.alert": false
+    },
+    "cards": {
+      "combat.slayer_profit": true,
+      "combat.bestiary": true,
+      "combat.stacks": true,
+      "combat.zealots": true,
+      "combat.ghosts": true,
+      "combat.summons": true,
+      "combat.dragon_profit": true,
+      "combat.area_bosses": true,
+      "combat.crimson_minibosses": true,
+      "combat.kuudra_profit": true
+    }
+  }
+}

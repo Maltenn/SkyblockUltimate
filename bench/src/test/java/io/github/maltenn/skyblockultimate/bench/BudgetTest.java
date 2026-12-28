@@ -51,6 +51,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.features.everyday.CustomProfit;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,15 @@ class BudgetTest {
         var recordings = Bench.recordings(Path.of(System.getProperty("sbu.recordings")));
         var shares = Bench.lookedAt(look -> Bench.shares(recordings, folder.resolve("look-" + look), 2,
                 game -> game.kernel().services().get(Settings.class).set(CustomProfit.TRACKERS, lists.toString())));
+        assertEquals(List.of(), Budget.over(shares));
+    }
+
+    /** What a new player has on beside the defaults keeps to the same limits. */
+    @Test
+    void thePresetEverythingStaysWithinBudget() throws IOException {
+        var recordings = Bench.recordings(Path.of(System.getProperty("sbu.recordings")));
+        var shares = Bench.lookedAt(look -> Bench.shares(recordings, folder.resolve("look-" + look), 2,
+                game -> Bench.preset(game, Presets.EVERYTHING)));
         assertEquals(List.of(), Budget.over(shares));
     }
 

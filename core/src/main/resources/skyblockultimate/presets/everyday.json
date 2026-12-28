@@ -1,0 +1,41 @@
+{
+  "area": "everyday",
+  "minimal": {
+    "settings": {
+      "everyday.quicknav.enabled": false,
+      "everyday.hub_selector.enabled": false,
+      "everyday.level_cost.enabled": false,
+      "everyday.level_tasks.enabled": false,
+      "everyday.collections.enabled": false,
+      "everyday.profile_icons.enabled": false,
+      "everyday.cake_counter.enabled": false,
+      "everyday.fruit_bowl.enabled": false,
+      "everyday.raffle.enabled": false,
+      "everyday.griffin_check.enabled": false,
+      "everyday.season_locked.enabled": false
+    },
+    "cards": {
+      "everyday.pet": false,
+      "everyday.auctions": false,
+      "everyday.weather": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "everyday.distance_enchants.chumcap": true,
+      "everyday.magical_power.slots": true
+    },
+    "cards": {
+      "everyday.coin_tracker": true,
+      "everyday.cooldowns": true,
+      "everyday.effects": true,
+      "everyday.fire_sale": true,
+      "everyday.pickup_log": true,
+      "everyday.quiver": true,
+      "everyday.skyblock_xp": true,
+      "everyday.time_tower": true,
+      "everyday.beacon": true,
+      "everyday.custom_profit": true
+    }
+  }
+}

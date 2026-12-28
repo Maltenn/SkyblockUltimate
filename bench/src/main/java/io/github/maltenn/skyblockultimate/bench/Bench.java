@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -471,6 +472,40 @@ public final class Bench {
         if (pace != null && ++measured % PACE_EVERY == 0) {
             pace.sample();
         }
+    }
+
+    /** Lays a preset under the settings, as a player with it has. Until then a harness is on Balanced. */
+    static ReplayHarness preset(ReplayHarness game, String level) {
+        var presets = game.kernel().presets();
+        presets.begin(level.equals(Presets.EVERYTHING), problem -> {
+            throw new IllegalStateException(problem);
+        });
+        presets.pick(level);
+        presets.setLayout(game.hud().layout());
+        return game;
+    }
+
+    /**
+     * What a player with a preset pays, over the live recordings and with only the features on that are on for them:
+     * microseconds and bytes for each tick and each frame after one.
+     */
+    static Map<String, double[]> cost(List<Recording> recordings, Path folder, String level, int rounds) {
+        Map<String, double[]> out = new TreeMap<>();
+        for (int i = 0; i < rounds; i++) {
+            long[] millis = {START};
+            ReplayHarness game = preset(ReplayHarness.withServices(folder.resolve(level + "-" + i),
+                    () -> Instant.ofEpochMilli(millis[0] += 1), modules().toArray(ModuleDescriptor[]::new)), level);
+            Map<String, Cost> table = new TreeMap<>();
+            Painter painter = new Counter();
+            recordings.forEach(recording -> replay(game, recording, painter, table));
+            for (String work : List.of("tick", "frame after tick", "frame unchanged", "fact entities")) {
+                Cost cost = table.get(work);
+                double micros = cost.nanos / 1e3 / cost.count;
+                double[] before = out.get(work);
+                out.put(work, new double[] {before == null ? micros : Math.min(before[0], micros), cost.bytes / (double) cost.count});
+            }
+        }
+        return out;
     }
 
     static final class Cost {

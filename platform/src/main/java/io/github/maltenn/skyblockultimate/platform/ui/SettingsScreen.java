@@ -109,6 +109,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         }, settings::options);
         this.page = new SettingsPage(catalog, settings, () -> kernel.features().refresh(), query, memory);
         page.setPreviews(host.runtime());
+        page.setPresets(kernel.presets());
         page.onClose(this::onClose);
         page.setHudEditor(() -> {
             memory = page.memory();

@@ -153,7 +153,7 @@ public final class Packs {
         known().forEach((id, known) -> {
             Object own = settings.own(known.row().setting());
             JsonPrimitive value = json(own);
-            if (!own.equals(known.row().setting().defaultValue()) && PackPolicy.fits(known.row().setting(), value)) values.put(id, value);
+            if ((!own.equals(known.row().setting().defaultValue()) || settings.isChanged(known.row().setting())) && PackPolicy.fits(known.row().setting(), value)) values.put(id, value);
         });
         var rules = new ArrayList<Rule>();
         for (Rule rule : custom.rules()) {
@@ -166,8 +166,10 @@ public final class Packs {
         }
         var places = new LinkedHashMap<>(waypoints.all());
         places.remove(PackCode.OWN_ISLAND);
-        boolean empty = hud.equals(new HudLayout());
-        return new Made(new Pack(values, Optional.of(look.code()), empty ? Optional.empty() : Optional.of(hud.copy()), custom.widgets(), rules,
+        // With the cards of the maker's preset: whoever adds this may have another one.
+        HudLayout whole = hud.whole();
+        boolean empty = whole.equals(new HudLayout());
+        return new Made(new Pack(values, Optional.of(look.code()), empty ? Optional.empty() : Optional.of(whole), custom.widgets(), rules,
                 places), List.copyOf(stays));
     }
 
@@ -211,7 +213,7 @@ public final class Packs {
         var places = places(pack, notes, moves);
         if (!places.isEmpty()) open.add(Part.PLACES);
         Optional<HudLayout> layout = pack.hud().map(theirs -> layout(theirs, ids)).filter(theirs -> {
-            boolean same = theirs.equals(hud);
+            boolean same = theirs.equals(hud.whole());
             notes.put(Part.HUD, same ? "Same as yours" : "Replaces where your cards are");
             return !same;
         });
@@ -377,6 +379,7 @@ public final class Packs {
         var given = new HashSet<>(ids.values());
         hud.base().forEach((id, entry) -> keep(out, null, id, entry, given));
         hud.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> keep(out, context, id, entry, given)));
+        out.undoPreset(hud);
         return out;
     }
 
@@ -592,8 +595,7 @@ public final class Packs {
             for (String id : before.getAsJsonObject("settings").keySet()) {
                 Setting<?> setting = every.get(id);
                 if (setting == null) continue;
-                Object own = settings.own(setting);
-                values.add(id, own.equals(setting.defaultValue()) ? JsonNull.INSTANCE : json(own));
+                values.add(id, before(setting, settings.own(setting)));
             }
             out.add("settings", values);
         }
@@ -702,13 +704,24 @@ public final class Packs {
         settings.set(setting, (T) value);
     }
 
+    /** A value as a backup holds it. Null is what the setting comes with, whatever the preset is when it goes back. */
+    private static JsonElement before(Setting<?> setting, Object value) {
+        return value.equals(setting.defaultValue()) ? JsonNull.INSTANCE : json(value);
+    }
+
+    /** Puts a setting back to what it comes with, over a preset that says something else. */
+    private <T> void standard(Setting<T> setting) {
+        if (settings.presetValue(setting).equals(setting.defaultValue())) settings.reset(setting);
+        else settings.set(setting, setting.defaultValue());
+    }
+
     private JsonObject backup(PackPlan plan, Set<Part> parts) {
         JsonObject out = new JsonObject();
         out.addProperty("format", 1);
         if (parts.contains(Part.SETTINGS)) {
             JsonObject old = new JsonObject();
             for (Value value : plan.values()) {
-                old.add(value.setting().id().value(), value.from().equals(value.setting().defaultValue()) ? JsonNull.INSTANCE : json(value.from()));
+                old.add(value.setting().id().value(), before(value.setting(), value.from()));
             }
             out.add("settings", old);
         }
@@ -858,7 +871,7 @@ public final class Packs {
             old.getAsJsonObject().entrySet().forEach(e -> {
                 Setting<?> setting = every.get(e.getKey());
                 if (setting == null) return;
-                if (e.getValue().isJsonNull()) settings.reset(setting);
+                if (e.getValue().isJsonNull()) standard(setting);
                 else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
             });
         });

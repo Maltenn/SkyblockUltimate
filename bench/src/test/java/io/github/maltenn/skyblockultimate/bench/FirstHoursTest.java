@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.io.IOException;
@@ -14,10 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Someone who just installed the mod is left in peace (docs/settings-search.md, section 4): during the live
- * recordings, with every default, few cards show at once and little speaks up. When this fails, a feature became
+ * recordings, with the preset a new player starts with (Everything) and with Balanced, few cards show at once and little speaks up. When this fails, a feature became
  * louder: run {@code ./gradlew :bench:firstHours} to see which.
  */
 class FirstHoursTest {
@@ -26,15 +29,17 @@ class FirstHoursTest {
     private static final double MOST_CROWDED = 0.05;
     private static final double MOST_SAID_A_MINUTE = 1;
 
-    @Test
-    void aNewPlayerIsLeftInPeace(@TempDir Path folder) throws IOException {
+    /** Everything is what a new player gets; players from before the presets have Balanced. */
+    @ParameterizedTest
+    @ValueSource(strings = {Presets.EVERYTHING, Presets.BALANCED})
+    void aNewPlayerIsLeftInPeace(String level, @TempDir Path folder) throws IOException {
         List<String> problems = new ArrayList<>();
         int seconds = 0;
         double crowded = 0;
         long said = 0;
         for (Path file : FirstHours.files(Path.of(System.getProperty("sbu.recordings")))) {
             String name = file.getFileName().toString();
-            FirstHours.Seen seen = FirstHours.watch(Recording.read(file), Files.createDirectory(folder.resolve(name)));
+            FirstHours.Seen seen = FirstHours.watch(Recording.read(file), Files.createDirectory(folder.resolve(name)), level);
             assertEquals(List.of(), seen.errors(), name);
             if (seen.most() > MOST_CARDS) {
                 problems.add(name + ": " + seen.most() + " cards at once " + seen.crowds());

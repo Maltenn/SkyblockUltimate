@@ -351,7 +351,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     recentProblems.add("settings", "persistence", problem);
                     LOG.warn("Skyblock Ultimate: {}", problem);
                 });
-        LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
+        SettingsPersistence.LoadResult loaded = settingsFile.load();
+        LOG.info("Skyblock Ultimate settings: {}", loaded);
+        // Whoever has a settings file or a HUD of their own keeps what they see; only a new player starts on Everything.
+        java.nio.file.Path hudFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve(HudHost.FILE_NAME);
+        kernel.presets().begin(loaded == SettingsPersistence.LoadResult.FRESH && !java.nio.file.Files.exists(hudFile)
+                && !java.nio.file.Files.exists(io.github.maltenn.skyblockultimate.core.storage.AtomicFiles.backupOf(hudFile)),
+                problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.Cosmetics.class, online.backend());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.backend());
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
@@ -380,6 +386,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // The HUD service must exist before features activate, since they add widgets to it.
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
+        kernel.presets().setLayout(hud.layout());
         hud.register();
         ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.

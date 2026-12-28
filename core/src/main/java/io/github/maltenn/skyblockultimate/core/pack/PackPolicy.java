@@ -56,6 +56,14 @@ public final class PackPolicy {
         return setting.kind() == Setting.Kind.TOGGLE && id.substring(id.lastIndexOf('.') + 1).matches("(.*_)?guard|guard_.*");
     }
 
+    /**
+     * Whether somebody else than the player may switch a whole feature off: not what guards their items, and not what
+     * would take such a guard with it.
+     */
+    public static boolean mayTurnOff(Setting<Boolean> toggle, List<Setting<?>> options) {
+        return travels(toggle) && options.stream().noneMatch(PackPolicy::guards);
+    }
+
     /** Whether this value may be stored. A colour setting takes nothing but a colour. */
     static boolean fits(Setting<?> setting, JsonPrimitive value) {
         return switch (setting.kind()) {

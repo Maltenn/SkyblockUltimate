@@ -67,6 +67,7 @@ class SettingsPageTest {
 
     private SettingsStore store;
     private SettingsCatalog catalog;
+    private List<ModuleDescriptor> modules;
     private final AtomicInteger refreshed = new AtomicInteger();
     private final AnimationClock clock = new AnimationClock();
 
@@ -80,7 +81,7 @@ class SettingsPageTest {
         ClientThread thread = new ClientThread();
         thread.bindToCurrentThread();
         store = new SettingsStore(thread);
-        List<ModuleDescriptor> modules = new ArrayList<>(List.of(
+        modules = new ArrayList<>(List.of(
                 new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(feature("garden.pests", PEST_ALERT, PEST_AT),
                         feature("garden.contest", CROPS), feature("garden.visitors"))),
                 new ModuleDescriptor(Id.of("look"), Set.of(), List.of(feature("look.style", THEME, ACCENT, SHOW, OPACITY,
@@ -925,6 +926,94 @@ class SettingsPageTest {
         for (String asked : List.of("what did i change", "changed settings", "modified")) {
             page.search(asked);
             assertEquals(5, page.rows().size(), asked);
+        }
+    }
+
+    private SettingsPage withPresets(String query) {
+        var presets = new io.github.maltenn.skyblockultimate.core.preset.Presets(store, modules, () -> { });
+        presets.begin(false, problem -> { });
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, query);
+        page.setPresets(presets);
+        return page;
+    }
+
+    private static final Setting<Boolean> PLOTS = Setting.toggle("garden.pests.enabled", true);
+
+    @Test
+    void aPresetIsPickedForEverythingAndForAnArea() {
+        for (float width : new float[] {640, 480, 427, 320}) {
+            setUp();
+            SettingsPage page = withPresets("Garden");
+            UiRoot root = open(page, width, 270);
+            var all = page.presetPicker(null);
+            assertTrue(says(root, "How much the mod shows") || width < 480, "" + width);
+            press(root, all.levels(), 2);
+            assertEquals("everything", store.get(io.github.maltenn.skyblockultimate.core.preset.Presets.GLOBAL), "" + width);
+            var garden = page.presetPicker("garden");
+            press(root, garden.levels(), 0);
+            assertFalse(store.get(PLOTS), "off switches the area off, " + width);
+            assertTrue(says(root, "Only here"), "" + width);
+            page.undo();
+            assertTrue(store.get(PLOTS));
+            assertEquals("everything", store.get(io.github.maltenn.skyblockultimate.core.preset.Presets.GLOBAL));
+            page.undo();
+            assertEquals("balanced", store.get(io.github.maltenn.skyblockultimate.core.preset.Presets.GLOBAL));
+            assertFalse(page.canUndo());
+        }
+    }
+
+    /** Clicks the one of the levels with this number. */
+    private static void press(UiRoot root, Segmented levels, int which) {
+        root.render(new RecordingPainter());
+        Rect b = levels.bounds();
+        int count = levels.label().equals("Preset") ? 3 : 4;
+        float[] at = which == 0 ? new float[] {b.x() + 4} : new float[] {b.right() - 4};
+        assertTrue(which == 0 || which == count - 1);
+        click(root, at[0], b.centerY());
+    }
+
+    @Test
+    void whatThePlayerChangedIsCountedAndGoesBackToThePreset() {
+        store.set(PEST_AT, 6L);
+        store.set(CROPS, "wheat");
+        SettingsPage page = withPresets("Garden");
+        UiRoot root = open(page, 480, 270);
+        var garden = page.presetPicker("garden");
+        root.render(new RecordingPainter());
+        assertTrue(says(root, "Reset 1"));
+        click(root, garden.reset());
+        assertEquals(4L, store.get(PEST_AT));
+        assertEquals("wheat", store.get(CROPS), "the player's own words stay");
+        page.undo();
+        assertEquals(6L, store.get(PEST_AT));
+
+        // For everything it asks first.
+        var all = page.presetPicker(null);
+        root.render(new RecordingPainter());
+        click(root, all.reset());
+        assertEquals(6L, store.get(PEST_AT));
+        assertTrue(says(root, "Reset 1?"));
+        click(root, page.presetPicker(null).reset());
+        assertEquals(4L, store.get(PEST_AT));
+        root.render(new RecordingPainter());
+        assertFalse(says(root, "Reset "), "nothing left to put back");
+    }
+
+    @Test
+    void theChoiceOfAPresetIsFoundAndNeverCoversItsName() {
+        SettingsPage page = withPresets("");
+        for (float width : new float[] {640, 480, 427, 320}) {
+            UiRoot root = open(page, width, 270);
+            for (String words : List.of("preset", "minimal", "everything")) {
+                page.search(words);
+                root.render(new RecordingPainter());
+                var picker = page.presetPicker(null);
+                assertNotNull(picker, words);
+                assertFalse(says(root, "Nothing found"), words);
+                Rect levels = picker.levels().bounds();
+                assertTrue(levels.x() >= picker.bounds().x() && levels.right() <= picker.bounds().right(), width + " " + levels);
+            }
+            page.search("");
         }
     }
 

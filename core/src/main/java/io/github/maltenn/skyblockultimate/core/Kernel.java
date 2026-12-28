@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import java.util.HashSet;
@@ -26,6 +27,7 @@ public final class Kernel {
     private final FeatureManager features;
     private final SettingsStore settings;
     private final PauseGate pause;
+    private final Presets presets;
 
     /**
      * The kernel as the game uses it: features are switched by their {@code <id>.enabled} setting.
@@ -70,6 +72,12 @@ public final class Kernel {
         sink[0] = features;
         settings.guardWith(features);
         settings.onChange(PauseGate.SWITCH, on -> features.refresh());
+        this.presets = new Presets(settings, this.modules, features::refresh);
+    }
+
+    /** The preset under the player's settings. Balanced until the platform lets it begin. */
+    public Presets presets() {
+        return presets;
     }
 
     public PauseGate pause() {

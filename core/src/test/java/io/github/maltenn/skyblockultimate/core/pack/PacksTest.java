@@ -176,6 +176,30 @@ class PacksTest {
         assertTrue(me.waypoints.all().isEmpty());
     }
 
+    /** Two players with different presets: what arrives is what the other one sees. */
+    @Test
+    void aPackHoldsWhatItsMakerHasWhateverThePreset() {
+        friend.settings.preset(java.util.Map.of(TITLE.id(), new JsonPrimitive(true), PESTS.id(), new JsonPrimitive(true)));
+        friend.settings.set(PESTS, true); // as their preset has it
+        friend.hud.preset(java.util.Map.of(Id.of("garden.vacuum"), true));
+        me.settings.preset(java.util.Map.of(AT.id(), new JsonPrimitive(7L), PESTS.id(), new JsonPrimitive(false)));
+        me.hud.preset(java.util.Map.of(Id.of("garden.stock"), false));
+        String before = me.all();
+
+        assertTrue(friend.packs.make().pack().settings().containsKey(TITLE.id().value()));
+        me.packs.add(me.packs.plan(ok(code()), true), ALL);
+        assertEquals(true, me.settings.get(TITLE));
+        assertEquals(true, me.settings.get(PESTS));
+        assertEquals(7L, me.settings.get(AT));
+        assertFalse(me.hud.at(null, Id.of("garden.vacuum")).orElseThrow().hidden());
+        assertFalse(me.hud.at(null, Id.of("garden.stock")).orElseThrow().hidden());
+
+        me.packs.undo();
+        assertEquals(before, me.all());
+        assertFalse(me.settings.get(PESTS));
+        assertEquals(7L, me.settings.get(AT));
+    }
+
     @Test
     void privateThingsStayHome() {
         friend.settings.set(NAMES, "SecretFriend");
