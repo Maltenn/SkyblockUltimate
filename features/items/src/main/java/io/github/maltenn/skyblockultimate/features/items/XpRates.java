@@ -67,8 +67,8 @@ final class XpRates {
         double sample = xp / items;
         if (!Double.isFinite(sample) || sample <= 0) return false;
         Rate old = rates.get(id);
-        if (old == null) return put(id, new Rate(skill, sample, 1));
-        if (!old.skill().equals(skill)) return false;
+        // Another skill than before: the game changed the item, so what was learned no longer holds.
+        if (old == null || !old.skill().equals(skill)) return put(id, new Rate(skill, sample, 1));
         double mean = old.xpPerItem();
         if (old.samples() >= 2 && (sample > 10 * mean || sample < mean / 10)) return false;
         int n = Math.min(5, old.samples() + 1);
@@ -132,6 +132,8 @@ final class XpRates {
             String id = entry.substring(0, separator);
             String[] fields = entry.substring(separator + 1).split(":", -1);
             if (fields.length != 3 || !valid(id) || !valid(fields[0])) continue;
+            // Learned before patch 0.28 (2026-12-08), which moved it to Farming.
+            if (id.equals("ENCHANTED_SUGAR") && fields[0].equals("Alchemy")) continue;
             try {
                 double mean = Double.parseDouble(fields[1]);
                 int count = Integer.parseInt(fields[2]);

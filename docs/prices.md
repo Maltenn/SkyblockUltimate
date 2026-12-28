@@ -1877,7 +1877,8 @@ are tracked per profile, with the current session shown in the panel.
 
 The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
 and rests its slot for 20 minutes, after those already resting, until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
-at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
+at one slot per 20 minutes. The Hitman Cooldown attribute (Rabbit Mafioso Shard) cuts that by 2.5% per level, to 15 minutes at X, once the
+[Attribute Menu](foraging.md) showed your level. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
 
 <a id="hitman-slots-after-the-last-look"></a>
@@ -3329,22 +3330,26 @@ as 160 of them, or as many as the table below says where that differs. A total w
 with `~` until that form was collected itself.
 
 **Base XP before the first collection.** `features/items/src/main/resources/data/items/minion_xp.tsv`
-holds skill and XP for 225 items, built by
+holds skill and XP for 250 items, built by
 `python -I tools/recipes/build_minion_xp.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
 `constants/MinionXP.json` (MIT, notice beside the file). The word **base** after a number means that
 at least a part of it comes from this table: `~19.2 Mining XP base`. Learned and table shares are
 simply added, each at its own rate, and your own rate replaces the table's as soon as there is one.
+When a collection shows another skill than the one learned, the game has changed the item: the old rate is dropped and learning starts over.
 
 - Base XP has no Wisdom, potion, cookie or pet in it, so you usually get more. Derpy's MOAR SKILLZ (+50%)
   is counted while the mayor data says it is active. We do not know your Wisdom, so we do not guess it.
 - The source names 26 items by their display name (`CARROT`, `CLAY` for the ball). The script
   gives them the ids the game sends (`CARROT_ITEM`, `CLAY_BALL`), and `LOG-1` becomes `LOG:1`.
 - An item listed with 0 gives no XP: it shows nothing and does not count as missing.
-- Items it lacks, such as Acacia Logs, ink sacs and slayer drops, still need one collection.
-- The script prints where a compacted item is not its material times the recipe: Enchanted Ender Pearl
-  (48, recipe 6), Absolute Ender Pearl, Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
-  Nether Wart, Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
-  Enchanted Sugar gives Alchemy XP there, so sugar cane's Farming rate is not carried over to it.
+- 25 products the source lacks come from the wiki's minion pages (`ADDED`): Acacia Logs, copper, ink, Enchanted Wheat and Hay Bale, both
+  night and day flowers, Wild Roses and more. The script stops when a compacted one does not give what its material gives.
+- Items it lacks, such as slayer drops and Enchanted Cooked Pufferfish, still need one collection.
+- Seven rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
+  Absolute Ender Pearl 480 (7,680), Enchanted Nether Wart 32 (48), Mutant Nether Wart 5,120 (7,680), Sunflower 0.3 Farming XP (0.2 Foraging),
+  Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08).
+- The script prints where a compacted item is not its material times the recipe: Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
+  Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
 - An Inferno Minion shows no XP per hour from the table, because one item cannot stand for its mix.
 
 **From the first look.** A new, empty minion already shows what it makes, items and coins per hour

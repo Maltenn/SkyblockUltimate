@@ -71,6 +71,10 @@ SHOP_PARTS = {(pet + "GOLEM;0", "GOLEMHEART_CHAMBER"): "GOLEMHEART" for pet in (
 # per catch in 0.28 (wiki, Fishing Minion); the Crystal Hollows scroll left the Forge in 0.17.3 (docs/game/guides/forge.md).
 GONE = (("crafting", "FISHING_GENERATOR_"), ("forge", "CRYSTAL_HOLLOWS_TRAVEL_SCROLL"))
 
+# Kat's prices NEU still has from before 0.23.1: (pet, NEU's coins) to the coins of now. The wiki pages Zombie Pet and
+# Silverfish Pet, read 2026-12-28, ask what every pet of their group costs: 500, 2,500, 5,000 and 10,000.
+KAT_FIXES = {("SILVERFISH;2", 1000): 2500, ("ZOMBIE;2", 1000): 2500, ("ZOMBIE;3", 2500): 5000, ("ZOMBIE;4", 5000): 10000}
+
 # Pieces a forge recipe needs since a patch and NEU's does not have yet: item to [part, amount].
 # Mithril equipment: the matching Speckled piece since 0.28, wiki revision 904510 (docs/game/guides/forge.md).
 FORGE_FIXES = {"MITHRIL_" + piece: ["SPECKLED_" + piece, 1] for piece in ("NECKLACE", "CLOAK", "BELT", "GAUNTLET")}
@@ -104,6 +108,8 @@ def fix(row):
         row[3] = SHOP_FIXES.get((output[0], row[3]), row[3])
         for part in parts:
             part[0] = SHOP_PARTS.get((output[0], part[0]), part[0])
+    if kind == "katgrade":
+        row[3] = KAT_FIXES.get((output[0], row[3]), row[3])
     missing = FORGE_FIXES.get(output[0]) if kind == "forge" else None
     if missing and missing[0] not in (part[0] for part in parts):
         parts.append([*missing, len(parts)])

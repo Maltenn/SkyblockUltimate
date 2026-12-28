@@ -77,7 +77,7 @@ Times are for a player who knows the game *(ours, from the order in the sources;
 
 12. **Golemforge, then Deep Caverns:** seven chapters in all, listed in [mining-chapters.md](mining-chapters.md). Do this on day one if the card asks for commissions, powder, a crystal, diamonds or a goblin goal.
     Quests, pickaxes and Mining XP come along the way, so *Miner* 5 and part of *Skill Average* are free.
-13. **In the Dwarven Mines at once: Fetchur, Puzzler and 4 commissions.** All three reset every night at the hour Bingo started. Fetchur pays 20,000 coins and 2,500 Mithril Powder; on the first day of the month he always wants **20 Yellow Stained Glass**.
+13. **In the Dwarven Mines at once: Fetchur, Puzzler and 4 commissions.** Fetchur and the commissions reset every night at the hour Bingo started, the Puzzler 24 hours after your last solve ([commissions.md](commissions.md)). Fetchur pays 20,000 coins and 2,500 Mithril Powder; on the first day of the month he always wants **20 Yellow Stained Glass**.
 14. **Combat XII opens the End.** Old guides finish the last levels on Glacite Walkers. These are now behind the chapters, so on a card without mining goals stay in the Spider's Den *(ours)*.
 15. **Buy the Void Sword** (200,000 coins, Lone Adventurer, after 5 Enderman kills) as soon as you can and collect **Ender Armor** there. Growth V on it usually meets *Healthy* 500.
 

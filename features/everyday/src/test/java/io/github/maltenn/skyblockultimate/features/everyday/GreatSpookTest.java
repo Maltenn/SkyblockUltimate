@@ -126,7 +126,7 @@ class GreatSpookTest {
     }
 
     @Test
-    void statAloneExpiresAndImmediateReadyRespectsSettings() {
+    void statAloneExpiresAndShortestReadyRespectsSettings() {
         tab("Fear: 20");
         assertTrue(values.get(GreatSpook.CARD).isPresent());
         now = now.plusSeconds(900);
@@ -138,6 +138,11 @@ class GreatSpookTest {
         game.kernel().settings().set(GreatSpook.SOUND, "ping");
         chat(SPAWN);
         assertEquals(Map.of("fear", 20L), fields.getFirst());
+        now = now.plusSeconds(14);
+        game.ticks(280);
+        assertEquals(List.of(), game.alerts());
+        now = now.plusSeconds(1);
+        game.ticks(20);
         assertEquals(List.of("sound PING"), game.alerts());
     }
 
