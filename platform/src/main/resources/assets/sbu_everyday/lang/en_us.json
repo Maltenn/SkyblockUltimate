@@ -1227,7 +1227,7 @@
   "skyblockultimate.feature.everyday.level_moment.desc": "A new skill or SkyBlock level lifts out of the XP bar. The chat message stays.",
   "skyblockultimate.feature.everyday.level_moment.words": "skill level up animation popup title celebration new level",
   "skyblockultimate.setting.everyday.level_moment.look": "Style",
-  "skyblockultimate.setting.everyday.level_moment.look.desc": "Off is where the Vanilla look starts.",
+  "skyblockultimate.setting.everyday.level_moment.look.desc": "Lift grows the new number out of the XP bar. Off shows nothing.",
   "skyblockultimate.choice.everyday.level_moment.look.off": "Off",
   "skyblockultimate.choice.everyday.level_moment.look.lift": "Lift"
 }

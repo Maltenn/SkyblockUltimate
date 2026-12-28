@@ -122,9 +122,9 @@ public final class MomentLayer {
         float slide = boxHeight - 2;
         out.pushClip(x + 1, y + 1, boxWidth - 2, slide);
         if (turn < 1) {
-            digits.draw(out, moment.before(), -before / 2, -digits.height() / 2 - turn * slide, WHITE);
+            digits.draw(out, moment.before(), -before / 2, -digits.height() / 2 - turn * slide, WHITE, scale);
         }
-        digits.draw(out, moment.after(), -after / 2, -digits.height() / 2 + (1 - turn) * slide, WHITE);
+        digits.draw(out, moment.after(), -after / 2, -digits.height() / 2 + (1 - turn) * slide, WHITE, scale);
         out.popClip();
         if (motion.ring() >= 0) {
             float r = motion.ring();
@@ -189,11 +189,13 @@ public final class MomentLayer {
         }
         // It comes down from the upper right, so its left edge never crosses the crosshair.
         out.pushTransform(left, foot + motion.dy(), size * motion.scale());
-        digits.draw(out, moment.after(), 0, -digits.height(), Colors.mix(GOLD, WHITE, 0.45f));
+        digits.draw(out, moment.after(), 0, -digits.height(), Colors.mix(GOLD, WHITE, 0.45f), size * motion.scale());
         out.popTransform();
         if (motion.label() > 0) {
             fader.wrap(painter, motion.alpha() * motion.label());
-            label(out, moment.label(), left + shown / 2, words - 9, Colors.mix(GOLD, WHITE, 0.25f));
+            // Under a short number the words are the wider ones: they keep off the crosshair too.
+            float half = MEASURE.width(moment.label(), TextStyle.CARD_TITLE) / 2;
+            label(out, moment.label(), Math.max(left + shown / 2, width / 2f + MomentPlace.CLEAR + half), words - 9, Colors.mix(GOLD, WHITE, 0.25f));
         }
     }
 
@@ -206,21 +208,29 @@ public final class MomentLayer {
      * Large digits with a dark outline: the largest cut of our font drawn larger still, or the game's own font in
      * whole steps. {@code height} is the digits themselves, without the line's air.
      */
-    private record Digits(TextStyle style, float scale, float air, float height) {
+    private record Digits(TextStyle style, float scale, float height) {
         private static final TextStyle GAME = new TextStyle(TextStyle.Weight.REGULAR, 9);
 
         static Digits of(float size) {
             return UiFonts.smooth()
-                    ? new Digits(TextStyle.DISPLAY, size / 20f, 0.215f * size, 0.63f * size)
-                    : new Digits(GAME, Math.round(size / 9), 0, 7 * Math.round(size / 9f));
+                    ? new Digits(TextStyle.DISPLAY, size / 20f, 0.7f * size)
+                    : new Digits(GAME, Math.round(size / 9), 7 * Math.round(size / 9f));
         }
 
         float width(String text) {
             return MEASURE.width(text, style) * scale;
         }
 
-        void draw(Painter out, String text, float x, float y, int color) {
-            out.pushTransform(x, y - air, scale);
+        /** With the top of the digits at {@code y}; {@code outer} is the scale of everything around them. */
+        void draw(Painter out, String text, float x, float y, int color, float outer) {
+            float line = 7;
+            if (UiFonts.smooth()) {
+                // The game sets every font's foot 7 of the font's own units down, and the painter picks the font by
+                // the final size: without this the number would jump while it grows.
+                int raster = UiFonts.closestRaster(style.size(), UiFonts.guiScale() * outer * scale)[0];
+                line = foot(style.size(), raster);
+            }
+            out.pushTransform(x, y + height - line * scale, scale);
             float step = 1 / scale;
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
@@ -232,6 +242,11 @@ public final class MomentLayer {
             out.text(text, 0, 0, style, color, TextShadow.NONE);
             out.popTransform();
         }
+    }
+
+    /** How far under its origin a text of this size stands, drawn from a font generated at {@code raster}. */
+    private static float foot(float size, int raster) {
+        return 7 * size / raster;
     }
 
     /** Frames with a moment on them so far, for the game test. */
