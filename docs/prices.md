@@ -5297,7 +5297,7 @@ At home the nearest 16 matches get outlines and distance labels for 60 seconds. 
 a match removes its mark. The answer lists the same 16 chests and how many more match.
 Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
-to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+to remove marks or `/sbu find forget all`, twice within 10 seconds, to erase this profile's island chest history.
 [`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
 The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
