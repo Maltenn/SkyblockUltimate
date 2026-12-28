@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 
 import io.github.maltenn.skyblockultimate.features.dungeons.ChestProfitReader.Chest;
@@ -52,6 +53,8 @@ final class ChestProfitLedger {
         double price(String id);
         /** What so many bring after the fees of the sale. Costs never go through here. */
         default double sale(String id, int count) { return price(id) * count; }
+        /** What one costs to get: a key or a feather is bought, never sold. */
+        default double cost(String id) { return price(id); }
         default String resolve(String name) { return null; }
         default String stackKey(Drop drop) { return drop.stack().id(); }
     }
@@ -75,6 +78,10 @@ final class ChestProfitLedger {
                 boolean bazaar = (options.buy ? prices.bazaarBuy(id) : prices.bazaarSell(id)).isPresent();
                 if (bazaar) return fees.afterBazaar(coins);
                 return prices.lowestBin(id).isPresent() ? fees.afterBin(coins) : coins;
+            }
+            public double cost(String id) {
+                var ask = npc ? OptionalDouble.empty() : prices.bazaarBuy(id);
+                return ask.isPresent() ? ask.getAsDouble() : price(id);
             }
             public double price(String id) {
                 if (npc) {
@@ -119,8 +126,8 @@ final class ChestProfitLedger {
 
     /** @param claimed whether the run's first chest is gone, so that every other one takes a key */
     static Ranking rank(Collection<Chest> chests, Market market, Options options, boolean claimed) {
-        double key = market.price("DUNGEON_CHEST_KEY");
-        double feather = market.price("KISMET_FEATHER");
+        double key = market.cost("DUNGEON_CHEST_KEY");
+        double feather = market.cost("KISMET_FEATHER");
         var rows = chests.stream().map(chest -> {
             var lines = chest.drops().stream().map(drop -> price(drop, market, options.essence)).toList();
             double keyCost = !chest.opened() && (claimed || chest.key()) ? key : 0;

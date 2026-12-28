@@ -182,13 +182,13 @@ class ChestProfitTest {
                 item(2, "Open Reward Chest", "FREE"), item(3, "Reroll Chest", "You already rerolled a chest!"))));
         assertTrue(panel().contains("Kismet"));
         assertTrue(values.get(REROLLED).orElseThrow());
-        assertEquals(20L, values.get(OPEN_PROFIT).orElseThrow());
+        assertEquals(-10L, values.get(OPEN_PROFIT).orElseThrow(), "a feather is bought for 50, not sold for 20");
         settings.set(KISMET_COST, false);
         assertFalse(panel().contains("Kismet"));
         assertEquals(40L, values.get(OPEN_PROFIT).orElseThrow());
         run("Already opened!");
         assertTrue(panel().contains("Opened"));
-        assertEquals(60L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(50L, values.get(BEST_PROFIT).orElseThrow(), "100 for the apple, 10 coins, 40 to buy the key");
         assertEquals("Wood", values.get(SECOND).orElseThrow());
         assertTrue(panel().contains("Key"));
         assertEquals(1, opened.size());
