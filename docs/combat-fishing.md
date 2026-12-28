@@ -4378,7 +4378,7 @@ row gives an enchant or tool when known.
 
 Rules can read `combat.target_types` (`Undead, Skeletal`), `combat.target_type_ids`
 (`undead,skeletal`) and `combat.target_enchant` (`Smite` here). `combat.mob_types_unknown`
-collects up to 32 sorted code points such as `U+E088` until the profile changes.
+collects up to 32 sorted code points such as `U+E08A` until the profile changes.
 `combat.mob_types_bad_colors` counts ignored colour entries.
 
 | Glyph / alias | ID | Long | Short | Enchant or tool | Evidence |
@@ -4406,6 +4406,11 @@ collects up to 32 sorted code points such as `U+E088` until the profile changes.
 | `\uE084` | `undead` | Undead | Und | Smite | anchored (Skyblocker and SkyHanni) |
 | `\uE085` | `wither` | Wither | Wthr | Smite | order |
 | `\uE086` | `woodland` | Woodland | Wood | Woodsplitter · axe | order |
+| `\uE087` | `critter` | Critter | Crit | — | order, and critter tags on the Safari |
+| `\uE088` | `timid` | Timid | Tim | — | order |
+
+Name tags in our recordings of December 2026 show twelve of the icons on mobs of that type: Airborne, Animal, Aquatic, Arcane, Arthropod,
+Construct, Elusive, Ender, Humanoid, Skeletal, Undead and Wither.
 
 #### Settings
 
@@ -4418,8 +4423,8 @@ or enter e.g. `undead=55FF55, ender=AA00AA` (RRGGBB or AARRGGBB, alpha ignored).
 
 Use `/sbu record` for playtest step `mob_types` in the Graveyard, Spider's Den, The End,
 Crimson Isle, Dwarven Mines, Glacite areas and Galatea. Include a sea creature, a Garden pest
-and a Jerry. Match each code point and colour to its mob to check the 20 order rows and name
-`\uE087` and `\uE088`. Look for legacy ⚓, ♃, ✿ and the unmapped ☃. Check alignment and
+and a Jerry. Match each code point and colour to its mob to check the remaining order
+rows. Look for legacy ⚓, ♃, ✿ and the unmapped ☃. Check alignment and
 readability with and without the pack. Check whether corrupted mobs carry icons and stay
 unchanged. Include Diana, Rift and Kuudra tags.
 
@@ -4430,6 +4435,28 @@ because Livid and starred tags have their own readers. World and dungeon feature
 This covers name tags only. Chat, sidebar, menus (including bestiary), tab list, hover legends
 (name tags have no hover), type filters and type-based highlights are outside this feature.
 Adding types to `combat.mob_highlight` would be separate work.
+
+### New mob types (#1573, `combat.new_mob_types`)
+
+Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/guides/first-day.md), part 3). The reward has to be claimed in
+`/mobtypes`, and nothing in the game says at a mob that it is a new one.
+
+- **The list is remembered** per profile once `/mobtypes` was open: which types are open and which wait to be claimed. Before that nothing shows.
+- **Beside the menu:** *Easiest next*, up to six open types with the easiest mob and where it is. What needs a higher Combat level comes last
+  (level from the tab list or Your Skills). Places are in `TypeSpot.java`.
+- **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.
+- **After your kill** of an open type one line: `New mob type: Undead · claim it with /mobtypes`. After a run or boss fight it comes on the card with the others.
+- **To claim:** a row in [Waiting for you](everyday.md#waiting-for-you-everydaywaiting), or one line per game start on your island, in the Hub or the Spider's Den.
+- **Ike himself** is named once, in chat, when SkyBlock Leveling shows 0 XP for Collect Mob Types and he has not spoken to you.
+- **Finished:** with nothing open or waiting it is silent.
+
+Settings: `marks` (on) and `reminder` (on, both reminders). Values: `combat.mob_types_open` (ids, absent with the marks off) and
+`combat.mob_types_waiting`. No amounts are named: 1,000 Combat XP and 1,000 coins stand on one wiki page only. The 1 SkyBlock XP is in our recording.
+
+**Not proven:** the text of `/mobtypes`. No recording and no mod has it. We expect a title with "Mob Types", 25 icons named after the types, gray dye
+for an open one and "Click to claim" on a waiting one, from the wiki's picture of the menu. With other text nothing is read. A list is also refused when it leaves
+less room than the types SkyBlock Leveling counts, or shows all 25 open to a player of SkyBlock Level 15. What these checks cannot see: gray dye
+that means claimed, on a profile whose Ways to Level Up was never opened. Whether a kill from before the first talk counts is not known. Playtest step `new_mob_types`.
 
 ## Player tags (`combat.player_tags`)
 

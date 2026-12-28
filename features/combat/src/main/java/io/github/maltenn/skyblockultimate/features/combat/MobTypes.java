@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -69,6 +70,7 @@ public final class MobTypes implements Feature {
     private Subscription need;
     private NameTagText.Handle handle;
     private TypeTag.Options options;
+    private Set<MobType> open = Set.of();
     private boolean quiet;
     private ValuePublisher<String> types;
     private ValuePublisher<String> ids;
@@ -105,6 +107,11 @@ public final class MobTypes implements Feature {
             if (quiet != quietIsland()) refresh();
         }));
         context.on(MobsUpdated.class, event -> update(event.mobs()));
+        open = open(values);
+        context.own(values.observe(NewMobTypes.OPEN, ignored -> {
+            open = open(values);
+            configure();
+        }));
         configure();
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.mob_types")
                 .name("hud.combat.mob_types").hiddenByDefault()
@@ -137,7 +144,7 @@ public final class MobTypes implements Feature {
             }
         }
         badColors.set(bad);
-        options = new TypeTag.Options(settings.get(NAMES).equals("short"), settings.get(KEEP_ICON), colours);
+        options = new TypeTag.Options(settings.get(NAMES).equals("short"), settings.get(KEEP_ICON), colours, open);
         refresh();
         if (!settings.get(VALUES)) {
             release();
@@ -145,6 +152,10 @@ public final class MobTypes implements Feature {
         } else if (need == null) {
             need = mobs.need();
         }
+    }
+
+    private static Set<MobType> open(ValueReader values) {
+        return values.get(NewMobTypes.OPEN).map(TypeBook::types).orElse(Set.of());
     }
 
     private void release() {
@@ -250,10 +261,12 @@ public final class MobTypes implements Feature {
     private static Element content(ValueReader values, String target) {
         var names = values.get(TARGET_TYPES);
         if (names.isEmpty()) return Ui.hint("Look at a mob with type icons");
+        var open = open(values);
         List<Element> rows = new ArrayList<>();
         for (String name : names.get().split(", ")) {
             var type = MobType.valueOf(name.toUpperCase(Locale.ROOT));
-            rows.add(Ui.row(name, type.enchant().orElse("No enchantment")));
+            String advice = type.enchant().orElse("No enchantment");
+            rows.add(open.contains(type) ? Ui.row(name, advice + " · new", Tone.INFO) : Ui.row(name, advice));
         }
         return Ui.card(Ui.header(target == null ? values.get(MobHealth.TARGET_NAME).orElse("Mob types") : target), rows);
     }

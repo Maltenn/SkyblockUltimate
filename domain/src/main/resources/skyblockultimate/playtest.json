@@ -5162,6 +5162,30 @@
           "optional": true
         },
         {
+          "id": "new_mob_types",
+          "title": "New mob types",
+          "where": "Anywhere after talking to Ike, then the Spider's Den",
+          "todo": [
+            "Type /mobtypes and hover an open, a claimed and a waiting type",
+            "Kill a mob that has (new) behind its type",
+            "Open /mobtypes again and claim it"
+          ],
+          "judge": [
+            "The panel lists only types that are still open",
+            "(new) stands on open types only and goes after the kill",
+            "One line names the new type",
+            "Nothing waits after the claim"
+          ],
+          "features": [
+            "combat-new-mob-types"
+          ],
+          "enable": [
+            "combat.new_mob_types",
+            "combat.mob_types"
+          ],
+          "optional": true
+        },
+        {
           "id": "ghosts",
           "title": "Ghosts",
           "where": "Dwarven Mines, The Mist",

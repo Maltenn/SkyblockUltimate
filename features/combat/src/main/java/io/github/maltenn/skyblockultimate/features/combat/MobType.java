@@ -4,10 +4,11 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Order inferred from the alphabetical Hypixel SkyBlock mob sheet (default.json, U+E070–U+E088).
+ * Order inferred from the alphabetical Hypixel SkyBlock mob sheet (default.json, U+E070–U+E086); Critter and Timid were added to the game later.
  * Anchors: SBO DianaMobDetect.kt (E07E Mythological), SkyHanni PestApi.kt (E07F/E018 Pest),
  * Skyblocker SkyBlockIcons.java and SkyHanni HideMobNames.kt (E084 Undead).
- * Check the remaining assignments in playtest step mob_types.
+ * Name tags in our recordings of December 2026 confirm twelve of them, and the pack order names Critter and
+ * Timid the same way as another mod's icon table. Check the rest in playtest step mob_types.
  */
 enum MobType {
     AIRBORNE("\uE070", "Airborne", "Air", "Gravity", false),
@@ -32,7 +33,9 @@ enum MobType {
     SUBTERRANEAN("\uE083", "Subterranean", "Sub", null, false),
     UNDEAD(io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns.UNDEAD, "Undead", "Und", "Smite", true),
     WITHER("\uE085", "Wither", "Wthr", "Smite", false),
-    WOODLAND("\uE086", "Woodland", "Wood", "Woodsplitter · axe", false);
+    WOODLAND("\uE086", "Woodland", "Wood", "Woodsplitter · axe", false),
+    CRITTER("\uE087", "Critter", "Crit", null, false),
+    TIMID("\uE088", "Timid", "Tim", null, false);
 
     private final String glyphs;
     private final String longName;
@@ -56,6 +59,14 @@ enum MobType {
     boolean anchored() { return anchored; }
 
     private static final MobType[] TYPES = values();
+
+    /** By its name in any case. */
+    static Optional<MobType> named(String name) {
+        for (MobType type : TYPES) {
+            if (type.name().equalsIgnoreCase(name)) return Optional.of(type);
+        }
+        return Optional.empty();
+    }
 
     static Optional<MobType> of(int codePoint) {
         for (MobType type : TYPES) {
