@@ -62,6 +62,9 @@ class CopilotViewTest {
 
     /** A key out of sight is not a key picked up. */
     @Test void doneIsOnlyWhatIsProven() {
+        assertEquals("Kill crypts", CopilotTrail.past("Kill 1 more crypt"));
+        assertEquals("Find secrets", CopilotTrail.past("Find 15 more secrets"));
+        assertEquals("Pick up the Wither key", CopilotTrail.past("Pick up the Wither key"));
         var trail = new CopilotTrail();
         var key = rule("pick_up_key");
         var find = rule("find_key");

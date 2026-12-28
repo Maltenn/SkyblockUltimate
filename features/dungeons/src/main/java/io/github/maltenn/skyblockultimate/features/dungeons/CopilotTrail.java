@@ -36,12 +36,17 @@ final class CopilotTrail {
         if (last != null && (now != last || !named.equals(puzzle))) {
             boolean solved = !puzzle.isEmpty() && !s.names().contains(puzzle) && failed != null && failed.equals(this.failed);
             var proof = PROOF.get(last.id());
-            done = solved ? "Solve " + puzzle : proof != null && proof.test(s) ? text : "";
+            done = solved ? "Solve " + puzzle : proof != null && proof.test(s) ? past(text) : "";
         }
         last = now;
         text = next;
         puzzle = named;
         this.failed = failed;
+    }
+
+    /** "Kill 2 more crypts" is over: "Kill crypts". */
+    static String past(String text) {
+        return text.replaceFirst("\\d+ more (\\w+?)s?$", "$1s");
     }
 
     void clear() {
