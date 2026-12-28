@@ -404,7 +404,7 @@ public final class KuudraProfit implements Feature {
                 marks.put(lines, Optional.of(KuudraProfitCard.mark(results.get(index++), best)));
         }
         panel = settings.get(PANEL) ? KuudraProfitCard.panel(results, open, best,
-                settings.get(REROLL_BELOW), prices.worthOf("KISMET_FEATHER")) : Element.EMPTY;
+                settings.get(REROLL_BELOW), KuudraChestValue.feather(prices)) : Element.EMPTY;
         for (var result : results) {
             if (open != null && open != result) continue;
             publish(result);

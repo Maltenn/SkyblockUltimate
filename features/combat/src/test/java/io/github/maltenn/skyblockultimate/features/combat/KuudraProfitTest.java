@@ -407,6 +407,17 @@ class KuudraProfitTest {
                 List.of(GameText.of(used ? "You already rerolled a chest!" : "Click to reroll this chest!")));
     }
 
+    /** The Bazaar sells one for 2.4M and pays 2M for one: a used feather was bought. */
+    @Test
+    void aFeatherCostsWhatBuyingOneCosts() {
+        location("crimson_isle");
+        game.prices().bazaar("KISMET_FEATHER", 2_400_000, 2_000_000);
+        var paid = icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", "Click to open!");
+        menu("Paid Chest", paid, rerollButton(true));
+        assertEquals(991_980L - 2_400_000, values.get(CHEST).orElseThrow());
+        assertEquals(2_400_000L, views.getLast().get("kismet_cost"));
+    }
+
     @Test
     void aRerollCostsItsFeatherButNeverDecidesWhichChest() {
         location("crimson_isle");

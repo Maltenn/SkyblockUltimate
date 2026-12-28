@@ -690,7 +690,7 @@ Hourly profit uses time since the first claim after two claims or ten minutes.
 on a view or changed valuation. Unknown numbers are absent. A confirmed claim fires
 `combat.kuudra_run_profit` with tier, profit, session and runs.
 
-**Reroll.** After a reroll the button reads `You already rerolled a chest!` and the Kismet Feather's price comes off
+**Reroll.** After a reroll the button reads `You already rerolled a chest!` and the Kismet Feather's price (what buying one costs: the Bazaar's buy price) comes off
 (`kismet_cost`, on). It counts in the profit and in the history, but never in which chest is best or whether to skip:
 the feather is gone either way. `reroll_below` (0, off) shows `Reroll?` with the feather's price under a Paid Chest
 worth less than that, never over a reward you want. The run menu does not say that a chest was rerolled, so it

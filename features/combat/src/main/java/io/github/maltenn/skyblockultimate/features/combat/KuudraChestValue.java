@@ -175,7 +175,7 @@ final class KuudraChestValue {
         if (cost == null) missing.add("Kuudra Key");
         long kismet = 0;
         if (options.kismet() && chest.rerolled()) {
-            var feather = prices.worthOf("KISMET_FEATHER");
+            var feather = feather(prices);
             if (feather.isPresent()) kismet = Math.round(feather.getAsDouble());
             // Without a market nobody paid coins for it, and the chest still has its worth.
             else if (!npc) missing.add("Kismet Feather");
@@ -185,5 +185,11 @@ final class KuudraChestValue {
                 ? Math.round(total + gain) - cost - kismet : null;
         return new Result(chest, List.copyOf(lines), List.copyOf(missing), value, cost, source, net, npc,
                 bestUse, estimated, kismet, value == null ? 0 : Math.round(before) - value);
+    }
+
+    /** What a Kismet Feather costs: it is bought, so the Bazaar's buy price where there is a market. */
+    static java.util.OptionalDouble feather(Prices prices) {
+        var ask = prices.valuation() == Valuation.NPC ? java.util.OptionalDouble.empty() : prices.bazaarBuy("KISMET_FEATHER");
+        return ask.isPresent() ? ask : prices.worthOf("KISMET_FEATHER");
     }
 }
