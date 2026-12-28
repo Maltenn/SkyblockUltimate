@@ -137,21 +137,22 @@ public final class Dock {
      *     without one on another, and {@code rects} is then as it was
      */
     public static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again) {
-        List<List<Id>> runs = flow(rects, s, again, s.reserved(), false);
+        List<List<Id>> runs = flow(rects, s, again, s.reserved(), false, s.reserved().isEmpty());
         if (runs == null) {
             float foot = s.screen().bottom() - 2 * CardFlow.MARGIN;
             List<Rect> bars = s.reserved().stream().filter(r -> r.bottom() >= foot).toList();
-            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars, true);
+            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars, true, false);
         }
-        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of(), true);
+        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of(), true, true);
     }
 
     /**
      * @param avoid the reserved places the columns keep out of
      * @param first whether the columns come before the other cards nobody placed, which then go around them
+     * @param last whether a card with no room in its column may stand anywhere else that is free
      */
     private static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, List<Rect> avoid,
-                                       boolean first) {
+                                       boolean first, boolean last) {
         Map<Id, Rect> before = new HashMap<>(rects);
         Set<Id> hangers = new HashSet<>();
         Map<Id, List<Id>> placedOn = new HashMap<>();
@@ -200,6 +201,10 @@ public final class Dock {
         Set<Id> left = new HashSet<>();
         for (Side side : new Side[] {Side.RIGHT, Side.LEFT}) {
             column(side, rects, s, placedOn, taken, known, runs, left);
+        }
+        if (!left.isEmpty() && !last) {
+            rects.putAll(before);
+            return null;
         }
         rects.putAll(again.apply(known));
         Set<Id> rest = new HashSet<>(hangers);
@@ -421,6 +426,9 @@ public final class Dock {
 
     private static boolean crowded(Map<Id, Rect> rects, Scene s) {
         List<Rect> all = new ArrayList<>();
+        if (s.board() != null) {
+            all.add(s.board());
+        }
         for (Id id : s.order()) {
             Rect r = rects.get(id);
             if (r == null || !solid(r) || s.loose().contains(id)) {
