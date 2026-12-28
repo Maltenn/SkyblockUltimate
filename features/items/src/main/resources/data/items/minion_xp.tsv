@@ -3,9 +3,10 @@
 # constants/MinionXP.json, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
 # MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.
 # Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.
+# Seven rows (pearls, Nether Wart, Sunflower, sugar) corrected from the wiki, see FIXES in the script.
 # Not checked in the game by us, and items are missing.
 # id	skill	xp
-ABSOLUTE_ENDER_PEARL	Combat	7680
+ABSOLUTE_ENDER_PEARL	Combat	480
 BLAZE_ROD	Combat	0.3
 BONE	Combat	0.2
 BOX_OF_SEEDS	Farming	2560
@@ -24,7 +25,7 @@ CORRUPTED_FRAGMENT	Combat	0
 CRUDE_GABAGOOL	Combat	0
 DIAMOND	Mining	0.4
 DIAMOND_BLOCK	Mining	3.6
-DOUBLE_PLANT	Foraging	0.2
+DOUBLE_PLANT	Farming	0.3
 DOUBLE_PLANT:1	Foraging	0.2
 DOUBLE_PLANT:4	Foraging	0.2
 DOUBLE_PLANT:5	Foraging	0.2
@@ -59,7 +60,7 @@ ENCHANTED_DIAMOND_BLOCK	Mining	10240
 ENCHANTED_EGG	Farming	115
 ENCHANTED_EMERALD	Mining	64
 ENCHANTED_EMERALD_BLOCK	Mining	10240
-ENCHANTED_ENDER_PEARL	Combat	48
+ENCHANTED_ENDER_PEARL	Combat	6
 ENCHANTED_ENDSTONE	Mining	64
 ENCHANTED_FEATHER	Farming	32
 ENCHANTED_FLINT	Mining	32
@@ -87,7 +88,7 @@ ENCHANTED_MITHRIL	Mining	64
 ENCHANTED_MUTTON	Farming	16
 ENCHANTED_MYCELIUM	Mining	32
 ENCHANTED_MYCELIUM_CUBE	Mining	5120
-ENCHANTED_NETHER_STALK	Farming	48
+ENCHANTED_NETHER_STALK	Farming	32
 ENCHANTED_OAK_LOG	Foraging	16
 ENCHANTED_OBSIDIAN	Mining	64
 ENCHANTED_PACKED_ICE	Mining	12800
@@ -123,8 +124,8 @@ ENCHANTED_SPIDER_EYE	Combat	48
 ENCHANTED_SPONGE	Fishing	20
 ENCHANTED_SPRUCE_LOG	Foraging	16
 ENCHANTED_STRING	Combat	38
-ENCHANTED_SUGAR	Alchemy	16
-ENCHANTED_SUGAR_CANE	Alchemy	2560
+ENCHANTED_SUGAR	Farming	16
+ENCHANTED_SUGAR_CANE	Farming	2560
 ENCHANTED_SULPHUR	Combat	0
 ENCHANTED_SULPHUR_CUBE	Combat	0
 ENCHANTED_WATER_LILY	Fishing	128
@@ -171,7 +172,7 @@ MAGMA_CREAM	Combat	0.2
 MELON	Farming	0.1
 MELON_BLOCK	Farming	0.9
 MITHRIL_ORE	Mining	0.4
-MUTANT_NETHER_STALK	Farming	7680
+MUTANT_NETHER_STALK	Farming	5120
 MUTTON	Farming	0.1
 MYCEL	Mining	0.2
 NETHER_STALK	Farming	0.2

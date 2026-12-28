@@ -3342,10 +3342,11 @@ simply added, each at its own rate, and your own rate replaces the table's as so
   gives them the ids the game sends (`CARROT_ITEM`, `CLAY_BALL`), and `LOG-1` becomes `LOG:1`.
 - An item listed with 0 gives no XP: it shows nothing and does not count as missing.
 - Items it lacks, such as Acacia Logs, ink sacs and slayer drops, still need one collection.
-- The script prints where a compacted item is not its material times the recipe: Enchanted Ender Pearl
-  (48, recipe 6), Absolute Ender Pearl, Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
-  Nether Wart, Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
-  Enchanted Sugar gives Alchemy XP there, so sugar cane's Farming rate is not carried over to it.
+- Seven rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
+  Absolute Ender Pearl 480 (7,680), Enchanted Nether Wart 32 (48), Mutant Nether Wart 5,120 (7,680), Sunflower 0.3 Farming XP (0.2 Foraging),
+  Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08).
+- The script prints where a compacted item is not its material times the recipe: Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
+  Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
 - An Inferno Minion shows no XP per hour from the table, because one item cannot stand for its mix.
 
 **From the first look.** A new, empty minion already shows what it makes, items and coins per hour

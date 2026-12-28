@@ -22,13 +22,14 @@ class GreatSpookTimerTest {
     }
 
     @Test
-    void immediateAndRearmed() {
+    void neverShorterThanFifteenSecondsAndRearmed() {
         timer.fear(OptionalLong.of(121));
         timer.spawned(start);
-        assertEquals(0, timer.secondsLeft(start));
-        assertTrue(timer.readyOnce(start));
-        assertFalse(timer.readyOnce(start));
-        timer.spawned(start.plusSeconds(1));
-        assertTrue(timer.readyOnce(start.plusSeconds(1)));
+        assertEquals(15, timer.secondsLeft(start));
+        assertFalse(timer.readyOnce(start.plusSeconds(14)));
+        assertTrue(timer.readyOnce(start.plusSeconds(15)));
+        assertFalse(timer.readyOnce(start.plusSeconds(15)));
+        timer.spawned(start.plusSeconds(16));
+        assertTrue(timer.readyOnce(start.plusSeconds(31)));
     }
 }

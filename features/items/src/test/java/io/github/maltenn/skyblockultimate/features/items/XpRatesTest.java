@@ -46,13 +46,18 @@ class XpRatesTest {
         var forms = Map.of("ENDER_PEARL", new RawForm("ENDER_PEARL", 1),
                 "ENCHANTED_ENDER_PEARL", new RawForm("ENDER_PEARL", 20),
                 "SUGAR_CANE", new RawForm("SUGAR_CANE", 1), "ENCHANTED_SUGAR", new RawForm("SUGAR_CANE", 160),
+                "CLAY_BALL", new RawForm("SUGAR_CANE", 2),
+                "SPONGE", new RawForm("SPONGE", 1), "ENCHANTED_SPONGE", new RawForm("SPONGE", 160),
                 "NEW_PEARL", new RawForm("ENDER_PEARL", 5));
         rates.learn("ENDER_PEARL", "Combat", 10, 6);
-        // 48 against 0.3 in the table, though the recipe takes 20.
-        assertEquals(96, rates.rate("ENCHANTED_ENDER_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        // 20 against 0.5 in the table, though the recipe takes 160.
+        rates.learn("SPONGE", "Fishing", 10, 10);
+        assertEquals(40, rates.rate("ENCHANTED_SPONGE", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        assertEquals(12, rates.rate("ENCHANTED_ENDER_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         assertEquals(3, rates.rate("NEW_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         rates.learn("SUGAR_CANE", "Farming", 10, 2);
-        assertTrue(rates.rate("ENCHANTED_SUGAR", forms::get).isEmpty(), "that one gives Alchemy XP");
+        assertEquals(new XpRates.Rate("Farming", 32, 0), rates.rate("ENCHANTED_SUGAR", forms::get).orElseThrow());
+        assertTrue(rates.rate("CLAY_BALL", forms::get).isEmpty(), "that one gives Fishing XP");
     }
 
     @Test
@@ -61,7 +66,14 @@ class XpRatesTest {
         Map<String, Double> expected = Map.ofEntries(Map.entry("LOG:1", 0.1), Map.entry("RAW_FISH:3", 1.0),
                 Map.entry("INK_SACK:4", 0.1), Map.entry("DOUBLE_PLANT:5", 0.2), Map.entry("INK_SACK:3", 0.2),
                 Map.entry("ENCHANTED_COCOA", 32.0), Map.entry("CLAY_BALL", 0.1), Map.entry("CLAY", 0.4),
-                Map.entry("CARROT_ITEM", 0.1), Map.entry("ENCHANTED_BROWN_MUSHROOM", 48.0), Map.entry("GLASS", 0.0));
+                Map.entry("CARROT_ITEM", 0.1), Map.entry("ENCHANTED_BROWN_MUSHROOM", 48.0), Map.entry("GLASS", 0.0),
+                // Corrected in the build script: the wiki's minion pages, 2026-12-28.
+                Map.entry("ENCHANTED_ENDER_PEARL", 6.0), Map.entry("ABSOLUTE_ENDER_PEARL", 480.0),
+                Map.entry("ENCHANTED_NETHER_STALK", 32.0), Map.entry("MUTANT_NETHER_STALK", 5120.0),
+                Map.entry("DOUBLE_PLANT", 0.3));
+        for (String id : List.of("DOUBLE_PLANT", "ENCHANTED_SUGAR", "ENCHANTED_SUGAR_CANE")) {
+            assertEquals("Farming", MinionXpTable.find(id).orElseThrow().skill(), id);
+        }
         expected.forEach((id, xp) -> assertEquals(xp, MinionXpTable.find(id).orElseThrow().xpPerItem(), id));
         assertTrue(MinionXpTable.find("CARROT").isEmpty());
         // What a minion makes and the table lacks stays for the first collection.

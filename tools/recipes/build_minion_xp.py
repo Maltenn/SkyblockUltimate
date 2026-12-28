@@ -41,6 +41,16 @@ RENAMED = {
     "SNOWBALL": "SNOW_BALL",
 }
 
+# Where the source is wrong or old: id to skill and XP. Read on 2026-12-28 on the wiki pages Enderman Minion, Nether Wart
+# Minion, Sunflower Minion and Sugar Cane Minion (patch 0.28 of 2026-12-08 moved Enchanted Sugar from Alchemy to Farming): a compacted item here gives what its material gives. The wiki's overview page Minions has 9
+# for the Enchanted Ender Pearl, its own page and the Enderman Minion 6. Nobody has checked these in the game.
+FIXES = {
+    "ENCHANTED_ENDER_PEARL": ("Combat", 6), "ABSOLUTE_ENDER_PEARL": ("Combat", 480),
+    "ENCHANTED_NETHER_STALK": ("Farming", 32), "MUTANT_NETHER_STALK": ("Farming", 5120),
+    "DOUBLE_PLANT": ("Farming", 0.3),
+    "ENCHANTED_SUGAR": ("Farming", 16), "ENCHANTED_SUGAR_CANE": ("Farming", 2560),
+}
+
 
 def compacted():
     """Item to (material, amount), for items crafted from one material alone."""
@@ -68,12 +78,16 @@ def main():
     unused = RENAMED.keys() - {name for items in table.values() for name in items}
     if unused:
         raise ValueError(f"Renamed but gone: {sorted(unused)}")
+    if FIXES.keys() - rows.keys():
+        raise ValueError(f"Fixed but gone: {sorted(FIXES.keys() - rows.keys())}")
+    rows.update(FIXES)
     lines = [
         "# Skill XP one item gives when collected from a minion, before any boost. 0: gives none.",
         "# From tools/recipes/build_minion_xp.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
         f"# constants/MinionXP.json, commit {commit},",
         "# MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.",
         "# Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.",
+        "# Seven rows (pearls, Nether Wart, Sunflower, sugar) corrected from the wiki, see FIXES in the script.",
         "# Not checked in the game by us, and items are missing.",
         "# id\tskill\txp"]
     lines += [f"{item}\t{skill}\t{xp:g}" if xp < 1e5 else f"{item}\t{skill}\t{xp:.0f}"

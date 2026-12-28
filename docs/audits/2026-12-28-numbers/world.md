@@ -12,6 +12,15 @@ Layout, throttles and performance limits are left out. Advice and profits are in
 | Rabbit Hitman: free slots, next slot, all slots | An opened slot rests 20 minutes, always | 2.5% less per level of Hitman Cooldown, 15 minutes at X | hoppity; the -25% at X is recorded | `HitmanStateTest`, `HoppityRabbitsTest` |
 | Kat: Zombie pet, Uncommon to Legendary | 1,000, 2,500 and 5,000 coins | 2,500, 5,000 and 10,000 | wiki page Zombie Pet, pets (18,000 in all) | `RecipeDataTest`, `test_recipes.py` |
 | Kat: Silverfish pet, Uncommon to Rare | 1,000 coins | 2,500 | wiki page Silverfish Pet, pets | the same |
+| Minion XP before the first collection: Enchanted and Absolute Ender Pearl | 48 and 7,680 Combat XP | 6 and 480 | wiki page Enderman Minion; 20 pearls at 0.3 | `XpRatesTest` |
+| The same: Enchanted and Mutant Nether Wart | 48 and 7,680 Farming XP | 32 and 5,120 | wiki page Nether Wart Minion; 160 at 0.2 | the same |
+| The same: Sunflower | 0.2 Foraging XP | 0.3 Farming XP | wiki page Sunflower Minion | the same |
+| The same: Enchanted Sugar, Enchanted Sugar Cane | Alchemy XP | Farming XP | patch 0.28 of 2026-12-08, wiki page Sugar Cane Minion | the same |
+| Great Spook: next Primal Fear with 116 Fear or more | down to 0 seconds | never under 15 seconds | wiki page Primal Fear | `GreatSpookTimerTest` |
+| Bingo guide: Puzzler | resets at night | 24 hours after the last solve | wiki page Puzzler (rev 890680, 2026-12-04), newer than the guide's sources; no recording | text only |
+
+The Hitman and Kat tests were run against the old numbers and failed there. The minion XP comes from an old SkyHanni-REPO table: `FIXES` in
+`tools/recipes/build_minion_xp.py`. The wiki's overview page Minions has 9 for the Enchanted Ender Pearl, its own page and the minion's have 6.
 
 With the Hitman attribute we said too many slots were free. Without its level read we keep 20 minutes, which is right for everybody without the shard.
 The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `tools/recipes/build_recipes.py` keeps them right after a rebuild.
@@ -22,7 +31,7 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 | --- | --- | --- |
 | Calendar: epoch, day length, start of Jerry, New Year, Hoppity, Fishing Festival, Election, Booth, Zoo, Harvest Feast, Spooky | 26 "Starts in" lines, all within about a second | right |
 | Lengths: Hoppity's Hunt and Harvest Feast 31 h; Fishing Festival, Zoo and Spooky 1 h | the same menus | right |
-| Essence shops: 11 shops, 79 perks, tiers of each | level task menu | tiers right; the costs are not in a recording |
+| Essence shops: 11 shops, 79 perks, tiers of each | level task menu | tiers right; costs below |
 | Skill XP per level, 1 to 60, for the ten skills with a goal | Hypixel's skills resource, 2026-12-28 | right |
 | Crafted minions: 668 of 798, slots, 32 more to the next | menu | right |
 | Bank brackets and rates; a co-op member's own account at a fifth | menu | right |
@@ -35,13 +44,18 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 | Numbers | Guide | Verdict |
 | --- | --- | --- |
 | Reminder lead times, Spooky ranks, Carnival tickets and points, Beach Ball, New Year | events-calendar | right |
-| Daily resets: Fetchur, Advent, commissions in New York; NPC and Bazaar limits at 0:00 UTC; Puzzler, Rollim and Kaus 24 h after the last time | commissions, crimson-isle | right; see Open for the Puzzler |
+| Daily resets: Fetchur, Advent, commissions in New York; NPC and Bazaar limits at 0:00 UTC; Puzzler, Rollim and Kaus 24 h after the last time | commissions, crimson-isle | right |
 | Fame ranks, all 24; Bits, cookie | economy-minions, cookies-bits-potions | right |
 | Dark Auction: hourly at :55, ten-second clock | events-calendar | right |
 | Experiments: clicks, where XP stops, grids, bonus charges in Bits | enchanting | right |
 | Museum milestones; Accessory Power per rarity; Power Stone formula | museum, accessories | right |
 | Stacking enchantments, all goals to X | enchanting | right |
-| Reforge stone fees, 86 of 93 by the stone's rarity | item-upgrades | right; seven stones not looked up |
+| Reforge stone fees, all 93 by the stone's rarity | item-upgrades; Hypixel's item list and the wiki for the last seven | right |
+| Essence perk prices, 11 shops | wiki | right: nine shops add up to its overview; Forest and Safari match their own pages perk by perk, the overview does not |
+| Minion XP, the other rows | wiki page Minions | 197 of 225 stand there and agree, 23 are not listed there. The other five are the two pearls (the overview has its own numbers), the Poisonous Potato and its enchanted form (Open) and the old Enchanted Hay Bale, right for what it was |
+| Sphinx: 15 questions and answers | wiki page Sphinx, diana | right |
+| Gifts: Generow's 600 players | events-calendar | right |
+| City Project, Coral's fish | none needed | amounts are read from the menu, none are built in |
 | Kat: coins and times of every other pet, 0.3% per level, Taming needs | pets | right |
 | Minion seconds, storage, harvest | minions | right |
 | Kuudra armor: prestige coins and stars | kuudra | right |
@@ -59,13 +73,31 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 ## Open: only the live game can say
 
 1. How long a Hitman slot rests at Hitman Cooldown X: open one egg and read the factory page (expected 15 minutes).
-2. Does the Puzzler wait 24 hours after the last answer (commissions, and ours) or reset at night (bingo)?
-3. Is the highest Bazaar order 1 billion coins or 2,147,483,647?
-4. Weather in the mod's forecast: the hour cycle, 20 minutes of rain and every third a thunderstorm rest on one source.
-5. Coins and time of Kat's first three Megalodon steps. We show only the last.
-6. Training Weights: 5,500 minutes to +50 Strength comes from one mod.
+2. Is the highest Bazaar order 1 billion coins or 2,147,483,647?
+3. Weather in the mod's forecast: the hour cycle, 20 minutes of rain and every third a thunderstorm rest on one source.
+4. Coins and time of Kat's first three Megalodon steps. We show only the last.
+5. Training Weights: 5,500 minutes to +50 Strength comes from one mod.
+6. XP of one collected Enchanted Ender Pearl, Enchanted Nether Wart and Sunflower: the bar should say 6, 32 and 0.3 without boosts.
+7. Does a Poisonous Potato from a minion give XP? We say none, the wiki 0.1 Farming XP (16 for the enchanted one).
 
 ## Not reached
 
-One by one: the 228 egg places, the 6 Blood Effigies' and the Enigma Souls' coordinates, dungeon hub and Mirrorverse routes, Sphinx answers, essence perk
-prices, minion XP, Inferno Minion rates, City Project and Coral's fish amounts, gift and Great Spook numbers.
+Inferno Minion rates, North Star chances (not built in), and the places marked "one source" below.
+
+## Places: a sample check by script
+
+Distance from each of our places to the nearest one in another list. No place stands twice in a table and every height is between 0 and 255. A few
+stand far from the rest of their island (three Crimson Isle eggs, one each in the Hub, the Dwarven Mines and the Dungeon Hub, one Enigma Soul, one
+lobby present); that alone is no fault.
+
+| Table | Compared with | Result |
+| --- | --- | --- |
+| Enigma Souls, 52 | rift guide, Skyblocker | all within 5 blocks; the Sun Gecko's is the farthest |
+| Montezuma, 9 | rift guide | all within 3 |
+| Fairy Souls | fairy-souls guide | all within 5; 26 recorded soul heads on the Hub, the Spider's Den and The End, every one at one of our places |
+| Relics, 28 | Skyblocker | the same 28, two of them 3 and 4 blocks off |
+| Blood Effigies, 6 | SkyHanni-REPO, Skyblocker | the same six; Skyblocker marks each 6 blocks higher |
+| Mirrorverse routes, 141 points | Skyblocker | 133 within 2.5; 8 are 3 to 9 off, Skyblocker has no point farther than 6 from ours |
+| Hoppity eggs 228, wooden buttons 56, Dungeon Hub races 159 | SkyHanni-REPO, their own source | copied without a slip; one source. The recorded walks pass within 20 blocks of only four eggs and show none |
+| Barn clues 23, lobby presents 95, Berberis fields 6 | none | one source; only duplicates and outliers were looked at |
+| `area_places`, `island_ways`, Deep Caverns descent | not compared | not reached |

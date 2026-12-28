@@ -530,8 +530,8 @@ The Math Teacher answer appears after the question. Hover for a reminder to type
 The Public Speaking Demon gets a short hint. Both are display only (SAFE, on by default).
 Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat unchanged.
 
-The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
-Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
+The timer starts at the summon and estimates `max(15, 360 − 3 × Fear)` seconds using live
+Fear (SkyHanni TheGreatSpook.kt; the 15 seconds from the wiki page Primal Fear, 2026-12-28). Without the stat the timer uses the full
 base and marks the time with "~". Add Fear to the tab Stats widget for exact timing. Changing
 islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
 
