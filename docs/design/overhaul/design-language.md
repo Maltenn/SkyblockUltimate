@@ -822,6 +822,13 @@ never clipped. A selected row keeps its selection bar while it is focused.
   - It stays for `notice_hold` 2600 ms, then fades in 80 ms.
   - Errors stay until dismissed.
   - At most one notice shows at a time; others queue.
+- **Small notices since round 17 (Marc: "these should definitely be off by default").** The cards of `Alerts.notice` have a
+  switch, `appearance.notices.show`, off in every look. While it is off, the news is one gray line in chat, and nothing at all
+  when chat has it already: from the server just now, or from the same feature in the same tick (`ToldInChat`). Lines at the
+  crosshair and big messages are no small notices and stay. A card the player asked for by name (a rule of their own, a chat
+  line sent to the corner) shows either way.
+  - `appearance.notices.design` = `card` (default) or `unroll`: a 24 gp picture slides in from the edge (160 ms), its words open
+    to the left (260 ms), a 2 gp line shows the time left, and at the end it closes and leaves. Reduced motion: open at once.
 
 ---
 
@@ -962,6 +969,16 @@ doc's default is blur plus scrim, because it gives depth without glass.
   there is one. The ping is the server list's status request, once a minute at most.
 - **Buttons from other mods:** any button we do not recognise is kept, in our style, under our
   column. If the layout collides, the host layout is kept and only the styling applies.
+
+- **Round 17: where the buttons stand is a choice**, `appearance.style.title_buttons`:
+  - `column` (default): as above.
+  - `row`: Singleplayer, Multiplayer, Hypixel, Options and Quit side by side along the bottom, 30 tall, the hero 40 tall and 1.7
+    times as wide; the art is free above them. Realms, the small buttons and those of other mods stand small above the right
+    end. Where the words of a language have no room beside each other, the column is used.
+  - `words`: large words (18, the game font at twice its size) without faces, under each other; the one under the pointer steps
+    14 gp to the right behind an accent square, and Hypixel does while the pointer is on none. Buttons of other mods become words
+    too, pictures stay small buttons below.
+  - Only the game's own widgets are moved, so the keyboard, the narrator and other mods see the same buttons.
 
 ### 9.2 Pause menu
 
@@ -1272,6 +1289,9 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   this place first, then skills and stats, then events. Each group has its colour down the side and on
   its name; the panel is 80 %. Every line keeps a place, a widget we do not know counts as part of
   this place. Dungeon lists, lists that do not fit and lists with Hypixel's header on use the sheet below.
+- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: one strip down the left edge,
+  sliding in from it: the place and who you are, the groups under each other, and the players as heads at its foot. `numbers`: up to three large numbers (`TabFigures` picks
+  them from the groups) over the rest. Both fall back to the two halves when the screen has no room.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a
@@ -1371,6 +1391,8 @@ icon." This replaces round 7's surface and symbols:
 - Segment notches become 1 gp `surface_sunken` gaps.
 - The name sits above the bar in Inter Medium 9, `text`, with the 1 device-pixel shadow (3.3;
   it is over the world). Icon glyphs in it fall back to the game font.
+- **Round 17: `appearance.game_ui.boss_bar_design`.** `above` is the default. `inside`: a bar 12 gp tall with the name on it, white on
+  the fill and on the track, 16 gp from one bar to the next.
 
 **Action bar:** *Round 3 (issue #174, built 2026-12-15):* centred in Inter Medium on a pill of
 `hud_background` (radius half its 13 gp height, the HUD edge), fading with the message, without the
@@ -1721,6 +1743,9 @@ clamped to 80 on load, and a one-time notice says so.
 > in Overhaul; Lite and reduced motion open at once. The sheet sizes, the rows, the controls and
 > the preview window below are unchanged; the sidebar and path line below are history. Built in
 > `core.setting.SettingsPage`; [design-system.md](../../design-system.md#settings-screen).
+
+> **Round 17: `appearance.style.setting_rows`.** `branch` (default) hangs the settings on lines under their feature. `block`: the
+> feature's face and a darker well under it share one outline; 1 gp lines part the settings, and no branches are drawn.
 
 **Geometry at 480 × 270:**
 - A centred **448 × 238 sheet** (`surface`, `radius_large`, padding 8) with the 4.5 sheet
@@ -2206,6 +2231,11 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-28, round 17: second designs** ([feedback-round17.md](feedback-round17.md)).
+
+- Choices beside today's design, which stays the default: tab list (9.8), boss bar (9.10), settings rows (9.12), title buttons (9.1).
+- Small notices are off by default in every look and go to chat as one gray line; they can also unroll from the edge (section 6).
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 
