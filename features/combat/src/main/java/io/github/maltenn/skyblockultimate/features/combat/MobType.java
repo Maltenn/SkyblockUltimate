@@ -7,8 +7,10 @@ import java.util.Optional;
  * Order inferred from the alphabetical Hypixel SkyBlock mob sheet (default.json, U+E070–U+E086); Critter and Timid were added to the game later.
  * Anchors: SBO DianaMobDetect.kt (E07E Mythological), SkyHanni PestApi.kt (E07F/E018 Pest),
  * Skyblocker SkyBlockIcons.java and SkyHanni HideMobNames.kt (E084 Undead).
- * Name tags in our recordings of December 2026 confirm twelve of them, and the pack order names Critter and
- * Timid the same way as another mod's icon table. Check the rest in playtest step mob_types.
+ * Name tags in our recordings of December 2026 confirm twelve of them. A second, independent list agrees on all 25:
+ * Devonian's OldSymbols.kt numbers the icons 112 (Airborne) to 136 (Timid) above U+E000 in this order. That project is
+ * GPL-3.0, so it was only compared: this table was inferred before and nothing here is taken from it.
+ * Check the rest in playtest step mob_types.
  */
 enum MobType {
     AIRBORNE("\uE070", "Airborne", "Air", "Gravity", false),
