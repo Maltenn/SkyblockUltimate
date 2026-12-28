@@ -567,7 +567,9 @@ public final class VanillaSkin {
                     : button.getX() + (button.getWidth() - width - (chevron ? 9 : 0)) / 2f;
             // On the face: it ends above the button's base, and moves.
             float face = button.active && role != Role.QUIET && !word ? faceOffset(button, theme) - 1 : 0;
-            float y = button.getY() + (button.getHeight() - style.size()) / 2f + 1;
+            // Every size stands on one line of its font, so a larger word is centred from that line, not from its top.
+            float y = style.size() == TextStyle.BODY.size() ? button.getY() + (button.getHeight() - 9) / 2f + 1
+                    : button.getY() + button.getHeight() / 2f + style.size() * 0.37f - MEASURER.baseline(style);
             p.text(text, Math.round(x), Math.round(y) + face, style, colour, TextShadow.NONE);
             if (!UiFonts.smooth() && !UiFonts.gameBold(style)) {
                 // Round 9 (Marc: Lite's font "should be a little thicker"): half a pixel more stem.

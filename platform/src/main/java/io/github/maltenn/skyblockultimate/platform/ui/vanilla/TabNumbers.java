@@ -180,7 +180,7 @@ final class TabNumbers {
         int colour = figure.group() < 0 ? theme.color(ThemeTokens.TEXT) : TabHalves.colour(plan.groups(), figure.group());
         painter.pushClip(x + 1, y, width - 2, WELL);
         try {
-            painter.text(figure.value(), x + 7, y + 5, large, colour, TextShadow.SHADOW);
+            painter.text(figure.value(), x + 7, y + 20 - TabHalves.MEASURE.baseline(large), large, colour, TextShadow.SHADOW);
             painter.text(figure.label(), x + 7, y + 26, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
                     TextShadow.SHADOW);
         } finally {
