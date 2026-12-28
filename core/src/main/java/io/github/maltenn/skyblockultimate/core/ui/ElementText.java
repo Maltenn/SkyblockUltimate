@@ -27,6 +27,14 @@ public final class ElementText {
             }
             case Element.Box box -> collect(box.child(), lines);
             case Element.Flex flex -> collect(flex.child(), lines);
+            case Element.Columns row -> {
+                List<String> parts = new ArrayList<>();
+                collect(row.label(), parts);
+                row.cells().forEach(cell -> collect(cell, parts));
+                if (!parts.isEmpty()) {
+                    lines.add(String.join("  ", parts));
+                }
+            }
             case Element.Stack stack -> stack.children().forEach(child -> collect(child, lines));
             case Element.Flow flow -> {
                 if (!flow.horizontal()) {

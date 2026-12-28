@@ -23,6 +23,9 @@ final class HudCards {
             "mineshaft", "foraging_1", "foraging_2", "foraging_3", "dungeon_hub", "dungeon", "kuudra", "rift",
             "fishing_1", "winter", "safari");
 
+    /** Starts the line with the names of a card's columns. */
+    static final String NAMES = "Columns:";
+
     private HudCards() {
     }
 
@@ -65,7 +68,7 @@ final class HudCards {
             case Element.Box b when b.child() instanceof Element.Bar -> out.add("—");
             case Element.Empty _ -> { }
             default -> {
-                StringBuilder line = new StringBuilder();
+                StringBuilder line = new StringBuilder(e instanceof Element.Columns row && row.names() ? NAMES : "");
                 inline(e, line);
                 out.add(line.toString().strip());
             }
@@ -82,6 +85,10 @@ final class HudCards {
             case Element.Box b -> inline(b.child(), line);
             case Element.Flex f -> inline(f.child(), line);
             case Element.Flow f -> f.children().forEach(c -> inline(c, line));
+            case Element.Columns row -> {
+                inline(row.label(), line);
+                row.cells().forEach(cell -> inline(cell, line.append("  ")));
+            }
             case Element.Stack s -> s.children().forEach(c -> inline(c, line));
             case Element.Bar _, Element.Ring _ -> line.append("—");
             case Element.WornSet set -> line.append("[worn set] ");

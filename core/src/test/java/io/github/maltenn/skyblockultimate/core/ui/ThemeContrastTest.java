@@ -153,6 +153,7 @@ class ThemeContrastTest {
                 String where = String.format("card #%06X at %.0f %% over #%06X", card & 0xFFFFFF, floor * 100,
                         world & 0xFFFFFF);
                 one.check(t.color(ThemeTokens.TEXT), behind, 4.5, "text on " + where);
+                one.check(t.color(ThemeTokens.KEY_VALUE), behind, 4.5, "key_value on " + where);
                 one.check(t.color(ThemeTokens.HUD_LABEL), behind, 4.5, "hud_label on " + where);
                 one.check(t.color(ThemeTokens.TEXT_SECONDARY), behind, 4.5, "text_secondary on " + where);
             }

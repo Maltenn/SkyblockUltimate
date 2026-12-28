@@ -33,6 +33,8 @@ public final class Ui {
     public static final float HEADER_GAP = ROW_GAP;
     /** Smallest space between a label and its value ({@code hud_label_gap}). */
     public static final float LABEL_GAP = 8;
+    /** Between a title, its icon and its number. */
+    private static final float HEADER_PARTS_GAP = 4;
     public static final float METER_HEIGHT = 3;
     /** Space between the last row and the meter ({@code hud_meter_gap}). */
     public static final float METER_GAP = 4;
@@ -73,7 +75,13 @@ public final class Ui {
     public static Element card(Element header, List<Element> rows) {
         List<Element> body = new ArrayList<>(rows.size() + 2);
         if (!(header instanceof Element.Empty)) {
-            body.add(header);
+            body.add(keyed(header, rows, 0));
+        } else if (!rows.isEmpty()) {
+            Element first = keyed(rows.getFirst(), rows, 1);
+            if (first != rows.getFirst()) {
+                rows = new ArrayList<>(rows);
+                rows.set(0, first);
+            }
         }
         for (Element row : rows) {
             if (row instanceof Element.Empty) {
@@ -92,6 +100,115 @@ public final class Ui {
             return Element.EMPTY;
         }
         return new Element.Box(new Element.Flow(false, body, ROW_GAP, Align.STRETCH), BoxStyle.HUD_PANEL);
+    }
+
+    /**
+     * The title with its number in the key colour: the number beside a card's title is the one the player came for. Not
+     * when it has a state's colour, when it is only a word, or when a row carries the {@link #key} already.
+     */
+    private static Element keyed(Element header, List<Element> rows, int from) {
+        if (!(header instanceof Element.Flow flow) || !flow.horizontal() || flow.gap() != HEADER_PARTS_GAP
+                || flow.children().size() < 3 || !(flow.children().getLast() instanceof Element.Text text)
+                || text.spans().size() != 1 || !(flow.children().get(flow.children().size() - 2) instanceof Element.Flex)) {
+            return header;
+        }
+        Span number = text.spans().getFirst();
+        if (!number.bold() || !ThemeTokens.TEXT.equals(number.color())
+                || number.text().chars().noneMatch(c -> c >= '0' && c <= '9')) {
+            return header;
+        }
+        for (int i = from; i < rows.size(); i++) {
+            if (hasKey(rows.get(i))) {
+                return header;
+            }
+        }
+        List<Element> parts = new ArrayList<>(flow.children());
+        parts.set(parts.size() - 1, key(number.text()));
+        return new Element.Flow(true, parts, flow.gap(), flow.cross());
+    }
+
+    private static boolean hasKey(Element element) {
+        return switch (element) {
+            case Element.Text text -> text.spans().stream().anyMatch(span -> ThemeTokens.KEY_VALUE.equals(span.color()));
+            case Element.Flow flow -> flow.children().stream().anyMatch(Ui::hasKey);
+            case Element.Flex flex -> hasKey(flex.child());
+            case Element.Columns row -> row.cells().stream().anyMatch(Ui::hasKey);
+            default -> false;
+        };
+    }
+
+    /**
+     * The one number of a card the player came for, in the key colour; every other value is plain or has the colour of
+     * its state. At most one on a card. A number beside the card's title gets it by itself, so mark one only where it
+     * stands in a row: {@link #keyRow}, or this in {@link #columns}.
+     */
+    public static Element key(String value) {
+        return flat(valueSpan(value, ThemeTokens.KEY_VALUE));
+    }
+
+    /** {@link #key(String)} that shows its state: good, soon or bad win over the key colour. */
+    public static Element key(String value, Tone state) {
+        return flat(valueSpan(value, keyColor(state)));
+    }
+
+    /** {@link #key(String)} as a part of a value of several spans. */
+    public static Span keySpan(String value) {
+        return valueSpan(value, ThemeTokens.KEY_VALUE);
+    }
+
+    /** A label and the card's {@link #key} number. */
+    public static Element keyRow(String label, String value) {
+        return row(label, valueSpan(value, ThemeTokens.KEY_VALUE));
+    }
+
+    /** {@link #keyRow(String, String)} that shows its state. */
+    public static Element keyRow(String label, String value, Tone state) {
+        return row(label, valueSpan(value, keyColor(state)));
+    }
+
+    /** {@link #keyRow(String, String)} led by an item icon. */
+    public static Element keyItemRow(String itemId, String label, String value, Tone state) {
+        return itemRow(itemId, label, valueSpan(value, keyColor(state)));
+    }
+
+    private static ColorRef keyColor(Tone state) {
+        return state(state) ? state.color() : ThemeTokens.KEY_VALUE;
+    }
+
+    private static boolean state(Tone tone) {
+        return tone == Tone.SUCCESS || tone == Tone.WARNING || tone == Tone.DANGER;
+    }
+
+    /** A value's colour: only good, soon and bad have one ("One number", round 17). */
+    private static ColorRef valueColor(Tone tone) {
+        return state(tone) ? tone.color() : ThemeTokens.TEXT;
+    }
+
+    /**
+     * Facts about one of several things, each in its column: {@code columns("Boss entry", Ui.value("7.2s"),
+     * Ui.value("−3.10s", Tone.SUCCESS))}. The columns line up over all such rows of the card.
+     *
+     * @param facts one to four of {@link #value} or {@link #key}; a row with fewer fills the last columns
+     */
+    public static Element columns(String label, Element... facts) {
+        return columns(flat(Span.of(label, ThemeTokens.HUD_LABEL)), Arrays.asList(facts));
+    }
+
+    /** {@link #columns(String, Element...)} led by an item icon, as in {@link #itemRow}. */
+    public static Element itemColumns(String itemId, String label, Element... facts) {
+        return columns(new Element.Flow(true, List.of(new Element.ItemIcon(itemId, SYMBOL_SIZE), new Element.Spacer(3, 0),
+                flat(Span.of(label, ThemeTokens.HUD_LABEL))), 0, Align.CENTER), Arrays.asList(facts));
+    }
+
+    /** {@link #columns(String, Element...)} with any label, such as a badge and a name. */
+    public static Element columns(Element label, List<Element> facts) {
+        return new Element.Columns(label, facts.stream().map(Element.Text.class::cast).toList(), false);
+    }
+
+    /** What the columns below mean, in quiet words above the first row that has them; "" leaves one without a name. */
+    public static Element columnNames(String... names) {
+        return new Element.Columns(Element.EMPTY, Arrays.stream(names)
+                .map(name -> flat(Span.of(name, ThemeTokens.HUD_LABEL))).toList(), true);
     }
 
     /**
@@ -123,7 +240,7 @@ public final class Ui {
             parts.add(new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1));
             parts.add(trailing);
         }
-        return new Element.Flow(true, parts, 4, Align.CENTER);
+        return new Element.Flow(true, parts, HEADER_PARTS_GAP, Align.CENTER);
     }
 
     /** A value in the Numeric style (Medium, tabular, {@code text}), for a title row's right side. */
@@ -131,9 +248,13 @@ public final class Ui {
         return flat(valueSpan(value, ThemeTokens.TEXT));
     }
 
-    /** A value in a tone's colour, for a title row's right side. */
+    /**
+     * A value in the colour of its state, for a title row's right side. Only {@link Tone#SUCCESS}, {@link Tone#WARNING}
+     * and {@link Tone#DANGER} have one, here and in every row: the others are plain, and {@link #key} marks the one
+     * number that matters most.
+     */
     public static Element value(String value, Tone tone) {
-        return flat(valueSpan(value, tone.text()));
+        return flat(valueSpan(value, valueColor(tone)));
     }
 
     /** A label on the left and its value on the right. */
@@ -141,9 +262,9 @@ public final class Ui {
         return row(label, valueSpan(value, ThemeTokens.TEXT));
     }
 
-    /** A label and a value in a tone's colour (for example a warning when something is low). */
+    /** A label and a value in the colour of its state (for example a warning when something is low). */
     public static Element row(String label, String value, Tone tone) {
-        return row(label, valueSpan(value, tone.text()));
+        return row(label, valueSpan(value, valueColor(tone)));
     }
 
     /**
@@ -169,6 +290,9 @@ public final class Ui {
         Span[] out = value;
         for (int i = 0; i < value.length; i++) {
             Span s = value[i];
+            if (ThemeTokens.ACCENT_TEXT.equals(s.color()) || ThemeTokens.INFO.equals(s.color())) {
+                s = new Span(s.text(), ThemeTokens.TEXT, false); // only the key and a state have a colour
+            }
             if (!s.bold() && s.color() != null && !ThemeTokens.HUD_LABEL.equals(s.color())) {
                 if (out == value) {
                     out = value.clone(); // cards are built all the time: most rows need no copy
@@ -210,7 +334,7 @@ public final class Ui {
 
     /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */
     public static Element itemRow(String itemId, String label, String value, Tone tone) {
-        return itemRow(itemId, label, valueSpan(value, tone.text()));
+        return itemRow(itemId, label, valueSpan(value, valueColor(tone)));
     }
 
     /**

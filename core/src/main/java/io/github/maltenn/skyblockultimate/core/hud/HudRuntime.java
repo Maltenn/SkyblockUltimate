@@ -1263,6 +1263,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             case Element.Flex f -> new Element.Flex(withShadow(f.child(), style), f.weight());
             case Element.Flow f -> new Element.Flow(f.horizontal(),
                     f.children().stream().map(c -> withShadow(c, style)).toList(), f.gap(), f.cross());
+            case Element.Columns row -> new Element.Columns(withShadow(row.label(), style),
+                    row.cells().stream().map(cell -> cell.withShadow(style.shadow())).toList(), row.names());
             case Element.Stack s -> new Element.Stack(
                     s.children().stream().map(c -> withShadow(c, style)).toList(), s.alignment());
             default -> e;

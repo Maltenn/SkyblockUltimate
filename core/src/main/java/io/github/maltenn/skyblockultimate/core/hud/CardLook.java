@@ -302,6 +302,7 @@ public enum CardLook {
             case Element.Stack stack -> stack.children().forEach(child -> pictures(child, out));
             case Element.Box box -> pictures(box.child(), out);
             case Element.Flex flex -> pictures(flex.child(), out);
+            case Element.Columns row -> pictures(row.label(), out);
             default -> { }
         }
     }
@@ -313,6 +314,8 @@ public enum CardLook {
             case Element.Flow flow -> new Element.Flow(flow.horizontal(),
                     flow.children().stream().map(CardLook::outlined).toList(), flow.gap(), flow.cross());
             case Element.Flex flex -> new Element.Flex(outlined(flex.child()), flex.weight());
+            case Element.Columns row -> new Element.Columns(outlined(row.label()),
+                    row.cells().stream().map(cell -> cell.withShadow(TextShadow.OUTLINE)).toList(), row.names());
             case Element.Box box -> new Element.Box(outlined(box.child()), box.style().withBackground(null)
                     .withBorder(null, 0));
             default -> e;
