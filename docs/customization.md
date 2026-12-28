@@ -1918,7 +1918,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 50 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 50 category switches, all off by default, and is the only place in the chat settings that hides lines. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1939,12 +1939,13 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 
 | Feature | Effect | Settings |
 | --- | --- | --- |
-| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
+| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_filterrepeats) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_filter` · `repeats` (off), `repeats_window`, `repeats_adjacent`, `repeats_blank_lines`, `repeats_keep_hover`, `repeats_min_length`, `repeats_burst` |
+| [System tab only](everyday.md#the-one-place-that-hides-lines) | Kinds that only the System tab shows | `everyday.chat_filter` · `tab_separators`, `tab_lobby`, `tab_ability`, `tab_ads`, `tab_sky_mall`, `tab_sacks`, `tab_travel`, `tab_presence` (all on) |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label`, `colour`, `name_colours` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Chat Markdown](everyday.md#chat-markdown-everydaychat_markdown) | Bold, italic and strike in player messages only | `everyday.chat_markdown` · `enabled`, `underscore`, `underline`, `spoilers` (all off) |
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
-| [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
+| [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash`, `stash_added` (both on); `everyday.chat_filter` · `stash_repeats` (hide those without news, on), `stash_min` (0) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
 | [Witches Stew](everyday.md#witches-stew-everydaywitch_stew) | Ingredients the stews not eaten still need, ticks on eaten and gold on ready stews. While the menu is open: `stew.eaten`, `stew.ready` (stews you can hand in) and `stew.missing` (ingredients you are short of, absent while any amount is unknown) | `everyday.witch_stew` · `panel` (on), `marks` (on), `rows` (8) |
 | [Century party and cake](everyday.md#century-party-and-cake-everydaycentury_guests) | Players in view the held Century Party Invitation or cake slice still works on. `everyday.century_colors_left` counts the missing level colours, `everyday.century_players_nearby` the players, both absent without the item | `everyday.century_guests` · `party`, `cake`, `outline` (on) |

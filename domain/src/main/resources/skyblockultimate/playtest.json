@@ -1811,6 +1811,7 @@
           "todo": [
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
+            "Turn on Hide repeated messages in Chat filter",
             "Clear, type /warp and a space, press Tab",
             "Right-click a message",
             "Run /warp nowhere, /ping, then /warp nowhere",
@@ -1847,7 +1848,6 @@
             "everyday.calculator",
             "everyday.chat_channel",
             "everyday.chat_filter",
-            "everyday.chat_repeat",
             "everyday.chat_bridge",
             "everyday.warp_alias",
             "everyday.chat_confirm",

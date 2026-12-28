@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
@@ -13,6 +14,7 @@ import java.util.regex.Matcher;
 
 /** Remember only a matching prefix. All four lines stay visible until the final blank arrives. */
 final class StashFold implements ChatFilter.Folder {
+    private static final Setting<Boolean> FILTER = Setting.toggle("everyday.chat_filter.enabled", true);
     private final SkyblockState game;
     private final Settings settings;
     private final Consumer<String> count;
@@ -86,8 +88,8 @@ final class StashFold implements ChatFilter.Folder {
     private boolean finish(ChatFilter.FoldSink sink) {
         var now = new Reading(amount, types);
         var last = previous.get(kind);
-        boolean hide = amount < settings.get(ChatCompact.STASH_MIN)
-                || settings.get(ChatCompact.STASH_REPEATS) && now.equals(last);
+        boolean hide = settings.get(FILTER) && (amount < settings.get(ChatFilters.STASH_MIN)
+                || settings.get(ChatFilters.STASH_REPEATS) && now.equals(last));
         long change = last == null ? 0 : amount - last.amount();
         String delta = change == 0 ? "" : " (" + (change > 0 ? "+" : "−") + Math.abs(change) + ")";
         String label = hide ? "" : "Stash · " + amount + " " + kind + (amount == 1 ? "" : "s")

@@ -35,10 +35,26 @@ final class SettingMoves {
     private static final String OLD_COOKIE = "items.cookie_bits.enabled", BITS = "everyday.bits.", BITS_SHOP = BITS + "shop_value";
     private static final List<String> BITS_VOICE = List.of("gain_line", "empty_alert", "drain_alert", "no_cookie_alert",
             "cookie_ending", "cookie_tooltip");
+    private static final String FILTER = "everyday.chat_filter.", OLD_REPEAT = "everyday.chat_repeat.";
+    /** Chat lines are hidden in Chat filter only (Marc, 2026-12-28). The same switch under another id, with the same default. */
+    private static final Map<String, String> TO_FILTER = toFilter();
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
     private final Map<Id, JsonElement> saved;
+
+    private static Map<String, String> toFilter() {
+        var out = new LinkedHashMap<String, String>();
+        out.put(OLD_REPEAT + "enabled", FILTER + "repeats");
+        for (String key : List.of("window", "adjacent", "blank_lines", "keep_hover", "min_length", "burst")) {
+            out.put(OLD_REPEAT + key, FILTER + "repeats_" + key);
+        }
+        for (String key : List.of("stash_repeats", "stash_min")) out.put("everyday.chat_compact." + key, FILTER + key);
+        for (String key : List.of("separators", "lobby", "ability", "ads", "sky_mall", "sacks", "travel", "presence")) {
+            out.put("appearance.chat.fold_" + key, FILTER + "tab_" + key);
+        }
+        return out;
+    }
 
     private SettingMoves(Map<Id, JsonElement> saved) {
         this.saved = saved;
@@ -54,6 +70,7 @@ final class SettingMoves {
         moves.inventoryLook();
         moves.taskbar();
         moves.oneBitsCard();
+        moves.chatFilter();
     }
 
     /** The last change of defaults in {@link #once}. */
@@ -69,6 +86,8 @@ final class SettingMoves {
         if (number(done) >= 1) return;
         var moves = new SettingMoves(saved);
         moves.reminders();
+        // The chat's look hid lines on its own. It does so through Chat filter now.
+        moves.filterForTheRest();
         // Cookie and Bits was on without a word in the file. Whoever turned Bits off had it all the same.
         if (is(saved.get(id(BITS + "enabled")), false)) saved.putIfAbsent(id(OLD_COOKIE), new JsonPrimitive(true));
     }
@@ -205,6 +224,9 @@ final class SettingMoves {
             // On was its default, and a switch that nobody touched says nothing to the move.
             if (old.get(id(OLD_COOKIE)).isJsonNull()) old.put(id(OLD_COOKIE), new JsonPrimitive(true));
         }
+        TO_FILTER.forEach((before, now) -> {
+            if (old.containsKey(id(before)) && !old.containsKey(id(now))) take(now);
+        });
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -315,6 +337,20 @@ final class SettingMoves {
             put(BITS + "warn_at", new JsonPrimitive(0));
             for (String own : BITS_VOICE) put(BITS + own, new JsonPrimitive(false));
         }
+    }
+
+    private void chatFilter() {
+        if (on(OLD_REPEAT + "enabled", false)) filterForTheRest();
+        TO_FILTER.forEach((old, now) -> {
+            JsonElement value = take(old);
+            if (value != null) saved.putIfAbsent(id(now), value);
+        });
+    }
+
+    /** Whoever had Chat filter off keeps chat as it was: it goes on, and none of its own kinds hides anything. */
+    private void filterForTheRest() {
+        if (!is(saved.get(id(FILTER + "enabled")), false)) return;
+        saved.keySet().removeIf(id -> id.value().startsWith(FILTER));
     }
 
     /** A code or a file made by hand can hold anything. */

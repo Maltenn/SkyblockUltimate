@@ -244,6 +244,45 @@ class SettingMovesTest {
         moves("\"items.cookie_bits.enabled\":3", "");
     }
 
+    /** Only Chat filter hides lines since 2026-12-28. */
+    @Test
+    void whatHidLinesElsewhereIsInChatFilter() {
+        moves("""
+                "everyday.chat_repeat.enabled":true,"everyday.chat_repeat.window":30,"everyday.chat_repeat.adjacent":true,
+                "everyday.chat_compact.stash_repeats":false,"everyday.chat_compact.stash_min":50,"everyday.chat_compact.stash":true,
+                "appearance.chat.fold_lobby":false,"appearance.chat.fold_sky_mall":true,"appearance.chat.tabs":true
+                """, """
+                "everyday.chat_filter.repeats":true,"everyday.chat_filter.repeats_window":30,"everyday.chat_filter.repeats_adjacent":true,
+                "everyday.chat_filter.stash_repeats":false,"everyday.chat_filter.stash_min":50,"everyday.chat_compact.stash":true,
+                "everyday.chat_filter.tab_lobby":false,"everyday.chat_filter.tab_sky_mall":true,"appearance.chat.tabs":true
+                """);
+    }
+
+    @Test
+    void whoHadChatFilterOffKeepsChatAsItWas() {
+        moves("\"everyday.chat_filter.enabled\":false", "");
+        moves("""
+                "everyday.chat_filter.enabled":false,"everyday.chat_filter.logins":true,"everyday.chat_filter.preset":"quiet",
+                "appearance.chat.fold_travel":false
+                """, "\"everyday.chat_filter.tab_travel\":false");
+        moves("\"_defaults\":1,\"everyday.chat_filter.enabled\":false,\"everyday.chat_filter.logins\":true",
+                "\"everyday.chat_filter.enabled\":false,\"everyday.chat_filter.logins\":true");
+        moves("\"everyday.chat_filter.enabled\":true,\"everyday.chat_filter.logins\":true",
+                "\"everyday.chat_filter.enabled\":true,\"everyday.chat_filter.logins\":true");
+    }
+
+    @Test
+    void aBackupTakesTheRepeatsOfAPackBack() {
+        JsonElement no = new JsonPrimitive(false), yes = new JsonPrimitive(true);
+        assertEquals(Map.of("everyday.chat_filter.repeats", yes), SettingMoves.pack(Map.of("everyday.chat_repeat.enabled", yes)));
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("everyday.chat_repeat.enabled", JsonNull.INSTANCE);
+        var now = Map.of(Id.of("everyday.chat_filter.repeats"), yes);
+        assertEquals(JsonNull.INSTANCE, SettingMoves.backup(before, now).values().get("everyday.chat_filter.repeats"));
+        before.put("everyday.chat_repeat.enabled", no);
+        assertEquals(no, SettingMoves.backup(before, now).values().get("everyday.chat_filter.repeats"));
+    }
+
     @Test
     void aPackAndItsBackupKnowTheOneBitsFeature() {
         JsonElement no = new JsonPrimitive(false), yes = new JsonPrimitive(true);

@@ -9044,7 +9044,7 @@ Changing profile, island or server, or switching off merging or the feature, cle
 
 GameCapture queues raw chat before display filtering. Trackers, alerts and rules still receive
 the original facts. Replay tests compare species and Double Hook totals with compacting on and
-off. Everyday rules, categories and ChatRepeat run first. If they hide or replace a line, their
+off. Everyday rules, categories and repeats run first. If they hide or replace a line, their
 decision wins. A catch hidden that way also consumes its hidden announcement.
 
 Under `fishing.compact_catch`, `enabled`, `double_hook` (merge announcements), `shorten`

@@ -1801,6 +1801,20 @@ It shows the total and last category when the count changes and fades after idle
 Not hidden: a slayer quest call (`RING...`), because the same line announces an Abiphone call.
 Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachne's by the Arachne helper.
 
+### The one place that hides lines
+
+Since 2026-12-28 (Marc, #1577) chat lines are hidden here and nowhere else in the chat settings. What moved here, with what each
+player had chosen (`SettingMoves.chatFilter`):
+
+- `tab_separators`, `tab_lobby`, `tab_ability`, `tab_ads`, `tab_sky_mall`, `tab_sacks`, `tab_travel`, `tab_presence` (all on): the
+  kinds that only the **System** tab shows, before `appearance.chat.fold_<kind>`. The chat's look still does the work.
+- `repeats` with its six settings: [Chat repeats](#chat-repeats-547-everydaychat_filterrepeats), before `everyday.chat_repeat`.
+- `stash_repeats` and `stash_min`: [stash reminders](#stash-reminders-and-hub-selector), before under Compact chat.
+
+With Chat filter off none of them hides anything. Whoever had it off before keeps chat as it was: it goes on once with every kind
+of its own off. Compact chat still puts several lines into one and keeps the originals in the hover text, and a feature that
+replaces a game message keeps the switch for that message (Pest profit, RNG meter, Trophy Fish and others).
+
 ### Destinations (#366)
 
 Under `/sbu settings chat`, each of the 42 switches has a matching
@@ -1865,9 +1879,10 @@ warp and is forgotten when the game closes. Where two settings turn the same sou
 **Not verified yet:** Hypixel's pitches come in steps of 1/63, and one pitch covers half a step either way. Check on
 the live server that a pitch picked from the list catches the same sound again (`/sbu playtest` step `mute_sounds`).
 
-## Chat repeats (#547, `everyday.chat_repeat`)
+## Chat repeats (#547, `everyday.chat_filter.repeats`)
 
-Turn this on in `/sbu settings chat` to hide returning lines on SkyBlock. In a sequence
+A switch of [Chat filter](#chat-filter-339) since 2026-12-28 (#1577), before a feature of its own (`everyday.chat_repeat`). Turn
+it on in `/sbu settings chat filter` to hide returning lines on SkyBlock. In a sequence
 of **A, B, A, B**, only the first A and B show, provided each line meets the length
 limit and returns within the window. Each eligible copy renews its own timer, even
 when hidden. The filter remembers the 64 most recently used lines and compares the
@@ -1886,11 +1901,11 @@ hides a category first, Chat repeats never sees or counts that copy.
 
 ### Settings
 
-All keys start with `everyday.chat_repeat.`.
+The switch is `everyday.chat_filter.repeats`, the other keys start with `everyday.chat_filter.repeats_`.
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `enabled` | Off | Enable display filtering and counts on SkyBlock |
+| `everyday.chat_filter.repeats` | Off | Enable display filtering and counts on SkyBlock |
 | `window` | 10 | Seconds since the previous copy, 1–120 |
 | `adjacent` | Off | Hide consecutive copies |
 | `blank_lines` | Off | Hide empty or whitespace-only lines, which never enter the window |
@@ -2024,7 +2039,8 @@ Under Compact chat, **Fold complete stash reminders** shows a line like
 `Stash · 109 items (+9) · 2 types · Pick up`. The first reading has no change.
 Items and materials have separate totals. An unchanged total with a new type
 count still matters. A warp clears both readings and any unfinished reminder.
-The minimum includes its boundary. A lower reading is hidden but still counts
+What of it is hidden is up to Chat filter: `stash_repeats` (on, reminders without news) and `stash_min` (0, smaller
+stashes); with Chat filter off every reminder shows. The minimum includes its boundary. A lower reading is hidden but still counts
 toward the next change. Shortening the inventory overflow notice is independent.
 
 The original lines stay visible until both blank lines, the count, matching type

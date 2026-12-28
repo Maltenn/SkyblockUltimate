@@ -57,8 +57,10 @@ chat time > everyday.chat_format
 bold text in chat > everyday.chat_markdown
 spoiler > everyday.chat_markdown
 see chat while walking > everyday.chat_peek
-same message over and over > everyday.chat_repeat
-repeated messages > everyday.chat_repeat
+same message over and over > everyday.chat_filter
+repeated messages > everyday.chat_filter
+hide stash reminders > everyday.chat_filter
+system tab only > everyday.chat_filter
 bank interest > everyday.bank_interest
 when is the next interest > everyday.bank_interest
 remind me to deposit > everyday.bank_interest
