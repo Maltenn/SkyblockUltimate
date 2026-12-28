@@ -184,6 +184,7 @@ public final class ElementLayout {
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
             case Element.WornSet s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
+            case Element.Pixels p -> LayoutNode.leaf(p, c.clampWidth(p.width()), c.clampHeight(p.height()));
             case Element.Ring r -> LayoutNode.leaf(r, c.clampWidth(r.size()), c.clampHeight(r.size()));
             case Element.Bar b -> {
                 float w = b.width() > 0 ? b.width() : Float.isFinite(c.maxWidth()) ? c.maxWidth() : 0;
@@ -557,6 +558,12 @@ public final class ElementLayout {
                     } else {
                         out.fillRect(x, y, filled, node.height(), fr, theme.color(b.fill()));
                     }
+                }
+            }
+            case Element.Pixels p -> {
+                for (int i = 0; i < p.runs().size(); i++) {
+                    var run = p.runs().get(i);
+                    out.fillRect(x + run.x(), y + run.y(), run.width(), run.height(), 0, theme.color(run.color()));
                 }
             }
             case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));

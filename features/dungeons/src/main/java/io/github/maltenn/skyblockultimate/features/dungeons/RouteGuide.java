@@ -3,20 +3,21 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * The rest of a way to a secret: solid where the player walked it before, dashed where it was worked out. Blocks in front
+ * The rest of a way to a secret. Where the player walked it before it looks different from where it was worked out. Blocks in front
  * hide all of it, a mere direction too: the game does not show where a secret behind a wall is.
  */
 final class RouteGuide {
     private static final double LIFT = .6, JOIN = 2.5;
     private static final int AHEAD = 4;
-    /** Dashes in blocks, and how many are drawn. */
-    private static final double DASH = 2, OPEN = .5;
-    private static final int DASHES = 40;
+    /** Worked out ground comes in pieces this long, in blocks, and in this many. */
+    private static final double PIECE = 2;
+    private static final int PIECES = 40;
     private RoomWay way;
     private String number = "";
     private Vec3 feet;
@@ -58,21 +59,21 @@ final class RouteGuide {
         if (spot == null || spot.off() > RoomWay.ON) spot = way.nearest(feet, 0, points.size());
         at = spot.index();
         Vec3 from = spot.point().add(0, LIFT, 0);
-        if (spot.off() > JOIN) out.add(new Shape.Line(feet.add(0, LIFT, 0), from, faint(color), false));
+        if (spot.off() > JOIN) out.add(new Shape.Line(feet.add(0, LIFT, 0), from, faint(color), false, Ground.LEAP));
         boolean named = false;
         for (int i = at + 1; i < points.size(); i++) {
             Vec3 to = points.get(i).add(0, LIFT, 0);
             if (way.onFoot(i)) {
-                // Dashes stay where they are in the world: the stretch the player is on only loses what lies behind.
+                // The pieces stay where they are in the world: the stretch the player is on only loses what lies behind.
                 List<Shape> part = parts.get(i);
                 if (part == null) {
                     ground(points.get(i - 1).add(0, LIFT, 0), to, color, part = new ArrayList<>());
                     parts.set(i, part);
                 }
                 if (i == at + 1) part = ahead(part, from, to, color);
-                for (int k = 0; k < part.size() && (way.walked() || out.size() < DASHES); k++) out.add(part.get(k));
+                for (int k = 0; k < part.size() && (way.walked() || out.size() < PIECES); k++) out.add(part.get(k));
             } else {
-                out.add(new Shape.Line(from, to, faint(color), false));
+                out.add(new Shape.Line(from, to, faint(color), false, Ground.LEAP));
                 Vec3 land = points.get(i);
                 int tint = RoomMarkLook.kindColor(RoomMark.WARP);
                 out.add(new Shape.Outline(new Box(land.add(-.4, .01, -.4), land.add(.4, .06, .4)), named ? faint(tint) : tint, true, false));
@@ -89,14 +90,12 @@ final class RouteGuide {
 
     private void ground(Vec3 from, Vec3 to, int color, List<Shape> out) {
         if (way.walked()) {
-            out.add(new Shape.Line(from, to, color, false));
+            out.add(new Shape.Line(from, to, color, false, Ground.WALKED));
             return;
         }
-        double length = from.distanceTo(to);
-        int parts = Math.max(1, (int) Math.round(length / DASH));
+        int parts = Math.max(1, (int) Math.round(from.distanceTo(to) / PIECE));
         for (int i = 0; i < parts; i++) {
-            double open = OPEN / 2 / Math.max(length, OPEN * 2);
-            out.add(new Shape.Line(between(from, to, i / (double) parts + open), between(from, to, (i + 1) / (double) parts - open), color, false));
+            out.add(new Shape.Line(between(from, to, i / (double) parts), between(from, to, (i + 1) / (double) parts), color, false, Ground.MAPPED));
         }
     }
 
@@ -106,7 +105,7 @@ final class RouteGuide {
         for (var shape : part) {
             var line = (Shape.Line) shape;
             if (line.to().distanceTo(to) >= left) continue;
-            rest.add(line.from().distanceTo(to) > left ? new Shape.Line(from, line.to(), color, false) : line);
+            rest.add(line.from().distanceTo(to) > left ? new Shape.Line(from, line.to(), color, false, line.ground()) : line);
         }
         return rest;
     }

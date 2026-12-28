@@ -164,8 +164,13 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         var layers = new ArrayList<Element>();
         layers.add(sheet.rooms);
         model.people(layers, sheet);
+        Element map = new Element.Stack(layers, Anchor.TOP_LEFT);
+        if (model.options.ownArrow && model.me != null && !model.arrow.isEmpty()) {
+            map = Pointers.you(map, sheet.width, sheet.height, model.at(model.me.x(), model.layout.x()),
+                    model.at(model.me.y(), model.layout.y()), Pointers.degrees(model.arrow));
+        }
         // Keep all grid lines in one HUD row when a look folds vertical flows.
-        return Element.row(0, new Element.Stack(layers, Anchor.TOP_LEFT));
+        return Element.row(0, map);
     }
 
     private boolean visible(MapRoom room) {
@@ -196,11 +201,6 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
                 layers.add(put(face, at(mate.x(), layout.x()) - size / 2f, at(mate.y(), layout.y()) - size / 2f,
                         width - size, height - size));
             }
-        }
-        if (options.ownArrow && me != null && !arrow.isEmpty()) {
-            var self = sheet.faces.computeIfAbsent(arrow, sign ->
-                    middle(size, Ui.flat(Span.of(sign, Tone.NEUTRAL.text())).withScale(Math.min(1.2f, options.cell / 11f))));
-            layers.add(put(self, at(me.x(), layout.x()) - size / 2f, at(me.y(), layout.y()) - size / 2f, width - size, height - size));
         }
         if (!options.players || !options.teamNames) return;
         for (var mate : marks.spots()) {

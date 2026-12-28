@@ -12,10 +12,12 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.WarpAccess;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,7 +26,8 @@ import java.util.Optional;
 
 /**
  * SAFE under architecture 10.2. The islands as a picture with their warps as buttons. Only a deliberate press
- * sends one logged {@code /warp}; the platform does that. Shows nobody's place, the player's own neither.
+ * sends one logged {@code /warp}; the platform does that. Shows no other player;
+ * the player's own dot is on the island they are on.
  */
 @RegisterFeature(id = "everyday.warp_screen")
 public final class WarpPicture implements Feature, ModCommands.Command, MenuButtons.Provider {
@@ -41,6 +44,7 @@ public final class WarpPicture implements Feature, ModCommands.Command, MenuButt
     private Settings settings;
     private Values values;
     private WarpScreen screen;
+    private PlayerPosition position;
     private Triggers triggers;
 
     @Override
@@ -48,6 +52,7 @@ public final class WarpPicture implements Feature, ModCommands.Command, MenuButt
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         screen = context.service(WarpScreen.class);
+        position = context.service(PlayerPosition.class);
         triggers = context.service(Triggers.class);
         settings.get(MENU_BUTTON);
         settings.get(FAVORITES);
@@ -122,6 +127,8 @@ public final class WarpPicture implements Feature, ModCommands.Command, MenuButt
     private final class Picture implements WarpScreen.Model {
         private final List<WarpScreen.Island> islands;
         private final String search;
+        private final String here = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        private final double facing = position.look().map(look -> (double) Math.floorMod(Math.round(look.yaw() + 180), 360)).orElse(-1.0);
 
         Picture(List<WarpScreen.Island> islands, String search) {
             this.islands = islands;
@@ -158,6 +165,17 @@ public final class WarpPicture implements Feature, ModCommands.Command, MenuButt
         @Override
         public List<String> recent() {
             return List.copyOf(LAST.of(values));
+        }
+
+        @Override
+        public String here() {
+            // Another player's island or Garden is not the one this warp goes to.
+            return values.get(SkyblockValues.GUEST).orElse(false) ? "" : here;
+        }
+
+        @Override
+        public double facing() {
+            return facing;
         }
 
         @Override

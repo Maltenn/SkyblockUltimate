@@ -62,6 +62,9 @@ class HudCardsTest {
         assertTrue(cards.size() > 100, cards.size() + " cards");
     }
 
+    /** Not a card: Marc's pick of round 17, an outlined arrow and distance below the crosshair. The ladder names the step. */
+    private static final java.util.Set<String> BARE = java.util.Set.of("dungeons.copilot_aim");
+
     /** Text straight over the world is hard to read and looks like a bug next to the other cards. */
     @Test
     void everyCardHasItsPanel() {
@@ -69,6 +72,7 @@ class HudCardsTest {
         cards.forEach((id, widget) -> {
             Element card = widget.content().apply(widget.previewReader());
             if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
+                    && !BARE.contains(id.value())
                     && !Ui.isSlots(card) // its slots are its panel, as see-through as the player asked for
                     && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style()))) {
                 bad.add(id.value());
@@ -141,7 +145,7 @@ class HudCardsTest {
             // A number on a slot is how many of its item, as in every inventory.
             if (Ui.isSlots(widget.content().apply(widget.previewReader()))) return;
             boolean stopwatch = id.value().startsWith("everyday.timer_"); // its header is the timer's name
-            if (!stopwatch && text.matches(".*\\d.*") && !WORD.matcher(text).find()) {
+            if (!stopwatch && !BARE.contains(id.value()) && text.matches(".*\\d.*") && !WORD.matcher(text).find()) {
                 bad.add(id + ": " + line);
             }
         }));

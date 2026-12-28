@@ -141,6 +141,20 @@ public sealed interface Element {
         }
     }
 
+    /** A small picture of whole pixels, such as an arrow or the player on a map. It has no text. */
+    record Pixels(int width, int height, List<Run> runs) implements Element {
+        /** One piece of it, from the top left corner. */
+        public record Run(int x, int y, int width, int height, ColorRef color) {
+            public Run {
+                Objects.requireNonNull(color);
+            }
+        }
+
+        public Pixels {
+            runs = List.copyOf(runs);
+        }
+    }
+
     /** Fixed empty space. */
     record Spacer(float width, float height) implements Element {
     }

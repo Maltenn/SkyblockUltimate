@@ -116,7 +116,7 @@ final class WalkedPathGameTest {
         check.accept("a new wall in sight ends the way " + lines(), lines().size() == 1);
     }
 
-    /** The Hub's ready-made paths near its spawn, over a plain floor: dashes that nobody has walked. */
+    /** The Hub's ready-made paths near its spawn, over a plain floor: open dots, as nobody has walked there. */
     private void readyMade() {
         command("line off");
         // At the height the paths have there: a pillar would count as a wall that stands in the way.
@@ -130,11 +130,8 @@ final class WalkedPathGameTest {
             command("line 85 72 -152 farms");
             context.waitTicks(30);
             var lines = lines();
-            int dashes = 0;
-            for (int i = 2; i < lines.size() - 1; i++) {
-                if (lines.get(i).from().distanceTo(lines.get(i - 1).to()) > 0.3) dashes++;
-            }
-            check.accept("ready-made paths lead there in dashes " + dashes + " of " + lines.size(), dashes > 20);
+            long open = lines.stream().filter(line -> line.ground() == WalkedPaths.Ground.MAPPED).count();
+            check.accept("ready-made paths lead there, marked as such " + open + " of " + lines.size(), open > 20);
             check.accept("they are not the player's own", client(() -> paths().known()) == 0);
             SbuClientGameTest.frameShot(context, "sbu-ready-made-path");
         } finally {
@@ -174,7 +171,7 @@ final class WalkedPathGameTest {
             var feet = new Vec3(at.x, at.y, at.z);
             return mod.services().worldShapes().shapes().stream().<Shape.Line>mapMulti((shape, out) -> {
                 if (shape instanceof Shape.Line line) out.accept(line);
-                if (shape instanceof Shape.Guide g) out.accept(new Shape.Line(g.start(feet), g.to(), g.argb(), g.throughWalls()));
+                if (shape instanceof Shape.Guide g) out.accept(new Shape.Line(g.start(feet), g.to(), g.argb(), g.throughWalls(), g.ground()));
             }).toList();
         });
     }

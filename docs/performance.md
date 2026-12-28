@@ -438,6 +438,10 @@ room for a mark is taken too large on purpose (its letters, line width, the sway
 or warped (a hit, dying, portals, nausea) every mark is drawn. Lines that start at you are always drawn. A shorter
 version of far marks was not built: the player already chooses that with [the waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) (`max distance`, fading).
 
+Guide lines as dots are one piece for the whole way, laid once a second. `-PsbuMarks=shapes` with 200 steps on GitHub's runner (a way
+shows 48 at most), our part of a frame, then with the game's: the line 26 µs and 33 kB, 52 µs and 52 kB; filled dots 35 µs and 0.4 kB,
+84 µs and 49 kB; hollow dots 12 µs and 0.4 kB, 76 µs and 142 kB (a frame around each, more corners).
+
 Textured block previews (Builder's Wand) still go through a pass of their own each frame. The gain in FPS is not measured.
 
 ## Next

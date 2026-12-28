@@ -30,7 +30,7 @@ public final class LeadLine {
     public static List<Shape> shapes(Route way, int argb) {
         if (way.isEmpty()) return List.of();
         List<Shape> lines = new ArrayList<>(way.lines(argb, false));
-        lines.addFirst(new Shape.Guide(way.first(), false, way.firm() ? argb : Route.faint(argb), false));
+        lines.addFirst(way.lead(argb, false));
         return List.copyOf(lines);
     }
 }

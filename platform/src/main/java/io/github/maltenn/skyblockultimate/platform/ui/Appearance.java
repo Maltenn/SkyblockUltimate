@@ -67,6 +67,8 @@ public final class Appearance {
     public static final Setting<String> MENU_SKIN = Setting.choice("appearance.style.menu_skin", "modern", "modern", "lite");
     /** {@code smooth}: Oxanium at the exact screen size (the default); {@code game}: the game's pixel font. */
     public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
+    /** A way over the ground: {@code dots} on it, solid where the player walked and hollow elsewhere, or {@code line}. */
+    public static final Setting<String> GUIDE_LINE = Setting.choice("appearance.style.guide_line", "dots", "dots", "line");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
@@ -116,7 +118,7 @@ public final class Appearance {
 
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
-            TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN,
+            TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE,
             AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
@@ -150,7 +152,7 @@ public final class Appearance {
             applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
                 if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS
-                        && setting != AlertCenter.CARDS && setting != TITLE_BUTTONS) {
+                        && setting != AlertCenter.CARDS && setting != TITLE_BUTTONS && setting != GUIDE_LINE) {
                     context.own(settings.onChange(setting, value -> apply.run()));
                 }
             }

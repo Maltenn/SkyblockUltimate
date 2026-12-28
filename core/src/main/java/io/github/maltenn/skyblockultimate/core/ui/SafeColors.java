@@ -104,13 +104,13 @@ public final class SafeColors {
         return switch (shape) {
             case Shape.Outline s -> new Shape.Outline(s.box(), map(s.argb(), meanings), s.filled(), s.throughWalls());
             case Shape.Slide s -> new Shape.Slide(s.from(), s.to(), s.startMillis(), s.millis(), map(s.argb(), meanings), s.filled());
-            case Shape.Line s -> new Shape.Line(s.from(), s.to(), map(s.argb(), meanings), s.throughWalls());
+            case Shape.Line s -> new Shape.Line(s.from(), s.to(), map(s.argb(), meanings), s.throughWalls(), s.ground());
             case Shape.Round s -> new Shape.Round(s.center(), s.radius(), map(s.argb(), meanings), s.sphere());
             case Shape.Beam s -> new Shape.Beam(s.base(), map(s.argb(), meanings));
             case Shape.Label s -> new Shape.Label(s.position(), s.text(), map(s.argb(), meanings), s.throughWalls(), s.showDistance());
             case Shape.Bar s -> new Shape.Bar(s.position(), s.fill(), map(s.argb(), meanings), s.text(), s.marked());
             case Shape.Arc s -> new Shape.Arc(s.drops(), s.reach(), map(s.argb(), meanings));
-            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), map(s.argb(), meanings), s.throughWalls());
+            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), map(s.argb(), meanings), s.throughWalls(), s.ground());
             case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), map(s.argb(), meanings));
             case Shape.Ghost s -> new Shape.Ghost(s.state(), s.corners(), s.opacity(), s.boxes(), map(s.argb(), meanings));
             case Shape.Lead s -> new Shape.Lead(s.to(), map(s.argb(), meanings));

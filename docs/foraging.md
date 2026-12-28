@@ -663,7 +663,7 @@ A round covers the 40 nearest open places at most. New ones, and places open aga
 stays in it up to 32 blocks beyond `spot_range`. Places no known way leads to come after the round. Where no way is known at all, or with walked
 paths off, the nearest place in a straight line is next.
 
-With `spot_beam` on, a line leads there, dashed where you have not walked yet. Without a known way there is only the
+With `spot_beam` on, a line leads there, hollow dots where you have not walked yet. Without a known way there is only the
 beam. While [another guide](combat-fishing.md#one-line-at-a-time) leads, the round waits: there is no line, the nearest places are marked,
 and only looking at a place yourself checks it. A way says nothing about dangers.
 
@@ -1032,7 +1032,7 @@ recent hive looted within five seconds and excludes its next loot interval from 
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`, built by `tools/foraging/build_places.py`).
 Nothing is known about their state, so they are never ready, timed, saved or counted, and no reminder uses them.
 **The next hive.** For half an hour after your last loot a line along known ground (`world.walked_paths`) leads to the next
-hive: green to a ready one, grey to a listed place when none is ready. Dashed parts are mapped ground you have not walked
+hive: green to a ready one, grey to a listed place when none is ready. Hollow dots are mapped ground you have not walked
 yet. The hives are visited in a round by walking distance, which only changes when a hive comes or goes out of turn, when you
 leave one behind after a visit, or when you go another way. So two hives about as far away do not take turns. Line, beam,
 “Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. While

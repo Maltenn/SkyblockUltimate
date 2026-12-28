@@ -1049,7 +1049,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 Seat seat = seats.get(i);
                 if (alert(seat.slot)) {
                     loose.add(seat.id);
-                } else if (CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
+                } else if (!CardFlow.aimed(seat.entry.placement())
+                        && CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
                     free.add(seat.id);
                     if (CardFlow.docked(seat.entry.placement())) {
                         docked.add(seat.id);

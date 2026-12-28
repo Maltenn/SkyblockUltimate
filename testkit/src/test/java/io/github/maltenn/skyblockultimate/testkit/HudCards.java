@@ -87,7 +87,7 @@ final class HudCards {
             case Element.WornSet set -> line.append("[worn set] ");
             case Element.ItemIcon i -> line.append('[').append(i.itemId()).append("] ");
             case Element.Spacer _ -> line.append("  ");
-            case Element.Empty _ -> { }
+            case Element.Pixels _, Element.Empty _ -> { }
         }
     }
 }

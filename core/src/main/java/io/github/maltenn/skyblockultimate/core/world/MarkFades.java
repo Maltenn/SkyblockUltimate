@@ -159,14 +159,14 @@ public final class MarkFades {
         return switch (shape) {
             case Shape.Outline s -> new Shape.Outline(s.box(), c(s.argb(), share), s.filled(), s.throughWalls());
             case Shape.Slide s -> new Shape.Slide(s.from(), s.to(), s.startMillis(), s.millis(), c(s.argb(), share), s.filled());
-            case Shape.Line s -> new Shape.Line(s.from(), s.to(), c(s.argb(), share), s.throughWalls());
+            case Shape.Line s -> new Shape.Line(s.from(), s.to(), c(s.argb(), share), s.throughWalls(), s.ground());
             case Shape.Round s -> new Shape.Round(s.center(), s.radius(), c(s.argb(), share), s.sphere());
             case Shape.Beam s -> new Shape.Beam(s.base(), c(s.argb(), share));
             // The game draws text of a very low alpha as opaque.
             case Shape.Label s -> (s.argb() >>> 24) * share < 26 ? null
                     : new Shape.Label(s.position(), s.text(), c(s.argb(), share), s.throughWalls(), s.showDistance());
             case Shape.Arc s -> new Shape.Arc(s.drops(), s.reach(), c(s.argb(), share));
-            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), c(s.argb(), share), s.throughWalls());
+            case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), c(s.argb(), share), s.throughWalls(), s.ground());
             case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), c(s.argb(), share));
             case Shape.Lead s -> new Shape.Lead(s.to(), c(s.argb(), share));
             case Shape.Tag s -> (s.argb() >>> 24) * share < 26 ? null : new Shape.Tag(s.entityId(), s.up(), s.text(), c(s.argb(), share));

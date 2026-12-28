@@ -251,7 +251,7 @@ public final class UiFonts {
     }
 
     /** {@code text} in that font, cached so drawing a cached draw list every frame allocates nothing. */
-    static Component component(String text, FontDescription font) {
+    public static Component component(String text, FontDescription font) {
         Map<String, Component> byText = COMPONENTS.computeIfAbsent(font, f -> new HashMap<>());
         Component found = byText.get(text);
         if (found == null) {

@@ -60,7 +60,7 @@ final class HotspotWay {
         }
         Route dry = beforeFall(new Route(way.points(), way.joined(), target, way.ground()));
         List<Shape> lines = new ArrayList<>(dry.lines(argb, false));
-        lines.addFirst(new Shape.Guide(dry.first(), false, dry.firm() ? argb : Route.faint(argb), false));
+        lines.addFirst(dry.lead(argb, false));
         shapes.set(lines);
     }
 
