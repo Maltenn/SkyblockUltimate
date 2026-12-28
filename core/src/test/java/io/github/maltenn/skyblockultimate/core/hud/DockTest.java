@@ -222,7 +222,9 @@ class DockTest {
         add(C, left(80), "Three", "Four");
         add(R, left(120), "A line that is really wide", "Five", "Six", "Seven", "Eight");
         hud.setKeepClear(java.util.Set.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR));
-        hud.setReserved(List.of(new Rect(121, 191, 184, 49), new Rect(0, 120, 250, 70)));
+        Rect board = new Rect(297, 52, 122, 102); // so there is no room for a second column beside the first
+        hud.setBoard(board);
+        hud.setReserved(List.of(new Rect(121, 191, 184, 49), new Rect(0, 120, 250, 70), board));
         RecordingPainter painter = new RecordingPainter();
         Rect bars = new Rect(121, 0, 184, 36);
         hud.frame(painter, space, Map.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR, bars), null);
@@ -231,7 +233,7 @@ class DockTest {
         for (Id id : List.of(A, B, C, R)) {
             Rect now = at(id);
             assertEquals(8, now.x());
-            assertFalse(now.intersects(bars), "" + now);
+            assertFalse(now.intersects(bars) || now.intersects(board), "" + now);
             assertTrue(now.bottom() <= 232, "" + now);
             if (last != null) {
                 assertEquals(last.bottom() + 1, now.y(), 0.01f);

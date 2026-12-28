@@ -1852,7 +1852,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 context.computeOnClient(client -> "game".equals(settings.get(Appearance.FONT)) && !UiFonts.smooth()));
         context.takeScreenshot("sbu-gametest-round2-settings-game-font");
         context.setScreen(() -> null);
-        context.waitTicks(5);
+        context.waitTicks(20); // the columns and the scoreboard glide to their new widths
         context.takeScreenshot("sbu-gametest-round2-hud-game-font");
         context.computeOnClient(client -> {
             settings.reset(Appearance.FONT);
