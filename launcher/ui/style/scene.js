@@ -109,11 +109,15 @@ const snow = () => css(el("i", "snow"), { "--snow": `url(${snowed ??= (() => {
   }
   return c.toDataURL();
 })()})` });
-const cards = (v) => el("div", "cards", ...CARDS.map((c) => {
-  const n = card(v, c);
-  if (on(v, "appearance.style.season") && !n.classList.contains("bare")) n.append(snow());
-  return n;
-}));
+const cards = (v) => {
+  const look = v["appearance.style.card_look"];
+  const docked = v["appearance.style.hud_rhythm"] === "docked" && look !== "tiles" && look !== "bare" && !on(v, "appearance.style.text_only");
+  return el("div", `cards ${docked ? "docked" : ""}`, ...CARDS.map((c, i) => {
+    const n = card(v, c);
+    if (on(v, "appearance.style.season") && !n.classList.contains("bare") && !(docked && i)) n.append(snow());
+    return n;
+  }));
+};
 
 /* ---- scoreboard ---- */
 function board(v) {

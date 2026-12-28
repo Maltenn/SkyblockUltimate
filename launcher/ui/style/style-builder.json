@@ -358,6 +358,23 @@
           "unit": "%"
         },
         {
+          "name": "Arrangement",
+          "options": [
+            {
+              "name": "Docked",
+              "set": {
+                "appearance.style.hud_rhythm": "docked"
+              }
+            },
+            {
+              "name": "Separate",
+              "set": {
+                "appearance.style.hud_rhythm": "free"
+              }
+            }
+          ]
+        },
+        {
           "name": "Holiday card edges",
           "setting": "appearance.style.season"
         }
@@ -1087,7 +1104,8 @@
       {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
       {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
-      {"setting": "appearance.style.season", "bits": 1}
+      {"setting": "appearance.style.season", "bits": 1},
+      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]}
     ]
   }
 }

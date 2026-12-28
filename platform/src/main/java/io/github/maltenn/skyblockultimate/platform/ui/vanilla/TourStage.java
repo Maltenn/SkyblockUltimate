@@ -300,6 +300,23 @@ public final class TourStage {
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM)) && look != CardLook.TILES && look != CardLook.BARE) {
+            List<Element.Box> cards = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                cards.add(card(i));
+            }
+            DrawList list = new DrawList();
+            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, theme, MEASURE, 122, list);
+            out.pushTransform(8, 8, scale);
+            list.replay(out);
+            if (settings.get(Appearance.SEASON)) {
+                Season season = Season.on(LocalDate.now());
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, 0);
+            }
+            out.popTransform();
+            out.withEdge(null);
+            return;
+        }
         for (int i = 0; i < count; i++) {
             DrawList list = new DrawList();
             Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);

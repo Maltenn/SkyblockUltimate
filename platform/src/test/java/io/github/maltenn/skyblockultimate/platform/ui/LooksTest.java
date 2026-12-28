@@ -112,7 +112,7 @@ class LooksTest {
     void theCodesOutThereStillRead() throws Exception {
         try (var in = LooksTest.class.getResourceAsStream("/style-codes.json")) {
             var codes = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonArray();
-            assertEquals(6, codes.size());
+            assertEquals(8, codes.size());
             for (var element : codes) {
                 var one = element.getAsJsonObject();
                 var style = Styles.read(one.get("code").getAsString());
