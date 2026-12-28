@@ -323,7 +323,8 @@ kill (video, about minute 24): drops use the fortune you wear then. For contests
 It turns crops and fuel into the Compost that pays for plots. One Compost takes 10 minutes, 4,000 organic matter and 2,000 fuel. At that speed all 24 plots would take
 84 days *(ours)*, so upgrade it. Five upgrades have 25 tiers each: Speed (+20% a tier), Multi Drop (+3% for a second one), Fuel Cap, Organic Matter Cap and Cost
 Reduction (1% a tier). Take Speed and Multi Drop first. Tiers 1 to 5 cost 1,000 Brass an upgrade plus crops, and all of it costs 178,250. It pays up to 305 SkyBlock XP.
-Seeds are a good filling, because visitors never ask for them: a Box of Seeds holds 25,600 organic matter. A maxed Composter makes 63 an hour and runs dry after five hours.
+Seeds are a good filling, because visitors never ask for them: a Box of Seeds holds 25,600 organic matter. A maxed Composter makes 63 an hour
+and runs dry after about 7.3 hours *(ours)*: 790,000 organic matter / 3,000 a craft = 263 crafts of 100 seconds, about 460 Compost. The 850,000 fuel lasts more than twice as long.
 
 ## Where the Brass goes *(ours)*
 

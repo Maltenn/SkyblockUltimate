@@ -196,7 +196,7 @@ Brass comes from visitors and the Crop Analyzer. SkyMart (Desk, Emerald icon) ha
 | Organic Matter Cap | VIII | +30,000 OM | 790,000 |
 | Cost Reduction | X | -1% OM and fuel | 25% (3,000 OM, 1,500 fuel) |
 
-- Maxed: about 63 Compost/hour, using 108,000 OM and 54,000 fuel/hour; 5 hours unattended gives about 315 Compost.
+- Maxed: about 63 Compost/hour, using 108,000 OM and 54,000 fuel/hour; a full one runs about 7.3 hours (790,000 OM / 108,000) and gives about 460 Compost.
 - The Compost Speed attribute adds 10%. For a maxed Composter the first six Fuel Cap tiers are enough, because OM runs out first.
 - Compost is used for plots, Greenhouse upgrades and extra Greenhouses, Compost Bundles (160), as bait for Mosquito and Earthworm, and in visitor requests (Greatforge).
 - Learning to Compost is Sam's second quest (the first: bring 25 Wheat).

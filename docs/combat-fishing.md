@@ -3796,7 +3796,7 @@ and trophies. Before any priced loot the counts lead as usual.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 461 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+- **What counts.** `data/fishing/fishing_loot.csv` lists 464 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
   by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. A `CHARM!` line counts for
   your own sea creature, a shared shard never does. A charge bottle counts once it is full, for its price less that of

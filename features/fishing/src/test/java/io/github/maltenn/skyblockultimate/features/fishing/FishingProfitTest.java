@@ -311,6 +311,7 @@ class FishingProfitTest {
         assertEquals(CatchGroup.FISH, CatchGroup.of("RAW_FISH"));
         assertEquals(CatchGroup.FISH, CatchGroup.of("MAGMA_FISH_GOLD"));
         assertEquals(CatchGroup.FISH, CatchGroup.of("LOTUS_SILVER"));
+        assertEquals(CatchGroup.FISH, CatchGroup.of("ENCHANTED_COOKED_PUFFERFISH"));
         assertEquals(CatchGroup.TROPHIES, CatchGroup.of("BULLFROG_GOLD"));
         assertEquals(CatchGroup.TROPHIES, CatchGroup.of("BLOBFISH_BRONZE"));
         assertEquals(CatchGroup.CREATURES, CatchGroup.of("BABY_YETI;4"));
@@ -398,6 +399,20 @@ class FishingProfitTest {
         replay.accept(new Facts.MenuClosed(2));
         sacks(5, " +4 Prismarine Shard (Fishing Sack)");
         profit(20);
+    }
+
+    @Test
+    void dropsThatTheListsLeftOutCount() {
+        replay.prices().npc("ENCHANTED_COOKED_PUFFERFISH", 1000).npc("FEATHER", 3).npc("ENCHANTED_WOOL", 100);
+        reel();
+        pickup("ENCHANTED_COOKED_PUFFERFISH", "Enchanted Cooked Pufferfish", 1); // Titanoboa
+        replay.ticks(2);
+        profit(1000);
+        reel();
+        pickup("FEATHER", "Feather", 4); // Rider of the Deep
+        pickup("ENCHANTED_WOOL", "Enchanted Wool", 1); // Oasis Sheep
+        replay.ticks(2);
+        profit(1112);
     }
 
     @Test
