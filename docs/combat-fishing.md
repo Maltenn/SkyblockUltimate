@@ -594,7 +594,7 @@ the highest wiki gate met, otherwise Basic. Either faction opens a tier to play,
 we use the higher known number. The right to buy a key and the discount look only at the reputation
 with that Emissary's faction ([titles](game/guides/crimson-isle.md#reputation-titles)): 5% off at 1,000, 10% at 3,000,
 15% at 7,000 and 20% at 12,000. The list price below gets that discount until your shop was read, and a saved
-shop price moves along when you reach a new title. Affordable counts
+shop price moves along when you reach a new title: a price that is the list price at the old title becomes the one at the new title, a price that already is the new one stays (the shop was open before the tab list showed the reputation), and any other is forgotten, so the list price with your discount stands in until the shop is open again. Affordable counts
 whole recipes from stock alone. Unknown reputation allows only Basic in the recommendation.
 
 | Tier | List coins | Enchanted Mycelium (Mage) or Enchanted Red Sand (Barbarian) | Nether Stars | Wiki reputation |

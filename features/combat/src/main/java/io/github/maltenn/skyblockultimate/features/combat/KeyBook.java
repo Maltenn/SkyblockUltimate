@@ -108,9 +108,19 @@ final class KeyBook {
     private void reprice(KeyFaction faction, int from, int to) {
         var offers = shops.get(faction);
         if (from == to || offers == null) return;
-        offers.replaceAll((tier, offer) -> new KeyShop.Offer(
-                Math.max(1, Math.round(offer.coins() * (double) paid(to) / paid(from))),
-                offer.material(), offer.stars(), offer.materialsRead()));
+        for (var entries = offers.entrySet().iterator(); entries.hasNext();) {
+            var entry = entries.next();
+            var offer = entry.getValue();
+            long list = entry.getKey().coins;
+            // The shop may have been open with the new title before the tab list said so: its discount is in already.
+            if (offer.coins() == list * paid(to) / 100) continue;
+            if (offer.coins() == list * paid(from) / 100) {
+                entry.setValue(new KeyShop.Offer(list * paid(to) / 100, offer.material(), offer.stars(), offer.materialsRead()));
+            } else {
+                // Nothing says which title this price had: the usual one stands in until the shop is open again.
+                entries.remove();
+            }
+        }
     }
 
     /** What is missing to buy the key: only the reputation with the Emissary's own faction counts. */

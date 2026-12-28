@@ -105,6 +105,31 @@ class KeyBookTest {
         assertEquals(2_400_000, KeyBook.decode(book.encode()).plan(INFERNAL, r).offer().coins());
     }
 
+    /** The Emissary asked the Hero's price while the tab list still showed the old reputation. */
+    @Test
+    void aPriceReadWithTheNewTitleKeepsItsOneDiscount() {
+        var r = stock(80, 2, 0L, false);
+        book.widget(MAGE, 1_000L);
+        book.learn(new KeyShop.Reading(MAGE, Map.of(INFERNAL, new KeyShop.Offer(2_400_000, 80, 2, true))));
+        book.learn(null);
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins(), "not 20% off a second time");
+        assertTrue(book.read(INFERNAL));
+    }
+
+    /** A price that fits neither title is not scaled: the usual price says so instead. */
+    @Test
+    void aPriceOfNoKnownTitleGivesWayToTheUsualOne() {
+        var r = stock(80, 2, 0L, false);
+        book.widget(MAGE, 1_000L);
+        book.learn(new KeyShop.Reading(MAGE, Map.of(INFERNAL, new KeyShop.Offer(2_700_000, 80, 2, true))));
+        book.learn(null);
+        assertEquals(2_700_000, book.plan(INFERNAL, r).offer().coins());
+        book.widget(MAGE, 12_000L);
+        assertEquals(2_400_000, book.plan(INFERNAL, r).offer().coins());
+        assertFalse(book.read(INFERNAL), "shown as the usual price until the shop is open again");
+    }
+
     @Test
     void stockBoundsAndValuation() {
         book.widget(MAGE, 1000L);
