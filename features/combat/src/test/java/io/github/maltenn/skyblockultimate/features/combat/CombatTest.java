@@ -477,13 +477,13 @@ class CombatTest {
         assertEquals(Optional.of("Foul Flesh ×2 50k"), values.get(SlayerProfit.LAST_DROP));
         assertEquals(List.of(), lines, "below the alert value");
         harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
-        assertEquals(Optional.of(17_653_375L), values.get(SlayerProfit.PROFIT_SESSION));
+        assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
         harness.ticks(1);
         assertEquals(List.of("Scythe Blade 18.2M"), lines);
         harness.accept(sidebar());
         now = now.plusSeconds(60);
         harness.accept(chat("RARE DROP! (Scythe Blade)"));
-        assertEquals(Optional.of(17_653_375L), values.get(SlayerProfit.PROFIT_SESSION), "no quest, long after the kill");
+        assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION), "no quest, long after the kill");
     }
 
     @Test

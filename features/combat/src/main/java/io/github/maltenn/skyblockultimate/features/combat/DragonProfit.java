@@ -9,7 +9,6 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -243,7 +242,7 @@ public final class DragonProfit implements Feature {
             damages = List.of();
             var price = settings.get(EYE_COST).equals("buy") ? prices.bazaarBuy("SUMMONING_EYE") : OptionalDouble.empty();
             fight = new DragonFight(kind, round.mine(), late, now,
-                    price.isPresent() ? price : sold("SUMMONING_EYE"));
+                    price.isPresent() ? price : prices.worthOf("SUMMONING_EYE"));
             refresh();
         });
     }
@@ -303,15 +302,8 @@ public final class DragonProfit implements Feature {
             finish(false);
             return;
         }
-        fight.add(id, name, count, sold(key), source);
+        fight.add(id, name, count, prices.worthOf(key), source);
         refresh();
-    }
-
-    /** What selling one brings after fees. An eye not bought is worth what it would have sold for. */
-    private OptionalDouble sold(String key) {
-        var worth = prices.worthOf(key);
-        return worth.isEmpty() ? worth
-                : OptionalDouble.of(SaleFees.of(values).after(prices, key, worth.getAsDouble()));
     }
 
     private boolean expired() {
@@ -351,7 +343,7 @@ public final class DragonProfit implements Feature {
         // SkyHanni DragonFeatures.kt constant, UNVERIFIED until a live recording.
         if (f.down != null && f.damage > 0 && settings.get(ESSENCE))
             f.add("ESSENCE_DRAGON", "~Dragon Essence", f.kind == DragonKind.SUPERIOR ? 10 : 5,
-                    sold("ESSENCE_DRAGON"), "essence");
+                    prices.worthOf("ESSENCE_DRAGON"), "essence");
         var r = book.book(f, settings.get(COUNT_NO_EYES));
         announce(f);
         publishBook();

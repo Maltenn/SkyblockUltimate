@@ -33,8 +33,10 @@ final class KuudraChestValue {
     }
     record Line(String name, long coins, Salvage salvage, boolean favorite) {}
     record Result(Chest chest, List<Line> lines, List<String> missing, Long value, Long cost,
-                  String source, Long net, boolean npc, Long salvageNet, boolean estimated, long kismet) {
+                  String source, Long net, boolean npc, Long salvageNet, boolean estimated, long kismet, long fees) {
         boolean complete() { return net != null; }
+        /** What the trackers count: every tracker takes loot at its price, before the fees of a sale. */
+        long tracked() { return net + fees; }
         /** The feather is spent either way, so it says nothing about which chest to open. */
         long gain() { return net + kismet; }
         boolean best(long best) { return complete() && gain() == best; }
@@ -114,6 +116,7 @@ final class KuudraChestValue {
         var missing = new ArrayList<String>();
         double total = 0;
         double gain = 0;
+        double before = 0;
         boolean estimated = false;
         for (var drop : chest.drops()) {
             if (drop.essence() != null && !options.essence()) continue;
@@ -139,6 +142,7 @@ final class KuudraChestValue {
                 amount *= 1 + options.bonus() / 100;
                 label += " +" + KeyCard.compact(options.bonus()) + "%";
             }
+            before += amount;
             amount = options.fees().after(prices, stack ? prices.priceKey(drop.stack()) : key, amount);
             total += amount;
             long sale = Math.round(amount);
@@ -180,6 +184,6 @@ final class KuudraChestValue {
         Long bestUse = net != null && Math.round(total + gain) > value
                 ? Math.round(total + gain) - cost - kismet : null;
         return new Result(chest, List.copyOf(lines), List.copyOf(missing), value, cost, source, net, npc,
-                bestUse, estimated, kismet);
+                bestUse, estimated, kismet, value == null ? 0 : Math.round(before) - value);
     }
 }

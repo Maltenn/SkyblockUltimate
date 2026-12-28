@@ -242,7 +242,8 @@ public final class ChestProfit implements Feature {
         var options = options(settings);
         npc = npc(prices, settings.get(PRICE));
         var ranking = rank(tally.values(), market(prices, options, npc, SaleFees.of(values)), options);
-        claims.see(ranking.rows());
+        // The choice counts what a sale leaves; the tracker takes loot at its price, like every other one.
+        claims.see(rank(tally.values(), market(prices, options, npc, SaleFees.NONE), options).rows());
         var favorites = new RareRewardList(settings.get(FAVORITES));
         var starred = tally.values().stream().flatMap(c -> c.drops().stream()).filter(d -> favorites.rare(d.name(), OptionalDouble.empty(), 0))
                 .map(ChestProfitReader.Drop::label).collect(Collectors.toSet());

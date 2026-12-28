@@ -129,6 +129,10 @@ Loss protection, use, quick craft and salvage checks keep market prices so a val
 an NPC quote stays protected. Auctions, Bazaar, trades, resale comparisons, named price lines,
 visitor requests and upgrade or purchase costs keep their own prices.
 
+### Before or after fees
+
+Whatever decides (best, skip, worth it, buy or craft, payback) counts after tax and fees; a running tracker counts loot at its price.
+
 **Totals.** `~` before a total means loot without an NPC price is missing from it (excavation writes `+?`
 after it, shards `+`). `?` means nothing in it has a price. Amounts booked before a profile switch stay in
 the total as they were. Gems, wood and shards are stored as counts, so their session follows the new prices.

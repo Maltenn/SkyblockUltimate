@@ -14,7 +14,6 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
-import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -364,8 +363,7 @@ public final class SlayerProfit implements Feature {
         if (outcome == HelmetDrops.Outcome.DELETED) return;
         sync();
         Drop drop = drop(m, prices).after(outcome);
-        double each = drop.value().orElse(0) / drop.count();
-        var entry = kept.book.chatDrop(drop.item(), drop.count(), sold(drop.item(), each),
+        var entry = kept.book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
                 clock.millis(), !key.isEmpty());
         if (entry == null || entry.count() == 0) {
             return;
@@ -375,15 +373,10 @@ public final class SlayerProfit implements Feature {
         lastDrop.set(label);
         triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", entry.count(),
                 "value", Math.round(entry.amount())));
-        if (drop.value().isPresent() && entry.count() * each >= settings.get(ALERT_VALUE)) {
+        if (drop.value().isPresent() && entry.amount() >= settings.get(ALERT_VALUE)) {
             voice.unlessTold(scheduler, OneVoice.drop(drop.item()), () -> alerts.line(label, 4));
         }
         publish();
-    }
-
-    /** What is left of a drop's price after selling it: the quest's fee is paid from that. */
-    private double sold(String item, double each) {
-        return prices.idForName(item).map(id -> SaleFees.of(values).after(prices, id, each)).orElse(each);
     }
 
     /** Whether loot can belong to a quest: one is on, or one just ended. */
@@ -399,8 +392,7 @@ public final class SlayerProfit implements Feature {
         }
         sync();
         var each = prices.worthOf(gain.priceKey());
-        var entry = kept.book.pickedUp(gain.name(), gain.count(),
-                SaleFees.of(values).after(prices, gain.priceKey(), each.orElse(0)), clock.millis(), !key.isEmpty());
+        var entry = kept.book.pickedUp(gain.name(), gain.count(), each.orElse(0), clock.millis(), !key.isEmpty());
         if (entry != null && entry.count() > 0) {
             loot("profit_drops", entry, gain.name(), each.isPresent());
             publish();
@@ -427,7 +419,7 @@ public final class SlayerProfit implements Feature {
         var gains = SackGains.read(event.hover(), state.compiled(SackPatterns.ROW), prices::idForName, recipes);
         gains.added().forEach((item, count) -> {
             var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
-            var entry = kept.book.sackRow(item, count, sold(item, each.orElse(0)), clock.millis(),
+            var entry = kept.book.sackRow(item, count, each.orElse(0), clock.millis(),
                     !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
             if (entry != null && entry.count() > 0) {
                 loot("profit_sacks", entry, item, each.isPresent());

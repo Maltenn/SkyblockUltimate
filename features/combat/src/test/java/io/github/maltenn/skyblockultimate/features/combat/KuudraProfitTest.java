@@ -294,6 +294,19 @@ class KuudraProfitTest {
         game.accept(new Facts.MenuClosed(1));
     }
 
+    /** The choice counts what a sale leaves, the tracker the price, as every other tracker in Earnings. */
+    @Test
+    void theTrackerCountsLootAtItsPrice() {
+        settings.set(BazaarTax.SETTING, 125L);
+        game.prices().bazaar("REWARD", 3_100_000, 3_030_000);
+        stock(true);
+        open("Paid", "Click to open!");
+        assertEquals(-15_895L, values.get(CHEST).orElseThrow());
+        stock(false);
+        for (var key : List.of(LAST_RUN, SESSION, TOTAL)) assertEquals(21_980L, values.get(key).orElseThrow());
+        assertEquals(21_980L, claims.getFirst().get("profit"));
+    }
+
     @Test
     void salvageSavesPaidButDoesNotMoveMarksOrClaims() {
         location("crimson_isle");

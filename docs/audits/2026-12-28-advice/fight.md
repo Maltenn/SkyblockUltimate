@@ -21,8 +21,6 @@ fix; the other rows were read, not newly tested. Nothing here was checked on the
 | Slayer levels: fees to the next level | Zombie, Spider and Wolf at VII | 4% less ([slayers.md](../../game/guides/slayers.md)) | Full price | fixed |
 | Diana odds and gear ranking | 500 Magic Find and more | More does nothing: cap 500 since patch 0.27.3 ([diana.md](../../game/guides/diana.md)) | Chances and gains went on rising | fixed |
 | Matriarch: "Heavy Pearls ready" and the wait | Winter, three pearls taken at 00:30 UTC | The next midnight UTC ([crimson-isle.md](../../game/guides/crimson-isle.md#vanquishers-and-the-matriarch)) | Ready at 01:00 UTC, for an empty belly: the day ended at 20:00 in New York, an hour late all winter | fixed |
-| Slayer profit | Tier IV for 50,000, two Foul Flesh at 25,300 | Even: 1.25% tax takes the 600 left | +600, and 97% of an 18.2M blade counted as all of it | fixed: sales after fees |
-| Dragon profit | Two eyes at 1.3M, leggings at 2.65M | 29,500 | 50,000 | fixed: loot and unsold eyes after fees |
 | Diana gear ranking: Mythic Griffin | Legendary Griffin | The guide buys the shards and the Fleece first; the stones cost about 67M | First in the list, without a number | says less now: last |
 
 ## Slayer and Bestiary
@@ -31,7 +29,7 @@ fix; the other rows were read, not newly tested. Nothing here was checked on the
 | --- | --- | --- | --- | --- |
 | Slayer levels: cheapest tier in green | Zombie IV, VII, VIII | Highest open tier; Tier V only from level VII | Same; locked tiers are left out | right |
 | Slayer levels: Aatrox | Any | Half price, 25% more XP | Same | right |
-| Slayer profit, per tier and hour | Middle, late | Loot after fees minus the fee that was really paid | Same | right since the fix above |
+| Slayer profit, per tier and hour | Middle, late | Loot at its price minus the fee that was really paid: a tracker decides nothing ([rule](../../prices.md#before-or-after-fees)) | Same | right |
 | Slayer quest: does this kill count | Wrong mob, wrong tier area, no quest | Only that line's mobs in its places | Same; waits for several kills in a row first | right |
 | Slayer: next boss, spawn soon, wrong mob, wrong place | Any | Combat XP left; mobs of that line only | Same | right |
 | RNG meter: 90%, full, no drop chosen | Any | From the stored XP | Same | right |
@@ -44,7 +42,7 @@ fix; the other rows were read, not newly tested. Nothing here was checked on the
 | --- | --- | --- | --- | --- |
 | Zealots: kills to the next Special Zealot | 0, 200, 399 kills | Sure on the kill after 400 without, 259 on average | Same | right |
 | Dragon weight, place and what it opens | 0 to 8 eyes | 300 to 70 for the place, 100 per eye, up to 100 for damage | Same | right |
-| Dragon profit | Eyes bought or found | Loot after fees minus the eyes placed | Same | right since the fix above |
+| Dragon profit | Eyes bought or found | Loot at its price minus the eyes placed, a tracker as well | Same | right |
 | End Stone Protector weight | Any | Core from 250 | Same | right |
 | Draconic Altar estimate | Middle | A range, not a promise | A range | right |
 | Ghosts, Vanquisher: kills and chance | Any | From the player's own count; Vanquisher at 750 at the latest | Same | right |
@@ -70,6 +68,8 @@ fix; the other rows were read, not newly tested. Nothing here was checked on the
 | Armor essence by star | Middle | Not in Hypixel's list | Marked `~` | open |
 
 ## Dungeons
+
+Totals of opened Kuudra and dungeon chests are trackers too: they count loot at its price, the choice of a chest after fees.
 
 | Advice | Player | Right answer | What we say | Verdict |
 | --- | --- | --- | --- | --- |

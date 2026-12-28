@@ -478,13 +478,13 @@ public final class KuudraProfit implements Feature {
         followReset();
         if (chest.paid()) pending = null;
         recentAt = clock.millis();
-        ledger.claim(chest.tier(), result.net(), recentAt / 1000);
+        ledger.claim(chest.tier(), result.tracked(), recentAt / 1000);
         if (identified()) ledger.save(tracker);
-        else unidentified.add(new UnidentifiedClaim(chest.tier(), result.net(), recentAt / 1000));
+        else unidentified.add(new UnidentifiedClaim(chest.tier(), result.tracked(), recentAt / 1000));
         totals();
         hud();
         triggers.fire(Id.of("combat.kuudra_run_profit"), Map.of("tier", chest.tier().number,
-                "profit", result.net(), "session", ledger.session, "runs", ledger.runs));
+                "profit", result.tracked(), "session", ledger.session, "runs", ledger.runs));
     }
 
     private void totals() {

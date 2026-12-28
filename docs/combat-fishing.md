@@ -646,7 +646,8 @@ The key uses the faction offer saved by Kuudra keys, plus the buy cost of materi
 and Nether Stars. Without a learned offer, **usual price** uses the tier amounts and
 the cheaper priced material if faction is unknown. NPC valuation counts coins only.
 Free costs zero. What you sell counts after its fees (experimental `api.price.SaleFees`: the Bazaar tax, or
-listing and collecting at the Auction House), what you buy at its whole price. For Crimson Essence we use the last Kuudra reading available from
+listing and collecting at the Auction House), what you buy at its whole price.
+The tracker of opened chests takes loot at its price ([why](prices.md#before-or-after-fees)). For Crimson Essence we use the last Kuudra reading available from
 pet history. At level 100, Rare adds 15%, Epic and Legendary 20%; Common and Uncommon have no such perk
 since patch 0.24.2. Scale by level and add the larger of the manual percentage and the known,
 enabled Lava Leech level (1% each, capped at 10%). These bonuses apply to direct
@@ -852,8 +853,8 @@ enough even far behind the first place. No card before somebody places an eye, s
 The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
-(≈5, ≈10 for Superior). Loot counts after the Bazaar tax or the Auction House fees. `eye_cost` freezes at spawn what
-selling the eye would have brought after tax, or uses the full Bazaar buy price with sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
+(≈5, ≈10 for Superior). `eye_cost` freezes sell value at spawn or uses Bazaar buy with
+sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
 The profile keeps ten recent results, records, kind totals and the own-eye split.
 Session profit per hour uses fight seconds only, starting at 20 seconds.
 
@@ -2871,8 +2872,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 - Rare drops count during a shown quest and for 15 seconds after a kill. `You dug out` and
   `You dropped` lines (Diana, Crop Fever) are left out. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
-  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback, after the Bazaar tax or the
-  Auction House fees. The drop line and `slayer_profit.alert_value` keep the price before them.
+  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
 - Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
   Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command

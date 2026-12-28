@@ -218,6 +218,21 @@ class ChestProfitTest {
         game.accept(new Facts.MenuClosed(1));
     }
 
+    /** Best chest and profit are after fees, the tracker that Earnings reads takes the price. */
+    @Test
+    void theTrackerCountsLootAtItsPrice() {
+        settings.set(BazaarTax.SETTING, 125L);
+        game.prices().name("B", "Berry").bazaar("B", 1_100_000, 1_000_000);
+        page("Catacombs - Floor VII", item(12, "Diamond", "Contents", "Berry", "", "Cost", "900,000 Coins"));
+        assertEquals(87_500L, values.get(BEST_PROFIT).orElseThrow());
+        page("Catacombs - Floor VII", item(12, "Diamond", "Contents", "Berry", "", "Cost", "900,000 Coins", "", "Already opened!"));
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(ChestClaims.TRACKER);
+        assertEquals(100_000, tracker.total("profit"));
+        assertEquals(1, tracker.total("opened"));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
     @Test
     void ignoresUnrelatedAndWaitsForLore() {
         page("Kuudra", item(1, "Wood", "Contents", "Apple", "", "FREE"));
