@@ -106,6 +106,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.MenuKeyHost;
 import io.github.maltenn.skyblockultimate.platform.item.ItemViewKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -549,6 +550,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(Id.of("foraging.shard_goals")) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 item -> ShardGoals.shard(item).isPresent());
         itemKeys.register(keyCategory);
+        new MenuKeyHost(services.menuKeys(), () -> kernel.services().get(SkyblockState.class).menu(),
+                menuExtras::searchFocused).register(keyCategory);
         var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
         viewKeys.register(keyCategory);
         itemHooks.nameOnly(viewKeys::nameOnly);

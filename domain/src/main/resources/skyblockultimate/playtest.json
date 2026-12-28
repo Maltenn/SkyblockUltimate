@@ -1768,6 +1768,32 @@
           ]
         },
         {
+          "id": "page_keys",
+          "title": "Turn pages by key",
+          "todo": [
+            "Open /ah, go to the Auctions Browser",
+            "Press the right arrow, then the left arrow",
+            "Hold the right arrow",
+            "Do the same in Pets and in an Ender Chest page",
+            "Press right on the last page",
+            "Click the search box of the mod, press the arrows"
+          ],
+          "judge": [
+            "One press turns one page",
+            "Holding turns only one",
+            "The last page stays open",
+            "While you type no page turns",
+            "Tooltips under the mouse stay"
+          ],
+          "features": [
+            "item-page-keys"
+          ],
+          "enable": [
+            "items.page_keys"
+          ],
+          "optional": true
+        },
+        {
           "id": "abilities",
           "title": "Ability cooldowns",
           "todo": [

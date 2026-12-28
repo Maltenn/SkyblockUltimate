@@ -121,6 +121,8 @@
     "PlayerTabOverlayMixin",
     "SkyFlashMixin",
     "SlotActiveMixin",
+    "SlotClickInvoker",
+    "MenuKeyInputMixin",
     "ToolKeyMappingMixin",
     "ToolKeyMovementMixin",
     "ToolKeyBreakMixin",

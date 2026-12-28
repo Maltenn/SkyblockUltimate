@@ -185,6 +185,7 @@ final class DiagnosticsGather {
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);
         flag(result, "Farming keys", ToolKeyHook::available);
+        flag(result, "Menu keys", () -> mod.services().menuKeys().available());
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         flag(result, "Camera views", CameraViewHook::applied);
