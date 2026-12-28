@@ -222,7 +222,7 @@ class DockTest {
         add(C, left(80), "Three", "Four");
         add(R, left(120), "A line that is really wide", "Five", "Six", "Seven", "Eight");
         hud.setKeepClear(java.util.Set.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR));
-        Rect board = new Rect(297, 52, 122, 102); // so there is no room for a second column beside the first
+        Rect board = new Rect(297, 52, 122, 118); // so there is no room for a second column beside the first
         hud.setBoard(board);
         hud.setReserved(List.of(new Rect(121, 191, 184, 49), new Rect(0, 120, 250, 70), board));
         RecordingPainter painter = new RecordingPainter();
