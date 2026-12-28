@@ -22,6 +22,22 @@ class RecipePlanTest {
                 RecipePlan.plan(recipes, "ENCHANTED_HAY_BALE", 1, stock, k -> -1, 1).rawMissing());
     }
 
+    /** Ironman has no price for anything: 60 Wheat are 60 Wheat then, not 7 Hay Bales that nobody sells. */
+    @Test void withoutPricesNothingIsTakenOutOfItsBlock() {
+        recipes.loadBundled();
+        assertEquals(Map.of("WHEAT", 60L), RecipePlan.plan(recipes, "WHEAT", 60, Map.of(), k -> -1, 6).rawMissing());
+        assertEquals(Map.of("WHEAT", 60L),
+                RecipePlan.plan(recipes, "ENCHANTED_BREAD", 1, Map.of(), k -> -1, 6).rawMissing());
+        assertEquals(Map.of("DIAMOND", 160L), RecipePlan.plan(recipes, "DIAMOND", 160, Map.of(), k -> -1, 6).rawMissing());
+        // Bales that are held are still opened.
+        var held = RecipePlan.plan(recipes, "WHEAT", 60, Map.of("HAY_BLOCK", 7L), k -> -1, 6);
+        assertTrue(held.rawMissing().isEmpty());
+        assertEquals(Map.of("HAY_BLOCK", 7L), held.reserved());
+        // And with prices the cheaper way wins as before.
+        var cheaper = RecipePlan.plan(recipes, "WHEAT", 60, Map.of(), k -> k.equals("HAY_BLOCK") ? 9 : 2, 6);
+        assertEquals(Map.of("HAY_BLOCK", 7L), cheaper.rawMissing());
+    }
+
     private Recipe recipe(String key, long output, String part) {
         return new Recipe(key, RecipeKind.CRAFTING,
                 List.of(new RecipeStack(part, 2, 0), new RecipeStack(part, 1, 1)),

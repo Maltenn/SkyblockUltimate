@@ -155,6 +155,15 @@ class MinionUpgradesTest {
         assertTrue(u.held() > 0 && u.held() < 1);
     }
 
+    /** Without prices nothing says that Blocks of Diamond are the way to 160 Diamonds: the Diamonds are missing. */
+    @Test
+    void ironmanNeedsTheMaterialNotItsBlock() {
+        prices.valuation(Valuation.NPC);
+        var u = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(u.coins().isEmpty());
+        assertEquals(Map.of("DIAMOND", 160L), u.buy());
+    }
+
     @Test
     void theNextSlotUsesTheCheapestCraftsAndEachItemOnce() {
         prices.bazaar("COBBLESTONE", 1, 1).bazaar("COAL", 10, 9).bazaar("GOLD_INGOT", 50, 40);
