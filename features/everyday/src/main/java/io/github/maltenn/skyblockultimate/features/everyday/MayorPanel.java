@@ -87,7 +87,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3% · Paul 31.0%", "Vote ends in 4m 10s", "", "Derpy · Year 537"))
+                        "Marina 52.3% · Paul 31.0%", "EZPZ", "Vote ends in 4m 10s", "", "Derpy · Year 537"))
                 .build()));
     }
 
@@ -110,12 +110,13 @@ public final class MayorPanel implements Feature {
         return Math.min(STEP - elapsed % STEP, term.end().getEpochSecond() - now.getEpochSecond());
     }
 
-    private record Card(String name, String perks, String minister, String perk, String leaders,
+    private record Card(String name, String perks, String minister, String perk, String leaders, String second,
                         String booth, String rotation, String prediction) {
         Element draw() {
             return Ui.card(Ui.row("Mayor " + name, booth),
                     rotation.isEmpty() ? Element.EMPTY : Ui.row("Rotation", rotation),
                     leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
+                    second.isEmpty() ? Element.EMPTY : Ui.row("2nd brings", second),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),
                     !rotation.isEmpty() || minister.isEmpty() ? Element.EMPTY : Ui.row("Minister", minister + " · " + perk),
                     prediction.isEmpty() ? Element.EMPTY : Ui.row("Next special", prediction));
@@ -164,6 +165,7 @@ public final class MayorPanel implements Feature {
         private String ministerName = "";
         private String ministerPerk = "";
         private String leaders = "";
+        private String second = "";
         private boolean dirty = true;
 
         Session(FeatureContext context) {
@@ -259,7 +261,7 @@ public final class MayorPanel implements Feature {
             String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor)
                     + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(until)) + " left" : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
-                    leaders, (voting ? "Vote ends in " : "Vote in ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
+                    leaders, second, (voting ? "Vote ends in " : "Vote in ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
                     rotation, nextSpecial(term.year())));
 
             if (primed && wasOpen != voting) {
@@ -304,6 +306,7 @@ public final class MayorPanel implements Feature {
             var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)
                     : List.<ElectionReadings.Share>of();
             leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining(" · "));
+            second = ElectionReadings.second(shares, data == null ? List.of() : data.candidates());
             if (shares.isEmpty()) {
                 leader.clear();
                 percent.clear();

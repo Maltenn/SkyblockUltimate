@@ -104,6 +104,28 @@ class MayorPanelTest {
         assertEquals(false, value("event.harvest_feast.active"));
     }
 
+    private static Election.Candidate stands(String name, String asMinister, String... perks) {
+        return new Election.Candidate(name, "", java.util.Arrays.stream(perks).map(p -> new Perk(p, "")).toList(), 1,
+                asMinister.isEmpty() ? Optional.empty() : Optional.of(new Perk(asMinister, "")));
+    }
+
+    private static String second(Election.Candidate first, Election.Candidate next) {
+        return ElectionReadings.second(List.of(new ElectionReadings.Share(first.name(), 50),
+                new ElectionReadings.Share(next.name(), 30)), List.of(first, next));
+    }
+
+    /** docs/game/guides/mayors.md: second place brings the perk with the star, and none beside a special mayor. */
+    @Test
+    void whatSecondPlaceBrings() {
+        var paul = stands("Paul", "EZPZ", "Marauder", "EZPZ");
+        assertEquals("EZPZ", second(stands("Diaz", "Stock Exchange", "Shopping Spree", "Stock Exchange"), paul));
+        assertEquals("EZPZ, stands again", second(stands("Diaz", "Stock Exchange", "Long Term Investment"), paul));
+        assertEquals("", second(stands("Derpy", "", "QUAD TAXES!!!"), paul));
+        assertEquals("", second(paul, stands("Derpy", "", "QUAD TAXES!!!")));
+        assertEquals("", second(paul, stands("Cole", "", "Molten Forge")), "not marked in the data");
+        assertEquals("", ElectionReadings.second(List.of(new ElectionReadings.Share("Paul", 100)), List.of(paul)));
+    }
+
     @Test
     void tabOverridesVotesAndDisappearingWidgetRestoresThem() {
         start(term.end().minusSeconds(60));
