@@ -72,6 +72,11 @@ class HotmCostTest {
         assertEquals(50, locked.remaining().size());
         assertEquals("0", locked.affordable(Map.of(HotmCosts.TOKEN, 0L)));
         assertEquals("2", locked.affordable(Map.of(HotmCosts.TOKEN, 1L, "Mithril Powder", 27L)));
+        // A tier 3 player with a spare token rests on a tier 10 perk.
+        var far = HotmCosts.plan(HotmPerk.read("Mining Master", List.of("Requires Tier 10")));
+        String card = MiningTest.plain(HotmCost.hover(far, Map.of(HotmCosts.TOKEN, 1L, "Glacite Powder", 90_000L), 5));
+        assertTrue(card.contains("Next level 1 Token"), card);
+        assertFalse(card.contains("afford"), card);
     }
 
     @Test
