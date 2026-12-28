@@ -7,13 +7,18 @@ import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -50,6 +55,15 @@ public final class CollectionLog implements Feature {
     /** When the banner shows: a new slot only (default), every logged drop, or never. */
     public static final Setting<String> BANNER = Setting.choice("everyday.collection_log.banner", "new", "new", "all", "off");
     public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20).onlyIfNot(BANNER, "off");
+    /**
+     * {@code look}: as your look has it. {@code slot}: the log's row, and the item falls into its slot; Overhaul and Lite.
+     * {@code card}: a card with the item, how full the source is and how lucky it was; Classic.
+     */
+    public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "look", "look", "slot", "card")
+            .onlyIfNot(BANNER, "off");
+    private static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla");
+    /** After an island change, for the drops that still wait: the new island comes first. */
+    static final int SETTLE_TICKS = 60;
     /** The sound for a new slot (SoundChoice grammar), {@code none} for silence. */
     public static final Setting<String> SOUND = Setting.text("everyday.collection_log.sound", "level_up");
     /** A local chat line for each new slot, with the details on hover; off by default, the banner says it all. */
@@ -74,6 +88,9 @@ public final class CollectionLog implements Feature {
     /** How long a run's floor stays the context for its chests. */
     static final long RUN_MS = 10 * 60_000;
 
+    /** The slot of an item the item list has no rarity for. */
+    private static final int NO_RARITY = 0x9A94FF;
+
     private CollectionCatalog catalog;
     private CollectionBook book;
     private Tracker tracker;
@@ -91,7 +108,13 @@ public final class CollectionLog implements Feature {
     private Context place;
     private ValuePublisher<Long> filled, size;
     private boolean betweenProfiles;
-    private final ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
+    /** What waits for its turn: also over an island change, on the same profile. */
+    private static final Kept<ArrayDeque<CollectionBanner>> WAITING = new Kept<>(ArrayDeque::new);
+    private ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
+    private int settling;
+    /** Between two islands: what comes in now waits for the next one. */
+    private boolean leaving;
+    private ItemUpgrades items;
     private CollectionBanner shown;
     private boolean visible;
     private final Set<String> unseen = new HashSet<>();
@@ -118,7 +141,12 @@ public final class CollectionLog implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
-        for (var setting : List.of(BANNER, SOUND)) settings.get(setting);
+        try {
+            items = context.service(ItemUpgrades.class);
+        } catch (IllegalStateException unavailable) {
+            items = null; // Only the colour of the rarity comes from it.
+        }
+        for (var setting : List.of(BANNER, BANNER_LOOK, SOUND)) settings.get(setting);
         settings.get(SECONDS);
         settings.get(CHAT);
         tracker = context.service(Trackers.class).tracker(Id.of("collection_log"));
@@ -129,11 +157,17 @@ public final class CollectionLog implements Feature {
         filled = context.own(values.publish(FILLED));
         size = context.own(values.publish(SIZE));
         visible = false;
-        context.own(context.service(Hud.class).add(CollectionBanner.widget(), this::visible));
+        queue = WAITING.open(context);
+        settling = SETTLE_TICKS;
+        context.own(context.service(Hud.class).add(CollectionBanner.widget(this::slots), this::visible));
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             betweenProfiles = id.isEmpty();
             reload();
+        }));
+        context.own(values.observe(InFight.WHAT, what -> {
+            // A fight that ends because the player leaves is not the moment either: the drop waits for the next island.
+            if (what.isEmpty() && settling <= 0 && values.get(SkyblockValues.ISLAND).isPresent()) next(false);
         }));
 
         drops(context, "drop.rare", "item", "count");
@@ -167,7 +201,7 @@ public final class CollectionLog implements Feature {
         });
         context.on(ItemGained.class, this::gained);
         // Last: what the other features still held arrives first.
-        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> bookWithoutName());
+        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> leave());
         context.scheduler().every(10, this::tick);
         // Last, so that it closes first: what it still holds belongs in the log.
         RareDrops.READING.join(context);
@@ -184,7 +218,7 @@ public final class CollectionLog implements Feature {
     }
 
     private void reload() {
-        queue.clear();
+        queue = WAITING.of(values);
         unseen.clear();
         recent.clear();
         shown = null;
@@ -347,7 +381,7 @@ public final class CollectionLog implements Feature {
         if (result.first()) triggers.fire(NEW_SLOT, Map.copyOf(fields));
         var card = new CollectionBanner(slot.item().id(), slot.item().name(), source.name(), sourceFilled,
                 source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
-                slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size());
+                slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size(), row(source, slot.item().id()));
         String mode = settings.get(BANNER);
         if (mode.equals("all") || mode.equals("new") && result.first()) show(card, name, slot.item().name());
         if (result.first()) {
@@ -360,6 +394,20 @@ public final class CollectionLog implements Feature {
                         + catalog.size() + "\nOpen it with /sbu log");
             }
         }
+    }
+
+    private boolean slots() {
+        String look = settings.get(BANNER_LOOK);
+        return look.equals("slot") || look.equals("look") && !settings.get(THEME).equals("vanilla");
+    }
+
+    /** The row of the log a drop falls into, or null for the plain card. */
+    private CollectionBanner.Row row(CollectionCatalog.Source source, String itemId) {
+        if (!slots()) return null;
+        int rgb = items == null ? NO_RARITY : items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
+        return values.get(CollectionView.VIEW).stream().flatMap(v -> v.tabs().stream()).flatMap(t -> t.sources().stream())
+                .filter(s -> s.id().equals(source.id())).findFirst()
+                .map(s -> CollectionBanner.Row.of(s.items(), itemId, rgb)).orElse(null);
     }
 
     private void discover(String name, long count, long now, String key) {
@@ -432,11 +480,21 @@ public final class CollectionLog implements Feature {
         }
         queue.addLast(card);
         while (queue.size() > 5) queue.removeFirst();
-        if (shown == null) next();
+        next(false);
     }
 
-    private void next() {
-        shown = queue.pollFirst();
+    /**
+     * The next banner, when its turn has come: not in a run or a boss fight, where the drop waits for the end. A chest
+     * that is open says the run is over, whatever else does not know it yet.
+     *
+     * @param over the one on screen has had its time
+     */
+    private void next(boolean over) {
+        if (leaving || shown != null && !over) return;
+        if (settings.get(BANNER).equals("off")) queue.clear();
+        long now = clock.millis();
+        boolean danger = InFight.now(values) && !chestOpen && now >= chestOpenUntil;
+        shown = danger || betweenProfiles ? null : queue.pollFirst();
         if (shown == null) {
             banner.clear();
             return;
@@ -447,12 +505,26 @@ public final class CollectionLog implements Feature {
 
     private void tick() {
         long now = clock.millis();
-        if (shown != null && now >= bannerUntil) next();
+        if (settling > 0) settling -= 10;
+        if (settling <= 0) leaving = false;
+        if (shown != null ? now >= bannerUntil : settling <= 0 && !queue.isEmpty()) next(true);
         if (!betweenProfiles && !book.pins().isEmpty()) {
             var here = context(Optional.empty(), now);
             if (!here.equals(place)) pins(here);
         }
         if (now > bookPendingUntil) bookWithoutName();
+    }
+
+    /** On the way out nothing new comes up, and a banner that had no second to be read comes again on the next island. */
+    private void leave() {
+        leaving = true;
+        bookWithoutName();
+        settling = SETTLE_TICKS;
+        if (shown != null && bannerUntil - clock.millis() > Math.round(settings.get(SECONDS) * 1000) - 1000) {
+            queue.addFirst(shown);
+            shown = null;
+            banner.clear();
+        }
     }
 
     /** No book arrived (a full inventory sends it to the stash, or a warp came first): keep it as a plain discovery. */

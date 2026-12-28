@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
+import io.github.maltenn.skyblockultimate.core.ui.Landing;
 import io.github.maltenn.skyblockultimate.core.ui.ListChange;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
@@ -118,6 +119,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final Map<Id, Slot> fronts = new HashMap<>();
     private Theme theme;
     private CardLook cardLook = CardLook.PLAIN;
+    /** The holiday the card edges wear, or null: then none of this costs anything. */
+    private Season season;
+    private final SeasonEdge edges = new SeasonEdge();
+    /** The panels drawn this frame, in GUI pixels, while a season is on. */
+    private final List<Panel> panels = new ArrayList<>();
+
+    /** @param pixel one of the card's pixels, in GUI pixels */
+    private record Panel(float x, float y, float width, float height, float pixel, float alpha, boolean badge, boolean edged, int variant) {
+    }
 
     /** The seats of one resolve, in drawing order. Empty between them. */
     private final List<Seat> seats = new ArrayList<>();
@@ -330,6 +340,60 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public HudLayout layout() {
         return layout;
+    }
+
+    /** Dresses the top edge of every card for a holiday; null takes it off again. */
+    public void setSeason(Season value) {
+        season = value;
+    }
+
+    public Season season() {
+        return season;
+    }
+
+    /** The edge of a panel that is no card (our scoreboard), its top left corner at the origin. */
+    public void seasonEdge(Painter painter, float width, float room) {
+        if (season != null) {
+            edges.paint(painter, season, width, room, false, 1);
+        }
+    }
+
+    /** Over every card, so that no card lies on a neighbour's edge. What stands above a card limits how far up it goes. */
+    private void dress(Painter painter) {
+        for (int i = 0; i < panels.size(); i++) {
+            Panel p = panels.get(i);
+            if (!p.edged) {
+                continue;
+            }
+            float room = p.y;
+            for (int j = 0; j < panels.size(); j++) {
+                Panel other = panels.get(j);
+                room = other == p ? room : under(room, p, other.x, other.y, other.width, other.height);
+            }
+            for (int j = 0; j < reserved.size(); j++) {
+                Rect r = reserved.get(j);
+                room = under(room, p, r.x(), r.y(), r.width(), r.height());
+            }
+            Painter target = p.alpha >= 1 ? painter : fader.wrap(painter, p.alpha);
+            target.pushTransform(p.x, p.y, p.pixel);
+            edges.paint(target, season, p.width / p.pixel, room / p.pixel, p.badge, p.variant);
+            target.popTransform();
+        }
+    }
+
+    private static float under(float room, Panel p, float x, float y, float width, float height) {
+        boolean above = y < p.y && x < p.x + p.width && x + width > p.x;
+        return above ? Math.min(room, Math.max(0, p.y - y - height)) : room;
+    }
+
+    /** Notes the panel of a card drawn at this place on its own. */
+    private void note(Slot slot, float x, float y, float width, float height, float pixel, float alpha) {
+        if (season == null || slot.bare) {
+            return;
+        }
+        float out = slot.hangs ? CardLook.BADGE_OUT * pixel : 0;
+        panels.add(new Panel(x + out, y + out, Math.max(0, width * pixel - out), Math.max(0, height * pixel - out), pixel, alpha, slot.hangs,
+                slot.edged && !slot.widget.system() && theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24 != 0, panels.size()));
     }
 
     /**
@@ -645,6 +709,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * @param context the current layout context (island and so on), or {@code null}
      */
     public void frame(Painter painter, HudSpace space, Map<VanillaElement, Rect> vanillaGui, Id context) {
+        panels.clear();
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             if (slot.resting()) {
@@ -692,9 +757,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.drawList.replay(painter);
                 handle(slot, painter);
                 painter.popTransform();
+                note(slot, space.toGui(slot.drawX), space.toGui(slot.drawY), slot.size.width(), slot.size.height(),
+                        space.factor() * slot.scale, 1);
             } else {
                 animated(slot, painter, space);
             }
+        }
+        if (season != null) {
+            dress(painter);
         }
     }
 
@@ -723,6 +793,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.shownHeight.set(slot.size.height());
                 slot.away.set(swapping(slot) ? 0 : 1);
                 slot.change.reset();
+                slot.landsAt = clock.now();
             }
             // Going idle fades slowly (duration_slow); disappearing for good fades fast (duration_exit).
             String leave = present ? ThemeTokens.DURATION_SLOW : ThemeTokens.DURATION_EXIT;
@@ -760,15 +831,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double now = clock.now();
         ListChange change = !ghost && !clock.reducedMotion() && slot.change.moving(now) ? slot.change : null;
         if (ghost || slot.shownWidth.isDone() && slot.shownHeight.isDone()) {
-            list.replay(target, change, now);
+            list.replay(target, change, now, ghost ? Landing.DONE : landed(slot, now));
         } else {
             Painter sized = sizer.begin(target, slot.size.width(), slot.size.height(), settling(slot.shownWidth),
                     settling(slot.shownHeight));
-            list.replay(sized, change, now);
+            list.replay(sized, change, now, landed(slot, now));
             sizer.end();
         }
         handle(slot, target);
         target.popTransform();
+        if (!ghost) {
+            note(slot, x, y, settling(slot.shownWidth), settling(slot.shownHeight), space.factor() * slot.scale, p);
+        }
+    }
+
+    /** How long ago the item of a card began to fall into its slot. */
+    private double landed(Slot slot, double now) {
+        return slot.drawList.landing() == null || clock.reducedMotion() || now - slot.landsAt >= Landing.MS ? Landing.DONE
+                : now - slot.landsAt;
     }
 
     /** Where a gliding edge is, in the steps the look moves in; its exact place once it rests. */
@@ -905,6 +985,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float h = bottom - top;
         Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);
         Surfaces.hudEdge(target, theme, left, top, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
+        if (season != null) {
+            panels.add(new Panel(left, top, w, h, k, alpha, false, true, panels.size()));
+        }
         // Hairlines between members, centred in the gap, inset by the card padding.
         int divider = theme.color(ThemeTokens.HUD_BORDER);
         float inset = theme.number(ThemeTokens.HUD_PADDING, 6) * k;
@@ -940,7 +1023,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (slot.presence != null && (!slot.presence.isDone() || slot.uncovered != null && !slot.uncovered.isDone()
                     || !slot.glideX.isDone() || !slot.glideY.isDone()
                     || !slot.shownWidth.isDone() || !slot.shownHeight.isDone() || !slot.away.isDone()
-                    || slot.change.moving(clock.now()))) {
+                    || slot.change.moving(clock.now()) || landed(slot, clock.now()) < Landing.MS)) {
                 return true;
             }
         }
@@ -1514,6 +1597,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         boolean covered;
         /** Whether a badge stands out of the card's panel. */
         boolean hangs;
+        /** Whether it has a panel a season can dress. */
+        boolean edged;
         boolean previewHangs;
         Tween glideX;
         Tween glideY;
@@ -1525,6 +1610,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float groupAway;
         /** What its last rebuild changed, while that settles. */
         final ListChange change = new ListChange();
+        /** The item that lands on it, and since when (UI time). */
+        String lands;
+        double landsAt = Double.NEGATIVE_INFINITY;
         java.util.function.Consumer<Boolean> visibility;
         boolean shown;
 
@@ -1732,6 +1820,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 record(drawList);
                 stale = true;
             }
+            if (!Objects.equals(lands, drawList.landing())) {
+                lands = drawList.landing();
+                landsAt = now();
+            }
             if (clock != null && !drawList.isEmpty() && !ghostList.isEmpty() && !wasEmpty) {
                 change.note(ghostList, drawList, now(), Surfaces.pixel(theme));
             }
@@ -1782,6 +1874,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     : compactLayouts[cardLook.single() ? 1 : widget.rows()];
             Element card = dressed(content, cards);
             hangs = CardLook.hangs(card);
+            edged = CardLook.edged(card);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             Size before = natural;
             natural = new Size(node.width(), node.height());

@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
@@ -218,6 +219,8 @@ final class CritiqueSheets {
         SbuClientGameTest.clearToasts(context);
         shot("hud");
         bars(server);
+        seasons();
+        drop();
         with(VanillaStyle.BOSS_BAR, true, () -> with(VanillaStyle.BOSS_BAR_DESIGN, "inside", () -> {
             context.waitTicks(6);
             shot("boss-inside");
@@ -342,6 +345,51 @@ final class CritiqueSheets {
             shown.forEach(io.github.maltenn.skyblockultimate.api.event.Subscription::close);
             mod.hud().runtime().preview(EVERYTHING ? Set.copyOf(mod.hud().runtime().widgets()) : Set.copyOf(SCENE));
         });
+    }
+
+    /** The card edges on each holiday. */
+    private void seasons() {
+        var settings = mod.kernel().settings();
+        for (String day : List.of("2026-12-24", "2026-10-31", "2027-03-28")) {
+            context.runOnClient(client -> {
+                HudHost.today = () -> java.time.LocalDate.parse(day);
+                settings.override(Appearance.SEASON, true);
+                mod.hud().dressForToday();
+            });
+            context.waitTicks(4);
+            shot("season-" + day.substring(5, 7));
+        }
+        context.runOnClient(client -> {
+            HudHost.today = java.time.LocalDate::now;
+            settings.override(Appearance.SEASON, false);
+            mod.hud().dressForToday();
+        });
+    }
+
+    /** The unlock moment of the collection log, at rest among the cards. */
+    private void drop() {
+        Id banner = Id.of("everyday.collection_banner");
+        var settings = mod.kernel().settings();
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, true);
+            mod.kernel().features().refresh();
+            var hud = mod.hud().runtime();
+            mod.hud().layout().put(null, banner, hud.defaultLayout(banner));
+            var shown = new java.util.HashSet<>(EVERYTHING ? hud.widgets() : SCENE);
+            shown.add(banner);
+            hud.preview(shown);
+            hud.wake();
+        });
+        context.waitTicks(6);
+        shot("drop");
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, false);
+            var hud = mod.hud().runtime();
+            if (!EVERYTHING) mod.hud().layout().put(null, banner, hud.defaultLayout(banner).withHidden(true));
+            hud.preview(EVERYTHING ? Set.copyOf(hud.widgets()) : Set.copyOf(SCENE));
+            hud.wake();
+        });
+        context.waitTicks(4);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. Guide lines over walked and unwalked ground, and a beam. */

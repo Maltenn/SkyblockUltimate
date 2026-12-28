@@ -144,12 +144,15 @@ final class GameScreenSheet {
 
     /** What stands on the screen on every way between islands. */
     private void loading() {
-        screen("loading", () -> {
-            var tracker = new LevelLoadTracker();
-            tracker.start(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, 100);
-            tracker.update(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, 60, 100);
-            return new LevelLoadingScreen(tracker, LevelLoadingScreen.Reason.OTHER);
-        });
+        screen("loading", GameScreenSheet::loadingScreen);
+    }
+
+    /** One that never finishes. */
+    static Screen loadingScreen() {
+        var tracker = new LevelLoadTracker();
+        tracker.start(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, 100);
+        tracker.update(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, 60, 100);
+        return new LevelLoadingScreen(tracker, LevelLoadingScreen.Reason.OTHER);
     }
 
     /** The question for a server's resource pack; its class belongs to the connection. */

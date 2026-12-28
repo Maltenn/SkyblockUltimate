@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
+import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.HighContrast;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
@@ -116,11 +117,19 @@ public final class Appearance {
     /** The NPC dialogue box (r3-npc-dialogue); off leaves the NPC's lines in chat (Classic). */
     public static final Setting<Boolean> SURFACE_NPC_DIALOGUE = Setting.toggle("appearance.surface.npc_dialogue", true);
 
+    /**
+     * What covers the game's loading screen while you change islands: {@code blocks} in the colour of the island,
+     * {@code game} for the screen as the game has it, {@code look} for blocks in Overhaul and Lite only.
+     */
+    public static final Setting<String> WARP_SCREEN = Setting.choice("appearance.style.warp_screen", "look", "look", "blocks", "game");
+    /** Snow, pumpkins or eggs on the top edge of every card at Christmas, Halloween and Easter ({@link Season}). */
+    public static final Setting<Boolean> SEASON = Setting.toggle("appearance.style.season", false);
+
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE,
             AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
-            TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
+            TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SEASON, WARP_SCREEN, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
     /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
@@ -146,6 +155,9 @@ public final class Appearance {
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
                 hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
                 hud.setTextEdge(TextEdge.of(settings.get(TEXT_EDGE)));
+                hud.setSeasonal(settings.get(SEASON));
+                String warp = settings.get(WARP_SCREEN);
+                WarpWipe.setOn(warp.equals("blocks") || warp.equals("look") && !"vanilla".equals(settings.get(THEME)));
                 hud.runtime().setTheme(chosen);
             };
             apply.run();
@@ -164,6 +176,8 @@ public final class Appearance {
                 UiFonts.setPixelShadow(false);
                 hud.ambient().setEnabled(true);
                 hud.setTextEdge(null);
+                hud.setSeasonal(false);
+                WarpWipe.setOn(false);
                 hud.runtime().setCardLook(CardLook.PLAIN);
                 hud.runtime().setTheme(comfortable(Themes.MODERN));
             });
