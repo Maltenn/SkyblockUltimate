@@ -129,7 +129,7 @@ class CraftCostTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
         assertEquals(2_000_000, CraftCost.usual(game.prices(), KEY).orElse(0));
         String sale = feature.lines(block, false).getLast().text();
-        assertTrue(sale.startsWith("Craft and sell: +1.9"), sale);
+        assertEquals("Craft and sell: +2M", sale);
         // A cheap listing is what the next seller has to beat.
         game.prices().lowestBin(KEY, 1_500_000);
         assertEquals(1_500_000, CraftCost.usual(game.prices(), KEY).orElse(0));

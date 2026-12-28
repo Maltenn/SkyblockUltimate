@@ -426,8 +426,9 @@ class AuctionUndercutTest {
         close();
         assertEquals("", sign());
         harness.prices().lowestBin("BLUE_WHALE;4+100", 45_000_000);
+        harness.services().menuPanels().refresh();
         openPet(26_000_000);
         close();
-        assertTrue(sign().startsWith("List for 44.9M/"), this::sign);
+        assertEquals("List for 44.9M/44900000", sign());
     }
 }
