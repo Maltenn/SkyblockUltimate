@@ -139,4 +139,12 @@ class GeorgeSaleTest {
         text = panel(menu("Offer Pets", ""));
         assertTrue(text.indexOf("CAT") > text.indexOf("BAT") && text.contains("unknown"), text);
     }
+
+    @Test
+    void onIronmanOnlyGeorgeBuys() {
+        assertTrue(panel(menu("Offer Pets", "500 coins", bee)).contains("AH after fees"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertEquals(List.of("George 500"), lines(bee));
+        assertTrue(game.session().values().get(GeorgeSale.GAIN).orElse(0L) >= 0);
+    }
 }
