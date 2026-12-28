@@ -7,19 +7,20 @@ setup tour names the command too. Part of the free mod ([client.md](client.md) s
 
 | Guide | Steps | From |
 | --- | --- | --- |
-| First days | 12 | [first-day.md](game/guides/first-day.md), [skyblock-level.md](game/guides/skyblock-level.md) |
+| First days | 17 | [first-day.md](game/guides/first-day.md), [skyblock-level.md](game/guides/skyblock-level.md) |
 | Skills and collections | 10 | [skills.md](game/guides/skills.md), [collections.md](game/guides/collections.md), [skyblock-level.md](game/guides/skyblock-level.md) |
 | Unlock the Garden | 9 | [garden.md](game/guides/garden.md), [islands-and-travel-scrolls.md](game/guides/islands-and-travel-scrolls.md) |
 | Your first Dungeon | 9 | [dungeons.md](game/guides/dungeons.md) |
 | Hub Fairy Souls | 6 | [fairy-souls.md](game/guides/fairy-souls.md) |
-| Your first Slayer quest | 10 | [slayers.md](game/guides/slayers.md), [first-day.md](game/guides/first-day.md) |
+| Your first Slayer quest | 11 | [slayers.md](game/guides/slayers.md), [first-day.md](game/guides/first-day.md) |
 | Start the Crimson Isle | 13 | [crimson-isle.md](game/guides/crimson-isle.md) |
 | Your first Kuudra run | 11 | [kuudra.md](game/guides/kuudra.md) |
 | The Rift's Timecharms | 13 | [rift.md](game/guides/rift.md) |
 | Your first Diana event | 10 | [diana.md](game/guides/diana.md) |
 
 All ten were checked against those notes on 2026-12-25 (patch 0.28). The last five are issue #1490. They say so where the notes are not sure: the
-price of a Common Griffin, and the armor a first Basic Kuudra needs. The Celestial charm is only named, not guided.
+price of a Common Griffin, and the armor a first Basic Kuudra needs. First days, Skills and collections and the Slayer guide were checked again on 2026-12-28: Smelter
+Sienna, the Bartender, the Lumber Jack and Ike with his mob types are steps now ([first-day.md](game/guides/first-day.md), part 3). The Celestial charm is only named, not guided.
 
 ## Following one
 
@@ -61,4 +62,6 @@ The line for new players and its button.
 Every place and text. The names NPCs speak under come from SkyHanni-REPO's map and may differ in chat; then the step waits for `next`.
 The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Tavern: the Slayer guide leads to the first place.
 The Living and Globulate charms are ticked off by hand: the sidebar may say "Colosseum" outside its gate, and the Château also needs the Rift Boat.
+That Ike speaks as `[NPC] Ike:` is taken from the way every other NPC talks. What five mob types pay comes from one wiki page, so that step
+ends with Combat VIII, whatever it came from.
 Whether a second dig after a creature counts as a burrow in chat is not known either, so that step waits for the end of the chain.
