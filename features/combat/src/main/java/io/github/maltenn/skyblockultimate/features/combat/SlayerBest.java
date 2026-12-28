@@ -388,10 +388,10 @@ public final class SlayerBest implements Feature {
             if (result.isEmpty()) return Element.EMPTY;
             String text = time(Math.round(result.get() * 1000));
             if (reader.get(PARTIAL).orElse(false)) {
-                rows.add(Ui.row("Fight time", "~" + text));
+                rows.add(Ui.keyRow("Fight time", "~" + text));
                 rows.add(Ui.hint("Start of the fight not seen"));
             } else if (improved) {
-                rows.add(Ui.row("Fight time", text));
+                rows.add(Ui.keyRow("Fight time", text));
                 rows.add(Ui.chip("New best", Tone.SUCCESS));
             } else {
                 rows.add(Ui.row("Fight time", text + reader.get(FIGHT_DELTA)

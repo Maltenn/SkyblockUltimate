@@ -368,7 +368,7 @@ public final class SlayerTracker implements Feature {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
-            rows.add(Ui.row("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.keyRow("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
             if (others > 0) {
                 values.get(KILLS_LEFT_BY_MOB).ifPresent(list -> {
                     String hint = java.util.Arrays.stream(list.split(" · "))

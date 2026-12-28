@@ -379,7 +379,7 @@ public final class Ghosts implements Feature {
         if (level.isPresent()) {
             rows.add(Ui.row("Bestiary tier", level.get() + values.get(COUNT).map(n -> " · " + number(n) + " kills").orElse("")));
         } else if (xp) {
-            rows.add(Ui.value("Kills are estimated · add Bestiary to /widget", Tone.INFO));
+            rows.add(Ui.value("Kills are estimated · add Bestiary to /widget"));
         }
         return Ui.card(values.get(NPC).orElse(false) ? "Ghosts · NPC prices" : "Ghosts", rows.toArray(Element[]::new));
     }

@@ -86,7 +86,7 @@ final class KeyCard {
             else if (!p.eligible()) status = "Reputation not seen yet";
             else status = "Can buy " + estimate(p) + p.affordable();
             Tone tone = p.tier().number == best ? Tone.SUCCESS : Tone.NEUTRAL;
-            rows.add(Ui.row(p.tier().label, status + (p.held() > 0 ? " · " + p.held() + " held" : ""), tone));
+            rows.add(Ui.columns(p.tier().label, Ui.value(status, tone), Ui.value(p.held() > 0 ? p.held() + " held" : "")));
         }
         if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));
         if (plans.stream().anyMatch(KeyCard::sacksUnknown)) rows.add(Ui.hint("Open your sacks once to count them"));

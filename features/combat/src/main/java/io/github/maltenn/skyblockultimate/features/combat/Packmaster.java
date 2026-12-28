@@ -265,7 +265,7 @@ public final class Packmaster implements Feature {
             default -> { }
         }
         values.get(PHASE).ifPresent(n -> rows.add(Ui.row("Phase", n + "/3 · "
-                + (n == 1 ? "possesses wolves" : n == 2 ? "turns invisible" : "attacks itself"), Tone.INFO)));
+                + (n == 1 ? "possesses wolves" : n == 2 ? "turns invisible" : "attacks itself"))));
         values.get(FRENZY).filter(n -> n > 0).ifPresent(n -> {
             boolean smash = values.get(SkyblockValues.HELD_ITEM).filter(item -> SMASHERS.contains(item.id())).isPresent();
             rows.add(Ui.row("Bloodfrenzy", n + (smash ? " · right-click" : ""), n >= 5 ? Tone.WARNING : Tone.NEUTRAL));
