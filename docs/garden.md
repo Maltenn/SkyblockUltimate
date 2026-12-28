@@ -30,7 +30,9 @@ Bonus Pest Chance. With `garden.fortune` off, both show just the count. Round 5:
 symbols instead of words (a pest symbol before the count, the crop's own item before its rate, a coin before `Profit/h`).
 With the chat open, the pointer on the card shows every line, an accent outline, a chevron tab and the price source strip
 (`Insta · Order · NPC`); a click cycles the price `Profit/h` counts at (`garden.farming.price_source`: `auto` by
-default, `insta_sell`, `sell_order` or `npc`; a crop not on the Bazaar falls back to NPC). `auto` is Bazaar insta-sell, and
+default, `insta_sell`, `sell_order` or `npc`). A crop counts as the enchanted item it is compacted to, 1/160 of its price,
+and never less than an NPC pays: buy orders for raw crops pay next to nothing (Nether Wart 0.1 coins on 2026-12-27, an NPC
+1.5). `auto` is Bazaar insta-sell, and
 NPC where the shared [item values](prices.md#item-values-pricesvaluation) are (Ironman, Stranded, Bingo); a chosen source
 counts on every profile. A click that comes back to what `auto` gives sets `auto` again. `garden.price_source` holds the
 source in use, never `auto`. Without an NPC price a crop or drop shows **No price**, not 0. Client-side only. The lines:
@@ -765,7 +767,8 @@ cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2
 
 Until **Composter Upgrades** was opened, unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
-including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
+including Multi Drop. Hourly profit assumes continuous production and is after the Bazaar tax.
+Where only NPC prices count (Ironman) there is no profit, and inputs rank by what an NPC would pay for them.
 The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
 The timer counts whole cycles from the tab balances, including the current cycle. Its first
 cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
@@ -991,11 +994,14 @@ at break-even or better and red for a loss. Clicks are always yours.
 
 - `garden.visitor_value.price_source` defaults to `insta` (instant buy). `order` estimates
   a patient purchase at the highest bid. Rewards use instant sell, then lowest BIN or NPC
-  value where available, before fees. XP, Bits, powder and Pelts don't earn coins here.
+  value where available, after the Bazaar tax or the Auction House fees. On Ironman a request costs what an NPC would
+  pay for the items. XP, Bits, powder and Pelts don't earn coins here.
 - Brass (also Copper) uses the best available sale value per unit among the
   [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
   from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
   the winner. This estimate assumes fractional purchases and ignores unlocks.
+- Accept never turns red for a visitor you have not served before (**Offers Accepted: 0**): the first visit counts for
+  the milestones and Green Thumb for good, which no price shows.
 - A missing item price or no quote for awarded Brass shows **No price**, leaves the affected
   totals unknown and suppresses the tint. Only explicit missing markers count as missing
   materials. Inventory and sacks aren't checked.
@@ -1279,8 +1285,8 @@ Garden Infestation lore takes priority. The fallback is safe through three pests
 thresholds by one. The chance comes from **Stats & Equipment** or the tab list's Stats widget, whichever was read last. A shift already printed in the menu counts once. Only a positive penalty
 shows a warning. Menu totals also show estimated effective fortune. Tab totals stay untouched.
 
-Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita (Bazaar sell price of
-`JACOBS_TICKET` times tickets) by coins per point. Medals stay separate. Unpriced steps follow
+Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita by coins per point. Her tickets count at
+the instant-buy price and each Gold medal as the 16 Jacob's Tickets she gives for it, at their sale price. Unpriced steps follow
 priced steps. Plot and tier lore override the recorded defaults of +3 and +4.
 
 Two more kinds join the ranking. For the tool in hand and the worn armor: a reforge with more Farming Fortune and the
@@ -1637,7 +1643,7 @@ last queue. A profile change clears the list.
 counts. Finished requests get first claim on stock. Then each visitor in queue order
 reserves ingredients, using intermediate crops before raw crops. With 159 Enchanted
 Wheat you need another 160 Wheat for one Enchanted Hay Bale. The blue chip gives
-the output needed and total ingredient units to buy. **Buy for crafting** combines those
+the output needed and total ingredient units to buy. **Missing for crafting** combines those
 purchases with items cheaper to buy directly. Use it as an alternative to the finished
 shopping list. Savings compare known out-of-pocket costs only. The bundled NEU
 catalogue works without REI or JEI. Plans do not check collection unlocks.
@@ -2040,7 +2046,7 @@ all**. **To level 25** and **All to 25** add up every tier that is left, from `d
 
 The calculation uses the cheapest matter and fuel, the price choices from Composter cost
 (even when that feature is off) and lowest BIN for ingredients without a Bazaar price.
-Taxes are excluded as in Composter cost. A missing ingredient price blocks the total.
+The Compost is worth its price after the Bazaar tax, as in Composter cost. A missing ingredient price blocks the total.
 All five levels must be known before ranking. A gain below 0.5 coins/h or a composter
 that still loses money earns no payback estimate. The plan follows prices after closing
 the menu and saves tiers and costs per identified profile. The optional **Composter

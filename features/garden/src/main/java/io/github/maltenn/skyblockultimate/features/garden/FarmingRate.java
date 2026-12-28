@@ -385,19 +385,37 @@ public final class FarmingRate implements Feature {
         return Optional.empty();
     }
 
+    /** Nobody sells a harvest raw: 160 of a crop make one of these, and only that has a real market. */
+    private static final Map<String, String> ENCHANTED = Map.ofEntries(Map.entry("WHEAT", "ENCHANTED_WHEAT"),
+            Map.entry("SEEDS", "ENCHANTED_SEEDS"), Map.entry("CARROT_ITEM", "ENCHANTED_CARROT"),
+            Map.entry("POTATO_ITEM", "ENCHANTED_POTATO"), Map.entry("PUMPKIN", "ENCHANTED_PUMPKIN"),
+            Map.entry("MELON", "ENCHANTED_MELON"), Map.entry("SUGAR_CANE", "ENCHANTED_SUGAR"),
+            Map.entry("CACTUS", "ENCHANTED_CACTUS_GREEN"), Map.entry("INK_SACK:3", "ENCHANTED_COCOA"),
+            Map.entry("NETHER_STALK", "ENCHANTED_NETHER_STALK"), Map.entry("RED_MUSHROOM", "ENCHANTED_RED_MUSHROOM"),
+            Map.entry("BROWN_MUSHROOM", "ENCHANTED_BROWN_MUSHROOM"), Map.entry("DOUBLE_PLANT", "ENCHANTED_SUNFLOWER"),
+            Map.entry("MOONFLOWER", "ENCHANTED_MOONFLOWER"), Map.entry("WILD_ROSE", "ENCHANTED_WILD_ROSE"));
+    private static final int COMPACTED = 160;
+
     /**
-     * One crop's price at a source: {@code insta_sell} the Bazaar instant-sell price, {@code
-     * sell_order} the lowest sell offer (the Bazaar's instant-buy price, what an order at the top
-     * fetches), {@code npc} the NPC price. A Bazaar price that is missing falls back to the NPC one.
-     * What the NPC does not buy is unknown, never 0. Pass {@link #source}, not the setting.
+     * What one of an item brings at a source, before the Bazaar tax: {@code insta_sell} the Bazaar instant-sell
+     * price, {@code sell_order} the lowest sell offer (the Bazaar's instant-buy price, what an order at the top
+     * fetches), {@code npc} the NPC price. A crop counts as the enchanted item it is compacted to, and nothing
+     * counts less than an NPC pays. A raw crop's offer stands far above what anybody pays for a harvest, so it only
+     * counts while the enchanted one is unknown.
+     * What nobody buys is unknown, never 0. Pass {@link #source}, not the setting.
      */
     static OptionalDouble price(Prices prices, String itemId, String source) {
-        if (source.equals("npc")) {
-            OptionalDouble npc = prices.npcSell(itemId);
-            return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
+        String enchanted = ENCHANTED.get(itemId);
+        double best = Math.max(prices.npcSell(itemId).orElse(0),
+                enchanted == null ? 0 : prices.npcSell(enchanted).orElse(0) / COMPACTED);
+        if (!source.equals("npc")) {
+            boolean offer = source.equals("sell_order");
+            double compacted = enchanted == null ? 0
+                    : (offer ? prices.bazaarBuy(enchanted) : prices.bazaarSell(enchanted)).orElse(0) / COMPACTED;
+            best = Math.max(best, Math.max(compacted, prices.bazaarSell(itemId).orElse(0)));
+            if (offer && compacted <= 0) best = Math.max(best, prices.bazaarBuy(itemId).orElse(0));
         }
-        OptionalDouble bazaar = source.equals("sell_order") ? prices.bazaarBuy(itemId) : prices.bazaarSell(itemId);
-        return bazaar.isPresent() ? bazaar : prices.npcSell(itemId);
+        return best > 0 ? OptionalDouble.of(best) : OptionalDouble.empty();
     }
 
     private static String automatic(Prices prices) {

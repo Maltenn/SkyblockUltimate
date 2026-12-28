@@ -63,11 +63,9 @@ final class FarmIncome {
 
         double value(Prices prices, String source, double count, List<String> missing) {
             if (count <= 0) return 0;
-            var plain = FarmingRate.price(prices, id, source);
-            var enchanted = FarmingRate.price(prices, "ENCHANTED_" + id, source);
-            if (plain.isEmpty() && enchanted.isEmpty()) missing.add(name);
-            double compact = enchanted.orElse(0) / 160;
-            return count * (this == SEED ? Math.max(plain.orElse(0), compact) : plain.orElse(compact));
+            var price = FarmingRate.price(prices, id, source);
+            if (price.isEmpty()) missing.add(name);
+            return count * price.orElse(0);
         }
     }
 

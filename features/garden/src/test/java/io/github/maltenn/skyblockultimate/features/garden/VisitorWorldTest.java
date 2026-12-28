@@ -199,7 +199,7 @@ class VisitorWorldTest {
     void valueAndRematching() {
         tab("Spaceman");
         move("Spaceman");
-        game.prices().name("FLOWER", "Flowering Bouquet").lowestBin("FLOWER", 1000000);
+        game.prices().name("FLOWER", "Flowering Bouquet").lowestBin("FLOWER", 1100000);
         settings.set(ALERT, false);
         show("Flowering Bouquet", "Click to give!");
         assertEquals("value", events.getFirst().get("reason"));

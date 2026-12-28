@@ -30,7 +30,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.OptionalDouble;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -283,7 +282,7 @@ public final class WoodRate implements Feature {
             tracker.count("logs", amount);
             tracker.count(Woods.counter(type), amount);
             // At the price of this moment: the Earnings card adds up days and weeks over every wood.
-            price(Woods.byType(type).baseId(), sold).ifPresent(each -> tracker.count("coins", amount * each));
+            SellSource.log(prices, Woods.byType(type), sold).ifPresent(each -> tracker.count("coins", amount * each));
             tracker.setLabel("wood_type", type);
             ledger.record(type, amount, now);
             pending.merge(type, new Batch(now, amount, source, progress(type)),
@@ -326,15 +325,6 @@ public final class WoodRate implements Feature {
         return (long) tracker.session(Woods.counter(type));
     }
 
-    private OptionalDouble price(String id, String source) {
-        var bazaar = switch (source) {
-            case "insta_sell" -> prices.bazaarSell(id);
-            case "sell_order" -> prices.bazaarBuy(id);
-            default -> OptionalDouble.empty();
-        };
-        return bazaar.isPresent() ? bazaar : SellSource.npc(prices, id);
-    }
-
     private void publish() {
         long now = clock.millis();
         long total = progress("all");
@@ -371,7 +361,7 @@ public final class WoodRate implements Feature {
             out.rate().set(Math.round(rate));
             ledger.live(wood.type(), now).ifPresentOrElse(out.live()::set, out.live()::clear);
             if (count == 0) continue;
-            var unit = price(wood.baseId(), source);
+            var unit = SellSource.log(prices, wood, source);
             if (unit.isPresent()) {
                 coins += rate * unit.getAsDouble();
                 priced = true;

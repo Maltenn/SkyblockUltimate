@@ -34,11 +34,12 @@ class ComposterUpgradeTest {
         settings = game.kernel().settings();
         values = game.session().values();
         enable("garden.composter_cost", false);
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         profile(1);
         game.prices().bazaar("ENCHANTED_SEEDS", 160, 80).bazaar("BIOFUEL", 3000, 2400)
-                .bazaar("COMPOST", 12000, 10000).lowestBin("LARGE_WALNUT", 150000)
+                .bazaar("COMPOST", 12000, 10000).npc("LARGE_WALNUT", 150000)
                 .name("ENCHANTED_WHEAT", "Enchanted Wheat");
         wheat(3800);
     }

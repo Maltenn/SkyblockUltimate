@@ -3754,8 +3754,9 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
 - `fishing.bait_empty` fires once until bait returns. `fishing.bait_changed` carries from and to.
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
   `no_bait_alert` and `mismatch_alert` (on) and `change_alert` (off). Rules still receive events.
-- Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
-  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line, the tab's Event widget
+- Only what a bait's own text says is called wrong: Hot Bait in water, Ice and Frozen Bait outside Jerry's Workshop,
+  Worm Bait outside the Crystal Hollows, Shark and Spooky Bait outside their festival. Fish Bait works in lava too.
+  Liquid comes from the bobber, with island estimates for Crimson Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line, the tab's Event widget
   and the calendar with the mayor's perks. Spooky Bait uses the calendar with Foxy's extra festival.
 
 #### Fishing profit (#203)

@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -100,6 +102,9 @@ public final class VisitorValue implements Feature {
                         ? tint : Optional.empty()));
         context.on(MenuChanged.class, event -> update(event.menu()));
         context.own(settings.onChange(PRICE_SOURCE, ignored -> refresh()));
+        for (var fee : List.of(BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
+            context.own(values.observe(fee, ignored -> refresh()));
+        }
         context.own(settings.onChange(RARE_MIN, ignored -> refresh()));
         update(context.service(SkyblockState.class).menu());
     }
@@ -118,12 +123,13 @@ public final class VisitorValue implements Feature {
 
     private void refresh() {
         boolean order = settings.get(PRICE_SOURCE).equals("order");
-        var exchange = VisitorQuote.best(prices);
+        var fees = VisitorQuote.Fees.of(values);
+        var exchange = VisitorQuote.best(prices, fees);
         double sum = 0;
         boolean complete = true;
         VisitorQuote active = null;
         for (VisitorOffer offer : offers.values()) {
-            var quote = VisitorQuote.price(offer, prices, order, exchange);
+            var quote = VisitorQuote.price(offer, prices, order, exchange, fees);
             if (quote.profit().isEmpty()) {
                 complete = false;
             } else {
@@ -152,8 +158,9 @@ public final class VisitorValue implements Feature {
         exchange.ifPresentOrElse(best -> rate.set(best.rate()), rate::clear);
         long minimum = settings.get(RARE_MIN);
         panel = active.panel(offer, exchange, order, minimum, farm(offer));
-        tint = active.profit().isEmpty() ? Optional.empty() : Optional.of(
-                SlotDecoration.highlight(active.profit().getAsDouble() < 0 ? 0x60FF5555 : 0x6055FF55));
+        // A visitor served for the first time counts for the Garden for good, so no red on that offer.
+        tint = active.profit().isEmpty() || active.profit().getAsDouble() < 0 && firstVisit() ? Optional.empty()
+                : Optional.of(SlotDecoration.highlight(active.profit().getAsDouble() < 0 ? 0x60FF5555 : 0x6055FF55));
         if (!fired && active.profit().isPresent()) {
             fired = true;
             triggers.fire(Id.of("garden.visitor_offer"), Map.of("name", offer.name(), "brass", offer.brass(),
@@ -165,6 +172,17 @@ public final class VisitorValue implements Feature {
                         "item", line.item().name(), "value", line.value().getAsDouble()));
             }
         }
+    }
+
+    /** The visitor's own icon says that no offer of theirs was accepted yet. */
+    private boolean firstVisit() {
+        var count = VisitorWorldPatterns.OFFERS_ACCEPTED.compiled().matcher("");
+        for (var item : menu.map(Menu::items).orElse(List.of())) {
+            for (String line : item.lore()) {
+                if (count.reset(line.strip()).matches()) return count.group("count").equals("0");
+            }
+        }
+        return false;
     }
 
     private OptionalLong farm(VisitorOffer offer) {

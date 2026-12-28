@@ -165,8 +165,28 @@ class FishingBaitTest {
         liquid.clear();
         replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("HOT_BAIT", 21))));
         liquid.set("water");
-        assertEquals(List.of(Map.of("type", "Fish Bait", "place", "lava"),
-                Map.of("type", "Hot Bait", "place", "water")), fired);
+        assertEquals(List.of(Map.of("type", "Hot Bait", "place", "water")), fired, "Fish Bait is as fast in lava");
+    }
+
+    /** Live lore: "Can only be used in Jerry's Workshop." and "Only works in the Crystal Hollows." */
+    @Test
+    void baitThatWorksOnOneIslandOnly() {
+        var fired = listen("mismatch");
+        rod();
+        var liquid = values.publish(SkyblockValues.BOBBER_LIQUID);
+        for (String bait : List.of("ICE_BAIT", "WORM_BAIT", "FROZEN_BAIT")) {
+            replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack(bait, 21))));
+            liquid.set("water");
+            liquid.clear();
+        }
+        assertEquals(List.of(Map.of("type", "Ice Bait", "place", "Only in Jerry's Workshop"),
+                Map.of("type", "Worm Bait", "place", "Only in the Crystal Hollows"),
+                Map.of("type", "Frozen Bait", "place", "Only in Jerry's Workshop")), fired);
+        fired.clear();
+        replay.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "winter", null));
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("ICE_BAIT", 21))));
+        liquid.set("water");
+        assertEquals(List.of(), fired);
     }
 
     @Test

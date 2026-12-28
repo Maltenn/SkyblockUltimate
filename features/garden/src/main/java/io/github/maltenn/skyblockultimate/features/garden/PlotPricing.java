@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.features.garden.PlotCostTable.Group;
 import io.github.maltenn.skyblockultimate.features.garden.PlotSheet.Cost;
 import io.github.maltenn.skyblockultimate.features.garden.PlotSheet.Entry;
@@ -17,6 +18,10 @@ record PlotPricing(String source, OptionalDouble compost, OptionalDouble bundle,
                 OptionalDouble made, boolean estimated) {}
 
     static PlotPricing read(Prices prices, String source, OptionalDouble own) {
+        // Compost cannot be bought there: the plots cost Compost, no coins.
+        if (prices.valuation() == Valuation.NPC) {
+            return new PlotPricing(source, OptionalDouble.empty(), OptionalDouble.empty(), "fallback", valid(own));
+        }
         var plain = price(prices, source, "COMPOST");
         var direct = price(prices, source, "COMPOST_BUNDLE");
         String kind = source;
