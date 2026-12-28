@@ -114,6 +114,20 @@ class BreakpointsTest {
         assertEquals(16000L, get(Breakpoints.SPEED));
     }
 
+    /** Strong Arm speeds up Mithril too, and only tier 8 has it: nobody below is sent to a menu that has nothing for them. */
+    @Test
+    void mithrilAsksForTheTreeOnlyOnceStrongArmIsWithinReach() {
+        var tier = values.publish(Hotm.TIER);
+        tier.set(7L);
+        cueReady();
+        assertFalse(get(Breakpoints.PARTIAL));
+        tier.set(8L);
+        stats("7,001");
+        game.ticks(2);
+        assertTrue(get(Breakpoints.PARTIAL));
+        assertTrue(card().contains("Open /hotm once"));
+    }
+
     @Test
     void unknownAndInsufficientPower() {
         mine();

@@ -37,7 +37,15 @@ record SpeedReading(long base, long professional, long lapidary, long strongArm)
         boolean gem = row.category() == BlockTable.Category.GEMSTONE;
         return new SpeedReading(base, gem && professional > 0 ? 50 + 5L * professional : 0,
                 gem ? 20L * Math.max(0, lapidary) : 0,
-                row.category() == BlockTable.Category.GLACITE_METAL ? 5L * Math.max(0, strongArm) : 0);
+                dwarvenMetal(row) ? 5L * Math.max(0, strongArm) : 0);
+    }
+
+    /** Mithril, Titanium, Tungsten and Umber, as for Dwarven Metal Fortune: docs/game/mining.md. */
+    static boolean dwarvenMetal(BlockTable.Row row) {
+        return switch (row.category()) {
+            case MITHRIL, TITANIUM, GLACITE_METAL -> true;
+            default -> false;
+        };
     }
 
     long total() {
