@@ -120,7 +120,9 @@ inferno minion fuel cost > items.inferno_minion
 inferno minion profit > items.inferno_minion
 hide recipe book > items.inventory_tidy
 remove green book button > items.inventory_tidy
-wardrobe numbers > items.loadouts
+wardrobe numbers > items.wardrobe
+loadout numbers > items.loadouts
+favorite armor sets > items.wardrobe
 which loadout am i wearing > items.loadouts
 why are items dark in my inventory > items.menu_focus
 grey out items i cant sell > items.menu_focus
@@ -331,7 +333,7 @@ sack chat message > items.sack_changes
 overpriced trade > items.trade_value
 daily npc sales > items.npc_limit
 500m npc limit > items.npc_limit
-wardrobe set numbers > items.loadouts
+wardrobe set numbers > items.wardrobe
 dont drop my items > items.protection
 do i have enough to craft > items.supercraft_max
 cheapest museum donation > items.museum

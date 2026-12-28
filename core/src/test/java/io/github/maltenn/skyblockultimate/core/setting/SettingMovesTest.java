@@ -35,6 +35,45 @@ class SettingMovesTest {
     }
 
     @Test
+    void whatLoadoutsKeptForTheWardrobeMovesThere() {
+        moves("""
+                "items.loadouts.complete":false,"items.loadouts.favourites.armor":"1,4","items.loadouts.favourites.equipment":"2",
+                "items.loadouts.favourites.loadouts":"3"
+                """, """
+                "items.wardrobe.complete":false,"items.wardrobe.favourites.armor":"1,4","items.wardrobe.favourites.equipment":"2",
+                "items.loadouts.favourites.loadouts":"3"
+                """);
+        moves("\"items.loadouts.numbers\":false", """
+                "_moves":1,"items.loadouts.numbers":false,"items.wardrobe.numbers":false
+                """);
+    }
+
+    @Test
+    void whoTurnedLoadoutsOffGetsNoNumbersInTheWardrobe() {
+        moves("\"items.loadouts.enabled\":false", """
+                "_moves":1,"items.loadouts.enabled":false,"items.wardrobe.numbers":false,
+                "items.wardrobe.highlight_equipped":false,"items.wardrobe.complete":false
+                """);
+        // Turned off in this version, it says nothing about the Wardrobe any more.
+        moves("\"_moves\":1,\"items.loadouts.enabled\":false", "\"_moves\":1,\"items.loadouts.enabled\":false");
+        moves("\"_moves\":1,\"items.wardrobe.enabled\":false", "\"_moves\":1,\"items.wardrobe.enabled\":false");
+    }
+
+    @Test
+    void whoHadOnlyLoadoutsKeepsNumbersAndTheListInTheWardrobe() {
+        moves("\"items.wardrobe.enabled\":false,\"items.loadouts.panel_rows\":20", """
+                "_moves":1,"items.wardrobe.enabled":true,"items.loadouts.panel_rows":20,"items.wardrobe.panel_rows":20,
+                "items.wardrobe.view":"all","items.wardrobe.panel":true,"items.wardrobe.hover":false,"items.wardrobe.model":false,
+                "items.wardrobe.page_buttons":false,"items.wardrobe.worn_check":false,"items.wardrobe.hide_empty":false,
+                "items.wardrobe.hide_locked":false
+                """);
+        moves("\"items.wardrobe.enabled\":false,\"items.loadouts.enabled\":false", """
+                "_moves":1,"items.wardrobe.enabled":false,"items.loadouts.enabled":false,"items.wardrobe.numbers":false,
+                "items.wardrobe.highlight_equipped":false,"items.wardrobe.complete":false
+                """);
+    }
+
+    @Test
     void theInventoryThatWasACountStaysOne() {
         moves("\"everyday.inventory_hud.compact\":true", "\"everyday.inventory_hud.look\":\"count\"");
         moves("\"everyday.inventory_hud.compact\":false", "");

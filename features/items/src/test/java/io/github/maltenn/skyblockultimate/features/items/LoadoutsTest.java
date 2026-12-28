@@ -3,12 +3,15 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.SetBookTest.item;
 import static io.github.maltenn.skyblockultimate.features.items.SetBookTest.menu;
 import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.command.Completion;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
 import io.github.maltenn.skyblockultimate.api.command.CompletionSource;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -34,12 +37,14 @@ class LoadoutsTest {
     @TempDir Path folder;
     private ReplayHarness game;
     private Values values;
+    private Loadouts loadouts;
+    private Wardrobe wardrobe;
     private final Map<String, CompletionSource> commands = new HashMap<>();
     private final List<Map<String, Object>> swaps = new ArrayList<>();
 
     private void start(boolean completions) {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().stream().map(this::watched).toArray(ModuleDescriptor[]::new));
         if (completions) {
             game.kernel().services().register(CommandCompletions.class, (command, source) -> {
                 commands.put(command, source);
@@ -52,6 +57,15 @@ class LoadoutsTest {
             if (id.value().equals("loadout.changed")) swaps.add(fields);
         });
         profile("Apple", 1);
+    }
+
+    /** The same modules, with the two features at hand. */
+    private ModuleDescriptor watched(ModuleDescriptor module) {
+        return new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream().map(f -> switch (f.id().value()) {
+            case "items.loadouts" -> new FeatureDescriptor(f.id(), f.scope(), f.rating(), f.enabledByDefault(), () -> loadouts = new Loadouts());
+            case "items.wardrobe" -> new FeatureDescriptor(f.id(), f.scope(), f.rating(), f.enabledByDefault(), () -> wardrobe = new Wardrobe());
+            default -> f;
+        }).toList());
     }
 
     @AfterEach
@@ -111,8 +125,8 @@ class LoadoutsTest {
         equip(3);
         assertTrue(swaps.isEmpty());
         open(menu("wardrobe", 2, item(0, "Necron"), item(36, "Slot 13: Equipped"), item(37, "Slot 14: Locked")));
-        assertEquals(2L, values.get(Loadouts.WARDROBE_PAGE).orElseThrow());
-        assertEquals(1L, values.get(Loadouts.WARDROBE_KNOWN).orElseThrow());
+        assertEquals(2L, values.get(Wardrobe.PAGE).orElseThrow());
+        assertEquals(1L, values.get(Wardrobe.KNOWN).orElseThrow());
         assertEquals(Ui.card(Ui.row("Armor set", "13 · Necron", Tone.NEUTRAL),
                 Ui.row("Loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
     }
@@ -120,7 +134,7 @@ class LoadoutsTest {
     @Test
     void panelAndDecorationsFollowSettingsAndMenuKind() {
         start(true);
-        var feature = (Loadouts) commands.get("wd");
+        var feature = loadouts;
         var recorded = SetBookTest.recorded();
         open(recorded);
         game.kernel().settings().set(Loadouts.PANEL_ROWS, 4L);
@@ -147,29 +161,61 @@ class LoadoutsTest {
         var stats = new Menu("equipment_and_stats", "Your Equipment and Stats", Optional.empty(), 54,
                 List.of(item(36, "Slot 5: Equipped")));
         open(stats);
-        assertEquals(2L, values.get(Loadouts.EQUIPMENT_SLOT).orElseThrow());
-        assertEquals("Necklace", values.get(Loadouts.EQUIPMENT_LABEL).orElseThrow());
+        assertEquals(2L, values.get(Wardrobe.EQUIPMENT_SLOT).orElseThrow());
+        assertEquals("Necklace", values.get(Wardrobe.EQUIPMENT_LABEL).orElseThrow());
         assertEquals(Element.EMPTY, feature.panel(new MenuContents(Optional.of(stats), List.of())));
     }
 
+    private void enable(String feature, boolean on) {
+        game.kernel().settings().set(Setting.toggle(feature + ".enabled", true), on);
+    }
+
+    /** Two menus, two features: each numbers and lists its own sets only, whichever of them is on. */
     @Test
-    void wardrobeTakesOnlySetLists() {
+    void neitherShowsTheSetsOfTheOtherMenu() {
         start(true);
-        var feature = (Loadouts) commands.get("wd");
+        var registry = game.services().slotOverlays();
         for (String type : List.of("wardrobe", "equipment_and_stats")) {
+            enable("items.loadouts", true);
             var selector = item(36, "Slot 3: Equipped");
-            var menu = menu(type, 1, item(0, "Gear"), selector);
+            var menu = menu(type, 1, item(0, "Gear", "Health: +5"), selector);
             open(menu);
             var contents = new MenuContents(Optional.of(menu), List.of());
-            game.kernel().settings().set(Wardrobe.ENABLED, true);
-            assertEquals(Element.EMPTY, feature.panel(contents));
-            var decoration = feature.decorate(selector, menu).orElseThrow();
+            assertEquals(Element.EMPTY, loadouts.panel(contents));
+            enable("items.loadouts", false);
+            var decoration = registry.menuSlotDecoration(selector, menu(type, 1, menu.items().toArray(MenuItem[]::new))).orElseThrow();
             assertEquals("3", decoration.text().orElseThrow());
             assertTrue(decoration.highlight().isPresent());
-            game.kernel().settings().set(Wardrobe.ENABLED, false);
-            assertNotEquals(Element.EMPTY, feature.panel(contents));
-            assertEquals(decoration, feature.decorate(selector, menu).orElseThrow());
+            assertEquals(3L, values.get(type.equals("wardrobe") ? Wardrobe.SLOT : Wardrobe.EQUIPMENT_SLOT).orElseThrow());
+            enable("items.loadouts", true);
+            enable("items.wardrobe", false);
+            assertTrue(registry.menuSlotDecoration(selector, menu(type, 1, menu.items().toArray(MenuItem[]::new))).isEmpty());
+            assertEquals(Element.EMPTY, loadouts.panel(contents));
+            enable("items.wardrobe", true);
         }
+        enable("items.wardrobe", false);
+        var recorded = SetBookTest.recorded();
+        open(recorded);
+        assertNotEquals(Element.EMPTY, loadouts.panel(new MenuContents(Optional.of(recorded), List.of())));
+        assertEquals("7", registry.menuSlotDecoration(recorded.item("Loadout 7").orElseThrow(), recorded)
+                .orElseThrow().text().orElseThrow());
+    }
+
+    /** Before the two were kept apart, Loadouts stored the armor sets of the profile too. */
+    @Test
+    void armorSetsStoredUnderLoadoutsAreNotForgotten() {
+        start(false);
+        var old = new SetBook();
+        old.read(SetBook.Kind.ARMOR, menu("wardrobe", 2, item(0, "Necron"), item(36, "Slot 13: Equipped")));
+        enable("items.loadouts", false);
+        enable("items.wardrobe", false);
+        profile("Banana", 2);
+        // Banana's file as the version before wrote it.
+        game.services().trackers().tracker(Id.of("items.loadouts")).setLabel("sets", old.save());
+        assertTrue(values.get(Wardrobe.SLOT).isEmpty());
+        enable("items.wardrobe", true);
+        assertEquals(13L, values.get(Wardrobe.SLOT).orElseThrow());
+        assertEquals("Necron", values.get(Wardrobe.LABEL).orElseThrow());
     }
 
     @Test
@@ -179,7 +225,7 @@ class LoadoutsTest {
         assertSame(source, commands.get("wardrobe"));
         var query = new CompletionQuery("wd", 0, "", List.of());
         assertEquals(List.of("1", "2", "3"), source.candidates(query).stream().map(Completion::text).toList());
-        game.kernel().settings().set(Loadouts.FAV_ARMOR, "12, junk");
+        game.kernel().settings().set(Wardrobe.FAV_ARMOR, "12, junk");
         open(menu("wardrobe", 2, item(0, "Sorrow"), item(36, "Slot 12: Ready")));
         var first = menu("wardrobe", 1, item(0, "Necron"), item(36, "Slot 1: Equipped"),
                 item(37, "Slot 2: Empty"), item(38, "Slot 3: Ready"), item(39, "Slot 4: Locked"));
@@ -189,10 +235,7 @@ class LoadoutsTest {
         assertTrue(pages.getFirst().boost() > pages.get(1).boost());
         assertTrue(pages.get(1).boost() > pages.get(2).boost());
         assertTrue(source.candidates(new CompletionQuery("wd", 1, "", List.of("2"))).isEmpty());
-        game.kernel().settings().set(Wardrobe.ENABLED, false);
-        var panel = ((Loadouts) source).panel(new MenuContents(Optional.of(first), List.of())).toString();
-        assertTrue(panel.contains("Sorrow") && panel.contains("page 2") && panel.contains("/wd 2 opens page 2"));
-        game.kernel().settings().set(Loadouts.COMPLETE, false);
+        game.kernel().settings().set(Wardrobe.COMPLETE, false);
         assertTrue(source.candidates(query).isEmpty());
         game.accept(new Facts.Location("mini1", "LOBBY", null, null, null));
         assertTrue(commands.isEmpty());

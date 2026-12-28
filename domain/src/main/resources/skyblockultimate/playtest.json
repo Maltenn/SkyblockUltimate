@@ -1495,7 +1495,7 @@
         },
         {
           "id": "wardrobe",
-          "title": "Wardrobe overview",
+          "title": "Wardrobe",
           "where": "Anywhere",
           "todo": [
             "Type /wardrobe and visit every page once",
@@ -1522,8 +1522,7 @@
             "item-wardrobe"
           ],
           "enable": [
-            "items.wardrobe",
-            "items.loadouts"
+            "items.wardrobe"
           ]
         },
         {

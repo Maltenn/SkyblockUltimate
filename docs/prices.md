@@ -228,7 +228,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
-| [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, worn mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
@@ -425,22 +425,25 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 
 ## Wardrobe and loadouts (#337)
 
-Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
-`items.loadouts` remembers each set by the number in its name and takes the page from the
-menu title. The list beside the menu includes other pages (`p2` means page 2, and the worn and favorite sets say so after their name). Armor and
+**Two menus, two features (Marc, 2026-12-28).** `/wardrobe` holds armor and equipment sets and belongs to `items.wardrobe`;
+`/loadouts` changes everything at once and belongs to `items.loadouts`. Each numbers, marks and lists the sets of its own menu
+only, whether the other is on or off. Until #1577 Loadouts did the numbers of both and listed armor sets while the Wardrobe was off.
+
+Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once. Both features
+remember each set by the number in its name and take the page from the menu title (`SetShelf`). Armor and
 equipment labels use the top piece in the column. Loadouts show the helmet and pet without
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
-the wardrobe.
+the wardrobe while the Wardrobe's own list is off.
 
-The equipped set is tinted and favourites have gold numbers. Locked and uncustomized slots
-get no number. The Loadout HUD shows the last known armor number and piece, then the loadout
-number and pet (or its label). It wakes after slot changes and on the HUD details key.
+The worn set is tinted and favorites have gold numbers. Locked and uncustomized slots
+get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the loadout
+number and pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
 These are last-seen readings per profile, retained across restarts. A change outside these
 menus can leave them out of date.
 
 Type `/wd ` or `/wardrobe ` to see page suggestions, initially 1–3. Each tooltip lists up to
 three labels and a count of remaining sets. The equipped page ranks first, then pages with
-favourites. The armor panel also suggests the first favourite on another page. Direct page
+favorites. Direct page
 opening still needs a live check.
 
 ### Values and triggers
@@ -460,10 +463,15 @@ first number, restoring a profile and the first reading of each menu after a swi
 
 ### Settings
 
-Under `items.loadouts`, `numbers`, `highlight_equipped`, `panel` and `complete` default to on. The
-Loadout card starts hidden: add it in the HUD editor. `panel_rows` defaults to 12 (4–27), with a count for omitted rows. Set
-`favourites.armor`, `favourites.equipment` and `favourites.loadouts` to comma-separated
+`numbers` and `highlight_equipped` stand under both features, each for its own menu, and default to on. Under `items.loadouts`,
+`panel` lists the loadouts and `panel_rows` defaults to 12 (4–27), with a count for omitted rows. The card starts hidden: add it
+in the HUD editor. `items.wardrobe.complete` suggests the pages for `/wd`. Set `items.wardrobe.favourites.armor`,
+`items.wardrobe.favourites.equipment` and `items.loadouts.favourites.loadouts` to comma-separated
 absolute numbers such as `1,4,12`. They start empty. Invalid entries are ignored.
+
+An older settings file keeps its effect (`SettingMoves`): favorites and `complete` move to the Wardrobe; numbers or marks that were off, or
+Loadouts switched off, stay off in the Wardrobe; who had only Loadouts on gets the Wardrobe with numbers, marks and the plain list alone.
+Armor sets that Loadouts had stored are read from there once.
 
 ### Keys
 
@@ -490,14 +498,15 @@ Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages 
 A replacement screen remains out of scope. Number keys that click slots stay excluded under
 [the menu interaction rules](research/hypixel-rules.md).
 
-## Wardrobe overview (items.wardrobe)
+<a id="wardrobe-overview-itemswardrobe"></a>
+
+## Wardrobe (items.wardrobe)
 
 Visit each Armor Sets and Equipment Sets page once. The mod remembers four pieces per column
 on each profile across restarts. It reads selectors through SetBook and pairs SkyBlock items in
 slot order, accepting only matching IDs. The side list shows icons, a short name, estimated coins,
-a green check for equipped sets, a star for favourites and page tags. It takes over both lists from
-`items.loadouts`. Disable the feature to restore those lists. Loadouts retains its own menu list,
-slot numbers, tint, HUD, completions and menu triggers.
+a green check for equipped sets, a star for favourites and page tags.
+Slot numbers, the worn mark and the page suggestions for `/wd` are described [above](#wardrobe-and-loadouts-337).
 
 Hover a dye or piece to compare the column with the equipped set. The card lists piece prices,
 total, Health, Defense, Strength, Crit Damage, Intelligence and two more stats by magnitude.
@@ -536,8 +545,7 @@ intermediate mixes and establishing a fresh baseline after activation, profile o
 
 Under `items.wardrobe`, `panel`, `hide_empty`, `hide_locked`, `hover`, `model`, `stats`, `values`,
 `page_buttons` and `worn_check` default on. `panel_rows` defaults to 12 (4–27).
-`favourites_first` defaults off and uses `items.loadouts.favourites.armor` and
-`items.loadouts.favourites.equipment`.
+`favourites_first` defaults off and uses `favourites.armor` and `favourites.equipment`.
 
 **Not verified yet.** Check direct page commands, Empty and Locked names, Equipment Sets contents,
 price and stat accuracy, custom heads on the model, hand swaps and tooltip clearance in the Hub wardrobe playtest.

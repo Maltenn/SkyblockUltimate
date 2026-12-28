@@ -36,6 +36,17 @@ final class SettingMoves {
     private static final Map<String, String> CROWDS = Map.of("crowd", "crowd", "crowd_fishing", "crowd_fishing",
             "keep_players", "keep_players", "hook_particle_radius", "hook_particle_radius", "measure", "measure",
             "linger_seconds", "linger_seconds", "bobbers", "other_bobbers", "chum", "chum", "particle_ids", "particle_ids");
+    /** The Wardrobe and Loadouts are two menus. What each does was not kept apart before {@link #WARDROBE_APART}. */
+    private static final String LOADOUTS = "items.loadouts.", WARDROBE = "items.wardrobe.";
+    private static final List<String> TO_WARDROBE = List.of("complete", "favourites.armor", "favourites.equipment");
+    /**
+     * How far a settings file has come with moves that cannot tell from an id whether they were made: that id is still in
+     * use. The file says so only where such an id is in it. Older versions skip the key, because it is no id.
+     */
+    static final String DONE_KEY = "_moves";
+    private static final int WARDROBE_APART = 1, DONE = WARDROBE_APART;
+    private static final List<String> STILL_USED = List.of(LOADOUTS + "enabled", LOADOUTS + "numbers",
+            LOADOUTS + "highlight_equipped", WARDROBE + "enabled");
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
@@ -46,8 +57,20 @@ final class SettingMoves {
         this.saved = saved;
     }
 
+    /** What a settings file needs. */
+    static void file(Map<Id, JsonElement> saved, int done) {
+        if (done < WARDROBE_APART) new SettingMoves(saved).wardrobeApart();
+        apply(saved);
+    }
+
+    /** What to write as {@link #DONE_KEY}, 0 for nothing. */
+    static int done(Map<Id, JsonElement> saved) {
+        return STILL_USED.stream().anyMatch(id -> saved.containsKey(id(id))) ? DONE : 0;
+    }
+
     static void apply(Map<Id, JsonElement> saved) {
         var moves = new SettingMoves(saved);
+        moves.wardrobe();
         moves.lowAir();
         moves.nameTags();
         moves.breakerSlot();
@@ -167,6 +190,9 @@ final class SettingMoves {
         CROWDS.forEach((from, to) -> {
             if (old.containsKey(id(CROWD + from)) && !old.containsKey(id(CLUTTER + to))) take(CLUTTER + to);
         });
+        for (String key : TO_WARDROBE) {
+            if (old.containsKey(id(LOADOUTS + key)) && !old.containsKey(id(WARDROBE + key))) take(WARDROBE + key);
+        }
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -307,6 +333,39 @@ final class SettingMoves {
             put(CLUTTER + "particle_ids", new JsonPrimitive(own == null || own.isBlank() ? p.getAsString() : own + "," + p.getAsString()));
         }
         old.forEach((to, value) -> put(CLUTTER + to, value));
+    }
+
+    /** Favorite sets and the pages for /wd stood under Loadouts, but are the Wardrobe's. */
+    private void wardrobe() {
+        for (String key : TO_WARDROBE) {
+            JsonElement value = take(LOADOUTS + key);
+            if (value != null) saved.putIfAbsent(id(WARDROBE + key), value);
+        }
+    }
+
+    /**
+     * Loadouts put its numbers and marks on the sets of the Wardrobe too, and listed them while the Wardrobe was off. Now
+     * each does its own menu. Who had turned something off there does not get it back, and who had only Loadouts on keeps
+     * numbers, marks and the plain list in the Wardrobe, without what the Wardrobe has beyond that.
+     */
+    private void wardrobeApart() {
+        boolean loadouts = on(LOADOUTS + "enabled", true), any = false;
+        for (String key : List.of("numbers", "highlight_equipped", "complete")) {
+            boolean did = loadouts && on(LOADOUTS + key, true);
+            if (!did) saved.putIfAbsent(id(WARDROBE + key), new JsonPrimitive(false));
+            any |= did;
+        }
+        boolean listed = loadouts && on(LOADOUTS + "panel", true);
+        if (on(WARDROBE + "enabled", true) || !any && !listed) return;
+        put(WARDROBE + "enabled", new JsonPrimitive(true));
+        for (String more : List.of("hover", "model", "page_buttons", "worn_check", "hide_empty", "hide_locked")) {
+            put(WARDROBE + more, new JsonPrimitive(false));
+        }
+        put(WARDROBE + "view", new JsonPrimitive("all"));
+        put(WARDROBE + "panel", new JsonPrimitive(listed));
+        JsonElement rows = saved.get(id(LOADOUTS + "panel_rows"));
+        if (rows == null) take(WARDROBE + "panel_rows");
+        else put(WARDROBE + "panel_rows", rows);
     }
 
     /** A code or a file made by hand can hold anything. */
