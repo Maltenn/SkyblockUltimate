@@ -356,6 +356,10 @@
           "max": 100,
           "step": 5,
           "unit": "%"
+        },
+        {
+          "name": "Holiday card edges",
+          "setting": "appearance.style.season"
         }
       ]
     },
@@ -478,15 +482,15 @@
           "picture": "xp",
           "options": [
             {
-              "name": "Minecraft",
-              "set": {
-                "appearance.game_ui.xp_bar": "game"
-              }
-            },
-            {
               "name": "Matching",
               "set": {
                 "appearance.game_ui.xp_bar": "matching"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.xp_bar": "game"
               }
             }
           ]
@@ -496,15 +500,15 @@
           "picture": "hotbar",
           "options": [
             {
-              "name": "Minecraft",
-              "set": {
-                "appearance.game_ui.hotbar": "game"
-              }
-            },
-            {
               "name": "Slab",
               "set": {
                 "appearance.game_ui.hotbar": "slab"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.hotbar": "game"
               }
             }
           ]
@@ -831,6 +835,60 @@
       ]
     },
     {
+      "id": "way",
+      "name": "Showing the way",
+      "controls": [
+        {
+          "name": "Guide line",
+          "picture": "guide",
+          "options": [
+            {
+              "name": "Dots",
+              "set": {
+                "appearance.style.guide_line": "dots"
+              }
+            },
+            {
+              "name": "Line",
+              "set": {
+                "appearance.style.guide_line": "line"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Next step in a dungeon",
+          "picture": "next",
+          "options": [
+            {
+              "name": "Waypoint",
+              "set": {
+                "dungeons.copilot.style": "waypoint"
+              }
+            },
+            {
+              "name": "Role strip",
+              "set": {
+                "dungeons.copilot.style": "role_strip"
+              }
+            },
+            {
+              "name": "Arrow block",
+              "set": {
+                "dungeons.copilot.style": "arrow_block"
+              }
+            },
+            {
+              "name": "Card",
+              "set": {
+                "dungeons.copilot.style": "card"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "screens",
       "name": "Title and settings",
       "controls": [
@@ -964,7 +1022,7 @@
               }
             },
             {
-              "name": "Color-blind safe",
+              "name": "Safe",
               "set": {
                 "appearance.style.safe_colors": true
               }
@@ -1027,7 +1085,9 @@
       {"setting": "appearance.style.setting_rows", "bits": 2, "values": ["branch", "block"]},
       {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
       {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
-      {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]}
+      {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
+      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
+      {"setting": "appearance.style.season", "bits": 1}
     ]
   }
 }

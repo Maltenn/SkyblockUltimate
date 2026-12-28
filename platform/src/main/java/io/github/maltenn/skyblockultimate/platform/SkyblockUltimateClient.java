@@ -354,6 +354,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     recentProblems.add("settings", "persistence", problem);
                     LOG.warn("Skyblock Ultimate: {}", problem);
                 });
+        io.github.maltenn.skyblockultimate.platform.ui.Looks.underlay(kernel.settings());
         SettingsPersistence.LoadResult loaded = settingsFile.load();
         LOG.info("Skyblock Ultimate settings: {}", loaded);
         // Whoever has a settings file or a HUD of their own keeps what they see; only a new player starts on Everything.

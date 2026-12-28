@@ -19,6 +19,8 @@ import io.github.maltenn.skyblockultimate.core.alert.NoticeSample;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
 import io.github.maltenn.skyblockultimate.core.hud.MomentMotion;
+import io.github.maltenn.skyblockultimate.core.hud.Season;
+import io.github.maltenn.skyblockultimate.core.hud.SeasonEdge;
 import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
@@ -56,6 +58,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -123,6 +126,7 @@ public final class TourStage {
     private final StatBars.Bar health = new StatBars.Bar(true);
     private final StatBars.Bar mana = new StatBars.Bar(false);
     private final StatBars.Bar tileHealth = new StatBars.Bar(true);
+    private final SeasonEdge edges = new SeasonEdge();
     private final NpcDialogue dialogue = new NpcDialogue();
     private GuiGraphicsExtractor graphics;
     private MinecraftPainter out;
@@ -300,6 +304,15 @@ public final class TourStage {
             Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);
             out.pushTransform(8, Math.round(y), scale);
             list.replay(out);
+            if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
+                // Outside the holidays the snow stands for them all.
+                Season season = Season.on(LocalDate.now());
+                boolean badge = look == CardLook.BADGE;
+                float inset = badge ? CardLook.BADGE_OUT : 0;
+                out.pushTransform(inset, inset, 1);
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width() - inset, i == 0 ? 7 : 4 + inset, badge, i);
+                out.popTransform();
+            }
             out.popTransform();
             y += (size.height() + 5) * scale;
         }
@@ -721,7 +734,7 @@ public final class TourStage {
 
     private void rows(String design, float x, float y, float width) {
         DrawList list = new DrawList();
-        SettingsPage.rowsSample(list, new UiContext(MEASURE, Themes.blocky(theme), host.clock(), new Clipboard.InMemory()),
+        SettingsPage.rowsSample(list, new UiContext(MEASURE, Themes.blocky(theme), host.clock(), new Clipboard.Memory()),
                 design.equals("block"), width);
         out.pushTransform(x, y, 1);
         list.replay(out);

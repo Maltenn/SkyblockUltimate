@@ -5,10 +5,11 @@ import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
-import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
+import io.github.maltenn.skyblockultimate.features.dungeons.DungeonCopilot;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -141,7 +142,9 @@ public final class Looks {
         Map<String, Setting<?>> known = known();
         for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
                 Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
-                AlertCenter.CARDS, AlertCenter.DESIGN, CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
+                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, DungeonCopilot.STYLE,
+                CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,
+                MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);
         }
         INVENTORY_SETTINGS.forEach(setting -> known.put(setting.id().value(), setting));

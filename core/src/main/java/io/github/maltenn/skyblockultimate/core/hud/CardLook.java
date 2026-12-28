@@ -40,7 +40,7 @@ public enum CardLook {
     private static final float RING_ICON = 12;
     private static final float BADGE_ICON = 12;
     /** How far the badge stands out of the card, to the left and up. */
-    static final float BADGE_OUT = 5;
+    public static final float BADGE_OUT = 5;
     private static final BoxStyle BADGE_ROOM = BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0));
     private static final float BIG = 1.6f;
     /** Scaled text sits high on its line; this puts it back in the middle between the edge and its word. */
