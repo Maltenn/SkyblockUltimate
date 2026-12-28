@@ -18,6 +18,9 @@ public interface Alerts {
      * picture at the edge of the screen for {@code seconds}, so it never covers the crosshair. Use
      * {@link #title} for something the player must act on this second.
      *
+     * <p>These cards are off until the player turns small notices on. The news is then one quiet line in chat, and
+     * nothing at all when chat already says it: a line of the server, or one this feature writes in the same tick.
+     *
      * @param itemId the picture, such as {@code minecraft:chest}
      * @param text what happened; a part after {@code " · "} becomes the card's second line
      */
@@ -72,7 +75,11 @@ public interface Alerts {
     default void settled(String key) {
     }
 
-    /** Local only. Shows a stacking card for {@code seconds}, falling back to a chat line. */
+    /**
+     * Local only. Shows a stacking card for {@code seconds}, falling back to a chat line. Only for a card the player
+     * asked for by name, such as a chat line sent there: it shows also while small notices are off. News is a
+     * {@link #notice}.
+     */
     @Experimental
     default void toast(String title, String text, double seconds) {
         chat(title.isEmpty() ? text : title + ": " + text);

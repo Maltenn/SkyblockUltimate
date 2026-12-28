@@ -92,7 +92,9 @@ What a feature may do before the player asked for anything:
 
 1. **Banner in the middle, with or without a sound:** only when the player loses something within about 15 seconds by
    not reacting, or started the timer themselves. Rare drops belong to `everyday.chat_alerts` and the collection log.
-2. **Ready, finished, full, low:** a small notice or line, at most a soft sound, once.
+2. **Ready, finished, full, low:** a small notice or line, at most a soft sound, once. Small notices are off until the player
+   turns them on (`appearance.notices.show`): `Alerts.notice` then writes one gray chat line, or nothing when chat has just said
+   it. Do not add a chat line of your own beside a notice. `Alerts.toast` is only for a card the player asked for by name.
 3. **Hypixel already says it in chat or on screen:** nothing more by default.
 4. **Cards on by default** show what is happening now and leave when it stops. Session statistics (profit, rates,
    records, weights, histories) start hidden and are added in the HUD editor.

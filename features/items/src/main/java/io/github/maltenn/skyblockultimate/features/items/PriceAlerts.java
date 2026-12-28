@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.AlertList.Alert;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -110,7 +111,7 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         var text = new StringJoiner(" · ");
         reached.stream().limit(2).forEach(text::add);
         if (reached.size() > 2) text.add("+" + (reached.size() - 2) + " more");
-        alerts.toast("Price alert", text.toString(), 6);
+        alerts.notice(Ui.COIN, "Price alert · " + text, 6);
         alerts.sound(Alerts.Sound.PING);
     }
 

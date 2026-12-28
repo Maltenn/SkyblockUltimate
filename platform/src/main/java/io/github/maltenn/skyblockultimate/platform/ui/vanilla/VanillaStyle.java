@@ -43,6 +43,9 @@ public final class VanillaStyle {
     public static final Setting<Boolean> TOOLTIPS = Setting.toggle("appearance.game_ui.tooltips", true);
     public static final Setting<Boolean> CHAT = Setting.toggle("appearance.game_ui.chat", true);
     public static final Setting<Boolean> TAB_LIST = Setting.toggle("appearance.game_ui.tab_list", true);
+    /** How the list is laid out: players and sections in two halves, a strip down the left edge, or three large numbers. */
+    public static final Setting<String> TAB_DESIGN = Setting.choice("appearance.game_ui.tab_design", "halves", "halves",
+            "strip", "numbers").onlyIf(TAB_LIST);
     /** Hypixel's tab list header and footer (ads, store links): hidden by default (9.8). */
     public static final Setting<Boolean> TAB_HEADER = Setting.toggle("appearance.game_ui.tab_header", false);
     /**
@@ -57,7 +60,8 @@ public final class VanillaStyle {
     /** Tight rows and columns, for a list that covers less of the screen. */
     public static final Setting<Boolean> TAB_NARROW = Setting.toggle("appearance.game_ui.tab_narrow", false);
     /** The side the players stand on. */
-    public static final Setting<String> TAB_PLAYERS = Setting.choice("appearance.game_ui.tab_players", "left", "left", "right");
+    public static final Setting<String> TAB_PLAYERS = Setting.choice("appearance.game_ui.tab_players", "left", "left", "right")
+            .onlyIf(TAB_DESIGN, "halves");
     /** The scoreboard as a HUD card; off is "vanilla scoreboard" (9.9). */
     public static final Setting<Boolean> SCOREBOARD = Setting.toggle("appearance.game_ui.scoreboard", true);
     /** Hypixel's "SKYBLOCK" title over the scoreboard: hidden by default. */
@@ -85,6 +89,9 @@ public final class VanillaStyle {
     /** The hotbar: one block like the cards with a bright selected slot, or the game's own (round 17). */
     public static final Setting<String> HOTBAR = Setting.choice("appearance.game_ui.hotbar", "slab", "game", "slab");
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
+    /** Where a boss bar's name and value stand: over a thin bar, or on a taller one. */
+    public static final Setting<String> BOSS_BAR_DESIGN = Setting.choice("appearance.game_ui.boss_bar_design", "above",
+            "above", "inside").onlyIf(BOSS_BAR);
     /**
      * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:
      * "potion effects never displayed"): off by default in every look, Classic included.
@@ -94,10 +101,10 @@ public final class VanillaStyle {
     public static final Setting<Boolean> ORIGINAL_COLORS = Setting.toggle("appearance.game_ui.original_colors", false);
 
     static final Id FEATURE = Id.of("appearance.game_ui");
-    private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
+    private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_DESIGN, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
             TAB_LEVELS, TAB_HEADS, TAB_NARROW, TAB_PLAYERS, SCOREBOARD,
-            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, XP_BAR, HOTBAR,
-            POTION_EFFECTS, ORIGINAL_COLORS);
+            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR,
+            BOSS_BAR_DESIGN, XP_BAR, HOTBAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {

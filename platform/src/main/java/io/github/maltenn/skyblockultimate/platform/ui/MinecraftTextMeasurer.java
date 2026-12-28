@@ -20,7 +20,7 @@ public final class MinecraftTextMeasurer implements TextMeasurer {
 
     @Override
     public float width(String text, TextStyle style) {
-        Font font = Minecraft.getInstance().font;
+        Font font = font();
         if (font == null || text.isEmpty()) {
             return text.length() * 6f * style.scale();
         }
@@ -32,9 +32,15 @@ public final class MinecraftTextMeasurer implements TextMeasurer {
         return width * style.scale();
     }
 
+    /** The game's font, or null while there is none: before the first resources, and in a test without the game. */
+    private static Font font() {
+        Minecraft client = Minecraft.getInstance();
+        return client == null ? null : client.font;
+    }
+
     @Override
     public float lineHeight() {
-        Font font = Minecraft.getInstance().font;
+        Font font = font();
         return font == null ? DEFAULT_LINE_HEIGHT : font.lineHeight;
     }
 

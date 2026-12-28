@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.StandardServices;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.ChatLine;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
@@ -63,6 +64,7 @@ public final class ReplayHarness {
     private final GameSession session;
     private final Scene scene = new Scene();
     private final List<String> said = new ArrayList<>();
+    private final List<String> newsInChat = new ArrayList<>();
     private int profileFrom;
     private long tick;
 
@@ -147,6 +149,11 @@ public final class ReplayHarness {
                 @Override
                 public void notice(String text) {
                     alerts.add("title " + text);
+                }
+
+                @Override
+                public void news(ChatLine line) {
+                    newsInChat.add(line.feature() + ": " + line.text());
                 }
             });
             standard.alerts().log().listen(entry -> {
@@ -247,6 +254,15 @@ public final class ReplayHarness {
         return List.copyOf(said);
     }
 
+    /**
+     * The news that became a quiet chat line, as "feature: words". By default small notices are off and all news
+     * goes there, except what the feature already wrote into chat itself. {@link #alerts()} names every piece of news
+     * as "title ...", whichever way the player reads it.
+     */
+    public List<String> newsInChat() {
+        return List.copyOf(newsInChat);
+    }
+
     /** The line a feature said last, also while the one before it is still on screen. */
     public String lastLine() {
         return said.stream().filter(entry -> entry.contains(" line: "))
@@ -340,6 +356,7 @@ public final class ReplayHarness {
     public void forgetWhatWasSaid() {
         alerts.clear();
         said.clear();
+        newsInChat.clear();
         hovers.clear();
         profileFrom = 0;
     }

@@ -63,7 +63,12 @@ public interface ClientOutput {
     default void attention() {
     }
 
-    /** A notice was raised. Its card is a HUD widget and needs nothing from here; the replay harness listens. */
+    /** News in place of its card, while small notices are off: a line that stays out of the way. */
+    default void news(ChatLine line) {
+        write(line);
+    }
+
+    /** News was raised, whichever way the player reads it. The replay harness listens. */
     default void notice(String text) {
     }
 

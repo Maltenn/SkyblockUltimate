@@ -592,6 +592,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     .notice("PET:GUARDIAN", "Guardian", 2);
             return learned;
         }));
+        check("news makes no card until small notices are on", context.computeOnClient(client ->
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                        .get(Id.of("sbu.alert.toast_0")).isEmpty()));
+        context.runOnClient(client -> {
+            mod.kernel().settings().override(io.github.maltenn.skyblockultimate.core.alert.AlertCenter.CARDS, true);
+            mod.services().alerts().notice("PET:GUARDIAN", "Guardian of the pet", 2);
+        });
         context.waitTicks(10);
         check("a mark behind the player is not built", WorldShapeRenderer.unseen() >= 1);
         frameShot(context, "sbu-gametest-near-label-and-pet");
@@ -599,7 +606,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             near.close();
             return null;
         });
-        context.waitTicks(60); // the pop-up is gone before the editor checks which cards overlap
+        context.waitTicks(60); // the small notice is gone before the editor checks which cards overlap
+        context.runOnClient(client -> mod.kernel().settings().clearOverride(
+                io.github.maltenn.skyblockultimate.core.alert.AlertCenter.CARDS));
         WorldShapeRenderer.drawAnywhere = false;
     }
 
@@ -3705,6 +3714,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         String tabAgain = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.report());
         check("with no choice the tab list is what it was: " + tabAgain, tabAgain.equals(tabDefault));
+        for (String design : List.of("strip", "numbers", "halves")) {
+            context.runOnClient(client -> mod().kernel().settings().set(VanillaStyle.TAB_DESIGN, design));
+            context.waitTicks(10);
+            String drawn = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.drawnDesign());
+            check("the tab list draws as " + design + ": " + drawn, drawn.equals(design));
+            context.takeScreenshot("sbu-gametest-ui-tablist-" + design);
+        }
+        context.runOnClient(client -> mod().kernel().settings().reset(VanillaStyle.TAB_DESIGN));
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.computeOnClient(client -> {
             removeTabEntries(client, fakes);
@@ -5680,8 +5697,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 client.gui.screen() instanceof net.minecraft.client.gui.screens.options.OptionsScreen));
         context.takeScreenshot("sbu-menus-options-title");
         check("the menu backdrop and list separators drew in our look", VanillaSkin.fired(VanillaSkin.Hook.BACKDROP));
+        for (String design : List.of("row", "words")) {
+            context.runOnClient(client -> mod.kernel().settings().override(Appearance.TITLE_BUTTONS, design));
+            context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
+            context.waitTicks(15);
+            String apart = context.computeOnClient(client -> titleProblem(client.gui.screen(), design));
+            check("every title button stands on the screen by itself as " + design + ": " + apart, apart.isEmpty());
+            context.takeScreenshot("sbu-menus-title-" + design);
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            context.waitTicks(8);
+            check("Tab reaches a button as " + design, context.computeOnClient(client ->
+                    client.gui.screen().getFocused() instanceof net.minecraft.client.gui.components.AbstractWidget));
+            context.takeScreenshot("sbu-menus-title-" + design + "-keyboard");
+            clickWidget(context, "menu.options");
+            check("clicking Options opens the options as " + design, context.computeOnClient(client ->
+                    client.gui.screen() instanceof net.minecraft.client.gui.screens.options.OptionsScreen));
+        }
+        context.runOnClient(client -> mod.kernel().settings().clearOverride(Appearance.TITLE_BUTTONS));
         context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
         context.waitTicks(5);
+    }
+
+    /** What is wrong with where the title screen's buttons stand, or "". */
+    private static String titleProblem(net.minecraft.client.gui.screens.Screen screen, String design) {
+        List<net.minecraft.client.gui.components.AbstractWidget> shown = new ArrayList<>();
+        for (var child : screen.children()) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget w && w.isVisible()) {
+                shown.add(w);
+            }
+        }
+        var single = widget(screen, "menu.singleplayer");
+        var quit = widget(screen, "menu.quit");
+        if (single == null || quit == null || (single.getY() == quit.getY()) != design.equals("row")) {
+            return "not laid out as " + design;
+        }
+        for (var a : shown) {
+            if (a.getX() < 0 || a.getY() < 0 || a.getRight() > screen.width || a.getBottom() > screen.height) {
+                return a.getMessage().getString() + " is off the screen";
+            }
+            for (var b : shown) {
+                if (a != b && a.getX() < b.getRight() && b.getX() < a.getRight() && a.getY() < b.getBottom() && b.getY() < a.getBottom()) {
+                    return a.getMessage().getString() + " lies on " + b.getMessage().getString();
+                }
+            }
+        }
+        return "";
     }
 
     private void guideLine(ClientGameTestContext context, SkyblockUltimateClient mod) {

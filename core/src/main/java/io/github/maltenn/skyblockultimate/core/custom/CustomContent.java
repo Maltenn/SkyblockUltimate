@@ -704,6 +704,12 @@ public final class CustomContent {
         else alerts.chat(text);
     }
 
+    /** The small notice of a rule shows also while those of the features are off: the player made it. */
+    private void picture(String icon, String text, int seconds) {
+        if (alerts instanceof AlertCenter center) center.card(icon, text, seconds);
+        else alerts.notice(icon, text, seconds);
+    }
+
     private void act(Rule rule, Function<String, Object> lookup, Consumer<SoundChoice> sound) {
         var look = rule.look();
         int seconds = look.seconds() > 0 ? look.seconds() : 3;
@@ -717,7 +723,7 @@ public final class CustomContent {
             int stays = look.seconds() > 0 ? look.seconds() : 5;
             if (look.icon().isEmpty()) alerts.toast(heading, text, stays);
             // A picture card splits its text at the first dot.
-            else alerts.notice(look.icon(), heading.replace(" · ", " ") + (text.isBlank() ? "" : " · " + text), stays);
+            else picture(look.icon(), heading.replace(" · ", " ") + (text.isBlank() ? "" : " · " + text), stays);
         });
     }
 

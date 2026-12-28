@@ -42,6 +42,10 @@ class FirstHoursTest {
             if (seen.count("banner") > 0) {
                 problems.add(name + ": a banner in quiet play " + seen.said());
             }
+            // Small notices are off until the player wants them (Marc, round 17); their news is a gray line in chat.
+            if (seen.perCard().containsKey("sbu.alert.toast")) {
+                problems.add(name + ": a small notice by default, " + seen.words().get("sbu.alert.toast"));
+            }
             seconds += seen.seconds();
             crowded += seen.over(MOST_CARDS - 1) * seen.seconds();
             said += seen.said().size();

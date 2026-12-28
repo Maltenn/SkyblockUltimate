@@ -393,4 +393,55 @@ class AlertCenterTest {
         assertEquals(Optional.empty(), values.get(AlertCenter.TITLE));
         assertEquals(0, scheduler.pending());
     }
+
+    private List<String> quiet() {
+        List<String> news = new ArrayList<>();
+        alerts.setNotices(() -> false, () -> false);
+        alerts.setOutput(new ClientOutput() {
+            @Override public void chat(String text) {}
+            @Override public void sound(Alerts.Sound sound) {}
+            @Override public void news(ChatLine line) { news.add(line.feature() + ": " + line.text()); }
+        });
+        return news;
+    }
+
+    @Test
+    void newsGoesToChatWhileSmallNoticesAreOff() {
+        List<String> news = quiet();
+        alerts.forFeature(Id.of("mining.forge")).notice("minecraft:furnace", "Forge ready · Titanium Plate", 5);
+        assertEquals(Optional.empty(), values.get(AlertCenter.SLOTS.getFirst()));
+        advance(1);
+        assertEquals(List.of("mining.forge: Forge ready · Titanium Plate"), news);
+        assertEquals(Optional.empty(), values.get(AlertCenter.SLOTS.getFirst()));
+        assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void chatSaysItOnce() {
+        List<String> news = quiet();
+        var forge = alerts.forFeature(Id.of("mining.forge"));
+        forge.notice("minecraft:furnace", "Forge ready · Titanium Plate", 5);
+        forge.chat("The Forge is done with your Titanium Plate");
+        advance(1);
+        assertEquals(List.of(), news, "the feature wrote it itself");
+        alerts.heard("[Auction] Someone bought Hyperion for 912,000,000 coins CLICK");
+        alerts.forFeature(Id.of("everyday.auctions")).notice("HYPERION", "Hyperion bought · 912M", 5);
+        advance(1);
+        assertEquals(List.of(), news, "the server said it");
+        alerts.forFeature(Id.of("everyday.auctions")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 5);
+        advance(1);
+        assertEquals(1, news.size(), "that is other news");
+    }
+
+    @Test
+    void whatThePlayerAskedACardForStillShows() {
+        List<String> news = quiet();
+        alerts.toast("Guild", "+70 Event EXP", 2);
+        alerts.card("minecraft:chest", "My rule · Inventory full", 2);
+        advance(1);
+        assertEquals("My rule", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().title());
+        assertEquals("Guild", values.get(AlertCenter.SLOTS.get(1)).orElseThrow().title());
+        assertEquals(List.of(), news);
+        assertEquals(false, AlertCenter.CARDS.defaultValue());
+    }
 }

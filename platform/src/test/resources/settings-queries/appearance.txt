@@ -33,3 +33,13 @@ compact tab list > appearance.game_ui
 hide tab section > appearance.game_ui
 change xp bar style > appearance.game_ui
 hotbar style > appearance.game_ui
+
+tab list design > appearance.game_ui
+three numbers > appearance.game_ui
+boss bar design > appearance.game_ui
+turn on popups > appearance.style
+small notices > appearance.style
+toast notifications > appearance.style
+settings rows > appearance.style
+title screen buttons > appearance.style
+main menu layout > appearance.style
