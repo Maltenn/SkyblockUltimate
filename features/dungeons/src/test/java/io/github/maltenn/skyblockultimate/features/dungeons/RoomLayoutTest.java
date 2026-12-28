@@ -36,6 +36,17 @@ class RoomLayoutTest {
         }
     }
 
+    /** Whatever stands in the middle goes around it, or it could end up over the crosshair. */
+    @Test
+    void theArrowToTheNextStepStaysBelowTheCrosshair(@TempDir Path folder) {
+        var hud = dungeonHud(folder);
+        for (int scale = 2; scale <= 4; scale++) {
+            Rect arrow = layout(hud, Set.of(), scale).get(Id.of("dungeons.copilot_aim"));
+            assertEquals(1080 / scale / 2f + 15, arrow.y(), "GUI scale " + scale);
+            assertEquals(1920 / scale / 2f, arrow.x() + arrow.width() / 2, "GUI scale " + scale);
+        }
+    }
+
     private static HudRuntime dungeonHud(Path folder) {
         var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new GeneratedModule().modules().getFirst());
         game.accept(new Facts.HypixelHello("PRODUCTION"));

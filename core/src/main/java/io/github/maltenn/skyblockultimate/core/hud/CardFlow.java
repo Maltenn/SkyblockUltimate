@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -70,6 +71,14 @@ public final class CardFlow {
             case HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR -> true;
             default -> false;
         };
+    }
+
+    /**
+     * Whether a card belongs to the crosshair, such as the arrow to the next step: it never makes room, because every step
+     * aside could put it over what the player aims at. The others go around it.
+     */
+    public static boolean aimed(Placement placement) {
+        return placement.target() instanceof Placement.Target.Screen && placement.at() == Anchor.CENTER;
     }
 
     /**
