@@ -43,7 +43,9 @@ public enum CardLook {
     static final float BADGE_OUT = 5;
     /** A docked badge: the icon at the panel's corner, the rows beside it. */
     private static final float DOCKED_GAP = 5;
-    private static final Insets DOCKED_PAD = new Insets(3, 3, 6, 3);
+    private static final Insets DOCKED_PAD = new Insets(3, 4, 6, 4);
+    /** The icon is a little taller than a line of text: the first line is level with its middle. */
+    private static final BoxStyle DOCKED_ROWS = BoxStyle.NONE.withPadding(new Insets(0, 1, 0, 0));
     private static final BoxStyle BADGE_ROOM = BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0));
     private static final float BIG = 1.6f;
     /** Scaled text sits high on its line; this puts it back in the middle between the edge and its word. */
@@ -103,7 +105,8 @@ public enum CardLook {
             case TILES -> tiles(p);
             case BARE -> bare(p);
             case BADGE -> docked && p.picture(BADGE_ICON) != null
-                    ? beside(p.picture(BADGE_ICON), p.rows(), DOCKED_GAP, Align.START, DOCKED_PAD) : badge(p);
+                    ? beside(p.picture(BADGE_ICON), new Element.Box(p.rows(), DOCKED_ROWS), DOCKED_GAP, Align.START, DOCKED_PAD)
+                    : badge(p);
         };
     }
 
@@ -271,7 +274,7 @@ public enum CardLook {
                 Anchor.TOP_LEFT), BoxStyle.NONE);
     }
 
-    private static Element.Box beside(Element picture, Element.Flow rows, float gap, Align cross, Insets padding) {
+    private static Element.Box beside(Element picture, Element rows, float gap, Align cross, Insets padding) {
         if (picture == null) {
             return new Element.Box(rows, BoxStyle.HUD_PANEL);
         }

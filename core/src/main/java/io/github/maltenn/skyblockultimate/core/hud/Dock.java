@@ -94,7 +94,8 @@ public final class Dock {
     /** How wide a column is whose widest card needs {@code widest}; {@code scale} is the size of all cards. */
     public static float width(Side side, Widths widths, float widest, float scale) {
         float least = side == Side.RIGHT ? widths.right() : widest <= widths.narrow() * scale ? widths.narrow() : widths.wide();
-        return Math.max(least * scale, widest);
+        // Whole pixels, so that the board and the cards under it end at the same one.
+        return Math.max(least * scale, (float) Math.ceil(widest - 0.01f));
     }
 
     /**
@@ -117,7 +118,8 @@ public final class Dock {
     }
 
     /**
-     * Places every card.
+     * Places every card. Where the columns are full they go over the chat, and as a last way over the bars at the
+     * bottom, as a small screen can hold less than is switched on; never over the scoreboard or another card.
      *
      * @param rects resolved rectangles, changed in place; a card that takes no space has size zero
      * @param again resolves all placements anew with these cards already in place, for cards that hang on them
@@ -125,6 +127,17 @@ public final class Dock {
      *     without one on another, and {@code rects} is then as it was
      */
     public static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again) {
+        List<List<Id>> runs = flow(rects, s, again, s.reserved());
+        if (runs == null) {
+            float foot = s.screen().bottom() - 2 * CardFlow.MARGIN;
+            List<Rect> bars = s.reserved().stream().filter(r -> r.bottom() >= foot).toList();
+            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars);
+        }
+        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of());
+    }
+
+    /** @param avoid the reserved places the columns keep out of */
+    private static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, List<Rect> avoid) {
         Map<Id, Rect> before = new HashMap<>(rects);
         Set<Id> hangers = new HashSet<>();
         Map<Id, List<Id>> placedOn = new HashMap<>();
@@ -149,7 +162,7 @@ public final class Dock {
             CardFlow.flow(rects, s.order(), s.placements(), others, bars, aside, s.fixed(), s.reserved(), s.hang(), s.screen());
         }
         List<Rect> taken = new ArrayList<>(s.fixed());
-        for (Rect place : s.reserved()) {
+        for (Rect place : avoid) {
             if (s.board() == null || !place.contains(s.board().centerX(), s.board().centerY())) {
                 taken.add(place);
             }

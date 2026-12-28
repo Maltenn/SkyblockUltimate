@@ -1576,8 +1576,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
         int panels = context.computeOnClient(client -> hud.panels());
         report.add("HUD panels on screen: " + panels);
-        // Badge, the default design, gives each card a panel of its own: its picture stands out of the corner.
-        check("every badge card has its own panel (" + panels + " panels)", panels == 3);
+        // Docked (round 17): the clock and the skill card are one panel at the left, the Garden card hangs at the right.
+        check("docked cards that touch share a panel (" + panels + " panels)", panels == 2);
+        check("docked cards of a side are as wide (" + cards + ")",
+                cards.get(CLOCK) != null && cards.get(CLOCK).x() == 8 && cards.get(SKILL).x() == 8
+                        && cards.get(CLOCK).width() == cards.get(SKILL).width());
+        // Separate badge cards have a panel each: the picture stands out of the corner.
+        context.runOnClient(client -> mod().kernel().settings().set(Appearance.HUD_RHYTHM, "free"));
+        context.waitTicks(10);
+        int apart = context.computeOnClient(client -> hud.panels());
+        check("every badge card has its own panel (" + apart + " panels)", apart == 3);
+        context.runOnClient(client -> mod().kernel().settings().reset(Appearance.HUD_RHYTHM));
+        context.waitTicks(10);
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
                 cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 22.5f);
         // A badge card's height: 10 + 12 per row (design-language.md 9.11), 5 of it for the badge.

@@ -1634,7 +1634,8 @@ Session             1h 12m
   142 (134 and 148 with the game's font), and a card that needs more widens it. The right side is 122 (134), and the
   scoreboard and the cards that hang right under it always have the same width. In a docked panel the badge's icon
   stands at the panel's corner without its block. A full column goes on beside it (on the right first over the
-  scoreboard); a column goes around everything else and never lies on it. **What the player moved or sized stays where
+  scoreboard); a column goes around everything else. Only where a small screen has no room left it goes over the chat,
+  then over the end of the bars, never over another card or the scoreboard. **What the player moved or sized stays where
   it is** and has its own panel; a default card under a moved one follows it, as before. Reset brings a card back.
   Comings and goings glide (160 ms), at once with Reduce motion. A panel that stands is recorded once and replayed.
   *Separate* is the HUD from before. Styled cards, Tiles and No panel keep their own boxes in the same columns.

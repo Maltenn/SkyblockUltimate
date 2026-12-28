@@ -195,6 +195,52 @@ class DockTest {
         }
     }
 
+    /** A card placed under one of a feature that is off, or that nobody has ever heard of. */
+    @Test
+    void aCardUnderOneThatIsNotHereDocksToo() {
+        add(A, left(4), "One");
+        add(B, under(Id.of("test.absent")), "Two");
+        add(C, under(B), "Three");
+        frame();
+        assertEquals(8, at(B).x());
+        assertEquals(1, hud.panels());
+        HudEditor editor = editor();
+        assertEquals(hud.drawnRects(), Map.of(A, editor.rects().get(A), B, editor.rects().get(B), C, editor.rects().get(C)));
+        editor.pointerDown(mouse(60, 14));
+        editor.pointerMove(mouse(300, 200));
+        editor.pointerMove(mouse(360, 214));
+        editor.pointerUp(mouse(360, 214));
+        assertFalse(editor.docked(A));
+    }
+
+    /** 427 x 240 with the chat and both boss bars holds less than this: cards lie on the chat, never on each other. */
+    @Test
+    void aSmallScreenKeepsTheColumnAndGoesOverTheChat() {
+        space = new HudSpace(427, 240, 2, 1);
+        add(A, left(4), "One");
+        add(B, left(40), "Two");
+        add(C, left(80), "Three", "Four");
+        add(R, left(120), "A line that is really wide", "Five", "Six", "Seven", "Eight");
+        hud.setKeepClear(java.util.Set.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR));
+        hud.setReserved(List.of(new Rect(121, 191, 184, 49), new Rect(0, 120, 250, 70)));
+        RecordingPainter painter = new RecordingPainter();
+        Rect bars = new Rect(121, 0, 184, 36);
+        hud.frame(painter, space, Map.of(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.BOSS_BAR, bars), null);
+        assertEquals(List.of(), errors);
+        Rect last = null;
+        for (Id id : List.of(A, B, C, R)) {
+            Rect now = at(id);
+            assertEquals(8, now.x());
+            assertFalse(now.intersects(bars), "" + now);
+            assertTrue(now.bottom() <= 232, "" + now);
+            if (last != null) {
+                assertEquals(last.bottom() + 1, now.y(), 0.01f);
+            }
+            last = now;
+        }
+        assertEquals(1, hud.panels());
+    }
+
     @Test
     void whatThePlayerPlacedStaysAndTheColumnGoesAroundIt() {
         add(A, left(4), "One");
