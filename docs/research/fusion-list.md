@@ -45,7 +45,7 @@ Compared with SkyShards on 2026-12-28:
 | --- | --- |
 | Fixed recipes | 69 of 99 |
 | Pairs of shards that make two of something | 92% of 68,969 known to us |
-| Right among those we name | 97% (63,520 of 65,323) |
+| Right among those we name | 97% (63,526 of 65,220) |
 | Chameleon | all we name; Flora and Paragon are left out, not certain |
 | "The next shard of the same kind", one for one | **left out**, 63,345 pairs |
 
