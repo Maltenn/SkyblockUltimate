@@ -114,6 +114,7 @@ class CollectionLogPageTest {
             Rect cross = page.closeButton().bounds();
             assertTrue(field.width() >= 60 && field.right() <= cross.x(), width + ": " + field + " " + cross);
             root.pointerDown(new PointerEvent(cross.centerX(), cross.centerY(), PointerEvent.LEFT, 0));
+            root.pointerUp(new PointerEvent(cross.centerX(), cross.centerY(), PointerEvent.LEFT, 0));
         }
         assertEquals(3, closed[0]);
     }

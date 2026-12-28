@@ -318,6 +318,11 @@ public final class ThemeTokens {
     /** The frontmost sheet's signature-gradient highlight: alpha at the ends and at the middle, percent. */
     public static final String SHEET_HIGHLIGHT_ACCENT = "sheet_highlight_accent";
     public static final String SHEET_HIGHLIGHT_ACCENT_MID = "sheet_highlight_accent_mid";
+    /** The light from above on a full sheet of ours, over the first part of its height. Clear for none. */
+    public static final ColorRef SHEET_LIGHT = ColorRef.token("sheet_light");
+    /** The deep shadow under a full sheet of ours, and how dark the corners of the screen go behind it, in percent. */
+    public static final String SHEET_DEPTH = "sheet_depth";
+    public static final String VIGNETTE = "vignette";
     /** The rarity tint at the bottom of a slot well, in percent (section 9.4). */
     public static final String RARITY_FLOOR = "rarity_floor";
     /** The 1 px rarity line near the bottom of a slot well, in percent. */

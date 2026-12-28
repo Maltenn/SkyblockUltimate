@@ -2,14 +2,14 @@ package io.github.maltenn.skyblockultimate.core.ui.page;
 
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
-import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.Size;
-import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Entry;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Field;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Type;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
@@ -45,7 +46,7 @@ import java.util.function.Consumer;
  */
 @SuppressWarnings("this-escape")
 public class ListPage extends Component implements CloseButton.Host {
-    static final float MAX_W = 460, MAX_H = 230, PAD = 8, LIST_W = 150, ROW_H = 18, STEP = 24, BUTTON_H = 18;
+    static final float MAX_W = 460, MAX_H = 250, PAD = 8, LIST_W = 150, ROW_H = 18, STEP = 24;
     /** Fainter than this a marker is as good as gone, and the look has its own switch for that. */
     static final int FAINTEST = 10;
     /** A strip holds this many options, more open as a menu. */
@@ -68,9 +69,13 @@ public class ListPage extends Component implements CloseButton.Host {
     private final Button up = adopt(new Button("Up", () -> move(-1)));
     private final Button down = adopt(new Button("Down", () -> move(1)));
     private final Button delete = adopt(new Button("Delete", this::delete));
-    private final Button add = adopt(new Button("Add", this::add));
+    private final Button add = adopt(new Button("Add", this::add).primary());
     private final Button cancel = adopt(new Button("Cancel", this::cancel));
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
+    private final TextField search = adopt(new TextField("Search", new TextEditState(), this::look).hint("/").searchGlass());
+    /** Only entries with these words are in the list; empty for all of them. */
+    private String words = "";
     private List<Entry> shown = List.of();
     private List<Line> lines = List.of();
     private List<Control> controls = List.of();
@@ -107,7 +112,17 @@ public class ListPage extends Component implements CloseButton.Host {
         if (shown.isEmpty()) begin();
     }
 
-    /** Controls at the right end of the heading, left to right. The same ones each time. */
+    /** Whether the bar has a search over the names in the list. */
+    protected boolean searchable() {
+        return false;
+    }
+
+    /** What to do with the whole list, along the bottom beside New. The same ones each time. */
+    protected List<Button> listActions() {
+        return List.of();
+    }
+
+    /** Controls in the bar, left to right. The same ones each time. */
     protected List<Component> tools() {
         return List.of();
     }
@@ -127,6 +142,7 @@ public class ListPage extends Component implements CloseButton.Host {
 
     /** Reads the list again and goes to an entry, or to the first one. For a change made beside the page. */
     protected final void reload(String id) {
+        all();
         refresh();
         show(Math.max(0, indexOf(id)));
         if (shown.isEmpty()) begin();
@@ -152,6 +168,7 @@ public class ListPage extends Component implements CloseButton.Host {
         String group = "";
         for (int i = 0; i < shown.size(); i++) {
             var entry = shown.get(i);
+            if (!fits(entry)) continue;
             if (!entry.group().equals(group)) {
                 group = entry.group();
                 next.add(new Line(-1, group, entry.shown()));
@@ -160,6 +177,40 @@ public class ListPage extends Component implements CloseButton.Host {
         }
         lines = List.copyOf(next);
         rows.setCount(lines.size());
+    }
+
+    private boolean fits(Entry entry) {
+        return words.isEmpty() || entry.name().toLowerCase(Locale.ROOT).contains(words)
+                || entry.group().toLowerCase(Locale.ROOT).contains(words);
+    }
+
+    /** Typed in the search: the list keeps what fits, and the first of it is chosen when the chosen one does not. */
+    private void look(String typed) {
+        words = typed.strip().toLowerCase(Locale.ROOT);
+        refresh();
+        if (draft == null && entry() != null && !fits(entry())) {
+            for (int i = 0; i < shown.size(); i++) {
+                if (fits(shown.get(i))) {
+                    select(i);
+                    break;
+                }
+            }
+        }
+        reveal();
+        relayout();
+    }
+
+    /** Ends the search. */
+    private void all() {
+        words = "";
+        if (!search.state().text().isEmpty()) search.setText("");
+    }
+
+    /** The next entry of the list in this direction, over what the search left out. */
+    private void step(int by) {
+        int to = chosen + by;
+        while (to >= 0 && to < shown.size() && !fits(shown.get(to))) to += by;
+        select(to >= 0 && to < shown.size() ? to : chosen);
     }
 
     public void select(int index) {
@@ -366,6 +417,7 @@ public class ListPage extends Component implements CloseButton.Host {
             return;
         }
         focus(create);
+        all();
         refresh();
         show(indexOf(id));
         say("Added", false);
@@ -596,11 +648,14 @@ public class ListPage extends Component implements CloseButton.Host {
     public List<Component> children() {
         if (cover() != null) {
             var all = new ArrayList<>(tools());
+            all.addAll(listActions());
             all.add(cover());
             return all;
         }
         var all = new ArrayList<Component>(List.of(rows));
         if (addable()) all.add(create);
+        all.addAll(listActions());
+        if (searchable()) all.add(search);
         for (var control : controls) {
             all.addAll(control.dots());
             all.add(control.main());
@@ -630,29 +685,32 @@ public class ListPage extends Component implements CloseButton.Host {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
-        close.place(sheet, sheet.y() + 14, ctx);
-        float tool = sheet.right() - CloseButton.INSET - CloseButton.SIZE - 4;
-        for (Component each : tools().reversed()) {
-            float wide = each instanceof Dropdown ? Math.min(110, tool - sheet.x() - PAD - ctx.measurer().width(list.title(), TextStyle.TITLE) - 8)
-                    : each.measure(ctx, Constraints.UNBOUNDED).width();
-            tool -= wide;
-            each.setBounds(new Rect(tool, sheet.y() + 6, wide, 16), ctx);
-            tool -= 4;
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, null, true, ctx);
+        frame.bar(list.title(), shown.isEmpty() ? "" : Integer.toString(shown.size()), searchable() ? search : null, tools(), ctx);
+        Rect body = frame.body();
+        if (cover() != null) cover().setBounds(body, ctx);
+        float top = body.y(), bottom = body.bottom(), right = body.right();
+        float listW = Math.min(LIST_W, Math.round(sheet.width() * 0.35f));
+        rows.setBounds(new Rect(body.x(), top, listW, body.height()), ctx);
+        var usual = new ArrayList<Component>();
+        if (cover() == null) {
+            if (addable()) usual.add(create);
+            if (draft == null && entry() != null) {
+                if (list.ordered()) usual.addAll(List.of(up, down));
+                else usual.addAll(actions());
+            }
         }
-        if (cover() != null) cover().setBounds(new Rect(sheet.x() + PAD, sheet.y() + 29, w - 2 * PAD, h - 29 - PAD), ctx);
-        float top = sheet.y() + 28, bottom = sheet.bottom() - PAD, right = sheet.right() - PAD;
-        float listW = Math.min(LIST_W, Math.round(w * 0.35f));
-        float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;
-        rows.setBounds(new Rect(sheet.x() + PAD, top, listW, listBottom - top), ctx);
-        create.setBounds(new Rect(sheet.x() + PAD, bottom - BUTTON_H, listW, BUTTON_H), ctx);
+        usual.addAll(listActions());
+        boolean chosenOne = cover() == null && draft == null && entry() != null;
+        boolean asking = cover() == null && draft != null;
+        frame.foot(usual, chosenOne ? delete : asking ? cancel : null, asking ? add : null, ctx);
         room = Math.max(0, (int) ((right - rows.bounds().right() - PAD - 2) / IconSearch.STEP));
         for (var pick : picks) {
             pick.setBounds(new Rect(rows.bounds().right() + PAD + 2 + pick.index * IconSearch.STEP, top, IconSearch.STEP, IconSearch.STEP), ctx);
         }
-        float cx = valuesX(ctx), y = top + 30, foot = bottom - BUTTON_H;
-        float step = controls.size() < 2 ? STEP : Math.min(STEP, (float) Math.floor((foot - 4 - 16 - y) / (controls.size() - 1)));
+        float cx = valuesX(ctx), y = top + 30;
+        float step = controls.size() < 2 ? STEP : Math.min(STEP, (float) Math.floor((bottom - 16 - y) / (controls.size() - 1)));
         for (int i = 0; i < controls.size(); i++) {
             var control = controls.get(i);
             float at = y + i * step;
@@ -665,17 +723,6 @@ public class ListPage extends Component implements CloseButton.Host {
             float from = control.type() == Type.ICON ? cx + 20 : cx;
             float width = control.type() == Type.SWITCH ? control.main().measure(ctx, Constraints.UNBOUNDED).width() : right - from;
             control.main().setBounds(new Rect(from, at, width, 16), ctx);
-        }
-        delete.setBounds(new Rect(right - 52, foot, 52, BUTTON_H), ctx);
-        cancel.setBounds(new Rect(right - 52, foot, 52, BUTTON_H), ctx);
-        add.setBounds(new Rect(right - 108, foot, 52, BUTTON_H), ctx);
-        float x = rows.bounds().right() + PAD + 2;
-        up.setBounds(new Rect(x, foot, 40, BUTTON_H), ctx);
-        down.setBounds(new Rect(x + 44, foot, 40, BUTTON_H), ctx);
-        for (Button action : actions()) {
-            float wide = Math.max(40, action.measure(ctx, Constraints.UNBOUNDED).width());
-            action.setBounds(new Rect(x, foot, wide, BUTTON_H), ctx);
-            x += wide + 4;
         }
     }
 
@@ -698,13 +745,17 @@ public class ListPage extends Component implements CloseButton.Host {
                 // A click on the list leaves a new entry, a stray arrow does not.
                 if (draft != null) return true;
                 if (event.ctrl()) move(by);
-                else select(chosen + by);
+                else step(by);
             }
             case ENTER -> {
                 if (draft != null) add();
                 else finish();
             }
             case ESCAPE -> {
+                if (search.isFocused() && !search.state().text().isEmpty()) {
+                    search.setText("");
+                    return true;
+                }
                 // Text that cannot be saved is said once before the screen closes over it.
                 if (draft == null) return !refused && !finish();
                 if (shown.isEmpty()) return false;
@@ -717,6 +768,14 @@ public class ListPage extends Component implements CloseButton.Host {
         return true;
     }
 
+    /** The slash opens the search, as in the settings. */
+    @Override
+    public boolean onChar(int codePoint) {
+        if (codePoint != '/' || !searchable() || cover() != null) return false;
+        focus(search);
+        return true;
+    }
+
     @Override
     public boolean onPointerDown(PointerEvent event) {
         return sheet.contains(event.x(), event.y());
@@ -725,9 +784,7 @@ public class ListPage extends Component implements CloseButton.Host {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text(list.title(), sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
         if (cover() != null) {
             for (Component child : children()) child.paint(out, ctx);
             return;
@@ -738,7 +795,7 @@ public class ListPage extends Component implements CloseButton.Host {
         if (sure && !delete.isFocused()) ask(false);
         for (Component child : children()) child.paint(out, ctx);
         var entry = entry();
-        if (shown.isEmpty()) text(out, ctx, "None here", box.x() + 6, box.y() + 6, box.width() - 12, TextStyle.BODY, ThemeTokens.TEXT_MUTED);
+        if (lines.isEmpty()) text(out, ctx, words.isEmpty() ? "None here" : "No match", box.x() + 6, box.y() + 6, box.width() - 12, TextStyle.BODY, ThemeTokens.TEXT_MUTED);
         float x = box.right() + PAD + 2, width = sheet.right() - PAD - x;
         if (draft == null && entry == null) {
             text(out, ctx, list.hint(), x, box.y() + 6, width, TextStyle.BODY, ThemeTokens.TEXT_MUTED);

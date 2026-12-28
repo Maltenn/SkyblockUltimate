@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -9,12 +8,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLook;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
-import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -643,6 +644,9 @@ public final class ContainerStyle {
             // 17 px header strip and never reaches the first row of slots or crosses the panel edge.
             MenuLook.Title parts = MenuLook.title(title);
             int right = screen instanceof Frame frame ? frame.sbuWidth() - LABEL_X : Integer.MAX_VALUE;
+            if (screen instanceof ClientMenuScreen && right != Integer.MAX_VALUE) {
+                right -= ClientMenuScreen.CROSS; // our own menus have a cross there
+            }
             String page = parts.page().orElse("");
             MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
             float pageWidth = page.isEmpty() ? 0 : measure.width(page, TextStyle.MEDIUM);

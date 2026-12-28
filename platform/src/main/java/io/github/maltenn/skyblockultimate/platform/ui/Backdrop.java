@@ -11,11 +11,15 @@ import org.slf4j.LoggerFactory;
 /**
  * What stands behind every full sheet of ours (design-language.md 8): the game's own blur at the
  * player's setting with {@code scrim} over it, or {@code scrim_opaque} when blur is off; then the
- * backdrop's grain, and behind the settings the aurora (7.1) in the margin. The looks, the styles and the HUD editor show
- * the HUD they change, so they keep their light veil instead.
+ * backdrop's grain, and behind the settings the aurora (7.1) in the margin. The spotlight of round 17 lies
+ * over that: the corners go dark and a faint light stands behind the sheet. The HUD cards leave meanwhile
+ * ({@link HudHost}). The looks, the styles and the HUD editor show the HUD they change, so they keep
+ * their light veil instead.
  */
 final class Backdrop {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    private static final int DARK = 0x03040E;
+    private static final int GLOW = 0x4023285A;
     private static boolean blurBroken;
     private static int failures;
 
@@ -46,12 +50,26 @@ final class Backdrop {
                 aurora(host, painter, theme, width, height);
             }
             painter.grain(0, 0, width, height, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
+            spotlight(painter, theme, width, height);
         } catch (RuntimeException e) {
             if (failures++ < 3) {
                 LOG.error("Skyblock Ultimate could not draw the backdrop", e);
             }
         } finally {
             painter.end();
+        }
+    }
+
+    /** Dark corners and a faint light in the middle: five stretched sprites. */
+    private static void spotlight(MinecraftPainter painter, Theme theme, int width, int height) {
+        int alpha = Math.clamp(Math.round(theme.number(ThemeTokens.VIGNETTE, 0) * 2.55f), 0, 255);
+        if (alpha == 0) {
+            return;
+        }
+        painter.radialLight(width / 2f, height * 0.42f, width * 0.45f, height * 0.6f, GLOW);
+        int dark = alpha << 24 | DARK;
+        for (int corner = 0; corner < 4; corner++) {
+            painter.radialLight((corner & 1) * width, (corner >> 1) * height, width * 0.45f, height * 0.6f, dark);
         }
     }
 

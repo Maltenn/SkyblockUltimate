@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
@@ -43,8 +44,8 @@ public final class WarpPage extends Component implements CloseButton.Host {
     private static final float MAX_W = 720;
     private static final float MAX_H = 400;
     private static final float PAD = 10;
-    private static final float HEADER = 30;
-    private static final float FOOTER = 28;
+    private static final float HEADER = SheetFrame.BAR + 4;
+    private static final float FOOTER = SheetFrame.FOOT + 3;
     private static final float GAP = 2;
     /** Between an island and its other warps. */
     private static final float SIDE = 4;
@@ -75,6 +76,7 @@ public final class WarpPage extends Component implements CloseButton.Host {
     private final List<Isle> isles = new ArrayList<>();
     private final List<Spot> spots = new ArrayList<>();
     private List<Quick> quick = List.of();
+    private final SheetFrame frame = new SheetFrame(close);
     private Rect sheet = Rect.EMPTY;
     private Level level = LEVELS.getLast();
     private Spot best;
@@ -376,18 +378,16 @@ public final class WarpPage extends Component implements CloseButton.Host {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.min(MAX_W, b.width() - 16);
-        float h = Math.min(MAX_H, b.height() - 12);
-        sheet = new Rect(Math.round(b.centerX() - w / 2), Math.round(b.centerY() - h / 2), w, h);
-        float closeX = close.place(sheet, sheet.y() + 15, ctx);
-        float field = Math.clamp(Math.round(w * 0.24f), 84, 150);
-        float fieldX = closeX - 4 - field;
-        search.setBounds(new Rect(fieldX, sheet.y() + 6, field, 18), ctx);
-        float x = sheet.x() + PAD + (float) Math.ceil(ctx.measurer().width("Warps", TextStyle.TITLE)) + 12;
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        float w = sheet.width(), h = sheet.height();
+        frame.place(sheet, null, true, ctx);
+        frame.bar("Warps", "", search, List.of(), ctx);
+        float fieldX = search.bounds().x();
+        float x = sheet.x() + SheetFrame.PAD + (float) Math.ceil(ctx.measurer().width("Warps", TextStyle.TITLE)) + 12;
         for (Quick q : quick) {
             float width = (float) Math.ceil(ctx.measurer().width(q.warp.label(), TextStyle.CHIP)) + 8 + (q.favorite() ? 7 : 0);
             q.placed = x + width <= fieldX - 8;
-            q.setBounds(q.placed ? new Rect(x, sheet.y() + 9, width, 12) : Rect.EMPTY, ctx);
+            q.setBounds(q.placed ? new Rect(x, sheet.y() + 7, width, 12) : Rect.EMPTY, ctx);
             if (q.placed) x += width + GAP + 1;
         }
         place(ctx, new Rect(sheet.x() + 8, sheet.y() + HEADER, w - 16, h - HEADER - FOOTER));
@@ -461,9 +461,7 @@ public final class WarpPage extends Component implements CloseButton.Host {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text("Warps", sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
         search.paint(out, ctx);
         close.paint(out, ctx);
         for (Quick q : quick) if (q.placed) q.paint(out, ctx);
@@ -504,10 +502,10 @@ public final class WarpPage extends Component implements CloseButton.Host {
         float x = sheet.x() + PAD;
         float w = sheet.width() - 2 * PAD;
         if (spot != null) {
-            out.text(Marks.fit(ctx, spot.title(), w, TextStyle.MEDIUM), x, sheet.bottom() - 25, TextStyle.MEDIUM,
+            out.text(Marks.fit(ctx, spot.title(), w, TextStyle.MEDIUM), x, sheet.bottom() - 24, TextStyle.MEDIUM,
                     theme.color(ThemeTokens.TEXT), TextShadow.NONE);
         }
-        out.text(Marks.fit(ctx, second, w, TextStyle.CAPTION), x, sheet.bottom() - 13, TextStyle.CAPTION,
+        out.text(Marks.fit(ctx, second, w, TextStyle.CAPTION), x, sheet.bottom() - 12, TextStyle.CAPTION,
                 theme.color(warn ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
     }
 

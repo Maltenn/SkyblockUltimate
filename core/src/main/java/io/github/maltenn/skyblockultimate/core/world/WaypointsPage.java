@@ -112,7 +112,17 @@ public final class WaypointsPage extends ListPage {
 
     @Override
     protected List<Component> tools() {
-        return islands == null ? List.of(bringIn, sendOut) : List.of(islands, bringIn, sendOut);
+        return islands == null ? List.of() : List.of(islands);
+    }
+
+    @Override
+    protected List<Button> listActions() {
+        return List.of(bringIn, sendOut);
+    }
+
+    @Override
+    protected boolean searchable() {
+        return true;
     }
 
     @Override

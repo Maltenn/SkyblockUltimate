@@ -15,10 +15,12 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -28,8 +30,8 @@ import java.util.Optional;
 
 /** The changelog ({@code /sbu update notes}): versions left, what one of them changed right. Only reads. */
 @SuppressWarnings("this-escape")
-public final class ReleasesPage extends Component {
-    private static final float MAX_W = 460, MAX_H = 230, PAD = 8, LIST_W = 120, ROW_H = 18, LINE_H = 11;
+public final class ReleasesPage extends Component implements CloseButton.Host {
+    private static final float MAX_W = 460, MAX_H = 250, PAD = 8, LIST_W = 120, ROW_H = 18, LINE_H = 11;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     /** One row of wrapped text, with a mark where a change begins. */
@@ -41,6 +43,8 @@ public final class ReleasesPage extends Component {
     private final ScrollList notes = adopt(new ScrollList(0, LINE_H, Note::new).gutter(8));
     private List<Line> lines = List.of();
     private int chosen;
+    private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
     private Rect sheet = Rect.EMPTY;
 
     /** @param releases newest first; it opens on the version that runs, when it is listed */
@@ -67,6 +71,11 @@ public final class ReleasesPage extends Component {
     }
 
     @Override
+    public CloseButton closeButton() {
+        return close;
+    }
+
+    @Override
     public Role role() {
         return Role.GROUP;
     }
@@ -79,7 +88,7 @@ public final class ReleasesPage extends Component {
 
     @Override
     public List<Component> children() {
-        return List.of(versions, notes);
+        return List.of(versions, notes, close);
     }
 
     @Override
@@ -90,10 +99,11 @@ public final class ReleasesPage extends Component {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
-        float top = sheet.y() + 28, bottom = sheet.bottom() - PAD;
-        float listW = Math.min(LIST_W, Math.round(w * 0.3f));
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, null, false, ctx);
+        frame.bar("What's new", releases.isEmpty() ? "" : Integer.toString(releases.size()), null, List.of(), ctx);
+        float top = frame.body().y(), bottom = frame.body().bottom();
+        float listW = Math.min(LIST_W, Math.round(sheet.width() * 0.3f));
         versions.setBounds(new Rect(sheet.x() + PAD, top, listW, bottom - top), ctx);
         float x = versions.bounds().right() + PAD + 2, width = sheet.right() - PAD - x;
         var next = new ArrayList<Line>();
@@ -126,9 +136,8 @@ public final class ReleasesPage extends Component {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text("What's new", sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
+        close.paint(out, ctx);
         Rect box = versions.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, box.x() - 1, box.y() - 1, box.width() + 2, box.height() + 2,
                 Surfaces.round(theme, 2), theme.color(ThemeTokens.SURFACE_SUNKEN));
