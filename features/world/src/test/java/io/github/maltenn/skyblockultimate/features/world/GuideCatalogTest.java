@@ -47,6 +47,13 @@ class GuideCatalogTest {
         }
     }
 
+    /** rift.md, step 7: Vampire Slayer opens outside the Rift, so its Bloodbadges are out of reach before that. */
+    @Test
+    void theVampiricStepSaysWhatOpensItsSlayer() {
+        var guide = GuideCatalog.bundled().stream().filter(g -> g.id().equals("rift_timecharms")).findFirst().orElseThrow();
+        assertTrue(guide.steps().get(guide.index("vampiric")).text().getFirst().contains("Sven Packmaster III"));
+    }
+
     /** A goal nobody can reach would hold a player up. */
     @Test
     void everyGoalIsOneTheGameShows() {

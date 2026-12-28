@@ -728,8 +728,8 @@
         },
         {
           "id": "vampiric",
-          "title": "Craft Vampiric",
-          "text": ["6 Bloodbadge, at Vampire Slayer III", "And 3 Wilted Berberis Bunch", "Place it: the Mountaintop opens"],
+          "title": "Craft and place Vampiric",
+          "text": ["Outside, kill a Sven Packmaster III first", "6 Bloodbadge, at Vampire Slayer III", "And 3 Wilted Berberis Bunch"],
           "at": {"island": "the_rift", "kind": "npc", "name": "Maddox the Slayer"},
           "done": {"type": "area", "name": "Mountaintop"},
           "source": "rift.md#7-vampiric"
