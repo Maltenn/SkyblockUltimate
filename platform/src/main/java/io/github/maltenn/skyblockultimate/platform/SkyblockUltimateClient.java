@@ -494,7 +494,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
-                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion).register();
+                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion)
+                .guides(() -> kernel.settings().get(Appearance.GUIDE_LINE).equals("dots")).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());

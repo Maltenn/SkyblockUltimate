@@ -1434,6 +1434,7 @@ final class SbuCommands {
                 ? "registered" : "missing, use guard is off"));
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
         say(ctx, "Smart skip: " + io.github.maltenn.skyblockultimate.platform.render.UnseenWork.status());
+        say(ctx, "Names in the world: " + io.github.maltenn.skyblockultimate.platform.world.WorldFont.status());
         say(ctx, "Marks through walls: " + io.github.maltenn.skyblockultimate.platform.world.ThroughWalls.status());
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.cleanupStatus());
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.localStatus());

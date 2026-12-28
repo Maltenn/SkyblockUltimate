@@ -247,7 +247,7 @@ class MappedWaysTest {
     }
 
     @Test
-    void mappedGroundIsDashedAndALeapFaint() {
+    void everyStepSaysWhatItIsMadeOf() {
         teleport(HUB);
         Route route = book.trail().to(feet, FARMING_PAD);
         assertTrue(route.firm() && all(route, Ground.MAPPED));
@@ -256,8 +256,8 @@ class MappedWaysTest {
             var line = (Shape.Line) lines.get(i);
             assertEquals(0xff7aa2f7, line.argb());
             assertFalse(line.throughWalls());
-            double step = route.points().get(i).distanceTo(route.points().get(i + 1));
-            assertEquals(step * 0.6, line.from().distanceTo(line.to()), 1e-6, "open at both ends");
+            assertEquals(Ground.MAPPED, line.ground());
+            assertEquals(route.points().get(i + 1).add(0, Route.LIFT, 0), line.to());
         }
         island.set("foraging_1");
         // Birch Park's pad: on it, the way goes on where it puts the player.
@@ -267,7 +267,9 @@ class MappedWaysTest {
         route = trail.to(feet, jungle);
         assertTrue(route.ground().contains(Ground.LEAP), "" + route);
         int leap = route.ground().indexOf(Ground.LEAP);
-        assertEquals(0x557aa2f7, ((Shape.Line) route.lines(0xff7aa2f7, true).get(leap - 1)).argb());
+        var over = (Shape.Line) route.lines(0xff7aa2f7, true).get(leap - 1);
+        assertEquals(0x557aa2f7, over.argb());
+        assertEquals(Ground.LEAP, over.ground());
     }
 
     @Test

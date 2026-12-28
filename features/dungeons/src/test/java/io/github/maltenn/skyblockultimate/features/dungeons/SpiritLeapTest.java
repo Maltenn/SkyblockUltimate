@@ -148,12 +148,12 @@ class SpiritLeapTest {
                     Map.of(1, "Altar"), Map.of(), -1));
             game.services().menuPanels().refresh();
             assertTrue(panel().contains("Player1Lv 42 · Altar ~30 m"), panel());
-            assertTrue(panel().contains("↑"), "the map is below");
+            assertTrue(panel().contains(MapCardTest.YOU), "the map is below");
             assertFalse(panel().contains("Entrance"), "without its colour key");
             settings.set(SpiritLeap.MAP, false);
             settings.set(SpiritLeap.ROOMS, false);
             assertFalse(panel().contains("Altar"), panel());
-            assertFalse(panel().contains("↑"));
+            assertFalse(panel().contains(MapCardTest.YOU));
         }
     }
 

@@ -5,9 +5,11 @@ import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.BarMesh;
+import io.github.maltenn.skyblockultimate.core.world.GuideDots;
 import io.github.maltenn.skyblockultimate.core.world.MarkFades;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
@@ -50,7 +52,14 @@ public final class WorldShapeRenderer {
     private static final int RIM = 0x07061A;
     /** Beams reach this high, above any SkyBlock island. */
     private static final double BEAM_TOP = 320;
-    private static final double BEAM_HALF_WIDTH = 0.25;
+    /** Half a beam, and its paler middle as a share of it. It is never thinner than this many pixels, half of it. */
+    private static final double BEAM_HALF_WIDTH = 0.1, BEAM_CORE = .4, BEAM_LEAST = 1.5;
+    /** A beam is strongest at its foot and half as strong this far up; in between it changes in so many steps. */
+    private static final double BEAM_FADES = 60;
+    private static final int BEAM_STEPS = 10;
+    private static final float BEAM_ALPHA = .85f, BEAM_CORE_ALPHA = .5f;
+    /** A leap or an unknown stretch beside dots. */
+    private static final float THIN_WIDTH = 2;
 
     /** For the world-based game test, which is not on SkyBlock: draw shapes anywhere. */
     public static volatile boolean drawAnywhere;
@@ -72,6 +81,9 @@ public final class WorldShapeRenderer {
     private ItemMarks icons;
     private GhostHeads heads = new GhostHeads();
     private final ShapeSight sight = new ShapeSight();
+    private final GroundDots dots = new GroundDots();
+    private BooleanSupplier dotted = () -> true;
+    private boolean dotsNow = true;
 
     /** @param active true while shapes may be drawn (on SkyBlock and in Hypixel's lobbies) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -88,6 +100,12 @@ public final class WorldShapeRenderer {
     /** @param reduced true while nothing should move or fade */
     public WorldShapeRenderer still(BooleanSupplier reduced) {
         still = reduced;
+        return this;
+    }
+
+    /** @param dots true while guide lines are dots on the ground, false for lines */
+    public WorldShapeRenderer guides(BooleanSupplier dots) {
+        dotted = dots;
         return this;
     }
 
@@ -226,12 +244,27 @@ public final class WorldShapeRenderer {
         });
     }
 
-    /** From this frame's place of the player. */
-    private static void guide(Shape.Guide guide, int color, float width, boolean throughWalls) {
+    /** This frame's place of the player, or null. */
+    private static io.github.maltenn.skyblockultimate.api.world.Vec3 feet() {
         var client = Minecraft.getInstance();
-        if (client.player == null) return;
+        if (client.player == null) return null;
         Vec3 at = client.player.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y, at.z);
+        return new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y, at.z);
+    }
+
+    /** Whether dots stand for the stretch from the player to a way. */
+    private boolean dotted(Shape.Guide guide) {
+        return dotsNow && guide.ground() != null && guide.ground() != Ground.LEAP;
+    }
+
+    /** How wide a line is: thin beside dots, where it only says the direction. */
+    private float leadWidth(Ground ground) {
+        return dotsNow && ground == Ground.LEAP ? THIN_WIDTH : LEAD_WIDTH;
+    }
+
+    private static void guide(Shape.Guide guide, int color, float width, boolean throughWalls) {
+        var feet = feet();
+        if (feet == null) return;
         onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), afterSky(color), width), throughWalls);
     }
 
@@ -246,16 +279,18 @@ public final class WorldShapeRenderer {
         for (int i = 0; i < all.size(); i++) {
             var group = all.get(i);
             MarkerLook look = look(group);
-            float width = MarkerMath.width(look, LEAD_WIDTH) + RIM_WIDTH;
             var batch = group.shapes();
             for (int k = 0; k < batch.size(); k++) {
                 if (!sight.sees(batch.get(k), look)) continue;
-                if (batch.get(k) instanceof Shape.Line l) {
-                    int rim = rim(l.argb(), look);
-                    if (rim >>> 24 != 0) onTop(Gizmos.line(vec(l.from()), vec(l.to()), rim, width),
-                            MarkerMath.throughWalls(look, l.throughWalls()));
-                } else if (batch.get(k) instanceof Shape.Guide g) {
+                if (batch.get(k) instanceof Shape.Line step) {
+                    int rim = rim(step.argb(), look);
+                    if (rim >>> 24 == 0 || dotsNow && GuideDots.step(step)) continue;
+                    var l = GuideDots.dash(step);
+                    float width = MarkerMath.width(look, leadWidth(step.ground())) + RIM_WIDTH;
+                    onTop(Gizmos.line(vec(l.from()), vec(l.to()), rim, width), MarkerMath.throughWalls(look, l.throughWalls()));
+                } else if (batch.get(k) instanceof Shape.Guide g && !dotted(g)) {
                     int rim = rim(g.argb(), look);
+                    float width = MarkerMath.width(look, leadWidth(g.ground())) + RIM_WIDTH;
                     if (rim >>> 24 != 0) guide(g, rim, width, MarkerMath.throughWalls(look, g.throughWalls()));
                 }
             }
@@ -282,6 +317,8 @@ public final class WorldShapeRenderer {
             Facing facing = facing(view);
             sight.picture(facing.focal, facing.height);
             look(context.levelState());
+            dotsNow = dotted.getAsBoolean();
+            dots.frame();
             rims(all);
             int left = 0;
             for (int i = 0; i < all.size(); i++) {
@@ -289,6 +326,10 @@ public final class WorldShapeRenderer {
                 MarkerLook look = look(group);
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
+                    if (dotsNow && GuideDots.step(batch.get(k))) {
+                        k = dots(batch, k, look, camera, facing) - 1;
+                        continue;
+                    }
                     if (!sight.sees(batch.get(k), look)) {
                         left++;
                         continue;
@@ -305,6 +346,20 @@ public final class WorldShapeRenderer {
                 org.slf4j.LoggerFactory.getLogger("skyblockultimate").error("Could not draw world shapes", e);
             }
         }
+    }
+
+    /** One gizmo for a whole stretch of a way. Returns where the group goes on after it. */
+    private int dots(List<Shape> batch, int from, MarkerLook look, Vec3 camera, Facing facing) {
+        var first = (Shape.Line) batch.get(from);
+        int to = from + 1;
+        while (to < batch.size() && GuideDots.step(batch.get(to)) && ((Shape.Line) batch.get(to)).argb() == first.argb()) to++;
+        boolean last = true;
+        for (int i = to; i < batch.size() && last; i++) last = !GuideDots.step(batch.get(i));
+        int color = withAlpha(first.argb(), MarkerMath.alpha(look, 0, false));
+        if (color >>> 24 != 0) {
+            onTop(dots.draw(batch, from, to, last, color, camera, facing.near), MarkerMath.throughWalls(look, first.throughWalls()));
+        }
+        return to;
     }
 
     /** A hit, dying, a portal and nausea turn or stretch the whole picture after the camera is placed. */
@@ -400,12 +455,12 @@ public final class WorldShapeRenderer {
     }
 
     /** The game draws opaque quads before the sky, which then covers them. One step less than opaque goes after it. */
-    private static int afterSky(int argb) {
+    static int afterSky(int argb) {
         return argb >>> 24 == 0xFF ? argb & 0xFFFFFF | 0xFE000000 : argb;
     }
 
     /**
-     * Text of the game font whose top left corner is there, each letter pixel a whole number of screen pixels.
+     * Text whose top left corner is there, each letter pixel a whole number of screen pixels.
      * The outline is the same text one letter pixel out on all eight sides, so the ends of strokes and dots are
      * closed too: it reads over sky, snow and its own beam. It lies a
      * little further along the line of sight, so it stays exactly behind the letters.
@@ -413,17 +468,21 @@ public final class WorldShapeRenderer {
     private static void letters(GizmoPrimitives out, Vec3 at, String text, int color, int pixels, boolean outline, Facing facing) {
         Vec3 corner = facing.onPixel(at);
         double pixel = pixels * facing.depth(corner) / facing.focal;
+        boolean ours = WorldFont.on();
+        String line = ours ? WorldFont.mark(text, pixels) : text;
         if (outline) {
+            // Our letters have thinner strokes than the game's blocks: a full letter pixel around them would fill them up.
+            double rim = ours ? Math.max(1, Math.round(pixels * .6)) / (double) pixels : 1;
             double far = 1.0005;
             var dark = new TextGizmo.Style(withAlpha(color & 0xFF000000 | RIM, .85f), (float) (pixel * far * 16), OptionalDouble.of(0));
             Vec3 behind = facing.camera.add(corner.subtract(facing.camera).scale(far));
             for (int x = -1; x <= 1; x++) {
                 for (int y = -1; y <= 1; y++) {
-                    if (x != 0 || y != 0) out.addText(facing.at(behind, pixel * far * x, pixel * far * y), text, dark);
+                    if (x != 0 || y != 0) out.addText(facing.at(behind, pixel * far * rim * x, pixel * far * rim * y), line, dark);
                 }
             }
         }
-        out.addText(corner, text, new TextGizmo.Style(color, (float) (pixel * 16), OptionalDouble.of(0)));
+        out.addText(corner, line, new TextGizmo.Style(color, (float) (pixel * 16), OptionalDouble.of(0)));
     }
 
     /** Three quarters to white: a hint of the mark's colour, while blue letters stay readable on the sky. */
@@ -444,7 +503,7 @@ public final class WorldShapeRenderer {
         double depth = facing.depth(at);
         int pixels = MarkerMath.labelPixels(look, depth, facing.focal, facing.height);
         double pixel = pixels * depth / facing.focal;
-        double half = Minecraft.getInstance().font.width(text) / 2.0;
+        double half = WorldFont.width(text, pixels) / 2.0;
         Vec3 corner = facing.at(at, -half * pixel, lift(pixel));
         int argb = afterSky(outline ? lighter(color) : color);
         onTop(Gizmos.addGizmo((out, alpha) -> letters(out, corner, text, withAlpha(argb, alpha), pixels, outline, facing)), throughWalls);
@@ -466,15 +525,11 @@ public final class WorldShapeRenderer {
             }
             case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing);
-            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(l.argb()), LEAD_WIDTH), l.throughWalls());
-            case Shape.Beam b -> {
-                AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
-                        b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
-                // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
-                // playtest a building in front hid the whole column, so no beam showed at all.
-                onTop(box(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
-                        withAlpha(b.argb(), 0.35f))), true);
+            case Shape.Line step -> {
+                var l = GuideDots.dash(step);
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(l.argb()), leadWidth(step.ground())), l.throughWalls());
             }
+            case Shape.Beam b -> beam(b, b.argb(), 1, Math.max(BEAM_TOP, b.base().y() + 1), facing);
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());
                 double distance = at.distanceTo(camera);
@@ -486,12 +541,55 @@ public final class WorldShapeRenderer {
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
             case Shape.Bar b -> bar(b, camera, facing);
-            case Shape.Guide g -> guide(g, g.argb(), LEAD_WIDTH, g.throughWalls());
+            case Shape.Guide g -> lead(g, g.argb(), leadWidth(g.ground()), g.throughWalls(), camera, facing);
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
             case Shape.Icon i -> draw(text(i), camera, facing);
             case Shape.GhostHead h -> ghostHead(h);
         }
+    }
+
+    /** Dots up to the way where the ground is known, else a line from the player's body. */
+    private void lead(Shape.Guide guide, int color, float width, boolean throughWalls, Vec3 camera, Facing facing) {
+        if (!dotted(guide)) {
+            guide(guide, color, width, throughWalls);
+            return;
+        }
+        var feet = feet();
+        if (feet != null) onTop(dots.lead(guide, feet, color, camera, facing.near), throughWalls);
+    }
+
+    /**
+     * A soft column of light that always shows its flat side: strongest at the foot, paler in the middle, no edges.
+     * It is drawn over blocks: it is for finding a place from afar, and in the 2026-12-17 playtest a building in front
+     * hid the whole column, so no beam showed at all.
+     */
+    private static void beam(Shape.Beam beam, int color, float wide, double top, Facing facing) {
+        Vec3 base = vec(beam.base());
+        double x = base.x - facing.camera.x, z = base.z - facing.camera.z;
+        double far = Math.hypot(x, z);
+        double half = Math.max(BEAM_HALF_WIDTH * wide, BEAM_LEAST * Math.max(far, 1) / facing.focal);
+        // Across the line of sight. Right under or over it there is none, so it is the camera's own right.
+        double rx = far < .5 ? facing.right.x : -z / far, rz = far < .5 ? facing.right.z : x / far;
+        double nx = far < .01 ? 0 : -x * .002, nz = far < .01 ? 0 : -z * .002;
+        int pale = lighter(color);
+        onTop(Gizmos.addGizmo((out, alpha) -> {
+            double low = base.y;
+            for (int i = 0; i <= BEAM_STEPS && low < top; i++) {
+                double high = i == BEAM_STEPS ? top : Math.min(top, base.y + BEAM_FADES * (i + 1) / BEAM_STEPS);
+                float share = alpha * (1 - .5f * Math.min(1, (i + .5f) / BEAM_STEPS));
+                strip(out, base.x, base.z, rx * half, rz * half, low, high, withAlpha(color, BEAM_ALPHA * share));
+                // The middle lies a little nearer to the eyes, so it is always the one in front.
+                strip(out, base.x + nx, base.z + nz, rx * half * BEAM_CORE, rz * half * BEAM_CORE, low, high,
+                        withAlpha(pale, BEAM_CORE_ALPHA * share));
+                low = high;
+            }
+        }), true);
+    }
+
+    private static void strip(GizmoPrimitives out, double x, double z, double dx, double dz, double low, double high, int argb) {
+        out.addQuad(new Vec3(x - dx, high, z - dz), new Vec3(x - dx, low, z - dz), new Vec3(x + dx, low, z + dz),
+                new Vec3(x + dx, high, z + dz), argb);
     }
 
     /** Blocks between two points of a drawn arc, and how far beside the eyes it starts. */
@@ -599,12 +697,9 @@ public final class WorldShapeRenderer {
                 double d = distance(camera, base.x(), base.y(), base.z());
                 if (!MarkerMath.shown(look, d) || !MarkerMath.beamShown(look, d)) return;
                 float alpha = MarkerMath.alpha(look, d, true);
-                int stroke = withAlpha(b.argb(), .8f * alpha);
-                if ((stroke >>> 24) == 0) return;
-                AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
-                        base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(box(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
-                        withAlpha(b.argb(), .35f * alpha))), true);
+                int color = withAlpha(b.argb(), alpha);
+                if ((color >>> 24) == 0) return;
+                beam(b, color, MarkerMath.width(look, 1), MarkerMath.beamTop(look, base.y()), facing);
             }
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());
@@ -643,12 +738,14 @@ public final class WorldShapeRenderer {
             }
             case Shape.Guide g -> {
                 int color = withAlpha(g.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) != 0) guide(g, color, MarkerMath.width(look, LEAD_WIDTH), MarkerMath.throughWalls(look, g.throughWalls()));
+                if ((color >>> 24) != 0) lead(g, color, MarkerMath.width(look, leadWidth(g.ground())),
+                        MarkerMath.throughWalls(look, g.throughWalls()), camera, facing);
             }
-            case Shape.Line l -> {
-                int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
+            case Shape.Line step -> {
+                int color = withAlpha(step.argb(), MarkerMath.alpha(look, 0, false));
                 if ((color >>> 24) == 0) return;
-                onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(color), MarkerMath.width(look, LEAD_WIDTH)),
+                var l = GuideDots.dash(step);
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(color), MarkerMath.width(look, leadWidth(step.ground()))),
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }

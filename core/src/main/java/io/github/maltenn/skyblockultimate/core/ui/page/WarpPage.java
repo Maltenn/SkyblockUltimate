@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.core.ui.page;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Island;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Model;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen.Warp;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Pointers;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
@@ -37,7 +39,8 @@ import java.util.function.Consumer;
 
 /**
  * The islands of SkyBlock as a picture, each one the button of its own warp, with its other warps beside it
- * ({@code /sbu warps}). It shows no players, no mobs and not where the player is: it is a menu, not a map.
+ * ({@code /sbu warps}). It shows no other players and no mobs: a menu
+ * more than a map. A dot says which island the player is on.
  */
 public final class WarpPage extends Component implements CloseButton.Host {
     private static final float MAX_W = 720;
@@ -571,6 +574,7 @@ public final class WarpPage extends Component implements CloseButton.Host {
         @Override
         public String valueText() {
             String state = told() ? status() : "";
+            if (this instanceof Isle && island.id().equals(model.here())) state = state.isEmpty() ? "you are here" : "you are here, " + state;
             return !favorite() ? state : state.isEmpty() ? "favorite" : "favorite, " + state;
         }
 
@@ -733,6 +737,10 @@ public final class WarpPage extends Component implements CloseButton.Host {
             float size = level.icon;
             picture(out, mid - size / 2, y + level.art / 4 + 1 - size, size);
             if (locked) lock(out, mid - 2, y + Math.round(level.art * 0.3f), theme.color(ThemeTokens.TEXT_SECONDARY));
+            if (island.id().equals(model.here())) {
+                float dx = Math.round(x + level.art * .82f), dy = Math.round(y + level.art / 8);
+                Pointers.you(model.facing(), (px, py, w, h, color) -> out.fillRect(dx + px, dy + py, w, h, 0, ((ColorRef.Fixed) color).argb()));
+            }
             if (favorite()) star(out, x, y - 1, theme.color(ThemeTokens.ACCENT_TEXT));
             String name = name(level);
             out.text(name, b.centerX() - ctx.measurer().width(name, level.name) / 2, b.bottom() - ctx.measurer().lineHeight(level.name),
