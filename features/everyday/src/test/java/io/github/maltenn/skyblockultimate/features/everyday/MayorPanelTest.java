@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -104,12 +105,12 @@ class MayorPanelTest {
         assertEquals(false, value("event.harvest_feast.active"));
     }
 
-    private static Election.Candidate stands(String name, String asMinister, String... perks) {
-        return new Election.Candidate(name, "", java.util.Arrays.stream(perks).map(p -> new Perk(p, "")).toList(), 1,
+    private static Candidate stands(String name, String asMinister, String... perks) {
+        return new Candidate(name, "", Arrays.stream(perks).map(p -> new Perk(p, "")).toList(), 1,
                 asMinister.isEmpty() ? Optional.empty() : Optional.of(new Perk(asMinister, "")));
     }
 
-    private static String second(Election.Candidate first, Election.Candidate next) {
+    private static String second(Candidate first, Candidate next) {
         return ElectionReadings.second(List.of(new ElectionReadings.Share(first.name(), 50),
                 new ElectionReadings.Share(next.name(), 30)), List.of(first, next));
     }
