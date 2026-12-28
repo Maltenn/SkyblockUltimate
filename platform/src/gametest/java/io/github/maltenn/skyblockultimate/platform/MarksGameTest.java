@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -120,6 +121,8 @@ final class MarksGameTest {
         cost("balls", 20, i -> new Shape.Round(at(i), 3, colour(i), true));
         cost("bars", 40, i -> new Shape.Bar(at(i), i % 10 / 10.0, colour(i), "12.3M", i % 7 == 0));
         cost("guide line", 200, MarksGameTest::way);
+        cost("guide dots", 200, i -> dots(i, WalkedPaths.Ground.WALKED));
+        cost("open guide dots", 200, i -> dots(i, WalkedPaths.Ground.MAPPED));
         cost("mix", 20, MarksGameTest::mix);
         cost("mix", 200, MarksGameTest::mix);
         WorldShapeRenderer.drawAnywhere = anywhere;
@@ -151,6 +154,11 @@ final class MarksGameTest {
     private static Shape way(int i) {
         return new Shape.Line(new Vec3(2 + Math.sin(i / 9.0) * 6, -59.8, 100 - i),
                 new Vec3(2 + Math.sin((i + 1) / 9.0) * 6, -59.8, 99 - i), 0xFF7AA2F7, false);
+    }
+
+    private static Shape dots(int i, WalkedPaths.Ground ground) {
+        var line = (Shape.Line) way(i);
+        return new Shape.Line(line.from(), line.to(), line.argb(), false, ground);
     }
 
     /** A place as most features mark it, some with a beam, and a few areas between them. */
@@ -246,6 +254,7 @@ final class MarksGameTest {
             case 6 -> new Shape.Label(at, "A very long label to reach into the picture " + i, colour(i), true, true);
             case 7 -> new Shape.Ghost("minecraft:stone", List.of(at), .5, List.of(new Box(new Vec3(0, 0, 0), new Vec3(1, 1, 1))),
                     colour(i));
+            case 8 -> dots(i, i % 2 == 0 ? WalkedPaths.Ground.WALKED : WalkedPaths.Ground.MAPPED);
             default -> mix(i);
         };
     }

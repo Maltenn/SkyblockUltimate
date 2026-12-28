@@ -77,7 +77,7 @@ final class CopilotRules {
     }
 
     /** The first puzzle with a name: {@code ???} is a room nobody has entered, and nothing to solve yet. */
-    private static String named(CopilotState s) {
+    static String named(CopilotState s) {
         for (String name : s.names().split(",")) {
             if (!name.isBlank() && !name.strip().startsWith("?")) return name.strip();
         }
