@@ -1089,7 +1089,7 @@
   "skyblockultimate.setting.items.wand_preview.opacity": "Box strength, %",
   "skyblockultimate.setting.items.wand_preview.texture_opacity": "Block strength, %",
   "skyblockultimate.feature.items.wardrobe": "Wardrobe",
-  "skyblockultimate.feature.items.wardrobe.desc": "Numbers and lists your armor and equipment sets, with their worth, and compares one with what you wear.",
+  "skyblockultimate.feature.items.wardrobe.desc": "Numbers and lists your armor and equipment sets, and compares one with what you wear.",
   "skyblockultimate.feature.items.wardrobe.words": "wd /wardrobe overview armour equipment sets set numbers slot number page favourite favorite compare stats outfit switch swap list preview model skin try on worn",
   "skyblockultimate.setting.items.wardrobe.numbers": "Set numbers",
   "skyblockultimate.setting.items.wardrobe.highlight_equipped": "Mark the worn set",

@@ -35,8 +35,8 @@ public final class Wardrobe implements Feature, MenuButtons.Provider, Completion
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight_equipped", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<String> VIEW = Setting.choice(ID + ".view", "page", "page", "all").onlyIf(PANEL);
-    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).onlyIf(PANEL);
-    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).onlyIf(PANEL);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).more().onlyIf(PANEL);
+    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false).onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);

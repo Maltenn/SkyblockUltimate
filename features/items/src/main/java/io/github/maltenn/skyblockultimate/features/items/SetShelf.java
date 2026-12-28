@@ -94,7 +94,7 @@ final class SetShelf {
     /** The same, but null for a menu that belongs to the other feature. */
     Kind own(Menu menu) {
         Kind kind = kind(menu);
-        return favourites.containsKey(kind) ? kind : null;
+        return kind != null && favourites.containsKey(kind) ? kind : null;
     }
 
     private void favourites() {

@@ -168,6 +168,7 @@ class LoadoutsTest {
 
     private void enable(String feature, boolean on) {
         game.kernel().settings().set(Setting.toggle(feature + ".enabled", true), on);
+        game.kernel().features().refresh();
     }
 
     /** Two menus, two features: each numbers and lists its own sets only, whichever of them is on. */
