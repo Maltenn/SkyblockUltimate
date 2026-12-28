@@ -127,10 +127,25 @@ There is one accent hue. Location and action do not get separate colours (a judg
 against Meridian). The flat accent sits in the middle of the gradient, so the gradient reads as
 "the accent, moving".
 
-**The "Accent" setting** keeps three choices. All of them pass the same contrast tests:
+**The "Main color" setting** (`appearance.style.accent`) has six choices. All of them pass the same contrast tests:
 - `indigo`: `#7C74FF`, the default.
 - `blue`: `#6E8BFF`. Ink 6.3 : 1, and 5.9 : 1 on `surface`.
 - `violet`: `#9472FF`. Ink 5.7 : 1, and 5.3 : 1 on `surface`.
+- `tide`, `moss` and `graphite` (round 17) are whole color sets: panels, lines and quiet text turn with the
+  accent. `core.ui.ColorSet` turns every indigo color in OKLCH and keeps its WCAG luminance, so the
+  figures of the indigo table hold (text shades get 2 % more light against rounding). Status, rarity
+  and server colors never turn.
+
+| Set | Panels: hue, chroma × | Accent: hue, chroma × | `accent` | `accent_text` |
+| --- | --- | --- | --- | --- |
+| Tide | 222, 0.85 | 192, 0.62 | `#0B9693` | `#86C7C7` |
+| Moss | 158, 0.42 | 122, 0.78 | `#769107` | `#ACC48A` |
+| Graphite | 262, 0.13 | 252, 0.52 | `#568AC3` | `#A5BEDF` |
+
+  Moss was drawn with the accent at hue 149 (`#249A49`). That stood 6 apart (OKLab × 100) from `success`,
+  so what is on looked like what is good. At 122 it stands 9 apart, and its gradient ends keep half the spread, away
+  from `warning`. A test holds every accent at least 8 from `success`. Fixed shades of night blue in the
+  code go through `Themes.night(theme, shade)`; a new one must too. New sets go at the end of `Themes.ACCENTS`.
 
 Each choice sets `accent`. `accent_hover` and `accent_pressed` are derived by moving the colour one
 lightness step up or down.
@@ -1006,6 +1021,9 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Untouched:** Sodium's video settings screen and any screen we do not know.
 - Key conflicts show the key label in `danger` with a `!`.
 
+- **Lite (round 17):** the same screens, flat, with hard edges and the game's letters: no fades on
+  hover lines, lists or the title's backdrop, whole pixels everywhere.
+
 ### 9.4 Inventory and vanilla containers
 
 - **Panel:** one `menu_background` panel, `radius_large`, padding 8, where vanilla's texture is.
@@ -1013,6 +1031,8 @@ doc's default is blur plus scrim, because it gives depth without glass.
   the vanilla texture is skipped. *Round 2:* surface lighting, 7 % highlight, bottom shade, glass
   edge, two-layer shadow, 3 % grain and the key light when it is the frontmost panel (4.5).
   Nothing in a container animates.
+- **Lite (round 17):** ours too. A well fills its 18 gp cell on whole pixels, the rarity mark is two flat
+  steps and a plain line.
 - **Slots:** every slot is a section 6.2 well. Empty slots use `slot_empty`, so the items
   outweigh the grid. The hotbar is set off by its existing gap. *Round 2:* filled wells get the
   sunken gradient, the 2 gp inner shadow and the 4 % lip; empty `slot_empty` wells get only the
@@ -1038,7 +1058,7 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
   2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
-  and arrows go over it. Overhaul only. Art the tint would turn black is replaced: the anvil and
+  and arrows go over it. Overhaul and Lite. Art the tint would turn black is replaced: the anvil and
   smithing table are drawn as their items, the furnace's heat, the recipe book's buttons and search
   and the enchanting rows in our own shapes. A result slot is one 26 px well.
 - **Tabs for pages of one menu** (wardrobe pages) carry their number, since they share a picture.
@@ -2206,6 +2226,14 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-28, round 17: Lite in pixels, three color sets.**
+
+- **Lite (9.3, 9.4):** title, Options, lists, sliders, inventory and plain chests get our skin with hard
+  edges and the game's font (`vanilla_menus` and `surface.containers` on). Cards at 73 % instead of 85 %:
+  over snow `text` keeps at least 6.2 : 1 and `hud_label` 4.5 : 1; the outline carries `text_secondary` (4.4 : 1).
+  Who already wore Lite gets each of the three where it was still Lite's old value.
+- **Color sets (2.3):** Tide, Moss and Graphite, which turn the panels too. Moss leans to yellow, away from `success`.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 
