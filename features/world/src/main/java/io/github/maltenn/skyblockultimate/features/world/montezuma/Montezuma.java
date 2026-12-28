@@ -276,7 +276,7 @@ public final class Montezuma implements Feature {
 
     private static Element render(View view) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", view.found + "/" + PieceBook.TOTAL));
+        rows.add(Ui.keyRow("Found", view.found + "/" + PieceBook.TOTAL));
         if (!view.next.isEmpty()) {
             rows.add(Ui.row(view.next, view.distance + " m"));
             rows.add(Ui.hint(view.hint));

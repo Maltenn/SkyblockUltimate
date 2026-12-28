@@ -20,7 +20,7 @@ record DianaLootCard(DianaLootBook.Summary summary, long burrows, long coins, lo
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
         long profit = summary.profit();
-        if (profit > 0) rows.add(Ui.row("Profit", money(profit) + Ui.perHour(summary.rate(), compact(summary.rate()))));
+        if (profit > 0) rows.add(Ui.keyRow("Profit", money(profit) + Ui.perHour(summary.rate(), compact(summary.rate()))));
         if (burrows > 0) rows.add(Ui.row("Burrows", burrows
                 + (summary.each() > 0 ? " · " + compact(summary.each()) + " each" : "")));
         if (coins > 0) rows.add(Ui.row("Coins dug", compact(coins)));
