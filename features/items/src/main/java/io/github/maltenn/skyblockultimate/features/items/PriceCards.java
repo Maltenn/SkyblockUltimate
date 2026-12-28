@@ -44,7 +44,7 @@ final class PriceCards implements Tooltips.PriceProvider {
 
     private Optional<PriceCard> read(SkyblockItem item) {
         if (MenuPicture.is(item, prices)) return Optional.empty();
-        String key = prices.priceKey(item);
+        String key = prices.exactKey(item);
         int count = settings.get(PriceTooltips.STACK) ? Math.max(1, item.count()) : 1;
         List<PriceCard.Row> rows = new ArrayList<>();
         if (settings.get(PriceTooltips.BAZAAR)) {
@@ -72,10 +72,12 @@ final class PriceCards implements Tooltips.PriceProvider {
             FairPrice.ageNote(prices, clock.instant()).ifPresent(notes::add);
         }
         item.pet().ifPresent(pet -> {
-            notes.add("Price for any level");
-            pet.skin().ifPresent(skin -> row(rows, "Skin", "not counted",
+            boolean withSkin = !key.equals(prices.priceKey(item));
+            notes.add(withSkin ? "Price with this skin, any level" : "Price for any level");
+            if (!withSkin) pet.skin().ifPresent(skin -> row(rows, "Skin", "not counted",
                     prices.lowestBin("PET_SKIN_" + skin.toUpperCase(Locale.ROOT)), 1));
         });
+        if (key.equals("NEW_YEAR_CAKE")) notes.add("Price for any year");
         return Optional.of(new PriceCard(main.label(), main.coins(), count > 1 ? "×" + count : "", false, rows,
                 List.of(), notes));
     }

@@ -121,7 +121,7 @@ record TradeQuote(Side you, Side them, boolean partial) {
         double total;
 
         void add(int slot, SkyblockItem item, Prices prices, ItemUpgrades upgrades, long threshold) {
-            String key = prices.priceKey(item);
+            String key = prices.exactKey(item);
             long count = MenuValue.count(item);
             double value = ItemValue.estimate(item, prices, upgrades).orElse(0) * count;
             var entry = new Entry(slot, key, item.iconId(), item.name(), count, value, ItemValue.partial(item, prices, upgrades),

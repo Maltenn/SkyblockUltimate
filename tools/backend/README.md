@@ -41,7 +41,8 @@ npm run dev            # http://localhost:8787/v1/health
 | `src/accounts.js` | `/v1/me`, profiles, privacy export, delete and leaderboard opt-in |
 | `src/cosmetics.js`, `src/catalogue.js` | What a player owns and wears, the batched lookup, the placeholder catalogue |
 | `src/party.js`, `src/lobby.js` | Party finder routes and the `PartyLobby` Durable Object (SQLite, alarm expiry, hibernating WebSockets) |
-| `src/voice.js` | Fixed pool of Discord voice channels and invites |
+| `src/voice.js` | Fixed pool of Discord voice channels and invites, and when a channel closes |
+| `src/gateway.js` | A short look at who is in which voice channel |
 | `src/activities.js` | Activities, preset tags and report reasons |
 | `src/reports.js`, `src/moderation.js` | Reports of party listings, and the admin side of them |
 | `src/access.js` | Who bought the client (#700): records, the launcher's question, admin changes. Knows nothing about a store |
@@ -181,8 +182,11 @@ Windows PowerShell on Marc's PC. Every command runs in `G:\SkyblockUltimate\tool
      for admin calls. Copy it from there into your password manager, then delete the file.
 7. **Voice channels** (optional, can wait):
    1. In Discord, make a "Parties" category with voice channels "Party 1" to "Party 10", and give
-      the existing bot "Create Invite" and "Manage Channels" there (it needs the second to take invites back). Hide the
-      channels from everyone else, or any member can walk in without an invite.
+      the existing bot "View Channel", "Connect", "Create Invite", "Manage Channels" (to take invites back) and "Move
+      Members" there. Hide the channels from everyone else, or any member can walk in without an invite.
+      Then make a voice channel "AFK", give the bot "View Channel" and "Connect" there too, and choose it in Server
+      Settings as **Inactive Channel**, with an **Inactive Timeout** of 15 minutes. Discord then moves people who are away
+      by itself, and the service moves whoever is left when a party's time is over (docs/backend.md §7).
    2. `npx wrangler secret put DISCORD_BOT_TOKEN`; paste the bot's token from `tools\discord\.env`
       at the prompt (it hides what you paste).
    3. With Developer Mode on in Discord, right-click each channel, Copy Channel ID, and register

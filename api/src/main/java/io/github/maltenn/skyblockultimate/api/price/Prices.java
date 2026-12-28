@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -96,8 +97,23 @@ public interface Prices {
     String priceKey(SkyblockItem item);
 
     /**
+     * The key for the auction price of copies just like this one, where the price job tells them apart: a New Year Cake by
+     * its year ({@code NEW_YEAR_CAKE;441}) and a pet by its skin ({@code LION;4@LION_WHITE}). While none like it was
+     * listed lately, and for everything else, this is {@link #priceKey}: then the price is of any year or skin.
+     */
+    @Experimental
+    default String exactKey(SkyblockItem item) {
+        String key = priceKey(item);
+        String exact = item.pet().isPresent()
+                ? item.pet().get().skin().map(skin -> key + "@" + skin.toUpperCase(Locale.ROOT)).orElse(key)
+                : key.equals("NEW_YEAR_CAKE")
+                        ? item.number("new_years_cake").map(year -> key + ";" + year.intValue()).orElse(key) : key;
+        return exact.equals(key) || lowestBin(exact).isPresent() || averageBin(exact, 3).isPresent() ? exact : key;
+    }
+
+    /**
      * One coin value for one of this item: the Bazaar instant-sell price for Bazaar products, else
-     * the lowest BIN, else the NPC price.
+     * the lowest BIN (by {@link #exactKey}), else the NPC price.
      */
     OptionalDouble value(SkyblockItem item);
 

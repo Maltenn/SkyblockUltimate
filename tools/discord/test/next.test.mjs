@@ -44,7 +44,7 @@ test('/next answers for the person asked, reading the queue from the repo', asyn
     return new Response('nope', { status: 404 });
   };
   const msg = await runCommand({ data: { name: 'next', options: [{ name: 'for', value: 'lucas' }] }, member: { user: { id: '1', username: 'm' } } },
-    { GITHUB_TOKEN: 't', GITHUB_REPO: 'x/y' }, fetchImpl);
+    { GITHUB_TOKEN: 't', GITHUB_REPO: 'x/y', USER_MAP: '{"1":"someone"}' }, fetchImpl);
   assert.match(msg.embeds[0].title, /Next for Lucas/);
   assert.match(msg.embeds[0].description, /#126/);
 });

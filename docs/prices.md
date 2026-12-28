@@ -71,6 +71,16 @@ one small file instead of the whole auction list and we depend on no third party
 lowest BIN per item (per single item for stacks) and replaces the release asset. The file is
 display data only and is not signed; a broken file leaves the last good prices in place, with their age.
 
+**Prices of their own** (Marc, 2026-12-28, #1578): a New Year Cake is priced by its year (`NEW_YEAR_CAKE;441`) and a pet with a
+skin by that skin (`LION;4@LION_WHITE`, with `+100` and `+200` after it for trained ones). `Prices.exactKey(item)` gives that key while one
+like it was listed lately, else the ordinary `priceKey`, and the tooltip then says "Price for any year" or shows the skin as
+not counted. `value`, tooltips, the auction checks, listing prices, trades and the estimate use it. Things counted by kind
+(drops, trackers, the net worth of stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
+hats, potions, tool levels and shiny items could follow.
+
+**When prices stop:** `.github/workflows/prices-watch.yml` looks twice a day and opens an issue when the published
+prices are more than a day old. It closes the issue once they are fresh again.
+
 **When a source fails** (`PriceFeed`, `PriceFaultsTest`). A file that is broken, has no usable price, is older than
 ours or has lost more than half of its entries is not taken; after 24 hours of that an older or smaller one is, since
 ours is no better by then. Single prices that are zero, negative, no number or above 10 trillion coins are left out.

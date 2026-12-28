@@ -322,7 +322,7 @@ public final class AuctionBrowser implements Feature {
     private Element detail(Entry entry, String time) {
         var listing = entry.listing();
         var item = listing.item();
-        String key = prices.priceKey(item);
+        String key = prices.exactKey(item);
         int n = item.count();
         var market = FairPrice.Market.read(item, prices);
         var rows = new ArrayList<Element>();
