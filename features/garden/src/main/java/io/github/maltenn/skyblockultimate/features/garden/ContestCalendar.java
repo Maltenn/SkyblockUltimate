@@ -210,7 +210,7 @@ public final class ContestCalendar implements Feature {
     }
 
     private static Element hud(ValueReader values) {
-        return values.get(CROPS).map(names -> Ui.card(Ui.row(names, in(values.get(IN).orElse(60L) / 60),
+        return values.get(CROPS).map(names -> Ui.card(Ui.keyRow(names, in(values.get(IN).orElse(60L) / 60),
                 values.get(BOOSTED).isPresent() ? Tone.SUCCESS : Tone.NEUTRAL))).orElse(Element.EMPTY);
     }
 }

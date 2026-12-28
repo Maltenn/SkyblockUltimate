@@ -82,7 +82,7 @@ final class VisitorStockCard {
         if (!result.raw().isEmpty()) {
             lines.add(Ui.chip("Missing to craft", Tone.ACCENT));
             result.raw().entrySet().stream().limit(limit).forEach(entry -> {
-                var line = Ui.row(entry.getKey(), "×" + entry.getValue(), Tone.ACCENT);
+                var line = Ui.row(entry.getKey(), "×" + entry.getValue());
                 lines.add(line);
                 search(line, entry.getKey(), bazaar, parts);
             });

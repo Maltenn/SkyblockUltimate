@@ -95,8 +95,8 @@ final class FortuneCards {
         totals.sort(Map.Entry.<String, Double>comparingByValue().reversed());
         var rows = new ArrayList<Element>();
         for (var entry : totals) {
-            rows.add(Ui.row(entry.getKey(), number(entry.getValue()),
-                    entry.getKey().equals(current) ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(entry.getKey().equals(current) ? Ui.keyRow(entry.getKey(), number(entry.getValue()))
+                    : Ui.row(entry.getKey(), number(entry.getValue())));
         }
         return Ui.card(Ui.header("Farming Fortune"), rows);
     }

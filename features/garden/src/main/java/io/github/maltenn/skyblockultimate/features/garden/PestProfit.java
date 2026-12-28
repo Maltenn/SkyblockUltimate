@@ -611,7 +611,7 @@ public final class PestProfit implements Feature {
         for (Bucket bucket : buckets.subList(0, Math.min(spray > 0 ? 2 : 3, buckets.size()))) {
             String kills = bucket.kills + (bucket.kills == 1 ? " kill" : " kills");
             rows.add(bucket.unknown ? Ui.row(bucket.name, kills)
-                    : Ui.row(bucket.name, mark + signed(bucket.value) + " · " + kills, Tone.SUCCESS));
+                    : Ui.columns(bucket.name, Ui.value(kills), Ui.value(mark + signed(bucket.value), Tone.SUCCESS)));
         }
         if (spray > 0) rows.add(amount("Spray cost", mark, -spray));
         if (unknown) return rows.isEmpty() ? Element.EMPTY : Ui.card("Pest profit", rows.toArray(Element[]::new));

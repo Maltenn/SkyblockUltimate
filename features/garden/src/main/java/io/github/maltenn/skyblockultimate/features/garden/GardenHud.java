@@ -284,7 +284,7 @@ public final class GardenHud implements Feature {
         Optional<Long> left = values.get(PestCooldown.READY_IN);
         String text = values.get(Pests.COOLDOWN).orElse("");
         if (left.filter(s -> s == 0).isPresent() || PestClock.ready(text)) {
-            lines.add(Ui.row("Pests", "Can spawn", Tone.INFO));
+            lines.add(Ui.row("Pests", "Can spawn"));
         } else if (left.isPresent()) {
             lines.add(Ui.row("Next pest in", SkyblockCalendar.countdown(Duration.ofSeconds(left.get()))));
         } else if (!text.isEmpty()) {
@@ -338,7 +338,7 @@ public final class GardenHud implements Feature {
                 Tone tone = switch (values.get(Sprays.SPRAY_ADVICE_STATE).orElse("")) {
                     case "ok" -> Tone.SUCCESS;
                     case "wrong" -> Tone.WARNING;
-                    default -> Tone.INFO;
+                    default -> Tone.NEUTRAL;
                 };
                 String cost = a.price().isPresent() ? " · " + compact(Math.round(a.price().getAsDouble())) + " coins" : "";
                 rows.add(Ui.row("Spray for " + a.goal(), a.material() + cost, tone));
