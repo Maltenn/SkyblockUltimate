@@ -292,6 +292,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("walked_path", 40, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
                 new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
                 new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
+                new Section("figures", 20, () -> new FigureGameTest(context, world, mod, this::check).run()),
                 new Section("mouse_lock", 4, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("zoom", 4, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
