@@ -405,7 +405,7 @@ public final class ContainerStyle {
         widgets.addAll(SlotWidgets.of(screen));
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
         if (!skyblock && !kernel.settings().get(Appearance.SURFACE_CONTAINERS)) {
-            return false; // Lite: the inventory and vanilla containers keep their textures
+            return false; // Vanilla: the inventory and plain containers keep their textures
         }
         Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);

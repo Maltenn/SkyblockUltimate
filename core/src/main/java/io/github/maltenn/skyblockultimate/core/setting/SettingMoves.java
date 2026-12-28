@@ -32,6 +32,7 @@ final class SettingMoves {
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
     private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
+    private static final String PIXELS = "appearance.look.pixels", OPACITY = "appearance.style.card_opacity";
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
@@ -39,6 +40,26 @@ final class SettingMoves {
 
     private SettingMoves(Map<Id, JsonElement> saved) {
         this.saved = saved;
+    }
+
+    /** The settings file itself: the moves below, and what a look got new. A pack or a backup keeps the values it has. */
+    static void file(Map<Id, JsonElement> saved) {
+        apply(saved);
+        new SettingMoves(saved).pixelLite();
+    }
+
+    /**
+     * Round 17: Lite draws the game's own screens and containers too, on more see-through cards. Choosing a look writes
+     * its values, so whoever wore Lite has the old ones stored. Each that is still Lite's old one follows, once:
+     * {@code appearance.look.pixels} says it is done, also for a look chosen since.
+     */
+    private void pixelLite() {
+        if (!"lite".equals(text("appearance.look")) || saved.containsKey(id(PIXELS))) return;
+        for (String surface : List.of("appearance.style.vanilla_menus", "appearance.surface.containers")) {
+            if (is(saved.get(id(surface)), false)) take(surface);
+        }
+        if (number(saved.get(id(OPACITY))) == 85) put(OPACITY, new JsonPrimitive(73));
+        put(PIXELS, new JsonPrimitive(true));
     }
 
     static void apply(Map<Id, JsonElement> saved) {

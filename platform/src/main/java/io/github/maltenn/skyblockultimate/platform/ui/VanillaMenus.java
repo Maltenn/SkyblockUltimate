@@ -320,7 +320,7 @@ public final class VanillaMenus {
             // Dark behind the column so its text reads, clear from the middle on.
             int solid = Math.round(w * 0.3f);
             out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, 225));
-            int steps = 24;
+            int steps = Surfaces.pixel(theme) ? 6 : 24; // the pixel look steps where the lit one fades
             for (int i = 0; i < steps; i++) {
                 int from = solid + Math.round(w * 0.24f * i / steps);
                 int to = solid + Math.round(w * 0.24f * (i + 1) / steps);
@@ -332,6 +332,12 @@ public final class VanillaMenus {
             graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
             out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
             int fade = Colors.withAlpha(scrim, 179);
+            if (Surfaces.pixel(theme)) {
+                for (int i = 0; i < 4; i++) {
+                    out.fillRect(0, h - 24 + 6 * i, w, 6, 0, Colors.withAlpha(scrim, 179 * (i + 1) / 4));
+                }
+                return;
+            }
             out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
         });
     }
