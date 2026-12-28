@@ -403,4 +403,32 @@ class AuctionUndercutTest {
         settings.set(AuctionUndercut.ASK_PERCENT, 0L);
         assertTrue(list("GEM", "630,000").isEmpty());
     }
+
+    private Size openPet(double exp) {
+        Menu menu = new Menu("create_bin_auction", "create_bin_auction", Optional.empty(), 54, List.of());
+        harness.kernel().events().post(new MenuChanged(Optional.of(menu), Optional.empty()));
+        String info = "{\\\"type\\\":\\\"BLUE_WHALE\\\",\\\"tier\\\":\\\"LEGENDARY\\\",\\\"exp\\\":" + exp + "}";
+        var pet = ItemReader.read(ItemReader.parseJson("{\"id\":\"PET\",\"petInfo\":\"" + info + "\"}"),
+                "Blue Whale", List.of(), 1).orElseThrow();
+        return harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of(pet)),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+    }
+
+    @Test
+    void aTrainedPetIsNotListedAtThePriceOfLevelOne() {
+        harness.prices().lowestBin("BLUE_WHALE;4", 8_000_000);
+        openPet(0);
+        close();
+        assertEquals("List for 8M/7990000", sign());
+        // Level 100 sells for tens of millions. Nothing is filled in without a price for that level.
+        openPet(26_000_000);
+        assertTrue(drawn().contains("yours is level 100"), this::drawn);
+        close();
+        assertEquals("", sign());
+        harness.prices().lowestBin("BLUE_WHALE;4+100", 45_000_000);
+        harness.services().menuPanels().refresh();
+        openPet(26_000_000);
+        close();
+        assertEquals("List for 44.9M/44900000", sign());
+    }
 }

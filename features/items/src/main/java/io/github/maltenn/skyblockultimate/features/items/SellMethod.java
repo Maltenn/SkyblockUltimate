@@ -11,11 +11,13 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -40,6 +42,9 @@ public final class SellMethod implements Feature {
     public static final ValueKey<String> BEST = ValueKey.of("items.sell_method_best", String.class);
     public static final ValueKey<Long> GAIN = ValueKey.of("items.sell_method_gain", Long.class);
     public static final ValueKey<Long> AMOUNT = ValueKey.of("items.sell_method_amount", Long.class);
+
+    /** Bought less often than this in a week, an offer may never fill. */
+    private static final long WEEKLY = 10;
 
     private record Product(String id, String key) {
     }
@@ -76,12 +81,20 @@ public final class SellMethod implements Feature {
             }
         });
         context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> refresh()));
         context.own(settings.onChange(MIN_GAIN_PERCENT, ignored -> refresh()));
     }
 
     private Optional<SellQuote> quote(Product item, long count, OptionalDouble npc) {
-        return SellQuote.quote(prices.bazaarBuy(item.key()), prices.bazaarSell(item.key()), npc,
-                count, tax.rate(), settings.get(MIN_GAIN_PERCENT));
+        // Without a Bazaar there is one way to sell, and the price line already says what it pays.
+        if (prices.valuation() == Valuation.NPC) return Optional.empty();
+        return SellQuote.quote(moves(item.key(), count) ? prices.bazaarBuy(item.key()) : OptionalDouble.empty(),
+                prices.bazaarSell(item.key()), npc, count, tax.rate(), settings.get(MIN_GAIN_PERCENT));
+    }
+
+    /** Where fewer are bought in a week than are sold here, or hardly any, an offer's price is only a wish. */
+    private boolean moves(String key, long count) {
+        return prices.bazaarBook(key).map(book -> book.instantBuysWeek() >= Math.max(WEEKLY, count)).orElse(true);
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
@@ -149,7 +162,8 @@ public final class SellMethod implements Feature {
         SellQuote q = result.get();
         List<Element> rows = new ArrayList<>();
         rows.add(row(SellQuote.INSTANT, q.instant(), q.best()));
-        rows.add(row(SellQuote.OFFER, q.offer(), q.best()));
+        boolean slow = product.filter(item -> !moves(item.key(), Math.max(1, carried))).isPresent();
+        rows.add(slow ? Ui.row(label(SellQuote.OFFER), "few buyers") : row(SellQuote.OFFER, q.offer(), q.best()));
         rows.add(row(SellQuote.NPC, q.npc(), q.best()));
         if (q.gain() > 0) {
             rows.add(Ui.row("+" + Format.coins(q.gain()), "vs " + comparison(q.second())));

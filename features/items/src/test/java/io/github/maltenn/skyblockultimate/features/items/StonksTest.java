@@ -130,16 +130,16 @@ class StonksTest {
         game.prices().bazaar("STOCK_OF_STONKS", 3000000, 1500000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         String text = panel();
-        for (String part : List.of("Top 100", "×25", "+12.5M", "Everyone else", "2M each", "−500k")) {
+        for (String part : List.of("Top 100", "×25", "+12M", "Everyone else", "2M each", "−518.8k")) {
             assertTrue(text.contains(part), text);
         }
-        assertEquals(12500000L, get(BEST_PROFIT));
+        assertEquals(12031250L, get(BEST_PROFIT));
         assertEquals(2004L, get(POSITION));
         assertFalse(get(CARD).happening());
         assertTrue(get(CARD).draw(true).toString().contains("#2004"));
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
-        assertFalse(panel().contains("+12.5M"));
+        assertFalse(panel().contains("+12M"));
         assertTrue(panel().contains("2M each"));
         assertTrue(values.get(BEST_PROFIT).isEmpty());
         game.accept(new Facts.MenuClosed(1));
@@ -367,7 +367,7 @@ class StonksTest {
         assertFalse(panel().contains("Stonks"));
         game.kernel().settings().set(enabled, true);
         game.kernel().features().refresh();
-        assertEquals(12500000L, get(BEST_PROFIT));
+        assertEquals(12031250L, get(BEST_PROFIT));
         assertTrue(panel().contains("Stonks"));
     }
 }

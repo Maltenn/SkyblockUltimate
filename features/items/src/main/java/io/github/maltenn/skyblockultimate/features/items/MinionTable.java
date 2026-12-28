@@ -13,7 +13,8 @@ import java.util.OptionalLong;
 
 /** Speed, storage and product of every minion tier from NotEnoughUpdates-REPO (MIT), before any boosts. */
 final class MinionTable {
-    record Minion(String id, String name, String product, double[] seconds, long[] storage) {
+    /** @param harvest main items in one harvest, 0 when nobody tells what it makes */
+    record Minion(String id, String name, String product, double[] seconds, long[] storage, double harvest) {
         int tiers() { return seconds.length; }
 
         String key(int tier) { return id + "_" + tier; }
@@ -36,7 +37,8 @@ final class MinionTable {
                 String[] f = line.split("\t");
                 BY_NAME.put(f[1], new Minion(f[0], f[1], f[2],
                         Arrays.stream(f[3].split(",")).mapToDouble(Double::parseDouble).toArray(),
-                        Arrays.stream(f[4].split(",")).mapToLong(Long::parseLong).toArray()));
+                        Arrays.stream(f[4].split(",")).mapToLong(Long::parseLong).toArray(),
+                        Double.parseDouble(f[5])));
             }
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);

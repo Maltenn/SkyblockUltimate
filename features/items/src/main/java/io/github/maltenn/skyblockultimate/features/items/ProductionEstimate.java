@@ -37,7 +37,7 @@ record ProductionEstimate(double actionsPerHour, double itemsPerHour,
     }
 
     /** Minions whose items take each other's place, so a second kind is not one more. Inferno has its own estimate. */
-    static final Set<String> INSTEAD = Set.of("Flower Minion", "Fishing Minion", "Mushroom Minion", "Gravel Minion",
+    static final Set<String> INSTEAD = Set.of("Flower Minion", "Fishing Minion", "Mushroom Minion", "Gravel Minion", "Sunflower Minion",
             "Inferno Minion");
     /** Fewer items than this say too little about the mix. */
     static final long ENOUGH = 64;
@@ -78,21 +78,6 @@ record ProductionEstimate(double actionsPerHour, double itemsPerHour,
         return new ProductionEstimate(actionsPerHour, itemsPerHour + more, hours,
                 coinsPerHour.isEmpty() ? coinsPerHour : OptionalDouble.of(coinsPerHour.getAsDouble() + coins),
                 storedPerHour + slots);
-    }
-
-    /**
-     * Items one action drops: the average of the vanilla block's own drop, 1 for the rest.
-     * Source: Minecraft 1.8 block drops; the server's own yield is UNVERIFIED.
-     */
-    static double yield(String product) {
-        return switch (product) {
-            case "CLAY_BALL", "SNOW_BALL" -> 4;
-            case "GLOWSTONE_DUST", "NETHER_STALK" -> 3;
-            case "REDSTONE" -> 4.5;
-            case "INK_SACK:4" -> 6;
-            case "MELON" -> 5;
-            default -> 1;
-        };
     }
 
     long minutes() {

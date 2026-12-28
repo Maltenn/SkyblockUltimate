@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -154,7 +155,8 @@ public final class GeorgeSale implements Feature {
     private GeorgeQuote quote(SkyblockItem item, boolean extras) {
         String key = prices.priceKey(item);
         PetInfo pet = item.pet().orElseThrow();
-        boolean compare = pet.exp() <= 0 || settings.get(LEVELLED);
+        // Ironman and the like cannot sell at the Auction House, so George is the only one who pays.
+        boolean compare = prices.valuation() != Valuation.NPC && (pet.exp() <= 0 || settings.get(LEVELLED));
         return GeorgeQuote.quote(price(key), compare ? prices.lowestBin(key) : OptionalDouble.empty(),
                 compare ? prices.averageBin(key, 1) : OptionalDouble.empty(), pet.exp(),
                 new GeorgeQuote.Extras(extras ? value(pet.heldItem()) : OptionalDouble.empty(),

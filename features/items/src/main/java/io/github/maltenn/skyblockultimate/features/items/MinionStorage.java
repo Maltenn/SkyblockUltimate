@@ -395,7 +395,7 @@ public final class MinionStorage implements Feature {
         long now = clock.millis();
         boolean turbo = values.get(TURBO).orElse(false);
         var table = MinionTable.find(reading.name());
-        var product = table.map(MinionTable.Minion::product);
+        var product = table.filter(m -> m.harvest() > 0).map(MinionTable.Minion::product);
         // The menu's own numbers include every boost, so the table only stands in for missing ones.
         var stats = table.map(m -> m.stats(reading.tier())).orElse(MinionMenuReading.Stats.EMPTY);
         boolean plain = reading.actionSeconds().isEmpty() && stats.time().isPresent();
@@ -405,7 +405,7 @@ public final class MinionStorage implements Feature {
         var main = shown.mainItem().or(() -> product);
         double units = main.flatMap(id -> product.map(raw -> form(id).per(form(raw)).orElse(1))).orElse(1.0);
         double yield = settings.get(ITEMS_PER_ACTION);
-        if (yield <= 0) yield = product.map(ProductionEstimate::yield).orElse(1.0);
+        if (yield <= 0) yield = table.map(MinionTable.Minion::harvest).orElse(1.0);
         var alone = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
                 ? ignored -> OptionalDouble.empty() : this::unitPrice, main, units);
         var family = product.or(() -> main).map(this::form);

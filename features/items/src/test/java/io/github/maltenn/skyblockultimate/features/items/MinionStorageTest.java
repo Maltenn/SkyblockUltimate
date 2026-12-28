@@ -334,6 +334,15 @@ class MinionStorageTest {
     }
 
     @Test
+    void aSvenMinionIsNotSaidToMakeWolfTeeth() {
+        game.prices().name("WOLF_TOOTH", "Wolf Tooth").bazaar("WOLF_TOOTH", 300, 290);
+        minion("Sven Minion V", stack(3, "", 1));
+        assertTrue(values.get(COINS).isEmpty());
+        assertTrue(values.get(MINUTES).isEmpty());
+        assertFalse(text(-1).contains("Wolf Tooth"), text(-1));
+    }
+
+    @Test
     void anEmptyNewMinionHasAnEstimateAtOnce() {
         game.prices().name("SNOW_BALL", "Snowball").bazaar("SNOW_BALL", 2, 1);
         game.kernel().settings().set(MinionHelper.PANEL, false);

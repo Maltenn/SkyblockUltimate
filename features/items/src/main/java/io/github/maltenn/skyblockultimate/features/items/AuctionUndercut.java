@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
@@ -229,7 +231,12 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         var time = contents.menu().flatMap(ListingTime::read);
         timeFee = time.map(ListingTime::coins).orElse(0L);
         listed = bin ? item : null;
-        String key = prices.priceKey(item);
+        int level = item.pet().map(AuctionUndercut::level).orElse(1);
+        String trained = level < 100 ? "" : prices.priceKey(item) + "+" + (level < 200 ? 100 : 200);
+        boolean known = level >= 100 && prices.lowestBin(trained).isPresent();
+        String key = known ? trained : prices.priceKey(item);
+        // The lowest BIN of a pet is one of level 1, far below what a trained one brings.
+        boolean anyLevel = level > 1 && !known;
         var unit = prices.lowestBin(key);
         var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
@@ -260,7 +267,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         flag.set(q.flag());
         GemRemoval removal = removal(item);
         String display = q.step() ? ListingFees.exact(q.price()) : Format.coins(q.price());
-        suggestion = new Suggestion(Long.toString(q.price()), label + " " + display);
+        suggestion = anyLevel ? null : new Suggestion(Long.toString(q.price()), label + " " + display);
         expires = null;
         if (!settings.get(PANEL)) {
             return Element.EMPTY;
@@ -298,10 +305,16 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             }
             rows.add(Ui.hint("Upgrades not counted"));
         }
+        if (anyLevel) rows.add(Ui.hint("Lowest BIN is for any level, yours is level " + level));
         gemRows(rows, removal);
-        if (settings.get(SIGN)) {
+        if (settings.get(SIGN) && !anyLevel) {
             rows.add(Ui.hint("Tab in the price sign fills it in"));
         }
-        return Ui.card(Ui.header(item.id(), label, Ui.value(display, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header(item.id(), label, anyLevel ? Element.EMPTY : Ui.value(display, Tone.ACCENT)), rows);
+    }
+
+    private static int level(PetInfo pet) {
+        if (!Double.isFinite(pet.exp()) || pet.exp() <= 0) return 1;
+        return new PetLeveling(pet.type(), pet.tier()).levelAt(pet.exp()).level();
     }
 }

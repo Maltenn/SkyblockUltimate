@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Locale;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
@@ -10,7 +11,15 @@ import java.util.OptionalLong;
 record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, OptionalDouble buy,
                      OptionalDouble lowest, OptionalDouble median, OptionalLong net, OptionalLong gain,
                      OptionalDouble coinsPerXp, boolean rough) {
+    /** Without prices where nobody can trade, as on Ironman: there is no profit in a pet there. */
     static PetLevelQuote step(String type, Rarity tier, int from, int to, Prices prices, double claim) {
+        if (prices.valuation() == Valuation.NPC) {
+            var curve = new PetLeveling(type, tier);
+            var none = OptionalDouble.empty();
+            return new PetLevelQuote(type + ";" + tier.ordinal() + "+" + to, from, to,
+                    curve.totalFor(to) - curve.totalFor(from), none, none, none, OptionalLong.empty(),
+                    OptionalLong.empty(), none, true);
+        }
         String base = type + ";" + tier.ordinal();
         String start = from == 1 ? base : base + "+" + from;
         OptionalDouble buy = valid(prices.lowestBin(start));

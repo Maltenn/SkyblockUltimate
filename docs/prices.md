@@ -218,7 +218,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
-| `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
+| `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit after the Bazaar tax or the auction fees, and none on Ironman | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
@@ -602,6 +602,10 @@ already shows it) or per-piece stats. Players can build a widget from the values
 
 
 ## Auction listing price (302)
+
+**Trained pets.** The market key of a pet ignores its level, so the lowest BIN is mostly a level 1 pet. A pet above level 1 gets no
+suggested price and no sign fill-in; the card says **Lowest BIN is for any level**. From level 100 the `+100` or `+200` price is
+used as soon as the prices release carries it.
 
 On any island, open Create BIN Auction or Create Auction with one identifiable SkyBlock item.
 **List for** suggests a BIN price. **Start at** suggests a classic opening bid. Both use the
@@ -1112,6 +1116,9 @@ cancellations and a confidence score beyond the range.
 
 ## Best way to sell (284)
 
+No answer on Ironman, where nothing can be sold on the Bazaar. A sell offer is not the best way when fewer are bought in a week than
+you sell, or under ten: the row says **few buyers**.
+
 Enable `items.sell_method` on any island. The main switch starts off to preserve existing
 price tooltips. Both `tooltip` and `panel` start on. The extra line follows the raw prices
 and uses the whole stack unless `items.price_tooltips.stack` is off. A comparison needs two
@@ -1158,7 +1165,7 @@ the price is unknown. No George price server is contacted.
 The auction estimate uses the lower of the lowest BIN and one-day median, or the single
 available price. It deducts the BIN listing fee and claim tax using the auction listing
 calculator. Duration costs are excluded. The market key groups all levels, so a level 1
-pet with zero XP makes the fairest comparison. A trained pet may fetch more. Its tooltip
+pet with zero XP makes the fairest comparison. On Ironman, Stranded and Bingo there is no auction to compare with: only George counts. A trained pet may fetch more. Its tooltip
 explains the level mix and its panel marks the estimate as rough. Held items and skins
 get separate warnings with names and available values. We add neither to George's offer.
 
@@ -1276,7 +1283,8 @@ The Pets card ranks unfinished pets on this page by return per remaining XP. Pro
 over the remaining fraction gives the same rate as full gain divided by the rarity's full XP
 curve. More accumulated XP wins ties. Picks ranks priced entries from `pet-leveling.txt`
 by coins per pet XP too. No pet gets an XP factor: patch 0.28 (2026-12-08) replaced Reindeer's 2× and
-Diana's +35% with Pet Growth, and how its sources add up is not confirmed yet.
+Diana's +35% with Pet Growth, and how its sources add up is not confirmed yet. Picks lists only pets that earn something.
+On Ironman, Stranded and Bingo there are no prices and no profit, because a pet cannot be sold there.
 
 ### Settings
 
@@ -1795,7 +1803,8 @@ once the hunt runs (`yearly_line`, on). Opening the shop answers it for that yea
 
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.
-**Your chocolate** assumes you can repeatedly buy the best entry and sell at today's price.
+**Balance worth** is the most your chocolate can bring, as if the best entry could be bought again and again. The shop sells only
+so many of each a year, so it says **up to**, and a row says for how many the chocolate is **enough**, never what all of them bring.
 The amount menu narrows the card to the matching item when possible. Hoppity uses the same
 ranking for chocolate entries. **To buy** counts click prompts across currencies. A missing
 prompt could mean an earlier purchase or insufficient funds.
@@ -1928,7 +1937,8 @@ everyday. This feature has no 30-second stray timer, close blocking or screen fl
 
 Open `/cf` anywhere to compare the next level of each employee, Coach and Time Tower.
 The shortest payback wins. Divide the chocolate cost by extra chocolate per second to get
-seconds to recover the cost. The green #1 marks the best affordable choice. Gold time marks
+seconds to recover the cost. A prestige takes employees and upgrades away, so one that would not pay back before it (with the wait
+for its cost) is never called best and says so. The green #1 marks the best affordable choice. Gold time marks
 a faster return worth saving for. Hover for the comparison and hold Shift for the model,
 including Cookie Buff and other costs (Barn, Shrine and Hand-Baked). These three add no
 passive production. The panel and HUD disappear when no production upgrades remain.
@@ -3337,7 +3347,9 @@ simply added, each at its own rate, and your own rate replaces the table's as so
 and when it is full. Product, tier speed and storage come from
 `features/items/src/main/resources/data/items/minions.tsv`, built by
 `python3 -I tools/recipes/build_minions.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
-beside the file). The menu's own numbers always win, because they include every boost. When the
+beside the file). What one harvest gives (`HARVEST` in that script) comes from the minion data of the Hypixel SkyBlock Wiki
+(2026-02-03, facts only) and our [minion guide](game/guides/minions.md): logs count 3, what they give while you are away. A Sven
+Minion shows no estimate, because no source says what it makes. The menu's own numbers always win, because they include every boost. When the
 table's speed is shown, the card says **Tier speed, without fuel**.
 
 **Storage chest.** Open the chest beside a minion and it shows the XP, items and free slots inside.
@@ -3765,6 +3777,8 @@ It is not counted as in hand, since neither a craft nor Supercraft reaches it.
 favourites, so their recipe screens get no button.
 
 ## Craft plans (items.supercraft_presets)
+
+The cost of a plan includes the coins the Forge itself asks for, such as 50M for Divan's Drill.
 
 Buy list's `follow_plans` uses these targets automatically and lists the purchases separately.
 
@@ -4273,7 +4287,7 @@ timing and any winner-only message. Check whether delivery produces an `ItemGain
 Open Richard's Stonks Auction at the Hub Trade Center during Stock Exchange.
 The panel divides each minimum by its Stock count, including one Stock for
 everyone else. Minimums start at 2 million coins. Profit is the count times
-the Bazaar instant sell price minus the minimum, before tax. The highest
+the Bazaar instant sell price after tax minus the minimum. The highest
 nonnegative profit gets the accent and losses get the warning colour.
 NPC valuation and missing Bazaar prices leave only the cost per Stock.
 Minimums can move. The feature never suggests, places or raises a bid.
@@ -4320,8 +4334,8 @@ the term is taken as it stands, and a quarter of it counts again afterwards. **N
 the quadrupled rate, and that `1.1%` is how it writes 1.125%. Derpy may rule again from 2027-01-11.
 
 Use `points()` or `rate()`, `BazaarTax.points(values)` where only the values are at hand, and observe
-`BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Stonks and custom profit
-lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`.
+`BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Custom profit lists show coins
+before tax and say so. The Auction House's own fees are `AuctionFees`.
 
 ### Collecting an auction under Quad Taxes
 
@@ -5122,6 +5136,9 @@ No EMI, viewer item-list additions, info pages, mob drops, trades, transfer hand
 confirmation from viewed menus. The optional Hub playtest covers both viewers separately.
 
 ## Craft cost (#932, `items.craft_cost`)
+
+**Craft and sell** counts the lower of the lowest BIN and the three-day median (one-day without it): one dear listing on an empty
+market is nobody's price.
 
 On by default anywhere on SkyBlock. Hold Shift for the cheapest complete recipe per output,
 scaled to the stack when `items.price_tooltips.stack` is on, with quantities, routes,

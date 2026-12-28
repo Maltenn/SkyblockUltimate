@@ -11,14 +11,14 @@ import java.util.List;
 record StonksPanel(Element panel, Long best) {
     static final StonksPanel EMPTY = new StonksPanel(Element.EMPTY, null);
 
-    static StonksPanel build(List<StonksReading.Rank> ranks, Prices prices) {
+    static StonksPanel build(List<StonksReading.Rank> ranks, Prices prices, double tax) {
         if (ranks.isEmpty()) return EMPTY;
         double sell = prices.valuation() == Valuation.NPC ? 0 : prices.bazaarSell("STOCK_OF_STONKS").orElse(0);
         boolean priced = sell > 0 && Double.isFinite(sell);
         Long best = null;
         if (priced) {
             for (var rank : ranks) {
-                long profit = Math.round(sell * rank.count() - rank.minimum());
+                long profit = Math.round(sell * (1 - tax) * rank.count() - rank.minimum());
                 if (best == null || profit > best) best = profit;
             }
         }
@@ -32,14 +32,14 @@ record StonksPanel(Element panel, Long best) {
             String value = Format.coins((double) rank.minimum() / rank.count()) + " each";
             Tone tone = Tone.NEUTRAL;
             if (priced) {
-                long profit = Math.round(sell * rank.count() - rank.minimum());
+                long profit = Math.round(sell * (1 - tax) * rank.count() - rank.minimum());
                 value += " · " + (profit > 0 ? "+" : "") + Format.coins(profit);
                 if (profit < 0) tone = Tone.DANGER;
                 else if (profit == best) tone = Tone.SUCCESS;
             }
             rows.add(Ui.row(label, value, tone));
         }
-        rows.add(Ui.hint(priced ? "Before Bazaar tax. Minimums move until the end." : "Minimums move until the end."));
+        rows.add(Ui.hint(priced ? "After Bazaar tax. Minimums move until the end." : "Minimums move until the end."));
         return new StonksPanel(Ui.card(Ui.header("Stonks Auction"), rows), best);
     }
 }

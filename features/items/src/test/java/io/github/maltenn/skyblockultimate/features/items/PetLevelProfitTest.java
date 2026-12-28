@@ -146,6 +146,16 @@ class PetLevelProfitTest {
         assertFalse(panel("pets", whale).contains("Pet leveling"));
     }
 
+    /** Bought for 30M and worth 10M at level 100: that one is not worth buying, however few others are known. */
+    @Test
+    void aPetThatLosesCoinsIsNotWorthBuying() {
+        settings.set(PetLevelProfit.PANEL, true);
+        game.prices().lowestBin("REINDEER;4", 30e6).lowestBin("REINDEER;4+100", 10e6);
+        String text = panel("pets", whale);
+        assertTrue(text.contains("Pets worth buying"), text);
+        assertFalse(text.contains("Reindeer"), text);
+    }
+
     private void chat(String line) {
         game.accept(new Facts.Chat(GameText.of(line), false));
     }

@@ -28,10 +28,13 @@ final class CraftPlanBook {
         }
     }
     record Material(Item item, long perCraft, boolean derived) {}
-    /** @param forge made at the Forge, never by Supercraft */
-    record Recipe(Item item, int output, List<Material> materials, boolean locked, boolean forge) {
+    /**
+     * @param forge made at the Forge, never by Supercraft
+     * @param coins what one craft costs besides its materials, 50M for Divan's Drill
+     */
+    record Recipe(Item item, int output, List<Material> materials, boolean locked, boolean forge, long coins) {
         Recipe(Item item, int output, List<Material> materials, boolean locked) {
-            this(item, output, materials, locked, false);
+            this(item, output, materials, locked, false, 0);
         }
     }
     record Saved(Recipe recipe, long seen, Map<Item, Long> owned) {}
@@ -58,7 +61,7 @@ final class CraftPlanBook {
                 if (output <= 0 || output > Integer.MAX_VALUE || unpacks(recipes, id, output, parts)) continue;
                 return Optional.of(new Recipe(new Item(name.apply(id), Optional.of(id)), (int) output, parts.entrySet().stream()
                         .map(p -> new Material(new Item(name.apply(p.getKey()), Optional.of(p.getKey())), p.getValue(), false))
-                        .toList(), false, kind == RecipeKind.FORGE));
+                        .toList(), false, kind == RecipeKind.FORGE, recipe.coins()));
             }
         }
         return Optional.empty();
@@ -147,7 +150,7 @@ final class CraftPlanBook {
     /** The catalogue knows no locks, but a collection menu may have said how far this one is. */
     private Recipe withUnlock(Recipe r) {
         boolean ahead = unlock(r.item().name()).filter(u -> u.percent().orElse(100) < 100).isPresent();
-        return ahead ? new Recipe(r.item(), r.output(), r.materials(), true, r.forge()) : r;
+        return ahead ? new Recipe(r.item(), r.output(), r.materials(), true, r.forge(), r.coins()) : r;
     }
 
     record Count(long amount, long seen) {}
