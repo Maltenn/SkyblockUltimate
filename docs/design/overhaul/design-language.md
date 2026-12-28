@@ -2228,7 +2228,8 @@ kerning or smooth text scaling turns out to matter.
 - **Level up "Lift"** (`everyday.level_moment`): a green box rises 34 gp out of the XP bar, a ring runs off it, the old
   number turns into the new one, the skill's name fades in below. **Best hit "Heavy"** (`combat.best_hit`): the number
   slams down from 2.4 times its size right of the crosshair and sheds 16 pixels. Both 2.95 s, no sound, no input, never
-  within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla.
+  within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla
+  (the setting `look` of each).
 - **Death screen** without hotbar and crosshair.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).

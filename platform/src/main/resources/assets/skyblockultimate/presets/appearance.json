@@ -71,8 +71,8 @@
         "appearance.chat.lines": 10,
         "appearance.tooltip.effect": "none",
         "appearance.tooltip.enchants": "all",
-        "everyday.level_moment.enabled": false,
-        "combat.best_hit.enabled": false
+        "everyday.level_moment.look": "off",
+        "combat.best_hit.look": "off"
       }
     }
   }

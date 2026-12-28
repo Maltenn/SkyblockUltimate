@@ -1054,5 +1054,9 @@
   "skyblockultimate.setting.combat.etherwarp.short.words": "instant transmission hyperion aote overlay",
   "skyblockultimate.feature.combat.best_hit": "Best hit moment",
   "skyblockultimate.feature.combat.best_hit.desc": "Your best hit ever lands large beside the crosshair, at most twice a minute.",
-  "skyblockultimate.feature.combat.best_hit.words": "record highest damage new best big hit animation popup"
+  "skyblockultimate.feature.combat.best_hit.words": "record highest damage new best big hit animation popup",
+  "skyblockultimate.setting.combat.best_hit.look": "Style",
+  "skyblockultimate.setting.combat.best_hit.look.desc": "Off is where the Vanilla look starts.",
+  "skyblockultimate.choice.combat.best_hit.look.off": "Off",
+  "skyblockultimate.choice.combat.best_hit.look.heavy": "Heavy"
 }

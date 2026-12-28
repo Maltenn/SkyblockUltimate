@@ -21,8 +21,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The three looks, Overhaul, Lite and Vanilla (stored as {@code classic}; docs/themes.md): each is the Appearance preset in
  * {@code assets/skyblockultimate/presets/appearance.json}, applied over the existing appearance
- * settings as one change. A look decides how every surface is drawn, never which features run; the
- * one exception are the two moments ({@link #LEVEL_MOMENT}), which only show what the game says anyway.
+ * settings as one change. A look decides how every surface is drawn, never which features run.
  * Client thread only.
  */
 public final class Looks {
@@ -46,12 +45,9 @@ public final class Looks {
     public static final Setting<Boolean> INVENTORY_RARITY = Setting.toggle("everyday.inventory_hud.rarity", false);
     static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
             INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
-    /**
-     * The two moments, a new level and a best hit (round 17). Their features live in other modules; a look carries their
-     * switches because they are only a way of showing what the chat and the damage number say anyway.
-     */
-    public static final Setting<Boolean> LEVEL_MOMENT = Setting.toggle("everyday.level_moment.enabled", true);
-    public static final Setting<Boolean> BEST_HIT = Setting.toggle("combat.best_hit.enabled", true);
+    /** How a new level and a best hit are shown (round 17); their features live in other modules. */
+    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
+    public static final Setting<String> BEST_HIT = Setting.choice("combat.best_hit.look", "heavy", "off", "heavy");
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;

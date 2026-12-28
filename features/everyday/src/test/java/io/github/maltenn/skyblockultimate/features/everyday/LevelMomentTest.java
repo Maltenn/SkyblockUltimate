@@ -37,6 +37,10 @@ class LevelMomentTest {
         chat(game, "  COLLECTION LEVEL UP Cobblestone III➜IV");
         assertEquals(List.of(new Moment(Kind.LEVEL_UP, "Farming", "3", "4"),
                 new Moment(Kind.LEVEL_UP, "SkyBlock level", "11", "12")), game.services().moments().waiting());
+        game.kernel().settings().set(LevelMoment.LOOK, "off");
+        chat(game, "  SKILL LEVEL UP Mining III➜IV");
+        assertEquals(2, game.services().moments().waiting().size());
+        game.kernel().settings().reset(LevelMoment.LOOK);
         game.kernel().settings().set(Setting.toggle("everyday.level_moment.enabled", true), false);
         game.kernel().features().refresh();
         chat(game, "  SKILL LEVEL UP Mining III➜IV");

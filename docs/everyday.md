@@ -3593,7 +3593,7 @@ A new skill or SkyBlock level lifts out of the experience bar, turns from the ol
 three seconds. It reads the game's `SKILL LEVEL UP` and `SKYBLOCK LEVEL UP` lines (known from a reference mod, not seen live
 yet) and leaves the chat alone; collections show nothing. Several levels at once come one after the other. It stands above the action
 bar, or at the experience bar where the player moved it, and never over the crosshair. Behind a menu it waits up to six
-seconds. On in Overhaul and Lite, off in Vanilla; still with Reduce motion. Features show such a moment through the
+seconds. `everyday.level_moment.look` is `lift` in Overhaul and Lite, `off` in Vanilla; still with Reduce motion. Features show such a moment through the
 experimental `api.hud.HudMoments`.
 
 ## Muted narrator warning (`everyday.narrator_check`)

@@ -4365,7 +4365,7 @@ healing numbers, rewriting other tags including #347 health text, and textured w
 A hit that beats the best of this profile lands large beside the crosshair, with "Your best hit" under it, for under three
 seconds and at most twice a minute; the record itself (`combat.damage_best`) always counts. The first hit of a profile beats
 nothing and stays quiet. It never covers the crosshair, waits behind menus, makes no sound and stands still with Reduce motion.
-On in Overhaul and Lite, off in Vanilla. **Whose hit it is, the game does not say:** as on the Damage card, a number that first
+`combat.best_hit.look` is `heavy` in Overhaul and Lite, `off` in Vanilla. **Whose hit it is, the game does not say:** as on the Damage card, a number that first
 shows within `dps_range` blocks counts, so a teammate's hit on the same mob can be taken for yours. A smaller range makes that
 rarer. The counting is one shared reading (`HitReading`), so this works with `combat.damage` off and the other way round.
 
