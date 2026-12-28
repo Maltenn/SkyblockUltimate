@@ -1272,7 +1272,8 @@ multiplier on strength. Derived entries extrapolate the ore rule.
 | --- | --- | ---: | ---: | --- | --- |
 | Netherrack | `netherrack` in Crimson Isle | 8 | 1 | 30× | unverified |
 | Stone | `stone` in Gold Mine or Deep Caverns | 15 | 1 | 30× | unverified |
-| Hard Stone | `stone`, `light_gray_wool` and black, gray or light gray terracotta in the Hollows and mineshafts; brown and cyan terracotta and `gray_wool` in the Hollows only | 50 | 4 | 30× | data |
+| Hard Stone | `stone`, `light_gray_wool` and black, gray or light gray terracotta in the Hollows and mineshafts; brown terracotta and `gray_wool` in the Hollows only | 50 | 4 | 30× | data |
+| Hard Stone | `cyan_terracotta` in the Hollows: the dark tunnel walls | 100 | 4 | 30× | data |
 | Hard Stone | `stone` in the Dwarven Mines | 50 | 4 | 30× | unverified |
 | Cobblestone | `cobblestone` in mines outside Glacite areas | 20 | 1 | 30× | unverified |
 | End Stone | `end_stone` in The End | 30 | 1 | 60× | unverified |

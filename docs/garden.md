@@ -999,7 +999,7 @@ at break-even or better and red for a loss. Clicks are always yours.
 - Brass (also Copper) uses the best available sale value per unit among the
   [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
   from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
-  the winner. This estimate assumes fractional purchases and ignores unlocks.
+  the winner. Pest Repellent MAX counts as 40 Brass: 25 and the Pest Repellent for 15 it is made from. This estimate assumes fractional purchases and ignores unlocks.
 - Accept never turns red for a visitor you have not served before (**Offers Accepted: 0**): the first visit counts for
   the milestones and Green Thumb for good, which no price shows.
 - A missing item price or no quote for awarded Brass shows **No price**, leaves the affected
