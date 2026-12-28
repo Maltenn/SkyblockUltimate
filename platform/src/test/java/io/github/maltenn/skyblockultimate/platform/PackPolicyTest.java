@@ -49,7 +49,7 @@ class PackPolicyTest {
 
     @Test
     void nothingOnlineIsSwitchedOn() {
-        for (String id : List.of("online.account.enabled", "online.account.cosmetics", "social.discord.enabled", "social.discord.privacy",
+        for (String id : List.of("online.account.enabled", "online.account.cosmetics", "social.discord.enabled", "social.discord.privacy", "social.discord.skycrypt",
                 "everyday.streamer_mode.enabled", "combat.player_tags.enabled", "dungeons.run_log.together", "items.protection.enabled", "items.protect_use.enabled",
                 "items.slot_lock.enabled", "world.coord_share.key_at_once", "world.coord_share.key_channel", "items.dungeon_salvage.guard", "items.dungeon_salvage.enabled", "items.dungeon_salvage.keep_starred", "items.dungeon_salvage.safe_value", "combat.vanquisher.share_channel")) {
             assertFalse(travels(id), id);

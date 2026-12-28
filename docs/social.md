@@ -37,6 +37,11 @@ activity publicly. Nothing goes to Hypixel. The advanced `app_id` override accep
 - `privacy` defaults to `normal`. Server, party and player identifiers are excluded. Private islands
   and Gardens omit the raw area. `no_coins` hides purse, bits, bank, gems, coins and prices.
   `no_location` hides island, area, dungeon and slayer values. `streamer` shows only Playing SkyBlock.
+- `skycrypt` (off) adds one button, `Open SkyCrypt`, to `https://sky.shiiyu.moe/stats/<your name>`. Everybody on Discord can
+  then see your Minecraft name, and your coins and items on that page, whatever `no_coins` hides in the two lines
+  (Marc, 2026-12-28). There is no button while streamer mode is on (`everyday.streamer_mode` or `privacy` on `streamer`),
+  on the Alpha network, or without a valid account name. The switch never travels in a pack. **Discord does not show you
+  your own button:** ask a friend or look from a second account. Discord allows two buttons of 32 characters each.
 - `timer` defaults to `session`, retained across Discord restarts and gaps under ten minutes.
   `island` resets when the canonical island changes. `off` and streamer mode omit the timer.
 
@@ -56,10 +61,11 @@ or a replaced socket every five seconds. If the OS hides that change, use `/sbu 
 - Windows named pipe access through RandomAccessFile, sequential replies and shutdown within
   500 ms with a frozen Discord client.
 - Linux and macOS socket discovery, including Flatpak and Snap on Linux.
+- That Discord shows the SkyCrypt button to others for our application, and that the link opens the profile.
 - Visible lines, logo, timer, updates within about 15 seconds and silent recovery on restart.
 - Readability of `dungeon.floor` and `slayer.boss` and a flicker-free Hub lobby hop.
 
 ### Not done yet
 
 Island artwork (needs pictures uploaded to the Discord application) and Flatpak diagnosis.
-Profile links, invites and join or spectate secrets are deliberately omitted.
+Invites and join or spectate secrets are deliberately omitted.
