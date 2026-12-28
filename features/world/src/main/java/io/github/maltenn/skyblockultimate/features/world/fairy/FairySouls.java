@@ -37,6 +37,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "world.fairy_souls")
 public final class FairySouls implements Feature {
@@ -57,6 +58,8 @@ public final class FairySouls implements Feature {
     static final ValueKey<Long> FOUND = ValueKey.of("world.fairy_souls_island_found", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("world.fairy_souls_island_total", Long.class);
     static final ValueKey<Long> MISSING = ValueKey.of("world.fairy_souls_island_missing", Long.class);
+    /** The missing ones on this island, "x,y,z" with a space between two. Empty once all are found. */
+    static final ValueKey<String> LEFT = ValueKey.of("world.fairy_souls_left", String.class);
     static final ValueKey<Long> OVERALL = ValueKey.of("world.fairy_souls_found", Long.class);
     static final ValueKey<Double> DISTANCE = ValueKey.of("world.fairy_souls_next_distance", Double.class);
     static final ValueKey<String> NEXT = ValueKey.of("world.fairy_souls_next", String.class);
@@ -98,7 +101,7 @@ public final class FairySouls implements Feature {
     /** The line about Tia in the guide and on the level task, or none. */
     private TooltipLine ready;
     private ValuePublisher<Long> found, total, missing, overall;
-    private ValuePublisher<String> next, status;
+    private ValuePublisher<String> next, status, places;
     private ValuePublisher<Double> distance;
     private ValuePublisher<FairySoulCard> card;
 
@@ -183,6 +186,7 @@ public final class FairySouls implements Feature {
             total.clear();
             missing.clear();
             overall.clear();
+            places.clear();
             next.clear();
             distance.clear();
             card.clear();
@@ -223,6 +227,7 @@ public final class FairySouls implements Feature {
         missing = context.own(values.publish(MISSING));
         overall = context.own(values.publish(OVERALL));
         next = context.own(values.publish(NEXT));
+        places = context.own(values.publish(LEFT));
         distance = context.own(values.publish(DISTANCE));
         card = context.own(values.publish(FairySoulCard.CARD));
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
@@ -422,6 +427,8 @@ public final class FairySouls implements Feature {
         missing.set((long) left);
         overall.set(book.overall());
         var known = book.known(island);
+        // Every find refreshes by force.
+        if (force) places.set(left == 0 ? "" : missing(known).stream().map(Pos::key).collect(Collectors.joining(" ")));
         // Another guide leads: the marks stay, our line waits.
         boolean line = draws && settings.get(ROUTE);
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.

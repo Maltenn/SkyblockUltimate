@@ -411,7 +411,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   has one. A real name goes in only once that person sent the pack. Community opens at the beta, with a report button: [README](docs/design/pack-browser/README.md).
 - **Marc's catch-up answers (2026-12-28):** 100 decisions on looks, defaults, rules, the online service and prices, first entry in [decisions.md](docs/decisions.md). Read it before you change a default.
   Work: #160, #1577, #1578, #1579, #69.
-- **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
+- **Ghost guide (#69, first client feature, Marc 2026-12-28):** [design](docs/design/ghost-guide/README.md). The guide is closed code: never in this repository, and neither are recorded routes.
+  Public parts: the experimental `api.world.Figures` (a small model of our own in the world, posed once per tick) and `/sbu walk`, which records the way from soul to soul ([how](docs/guides/record-a-route.md), for Lucas, #1584).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.

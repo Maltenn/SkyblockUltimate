@@ -92,7 +92,10 @@ class FairySoulsTest {
         assertTrue(shapes().contains(new Shape.Line(feet, DATA.on("hub").getFirst().center(), 0xFFE08CFF, false)));
         assertTrue(values.get(FairySoulCard.CARD).isEmpty());
         assertTrue(game.alerts().isEmpty());
+        assertEquals(3, values.get(LEFT).orElseThrow().split(" ").length);
         chat("SOUL! You found a Fairy Soul!");
+        assertEquals(2, values.get(LEFT).orElseThrow().split(" ").length);
+        assertTrue(values.get(LEFT).orElseThrow().contains("4,70,0"));
         assertEquals("1/3", values.get(FairySoulCard.CARD).orElseThrow().progress());
         assertEquals(1, finds.size());
         assertEquals(true, finds.getFirst().get("new"));
