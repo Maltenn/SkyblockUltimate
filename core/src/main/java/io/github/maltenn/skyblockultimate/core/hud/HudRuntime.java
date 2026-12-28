@@ -1017,7 +1017,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         top += away(group.getFirst(), away, false);
         bottom += away(group.getFirst(), away, false);
         if (season != null) {
-            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, true, panels.size()));
+            // Right under our scoreboard it is the same block: the holiday lies on the top of that, not on the seam.
+            boolean seam = panel.dock && board != null && Math.abs(top - board.bottom()) < 3 && left < board.right() && right > board.x();
+            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, !seam, panels.size()));
         }
         if (!panel.dock) {
             paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
