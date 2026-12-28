@@ -553,6 +553,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         viewKeys.register(keyCategory);
         itemHooks.nameOnly(viewKeys::nameOnly);
         CameraLock.install(services.cameraInput(), this, keyCategory);
+        ToolKeyHook.install(services.toolKeys(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
                 && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post);
@@ -999,6 +1000,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("fishing", () -> fishingWatch.tick(client));
         safely("inventory", () -> tickInventory(client));
         publishHeldItem(client);
+        safely("farming keys", () -> ToolKeyHook.tick(client)); // right after what is in hand
         // The playtest card says what to do and where; the checklist would sit on top of it.
         safely("recording guide", () -> guide.tick(recorder.isRecording() && !playtest.running()));
         safely("playtest", playtest::tick);

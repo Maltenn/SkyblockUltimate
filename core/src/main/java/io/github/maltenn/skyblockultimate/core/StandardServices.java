@@ -83,6 +83,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.ToolKeys;
 import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
@@ -168,6 +169,7 @@ import io.github.maltenn.skyblockultimate.core.track.ProfileOwners;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.core.world.ToolKeyRegistry;
 import io.github.maltenn.skyblockultimate.core.world.Footing;
 import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.GroundReader;
@@ -259,6 +261,7 @@ public final class StandardServices {
     private final RenderLimitRegistry renderLimits;
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
+    private final ToolKeyRegistry toolKeys;
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
     private final HudFixRegistry hudFixes;
@@ -743,6 +746,8 @@ public final class StandardServices {
         services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
+        toolKeys = new ToolKeyRegistry(kernel.clientThread());
+        services.register(ToolKeys.class, toolKeys);
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
         services.register(HudFixes.class, hudFixes);
@@ -1008,6 +1013,10 @@ public final class StandardServices {
 
     public CameraLockRegistry cameraInput() {
         return cameraInput;
+    }
+
+    public ToolKeyRegistry toolKeys() {
+        return toolKeys;
     }
 
     public ChatPeekRegistry chatPeek() { return chatPeek; }

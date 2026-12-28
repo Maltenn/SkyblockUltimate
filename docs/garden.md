@@ -669,6 +669,33 @@ Try Rancher's Boots, Squeaky Mousemat snaps and lag against the eight-block thre
 Check short `/plottp` jumps, Barn, path and Greenhouse boundaries, and compatibility
 with SkyHanni, Skyblocker and Skysoft wrapping the same turn.
 
+## Farming keys (`garden.farm_keys`)
+
+A second set of keys for walking, jumping, sneaking and breaking that counts only while you hold a farming tool in your own Garden
+(Marc, 2026-12-28). Set them in Controls under Skyblock Ultimate: seven keys named **Farming: ...**, all empty at first. Setting
+the first one turns the feature on; `garden.farm_keys.enabled` is off by default and turns all of them off again. Your usual keys
+keep working beside them, and an empty farming key changes nothing.
+
+A farming tool is any tool made for crops, also a plain hoe, and the empty hand with Sun's Grasp. Vacuums, rods and weapons are not.
+One key stands for one of the game's own actions and only as long as you hold it. Nothing is toggled, repeated or combined.
+
+### When a key stops
+
+At once when the tool leaves your hand, another slot is selected, a menu or the chat opens, you leave the Garden, die or change
+worlds, or the window loses focus. A key that was down then stays without a job until you let go of it: it starts nothing by itself
+when the menu closes, and does not fall back to its usual job halfway through a press.
+Each tick also asks the keyboard and the mouse whether the key is really down, in case a release got lost.
+
+### Shared keys
+
+A farming key may be a key that already does something, such as the left mouse button or E. While you farm it does only the farming
+action, and chat says once after you leave Controls what it replaces. Two farming actions on one key: neither works, and chat says so.
+
+### Not verified yet
+
+The client game test plays keyboard keys. Mouse buttons as farming keys, other mods that read the keyboard on their own and the feel
+on the live server need the playtest step `farm_keys`. Diagnostics shows **Farming keys** when a hook is missing; then all are off.
+
 ## Straight crops (`garden.steady_crops`)
 
 Off by default, SAFE, in the Garden, or on every island with `everywhere` (off). Turning it on changes drawing locally. There is no
