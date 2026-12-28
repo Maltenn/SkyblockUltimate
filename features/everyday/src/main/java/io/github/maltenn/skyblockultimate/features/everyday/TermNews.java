@@ -60,7 +60,6 @@ final class TermNews {
             new Use("Huntress' Intuition", "+10 Tracking", "", "hunting", 2),
             new Use("Shopping Spree", "10× daily NPC limits", "10× daily NPC limits", ANY, 6),
             new Use("Stock Exchange", "Stonks Auctions", "Stonks Auctions", ANY, 4),
-            new Use("Long Term Investment", "minister stands again", "", ANY, 2),
             new Use("Volume Trading", "bigger Shen's auctions", "", ANY, 1),
             new Use("Grand Feast", "Harvest Feast all term", "Grand Feast", "farming", 9),
             new Use("Pest Eradicator", "pests 20% sooner", "", "farming", 6),
