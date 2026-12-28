@@ -25,6 +25,7 @@ final class SettingsSearch {
     private static final Set<String> GENERIC = Set.of(("display overlay helper solver tracker counter viewer custom gui "
             + "info indicator").split(" "));
     private static final Set<String> CHANGED = Set.of("changed", "modified");
+    private static final Set<String> PRESETS = Set.of("preset", "presets", "minimal", "balanced", "everything", "crowded");
     private static final int NAME = 10;
     private static final int WORDS = 8;
     private static final int ID = 4;
@@ -80,6 +81,11 @@ final class SettingsSearch {
         List<String> words = telling(query);
         return words.size() == 1 && CHANGED.contains(words.getFirst())
                 || FILLER.containsAll(all) && all.containsAll(List.of("i", "change"));
+    }
+
+    /** Whether the player looks for the choice of a preset. */
+    static boolean asksForPresets(String query) {
+        return telling(query).stream().anyMatch(PRESETS::contains);
     }
 
     /** {@link #telling The query's words} with everything that means the same. */

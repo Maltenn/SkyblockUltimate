@@ -1,0 +1,35 @@
+{
+  "area": "dungeons",
+  "minimal": {
+    "settings": {
+      "dungeons.rare_rewards.enabled": false,
+      "dungeons.rare_room.enabled": false,
+      "dungeons.rng_meter.enabled": false,
+      "dungeons.class_milestone.enabled": false,
+      "dungeons.cleanup.enabled": false,
+      "dungeons.spirit_bear.enabled": false
+    },
+    "cards": {
+      "dungeons.teammates": false,
+      "dungeons.breaker": false,
+      "dungeons.next_run": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "dungeons.blaze.numbers": true,
+      "dungeons.leap.slot_level": true,
+      "dungeons.m7_dragons.health_labels": true,
+      "dungeons.teleport_maze.show_centre": true,
+      "dungeons.terminal_lights.show_count": true,
+      "dungeons.tictactoe.alternatives": true
+    },
+    "cards": {
+      "dungeons.splits": true,
+      "dungeons.puzzle_status": true,
+      "dungeons.blessings": true,
+      "dungeons.term_times": true,
+      "dungeons.kuudra_splits": true
+    }
+  }
+}

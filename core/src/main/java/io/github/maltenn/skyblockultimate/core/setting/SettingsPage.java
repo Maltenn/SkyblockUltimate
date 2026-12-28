@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
@@ -397,6 +398,28 @@ public final class SettingsPage {
         rebuild(false);
     }
 
+    /** How much the mod shows; without them there is no row for it. */
+    private Presets presets;
+    /** Counts what changes on this screen, so that a row need not look at every setting again each frame. */
+    private int edits;
+
+    /** Puts the choice of a preset over the areas and in each open one that has some. */
+    public void setPresets(Presets value) {
+        presets = value;
+        rebuild(false);
+    }
+
+    /** The choice for everything ({@code null}) or for an open area, scrolled into view; for tests. */
+    PresetPicker presetPicker(String module) {
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i) instanceof PresetItem p && Objects.equals(p.area() == null ? null : p.area().module(), module)) {
+                list.reveal(i);
+                return ((PresetRow) list.row(i)).picker;
+            }
+        }
+        return null;
+    }
+
     /** The button that opens the command key editor, for tests. */
     public Component keysButton() {
         return keysButton;
@@ -642,6 +665,13 @@ public final class SettingsPage {
         }
     }
 
+    /** How much the mod shows in an area, or everywhere without one. */
+    private record PresetItem(SettingsCatalog.Area area) implements Item {
+        public String key() {
+            return area == null ? "p" : "p:" + area.module();
+        }
+    }
+
     /** An area's name over its search results. */
     private record Section(String label, boolean first) implements Item {
         public String key() {
@@ -698,6 +728,7 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> s.height();
             case AreaHead a -> AREA_STEP;
+            case PresetItem p -> sheet.narrow ? PresetPicker.NARROW_HEIGHT : PresetPicker.HEIGHT;
             case Section s -> s.first() ? FIRST_SECTION_STEP : SECTION_STEP;
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> rowHeight(f.row(), true, f.nested() ? INDENT_FEATURE : 6,
@@ -865,6 +896,10 @@ public final class SettingsPage {
                     : catalog.rows(query);
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
+            boolean aboutPresets = presets != null && SettingsSearch.asksForPresets(query);
+            if (aboutPresets) {
+                out.add(new PresetItem(null));
+            }
             if (!found.isEmpty()) {
                 out.add(new Results(count));
             }
@@ -877,16 +912,22 @@ public final class SettingsPage {
                     case OPTION -> out.add(new OptionItem(row, false, last));
                 }
             }
-            if (found.isEmpty()) {
+            if (found.isEmpty() && !aboutPresets) {
                 out.add(new Empty());
             }
             return out;
         }
         out.add(new Spacer("top", 2, 0));
+        if (presets != null) {
+            out.add(new PresetItem(null));
+        }
         for (SettingsCatalog.Area a : areas) {
             out.add(new AreaHead(a));
             if (!a.module().equals(area)) {
                 continue;
+            }
+            if (presets != null && presets.has(a.module())) {
+                out.add(new PresetItem(a));
             }
             List<List<SettingsCatalog.Row>> features = catalog.features(a.module());
             boolean anyOpenable = features.stream().anyMatch(f -> f.size() > 1);
@@ -920,6 +961,7 @@ public final class SettingsPage {
      * shrink on a soft spring, over the theme's {@code duration_expand}.
      */
     private void rebuild(boolean animate) {
+        edits++;
         String focusKey = focusedKey();
         List<SettingsCatalog.Row> shown = new ArrayList<>();
         List<Item> next = build(shown);
@@ -1208,6 +1250,7 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> new Blank(s);
             case AreaHead a -> new AreaRow(a.area());
+            case PresetItem p -> new PresetRow(p);
             case Section s -> new SectionRow(s);
             case Results r -> new ResultsRow(r.count());
             case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false, () -> fullHeight(f));
@@ -1250,7 +1293,8 @@ public final class SettingsPage {
     }
 
     private static boolean isSwitch(Setting<?> setting) {
-        return setting.id().value().endsWith(".enabled");
+        String id = setting.id().value();
+        return id.endsWith(".enabled") || id.startsWith("preset.");
     }
 
     /** Undo puts back what was stored, not what a remote switch-off showed in its place. */
@@ -1264,7 +1308,7 @@ public final class SettingsPage {
     }
 
     private boolean isChanged(Setting<?> setting) {
-        return !Objects.equals(settings.get(setting), setting.defaultValue());
+        return !Objects.equals(settings.get(setting), settings.presetValue(setting));
     }
 
     /** What the reset mark on a feature puts back: its switch and settings, but no text of the player's. */
@@ -1280,6 +1324,31 @@ public final class SettingsPage {
             }
         }
         return out;
+    }
+
+    private int changedIn(String module) {
+        return catalog.features(module).stream().mapToInt(f -> changedIn(f.getFirst(), f.subList(1, f.size())).size()).sum();
+    }
+
+    /** The areas a preset is for: this one, or all that have some. */
+    private List<String> presetAreas(SettingsCatalog.Area one) {
+        return one != null ? List.of(one.module())
+                : areas.stream().map(SettingsCatalog.Area::module).filter(presets::has).toList();
+    }
+
+    /** Takes another preset. What the player changed stays on top of it. */
+    private void pick(SettingsCatalog.Area one, String level) {
+        Setting<String> choice = one == null ? Presets.GLOBAL : presets.areaSetting(one.module());
+        if (undo.isEmpty() || !undo.peek().only(choice)) {
+            undo.push(undoOf(choice));
+        }
+        if (one == null) {
+            presets.pick(level);
+        } else {
+            presets.pick(one.module(), level);
+        }
+        featuresChanged.run();
+        rebuild(false);
     }
 
     /** One setting can write others (a look sets the whole style): those end as they were too. */
@@ -1324,6 +1393,7 @@ public final class SettingsPage {
         }
         Map<String, Float> before = optionHeights();
         settings.set(setting, value);
+        edits++;
         afterValueChange(setting);
         resize(before);
         sheet.relayout(); // Undo appears with the first change
@@ -1364,8 +1434,7 @@ public final class SettingsPage {
     }
 
     private <T> void reset(Setting<T> setting) {
-        T old = settings.get(setting);
-        if (Objects.equals(old, setting.defaultValue())) {
+        if (!isChanged(setting)) {
             return;
         }
         undo.push(undoOf(setting));
@@ -1431,7 +1500,7 @@ public final class SettingsPage {
             }
             case COLOR -> {
                 Setting<String> s = (Setting<String>) setting;
-                yield new ColorField(label, settings.get(s), s.defaultValue(), v -> change(s, v));
+                yield new ColorField(label, settings.get(s), settings.presetValue(s), v -> change(s, v));
             }
         };
     }
@@ -1588,7 +1657,7 @@ public final class SettingsPage {
         }
     }
 
-    private static float textY(UiContext ctx, float top, float height, TextStyle style) {
+    static float textY(UiContext ctx, float top, float height, TextStyle style) {
         return Math.round(top + (height - ctx.measurer().lineHeight(style)) / 2);
     }
 
@@ -2454,6 +2523,69 @@ public final class SettingsPage {
         }
     }
 
+    /** The choice of a preset, over the areas or first in an open one. */
+    private final class PresetRow extends ClippedRow {
+        private final PresetItem model;
+        private final PresetPicker picker;
+        private int counted = -1;
+        private int count;
+
+        PresetRow(PresetItem model) {
+            this.model = model;
+            SettingsCatalog.Area one = model.area();
+            String line = one == null ? "How much the mod shows"
+                    : presets.apart(one.module()) ? "Only this area"
+                    : "Same as everywhere";
+            picker = adopt(new PresetPicker(one == null ? "" : one.label(), one == null ? Presets.LEVELS : Presets.AREA_LEVELS,
+                    one == null ? presets.global() : presets.level(one.module()), line, one == null ? 6 : INDENT_FEATURE,
+                    sheet.narrow, level -> pick(one, level), this::changes, this::putBack, one == null));
+        }
+
+        /** How many settings the player has at something else than the preset. */
+        private int changes() {
+            if (counted != edits) {
+                counted = edits;
+                count = presetAreas(model.area()).stream().mapToInt(SettingsPage.this::changedIn).sum();
+            }
+            return count;
+        }
+
+        private void putBack() {
+            List<Setting<?>> all = new ArrayList<>();
+            for (String module : presetAreas(model.area())) {
+                catalog.features(module).forEach(f -> all.addAll(changedIn(f.getFirst(), f.subList(1, f.size()))));
+            }
+            if (!all.isEmpty()) {
+                resetAll(all);
+            }
+        }
+
+        @Override
+        float full() {
+            return fullHeight(model);
+        }
+
+        @Override
+        public List<Component> children() {
+            return List.of(picker);
+        }
+
+        @Override
+        protected void arrange(UiContext ctx) {
+            Rect b = bounds();
+            picker.setBounds(new Rect(b.x(), b.y(), b.width(), full()), ctx);
+        }
+
+        @Override
+        void paintRow(DrawList out, UiContext ctx) {
+            if (model.area() != null) {
+                Rect b = bounds();
+                guide(out, ctx.theme(), b.x() + GUIDE_AREA, b.y(), b.height());
+            }
+            picker.paint(out, ctx);
+        }
+    }
+
     /** "Results" over the search results. */
     private final class ResultsRow extends ClippedRow {
         /** Only read out: on screen the rows speak for themselves. */
@@ -2510,7 +2642,8 @@ public final class SettingsPage {
         @Override
         public void paint(DrawList out, UiContext ctx) {
             Rect b = bounds();
-            String none = SettingsSearch.asksForChanges(query) ? "Nothing changed: every setting is at its default"
+            String none = SettingsSearch.asksForChanges(query) ? presets == null ? "Nothing changed: every setting is at its default"
+                    : "Nothing changed: every setting is as your preset has it"
                     : "Nothing found. Try one word, like pet or chat";
             out.text(fit(ctx, none, TextStyle.BODY, b.width() - 12), b.x() + 6, b.y() + 8, TextStyle.BODY, ctx.theme().color(ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);
@@ -2909,7 +3042,7 @@ public final class SettingsPage {
                 int n = changedIn(model, options).size();
                 return n == 1 ? "Put 1 change back" : "Put " + n + " changes back";
             }
-            String standard = SettingText.standard(model.setting(), catalog);
+            String standard = SettingText.standard(model.setting(), settings, catalog);
             return standard.isEmpty() ? "Back to empty" : "Back to " + standard;
         }
 

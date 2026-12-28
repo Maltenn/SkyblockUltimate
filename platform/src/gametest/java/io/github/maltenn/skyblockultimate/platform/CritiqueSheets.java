@@ -542,6 +542,18 @@ final class CritiqueSheets {
     private void ours() {
         screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
         screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
+        // A new player's preset with one area on its own and some changes, so that every button of the choice is there.
+        context.runOnClient(client -> {
+            mod.kernel().presets().pick("everything");
+            mod.kernel().presets().pick("garden", "minimal");
+            mod.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.enabled", true), true);
+        });
+        screen("settings-presets", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
+        context.runOnClient(client -> {
+            mod.kernel().settings().reset(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.enabled", true));
+            mod.kernel().presets().pick("garden", "everything");
+            mod.kernel().presets().pick("balanced");
+        });
         screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
         // The pointer on a line that is cut shows all of it.
         context.getInput().setCursorPos(610, 418);

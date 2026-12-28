@@ -1782,6 +1782,11 @@ clamped to 80 on load, and a one-time notice says so.
 > **Round 17: `appearance.style.setting_rows`.** `branch` (default) hangs the settings on lines under their feature. `block`: the
 > feature's face and a darker well under it share one outline; 1 gp lines part the settings, and no branches are drawn.
 
+> **Presets (2026-12-28):** the list begins with a row **Preset**: name and one muted line at the left, the segments Minimal, Balanced
+> and Everything ending in the control column, and a button `Reset n` before them while the player changed something. An open
+> area has the same row first, with Off, behind its guide line. Below 420 gp the segments go under the name. The row is 30 high
+> (48 narrow) and never moves; nothing on it animates but the segments' own slide. Built in `core.setting.PresetPicker`.
+
 **Geometry at 480 × 270:**
 - A centred **448 × 238 sheet** (`surface`, `radius_large`, padding 8) with the 4.5 sheet
   treatment: lighting, bottom shade, glass edge, two-layer shadow, 3 % grain, the key light and
@@ -2289,6 +2294,9 @@ kerning or smooth text scaling turns out to matter.
 
 - Choices beside today's design, which stays the default: tab list (9.8), boss bar (9.10), settings rows (9.12), title buttons (9.1).
 - Small notices are off by default in every look and go to chat as one gray line; they can also unroll from the edge (section 6).
+
+**2026-12-28, round 17: presets.** The settings begin with Minimal, Balanced and Everything, and each area can go its own way
+(9.12, [settings-presets.md](../../settings-presets.md)). A new player starts on Everything.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

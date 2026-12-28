@@ -1,0 +1,52 @@
+{
+  "area": "items",
+  "minimal": {
+    "settings": {
+      "items.slot_text.enabled": false,
+      "items.menu_value.enabled": false,
+      "items.bazaar_graph.enabled": false,
+      "items.bazaar_pins.enabled": false,
+      "items.bazaar_quantity.enabled": false,
+      "items.accessories.enabled": false,
+      "items.reforge.enabled": false,
+      "items.upgrade_audit.enabled": false,
+      "items.equipment.enabled": false,
+      "items.fame.enabled": false,
+      "items.george.enabled": false,
+      "items.npc_shop.enabled": false,
+      "items.ah_browser.enabled": false,
+      "items.details.enabled": false,
+      "items.enchant_lore.enabled": false,
+      "items.wardrobe.enabled": false
+    },
+    "cards": {
+      "items.minion_helper": false,
+      "items.bazaar_watch": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "items.sell_method.enabled": true,
+      "items.ah_search.panel": true,
+      "items.bazaar_flip.panel": true,
+      "items.dungeon_quality.sought": true,
+      "items.experiment_profit.panel": true,
+      "items.hoppity_rabbits.panel": true,
+      "items.menu_value.every_menu": true,
+      "items.minion_helper.panel": true,
+      "items.minion_storage.labels": true,
+      "items.museum.tooltip_special": true,
+      "items.pet_leveling.panel": true,
+      "items.slot_text.community_upgrades": true
+    },
+    "cards": {
+      "items.bazaar_fill": true,
+      "items.bazaar_flip": true,
+      "items.bazaar_limit": true,
+      "items.experiment_profit": true,
+      "items.evolving": true,
+      "items.chocolate_factory": true,
+      "items.sack_pins": true
+    }
+  }
+}

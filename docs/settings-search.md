@@ -157,10 +157,10 @@ A run ends with its score, not with the warp away. Do not keep a list of busy is
 ## 5. Checking it
 
 - `./gradlew :bench:firstHours` replays the live recordings (about 16 minutes on SkyBlock) as someone who just installed
-  the mod: which cards show and for how long, and everything that spoke up. `FirstHoursTest` keeps it at three cards,
-  no banner and less than one alert a minute.
+  the mod, on the [preset Everything](settings-presets.md#0-what-is-built), and again on Balanced: which cards show and for how long, and
+  everything that spoke up, then what each preset costs. `FirstHoursTest` keeps both at three cards, no banner and less than one alert a minute.
 - `./gradlew :platform:runClientGameTest -PsbuFirst` (5 min) visits Hub, Gold Mine, Spider's Den, Dungeon Hub and
-  Garden in all three looks with every default, then searches the settings: pictures `first-*`, checks for card count,
+  Garden in all three looks on Everything with nothing changed, then searches the settings: pictures `first-*`, checks for card count,
   overlap, banners and clashing keys.
 - What needs mobs, blocks or particles is in neither; `/sbu playtest` covers it live.
 

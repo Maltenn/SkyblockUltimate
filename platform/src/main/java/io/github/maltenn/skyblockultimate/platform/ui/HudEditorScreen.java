@@ -532,7 +532,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
                 // Selected cards alone, or the whole layout.
                 Map<Id, WidgetLayout> cards = editor.copySelected();
-                minecraft.keyboardHandler.setClipboard(cards.isEmpty() ? LayoutCodec.toShareString(host.layout())
+                minecraft.keyboardHandler.setClipboard(cards.isEmpty() ? LayoutCodec.toShareString(host.layout().whole())
                         : LayoutCodec.cardsToShareString(cards));
                 say(cards.isEmpty() ? Words.of("skyblockultimate.hud_editor.copied")
                         : I18n.get("skyblockultimate.hud_editor.cards_copied", cards.size()));
@@ -592,6 +592,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.cancelDrag(); // a card held by the mouse would write its old place over the pasted one
         HudLayout current = host.layout();
         HudLayout incoming = loaded.layout();
+        incoming.undoPreset(current);
         List<EditHistory.Change> changes = new ArrayList<>();
         diff(null, current.base(), incoming.base(), changes);
         Set<Id> scopes = new LinkedHashSet<>(current.overrides().keySet());

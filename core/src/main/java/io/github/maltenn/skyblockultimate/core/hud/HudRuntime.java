@@ -1289,18 +1289,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     record Known(Id id, Id place, Id feature, boolean shownByDefault, WidgetLayout layout) {
     }
 
+    /** As it starts with the preset of now, which may be another one than when the card was added. */
+    private Known now(Known card) {
+        return new Known(card.id(), card.place(), card.feature(), card.shownByDefault(),
+                card.layout().withHidden(!startsShown(card.id(), card.shownByDefault())));
+    }
+
     /** The one card of a feature: the one with its id, else its only one. */
     java.util.Optional<Known> cardOf(Id feature) {
         Known same = known.get(feature);
         if (same != null) {
-            return java.util.Optional.of(same);
+            return java.util.Optional.of(now(same));
         }
         List<Known> own = known.values().stream().filter(k -> k.feature().equals(feature)).toList();
-        return own.size() == 1 ? java.util.Optional.of(own.getFirst()) : java.util.Optional.empty();
+        return own.size() == 1 ? java.util.Optional.of(now(own.getFirst())) : java.util.Optional.empty();
     }
 
     Known known(Id widget) {
-        return known.get(widget);
+        return now(known.get(widget));
     }
 
     // ---- WidgetCatalog (for the editor) ---------------------------------------------------------
@@ -1349,7 +1355,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     private WidgetLayout defaultLayout(HudWidget widget) {
-        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
+        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!startsShown(widget.id(), widget.shownByDefault()));
+    }
+
+    /** Whether a card is there until the player says otherwise. */
+    private boolean startsShown(Id widget, boolean byDefault) {
+        return everyCard || layout.preset(widget).orElse(byDefault);
     }
 
     @Override

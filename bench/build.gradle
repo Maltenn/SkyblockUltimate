@@ -11,6 +11,7 @@ dependencies {
         implementation project(":features:${area}")
     }
     runtimeOnly "com.google.code.gson:gson:${gson_version}"
+    testImplementation "com.google.code.gson:gson:${gson_version}"
     runtimeOnly platform('org.junit:junit-bom:5.11.4')
     runtimeOnly 'org.junit.jupiter:junit-jupiter-api' // the test kit hooks into it
 }
