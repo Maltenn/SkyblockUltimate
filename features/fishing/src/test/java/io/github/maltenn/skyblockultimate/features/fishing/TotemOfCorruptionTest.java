@@ -116,7 +116,7 @@ class TotemOfCorruptionTest {
         List<String> lines = new ArrayList<>();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         stack(0, "Me", "2m");
-        stack(20, "Me", "2m");
+        stack(35, "Me", "2m");
         advance(2);
         assertEquals(1, outside.size());
         assertEquals(List.of(), lines);
@@ -125,10 +125,10 @@ class TotemOfCorruptionTest {
     @Test
     void exitNeedsReentryAndCooldown() {
         stack(0, "Me", "2m");
-        stack(20, "Me", "2m");
+        stack(35, "Me", "2m");
         advance(2);
         stack(1, "Me", "1m 58s");
-        stack(18, "Me", "1m 58s");
+        stack(32, "Me", "1m 58s");
         advance(29);
         assertEquals(1, outside.size());
         advance(1);
@@ -142,7 +142,7 @@ class TotemOfCorruptionTest {
         stack(2, "Me", "30s");
         game.accept(new Facts.Chat(GameText.of("A Squid appeared."), false));
         assertEquals(1L, values.get(CATCHES).orElseThrow());
-        stack(21, "Me", "25s");
+        stack(33, "Me", "25s");
         game.accept(new Facts.Chat(GameText.of("You caught a Sea Walker."), false));
         assertEquals(2L, values.get(FishingTracker.CAUGHT_SESSION).orElseThrow());
         stack(1, "Me", "2s");
@@ -216,11 +216,11 @@ class TotemOfCorruptionTest {
         assertEquals("Alex", card.owner());
         assertEquals("Alex · 38s", ((Shape.Label) shapes().getLast()).text());
         read(1, tag(1, "Totem of Corruption", 0, 64), tag(2, "Owner: Alex", 0, 65),
-                tag(4, "Totem of Corruption", 20, 64), tag(5, "Owner: Me", 20, 65), tag(6, "45s", 20, 66));
+                tag(4, "Totem of Corruption", 32, 64), tag(5, "Owner: Me", 32, 65), tag(6, "45s", 32, 66));
         assertEquals(2L, values.get(COUNT).orElseThrow());
         assertEquals("Me", values.get(OWNER).orElseThrow());
         assertEquals(Tone.WARNING, values.get(CARD).orElseThrow().tone());
-        settings.set(RANGE, 20L);
+        settings.set(RANGE, 32L);
         assertTrue(values.get(IN_RANGE).orElseThrow());
         settings.set(HUD, false);
         assertTrue(values.get(CARD).isEmpty());
@@ -235,7 +235,7 @@ class TotemOfCorruptionTest {
             var line = (Shape.Line) shape;
             assertFalse(line.throughWalls());
             assertEquals(62, line.from().y());
-            assertEquals(16, Math.hypot(line.from().x(), line.from().z()), .001);
+            assertEquals(30, Math.hypot(line.from().x(), line.from().z()), .001);
         }
         var label = (Shape.Label) shapes().getLast();
         assertFalse(label.throughWalls());

@@ -25,7 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
 class FishingAreasTest {
     private static final String SLUG = "From beneath the lava appears a Magma Slug.";
     private static final String THUNDER = "You hear a massive rumble as Thunder emerges.";
-    private static final String DROP = "RARE DROP! [2x Thunder Shard] (+120% ✯ Magic Find)";
+    private static final String JAWBUS = "You have angered a legendary creature... Lord Jawbus has arrived.";
+    private static final String DROP = "RARE DROP! [2x Radioactive Vial] (+120% ✯ Magic Find)";
     private final List<Map<String, Object>> rares = new ArrayList<>();
     private final List<Map<String, Object>> changes = new ArrayList<>();
     private final List<Map<String, Object>> drops = new ArrayList<>();
@@ -62,14 +63,14 @@ class FishingAreasTest {
     void catchesDropsAndPinFollowDifferentViews() {
         chat(SLUG);
         chat(SLUG);
-        chat(THUNDER);
+        chat(JAWBUS);
         assertEquals(3L, rares.getFirst().get("since"));
         assertEquals(3.0, rares.getFirst().get("average"));
-        assertTrue(values.get(FishingAreas.SINCE).orElseThrow().startsWith("Thunder 0 · Jawbus 3"));
+        assertTrue(values.get(FishingAreas.SINCE).orElseThrow().startsWith("Thunder 3 · Jawbus 0"));
         chat(DROP);
         assertEquals(1L, drops.getFirst().get("since"));
         assertEquals(2, drops.getFirst().get("count"));
-        assertEquals(2, replay.services().trackers().tracker(Id.of("fishing_area_crimson")).total("drop.thunder_shard"));
+        assertEquals(2, replay.services().trackers().tracker(Id.of("fishing_area_crimson")).total("drop.radioactive_vial"));
         replay.kernel().settings().set(FishingAreas.SHOW, "crimson");
         move("hub");
         assertEquals("hub", values.get(FishingAreas.AREA).orElseThrow());

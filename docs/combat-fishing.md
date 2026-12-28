@@ -3587,16 +3587,15 @@ for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber li
 selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
 memories. Galatea uses `moonglade`. `torrhus` tracks Silkbreeze and Giant Isopod, `lotus` tracks
 Puddle Jumper and Frog Prince, the creatures Feesh tracks there (TorrhusCanyonTracker.kt,
-LotusAtollTracker.kt). Catch lines come from Skyblocker SeaCreature.java. Known chances for
-Isopod Husk, Reinforced Netting, Distant Echo and Prince's Crown Jewel come from
-NotEnoughUpdates-REPO (MIT).
+LotusAtollTracker.kt). Catch lines come from Skyblocker SeaCreature.java. Chances are those of
+patch 0.27.3 (2026-11-17, Minecraft Wiki). Shards are no drops any more, so none is listed.
 
 The keyed drop pattern reads raw chat before display compaction. Only names in the current
 area's `fishing_drops.csv` count, ignoring case. Each drop tracks eligible catches since the
 last announcement. The row with most eligible catches wins, with table order breaking ties.
 It shows the dry count before the first drop, then observed items per eligible catch as
-one in N, alongside the known percent when available. Bobbin' Scriptures uses all Crimson
-catches because the source is uncertain. Carmine Dye has no single known chance.
+one in N, alongside the known percent when available. Bobbin' Scriptures come
+from Lord Jawbus on the Crimson Isle. Carmine Dye has no single known chance.
 
 #### Settings
 
@@ -3798,7 +3797,7 @@ and trophies. Before any priced loot the counts lead as usual.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 461 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+- **What counts.** `data/fishing/fishing_loot.csv` lists 464 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
   by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. A `CHARM!` line counts for
   your own sea creature, a shared shard never does. A charge bottle counts once it is full, for its price less that of
@@ -8472,6 +8471,8 @@ Signs to new areas: whether they stand well on Galatea (28 areas close together)
 Enabled by default across SkyBlock, rated SAFE. A placed totem may corrupt sea creatures
 caught in its area, making them tougher and adding drops such as Corrupted Fragments.
 The card counts **your sea creature catches inside your own totem**. It cannot confirm corruption.
+The item's own text (live, 2026-12-14): 5 minutes, 30 blocks, "buffing only yourself", one deployable at a time. Other players' totems do
+nothing for your catches.
 All alerts and drawing are local. Nothing is sent to the server.
 
 We look for visible name tags and pair the closest timer and owner within 0.6 blocks
@@ -8495,10 +8496,10 @@ All keys start with `fishing.totem.`.
 | --- | --- | --- |
 | `hud` | on | Show the Totem card. |
 | `own_only` | on | Only select your own totem. |
-| `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
+| `range` | 30 | Effect radius in blocks, adjustable from 4 to 32. The item says 30 (live, 2026-12-14). |
 | `ring` | on | Draw a 48-segment ground circle. |
 | `hide_particles` | off | Hide witch effects within two blocks of the selected totem's name tag while its ring is drawn. Other placements and offscreen timers keep their particles. |
-| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
+| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack, end 8 blocks beyond the ring and never show through walls. |
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
 | `warn_sound` | on | Play a warning sound with the expiry title. |
@@ -8523,7 +8524,6 @@ counter and the row hides when the tracker is unavailable or the totem belongs t
 
 Use `/sbu record` while placing your own totem and standing near another player's.
 Check all three lines’ exact wording, order and spacing, seconds-only text near expiry,
-full duration, radius (16 blocks?), whether other players’ totems corrupt your catches,
 the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
 the local item cache), tag read distance and how the lines disappear at expiry.
 

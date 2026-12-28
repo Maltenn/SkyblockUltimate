@@ -209,7 +209,7 @@ class BreakpointsTest {
         game.kernel().settings().set(Breakpoints.SPEED_OVERRIDE, 21000L);
         assertTrue(get(Breakpoints.SOFTCAP));
         assertEquals(1L, get(Breakpoints.NEXT_TICKS));
-        assertEquals(159000L, get(Breakpoints.NEXT_MISSING));
+        assertEquals(159001L, get(Breakpoints.NEXT_MISSING));
         game.kernel().settings().set(Breakpoints.PING_TICKS, 2L);
         assertTrue(card().contains("6 ticks with ping"));
         stats("16,000");

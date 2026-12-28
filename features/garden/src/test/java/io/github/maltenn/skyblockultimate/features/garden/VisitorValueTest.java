@@ -246,6 +246,16 @@ class VisitorValueTest {
         assertEquals(.01, early.rate(), 1e-9);
     }
 
+    /** SkyMart wants a Pest Repellent (15 Brass) and 25 Brass for one Pest Repellent MAX. */
+    @Test
+    void repellentMaxCostsTheRepellentToo() {
+        harness.prices().valuation(Valuation.NPC).npc("SKYMART_BROCHURE", 1).npc("LARGE_WALNUT", 1)
+                .npc("PEST_REPELLENT_MAX", 4_000);
+        var best = VisitorQuote.best(harness.prices(), FREE).orElseThrow();
+        assertEquals("Pest Repellent MAX", best.item());
+        assertEquals(100, best.rate(), 1e-9);
+    }
+
     /** A first visit counts for the milestones and Green Thumb for good, so a loss in coins is no reason to refuse. */
     @Test
     void noRedOnAVisitorNeverServedBefore() {
