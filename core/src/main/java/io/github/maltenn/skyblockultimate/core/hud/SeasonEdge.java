@@ -63,7 +63,8 @@ public final class SeasonEdge {
         if (to - from < 12 || room < 1) {
             return grid;
         }
-        Random random = new Random(91 + variant * 77L + season.ordinal() * 1009L);
+        // Spread wide: seeds next to each other begin with nearly the same number.
+        Random random = new Random((91 + variant * 77L + season.ordinal() * 1009L) * 0x9E3779B97F4A7C15L);
         switch (season) {
             case CHRISTMAS -> snow(grid, from, to, room, random);
             case HALLOWEEN -> halloween(grid, from, to, room, badge, random);

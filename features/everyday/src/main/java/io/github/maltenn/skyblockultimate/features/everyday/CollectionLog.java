@@ -139,7 +139,11 @@ public final class CollectionLog implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
-        items = context.service(ItemUpgrades.class);
+        try {
+            items = context.service(ItemUpgrades.class);
+        } catch (IllegalStateException unavailable) {
+            items = null; // Only the colour of the rarity comes from it.
+        }
         for (var setting : List.of(BANNER, BANNER_LOOK, SOUND)) settings.get(setting);
         settings.get(SECONDS);
         settings.get(CHAT);
@@ -398,7 +402,7 @@ public final class CollectionLog implements Feature {
     /** The row of the log a drop falls into, or null for the plain card. */
     private CollectionBanner.Row row(CollectionCatalog.Source source, String itemId) {
         if (!slots()) return null;
-        int rgb = items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
+        int rgb = items == null ? NO_RARITY : items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
         return values.get(CollectionView.VIEW).stream().flatMap(v -> v.tabs().stream()).flatMap(t -> t.sources().stream())
                 .filter(s -> s.id().equals(source.id())).findFirst()
                 .map(s -> CollectionBanner.Row.of(s.items(), itemId, rgb)).orElse(null);

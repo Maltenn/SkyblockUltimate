@@ -134,6 +134,7 @@ import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.terrain.FarTerrainHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.WarpWipe;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -384,7 +385,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
-        io.github.maltenn.skyblockultimate.platform.ui.WarpWipe.install(hud, session);
+        WarpWipe.install(hud, session);
         ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
         Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());
