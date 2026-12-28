@@ -47,6 +47,12 @@ class RecipeDataTest {
                 data.recipes().stream().collect(java.util.stream.Collectors.groupingBy(
                         recipe -> recipe.kind(), java.util.stream.Collectors.counting())));
         assertEquals(SIZE, data.recipes().stream().map(r -> r.id()).distinct().count());
+        // The cheapest group of pets costs the same at Kat, whatever NEU has for two of them.
+        for (String pet : java.util.List.of("CHICKEN", "HORSE", "SILVERFISH", "ZOMBIE"))
+            assertEquals(java.util.List.of(500.0, 2500.0, 5000.0, 10000.0), java.util.stream.IntStream.rangeClosed(1, 4)
+                    .mapToObj(tier -> data.recipes().stream().filter(r -> r.kind() == RecipeKind.KAT_UPGRADE
+                            && r.outputs().getFirst().key().equals(pet + ";" + tier)).findFirst().orElseThrow())
+                    .map(r -> (double) r.coins()).toList(), pet);
     }
 
     private static java.util.List<io.github.maltenn.skyblockultimate.api.item.Recipe> of(RecipeKind kind, String key) {
