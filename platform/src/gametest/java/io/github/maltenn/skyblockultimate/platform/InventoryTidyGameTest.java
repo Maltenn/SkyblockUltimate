@@ -180,6 +180,16 @@ record InventoryTidyGameTest(ClientGameTestContext context, TestSingleplayerCont
             context.runOnClient(c -> player.inventoryMenu.getSlot(at).set(ItemStack.EMPTY));
             check.accept("The grid goes again when it is empty " + at, grid(false));
         }
+        // With a full inventory, what comes out of the grid has nowhere else to go back to.
+        context.runOnClient(c -> player.inventoryMenu.getSlot(1).set(new ItemStack(Items.STICK)));
+        check.accept("The grid shows what lies in it", grid(true));
+        context.runOnClient(c -> {
+            player.inventoryMenu.getSlot(1).set(ItemStack.EMPTY);
+            player.inventoryMenu.setCarried(new ItemStack(Items.STICK));
+        });
+        check.accept("The grid stays while its last item is on the cursor", grid(true));
+        context.runOnClient(c -> player.inventoryMenu.setCarried(ItemStack.EMPTY));
+        check.accept("Then the grid goes", grid(false));
     }
 
     private void point(InventoryScreen screen, int index) {

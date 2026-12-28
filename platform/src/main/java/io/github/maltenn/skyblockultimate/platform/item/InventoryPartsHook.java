@@ -46,6 +46,8 @@ public final class InventoryPartsHook {
     private static Set<Part> current = Set.of();
     /** Asked for every slot in every frame, so it is one field. */
     private static boolean grid;
+    /** Something lay in the grid, and the cursor has not been empty since. */
+    private static boolean inUse;
     private static boolean failed;
 
     private InventoryPartsHook() {}
@@ -130,9 +132,14 @@ public final class InventoryPartsHook {
             var slots = screen.getMenu().slots;
             if (slots.get(slot.index) != slot || ((ScreenAccess) screen).sbu$book().isVisible()) return false;
             for (int i = 0; i <= RESULT_AND_GRID; i++) {
-                if (slots.get(i).hasItem()) return false;
+                if (slots.get(i).hasItem()) {
+                    inUse = true;
+                    return false;
+                }
             }
-            return true;
+            // With a full inventory the grid may be the only place left for what was just taken out of it.
+            if (inUse && screen.getMenu().getCarried().isEmpty()) inUse = false;
+            return !inUse;
         } catch (RuntimeException | LinkageError | AssertionError error) {
             fail(error);
             return false;

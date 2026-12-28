@@ -1121,7 +1121,7 @@ may regret it, and chat says why. Click again within 3 seconds and it goes throu
 - **Refuse** (`refuse`): the offer has a rare reward, by the same list and value as the visitor markers, or the visitor is new
   to you (`new_visitors`).
 - **Accept** (`loss`): the items cost more than the rewards bring after tax and fees, at the price source of the visitor offers.
-  `loss_from` sets the smallest loss that counts (1). An offer with any unknown price is never a loss, nor is a first
+  `loss_from` sets the smallest loss that counts (10,000 coins). An offer with any unknown price is never a loss, nor is a first
   visit or one with a rare reward.
 
 It works with the offer panel and the markers switched off. Trigger: `garden.visitor_stopped` (`name`, `button`). Packs never change it.

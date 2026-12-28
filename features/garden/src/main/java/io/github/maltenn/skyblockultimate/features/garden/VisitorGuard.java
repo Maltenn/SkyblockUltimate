@@ -28,7 +28,7 @@ public final class VisitorGuard implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> REFUSE = Setting.toggle(PREFIX + "refuse", true);
     public static final Setting<Boolean> NEW = Setting.toggle(PREFIX + "new_visitors", true).onlyIf(REFUSE);
     public static final Setting<Boolean> LOSS = Setting.toggle(PREFIX + "loss", true);
-    public static final Setting<Long> LOSS_FROM = Setting.wholeNumber(PREFIX + "loss_from", 1, 1, 1_000_000_000L)
+    public static final Setting<Long> LOSS_FROM = Setting.wholeNumber(PREFIX + "loss_from", 10_000, 1, 1_000_000_000L)
             .onlyIf(LOSS);
     static final Id STOPPED = Id.of("garden.visitor_stopped");
 

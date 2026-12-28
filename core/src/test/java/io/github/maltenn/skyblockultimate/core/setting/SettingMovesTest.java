@@ -416,7 +416,7 @@ class SettingMovesTest {
     void whoHidBobbersInCrowdsHidesExactlyThoseNow() {
         moves("\"performance.fishing.enabled\":true", """
                 "fishing.clutter.enabled":true,"fishing.clutter.when":"crowd","fishing.clutter.particles":false,
-                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false
+                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false,"fishing.clutter.crowd_fishing":1
                 """);
         moves("""
                 "performance.fishing.enabled":true,"performance.fishing.when":"always","performance.fishing.bobbers":false,

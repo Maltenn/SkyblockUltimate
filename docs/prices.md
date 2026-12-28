@@ -4821,7 +4821,7 @@ defaults on and hides both the book and the button.
 `items.inventory_tidy.crafting_grid` defaults off (Marc, 2026-12-28). It hides the 2×2 crafting grid with its result,
 arrow and title. The hidden slots do not exist for the game's screen: no click, drag, hotbar key, tooltip or keyboard focus
 reaches them. The slots themselves are read each time, so the grid is back at once while anything lies in it, whoever put it
-there, and while the recipe book is open, which fills it. The crafting table and SkyBlock's own crafting menu stay as they are.
+there, while the item you took out of it is still on the cursor, and while the recipe book is open, which fills it. The crafting table and SkyBlock's own crafting menu stay as they are.
 
 ### Values and triggers
 

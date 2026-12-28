@@ -119,6 +119,8 @@ class VisitorGuardTest {
     void acceptingALossSaysHowMuch() {
         on();
         offer("5", "+1x Gold Essence");
+        assertTrue(click("Accept Offer").isEmpty(), "a few coins are no reason to stop anybody");
+        settings.set(VisitorGuard.LOSS_FROM, 1L);
         String reason = click("Accept Offer").orElseThrow();
         assertEquals("costs 605 coins more than it pays", reason);
         assertTrue(click("Accept Offer").isEmpty(), "the second click goes through");

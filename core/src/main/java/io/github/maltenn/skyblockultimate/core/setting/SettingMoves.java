@@ -414,6 +414,8 @@ final class SettingMoves {
             put(CLUTTER + "enabled", new JsonPrimitive(true));
             put(CLUTTER + "when", new JsonPrimitive(when));
             for (String more : List.of("particles", "sounds", "tadgang_tags")) put(CLUTTER + more, new JsonPrimitive(false));
+            // Its default: alone, your own cast hid nothing.
+            put(CLUTTER + "crowd_fishing", new JsonPrimitive(1));
             old.forEach((to, value) -> put(CLUTTER + to, value));
             return;
         }
