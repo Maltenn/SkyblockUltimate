@@ -94,7 +94,8 @@ class CraftStepsTest {
     }
 
     private void recipe(String... lines) {
-        open(SCYTHE + " Recipe", slot(10, "Ice", "ICE", 4, List.of()), slot(25, SCYTHE, "SCYTHE", 1, List.of()),
+        open(SCYTHE + " Recipe", slot(10, "Ice", "ICE", 4, List.of()), slot(23, "Crafting Table", null, 1, List.of()),
+                slot(25, SCYTHE, "SCYTHE", 1, List.of()),
                 slot(32, "Supercraft", null, 1, List.of(lines)));
     }
 
@@ -103,7 +104,7 @@ class CraftStepsTest {
         for (int i = 0; i < 20; i++) panels.tick();
         var menu = game.kernel().services().get(SkyblockState.class).menu();
         panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
-        var canvas = new TextCanvas(180, 100);
+        var canvas = new TextCanvas(180, 260);
         panels.drawList().replay(canvas);
         return canvas.toString();
     }
@@ -346,6 +347,7 @@ class CraftStepsTest {
         recipe("✖ 0/4 Ice", "Recipe not unlocked!");
         assertEquals(2, saves.size());
         open("Other Recipe", slot(10, "Ice", "ICE", 3, List.of()),
+                slot(23, "Crafting Table", null, 1, List.of()), slot(25, "Other", "OTHER", 1, List.of()),
                 slot(32, "Supercraft", null, 1, List.of("✖ 0/3 Ice")));
         var ice = ItemReader.read(Map.of("id", "ICE"), "Ice", List.of(), 1).orElseThrow();
         game.ticks(21);

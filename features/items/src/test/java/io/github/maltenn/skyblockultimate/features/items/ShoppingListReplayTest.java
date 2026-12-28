@@ -142,7 +142,8 @@ class ShoppingListReplayTest {
         assertTrue(canvas.toString().contains(row), canvas.toString());
         for (float y = 0; y < size.height(); y++) {
             var part = panels.partAt(size.width() / 2, y);
-            if (part.isPresent()) {
+            // Rows above it open the Bazaar.
+            if (part.flatMap(p -> p.local()).isPresent()) {
                 part.get().local().orElseThrow().run();
                 return;
             }

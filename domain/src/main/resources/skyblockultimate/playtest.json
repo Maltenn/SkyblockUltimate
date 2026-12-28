@@ -2754,7 +2754,7 @@
           "title": "Craft from the list",
           "where": "Anywhere, /viewrecipe and /collections",
           "todo": [
-            "Set two items and craft amounts 64, 1k in /sbu settings shopping",
+            "/sbu settings shopping: two items, craft amounts 64, 1k",
             "Open both targets' recipes once",
             "Open a collection whose next tier gives a recipe",
             "Supercraft one target once"
@@ -12889,7 +12889,7 @@
           "where": "Any island with a Bazaar",
           "todo": [
             "Record with /sbu record",
-            "Set /sbu settings shopping › What you want to get to `Enchanted Hay Bale:2`",
+            "Type /sbu buy Enchanted Hay Bale 2",
             "Open your sacks once",
             "Open Enchanted Hay Bale recipe (Crafting Table, Supercraft)",
             "Open the Bazaar page for Wheat",
