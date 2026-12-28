@@ -346,12 +346,20 @@ class NewMobTypesTest {
         for (MobType type : MobType.values()) assertEquals(1, TypeSpot.of(Set.of(type), 60).size(), type.id());
     }
 
+    private void combat(int level) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Area: Hub", "Skills:", " Combat " + level + ": 50%").map(GameText::of).toList()));
+    }
+
     @Test
     void ikeIsNamedOnceAndOnlyWhenTheGameSaysNoTypeWasCollected() {
         warp("hub", ONE);
         assertEquals(List.of(), said(), "nothing is known yet");
         tasks(0);
         game.ticks(200);
+        assertEquals(List.of(), said(), "the Combat level is not known");
+        combat(3);
+        warp("hub", ONE);
         assertEquals(1, said().size(), said().toString());
         assertTrue(said().getFirst().contains("/sbu area ike"));
         warp("dynamic", ONE);
@@ -360,6 +368,7 @@ class NewMobTypesTest {
 
     @Test
     void whoWasSentToMichaelHasNotMetIke() {
+        combat(1);
         game.accept(new Facts.Chat(GameText.of("[NPC] Ike: You heard what Michael said about Mob Types?"), false));
         game.accept(new Facts.Chat(GameText.of("[NPC] Ike: Then go talk to him, bro."), false));
         tasks(0);
@@ -367,8 +376,29 @@ class NewMobTypesTest {
         assertEquals(1, said().size(), said().toString());
     }
 
+    /** Past Combat XIV the levels Ike gives are no reason to send anybody. */
+    @Test
+    void aVeteranIsNotToldOfIke() {
+        combat(15);
+        tasks(0);
+        game.ticks(200);
+        warp("hub", ONE);
+        assertEquals(List.of(), said());
+    }
+
+    @Test
+    void nobodyIsToldOfIkeOnAlpha() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("alpha.hypixel.net"))));
+        assertTrue(values.get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ALPHA).orElse(false));
+        combat(3);
+        tasks(0);
+        game.ticks(200);
+        assertEquals(List.of(), said());
+    }
+
     @Test
     void whoMetIkeIsNotSentToHim() {
+        combat(1);
         game.accept(new Facts.Chat(GameText.of("[NPC] Ike: Hello!"), false));
         tasks(0);
         game.ticks(200);

@@ -4450,7 +4450,8 @@ Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/
 - **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.
 - **After your kill** of an open type one line: `New mob type: Undead · claim it with /mobtypes`. After a run or boss fight it comes on the card with the others.
 - **To claim:** a row in [Waiting for you](everyday.md#waiting-for-you-everydaywaiting), or one line per game start on your island, in the Hub or the Spider's Den.
-- **Ike himself** is named once, in chat, when SkyBlock Leveling shows 0 XP for Collect Mob Types and he has not spoken to you.
+- **Ike himself** is named once, in chat, when SkyBlock Leveling shows 0 XP for Collect Mob Types and he has not taken you on: only from
+  Combat I to XIV, as far as the tab list or Your Skills showed your level, and never on the Alpha network.
 - **Finished:** with nothing open or waiting it is silent.
 
 Settings: `marks` (on) and `reminder` (on, both reminders). Values: `combat.mob_types_open` (ids, absent with the marks off) and

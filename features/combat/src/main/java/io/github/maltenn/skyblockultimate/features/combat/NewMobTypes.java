@@ -58,6 +58,8 @@ public final class NewMobTypes implements Feature {
     private static final Set<String> CALM = Set.of("private_island", "hub", "spiders_den");
     private static final int ARRIVAL_TICKS = 120;
     private static final int ROWS = 6;
+    /** The Combat level from which nobody needs to be told of Ike. */
+    private static final int VETERAN = 15;
     /** Label of a profile whose list showed, with something proven, that gray dye stands for an open type. */
     private static final String PROVEN = "proven";
     /** Profiles that were reminded since the game started. */
@@ -245,8 +247,13 @@ public final class NewMobTypes implements Feature {
                 waiting + (waiting == 1 ? " mob type" : " mob types") + " to claim · /mobtypes", 4));
     }
 
-    /** Once, and only when the game itself said that this profile has none. */
+    /**
+     * Once, and only when the game itself said that this profile has none. For a player who can reach him and is early
+     * enough to need the levels: Combat I to XIV, as far as the tab list or Your Skills has shown it. Not on Alpha.
+     */
     private void introduce() {
+        long combat = number("combat");
+        if (combat < 1 || combat >= VETERAN || values.get(SkyblockValues.ALPHA).orElse(false)) return;
         boolean none = values.get(SkyblockValues.XP_TASKS).flatMap(tasks -> tasks.task(TASK))
                 .filter(task -> task.xp().isPresent() && task.xp().getAsLong() == 0).isPresent();
         if (!none || number("collected") > 0 || tracker.label("met").isPresent() || tracker.label("introduced").isPresent()
