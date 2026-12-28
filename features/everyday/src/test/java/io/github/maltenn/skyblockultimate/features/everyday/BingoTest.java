@@ -341,6 +341,28 @@ class BingoTest {
         assertTrue(mark(2).isEmpty());
     }
 
+    private static BingoGoal personal(String name, String text, boolean hidden) {
+        return new BingoGoal(11, name, text, false, false, hidden, 0, -1, -1, "");
+    }
+
+    /** Pet Hoarder asks for 3 pets on some cards and for 12 on others (docs/game/guides/bingo.md): the tip is for 3. */
+    @Test void aTipForAnotherAmountClaimsNoDifficulty() {
+        var three = BingoGuides.find(personal("Pet Hoarder", "Obtain 3 unique pets.", false)).orElseThrow();
+        assertFalse(three.otherAmount());
+        assertEquals(BingoGuides.Difficulty.EASY, three.rank());
+        var twelve = BingoGuides.find(personal("Pet Hoarder", "Obtain 12 unique pets.", false)).orElseThrow();
+        assertTrue(twelve.otherAmount());
+        assertEquals(BingoGuides.Difficulty.MEDIUM, twelve.rank());
+        assertEquals("3 unique pets", twelve.was());
+        assertFalse(BingoGuides.find(personal("Exterminator", "Kill 2,500 mobs.", false)).orElseThrow().otherAmount(), "2.5k");
+        assertTrue(BingoGuides.find(personal("Exterminator", "Kill 15,000 mobs.", false)).orElseThrow().otherAmount());
+        assertFalse(BingoGuides.find(personal("Pet Hoarder", "???", true)).orElseThrow().otherAmount(), "a secret goal names nothing");
+        assertEquals(List.of(2_500d, 3d, 2_000_000d), BingoGuides.amounts("Kill 2.5k mobs with 3 minions, 2M in all"));
+        // The Bottle of Sand takes about 76,800 sand since 0.28.
+        for (String goal : List.of("personal dirty reforger", "personal ferocious"))
+            assertEquals(BingoGuides.Difficulty.HARD, BingoGuides.load().get(goal).difficulty(), goal);
+    }
+
     @Test void guides() {
         var guides = BingoGuides.load();
         assertTrue(guides.size() > 150);

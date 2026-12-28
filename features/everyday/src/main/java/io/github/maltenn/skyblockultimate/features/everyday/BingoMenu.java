@@ -36,7 +36,7 @@ final class BingoMenu {
             var goal = sheet.at(item.slot()).orElse(null);
             if (goal == null) continue;
             var guide = BingoGuides.find(goal);
-            mark(goal, guide.map(BingoGuides.Guide::difficulty)).ifPresent(m -> marks.put(goal.slot(), m));
+            mark(goal, guide.filter(g -> !g.otherAmount()).map(BingoGuides.Guide::difficulty)).ifPresent(m -> marks.put(goal.slot(), m));
             if (!goal.done()) guide.ifPresent(g -> tips.put(goal.slot(), tips(goal, g, BingoSheet.textEnd(item.lore()))));
         }
         panel = panel(sheet, open, pins);
@@ -63,7 +63,9 @@ final class BingoMenu {
     private static List<MenuLine> tips(BingoGoal goal, BingoGuides.Guide guide, int after) {
         var lines = new ArrayList<MenuLine>();
         String name = guide.difficulty().name();
-        lines.add(new MenuLine(after, new TooltipLine(name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT)
+        // Written for another amount: how hard this one is, nobody said.
+        if (guide.otherAmount()) add(lines, after, "Tip from " + guide.month() + ", for: " + guide.was(), TooltipLine.AQUA);
+        else lines.add(new MenuLine(after, new TooltipLine(name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT)
                 + " · tip from " + guide.month(), rgb(guide.difficulty()))));
         if (goal.hidden()) add(lines, after, "Back then: " + guide.was(), TooltipLine.AQUA);
         add(lines, after, guide.how(), TooltipLine.GRAY);
