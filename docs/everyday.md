@@ -2464,7 +2464,8 @@ with Mob coins on, then sell to an NPC: only the first may count.
 menu from **Your Skills** and click the level on the card beside it; **+1**, **+5**, **−1** and **Remove** change it. One goal
 per skill, kept per profile. Only the ten skills with the common level table have goals (not Runecrafting, Social, Catacombs).
 
-The Skill XP card then leads with the time left to the goal. The details key adds XP per hour, XP left, actions left (from
+The Skill XP card then leads with the time left to the goal. It is off until you add it in `/sbu hud` or with **Show card** in
+the settings: the action bar already shows every gain (Marc, 2026-12-28). Whoever moved or changed the card before keeps it. The details key adds XP per hour, XP left, actions left (from
 your last ten gains), the next level and session XP. On reaching the goal one small line says so and the goal goes away.
 `everyday.skill_tracker.goal_notice` turns the line off.
 

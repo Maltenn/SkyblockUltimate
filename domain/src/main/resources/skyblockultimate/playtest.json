@@ -827,6 +827,7 @@
           "title": "Coins, skills and pickups",
           "todo": [
             "Go to the Hub forest or mine",
+            "Add the Skill XP card in /sbu hud",
             "Break blocks for two minutes",
             "Pick up what drops",
             "Let a sack compact a stack, e.g. 160 into 1 enchanted",
@@ -906,6 +907,7 @@
           "title": "Skill goal",
           "where": "At a farm, forest or mine",
           "todo": [
+            "Add the Skill XP card in /sbu hud",
             "Open /skills, then the menu of the skill you will train",
             "Click the level on the goal card beside it",
             "Train for a minute and hold the details key",

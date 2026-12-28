@@ -152,7 +152,7 @@ final class CritiqueSheets {
             ChatStyle.reset();
             client.gui.hud.getChat().clearMessages(false);
             var hud = mod.hud().runtime();
-            SbuClientGameTest.resetLayout(mod);
+            SbuClientGameTest.usualCards(mod);
             for (Id id : hud.widgets()) {
                 if (!EVERYTHING && !SCENE.contains(id) && !id.value().startsWith("sbu.")) {
                     mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
