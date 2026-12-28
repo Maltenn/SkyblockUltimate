@@ -358,7 +358,7 @@
   "skyblockultimate.choice.appearance.style.hud_rhythm.docked": "Docked",
   "skyblockultimate.choice.appearance.style.hud_rhythm.free": "Separate",
   "skyblockultimate.setting.appearance.style.card_size": "Size of all cards, %",
-  "skyblockultimate.setting.appearance.style.card_size.desc": "A card you sized yourself in the HUD editor keeps its own size until you reset it.",
+  "skyblockultimate.setting.appearance.style.card_size.desc": "A card you sized yourself in the HUD editor keeps its own size.",
   "skyblockultimate.setting.appearance.style.card_size.words": "scale, bigger cards, smaller cards, hud scale, hud size, resize all",
   "skyblockultimate.choice.appearance.style.card_look.badge": "Badge",
   "skyblockultimate.choice.appearance.style.card_look.line": "One line",

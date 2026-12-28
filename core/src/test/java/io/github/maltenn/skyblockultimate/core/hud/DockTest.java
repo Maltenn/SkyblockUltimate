@@ -217,7 +217,7 @@ class DockTest {
                  "test.a":{"target":"screen","at":"top_left","self":"top_left","x":30.0,"y":44.0,"scale":1.0},
                  "test.b":{"target":"screen","at":"bottom_right","self":"bottom_right","x":-12.0,"y":-70.0,"scale":1.5},
                  "test.c":{"target":"widget:test.a","at":"bottom_left","self":"top_left","x":0.0,"y":6.0,"scale":0.8}
-                },"overrides":{"island.garden":{
+                },"contexts":{"island.garden":{
                  "test.a":{"target":"screen","at":"top_right","self":"top_right","x":-3.0,"y":9.0,"scale":1.0}}}}""";
         Map<Id, Rect> before = null;
         for (Dock.Widths widths : new Dock.Widths[] {null, WIDTHS}) {
@@ -248,9 +248,12 @@ class DockTest {
         add(A, left(4), "One");
         add(B, left(40), "Two");
         layout.put(null, A, hud.defaultLayout(A).withSize(1.5f));
+        hud.setDock(null);
         frame();
-        assertEquals(4, at(A).x());
-        assertEquals(4, at(A).y());
+        Rect before = at(A);
+        hud.setDock(WIDTHS);
+        frame();
+        assertEquals(before, at(A));
         assertFalse(at(A).intersects(at(B)));
     }
 
@@ -336,8 +339,8 @@ class DockTest {
         assertEquals(8, editor.rects().get(B).y(), "the column closes");
         editor.select(A);
         editor.resetSelected();
-        assertTrue(editor.docked(A));
         assertEquals(at(A), editor.rects().get(A));
+        assertTrue(editor.docked(A));
     }
 
     @Test

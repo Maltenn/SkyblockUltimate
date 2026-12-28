@@ -358,7 +358,7 @@ public final class HudEditor {
         });
     }
 
-    /** Whether a card stands in a docked column now, where its badge is inside the panel. */
+    /** Whether a card stood in a docked column at the last {@link #rects}, where its badge is inside the panel. */
     public boolean docked(Id widget) {
         return docked.containsKey(widget);
     }
