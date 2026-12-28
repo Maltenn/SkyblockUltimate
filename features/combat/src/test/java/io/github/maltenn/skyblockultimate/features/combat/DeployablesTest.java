@@ -300,7 +300,7 @@ class DeployablesTest {
         click("SOS_FLARE");
         advance(1);
         read(0, flare(7, SOS, 6, 0));
-        assertEquals("SOS Flare 3m 0s", active());
+        assertEquals("SOS Flare 3m", active());
         var limits = game.services().renderLimits();
         assertTrue(limits.current().local().particles().isEmpty());
         game.kernel().settings().set(Deployables.HIDE_FLAMES, true);
@@ -333,16 +333,16 @@ class DeployablesTest {
         settings.set(Deployables.WARN_OTHERS, true);
         // Joined beside it.
         read(0, flare(7, SOS, 2, 0));
-        assertEquals("SOS Flare up to 3m 0s", active());
+        assertEquals("SOS Flare up to 3m", active());
         assertTrue(values.get(Deployables.FLARE_SECONDS).isEmpty());
-        assertTrue(hud().contains("up to 3m 0s left"), hud());
+        assertTrue(hud().contains("up to 3m left"), hud());
         // Teleported to it, and walked up to it.
         advance(5);
         read(200);
         advance(5);
         read(200, flare(8, ALERT, 160, 0));
         read(230, flare(9, ALERT, 231, 0));
-        assertEquals("Alert Flare up to 3m 0s", active());
+        assertEquals("Alert Flare up to 3m", active());
         advance(1);
         read(230, flare(9, ALERT, 231, 0));
         assertEquals("Alert Flare up to 2m 59s", active());
@@ -377,7 +377,7 @@ class DeployablesTest {
         read(0, flare(7, WARNING, 1, 0));
         advance(1);
         read(0, flare(7, WARNING, 1, 20), flare(8, SOS, 12, 0));
-        assertEquals("SOS Flare 3m 0s", active());
+        assertEquals("SOS Flare 3m", active());
         assertTrue(values.get(Deployables.SOONEST_SECONDS).isEmpty()); // the SOS is not ours
         assertTrue(hud().contains("Warning Flare covered by SOS Flare"), hud());
         read(0, flare(7, WARNING, 1, 40));
@@ -401,7 +401,7 @@ class DeployablesTest {
         advance(60);
         click("SOS_FLARE");
         read(0, flare(7, SOS, 1, 1200), flare(8, SOS, 3, 0));
-        assertEquals("SOS Flare 3m 0s", active());
+        assertEquals("SOS Flare 3m", active());
         assertEquals(180L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
         assertFalse(hud().contains("covered"), hud());
         // One click claims one flare.
@@ -422,7 +422,7 @@ class DeployablesTest {
         game.warp("mini1", "hub", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals("", active());
         read(0, flare(7, ALERT, 1, 0));
-        assertEquals("Alert Flare up to 3m 0s", active());
+        assertEquals("Alert Flare up to 3m", active());
         advance(7);
         assertEquals(1, placed.size());
         assertEquals(2, game.alerts().size());
@@ -679,7 +679,7 @@ class DeployablesTest {
         // The click still counts for the one it placed, and that one leads the row.
         advance(1);
         read(0, all(orb(10, "RADIANT_POWER_ORB", "Radiant 31s", 3), orb(20, "RADIANT_POWER_ORB", "Radiant 60s", 1)));
-        assertEquals("Radiant 1m 0s", active());
+        assertEquals("Radiant 1m", active());
         assertEquals(60L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
         assertFalse(hud().contains("covered"), hud());
         assertEquals(1, orbs());

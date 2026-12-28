@@ -24,7 +24,6 @@ import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -449,7 +448,7 @@ public final class Weather implements Feature {
         Card view = reader.get(CARD).orElse(null);
         if (view == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row(view.island(), view.current(), view.accent() ? Tone.ACCENT : Tone.NEUTRAL));
+        rows.add(view.accent() ? Ui.keyRow(view.island(), view.current()) : Ui.row(view.island(), view.current()));
         boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
         if (view.hint() && !details) rows.add(Ui.row("Turn on Weather in /tab", ""));
         for (String entry : view.upcoming()) {

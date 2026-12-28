@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -506,7 +507,7 @@ public final class BloodCamp implements Feature {
     record Card(String status, long elapsed, long summons, long total, double delay, boolean server, double lag,
                 double remaining, boolean silent, boolean estimated, List<Double> next, long left, double typical) {
         private static String duration(long value) {
-            return value / 60 + (value % 60 < 10 ? ":0" : ":") + value % 60;
+            return SkyblockCalendar.countdown(value);
         }
 
         /** The one thing to do now, empty when there is none. */

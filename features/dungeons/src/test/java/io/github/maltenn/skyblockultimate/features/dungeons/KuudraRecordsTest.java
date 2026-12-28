@@ -102,10 +102,10 @@ class KuudraRecordsTest {
         assertEquals(151.4, values.get(LAST).orElseThrow());
         assertEquals(151.4, values.get(BEST).orElseThrow());
         assertEquals(151.4, recorded.getFirst().get("typical"));
-        assertTrue(content(values).toString().contains("2:31.4"));
+        assertTrue(content(values).toString().contains("2m 31.4s"));
         chest("Paid Chest Chest", "Reward");
         assertEquals(1000L, paid.getFirst().get("coins"));
-        assertEquals("T5: 1 run · best 2:31.4 · typical 2:31.4 · last 2:31.4 (1k)", command("kuudra"));
+        assertEquals("T5: 1 run · best 2m 31.4s · typical 2m 31.4s · last 2m 31.4s (1k)", command("kuudra"));
         assertEquals("No T4 runs yet.", command("kuudra 4"));
         assertTrue(command("kuudra six").contains("Type a tier"));
         settings.set(CHEST, false);

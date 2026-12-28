@@ -214,7 +214,7 @@ public final class PestBait implements Feature {
     }
 
     private Element panel(Optional<SprayAdvice> target) {
-        Element trailing = target.map(a -> Ui.value(a.pest(), Tone.ACCENT)).orElse(Element.EMPTY);
+        Element trailing = target.map(a -> Ui.value(a.pest())).orElse(Element.EMPTY);
         var rows = new ArrayList<Element>();
         for (Bait b : BaitGuide.all()) {
             if (!b.confirmed()) continue;
@@ -223,14 +223,13 @@ public final class PestBait implements Feature {
                 var price = prices.bazaarBuy(b.id());
                 if (price.isPresent()) text += " · " + GardenHud.compact(Math.round(price.getAsDouble()));
             }
-            Tone tone = b.id().equals(targetId) ? Tone.ACCENT : Tone.NEUTRAL;
-            rows.add(Ui.itemRow(b.id(), b.material(), Span.of(text, tone.text()), inTrap(b)));
+            rows.add(Ui.itemRow(b.id(), b.material(), b.id().equals(targetId) ? Ui.keySpan(text) : Span.of(text, ThemeTokens.TEXT), inTrap(b)));
         }
         if (loaded.isEmpty()) rows.add(Ui.hint("No bait in this trap"));
         rows.add(Ui.hint("Field Mouse: any bait"));
         Bait moon = BaitGuide.all().getLast();
         String note = moon.material() + ": " + String.join(", ", moon.pests()) + ", not confirmed";
-        rows.add(Ui.flat(Span.of(note, moon.id().equals(targetId) ? Tone.ACCENT.text() : ThemeTokens.HUD_LABEL),
+        rows.add(Ui.flat(Span.of(note, moon.id().equals(targetId) ? ThemeTokens.KEY_VALUE : ThemeTokens.HUD_LABEL),
                 inTrap(moon)));
         return Ui.card(Ui.header("DUNG", "Bait", trailing), rows);
     }

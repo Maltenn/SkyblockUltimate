@@ -117,6 +117,7 @@ as a top-lit gradient between its `_top` and `_bottom` stops (section 4.5.1).
 | `accent_hover` *(new)* | `0xFF8E87FF` | Primary button hover (ink 6.6 : 1) |
 | `accent_pressed` *(new)* | `0xFF7068FA` | Primary button pressed (ink 4.7 : 1) |
 | `accent_text` *(new)* | `0xFFB7B4FF` | Accent-coloured text: screen title, active tab label, search match highlight, a highlighted HUD value. 9.6 : 1 on `surface` |
+| `key_value` *(round 17)* | `0xFFB7B4FF`, Classic `0xFFFFFFFF` | The one number of a HUD card or menu panel the player came for (section 5) |
 | `accent_soft` | `0xFF272A60` | "New" chip fill. `accent_text` on it reads at 6.9 : 1 |
 | `accent_start` / `accent_end` *(new)* | `0xFF5B8CFF` / `0xFFA66BFF` | The signature gradient, along the filled part (left to right; top to bottom on the vertical selection bar). On a meter it spans the fill, not the track, so every fill shows both ends; on the underline, the bar and the highlight the fill is the whole shape. Used only on: HUD meters, menu progress meters, the XP bar, accent boss bar fills, the active tab underline, the 2 gp selected-row bar, the one hero halo per screen (7.1) and, at 65 to 72 %, the top highlight of the frontmost floating sheet (4.5.2). Its midpoint drifts (7.1). A run shorter than 8 gp along the gradient uses flat `accent`, because a short gradient looks stepped. Never on sliders, toggles, buttons, text, rails, panels or backgrounds, so it stays the mod's signature |
 | `focus_ring` | `0xFFDEF5FF` | 1 gp keyboard-focus outline only. Ice white, so it is never mistaken for "on". (The HUD editor's mouse selection uses `accent_text`, 9.13) |
@@ -736,8 +737,11 @@ world, chat lines, and vanilla screens we do not know.
 
 - Accent pixels cover **< 5 % of a HUD card** and **< 10 % of a screen**. The accent pixels are
   `accent`, `accent_text`, `accent_soft` and the gradient.
-- A HUD card shows either its title in `accent_text` or one highlighted value. It never shows
-  both, and by default it shows neither.
+- *Round 17, "One number":* values are `text`. Only good (`success`), soon (`warning`) and bad (`danger`)
+  have a colour, and **at most one value on a card, the number the player came for, is `key_value`** (the
+  accent text in Overhaul and Lite, plain in Classic). This replaces "accent only for what the player
+  picked" for that one number. A plain number beside the card's title gets it by itself; elsewhere mark it
+  with `Ui.key` or `Ui.keyRow`. The title stays `hud_label`. `HudCardsTest` checks every card's preview.
 - Each screen has one title in `accent_text` and at most one filled primary button.
 - On a selected row, the accent is a **2 gp bar** on the left edge. The row fill is
   `surface_selected`, not an accent colour.
@@ -1756,8 +1760,12 @@ Session             1h 12m
 
 **Colour:**
 - Labels, units and titles are `hud_label`; values are `text`. Never `text_muted` on the HUD.
-- **Accent:** by default none. A player may highlight one value in `accent_text`, or use the
-  meter. Never both, and never alongside an accent title.
+- **Accent:** at most one value, the number the player came for, in `key_value` (section 5, round 17).
+  A key number that is good, soon or bad shows that colour instead.
+- **Several facts about several things** stand in columns that line up over the whole card
+  (`Ui.columns`), not in one text with dots; quiet names stand above them (`Ui.columnNames`).
+- **Lengths of time:** `6m` and `1h`, never `6m 0s` or `1h 0m`; a fight timer is `1m 23s`
+  (`SkyblockCalendar.countdown`).
 - **Status:**
   - A value turns `warning` only when its state is unusual, e.g. a timer under 30 s, which also
     gets a `!`.
@@ -2371,6 +2379,15 @@ kerning or smooth text scaling turns out to matter.
 
 **2026-12-28, round 17: three moments.** Holiday edges on cards (9.11), a new drop falls into its slot of the log, and
 blocks in the island's colour between two islands (7). Overhaul and Lite; Classic keeps its card and loading screen.
+
+**2026-12-28, round 17: one number** ([feedback-round17.md](feedback-round17.md)).
+
+- **Colour (5, 9.11):** values are plain, colour is for good, soon and bad, and one number a card has the
+  new token `key_value`. Classic keeps every value plain.
+- **Columns (9.11):** `Ui.columns` and `Ui.columnNames` for Splits, Team and other lists.
+- **Times:** `6m` and `1h` without a zero part, from one formatter.
+- **Panels:** Crop Milestones shows only the time, Heart of the Mountain and Forest only the next cost;
+  the rest is a card over the line (or over the reset button).
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

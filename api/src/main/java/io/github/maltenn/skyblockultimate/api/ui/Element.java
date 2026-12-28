@@ -73,6 +73,25 @@ public sealed interface Element {
         }
     }
 
+    /**
+     * A row of a table: what it is about on the left, up to four facts on the right. The facts of all such rows of one
+     * card stand in columns; a row with fewer facts than its neighbours fills the last ones. Where the columns do not
+     * fit, the facts stand behind each other with dots, as in any other row. Made with {@link Ui#columns}.
+     *
+     * @param names whether this row only names the columns below it
+     */
+    record Columns(Element label, List<Text> cells, boolean names) implements Element {
+        public static final int MOST = 4;
+
+        public Columns {
+            Objects.requireNonNull(label);
+            cells = List.copyOf(cells);
+            if (cells.isEmpty() || cells.size() > MOST) {
+                throw new IllegalArgumentException("a row has 1 to " + MOST + " columns, not " + cells.size());
+            }
+        }
+    }
+
     /** Children on top of each other, the first at the back, each aligned to {@code alignment}. */
     record Stack(List<Element> children, Anchor alignment) implements Element {
         public Stack {

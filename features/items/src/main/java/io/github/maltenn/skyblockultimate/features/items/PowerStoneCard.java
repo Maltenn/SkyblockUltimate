@@ -59,7 +59,7 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
             return Ui.card(Ui.header("Power Stones"), rows);
         }
         if (selected != null) {
-            rows.add(Ui.row("Selected", selected.name(), Tone.ACCENT));
+            rows.add(Ui.row("Selected", selected.name()));
             diff(selected, null).stream().limit(3).forEach(c ->
                     rows.add(Ui.row(stat(c), prefix(selected) + number(c.delta(), true))));
         } else rows.add(Ui.hint("Selected power unknown"));

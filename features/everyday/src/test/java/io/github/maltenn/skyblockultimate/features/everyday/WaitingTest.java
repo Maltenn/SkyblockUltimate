@@ -559,7 +559,7 @@ class WaitingTest {
         other("items.minions_next_full_seconds", 10_800L);
         assertEquals("", today());
         assertEquals("Waiting for you | Forge 2 free slots | Before you leave | Best Forge job Golden Plate"
-                + " | Forge next in 2h 5m | Minions next full in ~3h 0m | /warp forge", card());
+                + " | Forge next in 2h 5m | Minions next full in ~3h | /warp forge", card());
         assertEquals("", today(), "again hides it");
         assertEquals(false, shown());
     }

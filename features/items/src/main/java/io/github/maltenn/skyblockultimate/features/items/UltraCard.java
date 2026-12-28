@@ -20,7 +20,7 @@ final class UltraCard {
             int next = board.next();
             if (next != 0) {
                 int slot = board.slot(next);
-                rows.add(Ui.row("Next", Integer.toString(next), Tone.ACCENT));
+                rows.add(Ui.keyRow("Next", Integer.toString(next)));
                 rows.add(Ui.row("Place", "row " + (slot / 9 + 1) + ", column " + (slot % 9 + 1)));
             }
             rows.add(Ui.row("Step", Math.min(board.position() + 1, round) + "/" + round));

@@ -93,21 +93,44 @@ public final class SkyblockCalendar {
         return day + suffix;
     }
 
-    /**
-     * A short countdown: {@code 45s}, {@code 12m 40s}, {@code 3h 5m}, {@code 2d 4h}. Negative
-     * durations read as {@code 0s}.
-     */
+    /** {@link #countdown(long)} for a duration. */
     public static String countdown(Duration left) {
-        long s = Math.max(0, left.getSeconds());
+        return countdown(left.getSeconds());
+    }
+
+    /**
+     * A length of time as every card, alert and tooltip writes it: {@code 45s}, {@code 12m 40s},
+     * {@code 3h 5m}, {@code 2d 4h}, and without a zero part {@code 12m}, {@code 3h}, {@code 2d}.
+     * Negative lengths read as {@code 0s}.
+     */
+    public static String countdown(long seconds) {
+        long s = Math.max(0, seconds);
         if (s < 60) {
             return s + "s";
         }
         if (s < 3_600) {
-            return (s / 60) + "m " + (s % 60) + "s";
+            return pair(s / 60, "m", s % 60, "s");
         }
         if (s < 86_400) {
-            return (s / 3_600) + "h " + (s % 3_600 / 60) + "m";
+            return pair(s / 3_600, "h", s % 3_600 / 60, "m");
         }
-        return (s / 86_400) + "d " + (s % 86_400 / 3_600) + "h";
+        return pair(s / 86_400, "d", s % 86_400 / 3_600, "h");
+    }
+
+    /** Only the larger part, {@code 45s}, {@code 12m}, {@code 3h} or {@code 2d}: for an age or a rough guess. */
+    public static String rough(long seconds) {
+        long s = Math.max(0, seconds);
+        return s < 60 ? s + "s" : s < 3_600 ? s / 60 + "m" : s < 86_400 ? s / 3_600 + "h" : s / 86_400 + "d";
+    }
+
+    /** A measured time to a tenth of a second: {@code 48.2s}, {@code 1m 12.4s}. */
+    public static String precise(long millis) {
+        long tenths = Math.max(0, Math.round(millis / 100.0));
+        String rest = tenths % 600 / 10 + "." + tenths % 10 + "s";
+        return tenths < 600 ? rest : tenths / 600 + "m " + rest;
+    }
+
+    private static String pair(long large, String unit, long small, String smaller) {
+        return small == 0 ? large + unit : large + unit + " " + small + smaller;
     }
 }

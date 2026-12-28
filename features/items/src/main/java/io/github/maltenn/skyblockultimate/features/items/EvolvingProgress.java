@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -214,7 +215,7 @@ public final class EvolvingProgress implements Feature {
             if (p != null) {
                 long remaining = p.left();
                 String line = p.ready() ? "Ready to evolve" : "Evolves after "
-                        + remaining / 3600 + "h " + remaining / 60 % 60 + "m more held · "
+                        + (remaining < 60 ? "1m" : SkyblockCalendar.countdown(remaining / 60 * 60)) + " more held · "
                         + (p.held() * 1000 / p.span()) / 10.0 + "%";
                 return List.of(new TooltipLine(line, color(p)));
             }

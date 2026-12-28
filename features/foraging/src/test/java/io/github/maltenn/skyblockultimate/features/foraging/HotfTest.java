@@ -210,7 +210,7 @@ class HotfTest {
         for (int i = 0; i < 20; i++) overlays.tick();
         assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), current).isEmpty());
         var plan = HotfCosts.plan(HotfPerk.read("New", List.of("Level 3/10")), Optional.empty());
-        assertSame(Element.EMPTY, Hotf.panel(Map.of("New", plan), Map.of(), -1, ""), "nothing known");
+        assertSame(Element.EMPTY, Hotf.panel(Map.of("New", plan), Map.of(), -1, new java.util.IdentityHashMap<>()), "nothing known");
         assertSame(Element.EMPTY, Hotf.hover(plan, HotfLearn.EMPTY, -1, -1, 10));
         assertTrue(overlays.iconDecoration("New", List.of("Level 3/10"),
                 Optional.of(open("Heart of the Mountain"))).isEmpty());

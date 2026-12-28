@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -259,15 +260,12 @@ public final class TimeTower implements Feature {
             case "active" -> Ui.card(Ui.row("Time Tower", duration(values.get(ACTIVE).orElseThrow()) + " left", Tone.SUCCESS));
             case "full" -> Ui.card(Ui.row("Time Tower", count + " charges · full", Tone.WARNING));
             case "ready" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.SUCCESS));
-            case "charging" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.NEUTRAL));
+            case "charging" -> Ui.card(Ui.keyRow("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };
     }
 
     private static String duration(long seconds) {
-        long minutes = seconds / 60;
-        if (minutes == 0) return seconds + "s";
-        if (minutes < 60) return minutes + "m";
-        return minutes / 60 + "h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "m");
+        return SkyblockCalendar.countdown(seconds < 60 ? seconds : seconds / 60 * 60);
     }
 }

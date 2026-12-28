@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Page.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.*;
 import java.util.*;
 
@@ -28,7 +29,7 @@ final class ProfilePages {
 
     private static String ago(long now, long time) {
         long s = Math.max(0, (now - time) / 1000);
-        return (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s < 86400 ? s / 3600 + "h" : s / 86400 + "d") + " ago";
+        return SkyblockCalendar.rough(s) + " ago";
     }
 
     static MenuItem item(int slot, String icon, String name, String... lines) {

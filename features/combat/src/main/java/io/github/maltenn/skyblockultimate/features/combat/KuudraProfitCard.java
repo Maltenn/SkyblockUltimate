@@ -34,7 +34,7 @@ final class KuudraProfitCard {
     }
 
     private static void favorites(List<Element> rows, Result result) {
-        for (var line : result.favorites()) rows.add(Ui.row("★ " + line.name(), "favorite", Tone.ACCENT));
+        for (var line : result.favorites()) rows.add(Ui.row("★ " + line.name(), "favorite"));
     }
 
     private static void hints(List<Element> rows, Result result) {
@@ -86,9 +86,8 @@ final class KuudraProfitCard {
     private static void drop(List<Element> rows, KuudraChestValue.Line line) {
         var salvage = line.salvage();
         String name = (line.favorite() ? "★ " : "") + line.name();
-        Tone tone = line.favorite() ? Tone.ACCENT : Tone.NEUTRAL;
         if (salvage == null) {
-            rows.add(Ui.row(name, line.coins() == 0 ? "favorite" : amount(line.coins()), tone));
+            rows.add(Ui.row(name, line.coins() == 0 ? "favorite" : amount(line.coins())));
             return;
         }
         String value = line.coins() > 0 ? "sell " + amount(line.coins()) : "";
@@ -97,7 +96,7 @@ final class KuudraProfitCard {
             value += "salvage " + (salvage.estimate() ? "~" : "") + (salvage.coins() == null
                     ? salvage.essence() + " essence" : amount(salvage.coins()));
         }
-        rows.add(Ui.row(name, value, tone));
+        rows.add(Ui.row(name, value));
     }
 
     static Element panel(List<Result> results, Result open, long best, long rerollBelow, OptionalDouble feather) {

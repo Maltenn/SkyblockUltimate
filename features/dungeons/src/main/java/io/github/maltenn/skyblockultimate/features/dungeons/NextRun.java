@@ -53,7 +53,7 @@ public final class NextRun implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD)
-                        .map(n -> Ui.card(Ui.row("Next dungeon", "in " + n + "s")))
+                        .map(n -> Ui.card(Ui.keyRow("Next dungeon", "in " + n + "s")))
                         .orElse(Element.EMPTY))).preview(CARD, 18L).build()));
 
         var chat = context.service(ChatPatterns.class);

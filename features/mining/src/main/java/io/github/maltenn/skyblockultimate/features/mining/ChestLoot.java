@@ -257,7 +257,7 @@ public final class ChestLoot implements Feature {
             if (coins > 0 || card.partial()) rate(rows, "Loot", worth(coins, card.partial()), values.get(PER_HOUR).orElse(0L));
             rate(rows, "Chests", MiningTab.grouped(opened), values.get(CHESTS_PER_HOUR).orElse(0L));
             values.get(PER_CHEST).filter(n -> n > 0).ifPresent(n ->
-                    rows.add(Ui.row("Per chest", worth(n, card.partial()))));
+                    rows.add(Ui.keyRow("Per chest", worth(n, card.partial()))));
             int most = expanded ? ALL : TOP;
             for (Row row : card.rows().subList(0, Math.min(most, card.rows().size()))) {
                 rows.add(Ui.row(row.name() + " ×" + compact(row.count()), row.worth()));

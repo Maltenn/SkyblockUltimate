@@ -113,8 +113,8 @@ class PickupLogTest {
         assertEquals(fields.getFirst(), fields.get(1));
         assertEquals(-12L, fields.getLast().get("count"));
         assertEquals(Ui.card(Ui.header("Pickups", Ui.value("30 coins", Tone.SUCCESS)), List.of(
-                Ui.itemRow("DIRT", "Dirt", Span.of("−12", Tone.DANGER.text())),
-                Ui.itemRow("COAL", "Coal", Span.of("+3 · 30 coins", Tone.SUCCESS.text())))), PickupDisplay.content(values));
+                Ui.itemColumns("DIRT", "Dirt", Ui.value("−12", Tone.DANGER), Ui.value("", Tone.DANGER), Ui.value("")),
+                Ui.itemColumns("COAL", "Coal", Ui.value("+3", Tone.SUCCESS), Ui.value("30 coins", Tone.SUCCESS), Ui.value("")))), PickupDisplay.content(values));
         now = now.plusSeconds(8);
         replay.ticks(20);
         assertEquals(0, values.get(PickupLog.WINDOW).orElseThrow());

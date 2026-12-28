@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -53,9 +54,7 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
     }
 
     private static String duration(long seconds) {
-        if (seconds < 60) return seconds + "s";
-        if (seconds < 3600) return seconds / 60 + "m";
-        return TimeText.clock(seconds);
+        return seconds < 3600 ? SkyblockCalendar.rough(seconds) : TimeText.clock(seconds);
     }
 
     private static String decimal(double value) {

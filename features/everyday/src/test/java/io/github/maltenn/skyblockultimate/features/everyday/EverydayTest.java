@@ -173,7 +173,7 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
         seconds(31); // past the one-minute mark
-        assertEquals(List.of("title Dark Auction in 1m 0s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 1m", "sound PING"), harness.alerts());
 
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
@@ -196,7 +196,7 @@ class EverydayTest {
         assertTrue(card().contains("Dark Auction in 4m 2"), card());
         harness.accept(sidebar(399_999));
         seconds(210);
-        assertEquals(List.of("title Dark Auction · bring 400k in 1m 0s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m", "sound PING"), harness.alerts());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -317,7 +317,7 @@ class EverydayTest {
         assertEquals(Optional.of(89L), values.get(seconds));
         assertTrue(card().contains("Fishing Festival in 1m 2"), card());
         seconds(30);
-        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 0s"), harness.alerts().toString());
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m"), harness.alerts().toString());
         seconds(60);
         assertEquals(Optional.of(true), values.get(active));
         assertTrue(card().contains("Fishing Festival Now"), card());
@@ -632,7 +632,7 @@ class EverydayTest {
         var settings = harness.kernel().services().get(Settings.class);
         settings.set(EventTimers.REMIND_EARLIER, "2h; dark auction 10m, 5m");
         seconds(31);
-        assertEquals(List.of("title Dark Auction in 10m 0s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 10m", "sound PING"), harness.alerts());
         seconds(290);
         assertEquals(2, harness.alerts().size());
         harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");

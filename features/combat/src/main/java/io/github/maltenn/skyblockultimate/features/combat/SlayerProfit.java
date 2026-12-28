@@ -530,8 +530,11 @@ public final class SlayerProfit implements Feature {
                 // "+4.1M (10) 410k/boss": the count goes to the boss it belongs to, "Revenant V ×10".
                 String count = BOSS_COUNT.matcher(amounts).replaceFirst(" ×$1");
                 String worth = LAST_DOT.matcher(COUNT_BETWEEN.matcher(amounts).replaceFirst(" · ")).replaceFirst("");
-                rows.add(Ui.row(row.substring(0, split) + (count.equals(amounts) ? "" : count), prefix + worth,
-                        amounts.startsWith("−") ? Tone.DANGER : Tone.SUCCESS));
+                int each = worth.indexOf(" · ");
+                rows.add(Ui.columns(row.substring(0, split) + (count.equals(amounts) ? "" : count),
+                        Ui.value(prefix + (each < 0 ? worth : worth.substring(0, each)),
+                                amounts.startsWith("−") ? Tone.DANGER : Tone.SUCCESS),
+                        Ui.value(each < 0 ? "" : worth.substring(each + 3))));
             }
             if (rows.size() == 5) {
                 break;

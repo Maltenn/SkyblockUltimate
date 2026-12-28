@@ -4,9 +4,9 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -58,7 +59,7 @@ public final class HotmCost implements Feature {
     private HoverState hoverState;
 
     private record Planned(HotmPerk perk, Plan plan, String priced) {}
-    private record PanelState(int version, boolean reset) {}
+    private record PanelState(int version) {}
     private record HoverState(int version, int levels) {}
     private PerkGoals goals;
     private ValuePublisher<String> refund;
@@ -93,16 +94,23 @@ public final class HotmCost implements Feature {
         // ItemReader requires a SkyBlock id, which plain menu icons lack.
         MenuPanels panels = context.service(MenuPanels.class);
         context.own(panels.add(context.featureId(), contents ->
-                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> kept(m, values)).orElse(Element.EMPTY)));
+                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> kept(values)).orElse(Element.EMPTY),
+                element -> Optional.ofNullable(perks.get(element)).map(name -> PanelPart.card(
+                        shift -> card(name, values, settings.get(LEVELS).intValue())))));
         context.own(panels.addHover(context.featureId(), (menu, item, held) ->
-                TYPE.equals(menu.type()) && settings.get(TOOLTIP)
+                !TYPE.equals(menu.type()) ? Element.EMPTY : RESET.equals(item.name().strip()) ? returns(values, plans)
+                        : settings.get(TOOLTIP)
                         ? card(item.name(), values, settings.get(LEVELS).intValue()) : Element.EMPTY));
     }
 
-    private Element kept(Menu menu, ValueReader values) {
-        var state = new PanelState(version, menu.item(RESET).isPresent());
+    /** The perk of each line of the panel, for the pointer. */
+    private final Map<Element, String> perks = new IdentityHashMap<>();
+
+    private Element kept(ValueReader values) {
+        var state = new PanelState(version);
         if (!state.equals(shown)) {
-            shownPanel = panel(menu, values, plans, ranked);
+            perks.clear();
+            shownPanel = panel(values, ranked, perks);
             shown = state;
         }
         return shownPanel;
@@ -259,11 +267,19 @@ public final class HotmCost implements Feature {
         return Ui.card(Ui.header(plan.name(), plan.known() ? Ui.value(level + "/" + (level + left)) : Element.EMPTY), rows);
     }
 
-    static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans) {
-        return panel(menu, values, plans, ranked(plans));
+    /** What a reset gives back, for the card over the menu's button. */
+    static Element returns(ValueReader values, Map<String, Plan> plans) {
+        List<Element> rows = new ArrayList<>();
+        var parts = refundParts(values, plans);
+        parts.forEach((label, amount) -> {
+            if (!amount.equals("?") && !amount.equals("0")) rows.add(Ui.row(label, amount));
+        });
+        if (parts.containsValue("?")) rows.add(Ui.hint("Open every page once for the rest"));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Reset gives back, without the Core"), rows);
     }
 
-    private static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, List<Plan> ranked) {
+    /** What the next levels cost and nothing else; {@code perks} takes the perk of each line for the pointer. */
+    static Element panel(ValueReader values, List<Plan> ranked, Map<Element, String> perks) {
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
         if (rows.isEmpty() && !ranked.isEmpty()) rows.add(Ui.row("Pin a perk", "/sbu perk <name>"));
@@ -275,16 +291,10 @@ public final class HotmCost implements Feature {
         if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
         for (Plan plan : ranked.subList(0, Math.min(5, ranked.size()))) {
             Cost next = plan.next();
-            rows.add(Ui.row(plan.name(), amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
-                    : balances.getOrDefault(next.currency(), -1L) >= next.amount() ? Tone.SUCCESS : Tone.NEUTRAL));
-        }
-        if (menu.item(RESET).isPresent()) {
-            rows.add(Ui.hint("Reset gives back, without the Core"));
-            var parts = refundParts(values, plans);
-            parts.forEach((label, amount) -> {
-                if (!amount.equals("?") && !amount.equals("0")) rows.add(Ui.row(label, amount));
-            });
-            if (parts.containsValue("?")) rows.add(Ui.hint("Open every page once for the rest"));
+            Element row = Ui.row(plan.name(), amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
+                    : balances.getOrDefault(next.currency(), -1L) >= next.amount() ? Tone.SUCCESS : Tone.NEUTRAL);
+            perks.put(row, plan.name());
+            rows.add(row);
         }
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Heart of the Mountain"), rows);
     }

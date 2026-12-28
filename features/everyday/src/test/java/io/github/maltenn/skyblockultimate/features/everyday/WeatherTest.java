@@ -212,7 +212,7 @@ class WeatherTest {
         advance(1);
         tab("Clear", "Next: Tropical Rain (Light) in 1m 59s");
         game.readLines();
-        assertEquals(List.of("Blizzard on Spider's Den ended", "Tropical Rain on Spider's Den in 2m 0s"), lines);
+        assertEquals(List.of("Blizzard on Spider's Den ended", "Tropical Rain on Spider's Den in 2m"), lines);
         assertEquals(lines.stream().map(line -> "chat [SBU] " + line).toList(), game.alerts());
         assertEquals(1, events.stream().filter(e -> e.equals("weather.starting_soon tropical_rain tab")).count());
     }
@@ -264,7 +264,7 @@ class WeatherTest {
         assertEquals(120L, value("rain.seconds"));
         assertTrue(events.contains("weather.starting_soon rain rule"));
         advance(1);
-        assertEquals(List.of("Rain on Spider's Den in 2m 0s"), lines);
+        assertEquals(List.of("Rain on Spider's Den in 2m"), lines);
         assertEquals(List.of("sound PING"), game.alerts());
     }
 
@@ -350,6 +350,6 @@ class WeatherTest {
         info(" Thunderstorm: in 59s \ue09a");
         advance(1);
         assertEquals(1, events.stream().filter(e -> e.startsWith("weather.starting_soon")).count(), events.toString());
-        assertEquals(List.of("Thunderstorm on Spider's Den in 2m 0s"), lines);
+        assertEquals(List.of("Thunderstorm on Spider's Den in 2m"), lines);
     }
 }

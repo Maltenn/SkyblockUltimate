@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -103,7 +102,7 @@ final class ShardCatalog {
         int shown = from.size() <= most + 1 ? from.size() : most;
         var rows = new ArrayList<Element>();
         for (var source : from.subList(0, shown)) {
-            rows.add(Ui.row(source.who(), source.place(), source.on(here) ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(source.who(), source.place() + (source.on(here) ? " · here" : "")));
             if (!source.more().isEmpty()) rows.add(Ui.hint(source.more()));
         }
         if (from.size() > shown) rows.add(Ui.hint("+" + (from.size() - shown) + " more"));

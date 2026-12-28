@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.alert;
 
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import java.util.ArrayList;
@@ -146,6 +147,6 @@ public final class AlertHistory implements EditList {
 
     private static String ago(long passed) {
         long minutes = Math.max(0, passed) / 60_000;
-        return minutes == 0 ? "just now" : minutes < 60 ? minutes + "m ago" : minutes / 60 + "h " + minutes % 60 + "m ago";
+        return minutes == 0 ? "just now" : SkyblockCalendar.countdown(minutes * 60) + " ago";
     }
 }

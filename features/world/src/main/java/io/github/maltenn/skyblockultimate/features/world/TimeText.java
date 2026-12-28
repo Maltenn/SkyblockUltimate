@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
-import java.time.Duration;
 
 /** Times and counts on this area's cards, written as everywhere else: 12.3s, 40s, 2m 10s, 1h 5m. */
 final class TimeText {
@@ -21,11 +20,11 @@ final class TimeText {
     static String spoken(long millis) {
         if (Math.round(millis / 100.0) < 600) return duration(millis);
         long seconds = Math.round(millis / 1000.0);
-        return seconds / 60 + "m " + seconds % 60 + "s";
+        return SkyblockCalendar.countdown(seconds);
     }
 
     static String clock(long seconds) {
-        return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+        return SkyblockCalendar.countdown(seconds);
     }
 
     /** A value stays plain while its tone says nothing special; the accent is for bars and badges. */

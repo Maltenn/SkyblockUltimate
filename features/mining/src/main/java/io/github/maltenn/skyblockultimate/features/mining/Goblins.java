@@ -278,7 +278,7 @@ public final class Goblins implements Feature {
     }
 
     static String duration(long seconds) {
-        return seconds >= 60 && seconds % 60 == 0 ? seconds / 60 + "m" : MiningTab.duration(seconds);
+        return MiningTab.duration(seconds);
     }
 
     private void state(String state, long kills) {

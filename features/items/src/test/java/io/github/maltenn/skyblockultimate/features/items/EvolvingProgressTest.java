@@ -71,7 +71,7 @@ class EvolvingProgressTest {
         assertTrue(slots.playerSlotDecoration(3, Optional.of(half), SlotSurface.MENU).isEmpty());
         assertTrue(slots.decoration(half, Optional.empty()).isEmpty());
         assertEquals(new ItemBar(.5f, TooltipLine.AQUA), slots.bar(half).orElseThrow());
-        var line = List.of(new TooltipLine("Evolves after 150h 0m more held · 50.0%", TooltipLine.AQUA));
+        var line = List.of(new TooltipLine("Evolves after 6d 6h more held · 50.0%", TooltipLine.AQUA));
         assertEquals(line, tips.lines(half));
         settings.set(SLOT, false);
         assertTrue(slots.playerSlotDecoration(3, Optional.of(half), SlotSurface.HOTBAR).isEmpty());

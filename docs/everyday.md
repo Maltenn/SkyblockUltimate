@@ -257,7 +257,7 @@ minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings ar
 
 A mayor with **QUAD TAXES!!!** takes four times the taxes from the moment he takes office, and nobody knows the winner before.
 So this goes by the candidate who leads the vote: one chat line, 24 hours before voting closes, such as
-`If Derpy wins, AH and Bazaar taxes are 4x in 1d 0h · 2 auctions still open · minions make double, so empty them first`.
+`If Derpy wins, AH and Bazaar taxes are 4x in 1d · 2 auctions still open · minions make double, so empty them first`.
 A second line comes in the last hour, only while you still have auctions running. Both come once per election and
 profile, also after a warp or restart. It stays silent when he is behind, when his perks do not include Quad Taxes,
 when no votes are known, or on a profile that never opened the Auction House (Ironman, new players).
@@ -969,7 +969,7 @@ No extra alert, and nothing at all while it cannot be acted on: an unread purse,
 (in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. On those two the event has no reminder and no place on the card; its
 values and triggers go on. The amount is from both wikis; nobody has recorded being turned away at the door.
 
-**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m 0s`, and the cake counter leaves its own
+**One line for the New Year.** The reminder names the errand, `New Year cake at the Baker in 1m`, and the cake counter leaves its own
 line out for ten minutes. Its last call ten minutes before the end stays. On Stranded the event keeps its name.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it

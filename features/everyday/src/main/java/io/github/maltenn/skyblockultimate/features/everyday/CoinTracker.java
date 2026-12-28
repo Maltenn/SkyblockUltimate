@@ -14,7 +14,6 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -118,7 +117,7 @@ public final class CoinTracker implements Feature {
                     new Span(signed(gained), (gained < 0 ? Tone.DANGER : Tone.SUCCESS).text(), true))));
         }
         return Ui.card(Element.EMPTY, List.of(
-                Ui.itemRow(COIN_ICON, "Coins/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
+                Ui.itemRow(COIN_ICON, "Coins/h", Ui.keySpan(Format.shortNumber(rate))),
                 Ui.row("Session coins", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));
     }
 

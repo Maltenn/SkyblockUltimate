@@ -110,7 +110,7 @@ class ShinyPigsTest {
         begin(1, PLACE);
         pigs.put(1, PLACE.add(8, 0, 0));
         pass(10);
-        assertEquals(List.of("Orb 1:20"), labels());
+        assertEquals(List.of("Orb 1m 20s"), labels());
         assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows the pig through walls");
         assertEquals(8, card().orElseThrow().pigs().getFirst().metres());
         var lines = shapes().stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).toList();
@@ -154,11 +154,11 @@ class ShinyPigsTest {
         begin(2, PLACE.add(0, 0, 20));
         pigs.put(1, PLACE.add(9, 0, 0));
         read();
-        assertEquals(List.of("Orb 1:10", "Orb 1:30"), labels());
+        assertEquals(List.of("Orb 1m 10s", "Orb 1m 30s"), labels());
         chat(CHARGED);
-        assertEquals(List.of("Orb 1:10", "Loot"), labels(), "the pig beside its orb");
+        assertEquals(List.of("Orb 1m 10s", "Loot"), labels(), "the pig beside its orb");
         chat(ShinyPigPatterns.LOOTED.examples().getFirst());
-        assertEquals(List.of("Orb 1:10"), labels());
+        assertEquals(List.of("Orb 1m 10s"), labels());
         chat(EXPIRED);
         assertTrue(card().isEmpty());
     }
@@ -171,13 +171,13 @@ class ShinyPigsTest {
         pigs.clear();
         orbs.clear();
         begin(2, PLACE);
-        assertEquals(List.of("Orb 2:00"), labels());
+        assertEquals(List.of("Orb 2m"), labels());
         warp();
         assertTrue(card().isEmpty() && shapes().isEmpty());
         pigs.clear();
         orbs.clear();
         begin(3, PLACE);
-        assertEquals(List.of("Orb 2:00"), labels());
+        assertEquals(List.of("Orb 2m"), labels());
     }
 
     @Test
@@ -186,9 +186,9 @@ class ShinyPigsTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini9Z", "SKYBLOCK", null, "hub", null));
         begin(1, PLACE);
-        assertEquals(List.of("Orb 1:30"), labels());
+        assertEquals(List.of("Orb 1m 30s"), labels());
         chat("Profile ID: 00000000-0000-0000-0000-000000000001");
-        assertEquals(List.of("Orb 1:30"), labels(), "the id comes seconds after a warp");
+        assertEquals(List.of("Orb 1m 30s"), labels(), "the id comes seconds after a warp");
         chat(CHARGED);
         chat(ShinyPigPatterns.LOOTED.examples().getLast());
         assertEquals(1, game.kernel().services().get(Trackers.class).tracker(Id.of("shiny_pigs")).total("orbs"),
@@ -204,7 +204,7 @@ class ShinyPigsTest {
         pigs.clear();
         orbs.clear();
         begin(2, PLACE);
-        assertEquals(List.of("Orb 1:30"), labels());
+        assertEquals(List.of("Orb 1m 30s"), labels());
     }
 
     @Test

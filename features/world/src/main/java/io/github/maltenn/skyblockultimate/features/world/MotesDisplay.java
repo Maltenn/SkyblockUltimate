@@ -54,7 +54,7 @@ final class MotesDisplay {
         }
         if (items.isEmpty()) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Total", full.format(total)));
+        rows.add(Ui.keyRow("Total", full.format(total)));
         items.stream().sorted(Comparator.comparingDouble(Row::value).reversed()).limit(limit)
                 .forEach(row -> rows.add(Ui.row(row.label(), full.format(row.value()))));
         return Ui.card("Motes", rows.toArray(Element[]::new));

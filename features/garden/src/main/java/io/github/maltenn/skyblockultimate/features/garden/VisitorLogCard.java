@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -48,8 +49,7 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
 
     static Element hover(String name, VisitorTally.History history, boolean charmed, long now) {
         long age = Math.max(0, now - history.time());
-        String elapsed = age >= 86400 ? age / 86400 + "d" : age >= 3600 ? age / 3600 + "h"
-                : age >= 60 ? age / 60 + "m" : age + "s";
+        String elapsed = SkyblockCalendar.rough(age);
         List<Element> rows = new ArrayList<>(List.of(Ui.row("Accepted", number(history.accepted())),
                 Ui.row("Refused", number(history.refused())), Ui.row("Left", number(history.left())),
                 Ui.row("Last seen", elapsed + " ago")));

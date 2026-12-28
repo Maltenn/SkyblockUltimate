@@ -81,7 +81,7 @@ class WoodRateTest {
 
     private void header(String rate, Tone tone) {
         var card = (Element.Box) WoodCard.render(values);
-        assertEquals(Ui.header("Wood", Ui.value(rate, tone)), ((Element.Flow) card.child()).children().getFirst());
+        assertEquals(Ui.header("Wood", Ui.key(rate, tone)), ((Element.Flow) card.child()).children().getFirst());
     }
 
     @Test

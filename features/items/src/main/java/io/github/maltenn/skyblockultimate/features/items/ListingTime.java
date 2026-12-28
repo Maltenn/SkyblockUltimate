@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -54,7 +55,7 @@ record ListingTime(int hours, long coins) {
         int rest = hours % 24;
         if (days == 0) return hours + (hours == 1 ? " hour" : " hours");
         if (rest == 0) return days + (days == 1 ? " day" : " days");
-        return days + "d " + rest + "h";
+        return SkyblockCalendar.countdown(hours * 3_600L);
     }
 
     Optional<String> comparison(long price) {

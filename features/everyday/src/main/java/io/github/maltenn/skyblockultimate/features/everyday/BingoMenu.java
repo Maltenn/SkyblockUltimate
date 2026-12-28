@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -81,7 +80,7 @@ final class BingoMenu {
 
     private Element panel(BingoSheet sheet, List<BingoGoal> open, Set<String> pins) {
         var rows = new ArrayList<Element>();
-        sheet.nearest().ifPresent(near -> rows.add(Ui.row(near.line().label(), Bingo.bonus(near), Tone.INFO)));
+        sheet.nearest().ifPresent(near -> rows.add(Ui.row(near.line().label(), Bingo.bonus(near))));
         for (var goal : sheet.goals()) {
             if (!goal.community() || goal.top() < 0) continue;
             rows.add(Ui.row(shorten(goal.name()), "Top " + BingoGoal.percent(goal.top())

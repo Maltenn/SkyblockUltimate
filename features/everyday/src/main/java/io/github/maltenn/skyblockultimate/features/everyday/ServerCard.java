@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.time.InstantSource;
@@ -12,10 +13,7 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
     record Row(String name, String ago, String stay) {}
 
     static String age(long seconds) {
-        if (seconds < 60) return seconds + "s";
-        long minutes = seconds / 60;
-        if (minutes < 60) return minutes + "m";
-        return minutes / 60 + "h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + "m");
+        return SkyblockCalendar.countdown(seconds < 60 ? seconds : seconds / 60 * 60);
     }
 
     Element content(boolean expanded) {
@@ -25,9 +23,12 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
             default -> id.isEmpty() ? Element.EMPTY : Ui.value(id);
         };
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Time here", here + "m"));
+        lines.add(Ui.row("Time here", here == 0 ? "0m" : SkyblockCalendar.countdown(here * 60)));
+        if (expanded && rows.size() > 1) lines.add(Ui.columnNames("last there", "stayed"));
         for (Row row : rows) {
-            lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · stayed " + row.stay : "")));
+            Element ago = Ui.value(row.ago + " ago");
+            lines.add(expanded ? Ui.columns(row.name, ago, Ui.value((rows.size() > 1 ? "" : "stayed ") + row.stay))
+                    : Ui.columns(row.name, ago));
         }
         return Ui.card(Ui.header("Server", badge), lines);
     }

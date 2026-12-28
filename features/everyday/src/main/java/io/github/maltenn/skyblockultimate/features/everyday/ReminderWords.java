@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -12,15 +13,7 @@ final class ReminderWords {
 
     /** {@code 1d 2h}, {@code 1h 30m}, {@code 45s}: the two largest parts. */
     static String length(Duration length) {
-        long seconds = Math.max(0, length.toSeconds());
-        if (seconds < 60) return seconds + "s";
-        if (seconds < 3600) return pair(seconds / 60, "m", seconds % 60, "s");
-        if (seconds < 86400) return pair(seconds / 3600, "h", seconds % 3600 / 60, "m");
-        return pair(seconds / 86400, "d", seconds % 86400 / 3600, "h");
-    }
-
-    private static String pair(long large, String unit, long small, String smaller) {
-        return large + unit + (small == 0 ? "" : " " + small + smaller);
+        return SkyblockCalendar.countdown(length);
     }
 
     /** {@code 20:00}, {@code tomorrow 8:00}, {@code Jan 3 8:00}, in the {@link ClockFormat#STYLE} of the player. */

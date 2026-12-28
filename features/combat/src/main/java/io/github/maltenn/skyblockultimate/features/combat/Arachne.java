@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.*;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -493,7 +494,7 @@ public final class Arachne implements Feature {
     }
 
     private static String clock(long seconds) {
-        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static String duration(long seconds, boolean known) { return clock(seconds) + (known ? "" : "+"); }

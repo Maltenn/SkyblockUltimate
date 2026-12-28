@@ -153,7 +153,7 @@ class AshfangTest {
         death(1, "Ashfang");
         assertTrue(limits.current().local().particles().isEmpty());
         assertEquals(List.of("started", "soul_delivered", "orb_close", "frozen", "recall", "killed"), events);
-        assertEquals("Killed in 0:46 · best 0:46", card().recap());
+        assertEquals("Killed in 46s · best 46s", card().recap());
         assertEquals(1L, values.get(ValueKey.of("combat.ashfang_kills", Long.class)).orElseThrow());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         now += 8000;

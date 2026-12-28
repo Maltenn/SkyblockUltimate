@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -313,10 +314,7 @@ public final class AuctionBrowser implements Feature {
     }
 
     private static String remaining(long seconds) {
-        if (seconds >= 86400) return seconds / 86400 + "d";
-        if (seconds >= 3600) return seconds / 3600 + "h";
-        if (seconds >= 60) return seconds / 60 + "m";
-        return seconds + "s";
+        return SkyblockCalendar.rough(seconds);
     }
 
     private Element detail(Entry entry, String time) {

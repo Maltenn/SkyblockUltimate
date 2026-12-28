@@ -258,7 +258,7 @@ public final class HiddenJerry implements Feature {
                     : Ui.row("This session", count + " found · last " + Character.toUpperCase(colour.charAt(0)) + colour.substring(1));
         }
         return switch (values.get(STATE).orElse("")) {
-            case "cooldown" -> Ui.card(Ui.row("Next Jerry", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), Tone.NEUTRAL),
+            case "cooldown" -> Ui.card(Ui.keyRow("Next Jerry", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), Tone.NEUTRAL),
                     Ui.meter(1 - (float) left / values.get(COOLDOWN).orElse(360L)), detail);
             case "ready" -> Ui.card(Ui.row("Jerry", "Ready", Tone.SUCCESS), detail);
             case "unknown" -> Ui.card(Ui.row("Jerry", "Waiting", Tone.NEUTRAL), detail);

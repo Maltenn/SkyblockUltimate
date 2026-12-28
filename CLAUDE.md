@@ -297,7 +297,7 @@ Read the last one before picking up anything the other side started.
 
 - **The look of everything (#160, 2026-12-25):** every card, menu, panel, alert and world mark went through all three looks. Rules for new cards
   ([design-language.md](docs/design/overhaul/design-language.md)): values are plain; `WARNING` only for something unusual, `DANGER` for loss, `SUCCESS` for gain or
-  ready, `ACCENT` only for what the player picked; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
+  ready, one value per card, the number the player came for, is marked with `Ui.key` (round 17; a plain number beside the title gets it by itself), lists of the same facts use `Ui.columns`; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
   "/crypt runs /warp crypt" (no arrows). An action on a panel is a `Ui.chip(label, Tone.ACCENT)`, never a grey hint. A mark on a mob that shows its own name tag has no name.
 
 - **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,

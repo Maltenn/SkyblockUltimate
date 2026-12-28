@@ -31,6 +31,8 @@ public final class ThemeTokens {
     public static final ColorRef ACCENT_PRESSED = ColorRef.token("accent_pressed");
     /** Accent-coloured text: a screen title, the active tab, a search match, a highlighted value. */
     public static final ColorRef ACCENT_TEXT = ColorRef.token("accent_text");
+    /** The one number of a card the player came for ({@link Ui#key}): accent text, plain in the Classic look. */
+    public static final ColorRef KEY_VALUE = ColorRef.token("key_value");
     public static final ColorRef ACCENT_SOFT = ColorRef.token("accent_soft");
     /** Toggle knob when on. */
     public static final ColorRef KNOB_ON = ColorRef.token("knob_on");

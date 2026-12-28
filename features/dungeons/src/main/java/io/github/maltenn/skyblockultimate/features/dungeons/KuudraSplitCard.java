@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -28,12 +29,11 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
     }
 
     static String clock(long millis) {
-        long tenths = Math.round(millis / 100.0);
-        return SplitTime.clock(tenths / 10) + "." + tenths % 10;
+        return SkyblockCalendar.precise(millis);
     }
 
     private static String shortTime(long millis) {
-        return millis <= 0 ? "–" : SplitTime.clock(millis / 1000);
+        return millis <= 0 ? "–" : SkyblockCalendar.countdown(millis / 1000);
     }
 
     static String difference(long time, long best, boolean precise) {
@@ -54,16 +54,19 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
         return Ui.row("New phase bests", Integer.toString(phaseBests()));
     }
 
-    private Element phase(int i, boolean live) {
+    private Element phase(int i, boolean live, boolean all) {
         var row = table.rows().get(i);
-        if (!live && row.time() == 0) return Ui.row(row.name(), "–");
-        String time = SplitTime.seconds(row.time(), !live) + "s";
-        if (!live && i < ticks.size() && ticks.get(i) >= 0) {
-            time += String.format(Locale.ROOT, " · %.2fs in ticks", ticks.get(i));
-        }
-        if (row.best() == 0) return Ui.row(row.name(), time);
-        return Ui.row(row.name() + " " + time, difference(row.time(), row.best(), true) + "s vs best",
-                row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
+        Element time = Ui.value(!live && row.time() == 0 ? "–" : SplitTime.seconds(row.time(), !live) + "s");
+        Element toBest = row.best() == 0 || !live && row.time() == 0 ? Ui.value("–")
+                : Ui.value(difference(row.time(), row.best(), true) + "s",
+                        row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
+        if (!all || !inTicks()) return Ui.columns(row.name(), time, toBest);
+        boolean known = !live && i < ticks.size() && ticks.get(i) >= 0;
+        return Ui.columns(row.name(), time, Ui.value(known ? String.format(Locale.ROOT, "%.2fs", ticks.get(i)) : "–"), toBest);
+    }
+
+    private boolean inTicks() {
+        return ticks.stream().anyMatch(t -> t >= 0);
     }
 
     Element render(boolean expanded) {
@@ -72,14 +75,15 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
                 ? Element.row(4, Ui.value(clock(total), Tone.SUCCESS), Ui.chip("New best", Tone.SUCCESS))
                 : Ui.value(clock(total));
         List<Element> rows = new ArrayList<>();
-        rows.add(done ? result() : phase(table.current(), true));
+        if (expanded) rows.add(inTicks() ? Ui.columnNames("time", "in ticks", "to best") : Ui.columnNames("time", "to best"));
+        rows.add(done ? result() : phase(table.current(), true, expanded));
         if (expanded) {
-            for (int i = 0; i < table.current(); i++) rows.add(phase(i, false));
+            for (int i = 0; i < table.current(); i++) rows.add(phase(i, false, true));
             if (!done) rows.add(Ui.row("Pace", shortTime(pace) + " · best " + shortTime(best())));
             rows.add(Ui.row("Sum of best", shortTime(table.sum())));
             lag.ifPresent(s -> rows.add(Ui.row("Lost to lag", String.format(Locale.ROOT, "%.1fs", s))));
-            if (sidebar >= 0) rows.add(Ui.row("Hypixel time", sidebar / 60 + "m " + sidebar % 60 + "s"));
+            if (sidebar >= 0) rows.add(Ui.row("Hypixel time", SkyblockCalendar.countdown(sidebar)));
         }
-        return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier, trailing), rows);
+        return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier + " run", trailing), rows);
     }
 }

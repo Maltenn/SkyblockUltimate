@@ -251,7 +251,7 @@ public final class Tarantula implements Feature {
     static void rows(List<Element> rows, ValueReader values) {
         if (values.get(TIER).isEmpty()) return;
         values.get(PHASE).ifPresent(p -> rows.add(Ui.row("Phase",
-                p.equals("conjoined") ? "2/2 · Conjoined Brood" : "1/2 · Broodfather", Tone.INFO)));
+                p.equals("conjoined") ? "2/2 · Conjoined Brood" : "1/2 · Broodfather")));
         values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Invulnerable", "Kill hatchlings · " + s + "s", Tone.DANGER)));
         long sacs = values.get(SACS).orElse(0L);
         if (sacs > 0) rows.add(Ui.row("Egg sacs", "×" + sacs

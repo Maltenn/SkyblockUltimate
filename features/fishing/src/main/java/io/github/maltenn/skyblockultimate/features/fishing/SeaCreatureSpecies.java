@@ -363,7 +363,7 @@ public final class SeaCreatureSpecies implements Feature {
         List<Element> rows = new ArrayList<>();
         var shares = values.get(HudWidget.EXPANDED).orElse(false) ? values.get(SHARES).orElse(null) : null;
         if (shares == null) rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
-        else for (Share each : shares.rows()) rows.add(Ui.row(each.name(), each.count() + " · " + each.percent() + "%"));
+        else for (Share each : shares.rows()) rows.add(Ui.columns(each.name(), Ui.value(Long.toString(each.count())), Ui.value(each.percent() + "%")));
         rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));

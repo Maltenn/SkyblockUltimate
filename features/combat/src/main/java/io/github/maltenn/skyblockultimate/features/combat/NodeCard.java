@@ -53,7 +53,7 @@ final class NodeCard {
         int space = 7 - rows.size() - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
         for (Row row : view.drops.stream().limit(space).toList()) {
             String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "no price";
-            rows.add(Ui.row(row.name, "×" + number(row.count) + " · " + price));
+            rows.add(Ui.columns(row.name, Ui.value("×" + number(row.count)), Ui.value(price)));
         }
         if (near > 0) rows.add(Ui.row("Nearby", near + (near == 1 ? " node · " : " nodes · ")
                 + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " m"));

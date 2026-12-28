@@ -178,6 +178,6 @@ public final class ComposterAway implements Feature {
         long seconds = reader.get(LEFT).orElse(-1L);
         if (seconds < 0) return Element.EMPTY;
         return Ui.card(Element.EMPTY, List.of(seconds == 0 ? Ui.row("Composter", "Empty", Tone.WARNING)
-                : Ui.row("Composter", SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left")));
+                : Ui.keyRow("Composter", SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left")));
     }
 }
