@@ -273,6 +273,18 @@ class PresetFilesTest {
         assertEquals(before, shown(game));
     }
 
+    /**
+     * What a new player has on beside the defaults keeps to the limits of BudgetTest. Not in that class: it would warm up
+     * the code differently there, and some limits are within a few bytes of what a feature takes.
+     */
+    @Test
+    void everythingStaysWithinBudget(@TempDir Path folder) throws java.io.IOException {
+        var recordings = Bench.recordings(Path.of(System.getProperty("sbu.recordings")));
+        var shares = Bench.lookedAt(look -> Bench.shares(recordings, folder.resolve("look-" + look), 2,
+                game -> Bench.preset(game, Presets.EVERYTHING)));
+        assertEquals(List.of(), Budget.over(shares));
+    }
+
     private static List<Id> shown(ReplayHarness game) {
         return game.hud().widgets().stream().filter(id -> !game.hud().defaultLayout(id).hidden()).sorted(
                 java.util.Comparator.comparing(Id::value)).toList();
