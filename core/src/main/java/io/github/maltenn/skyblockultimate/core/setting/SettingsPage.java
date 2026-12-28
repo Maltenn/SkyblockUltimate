@@ -1697,6 +1697,46 @@ public final class SettingsPage {
         }
     }
 
+    /**
+     * A feature with three of its settings under it, as {@link #ROWS} joins them: for the setup tour, {@code w} wide at
+     * 0, 0. Returns its height.
+     */
+    public static float rowsSample(DrawList out, UiContext ctx, boolean block, float w) {
+        Theme theme = ctx.theme();
+        float top = 0;
+        Surfaces.control(out, theme, Surfaces.Kind.RAISED, 1, 1, w - 2, FEATURE_STEP - 3, 1, 0,
+                theme.color(ThemeTokens.SURFACE_RAISED));
+        out.text("Event timers", 8, 5, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        out.text("Counts down to what comes next", 8, 16, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+        sampleSwitch(out, ctx, w - 6, 6, true);
+        top += FEATURE_STEP;
+        String[] names = {"Warn me before", "Play a sound", "Hide in a dungeon"};
+        float label = block ? BLOCK_OPTION - BLOCK_AT : GUIDE_RESULT + BRANCH + 6;
+        for (int i = 0; i < names.length; i++) {
+            boolean last = i == names.length - 1;
+            if (block) {
+                float from = i == 0 ? top - 2 : top;
+                well(out, theme, 0, from, w, top + ROW_STEP - from, last);
+            } else {
+                float across = Math.round(top + ROW_STEP / 2);
+                guide(out, theme, GUIDE_RESULT, top, last ? across + 1 - top : ROW_STEP);
+                out.fillRect(GUIDE_RESULT + 1, across, BRANCH, 1, 0,
+                        Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
+            }
+            out.text(names[i], label, top + 5, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            sampleSwitch(out, ctx, w - 6, top + 1, i < 2);
+            top += ROW_STEP;
+        }
+        return top;
+    }
+
+    private static void sampleSwitch(DrawList out, UiContext ctx, float right, float y, boolean on) {
+        Toggle toggle = new Toggle("", on, ignored -> { }, true);
+        Size size = toggle.measure(ctx, Constraints.UNBOUNDED);
+        toggle.setBounds(new Rect(right - size.width(), y, size.width(), size.height()), ctx);
+        toggle.paint(out, ctx);
+    }
+
     /** The tree's vertical guide line through a row (1 px, the accent faintly). */
     private static void guide(DrawList out, Theme theme, float x, float y, float h) {
         int accent = theme.color(ThemeTokens.ACCENT);

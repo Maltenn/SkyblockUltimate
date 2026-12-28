@@ -175,7 +175,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     }
 
     /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
-    private static Element notice(ToastStack.Card card) {
+    static Element notice(ToastStack.Card card) {
         Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
         Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));

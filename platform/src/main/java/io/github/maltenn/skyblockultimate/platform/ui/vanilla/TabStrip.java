@@ -47,8 +47,7 @@ final class TabStrip {
 
     /** Draws the strip and returns {@code true}, or {@code false} when the list needs more room than a strip has. */
     static boolean draw(GuiGraphicsExtractor graphics, TabSheet.Plan plan, IntFunction<TabListStyle.Row> rows,
-            int screenWidth, Theme theme, boolean narrow, boolean bare) {
-        int screenHeight = graphics.guiHeight();
+            int screenWidth, int screenHeight, Theme theme, boolean narrow, boolean bare) {
         List<TabHalves.Block> players = TabHalves.blocks(plan.players(), rows);
         List<String> about = bare ? List.of() : about(plan.strip());
         String place = bare ? "" : plan.strip().getFirst().title();

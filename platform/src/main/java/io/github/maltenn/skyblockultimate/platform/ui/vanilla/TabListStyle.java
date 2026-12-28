@@ -412,15 +412,79 @@ public final class TabListStyle {
         boolean bare = VanillaStyle.tabChoice().hidden().contains(TabChoice.STRIP);
         String design = VanillaStyle.choice(VanillaStyle.TAB_DESIGN);
         // A design without room for all of the list leaves it to the two halves, which hold the most.
-        if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, theme, narrow, bare)
+        if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(),
+                        theme, narrow, bare)
                 || design.equals("numbers") && TabNumbers.draw(graphics, shown.plan(), shown.figures(), rows, screenWidth,
-                        theme, narrow, bare)) {
+                        graphics.guiHeight(), theme, narrow, bare)) {
             drawnDesign = design;
             return true;
         }
         drawnDesign = "halves";
-        return TabHalves.draw(graphics, shown.plan(), rows, screenWidth, theme, narrow,
+        return TabHalves.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(), theme, narrow,
                 "right".equals(VanillaStyle.choice(VanillaStyle.TAB_PLAYERS)), bare);
+    }
+
+    // ---- the setup tour's sample ----------------------------------------------------------------
+
+    /** The four columns of a Garden list with made-up names and numbers, as Hypixel sends them. */
+    static final String[][] SAMPLE = {
+        {"         §a§lPlayers §f(6)", "§8[§b214§8] §bOakstep", "§8[§a186§8] §6BlueWisp", "§8[§a153§8] §aMallow",
+            "§8[§a128§8] §7Sunfinch", "§8[§e97§8] §7Corvid", "§8[§f63§8] §7Lumen"},
+        {"         §a§lPlayers §f(6)"},
+        {"               §3§lInfo", "§b§lArea: §7Garden", " Server: §8mini12AB", " Gems: §a1,204", " Garden Level: §aXV", "",
+            "§e§lProfile: §aKiwi", " SB Level: §8[§b246§8] §b64§3/§b100 §bXP", " Bank: §624.6M", " Interest: §e14 Hours", "",
+            "§e§lPet:", " §7[Lvl 100] §6Bee", " §b§lMAX LEVEL", "", "§e§lSkills:", " Farming 54: §a100%",
+            " Mining 45: §a12.5%", " Fishing 32: §a35%"},
+        {"               §3§lInfo", "§e§lStats:", " Speed: §f320", " Farming Fortune: §6410", "", "§b§lVisitors: §f(5)",
+            " §aPearl Dealer", " Next Visitor: §cQueue Full!", "", "§4§lPests:", " Alive: §c8", " Plots: §b2§f, §b4§f, §b9"}};
+
+    private static List<PlayerInfo> sampleInfos;
+    private static List<Component> sampleNames;
+
+    /**
+     * The sample list in one of our designs, for a screen of this size.
+     *
+     * @return {@code false} when it has no room there, or the list's patterns are not read yet
+     */
+    static boolean sample(GuiGraphicsExtractor graphics, String design, int width, int height, Theme theme) {
+        if (sheet == null) {
+            return false;
+        }
+        if (sampleInfos == null) {
+            List<PlayerInfo> infos = new ArrayList<>();
+            List<Component> names = new ArrayList<>();
+            for (String[] column : SAMPLE) {
+                for (int i = 0; i < MAX_ROWS; i++) {
+                    String name = "sample" + infos.size();
+                    infos.add(new PlayerInfo(new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(
+                            name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name), false));
+                    names.add(Component.literal(i < column.length ? column[i] : ""));
+                }
+            }
+            sampleInfos = infos;
+            sampleNames = names;
+        }
+        List<String> lines = sampleNames.stream().map(name -> StyledText.plain(name.getVisualOrderText())).toList();
+        TabSheet.Plan plan = sheet.plan(lines).orElse(null);
+        if (plan == null) {
+            return false;
+        }
+        Font font = Minecraft.getInstance().font;
+        StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, UiFonts.smooth() ? TextStyle.BODY : null,
+                theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
+        Row[] known = new Row[sampleInfos.size()];
+        IntFunction<Row> rows = slot -> {
+            if (known[slot] == null) {
+                known[slot] = classify(sampleNames.get(slot), sampleInfos.get(slot), font, look);
+            }
+            return known[slot];
+        };
+        return switch (design) {
+            case "strip" -> TabStrip.draw(graphics, plan, rows, width, height, theme, false, false);
+            case "numbers" -> TabNumbers.draw(graphics, plan, TabFigures.pick(plan, lines, TabNumbers.MOST), rows, width,
+                    height, theme, false, false);
+            default -> TabHalves.draw(graphics, plan, rows, width, height, theme, false, false, false);
+        };
     }
 
     static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, Row row, float x, float y,

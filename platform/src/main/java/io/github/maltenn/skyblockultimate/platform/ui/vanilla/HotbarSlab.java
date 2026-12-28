@@ -89,7 +89,7 @@ public final class HotbarSlab {
     }
 
     /** The one bright slot: lit from above, ringed in the accent and once more in the outline's dark. */
-    private static void selected(Painter out, Theme theme, float x, float y) {
+    static void selected(Painter out, Theme theme, float x, float y) {
         if (!Surfaces.hudBlocky(theme)) {
             out.fillRect(x, y, WELL, WELL, 0, 0x38FFFFFF);
             out.strokeRect(x - 1, y - 1, WELL + 2, WELL + 2, 1, 0, 0xFFFFFFFF);

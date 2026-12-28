@@ -493,46 +493,103 @@ public final class VanillaMenus {
         if (!VanillaSkin.activeOn(VanillaSkin.Hook.TITLE_SCREEN, screen) || !restyledLayout(screen)) {
             return false;
         }
-        return VanillaSkin.run(VanillaSkin.Hook.TITLE_SCREEN, graphics, (out, theme) -> {
-            int w = screen.width;
-            int h = screen.height;
-            int scrim = theme.color(ThemeTokens.SCRIM);
-            hub(graphics, w, h);
-            Title title = TITLES.getOrDefault(screen, new Title("column", titleTop(h)));
-            boolean row = title.design().equals("row");
-            // Dark behind the column so its text reads, clear from the middle on; under a bottom row dark along the
-            // foot, and only a little behind our name.
-            int solid = row ? 0 : Math.round(w * 0.3f);
-            float fades = row ? 0.45f : 0.24f;
-            int dark = row ? 170 : 225;
-            out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, dark));
-            int steps = Surfaces.pixel(theme) ? 12 : 24; // the pixel look steps where the lit one fades
-            for (int i = 0; i < steps; i++) {
-                int from = solid + Math.round(w * fades * i / steps);
-                int to = solid + Math.round(w * fades * (i + 1) / steps);
-                float ease = 1 - (i + 0.5f) / steps;
-                out.fillRect(from, 0, to - from, h, 0, Colors.withAlpha(scrim, Math.round(dark * ease * ease * (3 - 2 * ease))));
+        return VanillaSkin.run(VanillaSkin.Hook.TITLE_SCREEN, graphics, (out, theme) -> titleBackdrop(graphics, out, theme,
+                screen.width, screen.height, TITLES.getOrDefault(screen, new Title("column", titleTop(screen.height)))));
+    }
+
+    private static void titleBackdrop(GuiGraphicsExtractor graphics, Painter out, Theme theme, int w, int h, Title title) {
+        int scrim = theme.color(ThemeTokens.SCRIM);
+        hub(graphics, w, h);
+        boolean row = title.design().equals("row");
+        // Dark behind the column so its text reads, clear from the middle on; under a bottom row dark along the
+        // foot, and only a little behind our name.
+        int solid = row ? 0 : Math.round(w * 0.3f);
+        float fades = row ? 0.45f : 0.24f;
+        int dark = row ? 170 : 225;
+        out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, dark));
+        int steps = Surfaces.pixel(theme) ? 12 : 24; // the pixel look steps where the lit one fades
+        for (int i = 0; i < steps; i++) {
+            int from = solid + Math.round(w * fades * i / steps);
+            int to = solid + Math.round(w * fades * (i + 1) / steps);
+            float ease = 1 - (i + 0.5f) / steps;
+            out.fillRect(from, 0, to - from, h, 0, Colors.withAlpha(scrim, Math.round(dark * ease * ease * (3 - 2 * ease))));
+        }
+        if (row) {
+            int from = Math.round(h * 0.5f);
+            int to = Math.round(h * 0.86f);
+            out.fillGradient(0, from, w, to - from, 0, Colors.withAlpha(scrim, 0), Colors.withAlpha(scrim, 120), 0.5f,
+                    Colors.withAlpha(scrim, 225));
+            out.fillRect(0, to, w, h - to, 0, Colors.withAlpha(scrim, 225));
+        }
+        aurora(out, theme, w, h);
+        int[] word = titleWord(w, h, title.top());
+        graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
+        out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
+        int fade = Colors.withAlpha(scrim, 179);
+        if (Surfaces.pixel(theme)) {
+            for (int i = 0; i < 4; i++) {
+                out.fillRect(0, h - 24 + 6 * i, w, 6, 0, Colors.withAlpha(scrim, 179 * (i + 1) / 4));
             }
-            if (row) {
-                int from = Math.round(h * 0.5f);
-                int to = Math.round(h * 0.86f);
-                out.fillGradient(0, from, w, to - from, 0, Colors.withAlpha(scrim, 0), Colors.withAlpha(scrim, 120), 0.5f,
-                        Colors.withAlpha(scrim, 225));
-                out.fillRect(0, to, w, h - to, 0, Colors.withAlpha(scrim, 225));
-            }
-            aurora(out, theme, w, h);
-            int[] word = titleWord(w, h, title.top());
-            graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
-            out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
-            int fade = Colors.withAlpha(scrim, 179);
-            if (Surfaces.pixel(theme)) {
-                for (int i = 0; i < 4; i++) {
-                    out.fillRect(0, h - 24 + 6 * i, w, 6, 0, Colors.withAlpha(scrim, 179 * (i + 1) / 4));
+            return;
+        }
+        out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
+    }
+
+    /** The title screen in one of its designs, {@code w} by {@code h} at 0, 0, for the setup tour. */
+    public static void titleSample(GuiGraphicsExtractor graphics, Painter out, Theme theme, String design, int w, int h) {
+        int x = titleX(w);
+        switch (design) {
+            case "words" -> {
+                int y = wordsTop(h, 6);
+                titleBackdrop(graphics, out, theme, w, h, new Title(design, y));
+                String[] words = {"Hypixel", "Singleplayer", "Multiplayer", "Options", "Quit"};
+                for (int i = 0; i < words.length; i++) {
+                    // The first one is lit, as while the pointer is on none of them.
+                    if (i == 0) {
+                        out.fillRect(x, y + (WORD_ROW - 7) / 2f, 7, 7, 0, theme.color(ThemeTokens.ACCENT));
+                    }
+                    out.text(words[i], x + (i == 0 ? VanillaSkin.WORD_STEP : 0),
+                            y + (WORD_ROW - VanillaSkin.WORDS.size()) / 2f, VanillaSkin.WORDS,
+                            theme.color(i == 0 ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                    y += WORD_ROW + WORD_GAP;
                 }
-                return;
             }
-            out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
-        });
+            case "row" -> {
+                titleBackdrop(graphics, out, theme, w, h, new Title(design, rowWordTop(h)));
+                String[] words = {"Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"};
+                float[] wide = new float[words.length];
+                for (int i = 0; i < words.length; i++) {
+                    wide[i] = VanillaSkin.measurer().width(words[i], TextStyle.MEDIUM);
+                }
+                int[] widths = barWidths(w - 2 * x, wide, 2);
+                for (int i = 0; widths != null && i < words.length; i++) {
+                    int tall = i == 2 ? BAR_HERO : BAR;
+                    sampleButton(out, theme, words[i], x, h - BAR_FOOT - tall, widths[i], tall, i == 2, false);
+                    x += widths[i] + BAR_GAP;
+                }
+            }
+            default -> {
+                int y = titleTop(h);
+                titleBackdrop(graphics, out, theme, w, h, new Title("column", y));
+                sampleButton(out, theme, "Hypixel", x, y, TITLE_WIDTH, HERO_ROW, true, true);
+                y += HERO_ROW + 2 * GAP;
+                sampleButton(out, theme, "Singleplayer", x, y, TITLE_WIDTH, ROW, false, true);
+                y += ROW + GAP;
+                sampleButton(out, theme, "Multiplayer", x, y, TITLE_WIDTH, ROW, false, true);
+                y += ROW + GAP;
+                sampleButton(out, theme, "Options", x, y, TITLE_WIDTH - QUIT_WIDTH - GAP, ROW, false, true);
+                sampleButton(out, theme, "Quit", x + TITLE_WIDTH - QUIT_WIDTH, y, QUIT_WIDTH, ROW, false, false);
+            }
+        }
+    }
+
+    private static void sampleButton(Painter out, Theme theme, String label, int x, int y, int w, int h, boolean hero,
+            boolean left) {
+        Surfaces.control(out, theme, hero ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, x, y, w, h, Surfaces.BUTTON_DEPTH, 0,
+                theme.color(hero ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
+        float at = left ? x + 6 : x + (w - VanillaSkin.measurer().width(label, TextStyle.MEDIUM)) / 2;
+        out.text(label, Math.round(at), y + (h - 10) / 2, TextStyle.MEDIUM,
+                theme.color(hero ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }
 
     /**
