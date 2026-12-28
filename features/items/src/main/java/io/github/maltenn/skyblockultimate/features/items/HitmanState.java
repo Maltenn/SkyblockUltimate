@@ -11,8 +11,13 @@ import static io.github.maltenn.skyblockultimate.features.items.RabbitPatterns.*
 /** A summary can show only eggs. Unknown counts are -1 until a full reading arrives. */
 record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional<Instant> nextSlotAt,
                    Optional<Instant> allSlotsAt, List<Long> slotCosts, long claims) {
-    // Unverified: one recovered slot per SkyBlock day.
+    /** How long an opened slot rests, without the attribute (docs/game/guides/hoppity.md). */
     static final long SLOT_SECONDS = SkyblockCalendar.DAY_SECONDS;
+
+    /** Hitman Cooldown takes 2.5% off per level, 25% at level X (menu of the recording of 2026-12-14). */
+    static long slotSeconds(int attribute) {
+        return SLOT_SECONDS - SLOT_SECONDS * Math.clamp(attribute, 0, 10) / 40;
+    }
 
     HitmanState {
         slotCosts = slotCosts.stream().sorted().toList();
@@ -21,15 +26,15 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
     }
 
     /** The slot of an opened egg rests, after those that rest already. The factory page then gives the real time. */
-    HitmanState claim(Instant now) {
-        var rested = allSlotsAt.filter(now::isBefore).orElse(now).plusSeconds(SLOT_SECONDS);
+    HitmanState claim(Instant now, long rest) {
+        var rested = allSlotsAt.filter(now::isBefore).orElse(now).plusSeconds(rest);
         return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, Optional.of(rested), slotCosts, claims + 1);
     }
 
     long eggsNow() { return Math.max(0, eggs - claims); }
 
-    long openSlots(Instant now) {
-        return Math.max(0, purchased - eggsNow() - Math.ceilDiv(secondsToAllSlots(now), SLOT_SECONDS));
+    long openSlots(Instant now, long rest) {
+        return Math.max(0, purchased - eggsNow() - Math.ceilDiv(secondsToAllSlots(now), rest));
     }
 
     /**
@@ -43,12 +48,12 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
         static final Fill NONE = new Fill(0, Optional.empty(), false);
     }
 
-    Fill fill(List<MissedEggs.Egg> missed) {
+    Fill fill(List<MissedEggs.Egg> missed, long rest) {
         if (eggs < 0 || purchased < 0) return Fill.NONE;
         long taken = 0;
         boolean about = false;
         for (var egg : missed) {
-            if (!egg.at().isAfter(readAt) || openSlots(egg.at()) <= taken) continue;
+            if (!egg.at().isAfter(readAt) || openSlots(egg.at(), rest) <= taken) continue;
             taken++;
             about |= !egg.sure();
             if (eggsNow() + taken >= purchased) return new Fill(taken, Optional.of(egg.at()), about);
@@ -83,10 +88,10 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
         return duration.getSeconds() + (duration.getNano() == 0 ? 0 : 1);
     }
 
-    long secondsToNextSlot(Instant now) {
+    long secondsToNextSlot(Instant now, long rest) {
         long next = left(now, nextSlotAt);
         long all = secondsToAllSlots(now);
-        return next > 0 || all == 0 ? next : 1 + (all - 1) % SLOT_SECONDS;
+        return next > 0 || all == 0 ? next : 1 + (all - 1) % rest;
     }
 
     long secondsToAllSlots(Instant now) { return left(now, allSlotsAt); }

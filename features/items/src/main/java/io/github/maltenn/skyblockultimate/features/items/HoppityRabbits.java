@@ -49,6 +49,7 @@ public final class HoppityRabbits implements Feature {
     /** Epoch seconds. */
     public static final ValueKey<Long> FULL = ValueKey.of("items.hitman_full_since", Long.class);
     public static final ValueKey<Boolean> ABOUT = ValueKey.of("items.hitman_about", Boolean.class);
+    static final ValueKey<AttributeLevels> ATTR = ValueKey.of("foraging.attr_table", AttributeLevels.class);
     /** News of a full Hitman is worth a line this long: across a warp, not at the next login. */
     private static final Duration FULL_NEWS = Duration.ofMinutes(5);
     public static final ValueKey<Long> NEXT_SLOT = ValueKey.of("items.hitman_next_slot_seconds", Long.class);
@@ -78,6 +79,7 @@ public final class HoppityRabbits implements Feature {
     private HitmanState.Fill fill = HitmanState.Fill.NONE;
     private HitmanState filled;
     private MissedEggs filledFrom;
+    private long filledRest;
     private ChocolateWallet wallet;
     private MilestoneBook book = new MilestoneBook();
     private final Set<String> announced = new HashSet<>();
@@ -315,7 +317,7 @@ public final class HoppityRabbits implements Feature {
         burst++;
         tracker.add("hitman_claims", 1);
         if (hitman != null) {
-            hitman = hitman.claim(now);
+            hitman = hitman.claim(now, slotSeconds());
             save();
             publish(now, true);
         }
@@ -368,12 +370,20 @@ public final class HoppityRabbits implements Feature {
         positive(SHOP_LEFT, spent < 0 ? 0 : book.nextShop(spent).map(g -> g.requirement() - spent).orElse(0L));
     }
 
+    /** Shorter with the Hitman Cooldown attribute, as far as its level was seen. */
+    private long slotSeconds() {
+        return HitmanState.slotSeconds(values.get(ATTR).map(table -> table.byShard().get("SHARD_RABBIT_MAFIOSO"))
+                .filter(AttributeLevels.Level::enabled).map(AttributeLevels.Level::level).orElse(0));
+    }
+
     private void publishHitman(Instant now, boolean live) {
         var missed = values.get(MissedEggs.KEY).filter(m -> m.profile().equals(profile)).orElse(null);
-        if (filled != hitman || filledFrom != missed) {
-            fill = missed == null ? HitmanState.Fill.NONE : hitman.fill(missed.eggs());
+        long rest = slotSeconds();
+        if (filled != hitman || filledFrom != missed || filledRest != rest) {
+            fill = missed == null ? HitmanState.Fill.NONE : hitman.fill(missed.eggs(), rest);
             filled = hitman;
             filledFrom = missed;
+            filledRest = rest;
         }
         // The Hunt before this one, or the last one while none runs.
         var hunt = SkyblockEvent.HOPPITYS_HUNT.current(now);
@@ -388,7 +398,7 @@ public final class HoppityRabbits implements Feature {
             numbers.get(SLOTS).set(hitman.purchased());
             numbers.get(MAX).set(hitman.max());
             if (old) numbers.get(OPEN).clear();
-            else if (hitman.eggs() >= 0) numbers.get(OPEN).set(Math.max(0, hitman.openSlots(now) - fill.taken()));
+            else if (hitman.eggs() >= 0) numbers.get(OPEN).set(Math.max(0, hitman.openSlots(now, rest) - fill.taken()));
         }
         if (old || fill.taken() > 0) numbers.get(TAKEN).set(fill.taken());
         else numbers.get(TAKEN).clear();
@@ -396,7 +406,7 @@ public final class HoppityRabbits implements Feature {
         else about.clear();
         positive(FULL, fill.full().map(Instant::getEpochSecond).orElse(0L));
         boolean told = full(now, live, eggs);
-        positive(NEXT_SLOT, hitman.secondsToNextSlot(now));
+        positive(NEXT_SLOT, hitman.secondsToNextSlot(now, rest));
         positive(ALL_SLOTS, hitman.secondsToAllSlots(now));
         if (hitman.slotCosts().isEmpty()) {
             cost.clear();
@@ -409,7 +419,7 @@ public final class HoppityRabbits implements Feature {
                 && eggs > 0 && !insideHitman && hunt(now)) {
             if (settings.get(HITMAN_LINE) && !told) alerts.line("Hitman · " + (old ? "at least " : fill.about() ? "about " : "") + eggs + (eggs == 1 ? " egg" : " eggs") + " to claim · /cf", 3);
             triggers.fire(Id.of("items.hitman_ready"), old ? Map.of("eggs", eggs)
-                    : Map.of("eggs", eggs, "open_slots", Math.max(0, hitman.openSlots(now) - fill.taken())));
+                    : Map.of("eggs", eggs, "open_slots", Math.max(0, hitman.openSlots(now, rest) - fill.taken())));
         }
         readyAt = hitman.allSlotsAt().filter(at -> at.isAfter(now)).orElse(null);
     }

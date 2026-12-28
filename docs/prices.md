@@ -1877,7 +1877,8 @@ are tracked per profile, with the current session shown in the panel.
 
 The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
 and rests its slot for 20 minutes, after those already resting, until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
-at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
+at one slot per 20 minutes. The Hitman Cooldown attribute (Rabbit Mafioso Shard) cuts that by 2.5% per level, to 15 minutes at X, once the
+[Attribute Menu](foraging.md) showed your level. During Hoppity's Hunt a small line appears when the final
 cooldown ends with eggs waiting, unless you're already looking at Hitman.
 
 <a id="hitman-slots-after-the-last-look"></a>
