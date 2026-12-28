@@ -31,6 +31,11 @@ final class SettingMoves {
     private static final String OLD_COMPACT = "everyday.inventory_hud.compact";
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
     private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
+    /** "Hide bobbers in crowds", which is a part of Less clutter while fishing now, and what each setting is called there. */
+    private static final String CROWD = "performance.fishing.", CLUTTER = "fishing.clutter.";
+    private static final Map<String, String> CROWDS = Map.of("crowd", "crowd", "crowd_fishing", "crowd_fishing",
+            "keep_players", "keep_players", "hook_particle_radius", "hook_particle_radius", "measure", "measure",
+            "linger_seconds", "linger_seconds", "bobbers", "other_bobbers", "chum", "chum", "particle_ids", "particle_ids");
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
@@ -50,6 +55,7 @@ final class SettingMoves {
         moves.sackAlert();
         moves.inventoryLook();
         moves.taskbar();
+        moves.fishingCrowd();
     }
 
     /**
@@ -153,6 +159,14 @@ final class SettingMoves {
             if (old.containsKey(id(OLD_PARTY_FLASH)) && old.containsKey(id(OLD_CONTEST_FLASH))) take(FLASH);
             else lost.add(flash);
         }
+        if (old.containsKey(id(CROWD + "enabled")) && !is(old.get(id(CROWD + "enabled")), true)
+                && !old.containsKey(id(CLUTTER + "enabled")) && on(CLUTTER + "enabled", false)) {
+            // On because of the pack, or because the player wants it: nobody can tell.
+            lost.add(CROWD + "enabled");
+        }
+        CROWDS.forEach((from, to) -> {
+            if (old.containsKey(id(CROWD + from)) && !old.containsKey(id(CLUTTER + to))) take(CLUTTER + to);
+        });
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -247,6 +261,52 @@ final class SettingMoves {
         boolean party = is(take(OLD_PARTY_FLASH), true) && on("everyday.party_full.enabled", true);
         boolean contest = is(take(OLD_CONTEST_FLASH), true) && on("garden.contest.enabled", true);
         if (party || contest) saved.putIfAbsent(id(FLASH), new JsonPrimitive(true));
+    }
+
+    /**
+     * Two features hid the bobbers of others, one while you fish and one in a crowd. Who had the second keeps exactly
+     * what it hid. Who had both keeps the sum of them. One that was off moves only where that turns nothing on or over.
+     */
+    private void fishingCrowd() {
+        boolean crowd = is(take(CROWD + "enabled"), true), clutter = on(CLUTTER + "enabled", false);
+        String when = Objects.requireNonNullElse(text(CROWD + "when"), "auto").replace("auto", "crowd");
+        boolean chosen = take(CROWD + "when") != null;
+        var old = new HashMap<String, JsonElement>();
+        CROWDS.forEach((from, to) -> {
+            JsonElement value = take(CROWD + from);
+            if (value != null) old.put(to, value);
+        });
+        if (!crowd) {
+            if (clutter) return;
+            old.forEach((to, value) -> saved.putIfAbsent(id(CLUTTER + to), value));
+            if (chosen) saved.putIfAbsent(id(CLUTTER + "when"), new JsonPrimitive(when));
+            return;
+        }
+        if (!clutter) {
+            // What the other one had set did nothing, and what it alone could do stays off.
+            saved.keySet().removeIf(id -> id.value().startsWith(CLUTTER));
+            put(CLUTTER + "enabled", new JsonPrimitive(true));
+            put(CLUTTER + "when", new JsonPrimitive(when));
+            for (String more : List.of("particles", "sounds", "tadgang_tags")) put(CLUTTER + more, new JsonPrimitive(false));
+            old.forEach((to, value) -> put(CLUTTER + to, value));
+            return;
+        }
+        String now = Objects.requireNonNullElse(text(CLUTTER + "when"), "fishing");
+        if (!now.equals("always") && !when.equals("fishing")) put(CLUTTER + "when", new JsonPrimitive(when));
+        for (String hides : List.of("other_bobbers", "chum")) {
+            if (!is(old.remove(hides), false)) take(CLUTTER + hides);
+        }
+        // The other one started with the cast, whoever was there.
+        old.remove("crowd_fishing");
+        if (old.remove("linger_seconds") instanceof JsonPrimitive p && p.isNumber()) {
+            JsonElement own = saved.get(id(CLUTTER + "linger_seconds"));
+            if (p.getAsLong() > (own == null ? 20 : number(own))) put(CLUTTER + "linger_seconds", p);
+        }
+        if (old.remove("particle_ids") instanceof JsonPrimitive p && p.isString()) {
+            String own = text(CLUTTER + "particle_ids");
+            put(CLUTTER + "particle_ids", new JsonPrimitive(own == null || own.isBlank() ? p.getAsString() : own + "," + p.getAsString()));
+        }
+        old.forEach((to, value) -> put(CLUTTER + to, value));
     }
 
     /** A code or a file made by hand can hold anything. */

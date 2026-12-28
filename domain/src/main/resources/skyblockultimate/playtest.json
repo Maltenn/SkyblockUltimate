@@ -5562,8 +5562,7 @@
             "perf-fishing"
           ],
           "enable": [
-            "fishing.clutter",
-            "performance.fishing"
+            "fishing.clutter"
           ]
         },
         {

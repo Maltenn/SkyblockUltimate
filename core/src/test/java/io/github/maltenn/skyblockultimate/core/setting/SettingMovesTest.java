@@ -177,6 +177,60 @@ class SettingMovesTest {
     }
 
     @Test
+    void whoHidBobbersInCrowdsHidesExactlyThoseNow() {
+        moves("\"performance.fishing.enabled\":true", """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"crowd","fishing.clutter.particles":false,
+                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false
+                """);
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.when":"always","performance.fishing.bobbers":false,
+                "performance.fishing.keep_players":"Alex","performance.fishing.crowd":7,"performance.fishing.crowd_fishing":3,
+                "fishing.clutter.enabled":false,"fishing.clutter.players":true,"fishing.clutter.particle_radius":9
+                """, """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"always","fishing.clutter.particles":false,
+                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false,"fishing.clutter.other_bobbers":false,
+                "fishing.clutter.keep_players":"Alex","fishing.clutter.crowd":7,"fishing.clutter.crowd_fishing":3
+                """);
+    }
+
+    @Test
+    void whoHidThemTwiceKeepsBoth() {
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.crowd_fishing":3,"performance.fishing.linger_seconds":60,
+                "performance.fishing.chum":false,"performance.fishing.particle_ids":"splash",
+                "fishing.clutter.enabled":true,"fishing.clutter.other_bobbers":false,"fishing.clutter.chum":false,
+                "fishing.clutter.particle_ids":"bubble"
+                """, """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"crowd","fishing.clutter.linger_seconds":60,
+                "fishing.clutter.chum":false,"fishing.clutter.particle_ids":"bubble,splash"
+                """);
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.linger_seconds":5,
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"always"
+                """, "\"fishing.clutter.enabled\":true,\"fishing.clutter.when\":\"always\"");
+    }
+
+    @Test
+    void aCrowdFilterThatWasOffTurnsNothingOnOrOver() {
+        moves("\"performance.fishing.enabled\":false,\"performance.fishing.crowd\":9", "\"fishing.clutter.crowd\":9");
+        moves("\"performance.fishing.when\":\"auto\",\"fishing.clutter.when\":\"always\"", "\"fishing.clutter.when\":\"always\"");
+        moves("""
+                "performance.fishing.keep_players":"Alex","fishing.clutter.enabled":true
+                """, "\"fishing.clutter.enabled\":true");
+    }
+
+    @Test
+    void aBackupTakesTheCrowdOfAPackBack() {
+        var now = Map.<Id, JsonElement>of(Id.of("fishing.clutter.crowd"), new JsonPrimitive(9));
+        var back = SettingMoves.backup(Map.of("performance.fishing.crowd", JsonNull.INSTANCE), now);
+        assertEquals(JsonNull.INSTANCE, back.values().get("fishing.clutter.crowd"));
+        assertEquals(List.of(), back.lost());
+        now = Map.of(Id.of("fishing.clutter.enabled"), new JsonPrimitive(true));
+        back = SettingMoves.backup(Map.of("performance.fishing.enabled", JsonNull.INSTANCE), now);
+        assertEquals(List.of("performance.fishing.enabled"), back.lost());
+    }
+
+    @Test
     void aDamagedValueDoesNoHarm() {
         moves("""
                 "performance.preset":3,"performance.name_tag_distance":"far","dungeons.breaker.slot":"no",
