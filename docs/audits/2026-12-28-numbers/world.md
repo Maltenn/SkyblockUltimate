@@ -19,7 +19,7 @@ Layout, throttles and performance limits are left out. Advice and profits are in
 | Great Spook: next Primal Fear with 116 Fear or more | down to 0 seconds | never under 15 seconds | wiki page Primal Fear | `GreatSpookTimerTest` |
 | Bingo guide: Puzzler | resets at night | 24 hours after the last solve | wiki page Puzzler (rev 890680, 2026-12-04), newer than the guide's sources; no recording | text only |
 
-The Hitman and Kat tests were run against the old numbers and failed there. The minion XP comes from an old SkyHanni-REPO table: `FIXES` in
+Every test named here was run against the old numbers and failed there. The minion XP comes from an old SkyHanni-REPO table: `FIXES` in
 `tools/recipes/build_minion_xp.py`. The wiki's overview page Minions has 9 for the Enchanted Ender Pearl, its own page and the minion's have 6.
 
 With the Hitman attribute we said too many slots were free. Without its level read we keep 20 minutes, which is right for everybody without the shard.
