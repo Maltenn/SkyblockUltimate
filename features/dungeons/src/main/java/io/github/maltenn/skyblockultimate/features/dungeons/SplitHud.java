@@ -57,7 +57,7 @@ final class SplitHud {
         Element card(boolean expanded) {
             Row live = rows.get(current);
             if (expanded) {
-                return Ui.card(Ui.columnNames("time", "best", "total", "best"), group(details()),
+                return Ui.card(Ui.columnNames("time", "best", "total", "best total"), group(details()),
                         Ui.row("Sum of best", format(sum)));
             }
             List<Element> summary = new ArrayList<>();

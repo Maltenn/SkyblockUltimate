@@ -54,13 +54,13 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
         return Ui.row("New phase bests", Integer.toString(phaseBests()));
     }
 
-    private Element phase(int i, boolean live) {
+    private Element phase(int i, boolean live, boolean all) {
         var row = table.rows().get(i);
         Element time = Ui.value(!live && row.time() == 0 ? "–" : SplitTime.seconds(row.time(), !live) + "s");
         Element toBest = row.best() == 0 || !live && row.time() == 0 ? Ui.value("–")
                 : Ui.value(difference(row.time(), row.best(), true) + "s",
                         row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
-        if (!inTicks()) return Ui.columns(row.name(), time, toBest);
+        if (!all || !inTicks()) return Ui.columns(row.name(), time, toBest);
         boolean known = !live && i < ticks.size() && ticks.get(i) >= 0;
         return Ui.columns(row.name(), time, Ui.value(known ? String.format(Locale.ROOT, "%.2fs", ticks.get(i)) : "–"), toBest);
     }
@@ -76,9 +76,9 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
                 : Ui.value(clock(total));
         List<Element> rows = new ArrayList<>();
         if (expanded) rows.add(inTicks() ? Ui.columnNames("time", "in ticks", "to best") : Ui.columnNames("time", "to best"));
-        rows.add(done ? result() : phase(table.current(), true));
+        rows.add(done ? result() : phase(table.current(), true, expanded));
         if (expanded) {
-            for (int i = 0; i < table.current(); i++) rows.add(phase(i, false));
+            for (int i = 0; i < table.current(); i++) rows.add(phase(i, false, true));
             if (!done) rows.add(Ui.row("Pace", shortTime(pace) + " · best " + shortTime(best())));
             rows.add(Ui.row("Sum of best", shortTime(table.sum())));
             lag.ifPresent(s -> rows.add(Ui.row("Lost to lag", String.format(Locale.ROOT, "%.1fs", s))));
