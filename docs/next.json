@@ -14,10 +14,9 @@
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [
-    { "issue": 160, "step": "Open the Holiday catch-up page (link at the top of docs/review-sheet.md) and pick the five big looks (10 min); the rest of the page holds everything else that waited." },
     { "issue": 1016, "step": "With alpha.12 or newer: start your screen recording, join SkyBlock, run `/sbu playtest start quick` (about an hour, most useful steps first; the first 27 minutes settle the most) and stop whenever you like." },
-    { "issue": 144, "step": "Follow docs/guides/marc-steps.md: run `npm run register` and `npm run deploy` in discord-bot (2 min), then create the launcher's updater key (§3; the content key is done)." },
-    { "issue": 688, "step": "Start the launcher (the launcher workflow's Windows artifact, or `cargo run -p skyblock-ultimate-launcher` in launcher/), click Sign in, then Play in Skyblock Ultimate mode and join Hypixel (docs/launcher.md §9)." },
+    { "issue": 144, "step": "Make the launcher's update key (10 min): docs/guides/marc-steps.md §3, second part. The content key is done." },
+    { "issue": 688, "step": "Try the newest launcher build on Windows (15 min, docs/launcher.md, 'Before a launcher release'): sign in, restart, Play and join Hypixel, offline start, Repair files. A new launcher is published only after this." },
     { "issue": 81, "step": "The domain is bought: put the website on Cloudflare Pages and connect the domain (steps in website/README.md)." },
     { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; light becomes the default if it gains 10 % and keeps name tags." },
     { "issue": 94, "step": "After Lucas's first quest chain (#92) is done, add the quests data set to SkyblockUltimate-Data." },

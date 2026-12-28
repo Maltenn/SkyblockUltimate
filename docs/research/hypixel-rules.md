@@ -89,6 +89,9 @@ Hypixel's approval of a backend or a future official route. Features must not as
 
 1. Information and display only; no input, movement, packet or menu-interaction capability in the
    API.
+   **Exceptions Marc allowed on 2026-12-28** ([decisions.md](../decisions.md)): other movement and break keys while holding a farming
+   tool, and one key press that clicks one slot of an open menu. One press stays one action, nothing is held or repeated for the
+   player. Also guards that stop a first click (Inferno minion fuel, Garden visitors).
 2. One outbound gateway; one command per deliberate input.
 3. Nothing hidden revealed (no invisible entities, no through-wall information the game hides).
    What that means for marks (settings and marks searched on 2026-12-25): marks that follow a mob or a player stay behind

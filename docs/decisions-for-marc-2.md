@@ -1,5 +1,7 @@
 # Decisions for Marc 2
 
+**Closed on 2026-12-28.** The visual overhaul (#160) answered all three questions. Kept for the record.
+
 Marc's next decision page. Started 2026-12-15 with the three look-and-feel calls he moved here from
 [Decisions for Marc](decisions-for-marc.md) (he picked "Other" on all three). Until he answers, the
 current defaults stay as they are ([design-system.md](design-system.md), `core/ui/Themes.java`).
