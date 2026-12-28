@@ -34,9 +34,14 @@ public final class FigureMesh {
     private boolean clear;
     private final double[] x = new double[8], y = new double[8], z = new double[8];
 
-    /** @param t how much of the way from one pose to the other is done, 0 to 1 */
+    /**
+     * The figure, or its rim. The rim is drawn after all of the figure, which then covers it: a rim behind a see-through
+     * figure would darken it.
+     *
+     * @param t how much of the way from one pose to the other is done, 0 to 1
+     */
     public void build(FigureModel model, FigurePose from, FigurePose to, double t, double camX, double camY, double camZ,
-            Corners out) {
+            boolean rim, Corners out) {
         double opacity = mix(from.opacity(), to.opacity(), t);
         int alpha = (int) Math.round(opacity * 255);
         if (alpha <= 0) return;
@@ -44,14 +49,16 @@ public final class FigureMesh {
         clear = alpha < 250;
         place(model, from, to, t, camX, camY, camZ);
         var parts = model.parts();
-        if (model.rim() > 0) {
-            int rim = alpha << 24 | RIM;
+        if (rim) {
+            if (model.rim() == 0) return;
+            int dark = alpha << 24 | RIM;
             for (int i = 0; i < parts.size(); i++) {
                 var boxes = parts.get(i).boxes();
                 for (int k = 0; k < boxes.size(); k++) {
-                    if (!boxes.get(k).glows()) box(model, boxes.get(k), i * 12, model.rim(), rim, out);
+                    if (!boxes.get(k).glows()) box(model, boxes.get(k), i * 12, model.rim(), dark, out);
                 }
             }
+            return;
         }
         for (int i = 0; i < parts.size(); i++) {
             var boxes = parts.get(i).boxes();
