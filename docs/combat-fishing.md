@@ -1215,7 +1215,8 @@ A fight that was already running when you came counts as a kill without a time.
 
 New blaze sightings start a 46.1-second recall estimate with a ten-second guard.
 When all remaining blazes vanish together within four blocks of the boss, the estimate
-restarts from that observation. A predicted recall shows “now” for three seconds.
+restarts from that observation. A predicted recall shows “any moment” for
+five seconds, because the wiki says 50 seconds.
 A Follower's Cryogenic Blast starts a three-second freeze chip.
 
 #### Settings
@@ -2364,7 +2365,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
 | `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `ichor`, `ichor_color` | on, FFFFC83D | Ichor Pool rings with their time, and the ring's colour |
-| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
+| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
 | `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |

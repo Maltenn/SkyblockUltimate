@@ -53,8 +53,8 @@ class AshfangFightTest {
         assertEquals(1, fight.recall(56_099));
         assertTrue(fight.due(56_100));
         assertFalse(fight.due(56_101));
-        assertEquals(0, fight.recall(59_099));
-        assertEquals(-1, fight.recall(59_100));
+        assertEquals(0, fight.recall(61_099));
+        assertEquals(-1, fight.recall(61_100));
     }
 
     @Test

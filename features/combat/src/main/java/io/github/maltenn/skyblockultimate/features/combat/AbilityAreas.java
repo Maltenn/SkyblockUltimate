@@ -52,7 +52,7 @@ public final class AbilityAreas implements Feature {
     public static final Setting<Boolean> VEIL = Setting.toggle(PREFIX + "veil", true);
     public static final Setting<String> VEIL_STYLE = style("veil_style").more();
     public static final Setting<Double> VEIL_RADIUS = Setting.number(PREFIX + "veil_radius", 3.5, 1, 10).onlyIf(VEIL);
-    public static final Setting<Double> VEIL_SECONDS = Setting.number(PREFIX + "veil_seconds", 5.5, 1, 15).onlyIf(VEIL);
+    public static final Setting<Double> VEIL_SECONDS = Setting.number(PREFIX + "veil_seconds", 5.0, 1, 15).onlyIf(VEIL);
     public static final Setting<Long> CONFIRM_MS = Setting.wholeNumber(PREFIX + "confirm_ms", 1500, 0, 5000);
     public static final Setting<Boolean> GYRO = Setting.toggle(PREFIX + "gyro", true);
     public static final Setting<String> GYRO_STYLE = style("gyro_style").more();
@@ -170,7 +170,7 @@ public final class AbilityAreas implements Feature {
                 .name("hud.combat.ability_areas").placement(Placement.below(Id.of("combat.fire_freeze"), 4))
                 .show(Show.WHEN_ACTIVE).activity(ABILITY_AREAS_CARD)
                 .happening(v -> v.get(ABILITY_AREAS_CARD).isPresent()).content(AbilityAreas::content)
-                .preview(ABILITY_AREAS_CARD, new Card(32, 5500, true, 3L, 6L)).build()));
+                .preview(ABILITY_AREAS_CARD, new Card(32, 5000, true, 3L, 6L)).build()));
         configure();
     }
 

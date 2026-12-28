@@ -122,7 +122,7 @@ class AbilityAreasTest {
         assertTrue(content(values).toString().contains("Gyro"));
         held.clear();
         feet = feet.add(3, 0, 0);
-        now = now.plusMillis(4500);
+        now = now.plusMillis(4000);
         game.ticks(2);
         var veil = game.services().renderLimits().current().local().particles().iterator().next();
         assertTrue(veil.center().distanceTo(feet) < .25, "Follows you, so the wand next to you keeps its flames");
@@ -133,7 +133,7 @@ class AbilityAreasTest {
         now = now.plusMillis(1000);
         game.ticks(3);
         empty();
-        assertEquals(List.of(Map.of("seconds", 5.5)), ends);
+        assertEquals(List.of(Map.of("seconds", 5.0)), ends);
         assertTrue(values.get(FireFreeze.PHASE).isEmpty());
     }
 

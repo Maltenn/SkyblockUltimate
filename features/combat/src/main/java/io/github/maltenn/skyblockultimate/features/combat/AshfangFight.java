@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Set;
 
 final class AshfangFight {
+    /** The earliest: SkyHanni counts 46.1 seconds, the wiki says 50. "Any moment" stays until both have passed. */
     static final long RECALL_MS = 46_100;
+    private static final long RECALL_OPEN_MS = 5000;
     enum State { IDLE, ON, DONE, LOST }
     record Changes(boolean started, boolean delivered, boolean seenRecall, List<Double> warnings) {}
 
@@ -63,7 +65,7 @@ final class AshfangFight {
     long elapsed(long now) { return (state == State.DONE ? killedAt : now) - start; }
     long frozen(long now) { return Math.max(0, frozenUntil - now); }
     long recall(long now) {
-        return recallAt < 0 || now >= recallAt + 3000 ? -1 : Math.max(0, recallAt - now);
+        return recallAt < 0 || now >= recallAt + RECALL_OPEN_MS ? -1 : Math.max(0, recallAt - now);
     }
 
     private boolean begin(long now, boolean fromStart) {
