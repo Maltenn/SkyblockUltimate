@@ -405,7 +405,7 @@ public final class ContainerStyle {
         widgets.addAll(SlotWidgets.of(screen));
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
         if (!skyblock && !kernel.settings().get(Appearance.SURFACE_CONTAINERS)) {
-            return false; // Lite: the inventory and vanilla containers keep their textures
+            return false; // Vanilla: the inventory and plain containers keep their textures
         }
         Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);
@@ -559,7 +559,7 @@ public final class ContainerStyle {
 
     /** The game's own art on its window, too dark in our colour: the panel goes over it. */
     private static void cover(MinecraftPainter painter, Theme theme, float x, float y, float w, float h) {
-        painter.fillRect(x, y, w, h, 0, theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
+        painter.fillRect(x, y, w, h, 0, theme.color(MenuSkin.window(theme)) | 0xFF000000);
     }
 
     /** The slot the game draws in a larger box on this screen, or -1. */

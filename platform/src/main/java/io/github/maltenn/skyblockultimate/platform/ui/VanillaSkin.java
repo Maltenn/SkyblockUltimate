@@ -413,7 +413,9 @@ public final class VanillaSkin {
         if (hover > 0 && !accent) {
             // An accent line along the lit top edge.
             int a = theme.color(ThemeTokens.ACCENT);
-            out.fillHorizontalGradient(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, 0), Colors.withAlpha(a, Math.round(230 * hover)),
+            if (Surfaces.pixel(theme)) {
+                out.fillRect(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, Math.round(230 * hover)));
+            } else out.fillHorizontalGradient(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, 0), Colors.withAlpha(a, Math.round(230 * hover)),
                     0.5f, Colors.withAlpha(a, 0));
         }
         focusRing(b, out, theme, x, y, w, h, r);
@@ -778,7 +780,7 @@ public final class VanillaSkin {
             if (selected) {
                 Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, x, y, size, size, r,
                         theme.color(hovered ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT));
-                check(out, x, y, size, theme.color(ThemeTokens.KNOB_ON));
+                check(out, x, y, size, theme.color(ThemeTokens.KNOB_ON), Surfaces.pixel(theme));
             } else {
                 Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, size, size, r,
                         theme.color(hovered ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_SUNKEN));
@@ -790,16 +792,17 @@ public final class VanillaSkin {
     }
 
     /** A check mark drawn from short runs, so it needs no glyph. */
-    private static void check(Painter out, float x, float y, float size, int argb) {
+    private static void check(Painter out, float x, float y, float size, int argb, boolean pixel) {
         float unit = Math.max(1, Math.round(size / 9f));
-        float cx = x + size / 2f;
-        float cy = y + size / 2f;
+        float left = Motion.px(x + size / 2f - 3.5f * unit, pixel);
+        float top = Motion.px(y + size / 2f - 0.5f * unit, pixel);
+        float run = pixel ? unit + 1 : unit + 0.5f;
         // Short arm down-right, then the long arm up-right.
         for (int i = 0; i < 3; i++) {
-            out.fillRect(cx - 3.5f * unit + i * unit, cy - 0.5f * unit + i * unit, unit + 0.5f, unit, 0, argb);
+            out.fillRect(left + i * unit, top + i * unit, run, unit, 0, argb);
         }
         for (int i = 0; i < 5; i++) {
-            out.fillRect(cx - 1.5f * unit + i * unit, cy + 1.5f * unit - i * unit, unit + 0.5f, unit, 0, argb);
+            out.fillRect(left + (2 + i) * unit, top + (2 - i) * unit, run, unit, 0, argb);
         }
     }
 
@@ -836,6 +839,10 @@ public final class VanillaSkin {
         }
         return run(Hook.LIST, graphics, (out, theme) -> {
             int surface = theme.color(ThemeTokens.SURFACE);
+            if (Surfaces.pixel(theme)) {
+                out.fillRect(x, y, w, h, 0, Colors.withAlpha(surface, 0x68));
+                return;
+            }
             out.fillGradient(x, y, w, h, 0, Colors.withAlpha(surface, 0x55), Colors.withAlpha(surface, 0x70), 0.5f,
                     Colors.withAlpha(surface, 0x55));
         });

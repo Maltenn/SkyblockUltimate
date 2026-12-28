@@ -20,11 +20,23 @@ public final class Themes {
     }
 
     /**
-     * One choice of the "Accent" setting: the accent, its hover and pressed steps, and the top and
+     * One choice of the "Main color" setting: the accent, its hover and pressed steps, and the top and
      * bottom stops of its lighting gradient (section 4.5.1). The stops are tuned per choice so the
      * white knob keeps 3 : 1 at the top and the ink 4.5 : 1 at the bottom.
+     *
+     * @param set turns the panels too; {@code null} for a choice that changes only the accent
      */
-    public record Accent(String name, int accent, int hover, int pressed, int top, int bottom) {
+    public record Accent(String name, int accent, int hover, int pressed, int top, int bottom, ColorSet set) {
+        Accent(String name, int accent, int hover, int pressed, int top, int bottom) {
+            this(name, accent, hover, pressed, top, bottom, null);
+        }
+
+        /** The indigo accent turned to another color set. */
+        static Accent of(String name, ColorSet set) {
+            return new Accent(name, set.accent(0xFF7C74FF), set.accent(0xFF8E87FF), set.accent(0xFF7068FA),
+                    set.accent(0xFF8B84FF), set.accent(0xFF7068F4), set);
+        }
+
         /** The hover glow: the accent at 22 % (section 7.1). */
         public int glow() {
             return 0x38000000 | accent & 0x00FFFFFF;
@@ -36,11 +48,17 @@ public final class Themes {
         }
     }
 
-    /** The accent choices, default first (design-language.md section 2.3). */
+    /**
+     * The choices, default first (design-language.md section 2.3). Saved styles and codes hold a place in this
+     * list, so a new one goes at the end. Moss leans to yellow, away from our green for "good".
+     */
     public static final List<Accent> ACCENTS = List.of(
             new Accent("indigo", 0xFF7C74FF, 0xFF8E87FF, 0xFF7068FA, 0xFF8B84FF, 0xFF7068F4),
             new Accent("blue", 0xFF6E8BFF, 0xFF829BFF, 0xFF637DFA, 0xFF708DFF, 0xFF607DF4),
-            new Accent("violet", 0xFF9472FF, 0xFFA285FF, 0xFF8567FA, 0xFF9E7CFF, 0xFF8664F4));
+            new Accent("violet", 0xFF9472FF, 0xFFA285FF, 0xFF8567FA, 0xFF9E7CFF, 0xFF8664F4),
+            Accent.of("tide", new ColorSet(222, 0.85, 192, 0.62, 1)),
+            Accent.of("moss", new ColorSet(158, 0.42, 122, 0.78, 0.5)),
+            Accent.of("graphite", new ColorSet(262, 0.13, 252, 0.52, 1)));
 
     /** The default accent choice. */
     public static final Accent DEFAULT_ACCENT = ACCENTS.getFirst();
@@ -105,6 +123,57 @@ public final class Themes {
         }
         colors.put(Id.of("key_light"), 0);
         return colors;
+    }
+
+    /** The theme number that says which of {@link #ACCENTS} a theme wears. */
+    private static final String WORN = "color_set";
+
+    /**
+     * Everything a choice changes in {@code parent}, for {@link Theme#derive} together with {@link #worn}. Tide, Moss
+     * and Graphite turn the panels, lines and quiet text as well. What good, soon and bad, the rarities and the
+     * server's colours look like never changes.
+     */
+    public static Map<Id, Integer> colors(Theme parent, Accent choice) {
+        Map<Id, Integer> colors = new LinkedHashMap<>();
+        ColorSet set = choice.set();
+        if (set != null && parent != VANILLA) {
+            for (Theme from = parent; from != null && from != VANILLA; from = from.parent()) {
+                from.ownColors().forEach((token, argb) -> colors.putIfAbsent(token, turned(set, token.value(), argb)));
+            }
+        }
+        colors.putAll(parent == LITE ? flatAccentColors(choice) : accentColors(choice));
+        return colors;
+    }
+
+    private static int turned(ColorSet set, String token, int argb) {
+        if (token.startsWith("rarity_") || token.startsWith("mc_") || token.startsWith("success")
+                || token.startsWith("warning") || token.startsWith("danger") || token.startsWith("info")) {
+            return argb;
+        }
+        return switch (token) {
+            case "text_on_accent", "knob_on", "focus_ring" -> argb;
+            case "text", "text_secondary", "text_muted", "text_disabled", "hud_label" -> set.text(argb);
+            case "accent_text", "accent_soft", "accent_start", "accent_end", "guide", "aurora_a", "aurora_b",
+                    "bevel_light", "hud_bevel_light" -> set.accent(argb);
+            default -> set.surface(argb);
+        };
+    }
+
+    /** The numbers that go with {@link #colors}. */
+    public static Map<String, Float> worn(Accent choice) {
+        return Map.of(WORN, (float) ACCENTS.indexOf(choice));
+    }
+
+    /** One of our fixed shades of night blue as this theme's color set has it; the shade itself in the others. */
+    public static int night(Theme theme, int argb) {
+        ColorSet set = ACCENTS.get((int) theme.number(WORN, 0)).set();
+        return set == null ? argb : set.surface(argb);
+    }
+
+    /** The same for a fixed shade of the accent. */
+    static int glow(Theme theme, int argb) {
+        ColorSet set = ACCENTS.get((int) theme.number(WORN, 0)).set();
+        return set == null ? argb : set.accent(argb);
     }
 
     /** Every lighting stop set to its flat colour, and every light, edge, grain and glow off. */

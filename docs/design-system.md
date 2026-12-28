@@ -219,7 +219,8 @@ glow, the hero halo and the aurora (later steps).
 `/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
 changes the HUD live, without a restart: **Look** (Overhaul, Lite or Classic, below), **Theme**
 (`modern`, `lite` or `vanilla`), **Main color**
-(`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; each sets `accent`,
+(`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; `tide`, `moss` and
+`graphite`, which turn the panels too; each sets `accent`,
 `accent_hover`, `accent_pressed`, its lighting stops `accent_top`/`accent_bottom` (tuned per choice
 so the white knob keeps 3 : 1 and the ink 4.5 : 1), `glow` and `key_light`; list in
 `Themes.ACCENTS`), **Card opacity, %** (80 to 100, default 92; 80 is the floor the contrast test
@@ -238,7 +239,7 @@ palette, drawn the way the game draws its own GUI: the game font with its text s
 corners, flat fills with no grain, key light, glow or soft shadow, a 1 px bevel inside every
 raised surface (`bevel_light` top and left, `bevel_dark` bottom and right) and a pressed-in one on
 wells, a 1 px `pixel_outline` outside panels, cards and tooltips, and pixel switches and sliders;
-the theme number `pixel` turns the recipe on in `Surfaces`, `Toggle` and `Slider`) with Minecraft's own screens, inventory, hearts and hunger, action bar and boss bar
+the theme number `pixel` turns the recipe on in `Surfaces`, `Toggle` and `Slider`) with Minecraft's own screens and inventory in the same skin (round 17), hearts and hunger, action bar and boss bar
 left vanilla, and darker flat slot wells so empty slots still read; **Classic** is the `vanilla` theme, the
 game font and every vanilla surface. Two new per-surface switches: **Inventory look**
 (`appearance.surface.containers`: off keeps the inventory and plain chests vanilla while SkyBlock

@@ -404,7 +404,7 @@ public final class Surfaces {
         }
         int start = Colors.withAlpha(theme.color(ThemeTokens.ACCENT_START), Math.round(255 * ends));
         int end = Colors.withAlpha(theme.color(ThemeTokens.ACCENT_END), Math.round(255 * ends));
-        int mid = Colors.withAlpha(0x8475FF, Math.round(255 * middle));
+        int mid = Colors.withAlpha(Themes.glow(theme, 0xFF8475FF), Math.round(255 * middle));
         float fade = Math.max(1, theme.number(ThemeTokens.HIGHLIGHT_FADE, 15) / 100f * len);
         out.fillHorizontalGradient(x0, y, fade, 1, 0, start & 0x00FFFFFF, Colors.mix(start & 0x00FFFFFF, start, 0.5f),
                 0.5f, start);

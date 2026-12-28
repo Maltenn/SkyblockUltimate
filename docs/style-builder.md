@@ -43,10 +43,10 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Text | Oxanium, outline and shadow | Minecraft font, outline | Minecraft font, shadow |
 | Chat | 236 wide, 6 lines, 115 %, roomy, panel 52 % | 275 wide, 5 lines, panel 95 % | 320 wide, 10 lines, panel 50 % |
 | Scoreboard | Receipt | Receipt | Receipt |
-| HUD cards | Badge, 71 % solid | Badge, 85 % | Badge, 55 % |
+| HUD cards | Badge, 71 % solid | Badge, 73 % | Badge, 55 % |
 | Health and mana | Bars with numbers | Hearts | Hearts |
 | Item tooltips | Overhaul box, embers, best enchantments | Lite box, no effect, best enchantments | the game's box, no effect, all enchantments |
-| Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory the game's, NPC box | the game's |
+| Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory too, NPC box | the game's |
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
 | Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
 
@@ -83,7 +83,7 @@ part opens on what the preset already has, so pressing Next never changes anythi
 | Part | Options | Today |
 | --- | --- | --- |
 | Font | Space Grotesk, Chakra Petch, Oxanium, Tektur, Barlow, Zilla Slab, Minecraft | Built: Oxanium and Minecraft (`appearance.style.font`). The other five are round 8 candidates (all SIL OFL) |
-| Colour | Indigo, Blue, Violet | Built (`appearance.style.accent`) |
+| Colour | Indigo, Blue, Violet, Tide, Moss, Graphite | Built (`appearance.style.accent`) |
 | Menus and inventory | Textured, Pixel, Minecraft | Built, but tied to the theme (`menu_look`, `surface.containers`); needs its own choice |
 | Item tooltips | Textured, Pixel, Minecraft | Built, tied to the theme (`game_ui.tooltips`); needs its own choice |
 | Scoreboard | Glass, Fade, Compact, Minimal, Edge, Pixel, Card, Hypixel | Built (`scoreboard_style`, `game_ui.scoreboard`) |

@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
@@ -141,8 +142,31 @@ final class CritiqueSheets {
             wear(each);
             number = taken.get(each);
         });
+        colorSets(world);
         wear("overhaul");
         new GameScreenSheet(context, scale).world(world);
+    }
+
+    /** The color sets that turn the panels too, on what a player sees most. */
+    private void colorSets(TestSingleplayerContext world) {
+        var settings = mod.kernel().settings();
+        for (String each : List.of("overhaul", "lite")) {
+            for (String set : List.of("tide", "moss", "graphite")) {
+                wear(each);
+                look = each + "-" + set;
+                context.runOnClient(client -> settings.override(Appearance.ACCENT, set));
+                context.waitTicks(10);
+                SbuClientGameTest.clearToasts(context);
+                shot("hud");
+                world.getServer().runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
+                screen("inventory", () -> new InventoryScreen(Minecraft.getInstance().player));
+                screen("pause", () -> new PauseScreen(true));
+                screen("sound", () -> new SoundOptionsScreen(null, Minecraft.getInstance().options));
+                context.setScreen(() -> null);
+                context.waitTicks(3);
+            }
+        }
+        context.runOnClient(client -> settings.clearOverride(Appearance.ACCENT));
     }
 
     private void hud(TestSingleplayerContext world) {

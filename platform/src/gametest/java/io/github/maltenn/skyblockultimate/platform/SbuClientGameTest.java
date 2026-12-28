@@ -1751,7 +1751,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 mod.hud().kernel(), mod.hud(), "accent"));
         context.waitTicks(10);
         context.takeScreenshot("sbu-gametest-settings-appearance");
-        clickSegment(context, 1);
+        Rect list = context.computeOnClient(client -> named(client, Dropdown.class, "Main color").bounds());
+        clickGui(context, list.centerX(), list.centerY());
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-gametest-settings-accent-list");
+        Rect second = context.computeOnClient(client -> ((Dropdown.Menu) screen(client).root().popup()).option(1));
+        clickGui(context, second.centerX(), second.centerY());
+        context.waitTicks(1);
         int clicked = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.ACCENT));
         check("clicking the Accent choice changes the HUD accent live", clicked == Themes.ACCENTS.get(1).accent());
         context.takeScreenshot("sbu-gametest-settings-accent-clicked");
@@ -3802,8 +3808,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 context.getInput().setCursorPos(sword[0], sword[1]);
                 context.waitTicks(5);
             }
-            check(look + ": the inventory is " + ("overhaul".equals(look) ? "ours" : "vanilla"),
-                    (ContainerStyle.panelsDrawn() > containerPanels) == "overhaul".equals(look));
+            check(look + ": the inventory is " + (classic ? "vanilla" : "ours"),
+                    ContainerStyle.panelsDrawn() > containerPanels != classic);
             context.takeScreenshot("sbu-looks-" + look + "-tooltip");
             context.setScreen(() -> null);
             context.waitTicks(3);

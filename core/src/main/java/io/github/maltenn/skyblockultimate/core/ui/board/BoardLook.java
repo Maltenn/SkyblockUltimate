@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -91,17 +92,20 @@ public enum BoardLook {
 
     /** The colours of one board. */
     private record Ink(boolean game, int back, int outline, int text, int quiet, int line, int tint, int tileLight,
-            int tileDark) {
+            int tileDark, int night, int tile, int well) {
         static Ink of(Theme theme, int tint) {
             boolean game = !Surfaces.blocky(theme);
-            return game ? new Ink(true, 0xFF000000, 0, 0xFFFFFFFF, 0xFFD0D0D0, 0x30FFFFFF, tint, 0x28FFFFFF, 0x40000000)
-                    : new Ink(false, 0xFF0D0E24, 0xFF05061A, 0xFFFFFFFF, theme.color(ThemeTokens.TEXT_SECONDARY),
-                            0x17FFFFFF, tint, 0xFF484F8C, 0xFF0D0F28);
+            return game ? new Ink(true, 0xFF000000, 0, 0xFFFFFFFF, 0xFFD0D0D0, 0x30FFFFFF, tint, 0x28FFFFFF, 0x40000000,
+                            0xFF101010, 0xFF1A1A1A, 0xFF0B0C20)
+                    : new Ink(false, Themes.night(theme, 0xFF0D0E24), Themes.night(theme, 0xFF05061A), 0xFFFFFFFF,
+                            theme.color(ThemeTokens.TEXT_SECONDARY), 0x17FFFFFF, tint, Themes.night(theme, 0xFF484F8C),
+                            Themes.night(theme, 0xFF0D0F28), Themes.night(theme, 0xFF14162C),
+                            Themes.night(theme, 0xFF1D2046), Themes.night(theme, 0xFF0B0C20));
         }
 
         /** The island's colour laid over the board's own at {@code share}. */
         int tinted(float share) {
-            return Colors.mix(game ? 0xFF101010 : 0xFF14162C, tint, share);
+            return Colors.mix(night, tint, share);
         }
     }
 
@@ -325,8 +329,8 @@ public enum BoardLook {
                 float x = 6;
                 if (board.icon() != null) {
                     x = 5;
-                    out.fillRect(x, 4, 20, 20, 0, Colors.mix(0xFF0B0C20, ink.tint(), 0.26f));
-                    out.strokeRect(x, 4, 20, 20, 1, 0, Colors.mix(0xFF0B0C20, ink.tint(), 0.6f));
+                    out.fillRect(x, 4, 20, 20, 0, Colors.mix(ink.well(), ink.tint(), 0.26f));
+                    out.strokeRect(x, 4, 20, 20, 1, 0, Colors.mix(ink.well(), ink.tint(), 0.6f));
                     out.item(board.icon(), x + 3, 7, 14);
                     x += 25;
                 }
@@ -406,7 +410,7 @@ public enum BoardLook {
         }
 
         private int tileFill() {
-            return ink.game() ? 0xFF1A1A1A : 0xFF1D2046;
+            return ink.tile();
         }
 
         private void block(float x, float y, float w, float h, int fill) {

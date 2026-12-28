@@ -34,6 +34,9 @@ public final class Looks {
     /** Set once the first-launch tour has opened, so it opens once. Not listed in the settings screen. */
     public static final Setting<Boolean> WELCOME_SEEN = Setting.toggle("appearance.welcome.seen", false);
 
+    /** Set with every look chosen since Lite draws the game's own screens too (core {@code SettingMoves}). Not listed. */
+    static final Setting<Boolean> PIXELS = Setting.toggle("appearance.look.pixels", false);
+
     /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
     public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
     /** The inventory on screen; its feature is in the same module. No look touches it: whether it is there is not a matter of style. */
@@ -176,6 +179,7 @@ public final class Looks {
     static void apply(Settings settings, String look) {
         Appearance.batch(() -> {
             int changed = preset().apply(settings, known(), look);
+            settings.set(PIXELS, true);
             LOG.info("Skyblock Ultimate: look {} applied ({} setting(s) changed)", look, changed);
         });
     }

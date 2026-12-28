@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /** The container panel, slot wells, hover well and rarity floor (design-language.md 9.4, 9.5, 6.2). */
 class ContainerLookTest {
-    private static final class Calls implements Painter {
+    private static class Calls implements Painter {
         final List<String> calls = new ArrayList<>();
         int clipDepth;
 
@@ -135,6 +135,46 @@ class ContainerLookTest {
         Calls hover = new Calls();
         ContainerLook.hoverWell(hover, theme, 7, 17);
         assertTrue(hover.calls.contains("stroke " + Integer.toHexString(theme.color(ThemeTokens.SLOT_HOVER_EDGE)) + " 17.0"));
+    }
+
+    @Test
+    void thePixelLookHasNoHalfPixelsAndNoFades() {
+        Theme lite = Themes.LITE;
+        for (ContainerLook.Well kind : ContainerLook.Well.values()) {
+            whole(out -> ContainerLook.well(out, lite, kind, 7, 17));
+        }
+        whole(out -> ContainerLook.hoverWell(out, lite, 7, 17));
+        whole(out -> ContainerLook.rarityFloor(out, lite, 7, 17, 0xFFB547));
+    }
+
+    /** Every rectangle on whole pixels inside the cell at 7, 17, and every gradient one flat color. */
+    private static void whole(java.util.function.Consumer<Painter> drawing) {
+        drawing.accept(new Calls() {
+            @Override
+            public void fillRect(float x, float y, float w, float h, float radius, int argb) {
+                for (float v : new float[] {x, y, w, h}) {
+                    assertEquals(Math.round(v), v);
+                }
+                assertTrue(x >= 7 && y >= 17 && x + w <= 25 && y + h <= 35, x + " " + y + " " + w + " " + h);
+            }
+
+            @Override
+            public void strokeRect(float x, float y, float w, float h, float lineWidth, float radius, int argb) {
+                fillRect(x, y, w, h, radius, argb);
+            }
+
+            @Override
+            public void fillGradient(float x, float y, float w, float h, float r, int top, int mid, float stop, int bottom) {
+                fillRect(x, y, w, h, r, top);
+                assertTrue(top == mid && mid == bottom, "a gradient in the pixel look");
+            }
+
+            @Override
+            public void fillHorizontalGradient(float x, float y, float w, float h, float r, int left, int mid, float stop,
+                    int right) {
+                fillGradient(x, y, w, h, r, left, mid, stop, right);
+            }
+        });
     }
 
     @Test
