@@ -183,6 +183,10 @@ Read the last one before picking up anything the other side started.
   next upgrades for all worn gear (`items.upgrade_audit.panel`), a new mayor on the login card, the Hitman's free slots, Kuudra Basic and Hot steps, a way back for a dead player on the Next card,
   chest changes in a co-op. Rules: the Auction House collect tax is only `AuctionFees` (Derpy takes 4x). `skyblock.profile_id` is a key, not always the plain id: a second account in one co-op on one PC
   has its own (`ProfileOwners`). `skyblock.coop` says that a partner may have changed what was last seen: claim less then. Every chat line of ours goes through `OwnChat` and names its feature on [SBU].
+- **Batch 12 (#1573, #1571, 2026-12-28), is every built-in number right:** timers, amounts, chances and costs compared with recordings, guides and wikis; about 20 were wrong or claimed too much
+  ([pages](docs/audits/2026-12-28-numbers/), which also list what only the live game can answer). New: `combat.new_mob_types` (what Ike still pays for), "2nd brings" on the mayor card. Rules: a time nobody has proven
+  says "about", "within" or "any moment", never an exact second. The wiki's overview tables are often older than its item pages: take the number that fits the recipe. A menu known from one wiki page
+  is believed only when a proven count agrees. A new step in a guide never changes the order of the older ones: progress is the id of the current step.
 - **Batch 11 (#1568, 2026-12-28), is our advice right:** every recommendation, ranking and profit in the mod worked through by hand for early, middle, late and Ironman players; about 60 were wrong
   ([tables](docs/audits/2026-12-28-advice/), one row per advice; add yours there). Rules: what decides (best, skip, worth it, payback) counts after tax and fees through the experimental `api.price.SaleFees`,
   bought parts at what buying costs; a running tracker counts loot at its price. A raw crop or log is worth 1/160 of its enchanted item. Without prices `RecipePlan` never unpacks blocks for a material.
