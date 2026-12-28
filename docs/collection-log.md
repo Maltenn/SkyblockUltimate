@@ -20,13 +20,18 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   you can get where you are (the right island, slayer or floor): how many kills since the last one, the drop
   rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
-  `filled/size`, the whole log's count, the kill count it came at and the rate. Several queue.
+  `filled/size` and the rate, over the row of the log it belongs to (up to nine slots), and the item falls
+  into its slot. **Look of the drop card** (`banner_look`) brings back the plain card with the whole log's
+  count; Classic has that card anyway. With Reduce motion the item lies in its slot from the start.
+- Several queue. Nothing shows in a run or boss fight, or in the first three seconds on an island: what fell there
+  comes after it, also over a warp. An open reward chest shows its drops at once.
 - `/sbu log kc <boss> <kills>` sets a kill count, for kills from before the mod was installed
   (a short name such as `revenant`, `f7`, `kuudra`, or words from the full name).
   `/sbu log add <item>` and `/sbu log remove <item>` fill or clear a slot by hand.
   An unknown boss or item is named in the answer and changes nothing.
 
-Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `seconds` the
+Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `banner_look` `look` (default),
+`slot` or `card`; `seconds` the
 banner stays (6); `sound` for a new slot (SoundChoice grammar, default `level_up`, `none` for
 silence); `chat` a local line with the details on hover (off). While the banner is on screen, the rare drop
 notice, slayer and Ghost lines and the corpse notice stay quiet about the same drop. If you hide the banner

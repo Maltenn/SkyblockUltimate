@@ -117,6 +117,31 @@ public sealed interface Element {
          * While the slot is empty it is the item after the bar.
          */
         public static final String SLOT = "slot:";
+        private static final String LANDING = "land:";
+
+        /**
+         * An item that has just come into its slot. On the HUD it falls in from above the first time the card shows it,
+         * the slot lights up in {@code color} and a few bits fly off; after that, and with reduced motion, it lies in the
+         * lit slot. The slot reaches one pixel past the icon on each side.
+         */
+        public static ItemIcon landing(String itemId, float size, int rgb) {
+            return new ItemIcon(String.format(java.util.Locale.ROOT, "%s%06x:%s", LANDING, rgb & 0xFFFFFF, itemId), size);
+        }
+
+        /** Whether this was made by {@link #landing}. */
+        public boolean lands() {
+            return itemId.startsWith(LANDING) && itemId.length() > LANDING.length() + 7;
+        }
+
+        /** The colour given to {@link #landing}. */
+        public int landingColor() {
+            return Integer.parseInt(itemId.substring(LANDING.length(), LANDING.length() + 6), 16);
+        }
+
+        /** The item given to {@link #landing}. */
+        public String landingItem() {
+            return itemId.substring(LANDING.length() + 7);
+        }
 
         public ItemIcon(String itemId, float size) {
             this(itemId, size, 1);

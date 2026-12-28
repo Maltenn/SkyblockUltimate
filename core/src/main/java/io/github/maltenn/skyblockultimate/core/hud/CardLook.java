@@ -238,6 +238,11 @@ public enum CardLook {
                 : new Element.Flow(true, List.of(picture, new Element.Flex(rows, 1)), 4, Align.CENTER), back);
     }
 
+    /** Whether this card, as {@link #apply} returned it, has one panel whose top edge can be dressed ({@link SeasonEdge}). */
+    static boolean edged(Element card) {
+        return hangs(card) || card instanceof Element.Box box && ThemeTokens.HUD_BACKGROUND.equals(box.style().background());
+    }
+
     /** Whether this card, as {@link #apply} returned it, has a badge that stands out of its panel. */
     static boolean hangs(Element card) {
         return card instanceof Element.Box box && box.child() instanceof Element.Stack(List<Element> parts, Anchor at)
