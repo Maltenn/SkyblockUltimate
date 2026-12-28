@@ -2,6 +2,50 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-28**: **Marc answered the holiday catch-up page**, 100 choices about looks, defaults, rules, the online service
+  and prices. A plain "as built" below means that nothing changes.
+  - **Looks, round 17** (#160). *The five big ones:* Lite's own screens and the game's match in pixels, one Bar frame for every
+    screen, Spotlight behind an open screen, cards Docked, One number for how loud a card may be. *Defaults:* XP bar Matching,
+    hotbar Slab, Lite cards Fade all, boss bars Inside, settings rows One block, title buttons Bottom row (Only words and Left
+    column stay as options), player list Two halves (Side strip and Three numbers as options), level up Lift, best hit Heavy, warp
+    Block wipe, collection log Into the slot, guide line Dots, Card edges at Halloween, Christmas and Easter (off by default).
+    Pop-ups use Unroll and are **off by default**. Extra color sets: Tide first, then Moss and Graphite.
+    *Next step in a dungeon:* under the crosshair, but more like a waypoint, with something like the ladder at the top of the
+    screen; Role strip and Arrow block as options.
+    *Small ones:* the settings screen gets a title, a screen closes with ×, facts in columns, "6m" instead of "6m 0s", fight
+    timers "1m 23s", crop milestones show only the time, Heart of the Mountain and Forest only the next cost, "+4 more" with
+    scrolling, event reminders in one line, no hotbar or crosshair on the death screen, our font for names in the world, softer
+    beams, a dot that shows where you look on our maps.
+  - **What players see by default** (#1577, #160, #175). The default preset is **Everything**. Inside it the Skill XP card stays
+    hidden until added, the party card shows only when someone needs help, **no event reminders until the player turns them on**, and
+    three alerts start off. Classic tooltips wait for Shift. One shopping list, one fishing clutter feature, one Bits card, one card
+    size in the HUD editor, chat lines hidden only in Chat filter, color-blind colors in the setup tour, `/sbu find forget all`
+    asks first. Wardrobe and Loadouts stay two features, because they are two menus. Distances stay "m". Three dungeon and chat
+    cuts wait until Marc has played.
+  - **Rules and features** (#1577). Allowed: Odin route packs as import, hiding the 2x2 crafting grid, a carry tracker, a Garden
+    visitor guard (off by default), other movement and break keys while holding a farming tool, one key press for one click on a
+    menu slot, a SkyCrypt button in Discord status. The Inferno minion guard is **on** by default. This makes narrow exceptions to our
+    own rule against input ([hypixel-rules.md](research/hypixel-rules.md), section 5). Left out: keeping the SkyBlock resource
+    pack between servers. **The SkyShards fusion list ships** (#1438): the project is MIT; that its data came from a wiki was part of
+    the question. The five calls the assistants made on 2026-12-25 are fine: no published corpse places, no full-screen world map,
+    no aiming points for the M7 dragons; the outline on a possessed Sven wolf and the question about Zorro's Cape stay.
+  - **Client and pack browser.** The ghost guide comes first (#69); the free mod gets markers and a route line, Lucas records the Hub
+    route, and the suggested settings are the start. The party finder screen is a closed part of the client (#100). The pack
+    browser keeps its shape (#1507); Community opens at the beta **with a report button**; creators are asked much later, once Marc
+    likes the current state.
+  - **Online service** (#1578, [backend.md](backend.md)). As built: purchase records stay after a deletion, 7 days offline, a ban
+    blocks online features only, a second order for the same account is refused, the off switch also stops purchase checks, the
+    admin log keeps a deleted id for two years, bans have no end date, a player who never signed in cannot be banned. Changed: a
+    party's voice channel stays open while people are in it and talking; if only AFK people are left, they move to an AFK channel and it
+    closes. The older Discord to-do commands are for Developer only. **Players get a whole new Discord server** (#1579); the current one
+    stays for development.
+  - **Prices** (#1578). Clean prices count stacks per piece, New Year Cakes and skinned pets get prices of their own first, and
+    we are told when prices stop for a day.
+  - **Money.** Creator codes last 12 months on an account and start with 5 to 10 invited creators. The supporter badge comes after
+    Ko-fi and GitHub Sponsors (#83), the contents of Ultimate+ later (#701). The figures are kept outside this repository.
+  - **Tidy-ups.** Decisions for Marc 2 and the self-hosted runner plan are closed, so are the last five roadmap areas (#26, #32, #34,
+    #39, #40). The feature manager keeps choosing the order. A new launcher may be published once the Windows check has passed.
+
 - **2026-12-24**: **Credits to other mods stay at an absolute minimum** (Marc: "keep credits to an absolute minimum"). New work
   adds only the notices a licence requires, in a licence file beside the data or code, not on in-game screens. Every required
   notice stays, because it is what allows the use, and we never claim to have collected others' data. Finished work stays as it is.
