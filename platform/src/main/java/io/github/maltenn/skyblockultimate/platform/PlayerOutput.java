@@ -37,6 +37,11 @@ final class PlayerOutput implements ClientOutput {
     }
 
     @Override
+    public void news(ChatLine line) {
+        OwnChat.show(OwnChat.quiet(line));
+    }
+
+    @Override
     public void sound(Alerts.Sound sound) {
         play(SoundChoice.of(sound), 1, null);
     }

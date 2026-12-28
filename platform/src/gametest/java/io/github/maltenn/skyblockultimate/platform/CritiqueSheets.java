@@ -6,21 +6,25 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.world.IslandNames;
 import io.github.maltenn.skyblockultimate.core.world.RouteNames;
 import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
 import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
 import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -101,6 +105,11 @@ final class CritiqueSheets {
         for (String each : Looks.LEVELS) {
             wear(each);
             screen("title", () -> new TitleScreen(false));
+            with(Appearance.VANILLA_MENUS, true, () -> {
+                for (String design : List.of("row", "words")) {
+                    with(Appearance.TITLE_BUTTONS, design, () -> screen("title-" + design, () -> new TitleScreen(false)));
+                }
+            });
             screen("worlds", () -> new SelectWorldScreen(new TitleScreen(false)));
             screen("servers", () -> new JoinMultiplayerScreen(new TitleScreen(false)));
             screen("disconnected", () -> new DisconnectedScreen(new TitleScreen(false),
@@ -110,6 +119,13 @@ final class CritiqueSheets {
         new GameScreenSheet(context, scale).title();
         context.setScreen(() -> new TitleScreen(false));
         context.waitTicks(5);
+    }
+
+    /** A picture with one setting changed. */
+    private <T> void with(Setting<T> setting, T value, Runnable pictures) {
+        context.runOnClient(client -> mod.kernel().settings().override(setting, value));
+        pictures.run();
+        context.runOnClient(client -> mod.kernel().settings().clearOverride(setting));
     }
 
     void world(TestSingleplayerContext world) {
@@ -175,20 +191,37 @@ final class CritiqueSheets {
         context.waitTicks(10);
         SbuClientGameTest.clearToasts(context);
         shot("hud");
-        context.runOnClient(client -> {
-            var alerts = mod.services().alerts();
-            alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
-            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
-            alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+        with(VanillaStyle.BOSS_BAR, true, () -> with(VanillaStyle.BOSS_BAR_DESIGN, "inside", () -> {
+            context.waitTicks(6);
+            shot("boss-inside");
+        }));
+        with(AlertCenter.CARDS, true, () -> {
+            context.runOnClient(client -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6));
+            news();
+            shot("alerts");
+            context.waitTicks(130);
+            with(AlertCenter.DESIGN, "unroll", () -> {
+                news();
+                context.waitTicks(8);
+                shot("alerts-unroll");
+                context.waitTicks(130);
+            });
         });
-        context.waitTicks(8);
-        shot("alerts");
-        context.waitTicks(130);
+        news(); // as it is by default: a quiet line in chat
+        shot("alerts-chat");
 
         var fakes = context.computeOnClient(SbuClientGameTest::addTabEntries);
         context.getInput().holdKey(options -> options.keyPlayerList);
         context.waitTicks(6);
         shot("tab");
+        with(VanillaStyle.TAB_LIST, true, () -> {
+            for (String design : List.of("strip", "numbers")) {
+                with(VanillaStyle.TAB_DESIGN, design, () -> {
+                    context.waitTicks(10);
+                    shot("tab-" + design);
+                });
+            }
+        });
         ownTabList();
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
@@ -208,6 +241,15 @@ final class CritiqueSheets {
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
+    }
+
+    private void news() {
+        context.runOnClient(client -> {
+            var alerts = mod.services().alerts();
+            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
+            alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+        });
+        context.waitTicks(8);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. */
@@ -455,6 +497,11 @@ final class CritiqueSheets {
         screen("settings-long", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ragnarock"));
         screen("settings-long-names", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ghosts"));
         screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
+        with(SettingsPage.ROWS, "block", () -> {
+            screen("settings-block", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+            screen("settings-block-many", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.chat_filter"));
+            screen("settings-block-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
+        });
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
         // The sheets' own pictures so far; the grid needs a moment to load them.

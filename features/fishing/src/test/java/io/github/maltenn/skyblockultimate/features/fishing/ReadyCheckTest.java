@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -89,6 +90,7 @@ class ReadyCheckTest {
     @Test
     void oneWarningWithBothFixesUntilIdle() {
         game.kernel().settings().set(ReadyCheck.CHAT, true);
+        game.kernel().settings().set(AlertCenter.CARDS, true);
         off();
         values.publish(ARMOR_HELMET).set(item("OTHER", "", "Health: +100"));
         cast("water");
@@ -225,7 +227,10 @@ class ReadyCheckTest {
         settings.set(ReadyCheck.ARMOR, true);
         cast("water");
         assertEquals("armor", warnings.getFirst().get("issues"));
-        assertTrue(values.get(Id.of("sbu.alert.toast_0")).isPresent());
+        game.ticks(1);
+        assertTrue(values.get(Id.of("sbu.alert.toast_0")).isEmpty(), "small notices are off");
+        assertEquals(1, game.newsInChat().size(), game.newsInChat().toString());
+        assertTrue(game.newsInChat().getFirst().contains("Fishing armor"), game.newsInChat().toString());
         assertTrue(game.hovers().isEmpty());
         assertTrue(game.alerts().stream().noneMatch(s -> s.startsWith("sound ")), game.alerts().toString());
     }

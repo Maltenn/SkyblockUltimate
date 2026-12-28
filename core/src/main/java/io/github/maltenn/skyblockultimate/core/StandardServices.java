@@ -190,6 +190,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -306,8 +307,11 @@ public final class StandardServices {
         services.register(Triggers.class, triggers);
         alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
         alerts.setFlash(() -> kernel.settings().get(Alerts.FLASH));
+        BooleanSupplier unrolls = () -> kernel.settings().get(AlertCenter.DESIGN).equals("unroll");
+        alerts.setNotices(() -> kernel.settings().get(AlertCenter.CARDS), unrolls);
         alerts.register(hud);
         if (hud instanceof io.github.maltenn.skyblockultimate.core.hud.HudRuntime cards) {
+            cards.setNewsUnrolls(unrolls);
             kernel.settings().onEffect(cards::invalidateAll);
         }
         services.register(Alerts.class, alerts);
@@ -635,6 +639,7 @@ public final class StandardServices {
         services.register(SlotOverlays.class, slotOverlays);
         chatDisplay = new ChatDisplayRegistry(kernel.clientThread(), errors);
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
+        chatFilter.onShown(OWNER, alerts::heard);
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
         services.register(ChatDisplay.class, chatDisplay);
         textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(

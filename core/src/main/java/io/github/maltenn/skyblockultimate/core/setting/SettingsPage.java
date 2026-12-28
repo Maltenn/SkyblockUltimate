@@ -113,6 +113,14 @@ public final class SettingsPage {
     static final float BRANCH = 6;
     /** The branch under a feature in the search results. */
     static final float GUIDE_RESULT = 8;
+    /**
+     * How a feature and its open settings hang together (round 17): on the lines of a tree, or as one block whose
+     * settings lie in a darker well under the feature's own face.
+     */
+    public static final Setting<String> ROWS = Setting.choice("appearance.style.setting_rows", "branch", "branch", "block");
+    /** Where a setting's name starts in such a block, and where the block starts, inside an area. */
+    private static final float BLOCK_OPTION = 26;
+    private static final float BLOCK_AT = INDENT_FEATURE - 6;
     /** More settings than this and short switches stand in two columns. */
     static final int MANY_OPTIONS = 5;
     /** How much of its control shows on a setting that counts for nothing now. It still works. */
@@ -694,9 +702,9 @@ public final class SettingsPage {
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> rowHeight(f.row(), true, f.nested() ? INDENT_FEATURE : 6,
                     f.chevron() || f.nested() ? 16 : 4, linesWidth);
-            case OptionItem o -> optionHeight(o.row(), o.nested() ? INDENT_OPTION : GUIDE_RESULT + BRANCH + 6, linesWidth);
+            case OptionItem o -> optionHeight(o.row(), optionAt(o.nested()), linesWidth);
             case OptionPair p -> sheet.narrow
-                    ? optionHeight(p.left(), INDENT_OPTION, linesWidth) + optionHeight(p.right(), INDENT_OPTION, linesWidth)
+                    ? optionHeight(p.left(), optionAt(true), linesWidth) + optionHeight(p.right(), optionAt(true), linesWidth)
                     : Math.max(optionHeight(p.left(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12),
                             optionHeight(p.right(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12));
             case MoreItem m -> ROW_STEP + 2;
@@ -709,8 +717,45 @@ public final class SettingsPage {
     }
 
     /** The room each of two settings side by side has, from its name to its switch's end. */
-    private static float halfWidth(float width) {
-        return (width - 12 - INDENT_OPTION - HALF_GAP) / 2;
+    private float halfWidth(float width) {
+        return (width - 12 - optionAt(true) - HALF_GAP) / 2;
+    }
+
+    private boolean blocks() {
+        return settings.get(ROWS).equals("block");
+    }
+
+    /** Where a setting's name starts: inside an open area, or under a feature in the search results. */
+    private float optionAt(boolean nested) {
+        if (blocks()) {
+            return nested ? BLOCK_OPTION : BLOCK_OPTION - BLOCK_AT;
+        }
+        return nested ? INDENT_OPTION : GUIDE_RESULT + BRANCH + 6;
+    }
+
+    /** Whether settings follow this feature's row, also while they are closing. */
+    private boolean leads(String key) {
+        for (int i = 0; i + 1 < items.size(); i++) {
+            if (items.get(i).key().equals(key)) {
+                Item next = items.get(i + 1);
+                return next instanceof OptionItem || next instanceof OptionPair || next instanceof MoreItem;
+            }
+        }
+        return false;
+    }
+
+    /** The well of a block behind one row of settings; the {@code last} one closes the block. */
+    private static void well(DrawList out, Theme theme, float x, float y, float right, float h, boolean last) {
+        int line = theme.color(Surfaces.blocky(theme) ? ThemeTokens.PIXEL_OUTLINE : ThemeTokens.BORDER);
+        float foot = last ? 1 : 0;
+        out.fillRect(x + 1, y, right - x - 2, h - foot, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), 150));
+        out.fillRect(x, y, 1, h, 0, line);
+        out.fillRect(right - 1, y, 1, h, 0, line);
+        if (last) {
+            out.fillRect(x + 1, y + h - 1, right - x - 2, 1, 0, line);
+        } else {
+            out.fillRect(x + 4, y + h - 1, right - x - 8, 1, 0, Colors.withAlpha(theme.color(ThemeTokens.TEXT), 16));
+        }
     }
 
     /**
@@ -2483,11 +2528,13 @@ public final class SettingsPage {
             this.model = model;
             left = adopt(new SettingRow(model.left(), false, false, false, true, model.last(), () -> height(model.left())));
             right = adopt(new SettingRow(model.right(), false, false, false, true, model.last(), () -> height(model.right())));
+            left.paired = true;
+            right.paired = true;
         }
 
         /** Side by side both are as tall as the taller one, so their switches stand level. */
         private float height(SettingsCatalog.Row row) {
-            return sheet.narrow ? optionHeight(row, INDENT_OPTION, linesWidth) : fullHeight(model);
+            return sheet.narrow ? optionHeight(row, optionAt(true), linesWidth) : fullHeight(model);
         }
 
         @Override
@@ -2512,16 +2559,21 @@ public final class SettingsPage {
                 return;
             }
             // Both switches end where the full rows' switches would, seen from their own half.
-            float start = b.x() + INDENT_OPTION;
+            float start = b.x() + optionAt(true);
             float half = (b.right() - 12 - start - HALF_GAP) / 2;
             right.half = true;
             left.stacked = false;
-            left.setBounds(new Rect(b.x(), b.y(), INDENT_OPTION + half + 12, b.height()), ctx);
+            left.setBounds(new Rect(b.x(), b.y(), optionAt(true) + half + 12, b.height()), ctx);
             right.setBounds(new Rect(start + half + HALF_GAP, b.y(), b.right() - start - half - HALF_GAP, b.height()), ctx);
         }
 
         @Override
         public void paint(DrawList out, UiContext ctx) {
+            if (blocks() && bounds().height() > 1) {
+                Rect b = bounds();
+                guide(out, ctx.theme(), b.x() + GUIDE_AREA, b.y(), b.height());
+                well(out, ctx.theme(), b.x() + BLOCK_AT, b.y(), b.right(), b.height(), model.last());
+            }
             left.paint(out, ctx);
             right.paint(out, ctx);
         }
@@ -2595,16 +2647,21 @@ public final class SettingsPage {
                 repaint();
             }
             guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
-            float x = b.x() + GUIDE_FEATURE;
-            float across = Math.round(line + ROW_HEIGHT / 2);
-            guide(out, theme, x, b.y(), more ? b.height() : Math.max(0, across + 1 - b.y()));
-            out.fillRect(x + 1, across, BRANCH, 1, 0,
-                    Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
-            float labelX = b.x() + INDENT_OPTION;
+            if (blocks()) {
+                well(out, theme, b.x() + BLOCK_AT, b.y(), b.right(), b.height(), !more);
+            } else {
+                float x = b.x() + GUIDE_FEATURE;
+                float across = Math.round(line + ROW_HEIGHT / 2);
+                guide(out, theme, x, b.y(), more ? b.height() : Math.max(0, across + 1 - b.y()));
+                out.fillRect(x + 1, across, BRANCH, 1, 0,
+                        Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
+            }
+            float labelX = b.x() + optionAt(true);
+            float edge = blocks() ? b.right() - 3 : b.right();
             if (feel.light() > 0.02f) {
                 float before = out.fade(1);
                 out.fade(before * feel.light());
-                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, labelX - 5, top() + 1, b.right() - labelX + 5,
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, labelX - 5, top() + 1, edge - labelX + 5,
                         full() - 3, 1, Math.max(0, feel.offset(Surfaces.pixel(theme))),
                         theme.color(ThemeTokens.SURFACE_HOVER));
                 out.fade(before);
@@ -2613,7 +2670,7 @@ public final class SettingsPage {
                     theme.color(isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             chevron(out, theme, b.right() - 9, line + ROW_HEIGHT / 2, more ? 1 : 0, theme.color(ThemeTokens.ACCENT_TEXT));
             if (focusVisible()) {
-                Marks.focusRingInside(out, theme, labelX - 5, top() + 1, b.right() - labelX + 5, full() - 3,
+                Marks.focusRingInside(out, theme, labelX - 5, top() + 1, edge - labelX + 5, full() - 3,
                         theme.number(ThemeTokens.RADIUS, 3));
             }
         }
@@ -2678,6 +2735,8 @@ public final class SettingsPage {
         private boolean half;
         /** The first of two settings under each other on a narrow screen: the branch goes on. */
         private boolean stacked;
+        /** One of two settings that share a row, which draws the block's well for both. */
+        private boolean paired;
 
         SettingRow(SettingsCatalog.Row model, boolean featureRow, boolean openable, boolean chevron, boolean nested,
                 boolean last, java.util.function.Supplier<Float> height) {
@@ -2799,9 +2858,9 @@ public final class SettingsPage {
         private float labelX() {
             Rect b = bounds();
             if (!nested) {
-                return b.x() + (featureRow ? 6 : GUIDE_RESULT + BRANCH + 6);
+                return b.x() + (featureRow ? 6 : optionAt(false));
             }
-            return b.x() + (half ? HALF_GAP : featureRow ? INDENT_FEATURE : INDENT_OPTION);
+            return b.x() + (half ? HALF_GAP : featureRow ? INDENT_FEATURE : optionAt(true));
         }
 
         @Override
@@ -2920,7 +2979,13 @@ public final class SettingsPage {
             if (nested && !half) {
                 guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
             }
-            if (!featureRow && !half) {
+            boolean block = blocks();
+            float blockX = b.x() + (nested ? BLOCK_AT : 0);
+            boolean joined = block && featureRow && leads(key());
+            if (block && !featureRow && !paired) {
+                well(out, theme, blockX, b.y(), b.right(), b.height(), last);
+            }
+            if (!block && !featureRow && !half) {
                 // The branch: down from the feature, across to this setting, and no further after the last one.
                 float x = b.x() + (nested ? GUIDE_FEATURE : GUIDE_RESULT);
                 float across = Math.round(lineTop() + ROW_HEIGHT / 2);
@@ -2943,9 +3008,19 @@ public final class SettingsPage {
             } else if (feel.light() > 0.02f) {
                 float before = out.fade(1);
                 out.fade(before * feel.light());
-                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1, b.right() - fillX, rowH - 1, 1,
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1,
+                        b.right() - fillX - (block && !featureRow ? 3 : 0), rowH - 1, 1,
                         sink, theme.color(ThemeTokens.SURFACE_HOVER));
                 out.fade(before);
+            }
+            if (joined) {
+                float foot = top + rowH;
+                if (!Surfaces.blocky(theme)) {
+                    out.strokeRect(blockX, top, b.right() - blockX, rowH + 1, 1, 0, theme.color(ThemeTokens.BORDER));
+                }
+                if (b.bottom() > foot) {
+                    well(out, theme, blockX, foot, b.right(), b.bottom() - foot, false);
+                }
             }
             float labelX = labelX();
             float room = control.bounds().x() - 8 - (changed() ? 16 : 0) - labelX;

@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.HighContrast;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
@@ -95,6 +97,13 @@ public final class Appearance {
     public static final Setting<Boolean> TITLE_REALMS = Setting.toggle("appearance.style.title_realms", false);
 
     /**
+     * How the title screen's buttons stand (round 17): in a column on the left, side by side along the bottom, or as
+     * large words without a face.
+     */
+    public static final Setting<String> TITLE_BUTTONS = Setting.choice("appearance.style.title_buttons", "column", "column",
+            "row", "words").onlyIf(VANILLA_MENUS);
+
+    /**
      * Our look on the player inventory and vanilla containers (9.4). Off keeps their vanilla
      * textures while SkyBlock chest menus keep ours (Lite).
      */
@@ -106,7 +115,7 @@ public final class Appearance {
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN,
             AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
-            TITLE_REALMS, TITLE_HYPIXEL, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
+            TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
     /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
@@ -137,7 +146,8 @@ public final class Appearance {
             apply.run();
             applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
-                if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS) {
+                if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS
+                        && setting != AlertCenter.CARDS && setting != TITLE_BUTTONS) {
                     context.own(settings.onChange(setting, value -> apply.run()));
                 }
             }

@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.alert.NewsRoll;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
@@ -45,6 +46,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -105,6 +107,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
     private final ElementLayout previewLayout;
     private final ErrorSink errors;
+    private final TextMeasurer measurer;
     private final ClientThread clientThread;
     private final Map<Id, Slot> slots = new LinkedHashMap<>();
     private final List<Slot> order = new ArrayList<>();
@@ -168,6 +171,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                       ClientThread clientThread, AnimationClock clock) {
         this.clock = clock;
         this.values = Objects.requireNonNull(values);
+        this.measurer = Objects.requireNonNull(measurer);
         this.layout = Objects.requireNonNull(layout);
         this.compactLayouts = new ElementLayout[Ui.DEFAULT_ROWS + 1];
         for (int rows = 1; rows <= Ui.DEFAULT_ROWS; rows++) {
@@ -433,6 +437,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** The pop-ups at the top right. */
     private static final Id NEWS = Id.of("sbu.alert.toast");
+    private final NewsRoll newsRoll = new NewsRoll();
+    private BooleanSupplier newsUnrolls = () -> false;
+
+    /** Whether small notices unroll from the edge instead of standing as cards. */
+    public void setNewsUnrolls(BooleanSupplier unrolls) {
+        newsUnrolls = Objects.requireNonNull(unrolls);
+    }
 
     /**
      * Alert banners, lines and toasts stay where they are in focus mode: a playtest step often
@@ -729,6 +740,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.glideY.animateTo(slot.drawY, glide, GLIDE);
             slot.shownWidth.animateTo(slot.size.width(), glide, GLIDE);
             slot.shownHeight.animateTo(slot.size.height(), glide, GLIDE);
+        }
+        if (slot.widget.id().equals(NEWS) && newsUnrolls.getAsBoolean() && (!want || newsRoll.paint(painter, slot.drawList,
+                values, measurer, theme, clock, space.toGui(slot.drawX), space.toGui(slot.drawY), space.factor() * slot.scale,
+                slot.size.width(), space.guiWidth()))) {
+            return; // the blocks have their own way in and out
         }
         boolean ghost = slot.drawList.isEmpty();
         DrawList list = ghost ? slot.ghostList : slot.drawList;

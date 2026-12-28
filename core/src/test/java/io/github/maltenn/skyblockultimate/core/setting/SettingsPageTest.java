@@ -711,6 +711,27 @@ class SettingsPageTest {
         root.render(new RecordingPainter());
     }
 
+    /** "One block" changes how the rows are drawn and how far in they stand, never what is there or what a click does. */
+    @Test
+    void aFeatureAndItsSettingsCanBeOneBlock() {
+        store.set(SettingsPage.ROWS, "block");
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "big.card");
+        UiRoot root = open(page, 480, 270);
+        assertEquals("big.card", page.openFeature());
+        assertEquals(9, page.rows().size());
+        Toggle t0 = toggle(page, "t0");
+        Toggle t1 = toggle(page, "t1");
+        root.layout();
+        assertEquals(t0.bounds().y(), t1.bounds().y());
+        assertTrue(t0.bounds().right() < t1.bounds().x());
+        click(root, t0.parent().bounds().x() + 30, t0.bounds().centerY());
+        assertEquals(true, store.get(Setting.toggle("big.card.t0", false)));
+        root.render(new RecordingPainter());
+        // While it is open, the choice can be changed.
+        store.set(SettingsPage.ROWS, "branch");
+        root.render(new RecordingPainter());
+    }
+
     @Test
     void fineTuningOpensBehindOneRow() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "big.tuned");

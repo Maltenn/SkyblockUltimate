@@ -30,3 +30,12 @@ big chat text > appearance.chat
 accessibility > appearance.chat
 compact tab list > appearance.game_ui
 hide tab section > appearance.game_ui
+tab list design > appearance.game_ui
+three numbers > appearance.game_ui
+boss bar design > appearance.game_ui
+turn on popups > appearance.style
+small notices > appearance.style
+toast notifications > appearance.style
+settings rows > appearance.style
+title screen buttons > appearance.style
+main menu layout > appearance.style

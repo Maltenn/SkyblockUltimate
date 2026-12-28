@@ -18,32 +18,34 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * the side and on its name, on an 80 % panel. {@link TabListStyle} draws the rows.
  */
 final class TabHalves {
-    private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
-    private static final int PAD = 7;
-    private static final int EDGE = 2;
-    private static final int INSET = 6;
-    private static final int GROUP_GAP = 6;
+    static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
+    static final int PAD = 7;
+    static final int EDGE = 2;
+    static final int INSET = 6;
+    static final int GROUP_GAP = 6;
     /** How wide the sheet was drawn last, for the game test. */
     static float drawnWidth;
-    private static final int COLUMN_GAP = 10;
+    static final int COLUMN_GAP = 10;
     /** The narrow list (the player's choice): columns closer together and no wider than what they say. */
-    private static final int COLUMN_GAP_NARROW = 6;
+    static final int COLUMN_GAP_NARROW = 6;
     private static final int MIN_COLUMN_NARROW = 60;
     private static final int STRIP_PAD = 4;
     private static final int STRIP_GAP = 12;
-    private static final int PANEL_ALPHA = 204;
+    static final int PANEL_ALPHA = 204;
     private static final int MIN_COLUMN = 110;
     private static final int BAR = 30;
     private static final int BAR_GAP = 5;
     /** One colour per group, in order, so neighbours differ; the players keep the quiet one. */
     private static final int[] COLOURS = {0xFFFF9F6B, 0xFF7BE88F, 0xFFFFD27A, 0xFF8FE6FF, 0xFFB58CFF, 0xFFFF8A94, 0xFFC98D4E};
     private static final int PLAYERS = 0xFFAEB3DC;
+    /** The place's name where it stands as a heading. */
+    static final int PLACE = 0xFF7BE88F;
 
     private TabHalves() {
     }
 
     /** A group ready to draw. */
-    private record Block(String title, String value, int colour, List<TabListStyle.Row> rows) {
+    record Block(String title, String value, int colour, List<TabListStyle.Row> rows) {
         int height(int line) {
             int height = line + 1;
             for (TabListStyle.Row row : rows) {
@@ -127,7 +129,16 @@ final class TabHalves {
         return true;
     }
 
-    private static List<Block> blocks(List<TabSheet.Group> groups, IntFunction<TabListStyle.Row> rows) {
+    /** The colour of the group at this index, the same one {@link #blocks} gives it. */
+    static int colour(List<TabSheet.Group> groups, int index) {
+        int others = 0;
+        for (int i = 0; i < index; i++) {
+            others += groups.get(i).part() == TabSheet.Part.PLAYERS ? 0 : 1;
+        }
+        return COLOURS[others % COLOURS.length];
+    }
+
+    static List<Block> blocks(List<TabSheet.Group> groups, IntFunction<TabListStyle.Row> rows) {
         List<Block> out = new ArrayList<>();
         int colour = 0;
         for (TabSheet.Group group : groups) {
@@ -183,7 +194,7 @@ final class TabHalves {
         return new Layout(line, left, right, leftColumn, widths, stripHeight, (float) Math.ceil(width), content + 2 * PAD, gap);
     }
 
-    private static int height(List<Block> column, int line) {
+    static int height(List<Block> column, int line) {
         int height = 0;
         for (Block block : column) {
             height += block.height(line) + (height > 0 ? GROUP_GAP : 0);
@@ -230,7 +241,7 @@ final class TabHalves {
     }
 
     /** The groups in reading order over {@code columns} columns, about equally tall. */
-    private static List<List<Block>> flow(List<Block> groups, int line, int columns) {
+    static List<List<Block>> flow(List<Block> groups, int line, int columns) {
         List<List<Block>> out = new ArrayList<>();
         int left = height(groups, line);
         int next = 0;
@@ -252,7 +263,7 @@ final class TabHalves {
         return out;
     }
 
-    private static void column(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, List<Block> blocks,
+    static void column(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, List<Block> blocks,
             float x, float y, float width, int line) {
         for (Block block : blocks) {
             int height = block.height(line);
