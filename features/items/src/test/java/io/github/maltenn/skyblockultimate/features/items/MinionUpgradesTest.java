@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.ArrayList;
@@ -162,6 +163,26 @@ class MinionUpgradesTest {
         var u = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
         assertTrue(u.coins().isEmpty());
         assertEquals(Map.of("DIAMOND", 160L), u.buy());
+    }
+
+    /** "Buy" is a word for a profile with a market. Where nothing has a price the card says what is missing. */
+    @Test
+    void withoutAPriceTheCardSaysNeedsNotBuy() {
+        var icon = new CraftedMinions.Icon("Diamond Minion", new java.util.TreeSet<>(List.of(1)),
+                new java.util.TreeSet<>(List.of(1, 2)));
+        prices.bazaar("DIAMOND", 8, 7);
+        var market = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(market.coins().isPresent());
+        var bought = market.buy().entrySet().iterator().next();
+        String card = MinionCards.hover(icon, Optional.of(market), 0, id -> id, true).toString();
+        assertTrue(card.contains(Ui.row("Buy", bought.getKey() + " ×" + bought.getValue()).toString()), card);
+        prices.valuation(Valuation.NPC);
+        var own = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
+        assertTrue(own.coins().isEmpty());
+        var missing = own.buy().entrySet().iterator().next();
+        card = MinionCards.hover(icon, Optional.of(own), 0, id -> id, true).toString();
+        assertTrue(card.contains(Ui.row("Needs", missing.getKey() + " ×" + missing.getValue()).toString()), card);
+        assertFalse(card.contains(Ui.row("Buy", missing.getKey() + " ×" + missing.getValue()).toString()), card);
     }
 
     @Test

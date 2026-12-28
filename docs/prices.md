@@ -3239,7 +3239,7 @@ to refresh. Tier XII is treated as an NPC exchange and excluded from the craft r
 
 In **Crafted Minions**, each recognized icon shows its first uncrafted tier or a green ✔.
 Hover for crafted ranges, the recipe's materials, how many you hold and what the rest costs now.
-Hold Shift to see what to buy and the storage gain. Every tier is priced from the first look, opened before or not:
+Hold Shift to see what to buy (**Buy**; **Needs** while the upgrade has no price, as on Ironman) and the storage gain. Every tier is priced from the first look, opened before or not:
 
 - Recipes come from the mod's catalogue (NotEnoughUpdates-REPO, see [Recipe viewers](#recipe-viewers-921-itemsrecipes)).
 - Items in sacks and inventory are free, also in a lower form: 1,600 cobblestone counts as 10
