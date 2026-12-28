@@ -132,7 +132,6 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 107 | zealot-next-eye | The Zealots card counts with the pity rule: average kills to the next eye instead of 1 in 420. features/combat. Brief: zealot-next-eye.md | #1562 | done: PR #1564 |
 | 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
-| 110 | discord-dev-role | The Discord to-do commands and `/review` buttons work only for the Developer role, checked in the Worker (Marc, 2026-12-28). tools/discord. Brief: discord-dev-role.md | #1582 | codex |
 
 ## Milestones
 
@@ -196,6 +195,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-28 13:32: discord-dev-role (#1582) dropped, not to be harvested: the same limit is already built and tested by the session that has #1578. Everything in #1578 (Discord commands, party voice, prices) belongs to that session, #1577 and #1580 to two others; the manager takes no part of them. The unused change is kept in `G:\sbu-manager\workers\discord-dev-role\unused.patch`.
 - 2026-12-28 13:35: nothing to land, no open PR. Marc's answers of today freed work: the unblocked parity rows (carry tracker, farming keys, visitor guard) are in batch 13 (#1577) of another session, so the manager leaves them. Started discord-dev-role (#1582, Codex), the ready part of #1578; its voice part needs Discord's gateway and a design, its price part belongs to the data repository.
 - 2026-12-27 13:05: PR #1564 merged: zealot-next-eye (#1562) and prestige-or-buy (#1563; the manager put the essence and teeth back on a line of their own at ten stars). PR #1566 merged: flash-own-calls (#1565, a leftover of the paper sessions), started and landed in this run. All three Codex. Local gates (15,437 tests for the first), GitHub CI and its client game test green; nothing played live. No row is ready now. 618 parity features merged.
 - 2026-12-27 12:05: nothing to land, no open PR. Batch 10 (PR #1559) merged by its own session; its studies left two small gaps that can be built now. Started zealot-next-eye (#1562) and prestige-or-buy (#1563), both Codex. Its other leftovers wait: the best next minion (second drops missing), a screen for a second SkyBlock mod (no 26.4 build of the big two), dragons and Voidgloom, Bingo community goals (both need a look in the game).
