@@ -335,15 +335,34 @@ class NewMobTypesTest {
 
     @Test
     void whatNeedsAHigherLevelComesLast() {
-        var types = Set.of(MobType.ENDER, MobType.INFERNAL, MobType.ANIMAL, MobType.TIMID);
-        assertEquals(List.of(MobType.ANIMAL, MobType.ENDER, MobType.TIMID, MobType.INFERNAL),
+        var types = Set.of(MobType.ENDER, MobType.INFERNAL, MobType.UNDEAD, MobType.ARTHROPOD);
+        assertEquals(List.of(MobType.UNDEAD, MobType.ARTHROPOD, MobType.ENDER, MobType.INFERNAL),
                 TypeSpot.of(types, 0).stream().map(TypeSpot::type).toList());
         var early = TypeSpot.of(types, 8);
-        assertEquals(List.of(MobType.ANIMAL, MobType.TIMID, MobType.ENDER, MobType.INFERNAL),
+        assertEquals(List.of(MobType.UNDEAD, MobType.ARTHROPOD, MobType.ENDER, MobType.INFERNAL),
                 early.stream().map(TypeSpot::type).toList());
         assertEquals("The End, Combat XII", early.get(2).where(8));
         assertEquals("Enderman · The End", early.get(2).where(12));
         for (MobType type : MobType.values()) assertEquals(1, TypeSpot.of(Set.of(type), 60).size(), type.id());
+    }
+
+    /** Six rows fit beside the menu: they are the ones a player can surely do now. */
+    @Test
+    void whatThePlayerCanSurelyReachComesFirstAndEventsLast() {
+        var all = Set.of(MobType.values());
+        var order = TypeSpot.of(all, 12).stream().map(TypeSpot::type).toList();
+        assertEquals(List.of(MobType.UNDEAD, MobType.AQUATIC, MobType.ARTHROPOD, MobType.SKELETAL, MobType.CONSTRUCT,
+                MobType.ENDER, MobType.WITHER), order.subList(0, 7));
+        assertEquals(List.of(MobType.FROZEN, MobType.SPOOKY, MobType.MYTHOLOGICAL), order.subList(22, 25));
+        // Dwarven Mines, Galatea and the Barn ask for what we do not read, the Crimson Isle for Combat XXII.
+        assertTrue(order.indexOf(MobType.ANIMAL) < order.indexOf(MobType.INFERNAL));
+        assertTrue(order.indexOf(MobType.HUMANOID) > order.indexOf(MobType.WITHER));
+        assertTrue(order.indexOf(MobType.MAGMATIC) > order.indexOf(MobType.AIRBORNE));
+        // Without a known level the End is not sure, the Hub and Combat I are.
+        assertEquals(List.of(MobType.UNDEAD, MobType.AQUATIC, MobType.ARTHROPOD, MobType.SKELETAL, MobType.CONSTRUCT),
+                TypeSpot.of(all, 0).stream().map(TypeSpot::type).toList().subList(0, 5));
+        // A player in the End: the Crimson Isle's Blaze is sure at Combat XXII.
+        assertEquals(MobType.INFERNAL, TypeSpot.of(all, 22).get(7).type());
     }
 
     private void combat(int level) {
