@@ -601,6 +601,8 @@ An open chest needs both reward and reroll buttons. Its stacks use item price ke
 Books, shards and essence have dedicated keys. Spirit uses the cheaper of Epic and
 Legendary because colour is unavailable. Missing quotes on known unsold drops show
 `not sold`. Other unknown drops give `at least`, unknown costs give `not known`.
+Drops count after their fees (experimental `api.price.SaleFees`: the Bazaar tax, or listing and collecting at the
+Auction House), keys and feathers at their whole price.
 Only complete positive profits can win. Cheaper openings win ties. The second tint
 requires enough profit to cover a Dungeon Chest Key plus the chosen margin. Once a
 chest is claimed, all remaining costs include one key. No clicks or chat are sent.
