@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillXp;
 import java.util.ArrayList;
@@ -130,7 +129,7 @@ final class SkillGoals implements ModCommands.Command, MenuPanels.Provider, Menu
             rows.add(button("−1 level", () -> set(skill, goal - 1)));
         }
         rows.add(button("Remove", () -> remove(skill)));
-        return Ui.card(Ui.header("Goal", Ui.value("Level " + goal, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Goal", Ui.value("Level " + goal)), rows);
     }
 
     private Element button(String text, Runnable action) {

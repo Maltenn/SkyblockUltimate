@@ -283,7 +283,7 @@ public final class HelmetLedger implements Feature {
         for (Row row : sheet.rows()) {
             String amounts = (row.doubled() > 0 ? "+" + row.doubled() : "")
                     + (row.doubled() > 0 && row.deleted() > 0 ? " " : "") + (row.deleted() > 0 ? "−" + row.deleted() : "");
-            lines.add(Ui.row(row.name(), amounts + " · " + (row.price().isEmpty() ? "No price" : signed(row.net()))));
+            lines.add(Ui.columns(row.name(), Ui.value(amounts), Ui.value(row.price().isEmpty() ? "No price" : signed(row.net()))));
         }
         if (sheet.priced() && sheet.unpriced() > 0) {
             lines.add(Ui.row("No price", sheet.unpriced() + (sheet.unpriced() == 1 ? " item" : " items")));

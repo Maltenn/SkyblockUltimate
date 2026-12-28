@@ -261,7 +261,7 @@ public final class IslandBeacon implements Feature {
         return switch (values.get(STATE).orElse("")) {
             case "empty" -> Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER));
             case "low" -> Ui.card(Ui.row("Beacon", time + " left", Tone.WARNING));
-            case "active" -> Ui.card(Ui.row("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
+            case "active" -> Ui.card(Ui.keyRow("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
                     ? values.get(STAT).map(text -> " · " + text.replaceAll("[\\p{So}\\p{Co}] ?", "")).orElse("") : ""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };

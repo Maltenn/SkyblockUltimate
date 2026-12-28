@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -50,7 +51,7 @@ public final class LocalTime implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.local_time")
                 .name("Local time").hiddenByDefault().show(Show.ALWAYS).rows(1)
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4))
-                .content(reader -> reader.get(LOCAL).map(time -> Ui.card(Ui.itemRow("clock", "Time", time)))
+                .content(reader -> reader.get(LOCAL).map(time -> Ui.card(Ui.keyItemRow("clock", "Time", time, Tone.NEUTRAL)))
                         .orElse(Element.EMPTY))
                 .preview(LOCAL, "22:41").build()));
     }

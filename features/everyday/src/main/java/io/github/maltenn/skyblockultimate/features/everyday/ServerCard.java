@@ -24,8 +24,11 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
         };
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Time here", here == 0 ? "0m" : SkyblockCalendar.countdown(here * 60)));
+        if (expanded && rows.size() > 1) lines.add(Ui.columnNames("last there", "stayed"));
         for (Row row : rows) {
-            lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · stayed " + row.stay : "")));
+            Element ago = Ui.value(row.ago + " ago");
+            lines.add(expanded ? Ui.columns(row.name, ago, Ui.value((rows.size() > 1 ? "" : "stayed ") + row.stay))
+                    : Ui.columns(row.name, ago));
         }
         return Ui.card(Ui.header("Server", badge), lines);
     }

@@ -535,7 +535,7 @@ public final class BankInterest implements Feature {
                     + " for " + Format.shortNumber(r.get(DEPOSIT).orElse(0L)), Tone.SUCCESS));
             if (expected != null) rows.add(Ui.row("Next payout", Format.shortNumber(expected)));
         } else {
-            rows.add(Ui.itemRow(CoinTracker.COIN_ICON, next, expected == null ? "" : Format.shortNumber(expected),
+            rows.add(Ui.keyItemRow(CoinTracker.COIN_ICON, next, expected == null ? "" : Format.shortNumber(expected),
                     Tone.NEUTRAL));
         }
         r.get(LOSS).ifPresent(n -> rows.add(Ui.row("Lost on death", Format.shortNumber(n), Tone.WARNING)));

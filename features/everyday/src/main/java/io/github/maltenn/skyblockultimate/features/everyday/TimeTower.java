@@ -260,7 +260,7 @@ public final class TimeTower implements Feature {
             case "active" -> Ui.card(Ui.row("Time Tower", duration(values.get(ACTIVE).orElseThrow()) + " left", Tone.SUCCESS));
             case "full" -> Ui.card(Ui.row("Time Tower", count + " charges · full", Tone.WARNING));
             case "ready" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.SUCCESS));
-            case "charging" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.NEUTRAL));
+            case "charging" -> Ui.card(Ui.keyRow("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };
     }

@@ -190,7 +190,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         if (open.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         for (var entry : open.subList(0, Math.min(PANEL_ROWS, open.size()))) {
-            rows.add(Ui.row(entry.nextName(), left(entry, entry.goal()) + " · " + percent(entry.share())));
+            rows.add(Ui.columns(entry.nextName(), Ui.value(left(entry, entry.goal())), Ui.value(percent(entry.share()))));
         }
         if (open.size() > PANEL_ROWS) rows.add(Ui.hint("+" + (open.size() - PANEL_ROWS) + " more"));
         return Ui.card(Ui.header("Closest tiers"), rows);

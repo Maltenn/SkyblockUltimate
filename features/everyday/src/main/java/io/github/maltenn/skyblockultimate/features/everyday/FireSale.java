@@ -192,7 +192,7 @@ public final class FireSale implements Feature {
 
     private record Card(List<Stock> stocks, long extra, String countdown, long minutes) {
         Element draw() {
-            if (!countdown.isEmpty()) return Ui.card(Ui.row("Fire Sale", countdown));
+            if (!countdown.isEmpty()) return Ui.card(Ui.keyRow("Fire Sale", countdown));
             List<Element> rows = new ArrayList<>();
             for (Stock stock : stocks) {
                 rows.add(Ui.row(stock.item(), stock.left().isPresent()
