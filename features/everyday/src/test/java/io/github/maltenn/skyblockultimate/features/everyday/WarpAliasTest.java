@@ -106,6 +106,12 @@ class WarpAliasTest {
         assertEquals(WarpScrolls.of("warp crypt"), WarpScrolls.of("travel crypt"));
     }
 
+    /** It is in no chest below Infernal, so a player of the lower tiers must not wait for it there. */
+    @Test void theKuudraScrollNamesItsTierAndItsChance() {
+        assertEquals("Kuudra needs its Travel Scroll: 30M \u00b7 paid chest of Infernal Kuudra, about 1 in 125 \u00b7 MVP+",
+                line("kuudra", 30_000_000));
+    }
+
     @Test void everyRowIsWhole() {
         assertTrue(WarpScrolls.rows().size() > 80, "all rows were read");
         for (var row : WarpScrolls.rows().entrySet()) {
