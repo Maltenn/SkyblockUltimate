@@ -113,9 +113,9 @@ class ChatFilterCountsTest {
                 && row.feature().id().equals(FILTER)));
         var options = catalog.rows("").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
-        assertEquals(106, options.size());
+        assertEquals(123, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
-        assertEquals(8, SettingsCatalog.split(options).main().size());
+        assertEquals(9, SettingsCatalog.split(options).main().size());
     }
 
     @Test

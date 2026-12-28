@@ -402,7 +402,7 @@
   "skyblockultimate.setting.everyday.chat_confirm.requeue": "Play again offers",
   "skyblockultimate.setting.everyday.chat_confirm.ignore": "Leave out offers with these words",
   "skyblockultimate.setting.everyday.chat_confirm.ignore.desc": "Words with commas between them.",
-  "skyblockultimate.feature.everyday.chat_filter.words": "spam annoying clean stop mute block remove clutter disable server stop chat spam boop chat hider",
+  "skyblockultimate.feature.everyday.chat_filter.words": "spam annoying clean stop mute block remove clutter disable server stop chat spam boop chat hider repeated same message over and over duplicate",
   "skyblockultimate.setting.everyday.chat_filter.preset": "Quick choice",
   "skyblockultimate.setting.everyday.chat_filter.preset.desc": "Quiet hides ten kinds: warps, lobby joins, kill combos, store ads, Watchdog and more.",
   "skyblockultimate.choice.everyday.chat_filter.preset.off": "Only my own choices",

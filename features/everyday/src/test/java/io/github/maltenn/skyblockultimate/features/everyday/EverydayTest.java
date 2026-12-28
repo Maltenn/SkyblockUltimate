@@ -344,6 +344,7 @@ class EverydayTest {
     void theFishingFestivalFollowsMarinasPerk() {
         now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 1)).minusSeconds(90);
         start();
+        harness.kernel().settings().set(Setting.toggle("everyday.event_timers.remind.fishing_festival", false), true);
         var seconds = EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL);
         var active = EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL);
         assertEquals(Optional.empty(), values.get(seconds));
@@ -491,6 +492,7 @@ class EverydayTest {
         String profile = "00000000-0000-0000-0000-000000000001";
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
+        remindOfEvents();
         List<Map<String, Object>> soon = new ArrayList<>();
         List<Map<String, Object>> started = new ArrayList<>();
         harness.services().triggers().listen(Id.of("event.starting_soon"), soon::add);
