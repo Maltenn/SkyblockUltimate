@@ -3748,7 +3748,8 @@ The [crafting helper](#manual-crafting-guide) names the same price for a missing
 Orders bid 0.1 above the highest bid. An ≈ marks a fallback to the sell quote plus 0.1
 or the instant price. AH uses clean BIN where available, then lowest BIN. Forge and Gather
 have no price. Missing prices suppress the affected total. NPC valuation on Ironman,
-Stranded and Bingo hides coins. Hold the HUD details key for target batches, missing parts,
+Stranded and Bingo hides coins. Without prices a plan (`RecipePlan`, also for minion upgrades) never asks for a block to take the
+material out of it: ten Wheat stay ten Wheat, not two Hay Bales. Blocks you hold are still opened. Hold the HUD details key for target batches, missing parts,
 finished-item savings, both totals for the selected basket, savings and missing prices.
 Standard HUD row limits apply.
 
