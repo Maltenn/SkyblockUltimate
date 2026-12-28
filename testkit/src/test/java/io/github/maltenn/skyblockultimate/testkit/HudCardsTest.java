@@ -76,7 +76,8 @@ class HudCardsTest {
             if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
                     && !BARE.contains(id.value())
                     && !Ui.isSlots(card) // its slots are its panel, as see-through as the player asked for
-                    && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style()))) {
+                    && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.background().equals(box.style().background())
+                            && BoxStyle.HUD_PANEL.border().equals(box.style().border()))) { // its room may be its own
                 bad.add(id.value());
             }
         });
