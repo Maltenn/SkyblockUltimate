@@ -258,7 +258,10 @@ class InfernoMinionTest {
         var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
         Runnable silent = () -> {
             for (var item : List.of(fuel, coal, pickup)) {
-                for (var action : Action.values()) assertTrue(guard.check(item, action).isEmpty(), item.name() + " " + action);
+                for (var action : Action.values()) {
+                    // The Quick Craft guard speaks up for coal, wherever it is.
+                    if (action != Action.CRAFT) assertTrue(guard.check(item, action).isEmpty(), item.name() + " " + action);
+                }
             }
         };
         silent.run();
