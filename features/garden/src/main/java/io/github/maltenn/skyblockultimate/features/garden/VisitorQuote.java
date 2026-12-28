@@ -59,13 +59,31 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         }
     }
 
-    /** What the Bazaar and the Auction House keep of a sale. */
-    record Fees(long tax, double claim) {
-        /** For a tracker: what was earned counts at its price, as in every other tracker. Only a choice counts after fees. */
-        static final Fees AT_PRICE = new Fees(-1, 0);
+    /**
+     * What the Bazaar and the Auction House keep of a sale.
+     *
+     * @param gardenLevel the player's Garden level, 0 if nobody read it yet
+     */
+    record Fees(long tax, double claim, long gardenLevel) {
+        /** Jeff's quest Gearing Up opens the Garden Chips in SkyMart at Garden IV: docs/game/guides/garden.md. */
+        static final long CHIPS_FROM = 4;
+
+        Fees(long tax, double claim) {
+            this(tax, claim, 0);
+        }
 
         static Fees of(ValueReader values) {
-            return new Fees(BazaarTax.points(values), AuctionFees.claimRate(values));
+            return new Fees(BazaarTax.points(values), AuctionFees.claimRate(values), values.get(GardenLevel.LEVEL).orElse(0L));
+        }
+
+        /** For a tracker: what was earned counts at its price, as in every other tracker. Only a choice counts after fees. */
+        static Fees atPrice(ValueReader values) {
+            return new Fees(-1, 0, values.get(GardenLevel.LEVEL).orElse(0L));
+        }
+
+        /** Whether SkyMart sells this yet. An unknown level changes nothing. */
+        boolean sold(String key) {
+            return gardenLevel <= 0 || gardenLevel >= CHIPS_FROM || !key.endsWith("_GARDEN_CHIP");
         }
 
         OptionalDouble sale(Prices prices, String key, long count) {
@@ -81,6 +99,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
     static Optional<Exchange> best(Prices prices, Fees fees) {
         Exchange best = null;
         for (Purchase purchase : SHOP) {
+            if (!fees.sold(purchase.key())) continue;
             var value = fees.sale(prices, purchase.key(), 1);
             if (value.isEmpty()) {
                 var id = prices.idForName(purchase.name());

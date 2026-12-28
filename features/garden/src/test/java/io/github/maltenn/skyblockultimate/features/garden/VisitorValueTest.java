@@ -234,6 +234,18 @@ class VisitorValueTest {
         assertEquals(12_000, values.get(VisitorValue.PROFIT).orElseThrow());
     }
 
+    /** Jeff opens the chips at Garden IV (garden.md). Before that, Brass on Ironman buys nothing an NPC pays for. */
+    @Test
+    void chipsCountOnlyOnceTheyAreSold() {
+        harness.prices().valuation(Valuation.NPC).npc("SKYMART_BROCHURE", 1).npc("LARGE_WALNUT", 1)
+                .npc("SOWLEDGE_GARDEN_CHIP", 100_000).npc("CROPSHOT_GARDEN_CHIP", 250_000);
+        assertEquals(500, VisitorQuote.best(harness.prices(), new VisitorQuote.Fees(0, 0, 4)).orElseThrow().rate());
+        assertEquals(500, VisitorQuote.best(harness.prices(), FREE).orElseThrow().rate(), "level not read: as before");
+        var early = VisitorQuote.best(harness.prices(), new VisitorQuote.Fees(0, 0, 3)).orElseThrow();
+        assertEquals("SkyMart Brochure", early.item());
+        assertEquals(.01, early.rate(), 1e-9);
+    }
+
     /** A first visit counts for the milestones and Green Thumb for good, so a loss in coins is no reason to refuse. */
     @Test
     void noRedOnAVisitorNeverServedBefore() {
