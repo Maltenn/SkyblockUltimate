@@ -229,8 +229,10 @@ public final class HotmCost implements Feature {
         int left = plan.known() ? plan.remaining().size() : 0;
         String currency = next == null ? "" : next.currency();
         String affords = plan.affordable(balances);
-        // A locked perk may still need a tier or the perk before it, so a spare token alone does not buy it.
-        boolean affordable = left > 0 && !plan.paid().isEmpty() && !affords.equals("?") && !affords.equals("0");
+        // A locked perk may still need a tier or the perk before it, so a spare token alone does not buy it,
+        // unless its menu says that a click unlocks it.
+        boolean affordable = left > 0 && (!plan.paid().isEmpty() || plan.unlockable())
+                && !affords.equals("?") && !affords.equals("0");
         if (next != null) {
             rows.add(Ui.row("Next level", amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
                     : affordable ? Tone.SUCCESS : Tone.NEUTRAL));

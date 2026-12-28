@@ -92,7 +92,12 @@ final class HotmCosts {
         };
     }
 
-    record Plan(String name, boolean known, List<Cost> paid, List<Cost> remaining, String mismatch) {
+    /** @param unlockable the perk is locked and its menu says that a click with a token unlocks it */
+    record Plan(String name, boolean known, List<Cost> paid, List<Cost> remaining, String mismatch, boolean unlockable) {
+        Plan(String name, boolean known, List<Cost> paid, List<Cost> remaining, String mismatch) {
+            this(name, known, paid, remaining, mismatch, false);
+        }
+
         Cost next() {
             return remaining.isEmpty() ? null : remaining.getFirst();
         }
@@ -171,7 +176,8 @@ final class HotmCosts {
                 steps = List.copyOf(steps);
             }
         }
-        return new Plan(name, true, steps.subList(0, level), steps.subList(level, cap), mismatch);
+        return new Plan(name, true, steps.subList(0, level), steps.subList(level, cap), mismatch,
+                perk.state() == HotmPerk.State.LOCKED && perk.unlockable());
     }
 
     static String describe(Cost cost) {

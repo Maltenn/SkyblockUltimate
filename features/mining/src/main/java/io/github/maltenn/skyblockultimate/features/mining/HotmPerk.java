@@ -8,8 +8,16 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /** Plain menu text only. All patterns await a live recording, including bonus levels. */
-record HotmPerk(String name, int level, int max, State state, boolean selected, Cost cost) {
+/**
+ * @param unlockable a locked perk whose menu says that a click unlocks it, and names nothing that is still missing.
+ *                   Not saved: a perk read from a save never claims it.
+ */
+record HotmPerk(String name, int level, int max, State state, boolean selected, Cost cost, boolean unlockable) {
     enum State { ENABLED, DISABLED, LOCKED, UNKNOWN }
+
+    HotmPerk(String name, int level, int max, State state, boolean selected, Cost cost) {
+        this(name, level, max, state, selected, cost, false);
+    }
 
     record Cost(long amount, String currency) {
     }
@@ -79,6 +87,8 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
             State state = State.UNKNOWN;
             boolean chosen = false;
             boolean awaitingPrice = false;
+            boolean open = false;
+            boolean blocked = false;
             Cost paid = null;
             for (String raw : lore) {
                 String line = raw.strip();
@@ -99,6 +109,9 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
                     state = State.DISABLED;
                 } else if (locked.matches(line)) {
                     state = State.LOCKED;
+                    // Only this line says that a token is all it takes. Every other one names what is still missing.
+                    if (line.equals("Click to unlock!")) open = true;
+                    else blocked = true;
                 }
                 var header = cost.match(line);
                 if (header != null) {
@@ -114,7 +127,7 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
                     awaitingPrice = false;
                 }
             }
-            return new HotmPerk(name, rank, max, state, chosen, paid);
+            return new HotmPerk(name, rank, max, state, chosen, paid, state == State.LOCKED && open && !blocked);
         }
     }
 

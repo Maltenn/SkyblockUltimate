@@ -77,6 +77,15 @@ class HotmCostTest {
         String card = MiningTest.plain(HotmCost.hover(far, Map.of(HotmCosts.TOKEN, 1L, "Glacite Powder", 90_000L), 5));
         assertTrue(card.contains("Next level 1 Token"), card);
         assertFalse(card.contains("afford"), card);
+        // The menu itself offers the click: the token in hand buys it.
+        card = MiningTest.plain(HotmCost.hover(locked, Map.of(HotmCosts.TOKEN, 1L, "Mithril Powder", 27L), 5));
+        assertTrue(card.contains("You can afford 2 levels"), card);
+        assertFalse(MiningTest.plain(HotmCost.hover(locked, Map.of(HotmCosts.TOKEN, 0L), 5)).contains("afford"));
+        var both = HotmCosts.plan(HotmPerk.read("Mining Speed",
+                List.of("Requires Tier 5", "Click to unlock!", "Cost: 1 Token of the Mountain")));
+        assertFalse(MiningTest.plain(HotmCost.hover(both, Map.of(HotmCosts.TOKEN, 1L), 5)).contains("afford"));
+        var saved = HotmPerk.read("Mining Speed", List.of("Click to unlock!", "Cost: 1 Token of the Mountain"));
+        assertFalse(HotmPerk.restore(saved.name(), saved.saved()).unlockable(), "a save does not know it");
     }
 
     @Test
