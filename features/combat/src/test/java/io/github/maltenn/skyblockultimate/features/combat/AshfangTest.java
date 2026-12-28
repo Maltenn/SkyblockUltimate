@@ -148,7 +148,7 @@ class AshfangTest {
         now += 44_100;
         read(46, true);
         assertEquals(0, card().recallMs());
-        assertTrue(card().content().toString().contains("any moment"), "sources say 46 and 50 seconds");
+        assertTrue(AshfangCard.content(values).toString().contains("any moment"), "sources say 46 and 50 seconds");
         chat("    ASHFANG DOWN!");
         death(1, "Ashfang");
         assertTrue(limits.current().local().particles().isEmpty());
