@@ -13,8 +13,9 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
@@ -56,6 +57,9 @@ abstract class SheetScreen extends Screen {
     /** What the screen shows over the player's own settings now, never stored. */
     private Map<String, JsonElement> shown = Map.of();
     private int drawFailures;
+    private Rect cross = Rect.EMPTY;
+    /** The cross was pressed; letting go on it closes, so the screen behind never gets half a click. */
+    private boolean closing;
 
     /** A clickable area of this frame. */
     record Hit(Rect rect, Runnable action, String name) {
@@ -166,14 +170,53 @@ abstract class SheetScreen extends Screen {
 
     /** The way out at the top right, as on every sheet of ours ({@code CloseButton}). */
     final void cross(Painter out, Theme theme, Rect r) {
-        boolean hover = over(r);
-        if (hover) {
-            Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x() + 2, r.y() + 2, r.width() - 4, r.height() - 4, 0,
-                    theme.color(ThemeTokens.SURFACE_HOVER));
+        CloseButton.paint(out, theme, r, over(r));
+        cross = r;
+        hits.add(new Hit(r, () -> closing = true, "Close"));
+    }
+
+    /** The bar of every full screen of ours with the cross in it ({@link SheetFrame}), and the band of the foot. */
+    final void frame(Painter out, Theme theme, Rect s, String title, int count, float room) {
+        SheetFrame.paint(out, theme, measure, s, false, true, solid(theme), title, count == 0 ? "" : Integer.toString(count), room);
+        cross(out, theme, new Rect(s.right() - CloseButton.INSET - CloseButton.SIZE,
+                s.y() + (SheetFrame.BAR - CloseButton.SIZE) / 2, CloseButton.SIZE, CloseButton.SIZE));
+    }
+
+    /** One action of the foot. */
+    record Action(String label, boolean primary, Runnable run) {
+    }
+
+    /** The actions along the bottom: the usual ones left, Delete and the main one right. Returns the room between them. */
+    final Rect foot(Painter out, Theme theme, Rect s, List<Action> usual, List<Action> last) {
+        float y = s.bottom() - SheetFrame.FOOT + (SheetFrame.FOOT - SheetFrame.CONTROL) / 2;
+        float need = -5;
+        for (Action a : usual) need += footWidth(a) + 5;
+        for (Action a : last) need += footWidth(a) + 5;
+        int n = usual.size() + last.size();
+        float less = n == 0 ? 0 : (float) Math.clamp(Math.ceil((need - (s.width() - 2 * SheetFrame.PAD)) / n), 0, 12);
+        float x = s.x() + SheetFrame.PAD;
+        for (Action a : usual) {
+            footKey(out, theme, a, new Rect(x, y, footWidth(a) - less, SheetFrame.CONTROL));
+            x += footWidth(a) - less + 5;
         }
-        Marks.cross(out, Math.round(r.centerX() - 3.5f), Math.round(r.centerY() - 3.5f), 7,
-                theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
-        hits.add(new Hit(r, this::onClose, "Close"));
+        float right = s.right() - SheetFrame.PAD;
+        for (Action a : last.reversed()) {
+            float w = footWidth(a) - less;
+            footKey(out, theme, a, new Rect(right - w, y, w, SheetFrame.CONTROL));
+            right -= w + 5;
+        }
+        return new Rect(x + 3, y, Math.max(0, right - x - 3), SheetFrame.CONTROL);
+    }
+
+    private float footWidth(Action a) {
+        return Math.max(a.primary() ? 48 : 34, Math.round(measure.width(a.label(), TextStyle.MEDIUM)) + 16);
+    }
+
+    private void footKey(Painter out, Theme theme, Action a, Rect r) {
+        button(out, theme, a.label(), a.label(), r, a.primary(), () -> {
+            click(1);
+            a.run().run();
+        });
     }
 
     final boolean over(Rect r) {
@@ -229,6 +272,13 @@ abstract class SheetScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         feels.values().forEach(Feel::release);
+        if (closing) {
+            closing = false;
+            if (cross.contains((float) event.x(), (float) event.y())) {
+                onClose();
+            }
+            return true;
+        }
         return super.mouseReleased(event);
     }
 }

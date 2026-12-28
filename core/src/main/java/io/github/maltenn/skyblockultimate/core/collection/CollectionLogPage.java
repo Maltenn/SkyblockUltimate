@@ -13,12 +13,13 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Glide;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
-import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
@@ -76,11 +77,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     static final float MAX_W = 560;
     static final float MAX_H = 320;
-    static final float PAD = 8;
-    static final float BAR_H = 28;
-    private static final float FIELD_W = 150;
-    private static final float LEAST_FIELD = 64;
-    static final float TABS_H = 18;
+    static final float PAD = SheetFrame.PAD;
     static final float LIST_W = 150;
     static final float WIDEST_LIST = 180;
     static final float ROW_H = 20;
@@ -92,6 +89,9 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     private final TextField field = adopt(new TextField("Search", new TextEditState(32, c -> c >= ' '), this::typed)
             .hint("/").searchGlass());
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
+    private final TabRow tabs = adopt(new TabRow("Tab", List.of(), 0, this::openTab).noStop()
+            .tints(i -> full(i) ? ThemeTokens.SUCCESS : null));
     private java.util.function.Consumer<String> pin = key -> {};
     private Model shown = Model.EMPTY;
     private int tab;
@@ -108,9 +108,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     private double switchedAt = Double.NaN;
     private UiContext context;
     private float sheetFade = 1;
-    /** What moves: the open tab's line, the open source's bar, and both lists after a turn of the wheel. */
-    private Mover tabX;
-    private Mover tabWidth;
+    /** What moves: the open source's bar, and both lists after a turn of the wheel. */
     private Mover sourceY;
     private final Glide listGlide = new Glide();
     private final Glide gridGlide = new Glide();
@@ -141,7 +139,9 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         shown = next == null ? Model.EMPTY : next;
         tab = Math.clamp(tab, 0, Math.max(0, shown.tabs().size() - 1));
         source = Math.clamp(source, 0, Math.max(0, sources().size() - 1));
-        repaint();
+        tabs.tabs(shown.tabs().stream().map(Tab::name).toList());
+        showTab();
+        relayout();
     }
 
     public Model model() {
@@ -201,7 +201,25 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         source = 0;
         listScroll = 0;
         sourceY = null; // another list: its bar is where it is
+        showTab();
         switched();
+    }
+
+    /** A click on a tab, also on the open one: the search's scroll goes with the search. */
+    private void openTab(int index) {
+        if (!query.isEmpty()) setQuery("");
+        selectTab(index);
+        requestFocus();
+    }
+
+    /** No tab is open while the search looks through all of them. */
+    private void showTab() {
+        tabs.show(query.isBlank() ? tab : -1);
+    }
+
+    private boolean full(int index) {
+        Tab t = shown.tabs().get(index);
+        return t.size() > 0 && t.filled() == t.size();
     }
 
     public void selectSource(int index) {
@@ -220,6 +238,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     private void typed(String text) {
         query = text;
+        showTab();
         switched();
     }
 
@@ -234,7 +253,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     @Override
     public List<Component> children() {
-        return List.of(field, close);
+        return List.of(tabs, field, close);
     }
 
     private void switched() {
@@ -280,10 +299,9 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     protected void arrange(UiContext ctx) {
         context = ctx;
         Rect b = bounds();
-        float w = Math.min(MAX_W, b.width() - 24);
-        float h = Math.min(MAX_H, b.height() - 24);
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2),
-                Math.round(w), Math.round(h));
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, tabs, false, ctx);
+        frame.bar("Collection log", total(), field, List.of(), ctx);
         // As wide as the longest name needs in this font, up to a point: the slots come first.
         float widest = LIST_W;
         for (Tab t : shown.tabs()) {
@@ -291,12 +309,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
                 widest = Math.max(widest, textWidth(s.name(), TextStyle.BODY) + textWidth(count(s), TextStyle.CAPTION) + 16);
             }
         }
-        // The field takes what the title and its count leave.
-        float from = close.place(sheet, sheet.y() + 16, ctx) - 4;
-        float title = sheet.x() + PAD + textWidth("Collection log", TextStyle.TITLE) + 8 + textWidth(total(), TextStyle.CAPTION) + 8;
-        float fw = Math.round(Math.clamp(from - title, Math.min(LEAST_FIELD, from - sheet.x() - PAD), FIELD_W));
-        field.setBounds(new Rect(from - fw, sheet.y() + 6, fw, 20), ctx);
-        listWidth = Math.round(Math.min(widest, Math.max(LIST_W, Math.min(WIDEST_LIST, w * 0.36f))));
+        listWidth = Math.round(Math.min(widest, Math.max(LIST_W, Math.min(WIDEST_LIST, sheet.width() * 0.36f))));
         // A larger window shows more, so there is less to scroll.
         listScroll = Math.min(listScroll, mostList());
         gridScroll = Math.min(gridScroll, mostGrid());
@@ -336,13 +349,9 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     // Areas of the sheet.
 
-    private Rect tabsRect() {
-        return new Rect(sheet.x() + PAD, sheet.y() + BAR_H, sheet.width() - 2 * PAD, TABS_H);
-    }
-
     private Rect listRect() {
-        float top = sheet.y() + BAR_H + TABS_H + 4;
-        return new Rect(sheet.x() + PAD, top, listWidth, sheet.bottom() - PAD - top);
+        Rect body = frame.body();
+        return new Rect(body.x(), body.y(), listWidth, body.height());
     }
 
     private Rect gridRect() {
@@ -353,33 +362,6 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     private int columns() {
         return Math.max(1, (int) ((gridRect().width() + GAP) / (CELL + GAP)));
-    }
-
-    /** The room beside a tab's name: 7, or less where every tab would not fit. */
-    private float tabPad() {
-        int count = shown.tabs().size();
-        if (count == 0) return 7;
-        float names = 2 * (count - 1);
-        for (Tab t : shown.tabs()) names += textWidth(t.name(), TextStyle.MEDIUM);
-        return Math.clamp((float) Math.floor((tabsRect().width() - names) / (2 * count)), 2, 7);
-    }
-
-    private List<Rect> tabRects() {
-        var rects = new ArrayList<Rect>();
-        Rect r = tabsRect();
-        float x = r.x();
-        float pad = tabPad();
-        for (Tab t : shown.tabs()) {
-            float w = textWidth(t.name(), TextStyle.MEDIUM) + 2 * pad;
-            rects.add(new Rect(x, r.y(), w, r.height()));
-            x += w + 2;
-        }
-        float over = x - 2 - r.right();
-        if (over <= 0) return rects;
-        // A small screen: the row moves so that the open tab is in the middle of it.
-        float shift = Math.clamp(rects.get(tab).centerX() - r.centerX(), 0, over);
-        rects.replaceAll(t -> new Rect(t.x() - shift, t.y(), t.width(), t.height()));
-        return rects;
     }
 
     private Rect cellRect(int index) {
@@ -417,14 +399,6 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         mouseX = event.x();
         mouseY = event.y();
         requestFocus();
-        var tabs = tabRects();
-        for (int i = 0; i < tabs.size(); i++) {
-            if (tabsRect().contains(event.x(), event.y()) && tabs.get(i).contains(event.x(), event.y())) {
-                if (!query.isEmpty()) setQuery(""); // also for the open tab: the search's scroll goes with it
-                selectTab(i);
-                return true;
-            }
-        }
         Rect list = listRect();
         if (query.isBlank() && list.contains(event.x(), event.y())) {
             selectSource((int) ((event.y() - list.y() + listScroll) / ROW_H));
@@ -509,61 +483,15 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         sheetFade = arrived;
         out.fade(arrived);
         out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
-        float radius = Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5));
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(), radius,
-                theme.color(ThemeTokens.SURFACE), true);
-        bar(out, ctx, theme);
-        tabs(out, ctx, theme);
+        frame.paint(out, ctx);
+        tabs.paint(out, ctx);
+        field.paint(out, ctx);
+        close.paint(out, ctx);
         if (query.isBlank()) list(out, ctx, theme);
         grid(out, ctx, theme, now);
         out.popTransform();
         out.fade(1);
         tooltip(out, ctx, theme);
-    }
-
-    private void bar(DrawList out, UiContext ctx, Theme theme) {
-        float y = sheet.y() + 10;
-        out.text("Collection log", sheet.x() + PAD, y, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-        float x = sheet.x() + PAD + textWidth("Collection log", TextStyle.TITLE) + 8;
-        if (x + textWidth(total(), TextStyle.CAPTION) <= field.bounds().x()) {
-            out.text(total(), x, level(y, TextStyle.TITLE, TextStyle.CAPTION), TextStyle.CAPTION,
-                    theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-        }
-        field.paint(out, ctx);
-        close.paint(out, ctx);
-    }
-
-    /** Names without boxes; the open one stands over a line as wide as its name (design-language.md 6.2). */
-    private void tabs(DrawList out, UiContext ctx, Theme theme) {
-        var rects = tabRects();
-        Rect row = tabsRect();
-        boolean cut = !rects.isEmpty() && (rects.getFirst().x() < row.x() || rects.getLast().right() > row.right());
-        if (cut) out.pushClip(row.x(), row.y(), row.width(), row.height());
-        for (int i = 0; i < rects.size(); i++) {
-            Rect r = rects.get(i);
-            boolean selected = i == tab && query.isBlank();
-            boolean hover = row.contains(mouseX, mouseY) && r.contains(mouseX, mouseY);
-            Tab t = shown.tabs().get(i);
-            float pad = (r.width() - textWidth(t.name(), TextStyle.MEDIUM)) / 2;
-            boolean full = t.size() > 0 && t.filled() == t.size();
-            if (selected) line(out, ctx, theme, new Rect(r.x() + pad, r.y(), r.width() - 2 * pad, r.height()));
-            out.text(t.name(), r.x() + pad, r.y() + 4, TextStyle.MEDIUM, theme.color(full ? ThemeTokens.SUCCESS
-                    : selected ? ThemeTokens.TEXT : hover ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-        }
-        if (cut) out.popClip();
-    }
-
-    /** The line under the open tab, sliding over from the one before. */
-    private void line(DrawList out, UiContext ctx, Theme theme, Rect r) {
-        if (tabX == null || ctx.clock().now() - openedAt < 1) {
-            tabX = new Mover(ctx.clock(), r.x());
-            tabWidth = new Mover(ctx.clock(), r.width());
-        }
-        tabX.to(r.x(), Motion.SWITCH_MS, Motion.SOFT);
-        tabWidth.to(r.width(), Motion.SWITCH_MS, 0);
-        if (tabX.moving() || tabWidth.moving()) repaint();
-        boolean pixel = Surfaces.pixel(theme);
-        Surfaces.signatureFill(out, theme, Motion.px(tabX.value(), pixel), r.bottom() - 2, Motion.px(tabWidth.value(), pixel), 2, 0);
     }
 
     private void list(DrawList out, UiContext ctx, Theme theme) {

@@ -73,6 +73,10 @@ public final class HudHost {
     /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
     private final AmbientClock ambient = new AmbientClock(clock);
     private final Arrival arrival = new Arrival();
+    /** How long the cards take to leave behind a sheet of ours. */
+    private static final double CLEAR_MS = 90;
+    /** When a sheet of ours sent the cards away, or not a number while they may stand. */
+    private double clearedAt = Double.NaN;
     private final AlphaPainter fader = new AlphaPainter();
     private int lastGuiScale;
     private boolean lastSmooth;
@@ -224,6 +228,19 @@ public final class HudHost {
             // The editor draws every widget itself; the death screen's buttons and, on a low window, the sign stand where cards do.
             return;
         }
+        // Behind a full sheet of ours the cards leave: shining through the blur they read as a second, broken sheet.
+        float here = 1;
+        if (cardsAway()) {
+            if (Double.isNaN(clearedAt)) {
+                clearedAt = clock.now();
+            }
+            here = clock.reducedMotion() ? 0 : 1 - (float) ((clock.now() - clearedAt) / CLEAR_MS);
+            if (here <= 0) {
+                return;
+            }
+        } else {
+            clearedAt = Double.NaN;
+        }
         try {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
@@ -235,6 +252,7 @@ public final class HudHost {
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
             Painter target = painter.begin(graphics).withEdge(edge);
+            back *= here;
             runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -244,6 +262,11 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /** Whether a full sheet of ours is open that the cards, and the scoreboard with them, leave behind. */
+    public static boolean cardsAway() {
+        return Minecraft.getInstance().gui.screen() instanceof ClearsCards sheet && sheet.clearsCards();
     }
 
     /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */

@@ -210,6 +210,7 @@ public final class Themes {
                 .number("shadow_alpha_float", 0).number("shadow_alpha_drag", 0).number("shadow_alpha_button", 0)
                 .number("inner_shadow_depth", 0).number("highlight_fade", 15)
                 .number("sheet_highlight_accent", 0).number("sheet_highlight_accent_mid", 0)
+                .color("sheet_light", 0).number("sheet_depth", 80).number("vignette", 60)
                 .number("glow_falloff", 0).number("hero_halo_alpha", 0).number("hero_halo_spread", 0)
                 .number("shimmer_alpha", 0).number("drift_amplitude", 0);
     }
@@ -411,6 +412,8 @@ public final class Themes {
             .number("shadow_alpha_button", 28)
             .number("inner_shadow_depth", 2).number("highlight_fade", 15)
             .number("sheet_highlight_accent", 65).number("sheet_highlight_accent_mid", 72)
+            // round 17, Spotlight: light from above on a full sheet (depth and corners are the same in every look)
+            .color("sheet_light", 0xFF353B72)
             // containers (sections 9.4 and 9.5): the rarity well floor and the supporting panel, in percent
             .number("rarity_floor", 16).number("rarity_floor_line", 45).number("support_highlight", 60)
             .number("slot_hover_light", 14)
@@ -466,6 +469,7 @@ public final class Themes {
             .color("bevel_dark", 0x8C000000)
             .color("pixel_outline", 0xF205060F)
             .number("pixel", 1)
+            .color("sheet_light", 0xFF262B55)
             // Round 8: Lite moves too, in whole pixels, a little quicker than Overhaul.
             .number("duration_expand", 180)
             .number("radius", 0).number("radius_small", 0).number("radius_hud", 0).number("radius_large", 0)

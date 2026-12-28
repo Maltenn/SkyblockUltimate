@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 
 /**
@@ -374,6 +375,40 @@ public final class Surfaces {
         if (frontmost) {
             signatureHighlight(out, theme, x, y, w, radius);
         }
+        bottomShade(out, theme, x, y, w, h, radius);
+        glassEdge(out, theme, x, y, w, h, radius);
+    }
+
+    /** How far down a full sheet its light reaches, and how tall Lite's one hard step of it is. */
+    private static final float LIGHT_SHARE = 0.16f;
+    private static final float LIGHT_STEP = 12;
+
+    /**
+     * A full screen of ours under the spotlight (round 17): a sheet with light from above and a deep shadow
+     * under it. Lite takes the light in one hard step, Classic has none.
+     */
+    public static void spotlit(Painter out, Theme theme, Rect at, int flat) {
+        float x = at.x(), y = at.y(), w = at.width(), h = at.height();
+        if (w <= 16 || h <= 2) {
+            return;
+        }
+        float radius = round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5));
+        float depth = theme.number(ThemeTokens.SHEET_DEPTH, 0) / 100f;
+        out.shadow(x + 8, y, w - 16, h, radius, 44, 22, Colors.withAlpha(0x02030C, Math.round(140 * depth)));
+        out.shadow(x, y, w, h, radius, 20, 10, Colors.withAlpha(0x02030C, Math.round(190 * depth)));
+        out.shadow(x, y, w, h, radius, 3, 3, Colors.withAlpha(0x05061A, Math.round(130 * depth)));
+        fill(out, theme, Kind.SURFACE, x, y, w, h, radius, flat);
+        int light = theme.color(ThemeTokens.SHEET_LIGHT);
+        if (light >>> 24 != 0) {
+            if (pixel(theme)) {
+                out.fillRect(x + 1, y + 1, w - 2, LIGHT_STEP, 0, light);
+            } else {
+                int clear = light & 0x00FFFFFF;
+                out.fillGradient(x + 1, y + 1, w - 2, Math.round(h * LIGHT_SHARE), radius, light,
+                        Colors.mix(clear, light, 0.4f), 0.5f, clear);
+            }
+        }
+        signatureHighlight(out, theme, x, y, w, radius);
         bottomShade(out, theme, x, y, w, h, radius);
         glassEdge(out, theme, x, y, w, h, radius);
     }

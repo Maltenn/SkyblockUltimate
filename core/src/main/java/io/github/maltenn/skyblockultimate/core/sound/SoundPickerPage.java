@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
@@ -61,18 +62,18 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
         }
     }
 
-    static final float MAX_W = 520, MAX_H = 300, PAD = 8, LIST_W = 136, ROW_H = 18, TARGET_H = 24, FOOT_H = 24;
+    static final float MAX_W = 520, MAX_H = 300, PAD = 8, LIST_W = 136, ROW_H = 18, TARGET_H = 24;
 
     private final List<Target> targets;
     private final Consumer<SoundChoice> player;
     private final Supplier<String> note;
     private final TextField search = adopt(new TextField("Search sounds", new TextEditState(), ignored -> filter())
-            .searchGlass());
+            .hint("/").searchGlass());
     private final ScrollList rows = adopt(new ScrollList(0, ROW_H, Row::new).gutter(8));
     private final Slider volume = adopt(new Slider("Volume", 0, 100, 5, 100, ignored -> { }).showValue());
     private final Slider pitch = adopt(new Slider("Pitch", 50, 200, 5, 100, ignored -> { }).showValue());
     private final Button play = adopt(new Button("Play", this::play));
-    private final Button use = adopt(new Button("Use", this::use));
+    private final Button use = adopt(new Button("Use", this::use).primary());
     private final Button reset = adopt(new Button("", this::reset));
     private final Button folder;
     private final List<TargetRow> targetRows = new ArrayList<>();
@@ -82,6 +83,7 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
     private int target;
     private Runnable used = () -> { };
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
     private Rect sheet = Rect.EMPTY;
 
     /**
@@ -218,7 +220,7 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
     @Override
     public List<Component> children() {
         var all = new ArrayList<Component>(targetRows);
-        all.addAll(List.of(search, rows, volume, pitch, play, use, reset, folder, close));
+        all.addAll(List.of(search, rows, volume, pitch, play, folder, reset, use, close));
         return all;
     }
 
@@ -230,31 +232,25 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
-        float top = sheet.y() + 30, bottom = sheet.bottom() - PAD;
-        float listW = Math.min(LIST_W, Math.round(w * 0.32f));
-        float x = sheet.x() + PAD, right = sheet.right() - PAD;
-        float folderH = 18;
-        float targetH = Math.min(TARGET_H, (bottom - folderH - 4 - top) / Math.max(1, targets.size()));
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, null, true, ctx);
+        frame.bar("Sounds", "", search, List.of(), ctx);
+        frame.foot(List.of(play, folder), reset, use, ctx);
+        Rect body = frame.body();
+        float top = body.y(), bottom = body.bottom(), x = body.x(), right = body.right();
+        float listW = Math.min(LIST_W, Math.round(sheet.width() * 0.32f));
+        float targetH = Math.min(TARGET_H, (bottom - top) / Math.max(1, targets.size()));
         for (int i = 0; i < targetRows.size(); i++) {
             targetRows.get(i).setBounds(rect(x, top + i * targetH, listW, targetH), ctx);
         }
-        folder.setBounds(rect(x, bottom - folderH, listW, folderH), ctx);
         float cx = x + listW + PAD;
-        search.setBounds(rect(cx, sheet.y() + 6, close.place(sheet, sheet.y() + 16, ctx) - 4 - cx, 20), ctx);
-        // Two lines under the list: how it plays, then what to do with it.
-        float actions = bottom - 18;
-        float sliders = actions - FOOT_H;
+        // Under the list: how it plays.
+        float sliders = bottom - 20;
         rows.setBounds(rect(cx, top, right - cx, Math.max(ROW_H, sliders - 4 - top)), ctx);
         float half = (right - cx - PAD) / 2;
         float labelW = Math.max(ctx.measurer().width("Volume", TextStyle.BODY), ctx.measurer().width("Pitch", TextStyle.BODY)) + 6;
         volume.setBounds(rect(cx + labelW, sliders + 4, half - labelW, 16), ctx);
         pitch.setBounds(rect(cx + half + PAD + labelW, sliders + 4, half - labelW, 16), ctx);
-        float third = (right - cx - 2 * 4) / 3;
-        play.setBounds(rect(cx, actions, third, 18), ctx);
-        use.setBounds(rect(cx + third + 4, actions, third, 18), ctx);
-        reset.setBounds(rect(cx + 2 * (third + 4), actions, third, 18), ctx);
     }
 
     private static Rect rect(float x, float y, float width, float height) {
@@ -284,7 +280,8 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
     @Override
     public boolean onChar(int codePoint) {
         search.requestFocus();
-        return search.onChar(codePoint);
+        // The slash only opens the field, as in the settings.
+        return codePoint == '/' && search.state().text().isEmpty() || search.onChar(codePoint);
     }
 
     @Override
@@ -295,9 +292,7 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text("Sounds", sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
         Rect list = rows.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, list.x() - 1, list.y() - 1, list.width() + 2, list.height() + 2,
                 Surfaces.round(theme, 2), theme.color(ThemeTokens.SURFACE_SUNKEN));

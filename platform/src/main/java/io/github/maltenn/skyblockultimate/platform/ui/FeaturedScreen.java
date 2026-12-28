@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCode.BadCode;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
-import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -15,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TourStage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -112,17 +112,12 @@ public final class FeaturedScreen extends SheetScreen {
         float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
         base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
         Painter out = there < 1 ? fade.wrap(base, there) : base;
-        Surfaces.sheet(out, theme, s.x(), s.y(), s.width(), s.height(), 0, solid(theme), true);
-        out.grain(s.x(), s.y(), s.width(), s.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
-        out.text("Featured", s.x() + PAD, s.y() + PAD - 1, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-        button(out, theme, "Your pack", "mine", new Rect(s.right() - 30 - 72, s.y() + PAD - 4, 72, 18), false, () -> {
-            click(1);
-            desk.open(desk.mine());
-        });
-        cross(out, theme, new Rect(s.right() - 26, s.y() + PAD - 5, 20, 20));
-        float top = s.y() + PAD + 20;
-        grid(out, base, graphics, theme, new Rect(s.x() + PAD, top, s.width() - 2 * PAD, s.bottom() - PAD - 14 - top));
-        out.text(hint(), s.x() + PAD, s.bottom() - PAD - 7, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+        frame(out, theme, s, "Featured", all.size(), s.right() - 30);
+        float top = s.y() + SheetFrame.BAR + 7;
+        grid(out, base, graphics, theme, new Rect(s.x() + SheetFrame.PAD, top, s.width() - 2 * SheetFrame.PAD,
+                Math.max(0, s.bottom() - SheetFrame.FOOT - 7 - top)));
+        Rect free = foot(out, theme, s, List.of(new Action("Your pack", false, () -> desk.open(desk.mine()))), List.of());
+        cut(out, hint(), free.x(), free.y() + 4, free.width(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED));
         base.popTransform();
     }
 
@@ -136,7 +131,7 @@ public final class FeaturedScreen extends SheetScreen {
     Rect sheetRect() {
         Rect full = super.sheetRect();
         int rows = Math.ceilDiv(Math.max(1, all.size()), ACROSS);
-        float h = Math.min(full.height(), 2 * PAD + 34 + rows * (TILE_H + GAP));
+        float h = Math.min(full.height(), SheetFrame.BAR + SheetFrame.FOOT + 14 + rows * (TILE_H + GAP) - GAP);
         return new Rect(full.x(), Math.round((height - h) / 2), full.width(), h);
     }
 

@@ -15,11 +15,14 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
-import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -28,14 +31,13 @@ import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
-import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
-import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
-import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -184,7 +186,7 @@ class SettingsPageTest {
         // Level 1: only the areas, nothing open.
         assertNull(page.area());
         assertTrue(page.rows().isEmpty());
-        assertEquals(new Rect(16, 16, 448, 238), page.sheetBounds());
+        assertEquals(new Rect(16, 6, 448, 258), page.sheetBounds());
         assertEquals(Rect.EMPTY, page.previewBounds());
         assertFalse(page.narrow());
         assertNull(root.focused(), "the search field is not focused without a query");
@@ -489,7 +491,7 @@ class SettingsPageTest {
         SettingsPage narrow = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
         UiRoot root = open(narrow, 320, 240);
         assertTrue(narrow.narrow());
-        assertEquals(new Rect(8, 8, 304, 224), narrow.sheetBounds());
+        assertEquals(new Rect(8, 6, 304, 228), narrow.sheetBounds());
         click(root, narrow.areaRow("mining"));
         assertEquals("mining", narrow.area());
 
@@ -507,7 +509,7 @@ class SettingsPageTest {
         SettingsPage wide = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
         wide.setPreviews(cardFor("garden"));
         open(wide, 640, 360);
-        assertEquals(new Rect(48, 42, 544, 276), wide.sheetBounds());
+        assertEquals(new Rect(48, 30, 544, 300), wide.sheetBounds());
         Rect preview = wide.previewBounds();
         assertEquals(150, preview.width());
         assertTrue(wide.list().bounds().width() >= 280, "content column " + wide.list().bounds().width());
@@ -599,7 +601,7 @@ class SettingsPageTest {
     void theListReachesTheSheetsFoot() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
         open(page, 480, 270);
-        assertEquals(page.sheetBounds().bottom() - 2, page.list().bounds().bottom(), "no empty strip (round 8)");
+        assertEquals(page.sheetBounds().bottom() - SheetFrame.FOOT, page.list().bounds().bottom(), "no empty strip over the foot");
     }
 
     /** One HUD card linked to the area's module, for the preview window. */
@@ -827,7 +829,7 @@ class SettingsPageTest {
             assertTrue(studio.width() > 60 && studio.right() < page.keysButton().bounds().x(), width + ": " + studio);
             Component search = root.focusOrder().stream().filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.TextField)
                     .findFirst().orElseThrow();
-            assertTrue(search.bounds().right() <= studio.x(), width + ": " + search.bounds() + " " + studio);
+            assertTrue(search.bounds().bottom() <= studio.y(), width + ": " + search.bounds() + " " + studio);
             var at = new PointerEvent(studio.centerX(), studio.centerY(), PointerEvent.LEFT, 0);
             root.pointerDown(at);
             root.pointerUp(at);
@@ -909,7 +911,9 @@ class SettingsPageTest {
                 .filter(root.focusOrder()::contains).map(Component::bounds).toList();
         assertTrue(search.bounds().width() >= SettingsPage.LEAST_SEARCH, when + " " + search.bounds());
         for (int i = 0; i < buttons.size(); i++) {
-            assertTrue(search.bounds().right() <= buttons.get(i).x(), when + " " + buttons);
+            Rect foot = page.sheetBounds(), at = buttons.get(i);
+            assertTrue(at.y() >= foot.bottom() - SheetFrame.FOOT && at.bottom() <= foot.bottom(), when + " " + at);
+            assertTrue(at.x() >= foot.x() + SettingsPage.PAD && at.right() <= foot.right() - SettingsPage.PAD, when + " " + at);
             for (int j = 0; j < i; j++) {
                 assertFalse(buttons.get(i).intersects(buttons.get(j)), when + " " + buttons);
             }
@@ -1329,6 +1333,27 @@ class SettingsPageTest {
     }
 
     @Test
+    void theTabsUnderTheTitleOpenTheAreas() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        var tabs = page.root().children().stream().filter(c -> c instanceof TabRow).map(c -> (TabRow) c).findFirst().orElseThrow();
+        assertEquals(-1, tabs.open(), "the plain list of areas");
+        assertTrue(says(root, "Settings"));
+        int garden = tabs.tabs().indexOf(page.areaRow("garden").label());
+        Rect at = tabs.tab(garden);
+        click(root, at.centerX(), at.centerY());
+        root.layout();
+        assertEquals("garden", page.area());
+        assertEquals(garden, tabs.open());
+        page.search("pests");
+        root.layout();
+        assertEquals(-1, tabs.open(), "results are from everywhere");
+        root.resize(new Rect(0, 0, 427, 240));
+        root.layout();
+        assertFalse(page.root().children().contains(tabs), "a low window keeps the room for its rows");
+    }
+
+    @Test
     void theCloseButtonWorksWithPointerAndKeys() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
         var closed = new AtomicInteger();
@@ -1341,6 +1366,11 @@ class SettingsPageTest {
         Component x = page.closeButton();
         root.pointerDown(new PointerEvent(x.bounds().centerX(), x.bounds().centerY(), PointerEvent.RIGHT, 0));
         assertEquals(2, closed.get(), "only the left button");
+        // It closes on the release, so nothing behind the screen gets half a click.
+        root.pointerDown(new PointerEvent(x.bounds().centerX(), x.bounds().centerY(), PointerEvent.LEFT, 0));
+        assertEquals(2, closed.get());
+        root.pointerUp(new PointerEvent(x.bounds().x() - 30, x.bounds().centerY(), PointerEvent.LEFT, 0));
+        assertEquals(2, closed.get(), "let go beside it");
     }
 
     @Test

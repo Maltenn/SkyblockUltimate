@@ -29,7 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** A screen that shows one page of {@code core} and hands it the input. The page is tested there. */
-public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.widget.Component> extends Screen {
+public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.widget.Component> extends Screen implements ClearsCards {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
 
     private final HudHost host;

@@ -830,6 +830,21 @@ never clipped. A selected row keeps its selection bar while it is focused.
   so the blurred world shows around it. A
   region that runs flush to the sheet's edge (the settings sidebar) is part of the sheet, not a
   card inside it.
+- **The frame of a full screen of ours** *(round 17, all three looks)*: one component,
+  `core.ui.widget.SheetFrame`. Never draw a title, a search field or a way out of a sheet by hand.
+  - **Bar**, 26 high: the title (12, `accent_text`), the count beside it (small, `text_muted`), then at
+    the right the search (120 × 16, `/` or Ctrl+F) and the cross (20 × 20). Nothing else stands there
+    but one filter that belongs to the search (the island of the waypoints).
+  - **Tabs**, 20 high, only where the page has parts: names without boxes, a 2 gp signature line under
+    the open one (`TabRow`). Where they do not all fit, only whole names, and an arrow at the end for more.
+  - **Foot**, 26 high, controls 16 high: the usual actions left, a gap, Delete, and last the one main
+    action in the accent. A page without actions has no foot. What just happened is said in the gap.
+  - The **cross** acts as the mouse button comes up over it, never on the press: the release would go to
+    whatever stands behind. Escape does the same. The narrator says "Close".
+  - Too narrow: the count goes first, then the title is cut; the buttons of the foot get up to 8 narrower.
+    Settings below 240 gp drop the tabs, which only repeat their headings.
+  - Our menus in a chest (recipe book, profiles, auctions) keep the chest's place and search box and have
+    the cross at the right of the title row.
 - **Tooltip.** See section 9.6.
 - **Notice (toast).** `surface_raised`, `radius` 3, padding 6 × 4, one line at the top right,
   16 gp from the edges. Glass edge and highlight; a shadow only while a screen is open (none over
@@ -938,6 +953,15 @@ our own full screens, and the aurora (7.1) on the title screen and our settings 
 - Draw vanilla's single blur pass at the player's blur setting, with `scrim` (55 %) over it.
 - At blur 0, draw `scrim_opaque` (78 %) instead.
 - We never add a second blur pass and never blur behind the HUD.
+
+**Spotlight** *(round 17)*. A full sheet of ours stands alone (`Backdrop`, `Surfaces.spotlit`):
+- The HUD cards and the scoreboard leave behind it (90 ms, at once with Reduce motion) and are back when it closes. A screen
+  that shows them says so with `ClearsCards`: the HUD editor, the looks, the styles, the setup tour and a
+  pack on trial keep them.
+- Light falls on the sheet from above (`sheet_light` over the top of the surface), a deep shadow lies
+  under it (`sheet_depth`, 80 %), and the corners of the screen go dark (`vignette`, 60 %) around a faint
+  blue middle. Classic has the shadow and the corners, not the tinted light.
+- All of it is cached sprites: nothing is built per frame.
 
 **Backdrop fades.** Where text sits straight on the backdrop, the backdrop darkens under it with a
 fade between scrim values (not an accent gradient):
@@ -1777,7 +1801,8 @@ clamped to 80 on load, and a one-time notice says so.
 > removal of the path line went too far). Rows grow open over `duration_expand` (200 ms, ease out)
 > in Overhaul; Lite and reduced motion open at once. The sheet sizes, the rows, the controls and
 > the preview window below are unchanged; the sidebar and path line below are history. Built in
-> `core.setting.SettingsPage`; [design-system.md](../../design-system.md#settings-screen).
+> `core.setting.SettingsPage`; since round 17 the bar is the shared frame (6.3), with the areas as tabs
+> under it and the buttons at the bottom; [design-system.md](../../design-system.md#settings-screen).
 
 > **Round 17: `appearance.style.setting_rows`.** `branch` (default) hangs the settings on lines under their feature. `block`: the
 > feature's face and a darker well under it share one outline; 1 gp lines part the settings, and no branches are drawn.
@@ -2297,6 +2322,12 @@ kerning or smooth text scaling turns out to matter.
 
 **2026-12-28, round 17: presets.** The settings begin with Minimal, Balanced and Everything, and each area can go its own way
 (9.12, [settings-presets.md](../../settings-presets.md)). A new player starts on Everything.
+
+**2026-12-28, round 17: one frame, one light** ([feedback-round17.md](feedback-round17.md)).
+
+- **Frame (6.3):** every full screen of ours has the same bar (title, count, search, cross), tabs under it
+  and actions at the bottom. Settings has a title now, and its areas as tabs.
+- **Spotlight (8):** cards leave behind a sheet, light from above, a deeper shadow, dark corners.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

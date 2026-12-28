@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
@@ -62,6 +63,7 @@ public final class KeysPage extends Component implements CloseButton.Host {
     private String error = "";
     private List<Step> recorded;
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
     private Rect sheet = Rect.EMPTY;
 
     public KeysPage(KeyBook book, Game game) {
@@ -208,7 +210,7 @@ public final class KeysPage extends Component implements CloseButton.Host {
         } catch (IllegalArgumentException bad) {
             error = "Not saved: " + bad.getMessage();
         }
-        repaint();
+        relayout(); // the bar counts the keys that do something
     }
 
     private static String capital(String text) {
@@ -259,10 +261,9 @@ public final class KeysPage extends Component implements CloseButton.Host {
     @Override
     public List<Component> children() {
         var all = new ArrayList<Component>(keyRows);
-        all.addAll(List.of(record, clear, command));
+        all.addAll(List.of(record, command));
         for (Line line : lines) all.addAll(List.of(line.condition, line.command, line.up, line.remove));
-        all.add(add);
-        all.add(close);
+        all.addAll(List.of(add, clear, close));
         return all;
     }
 
@@ -276,22 +277,23 @@ public final class KeysPage extends Component implements CloseButton.Host {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
-        close.place(sheet, sheet.y() + 14, ctx);
-        float top = sheet.y() + 28, bottom = sheet.bottom() - PAD;
-        float x = sheet.x() + PAD, right = sheet.right() - PAD;
-        float listW = Math.min(LIST_W, Math.round(w * 0.3f));
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        frame.place(sheet, null, true, ctx);
+        long set = java.util.stream.IntStream.rangeClosed(1, KeyBook.COUNT).filter(n -> !book.plan(n).isEmpty()).count();
+        frame.bar("Command keys", set == 0 ? "" : Long.toString(set), null, List.of(), ctx);
+        frame.foot(List.of(add), clear, null, ctx);
+        Rect body = frame.body();
+        float top = body.y(), bottom = body.bottom(), x = body.x(), right = body.right();
+        float listW = Math.min(LIST_W, Math.round(sheet.width() * 0.3f));
         float rowH = Math.min(26, (bottom - top) / KeyBook.COUNT);
         for (int i = 0; i < keyRows.size(); i++) keyRows.get(i).setBounds(new Rect(x, top + i * rowH, listW, rowH), ctx);
         float cx = x + listW + PAD + 2;
         labelWidth = ctx.measurer().width("Otherwise", TextStyle.BODY) + 8;
-        float clearW = 40, recordW = Math.max(66, record.measure(ctx, Constraints.UNBOUNDED).width());
-        clear.setBounds(new Rect(right - clearW, top, clearW, 18), ctx);
-        record.setBounds(new Rect(right - clearW - 4 - recordW, top, recordW, 18), ctx);
-        // The lines shrink before they would run into the status at the foot.
-        float y = top + 34, foot = bottom - 16;
-        float step = Math.min(LINE, (foot - y) / (lines.size() + 2)), field = step - 2;
+        float recordW = Math.max(66, record.measure(ctx, Constraints.UNBOUNDED).width());
+        record.setBounds(new Rect(right - recordW, top, recordW, 18), ctx);
+        // The lines shrink before they would run into the foot.
+        float y = top + 34;
+        float step = Math.min(LINE, (bottom - y) / (lines.size() + 1)), field = step - 2;
         float small = 16, half = (right - cx - 2 * (small + 2) - 4) * 0.5f;
         for (Line line : lines) {
             line.condition.setBounds(new Rect(cx + 14, y, half - 14, field), ctx);
@@ -301,8 +303,6 @@ public final class KeysPage extends Component implements CloseButton.Host {
             y += step;
         }
         command.setBounds(new Rect(cx + labelWidth, y, right - cx - labelWidth, field), ctx);
-        float addW = add.measure(ctx, Constraints.UNBOUNDED).width() + 8;
-        add.setBounds(new Rect(right - addW, y + step, addW, field), ctx);
     }
 
     @Override
@@ -325,9 +325,7 @@ public final class KeysPage extends Component implements CloseButton.Host {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text("Command keys", sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
         for (Component child : children()) child.paint(out, ctx);
         float cx = keyRows.getFirst().bounds().right() + PAD + 2;
         Rect top = record.bounds();
@@ -347,7 +345,8 @@ public final class KeysPage extends Component implements CloseButton.Host {
         Rect at = command.bounds();
         text(out, ctx, lines.isEmpty() ? "Command" : "Otherwise", cx, at.y() + (at.height() - 9) / 2, labelWidth,
                 TextStyle.BODY, ThemeTokens.TEXT_SECONDARY);
-        text(out, ctx, status(), cx, sheet.bottom() - PAD - 10, sheet.right() - PAD - cx, TextStyle.CAPTION,
+        Rect line = frame.between();
+        text(out, ctx, status(), line.x(), line.y() + 4, line.width(), TextStyle.CAPTION,
                 error.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.WARNING);
     }
 

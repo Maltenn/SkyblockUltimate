@@ -32,7 +32,9 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
@@ -91,12 +93,13 @@ public final class SettingsPage {
     /** Lists of names can start near 300 characters and must leave room for more. */
     private static final int MAX_TEXT = 4096;
     static final float SHEET_W = 448;
-    static final float SHEET_H = 238;
+    static final float SHEET_H = 258;
     static final float WIDE_W = 544;
-    static final float WIDE_H = 276;
+    static final float WIDE_H = 300;
     static final float PAD = 8;
-    static final float BAR_H = 20;
-    /** The search field is never squeezed below this for the bar's buttons. */
+    /** A lower sheet keeps the room of the tabs for its rows; the areas are its first rows anyway. */
+    static final float TABS_FROM = 240;
+    /** The search field is never squeezed below this. */
     static final float LEAST_SEARCH = 110;
     static final float PREVIEW_W = 150;
     static final float MIN_CONTENT = 280;
@@ -142,9 +145,14 @@ public final class SettingsPage {
     private final SettingNeeds needs;
     private final Runnable featuresChanged;
     private final List<SettingsCatalog.Area> areas;
+    /** How many features there are to switch, for the bar. */
+    private final int features;
     private final Sheet sheet;
     private final TextField search;
     private final CloseButton close = new CloseButton();
+    private final SheetFrame frame = new SheetFrame(close);
+    /** The areas under the bar; a click opens one in the list. */
+    private final TabRow tabs;
     private final ScrollList list;
     private final QuietButton undoButton;
     private final Deque<Undo> undo = new ArrayDeque<>();
@@ -157,7 +165,7 @@ public final class SettingsPage {
     private String query = "";
     private WidgetCatalog previews;
     private Runnable onClose = () -> { };
-    /** Opens the first-launch tour; a quiet button in the bar, when set. */
+    /** Opens the first-launch tour; a quiet button in the foot, when set. */
     private Runnable tour;
     private final QuietButton tourButton = new QuietButton("Tour", () -> {
         if (tour != null) {
@@ -194,6 +202,7 @@ public final class SettingsPage {
         this.settings = Objects.requireNonNull(settings);
         this.featuresChanged = Objects.requireNonNull(featuresChanged);
         this.areas = catalog.areas();
+        this.features = areas.stream().mapToInt(a -> catalog.features(a.module()).size()).sum();
         this.needs = new SettingNeeds(catalog);
         TextEditState state = new TextEditState(64, c -> c >= ' ');
         this.search = new TextField("Search", state, this::search).hint("/").searchGlass();
@@ -201,6 +210,8 @@ public final class SettingsPage {
         this.list = new ScrollList(0, ROW_STEP, i -> shownHeight(i), i -> component(items.get(i))).gutter(GUTTER)
                 .fadeBottom(ThemeTokens.SURFACE);
         this.undoButton = new QuietButton("Undo", this::undo);
+        this.tabs = new TabRow("Area", areas.stream().map(SettingsCatalog.Area::label).toList(), -1,
+                i -> selectArea(areas.get(i).module())).noStop();
         this.sheet = new Sheet();
 
         String q = query == null ? "" : query.strip();
@@ -276,7 +287,7 @@ public final class SettingsPage {
         return null;
     }
 
-    /** The Undo button in the bar (shown after the first change). */
+    /** The Undo button at the right of the foot (shown after the first change). */
     public Component undoButton() {
         return undoButton;
     }
@@ -1697,25 +1708,26 @@ public final class SettingsPage {
     /** The whole screen: the sheet with the search bar, the list and the preview. */
     private final class Sheet extends Component {
         Rect sheetRect = Rect.EMPTY;
-        Rect barRect = Rect.EMPTY;
         Rect previewRect;
         boolean narrow;
         boolean wide;
+        boolean tabbed;
         UiContext context;
         private final List<Component> kids = new ArrayList<>();
 
         Sheet() {
             kids.add(adopt(search));
+            kids.add(adopt(tabs));
             kids.add(adopt(list));
+            kids.add(adopt(studioButton));
+            kids.add(adopt(keysButton));
+            kids.add(adopt(soundsButton));
+            kids.add(adopt(hudButton));
+            kids.add(adopt(tourButton));
+            kids.add(adopt(recentButton));
+            kids.add(adopt(changedButton));
             kids.add(adopt(undoButton));
             kids.add(adopt(close));
-            kids.add(adopt(tourButton));
-            kids.add(adopt(soundsButton));
-            kids.add(adopt(keysButton));
-            kids.add(adopt(studioButton));
-            kids.add(adopt(hudButton));
-            kids.add(adopt(changedButton));
-            kids.add(adopt(recentButton));
         }
 
         @Override
@@ -1730,6 +1742,9 @@ public final class SettingsPage {
         }
 
         private boolean visible(Component c) {
+            if (c == tabs) {
+                return tabbed;
+            }
             if (c == undoButton) {
                 return canUndo();
             }
@@ -1770,32 +1785,31 @@ public final class SettingsPage {
             wide = v.width() >= WIDE && v.height() >= 300;
             float margin = narrow ? 8 : 16;
             float w = Math.max(0, Math.min(wide ? WIDE_W : SHEET_W, v.width() - 2 * margin));
-            float h = Math.max(0, Math.min(wide ? WIDE_H : SHEET_H, v.height() - 2 * margin));
+            float h = Math.max(0, Math.min(wide ? WIDE_H : SHEET_H, v.height() - 12));
             float x = Math.round(v.x() + (v.width() - w) / 2);
             float y = Math.round(v.y() + (v.height() - h) / 2);
             sheetRect = new Rect(x, y, w, h);
-            float top = y + 6;
-            float contentX = x + PAD;
-            float contentRight = x + w - PAD;
-            close.setBounds(new Rect(x + w - 6 - 20, top, 20, 20), ctx);
-            float buttonsW = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, recentButton, changedButton)) {
-                if (visible(button)) {
-                    float bw = button.measure(ctx, Constraints.UNBOUNDED).width();
-                    button.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - bw, top + 1, bw, 18), ctx);
-                    buttonsW += bw + 4;
+            tabbed = h >= TABS_FROM && areas.size() > 1;
+            frame.place(sheetRect, tabbed ? tabs : null, true, ctx);
+            frame.bar("Settings", features == 0 ? "" : Integer.toString(features), search, List.of(), ctx);
+            int open = -1;
+            for (int i = 0; i < areas.size() && query.isEmpty(); i++) {
+                if (areas.get(i).module().equals(area)) {
+                    open = i;
                 }
             }
-            float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
-            undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - undoW, top + 1, undoW, 18), ctx);
-            if (canUndo()) {
-                buttonsW += undoW + 4;
+            tabs.show(open);
+            List<QuietButton> usual = new ArrayList<>();
+            for (QuietButton button : List.of(studioButton, keysButton, soundsButton, hudButton, tourButton, recentButton,
+                    changedButton)) {
+                if (visible(button)) {
+                    usual.add(button);
+                }
             }
-            float room = w - 2 * PAD - 24 - buttonsW;
-            float searchW = narrow ? room : Math.min(room, Math.min(200, Math.round((w - 2 * PAD) * 0.45f)));
-            search.setBounds(new Rect(contentX, top, searchW, BAR_H), ctx);
-            barRect = new Rect(x, y, w, top + BAR_H + 6 - y);
-            float listTop = barRect.bottom();
+            frame.foot(usual, canUndo() ? undoButton : null, null, ctx);
+            float contentX = x + PAD;
+            float contentRight = x + w - PAD;
+            float listTop = y + SheetFrame.BAR + (tabbed ? SheetFrame.TABS : 0) + 1;
             previewRect = null;
             // No card to show, no window: an empty window would be the largest shape on screen
             // (density first), so the content keeps the width instead.
@@ -1805,9 +1819,7 @@ public final class SettingsPage {
                 previewRect = new Rect(px, listTop + 2, PREVIEW_W, 0); // height below
             }
             float contentW = Math.max(0, contentRight - contentX);
-            // Round 8: the list reaches the sheet's foot. What a strip under it used to say is on the
-            // rows themselves, and Undo sits in the bar.
-            float listBottom = y + h - 2;
+            float listBottom = frame.foot().y();
             if (contentW != linesWidth || ctx.theme() != linesTheme) {
                 linesWidth = contentW;
                 linesTheme = ctx.theme();
@@ -1819,7 +1831,7 @@ public final class SettingsPage {
             list.setBounds(new Rect(contentX, listTop, contentW + GUTTER, Math.max(0, listBottom - listTop)), ctx);
             if (previewRect != null) {
                 previewRect = new Rect(previewRect.x(), previewRect.y(), PREVIEW_W,
-                        Math.max(0, y + h - PAD - previewRect.y()));
+                        Math.max(0, listBottom - 6 - previewRect.y()));
             }
             if (pendingReveal != null && list.bounds().height() > 0) {
                 String id = pendingReveal;
@@ -1829,34 +1841,34 @@ public final class SettingsPage {
         }
 
         /**
-         * The bar keeps the same four buttons whatever is open or searched. Only a window too small for all of
-         * them beside the search shows each where it belongs: the tour with Appearance, the others with
+         * The foot keeps the same four buttons whatever is open or searched. Only a window too small for all of
+         * them shows each where it belongs: the tour with Appearance, the others with
          * Everyday or a search for them.
          */
         private boolean showsAll() {
             if (context == null) {
                 return true;
             }
-            return barRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= LEAST_SEARCH;
+            return footRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= 0;
         }
 
-        /** What the search field and the buttons beside it share. */
-        private float barRoom() {
+        /** What the buttons share, the gap after the last one included. */
+        private float footRoom() {
             float margin = bounds().width() < NARROW ? 8 : 16;
-            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD - 24;
+            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD + 5;
         }
 
         private float width(QuietButton... buttons) {
             float sum = 0;
             for (QuietButton button : buttons) {
-                sum += button.measure(context, Constraints.UNBOUNDED).width() + 4;
+                sum += SheetFrame.footWidth(button, context);
             }
             return sum;
         }
 
         /**
-         * "HUD editor" and "Changed" join the bar only for the plain list of areas and a search for the HUD. Where
-         * they leave the search no room, the tour makes way, then the studio; every area still has both.
+         * "HUD editor" and "Changed" join the foot only for the plain list of areas and a search for the HUD. Where
+         * all of them do not fit, the tour makes way, then the studio; every area still has both.
          */
         private boolean makesWay(QuietButton button) {
             boolean hud = showsHud();
@@ -1866,10 +1878,14 @@ public final class SettingsPage {
             if (context == null || !hud && !changed && !said) {
                 return false;
             }
-            float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
+            float left = footRoom() - width(soundsButton, keysButton, studioButton)
                     - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0)
-                    - (said ? width(recentButton) : 0) - (canUndo() ? width(undoButton) : 0);
+                    - (said ? width(recentButton) : 0) - undoRoom();
             return left < (button == tourButton ? width(tourButton) : 0);
+        }
+
+        private float undoRoom() {
+            return canUndo() ? Math.max(53, width(undoButton)) : 0;
         }
 
         private boolean belongs(String... words) {
@@ -1909,8 +1925,8 @@ public final class SettingsPage {
             if (area != null || context == null) {
                 return false;
             }
-            float left = sheetRect.width() - 2 * PAD - 24 - LEAST_SEARCH - width(recentButton);
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton, undoButton)) {
+            float left = footRoom() - width(recentButton) - undoRoom();
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
                 if (visible(button)) {
                     left -= width(button);
                 }
@@ -2075,7 +2091,7 @@ public final class SettingsPage {
             }
             Rect v = bounds();
             if (previewRect == null) {
-                surface(out, theme, s);
+                Surfaces.spotlit(out, theme, s, theme.color(ThemeTokens.SURFACE));
             } else {
                 // The preview window is a hole in the sheet: the blurred world shows through it.
                 Rect p = previewRect;
@@ -2088,12 +2104,13 @@ public final class SettingsPage {
                 for (Rect band : bands) {
                     if (band.width() > 0 && band.height() > 0) {
                         out.pushClip(band.x(), band.y(), band.width(), band.height());
-                        surface(out, theme, s);
+                        Surfaces.spotlit(out, theme, s, theme.color(ThemeTokens.SURFACE));
                         out.popClip();
                     }
                 }
                 preview(out, ctx, p);
             }
+            frame.paintBands(out, ctx);
             for (Component c : children()) {
                 c.paint(out, ctx);
             }
@@ -2124,46 +2141,6 @@ public final class SettingsPage {
                 }
             }
             return null;
-        }
-
-        /**
-         * Shadow, lit fill, key light, the raised search bar band with its 1 gp shade, signature
-         * highlight, bottom shade and glass edge.
-         */
-        private void surface(DrawList out, Theme theme, Rect s) {
-            float radius = theme.number(ThemeTokens.RADIUS_LARGE, 5);
-            Surfaces.sheetShadow(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-            Surfaces.fill(out, theme, Surfaces.Kind.SURFACE, s.x(), s.y(), s.width(), s.height(), radius,
-                    theme.color(ThemeTokens.SURFACE));
-            keyLight(out, theme, s);
-            Rect b = barRect;
-            if (b.height() > 0) {
-                out.pushClip(b.x(), b.y(), b.width(), b.height());
-                Surfaces.fill(out, theme, Surfaces.Kind.RAISED, b.x(), b.y(), b.width(), b.height() + 2 * radius, radius,
-                        theme.color(ThemeTokens.SURFACE_RAISED));
-                out.popClip();
-                out.fillRect(b.x() + 1, b.bottom() - 1, b.width() - 2, 1, 0, theme.color(ThemeTokens.SHADE_SIDEBAR));
-            }
-            Surfaces.signatureHighlight(out, theme, s.x(), s.y(), s.width(), radius);
-            Surfaces.bottomShade(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-            Surfaces.glassEdge(out, theme, s.x(), s.y(), s.width(), s.height(), radius);
-        }
-
-        /**
-         * The key light (4.5.6): one soft static light falling from the sheet's top edge, about 30 %
-         * across, over the fill and under the content.
-         */
-        private void keyLight(DrawList out, Theme theme, Rect s) {
-            int light = theme.color(ThemeTokens.KEY_LIGHT);
-            if (light >>> 24 == 0) {
-                return;
-            }
-            float cx = s.x() + s.width() * 0.3f;
-            float half = s.width() * 0.18f;
-            float spread = s.height() * 0.62f;
-            out.pushClip(s.x() + 1, s.y() + 1, s.width() - 2, s.height() - 2);
-            out.shadow(cx - half, s.y() - 2, 2 * half, 2, 1, spread, 0, light);
-            out.popClip();
         }
 
         /**

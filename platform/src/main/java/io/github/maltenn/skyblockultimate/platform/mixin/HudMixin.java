@@ -1,16 +1,15 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
-import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
-import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
-import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
-import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.world.entity.LivingEntity;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -31,6 +30,8 @@ import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Objective;
@@ -117,7 +118,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
         // On a small window the death screen's buttons lie over the scoreboard.
         boolean dead = graphics.guiWidth() < 560 && Minecraft.getInstance().gui.screen() instanceof DeathScreen;
-        if (dead || TabListStyle.open() || SidebarStyle.draw(graphics, objective)) {
+        if (dead || TabListStyle.open() || HudHost.cardsAway() || SidebarStyle.draw(graphics, objective)) {
             ci.cancel();
         }
     }

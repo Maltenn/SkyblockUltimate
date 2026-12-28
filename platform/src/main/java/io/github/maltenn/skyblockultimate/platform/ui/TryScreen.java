@@ -28,6 +28,12 @@ public final class TryScreen extends PageScreen<TryPage> {
         }
     }
 
+    /** A pack is tried on the real cards. */
+    @Override
+    public boolean clearsCards() {
+        return false;
+    }
+
     @Override
     Component first() {
         return page().first();

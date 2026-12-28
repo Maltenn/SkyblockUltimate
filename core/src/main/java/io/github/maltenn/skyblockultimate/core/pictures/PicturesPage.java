@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.pictures;
 
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -10,19 +11,19 @@ import io.github.maltenn.skyblockultimate.core.pictures.PictureEdit.Tool;
 import io.github.maltenn.skyblockultimate.core.pictures.PictureFolder.Picture;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
-import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
-import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -36,7 +37,7 @@ import java.util.List;
  * {@link #tiles()} and {@link #large()} and does the file work of {@link Host}.
  */
 @SuppressWarnings("this-escape")
-public final class PicturesPage extends Component {
+public final class PicturesPage extends Component implements CloseButton.Host {
     /** What happens to a file. Each answer comes back through {@link #say}. */
     public interface Host {
         void copy(Picture picture);
@@ -51,7 +52,7 @@ public final class PicturesPage extends Component {
     /** One picture of the grid and where it goes, frame excluded. */
     public record Tile(Picture picture, Rect rect) {}
 
-    static final float PAD = 8, GAP = 6, TILE_W = 104, CAPTION = 12, BUTTON_H = 18;
+    static final float PAD = 8, GAP = 6, TILE_W = 104, CAPTION = 12;
 
     private final Host host;
     private final DateTimeFormatter date, shortDate;
@@ -65,8 +66,11 @@ public final class PicturesPage extends Component {
     private final Segmented tool = adopt(new Segmented("Tool", List.of("CROP", "HIDE"),
             v -> v.equals("CROP") ? "Crop" : "Hide", "CROP", v -> repaint()));
     private final Button undo = adopt(new Button("Undo", this::undo));
-    private final Button save = adopt(new Button("Save copy", this::save));
+    private final Button save = adopt(new Button("Save copy", this::save).primary());
     private final Button cancel = adopt(new Button("Cancel", this::stopEditing));
+
+    private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
 
     private List<Picture> pictures = List.of();
     private boolean loading = true;
@@ -290,8 +294,15 @@ public final class PicturesPage extends Component {
     }
 
     @Override
+    public CloseButton closeButton() {
+        return close;
+    }
+
+    @Override
     public List<Component> children() {
-        return buttons();
+        var children = new ArrayList<>(buttons());
+        children.add(close);
+        return children;
     }
 
     @Override
@@ -303,9 +314,10 @@ public final class PicturesPage extends Component {
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
         sheet = new Rect(b.x() + 8, b.y() + 6, b.width() - 16, b.height() - 12);
-        float top = sheet.y() + 26, bottom = sheet.bottom() - PAD;
-        float width = sheet.width() - 2 * PAD;
-        room = new Rect(sheet.x() + PAD, top, width, bottom - BUTTON_H - 5 - top);
+        frame.place(sheet, null, true, ctx);
+        frame.bar("Screenshots", "", null, List.of(), ctx);
+        room = frame.body();
+        float width = room.width();
         columns = Math.max(1, (int) ((width + GAP) / (TILE_W + GAP)));
         tileW = (float) Math.floor((width - (columns - 1) * GAP) / columns);
         tileH = Math.round(tileW * 9 / 16) + CAPTION;
@@ -315,14 +327,10 @@ public final class PicturesPage extends Component {
         older.setEnabled(chosen < pictures.size() - 1);
         undo.setEnabled(editing != null && editing.changed());
         save.setEnabled(editing != null && editing.changed());
-        float x = sheet.x() + PAD, y = bottom - BUTTON_H;
-        for (Component button : buttons()) {
-            float w = button == tool ? 90 : Math.round(button.measure(ctx, Constraints.UNBOUNDED).width()) + 6;
-            // What cannot be taken back stands apart on the right.
-            float at = button == delete ? sheet.right() - PAD - w : x;
-            button.setBounds(new Rect(at, y, w, BUTTON_H), ctx);
-            x += w + 4;
-        }
+        // What cannot be taken back stands apart on the right.
+        if (!open) frame.foot(List.of(folder), null, null, ctx);
+        else if (editing == null) frame.foot(List.of(all, newer, older, copy, edit, folder), delete, null, ctx);
+        else frame.foot(List.of(tool, undo), cancel, save, ctx);
     }
 
     private int lastScroll() {
@@ -434,14 +442,13 @@ public final class PicturesPage extends Component {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Theme theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
-        out.text("Screenshots", sheet.x() + PAD, sheet.y() + 8, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        frame.paint(out, ctx);
         String line = !message.isEmpty() ? message : pictures.isEmpty() ? "" : open ? name(picture())
                 : pictures.size() + (pictures.size() == 1 ? " picture" : " pictures");
-        float w = Math.min(ctx.measurer().width(line, TextStyle.BODY), sheet.width() - 110);
-        text(out, ctx, line, sheet.right() - PAD - w, sheet.y() + 10, w + 1, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
-        for (Component button : buttons()) button.paint(out, ctx);
+        float x = sheet.x() + 2 * PAD + ctx.measurer().width("Screenshots", TextStyle.TITLE);
+        float w = Math.max(0, Math.min(ctx.measurer().width(line, TextStyle.BODY), close.bounds().x() - 4 - x));
+        text(out, ctx, line, x, sheet.y() + 9, w + 1, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
+        for (Component button : children()) button.paint(out, ctx);
         if (pictures.isEmpty()) {
             text(out, ctx, loading ? "Loading" : "None yet. Your screenshot key makes one", room.x(), room.y() + 4, room.width(), ThemeTokens.TEXT_MUTED);
             return;
