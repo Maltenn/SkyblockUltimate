@@ -498,8 +498,8 @@ public final class TooltipStyle {
         Surfaces.fill(painter, theme, Surfaces.Kind.TOOLTIP, x, y, width, height, 0, Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFF));
         if (rarity != 0) {
             // Round 11 (Marc): the frame is in the rarity's colour, brightest beside the item.
-            int edge = Colors.mix(0xFF0C0D20, 0xFF000000 | rarity, 0.75f);
-            int far = Colors.mix(0xFF0C0D20, 0xFF000000 | rarity, 0.35f);
+            int edge = Colors.mix(Themes.night(theme, 0xFF0C0D20), 0xFF000000 | rarity, 0.75f);
+            int far = Colors.mix(Themes.night(theme, 0xFF0C0D20), 0xFF000000 | rarity, 0.35f);
             int mid = Colors.mix(edge, far, 0.5f);
             painter.fillHorizontalGradient(x, y, width, 1, 0, edge, mid, 0.5f, far);
             painter.fillHorizontalGradient(x, y + height - 1, width, 1, 0, far, far, 0.5f, far);

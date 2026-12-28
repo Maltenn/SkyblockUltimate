@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
@@ -290,7 +291,7 @@ public final class Slider extends Component {
             out.fillRect(kx, ky, knobW, knobH, 0, face);
         } else {
             out.fillGradient(kx, ky, knobW, knobH, 0, face, Colors.mix(face, 0xFF000000, 0.06f), 0.5f,
-                    Colors.mix(face, 0xFF6A6FB0, 0.28f));
+                    Colors.mix(face, Themes.night(theme, 0xFF6A6FB0), 0.28f));
         }
         Surfaces.bevel(out, theme, kx, ky, knobW, knobH, false);
         if (focusVisible()) {

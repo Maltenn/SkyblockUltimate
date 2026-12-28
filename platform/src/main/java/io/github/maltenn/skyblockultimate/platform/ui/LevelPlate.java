@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import java.util.function.Supplier;
 
 /**
@@ -136,7 +137,7 @@ public final class LevelPlate {
                 block(out, x + 1, top + 1, box, 12, color);
                 centred(out, text, x + 1 + box / 2, top + 3, TextStyle.MEDIUM);
                 float track = w - box - 3;
-                out.fillRect(x + box + 2, top + 1, track, 12, 0, 0xFF090A1B);
+                out.fillRect(x + box + 2, top + 1, track, 12, 0, Themes.night(theme, 0xFF090A1B));
                 float fill = Math.round(track * xp / 100f);
                 if (fill > 0) {
                     block(out, x + box + 2, top + 1, fill, 12, color);
@@ -153,7 +154,7 @@ public final class LevelPlate {
                 for (int i = 0; i < 10; i++) {
                     float end = x + Math.round((w - 1) * (i + 1) / 10);
                     float cell = end - at - (i < 9 ? 1 : 0);
-                    out.fillRect(at, top + 1, cell, 6, 0, 0xFF191C3A);
+                    out.fillRect(at, top + 1, cell, 6, 0, Themes.night(theme, 0xFF191C3A));
                     float part = Math.round(cell * Math.clamp(xp / 10f - i, 0f, 1f));
                     if (part > 0) {
                         block(out, at, top + 1, part, 6, color);
@@ -167,7 +168,7 @@ public final class LevelPlate {
     /** The plate: dark, washed with the level's colour from the left. {@code level} below 0 leaves it out. */
     private static void plate(Painter out, Theme theme, float x, float y, float w, int color, long level, String name) {
         out.fillRect(x, y, w, PLATE_H, 0, LINE);
-        int right = 0xFF0C0D20;
+        int right = Themes.night(theme, 0xFF0C0D20);
         int wash = Colors.mix(right, color, 0.34f);
         out.fillHorizontalGradient(x + 1, y + 1, w - 2, PLATE_H - 2, 0, wash, Colors.mix(wash, right, 0.6f), 0.5f, right);
         int edge = dark(color, 0.35f);

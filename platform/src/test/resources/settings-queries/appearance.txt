@@ -2,6 +2,7 @@ change theme > appearance.style
 font > appearance.style
 card opacity > appearance.style
 colours of the mod > appearance.style
+green theme > appearance.style
 minecraft look back > appearance.style
 scoreboard > appearance.game_ui
 hide sidebar > appearance.game_ui

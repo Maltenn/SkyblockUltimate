@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -202,7 +203,7 @@ public final class Toggle extends Component {
             out.fillRect(kx, y + 1, kw, size, 0, face);
         } else {
             out.fillGradient(kx, y + 1, kw, size, 0, face, Colors.mix(face, 0xFF000000, 0.06f), 0.5f,
-                    Colors.mix(face, 0xFF6A6FB0, 0.28f));
+                    Colors.mix(face, Themes.night(theme, 0xFF6A6FB0), 0.28f));
         }
         Surfaces.bevel(out, theme, kx, y + 1, kw, size, false);
     }

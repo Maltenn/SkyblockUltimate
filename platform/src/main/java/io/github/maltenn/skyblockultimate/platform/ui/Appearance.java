@@ -42,7 +42,10 @@ public final class Appearance {
     /** {@code modern} (Overhaul), {@code lite} (the calm, flat version) or {@code vanilla} (Classic). */
     public static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "lite",
             "vanilla");
-    /** {@code indigo} {@code #7C74FF} (the default), {@code blue} {@code #6E8BFF}, {@code violet} {@code #9472FF}. */
+    /**
+     * {@code indigo} {@code #7C74FF} (the default), {@code blue} {@code #6E8BFF} and {@code violet} {@code #9472FF}; {@code tide},
+     * {@code moss} and {@code graphite} (round 17) turn the panels too.
+     */
     public static final Setting<String> ACCENT = Setting.choice("appearance.style.accent", Themes.DEFAULT_ACCENT.name(),
             Themes.ACCENTS.stream().map(Themes.Accent::name).toArray(String[]::new));
     /**
@@ -83,8 +86,8 @@ public final class Appearance {
      */
     public static final Setting<Boolean> VANILLA_MENUS = Setting.toggle("appearance.style.vanilla_menus", true);
     /**
-     * The pause menu in our look with the name plate (round 9): on in Overhaul and Lite, whose other
-     * vanilla screens stay the game's; off in Classic.
+     * The pause menu in our look with the name plate (round 9): on in Overhaul and Lite,
+     * off in Classic. Of its own, so a player can keep it without the other game screens.
      */
     public static final Setting<Boolean> SURFACE_PAUSE = Setting.toggle("appearance.surface.pause", true);
     /** The title screen's splash text (hidden by default, section 9.1). */
@@ -96,7 +99,7 @@ public final class Appearance {
 
     /**
      * Our look on the player inventory and vanilla containers (9.4). Off keeps their vanilla
-     * textures while SkyBlock chest menus keep ours (Lite).
+     * textures while SkyBlock chest menus keep ours.
      */
     public static final Setting<Boolean> SURFACE_CONTAINERS = Setting.toggle("appearance.surface.containers", true);
     /** The NPC dialogue box (r3-npc-dialogue); off leaves the NPC's lines in chat (Classic). */
@@ -244,12 +247,11 @@ public final class Appearance {
             return comfortable(parent);
         }
         Map<Id, Integer> colors = new HashMap<>();
-        if (parent == Themes.MODERN) {
-            colors.putAll(Themes.accentColors(choice));
-        } else if (parent == Themes.LITE) {
-            colors.putAll(Themes.flatAccentColors(choice));
+        if (parent != Themes.VANILLA) {
+            colors.putAll(Themes.colors(parent, choice));
         }
-        int background = parent.color(ThemeTokens.HUD_BACKGROUND);
+        Theme worn = parent.derive(parent.id(), colors, Map.of());
+        int background = worn.color(ThemeTokens.HUD_BACKGROUND);
         if (textOnly) {
             colors.put(Id.of("hud_background"), 0);
             colors.put(Id.of("hud_border"), 0);
@@ -257,9 +259,10 @@ public final class Appearance {
             int alpha = (int) Math.round(Math.clamp(opacityPercent, 0, 100) * 255 / 100.0);
             colors.put(Id.of("hud_background"), alpha << 24 | background & 0xFFFFFF);
             // The border fades with the card (round 10), from three quarters down.
-            colors.put(Id.of("hud_border"), Colors.scaleAlpha(parent.color(ThemeTokens.HUD_BORDER),
+            colors.put(Id.of("hud_border"), Colors.scaleAlpha(worn.color(ThemeTokens.HUD_BORDER),
                     Math.min(1, opacityPercent / 75f)));
         }
-        return comfortable(parent.derive(Id.of("custom_" + parent.id().value()), colors, Map.of()));
+        return comfortable(parent.derive(Id.of("custom_" + parent.id().value()), colors,
+                parent == Themes.VANILLA ? Map.of() : Themes.worn(choice)));
     }
 }
