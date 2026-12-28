@@ -127,6 +127,23 @@ class MayorPanelTest {
         assertEquals("", ElectionReadings.second(List.of(new ElectionReadings.Share("Paul", 100)), List.of(paul)));
     }
 
+    /** The tab list shows whole percent: with the same number twice, nobody knows who is second. */
+    @Test
+    void aTieForSecondPlaceNamesNoPerk() {
+        var diaz = stands("Diaz", "Stock Exchange", "Shopping Spree");
+        var paul = stands("Paul", "EZPZ", "Marauder", "EZPZ");
+        var cole = stands("Cole", "Molten Forge", "Prospection", "Molten Forge");
+        var ballot = List.of(diaz, paul, cole);
+        assertEquals("EZPZ", ElectionReadings.second(shares("Diaz", 61, "Paul", 26, "Cole", 7), ballot));
+        assertEquals("", ElectionReadings.second(shares("Diaz", 61, "Cole", 13, "Paul", 13), ballot));
+        assertEquals("", ElectionReadings.second(shares("Diaz", 40, "Paul", 40, "Cole", 7), ballot));
+    }
+
+    private static List<ElectionReadings.Share> shares(String a, double first, String b, double next, String c, double last) {
+        return List.of(new ElectionReadings.Share(a, first), new ElectionReadings.Share(b, next),
+                new ElectionReadings.Share(c, last));
+    }
+
     @Test
     void tabOverridesVotesAndDisappearingWidgetRestoresThem() {
         start(term.end().minusSeconds(60));

@@ -303,10 +303,11 @@ public final class MayorPanel implements Feature {
             perk.set(ministerPerk);
             String extra = step >= 0 ? borrowing.mayor : "";
             borrowed.set(extra);
-            var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)
+            var ranking = voting ? ElectionReadings.ranking(data == null ? List.of() : data.candidates(), tab)
                     : List.<ElectionReadings.Share>of();
+            var shares = ranking.stream().limit(2).toList();
             leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining(" · "));
-            second = ElectionReadings.second(shares, data == null ? List.of() : data.candidates());
+            second = ElectionReadings.second(ranking, data == null ? List.of() : data.candidates());
             if (shares.isEmpty()) {
                 leader.clear();
                 percent.clear();

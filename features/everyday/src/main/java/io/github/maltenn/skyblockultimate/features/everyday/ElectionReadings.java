@@ -51,6 +51,11 @@ final class ElectionReadings {
     }
 
     static List<Share> leaders(List<Candidate> candidates, Optional<TabWidget> tab) {
+        return ranking(candidates, tab).stream().limit(2).toList();
+    }
+
+    /** Every candidate with a known share, the largest first. */
+    static List<Share> ranking(List<Candidate> candidates, Optional<TabWidget> tab) {
         Map<String, Double> shares = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         double total = candidates.stream().mapToDouble(Candidate::votes).sum();
         if (total > 0) {
@@ -68,17 +73,23 @@ final class ElectionReadings {
             }
         }
         return shares.entrySet().stream().map(e -> new Share(e.getKey(), e.getValue()))
-                .sorted(Comparator.comparingDouble(Share::percent).reversed()).limit(2).toList();
+                .sorted(Comparator.comparingDouble(Share::percent).reversed()).toList();
     }
 
     /**
      * What the candidate in second place would bring as minister: one perk, and with Diaz's Long Term Investment a
      * place on the next ballot with all of them. Empty while not known, and when a special candidate leads or is
-     * second: then there is no minister. docs/game/guides/mayors.md, "Every mayor, perk by perk" and "Special mayors".
+     * second: then there is no minister. Empty too while second place shares its number with the first or the third:
+     * the tab list rounds to whole percent, and who is second is not known then.
+     * docs/game/guides/mayors.md, "Every mayor, perk by perk" and "Special mayors".
+     *
+     * @param leaders the {@link #ranking}, or its first two
      */
     static String second(List<Share> leaders, List<Candidate> ballot) {
         if (leaders.size() < 2 || !BORROWED.containsKey(leaders.getFirst().name())
                 || !BORROWED.containsKey(leaders.get(1).name())) return "";
+        double share = leaders.get(1).percent();
+        if (share == leaders.getFirst().percent() || leaders.size() > 2 && share == leaders.get(2).percent()) return "";
         var first = candidate(ballot, leaders.getFirst().name());
         var perk = candidate(ballot, leaders.get(1).name()).flatMap(Candidate::asMinister);
         if (first.isEmpty() || perk.isEmpty()) return "";
