@@ -86,6 +86,10 @@ class TypeTagTest {
         assertEquals("[Lv1] Undead (new) Skeletal Bones 1/1❤", rewrite("[Lv1] \uE084\uE081 Bones 1/1❤", open));
         String longName = "[Lv100] \uE084 " + "A".repeat(36) + " 100/100❤";
         assertTrue(rewrite(longName, open).contains(" Und (new) "));
+        // No room for the mark even beside the short name: the tag stays as it is without the mark.
+        String full = "[Lv100] \uE084 " + "A".repeat(44) + " 1/1\u2764";
+        assertEquals(rewrite(full, new Options(false, false, Map.of())), rewrite(full, open));
+        assertTrue(rewrite(full, open).contains(" Undead A"), rewrite(full, open));
     }
 
     @Test

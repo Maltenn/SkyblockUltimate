@@ -50,6 +50,15 @@ final class TypeTag {
                 || SpecialPatterns.CORRUPTED.compiled().matcher(tag.plain()).matches()) {
             return Optional.empty();
         }
+        var result = fitted(tag, start, end, options);
+        // The mark must never cost a tag its type names: without room for it, the tag is as it was before.
+        if (result.isEmpty() && !options.open().isEmpty()) {
+            result = fitted(tag, start, end, new Options(options.shortNames(), options.keepIcon(), options.colours()));
+        }
+        return result;
+    }
+
+    private static Optional<Edit> fitted(Tag tag, int start, int end, Options options) {
         var result = render(tag, start, end, options);
         if (result.isEmpty() && !options.shortNames()) {
             result = render(tag, start, end, new Options(true, options.keepIcon(), options.colours(), options.open()));
