@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -39,6 +41,25 @@ class XpRatesTest {
         rates.learn("B", "Mining", 1, 1);
         rates.learn("B", "Mining", 1, 1);
         assertFalse(rates.learn("B", "Mining", 1, 11));
+    }
+
+    @Test
+    void aChangedSkillFollowsTheGameAlsoInAnOldSave() {
+        rates.restore("ENCHANTED_SUGAR=Alchemy:20.0:5;ENCHANTED_SUGAR_CANE=Alchemy:3000.0:5;COAL=Mining:0.4:5");
+        assertTrue(rates.rate("ENCHANTED_SUGAR").isEmpty(), "patch 0.28 made it Farming XP");
+        var watch = new CollectWatch(rates, 2000);
+        watch.onReading(new MinionStorageReading("Sugar Cane Minion", 1, Map.of("ENCHANTED_SUGAR_CANE", 2L), 2,
+                OptionalLong.empty(), OptionalDouble.empty()), 0);
+        watch.onReading(new MinionStorageReading("Sugar Cane Minion", 1, Map.of(), 0,
+                OptionalLong.empty(), OptionalDouble.empty()), 100);
+        watch.onXp("Farming", 5120, 150);
+        var sample = watch.settle(3000).orElseThrow();
+        assertTrue(rates.learn(sample.id(), sample.skill(), sample.removed(), sample.xp()));
+        assertEquals(new XpRates.Rate("Farming", 2560, 1), rates.rate("ENCHANTED_SUGAR_CANE").orElseThrow());
+        var next = new XpRates();
+        next.restore(rates.label());
+        assertEquals(new XpRates.Rate("Farming", 2560, 1), next.rate("ENCHANTED_SUGAR_CANE").orElseThrow());
+        assertEquals(new XpRates.Rate("Mining", 0.4, 5), next.rate("COAL").orElseThrow());
     }
 
     @Test

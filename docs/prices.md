@@ -3335,6 +3335,7 @@ holds skill and XP for 225 items, built by
 `constants/MinionXP.json` (MIT, notice beside the file). The word **base** after a number means that
 at least a part of it comes from this table: `~19.2 Mining XP base`. Learned and table shares are
 simply added, each at its own rate, and your own rate replaces the table's as soon as there is one.
+When a collection shows another skill than the one learned, the game has changed the item: the old rate is dropped and learning starts over.
 
 - Base XP has no Wisdom, potion, cookie or pet in it, so you usually get more. Derpy's MOAR SKILLZ (+50%)
   is counted while the mayor data says it is active. We do not know your Wisdom, so we do not guess it.
