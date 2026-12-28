@@ -61,11 +61,18 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
 
     /** What the Bazaar and the Auction House keep of a sale. */
     record Fees(long tax, double claim) {
+        /** For a tracker: what was earned counts at its price, as in every other tracker. Only a choice counts after fees. */
+        static final Fees AT_PRICE = new Fees(-1, 0);
+
         static Fees of(ValueReader values) {
             return new Fees(BazaarTax.points(values), AuctionFees.claimRate(values));
         }
 
         OptionalDouble sale(Prices prices, String key, long count) {
+            if (tax < 0) {
+                var worth = prices.worthOf(key);
+                return worth.isPresent() ? OptionalDouble.of(worth.getAsDouble() * Math.max(1, count)) : worth;
+            }
             return ShopRates.resale(key, Math.clamp(count, 1, Integer.MAX_VALUE), prices, false, false, tax, claim);
         }
     }

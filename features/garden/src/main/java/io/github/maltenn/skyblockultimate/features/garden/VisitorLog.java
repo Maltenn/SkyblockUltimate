@@ -253,7 +253,8 @@ public final class VisitorLog implements Feature {
     private void finish(VisitorQueue.Result result) {
         boolean accepted = result.outcome() == VisitorQueue.Outcome.ACCEPTED;
         var offer = result.stay().offer();
-        var fees = VisitorQuote.Fees.of(values);
+        // The offer panel judges after fees; what an accepted offer brought is booked at its price.
+        var fees = VisitorQuote.Fees.AT_PRICE;
         var quote = offer.filter(o -> accepted).map(o -> VisitorQuote.price(o, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), VisitorQuote.best(prices, fees), fees));
         var event = tally.record(result, quote, clock.instant().getEpochSecond());

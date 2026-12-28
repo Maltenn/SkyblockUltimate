@@ -1573,6 +1573,7 @@ switching profiles discards pending visits.
 
 Profit here estimates the value earned on confirmed offers. We use the largest quantity
 seen per requested item, the visitor value price setting and prices at acceptance.
+Rewards and Brass count at their price, before tax and fees, like the loot of every tracker; only the offer panel judges after them.
 An incomplete quote contributes no cost, income or profit. A ~ marks the affected scope.
 `garden.visitors_total_profit` remains the visitor value estimate for offers seen this
 session, including offers the player never accepted.

@@ -80,6 +80,17 @@ class VisitorLogTest {
 
     private long count(String key) { return values.get(VisitorLog.counter(key)).orElseThrow(); }
 
+    /** The offer is judged after the Bazaar tax. What it brought is booked at its price, like every tracker. */
+    @Test void anAcceptedOfferIsBookedAtItsPrice() {
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 125L);
+        offer();
+        assertEquals(-17307.5, values.get(VisitorValue.TOTAL).orElseThrow(), 1e-6);
+        chat("  OFFER ACCEPTED with Sam (RARE)");
+        tab("");
+        waitForTab();
+        assertEquals(-17300, count("profit_total"));
+    }
+
     @Test void earnedAndSeenAreIndependent() {
         offer();
         assertEquals(-17300d, values.get(VisitorValue.TOTAL).orElseThrow());
