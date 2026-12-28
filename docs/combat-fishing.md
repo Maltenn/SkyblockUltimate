@@ -4441,7 +4441,9 @@ Adding types to `combat.mob_highlight` would be separate work.
 Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/guides/first-day.md), part 3). The reward has to be claimed in
 `/mobtypes`, and nothing in the game says at a mob that it is a new one.
 
-- **The list is remembered** per profile once `/mobtypes` was open: which types are open and which wait to be claimed. Before that nothing shows.
+- **The list is remembered** per profile once `/mobtypes` was open and believed: which types are open and which wait to be claimed. Before that nothing shows.
+- **Believed** means that something proven agrees with it, once per profile: the number of types in SkyBlock Leveling (Ways to Level Up, Slaying, *Collect Mob Types*)
+  fits the icons that are not gray and does not fit the gray ones, or a coloured icon says that it was collected. A list read before SkyBlock Leveling waits for it.
 - **Beside the menu:** *Easiest next*, up to six open types with the easiest mob and where it is. What needs a higher Combat level comes last
   (level from the tab list or Your Skills). Places are in `TypeSpot.java`.
 - **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.
@@ -4455,8 +4457,12 @@ Settings: `marks` (on) and `reminder` (on, both reminders). Values: `combat.mob_
 
 **Not proven:** the text of `/mobtypes`. No recording and no mod has it. We expect a title with "Mob Types", 25 icons named after the types, gray dye
 for an open one and "Click to claim" on a waiting one, from the wiki's picture of the menu. With other text nothing is read. A list is also refused when it leaves
-less room than the types SkyBlock Leveling counts, or shows all 25 open to a player of SkyBlock Level 15. What these checks cannot see: gray dye
-that means claimed, on a profile whose Ways to Level Up was never opened. Whether a kill from before the first talk counts is not known. Playtest step `new_mob_types`.
+less room than the types SkyBlock Leveling counts, or shows all 25 open to a player of SkyBlock Level 15. Should gray dye mean claimed, the count
+does not fit and the feature stays silent: a player with 5 claimed would otherwise see those 5 marked as new. So a player who never opens Ways to Level Up
+gets nothing from this feature, and one whose 12 or 13 types fit both ways round waits for the next claim. What is left: a count read long ago that by
+chance equals the number of coloured icons, and a waiting type without the words "Click to claim", which then counts as open until it is claimed.
+Whether a kill from before the first talk counts is not known, nor whether SkyBlock Leveling counts a type from the kill or from the claim (both fit).
+Playtest step `new_mob_types`.
 
 ## Player tags (`combat.player_tags`)
 

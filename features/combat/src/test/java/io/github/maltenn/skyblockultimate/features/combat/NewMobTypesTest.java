@@ -144,6 +144,7 @@ class NewMobTypesTest {
 
     @Test
     void aKillOfAnOpenTypeWaitsUntilTheListSaysOtherwise() {
+        tasks(22);
         list(Set.of(MobType.ARTHROPOD, MobType.CUBIC), Set.of(MobType.UNDEAD));
         assertEquals(1, waiting());
         assertTrue(panel().contains("Splitter Spider"), panel());
@@ -173,6 +174,7 @@ class NewMobTypesTest {
 
     @Test
     void remindsOncePerGameStart() {
+        tasks(22);
         list(Set.of(MobType.CUBIC), Set.of(MobType.UNDEAD, MobType.ENDER));
         close();
         warp("hub", ONE);
@@ -187,6 +189,7 @@ class NewMobTypesTest {
 
     @Test
     void theMarkCanBeTurnedOff() {
+        tasks(24);
         list(Set.of(MobType.UNDEAD), Set.of());
         assertTrue(tag(ZOMBIE).contains("(new)"));
         game.kernel().services().get(Settings.class).set(NewMobTypes.MARKS, false);
@@ -197,11 +200,11 @@ class NewMobTypesTest {
 
     @Test
     void aFinishedListIsSilent() {
+        tasks(35);
         list(Set.of(), Set.of());
         assertEquals(0, waiting());
         assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
         assertFalse(panel().contains("Easiest"), panel());
-        tasks(35);
         kill(1, SPIDER);
         assertEquals(List.of(), said());
     }
@@ -221,6 +224,91 @@ class NewMobTypesTest {
         assertEquals(-1, waiting(), "one more was claimed since");
     }
 
+    /** Gray for an open type is known from one picture only. Until the game's own count agrees, nothing is claimed. */
+    @Test
+    void theListIsBelievedOnlyWhenTheCountAgrees() {
+        var open = Set.of(MobType.ARTHROPOD, MobType.CUBIC, MobType.ENDER);
+        list(open, Set.of());
+        assertEquals(-1, waiting(), "SkyBlock Leveling was never read");
+        assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
+        assertFalse(panel().contains("Easiest"), panel());
+        close();
+        assertFalse(tag(SPIDER).contains("new"));
+        kill(1, SPIDER);
+        assertEquals(List.of(), said());
+
+        // The count comes later and fits: 22 done, and the spider killed meanwhile waits.
+        tasks(22);
+        assertEquals(1, waiting());
+        assertEquals("cubic,ender", values.get(NewMobTypes.OPEN).orElseThrow());
+        assertFalse(tag(SPIDER).contains("new"));
+
+        // Claimed since, and SkyBlock Leveling not opened again: the profile's proof holds.
+        list(Set.of(MobType.CUBIC), Set.of());
+        assertEquals(0, waiting());
+        assertEquals("cubic", values.get(NewMobTypes.OPEN).orElseThrow());
+    }
+
+    /** Should gray stand for claimed, five claimed types look like five open ones. The count of five says no. */
+    @Test
+    void grayThatMeansClaimedIsNotTakenForOpen() {
+        var five = Set.of(MobType.UNDEAD, MobType.ARTHROPOD, MobType.SKELETAL, MobType.ANIMAL, MobType.AQUATIC);
+        tasks(5);
+        list(five, Set.of());
+        assertEquals(-1, waiting());
+        assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
+        assertFalse(panel().contains("Easiest"), panel());
+        close();
+        assertFalse(tag(ZOMBIE).contains("new"));
+        kill(1, ZOMBIE);
+        assertEquals(List.of(), said());
+        warp("hub", ONE);
+        assertEquals(-1, waiting());
+
+        // Read our way the same profile has 20 open, and that fits its count.
+        var twenty = new java.util.HashSet<>(Set.of(MobType.values()));
+        twenty.removeAll(five);
+        list(twenty, Set.of());
+        assertEquals(0, waiting());
+        assertTrue(panel().contains("Easiest"), panel());
+    }
+
+    /** 12 and 13 fit both ways round, so the count proves nothing. */
+    @Test
+    void aCountThatFitsBothWaysProvesNothing() {
+        var twelve = Arrays.stream(MobType.values()).limit(12).collect(java.util.stream.Collectors.toSet());
+        tasks(12);
+        list(twelve, Set.of(MobType.TIMID));
+        assertEquals(-1, waiting());
+    }
+
+    @Test
+    void aNewProfileIsBelievedOnlyWithEverythingGray() {
+        tasks(0);
+        list(Set.of(MobType.values()), Set.of());
+        assertEquals(0, waiting());
+        assertTrue(tag(ZOMBIE).contains("(new)"));
+        close();
+        warp("hub", TWO);
+        tasks(0);
+        list(Set.of(), Set.of());
+        assertEquals(-1, waiting(), "no kill, and nothing gray: gray does not stand for open here");
+    }
+
+    /** A line that says so on a coloured icon is proof without the count. */
+    @Test
+    void aCollectedLineOnAColouredIconIsProof() {
+        var items = new ArrayList<SlotItem>();
+        for (MobType type : MobType.values()) {
+            boolean open = type == MobType.CUBIC;
+            items.add(item(items.size() + 10, open ? "minecraft:gray_dye" : "minecraft:lime_dye", type.longName(),
+                    open ? "Kill one!" : "COLLECTED"));
+        }
+        menu("Mob Types", items);
+        assertEquals(0, waiting());
+        assertEquals("cubic", values.get(NewMobTypes.OPEN).orElseThrow());
+    }
+
     @Test
     void anotherMenuOfThatNameChangesNothing() {
         var items = new ArrayList<SlotItem>();
@@ -238,6 +326,7 @@ class NewMobTypesTest {
     void aVeteranHasNotEverythingOpen() {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
                 Stream.of("Info", "Area: Hub", "SB Level: [120] 10/100 XP").map(GameText::of).toList()));
+        tasks(0);
         list(Set.of(MobType.values()), Set.of());
         assertEquals(-1, waiting());
     }

@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.XpTasks;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -33,6 +34,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -55,6 +58,8 @@ public final class NewMobTypes implements Feature {
     private static final Set<String> CALM = Set.of("private_island", "hub", "spiders_den");
     private static final int ARRIVAL_TICKS = 120;
     private static final int ROWS = 6;
+    /** Label of a profile whose list showed, with something proven, that gray dye stands for an open type. */
+    private static final String PROVEN = "proven";
     /** Profiles that were reminded since the game started. */
     private static final AcrossWarps<Set<String>> TOLD = new AcrossWarps<>(HashSet::new);
 
@@ -126,21 +131,27 @@ public final class NewMobTypes implements Feature {
     /** What SkyBlock Leveling counts, as a floor: it only grows. */
     private void counted() {
         if (profile.isEmpty()) return;
-        long xp = values.get(SkyblockValues.XP_TASKS).flatMap(tasks -> tasks.task(TASK))
-                .map(task -> task.xp().orElse(0)).orElse(0L);
-        if (xp > number("collected")) {
-            tracker.setLabel("collected", Long.toString(xp));
+        var xp = values.get(SkyblockValues.XP_TASKS).flatMap(tasks -> tasks.task(TASK))
+                .map(XpTasks.Task::xp).orElse(OptionalLong.empty());
+        if (xp.isEmpty() || tracker.label("collected").isPresent() && xp.getAsLong() <= number("collected")) return;
+        tracker.setLabel("collected", Long.toString(xp.getAsLong()));
+        if (book.confirm(count())) {
+            tracker.setLabel(PROVEN, "yes");
+        } else if (book.open().size() > TypeBook.ALL - collected()) {
             // More are done than the list left room for: it was misread, or it is old.
-            if (book.open().size() > TypeBook.ALL - collected()) {
-                book.forget();
-                save();
-            }
-            publish();
+            book.forget();
         }
+        save();
     }
 
     private int collected() {
-        return (int) Math.min(TypeBook.ALL, number("collected"));
+        return count().orElse(0);
+    }
+
+    /** Empty until SkyBlock Leveling was read on this profile, also when it said none. */
+    private OptionalInt count() {
+        return tracker.label("collected").isPresent()
+                ? OptionalInt.of((int) Math.min(TypeBook.ALL, number("collected"))) : OptionalInt.empty();
     }
 
     private long number(String label) {
@@ -168,8 +179,11 @@ public final class NewMobTypes implements Feature {
         TOLD.of(values).add(profile);
         alerts.settled("new");
         String before = book.save();
-        book.read(menu, collected(), values.get(SkyblockValues.SKYBLOCK_LEVEL));
-        if (!book.save().equals(before)) save();
+        boolean proven = tracker.label(PROVEN).isPresent();
+        if (book.read(menu, count(), values.get(SkyblockValues.SKYBLOCK_LEVEL), proven) && !proven) {
+            tracker.setLabel(PROVEN, "yes");
+        }
+        if (!book.save().equals(before) || book.watching() != (need != null)) save();
     }
 
     private void save() {
@@ -188,7 +202,7 @@ public final class NewMobTypes implements Feature {
             waitingOut.set((long) book.waiting(collected()));
         }
         // Kills are seen only while somebody reads the mobs, and only an open type is worth that.
-        if (profile.isEmpty() || book.open().isEmpty()) release();
+        if (profile.isEmpty() || !book.watching()) release();
         else if (need == null) need = mobs.need();
         panels.refresh();
     }
@@ -200,7 +214,7 @@ public final class NewMobTypes implements Feature {
     }
 
     private void killed(KillCredited kill) {
-        if (book.open().isEmpty() || kill.death().lines().isEmpty()) return;
+        if (!book.watching() || kill.death().lines().isEmpty()) return;
         var fresh = book.killed(TypeTag.types(kill.death().lines().getFirst()));
         if (fresh.isEmpty()) return;
         save();
