@@ -21,7 +21,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The three looks, Overhaul, Lite and Vanilla (stored as {@code classic}; docs/themes.md): each is the Appearance preset in
  * {@code assets/skyblockultimate/presets/appearance.json}, applied over the existing appearance
- * settings as one change. A look decides how every surface is drawn, never which features run.
+ * settings as one change. A look decides how every surface is drawn, never which features run; the
+ * one exception are the two moments ({@link #LEVEL_MOMENT}), which only show what the game says anyway.
  * Client thread only.
  */
 public final class Looks {
@@ -45,6 +46,12 @@ public final class Looks {
     public static final Setting<Boolean> INVENTORY_RARITY = Setting.toggle("everyday.inventory_hud.rarity", false);
     static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
             INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
+    /**
+     * The two moments, a new level and a best hit (round 17). Their features live in other modules; a look carries their
+     * switches because they are only a way of showing what the chat and the damage number say anyway.
+     */
+    public static final Setting<Boolean> LEVEL_MOMENT = Setting.toggle("everyday.level_moment.enabled", true);
+    public static final Setting<Boolean> BEST_HIT = Setting.toggle("combat.best_hit.enabled", true);
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
@@ -102,9 +109,10 @@ public final class Looks {
                 VanillaStyle.TOOLTIP_SKIN, VanillaStyle.TOOLTIP_EFFECT, VanillaStyle.TOOLTIP_HEADER,
                 VanillaStyle.TOOLTIP_ENCHANTS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD,
                 VanillaStyle.SCOREBOARD_STYLE, VanillaStyle.SCOREBOARD_ICONS, VanillaStyle.BOSS_BAR,
+                VanillaStyle.XP_BAR, VanillaStyle.HOTBAR,
                 VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
                 ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
-                ChatStyle.BAR_NUMBERS)) {
+                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT)) {
             known.put(setting.id().value(), setting);
         }
         return known;

@@ -4598,6 +4598,7 @@ Level-ups between two borders, from SkyHanni CompactBingoChat.kt and SkillProgre
 | --- | --- | --- |
 | `chat.level_up.skill` | observed | `  SKILL LEVEL UP Farming III➜IV` |
 | `chat.level_up.skyblock` | observed | `  SKYBLOCK LEVEL UP Level 11➜12` |
+| `text.level_up.step` | observed | `Farming III➜IV` |
 | `chat.level_up.collection` | observed | `  COLLECTION LEVEL UP Cobblestone III➜IV` |
 | `chat.level_up.unlock` | observed | `   Access to Bazaar` |
 | `chat.level_up.recipe` | observed | `   Recipe` |

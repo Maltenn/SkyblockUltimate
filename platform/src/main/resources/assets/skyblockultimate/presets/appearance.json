@@ -32,6 +32,7 @@
         "appearance.chat.action_bar": false,
         "appearance.chat.stat_bars": false,
         "appearance.game_ui.boss_bar": false,
+        "appearance.game_ui.xp_bar": "game",
         "appearance.style.text_edge": "outline",
         "appearance.style.card_opacity": 85,
         "appearance.chat.panel_opacity": 95,
@@ -55,6 +56,8 @@
         "appearance.surface.npc_dialogue": false,
         "appearance.game_ui.tab_list": false,
         "appearance.game_ui.boss_bar": false,
+        "appearance.game_ui.xp_bar": "game",
+        "appearance.game_ui.hotbar": "game",
         "appearance.game_ui.original_colors": true,
         "appearance.chat.smooth_font": false,
         "appearance.chat.roomy": false,
@@ -67,7 +70,9 @@
         "appearance.chat.width": 320,
         "appearance.chat.lines": 10,
         "appearance.tooltip.effect": "none",
-        "appearance.tooltip.enchants": "all"
+        "appearance.tooltip.enchants": "all",
+        "everyday.level_moment.enabled": false,
+        "combat.best_hit.enabled": false
       }
     }
   }

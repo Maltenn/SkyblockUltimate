@@ -346,3 +346,4 @@ what is ready to claim > everyday.waiting
 what did i miss while away > everyday.waiting
 dailies when i log in > everyday.waiting
 auctions to collect > everyday.auctions
+level up animation > everyday.level_moment

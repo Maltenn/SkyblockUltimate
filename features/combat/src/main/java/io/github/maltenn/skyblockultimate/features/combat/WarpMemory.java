@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -38,10 +39,15 @@ final class WarpMemory<T> {
 
     /** {@code switched} gets the empty state that replaces this one when the profile changes. */
     T open(FeatureContext context, Consumer<T> switched) {
+        Setting<Boolean> enabled = Setting.toggle(context.featureId().value() + ".enabled", true);
+        return open(context, switched, settings -> settings.get(enabled));
+    }
+
+    /** The same for a reading that several features share: {@code wanted} says whether any of them is still on. */
+    T open(FeatureContext context, Consumer<T> switched, Predicate<Settings> wanted) {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         InstantSource time = context.service(InstantSource.class);
-        Setting<Boolean> enabled = Setting.toggle(context.featureId().value() + ".enabled", true);
         Slot<T> slot = slots.of(values);
         if (slot.state == null || time.millis() - slot.leftAt > limit) slot.state = fresh.get();
         values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> identify(slot, id));
@@ -55,7 +61,7 @@ final class WarpMemory<T> {
         }));
         context.own(() -> {
             slot.leftAt = time.millis();
-            if (!settings.get(enabled)) slot.state = null;
+            if (!wanted.test(settings)) slot.state = null;
         });
         return slot.state;
     }

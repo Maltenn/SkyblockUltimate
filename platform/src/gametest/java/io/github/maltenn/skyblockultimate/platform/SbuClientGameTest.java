@@ -274,7 +274,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("horsezooka", 2, () -> new HorsezookaGameTest(context, mod, this::check).run()),
                 new Section("dungeon_sight", 16, () -> new DungeonSightGameTest(context, world, mod, this::check).run()),
                 new Section("room_marks", 9, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
-                new Section("bars", 38, () -> new BarsGameTest(context, world, mod, this::check).run()),
+                new Section("bars", 52, () -> new BarsGameTest(context, world, mod, this::check).run()),
                 new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
                 new Section("new_screens", 60, () -> new NewScreensGameTest(context, world, mod, this::check).run()),
                 new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),

@@ -43,5 +43,9 @@
   "skyblockultimate.setting.appearance.game_ui.tab_narrow.words": "compact small smaller",
   "skyblockultimate.setting.appearance.game_ui.tab_players": "Tab players side",
   "skyblockultimate.choice.appearance.game_ui.tab_players.left": "Left",
-  "skyblockultimate.choice.appearance.game_ui.tab_players.right": "Right"
+  "skyblockultimate.choice.appearance.game_ui.tab_players.right": "Right",
+  "skyblockultimate.setting.appearance.game_ui.xp_bar.desc": "Matching: drawn like our health and mana bars.",
+  "skyblockultimate.setting.appearance.game_ui.xp_bar.words": "experience level green skyblock xp bar style",
+  "skyblockultimate.setting.appearance.game_ui.hotbar.desc": "Slab: one block like our cards, with a bright selected slot.",
+  "skyblockultimate.setting.appearance.game_ui.hotbar.words": "slots selected item bar style skin"
 }

@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HeldNameStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HotbarSlab;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
@@ -25,9 +26,11 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Objective;
@@ -77,6 +80,17 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     private void sbu$staged(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (HudHost.staged()) {
             ci.cancel();
+        }
+    }
+
+    /** The hotbar's own pictures as our block (round 17); everything drawn on it stays the game's. */
+    @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"),
+            require = 0)
+    private void sbu$slab(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y,
+            int width, int height, Operation<Void> original) {
+        if (!HotbarSlab.draw(graphics, sprite, x, y)) {
+            original.call(graphics, pipeline, sprite, x, y, width, height);
         }
     }
 

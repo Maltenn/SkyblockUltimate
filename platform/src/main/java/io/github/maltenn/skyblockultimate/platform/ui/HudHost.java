@@ -193,6 +193,7 @@ public final class HudHost {
         vanilla.register();
         Appearance.comfort(this, kernel.settings());
         VanillaMover.register(vanilla);
+        DeathHud.register();
     }
 
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
@@ -351,6 +352,11 @@ public final class HudHost {
         Rect r = runtime.drawn(widget);
         float f = lastSpace == null ? 1 : lastSpace.factor();
         return r == null || f == 1 ? r : new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f);
+    }
+
+    /** The game's own HUD parts where they are drawn on this screen. */
+    java.util.Map<io.github.maltenn.skyblockultimate.api.hud.VanillaElement, Rect> places(int guiWidth, int guiHeight) {
+        return vanilla.at(guiWidth, guiHeight);
     }
 
     public HudRuntime runtime() {

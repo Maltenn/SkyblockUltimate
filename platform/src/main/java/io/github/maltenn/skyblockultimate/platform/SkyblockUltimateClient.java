@@ -407,6 +407,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> services.account(client.getUser().getProfileId()));
         hud.setParts(services.hudParts());
+        io.github.maltenn.skyblockultimate.platform.ui.MomentLayer.register(hud, services.moments());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(

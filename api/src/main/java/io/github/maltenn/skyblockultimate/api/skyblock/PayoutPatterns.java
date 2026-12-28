@@ -134,6 +134,10 @@ public final class PayoutPatterns {
     public static final TextPattern SKYBLOCK_UP = TextPattern.anchored("chat.level_up.skyblock", "SKYBLOCK LEVEL UP",
             "\\s*SKYBLOCK LEVEL UP (?<what>Level \\S.*?)\\s*", "  SKYBLOCK LEVEL UP Level 11➜12");
 
+    /** What follows in both lines, the arrow with or without air. Source: the same files; OBSERVED */
+    public static final TextPattern LEVEL_STEP = TextPattern.of("text.level_up.step",
+            "(?<name>\\S.*?) (?:(?<from>[IVXLC]+|\\d+) ?➜ ?)?(?<to>[IVXLC]+|\\d+)", "Farming III➜IV", "Level 11➜12");
+
     /** Source: SkyHanni CompactBingoChat.kt (start of the line; the name is made up); OBSERVED */
     public static final TextPattern COLLECTION_UP = TextPattern.anchored("chat.level_up.collection", "COLLECTION LEVEL UP",
             "\\s*COLLECTION LEVEL UP (?<what>\\S.*?)\\s*", "  COLLECTION LEVEL UP Cobblestone III➜IV");

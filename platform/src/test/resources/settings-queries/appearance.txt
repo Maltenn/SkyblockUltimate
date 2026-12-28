@@ -30,3 +30,5 @@ big chat text > appearance.chat
 accessibility > appearance.chat
 compact tab list > appearance.game_ui
 hide tab section > appearance.game_ui
+change xp bar style > appearance.game_ui
+hotbar style > appearance.game_ui

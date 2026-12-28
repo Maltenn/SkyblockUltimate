@@ -3587,6 +3587,15 @@ an old date, which makes the PC look fast: it is called fast only when every rec
 hosts do. Slow downloads do not count, and a clock set in the meantime starts the comparison over. `pc.clock_off_seconds`
 holds the difference, above zero when the PC is ahead.
 
+## Level up moment (`everyday.level_moment`)
+
+A new skill or SkyBlock level lifts out of the experience bar, turns from the old number to the new one and is gone after
+three seconds. It reads the game's `SKILL LEVEL UP` and `SKYBLOCK LEVEL UP` lines (known from a reference mod, not seen live
+yet) and leaves the chat alone; collections show nothing. Several levels at once come one after the other. It stands above the action
+bar, or at the experience bar where the player moved it, and never over the crosshair. Behind a menu it waits up to six
+seconds. On in Overhaul and Lite, off in Vanilla; still with Reduce motion. Features show such a moment through the
+experimental `api.hud.HudMoments`.
+
 ## Muted narrator warning (`everyday.narrator_check`)
 
 Minecraft's narrator can be on without anyone hearing it: with Master Volume or Narrator/Voice at 0 it still reads every

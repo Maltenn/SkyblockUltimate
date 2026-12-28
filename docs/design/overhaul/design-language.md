@@ -1503,7 +1503,22 @@ after his example, in our own pixel art:
   thick; gold with absorption, pale under 30 % health; overflow as `+N` in violet.
 - **Motion:** the same rules, drawn in pixels: pale trail, flash, one band of light on a rise, and
   under 30 % the empty part turns dark red and breathes with the heart. Reduce motion freezes it.
-- Defence stays gone and the XP bar is the game's own; the example restyles both.
+- Defence stays gone; the XP bar followed in round 17 (below).
+
+*2026-12-28 (round 17: "Matching", "Slab", hidden behind the death screen).* This replaces the meter and the card-like
+strip described under "Vanilla status bars" below.
+- **XP bar, "Matching"** (`appearance.game_ui.xp_bar`; Overhaul): the third of the family. 182 x 7 gp around the game's
+  five rows, the same outline and five bands in green, the level in the same letters on the line of the health and mana
+  numbers. Without our health and mana bars, or when the player moved one of them, the level straddles the bar's own top
+  edge. The SkyBlock level inside the bar works as before. Locator and jump bars stay the game's. Lite and Vanilla keep
+  the game's bar.
+- **Hotbar, "Slab"** (`appearance.game_ui.hotbar`; Overhaul and Lite): one HUD card surface of 182 x 22 gp, nine sunken
+  18 gp wells, and one bright slot: hover fill, 1 gp accent ring, 1 gp dark ring, bevel in lighter and darker accent.
+  It follows card opacity and the accent. No slot moves: only the game's four pictures (bar, selection, both offhand
+  slots) are replaced, so items, counts, durability, cooldowns, our marks, the attack indicator and other mods' drawing
+  stay where they were. Spectators keep the game's bar.
+- **Death screen** (every look, no setting): hotbar, held item name and crosshair are gone from the first frame of the
+  screen until the player is alive again.
 
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
@@ -2206,6 +2221,15 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-28, round 17: bars and moments** ([feedback-round17.md](feedback-round17.md)).
+
+- **XP bar "Matching"** and **hotbar "Slab"** (9.10), both choices with the game's own as the other value.
+- **Level up "Lift"** (`everyday.level_moment`): a green box rises 34 gp out of the XP bar, a ring runs off it, the old
+  number turns into the new one, the skill's name fades in below. **Best hit "Heavy"** (`combat.best_hit`): the number
+  slams down from 2.4 times its size right of the crosshair and sheds 16 pixels. Both 2.95 s, no sound, no input, never
+  within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla.
+- **Death screen** without hotbar and crosshair.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

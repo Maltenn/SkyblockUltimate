@@ -43,12 +43,14 @@ public final class VanillaMover {
     private static int failures;
     private static long movedDraws;
     private static VanillaMoves.Move drawing;
+    private static VanillaHudRects places;
 
     private VanillaMover() {
     }
 
     /** Wraps every step of every part, each in its own try: one that fails leaves only its part unmovable. */
     static void register(VanillaHudRects rects) {
+        places = rects;
         STEPS.forEach((part, steps) -> {
             for (Identifier step : steps) {
                 try {
@@ -106,6 +108,11 @@ public final class VanillaMover {
     /** How the part being drawn now is moved, or null: for what is placed by the screen inside such a step. */
     public static VanillaMoves.Move drawing() {
         return drawing;
+    }
+
+    /** Whether the player moved this part away from where the game draws it. */
+    public static boolean moved(VanillaElement part) {
+        return places != null && places.moves().containsKey(part);
     }
 
     /** Drawing steps drawn at a moved place so far, for the game test. */

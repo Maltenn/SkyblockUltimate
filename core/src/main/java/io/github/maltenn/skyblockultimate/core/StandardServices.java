@@ -281,6 +281,7 @@ public final class StandardServices {
     private final ReeledItemRegistry reeledItems;
     private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
+    private final io.github.maltenn.skyblockultimate.core.hud.MomentStage moments;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
     private final ItemLookRegistry itemLooks;
@@ -711,6 +712,8 @@ public final class StandardServices {
         services.register(HudLayer.class, hudLayer);
         hudParts = new io.github.maltenn.skyblockultimate.core.hud.VanillaMoves(kernel.clientThread());
         services.register(io.github.maltenn.skyblockultimate.api.hud.HudParts.class, hudParts);
+        moments = new io.github.maltenn.skyblockultimate.core.hud.MomentStage(kernel.clientThread());
+        services.register(io.github.maltenn.skyblockultimate.api.hud.HudMoments.class, moments);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
@@ -998,6 +1001,7 @@ public final class StandardServices {
     public MenuScaleRegistry menuScale() { return menuScale; }
 
     public HeldLayerState hudLayer() { return hudLayer; }
+    public io.github.maltenn.skyblockultimate.core.hud.MomentStage moments() { return moments; }
     public io.github.maltenn.skyblockultimate.core.hud.VanillaMoves hudParts() { return hudParts; }
 
     public RenderLimitRegistry renderLimits() {

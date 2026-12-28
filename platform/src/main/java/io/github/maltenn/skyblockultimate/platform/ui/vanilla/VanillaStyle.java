@@ -80,6 +80,10 @@ public final class VanillaStyle {
     /** Every enchantment at once, or the best few with the rest on Ctrl. */
     public static final Setting<String> TOOLTIP_ENCHANTS = Setting.choice("appearance.tooltip.enchants", "best", "best",
             "all");
+    /** The experience bar: carved like our health and mana bars, or the game's own (round 17). */
+    public static final Setting<String> XP_BAR = Setting.choice("appearance.game_ui.xp_bar", "matching", "game", "matching");
+    /** The hotbar: one block like the cards with a bright selected slot, or the game's own (round 17). */
+    public static final Setting<String> HOTBAR = Setting.choice("appearance.game_ui.hotbar", "slab", "game", "slab");
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
     /**
      * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:
@@ -92,11 +96,12 @@ public final class VanillaStyle {
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
             TAB_LEVELS, TAB_HEADS, TAB_NARROW, TAB_PLAYERS, SCOREBOARD,
-            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
+            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, XP_BAR, HOTBAR,
+            POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {
-        TOOLTIPS, CHAT, TAB_LIST, SCOREBOARD, BOSS_BAR, ACTION_BAR
+        TOOLTIPS, CHAT, TAB_LIST, SCOREBOARD, BOSS_BAR, ACTION_BAR, XP_BAR, HOTBAR
     }
 
     private static HudHost host;
@@ -135,6 +140,8 @@ public final class VanillaStyle {
             case SCOREBOARD -> settings.get(SCOREBOARD);
             case BOSS_BAR -> settings.get(BOSS_BAR);
             case ACTION_BAR -> true;
+            case XP_BAR -> "matching".equals(settings.get(XP_BAR));
+            case HOTBAR -> "slab".equals(settings.get(HOTBAR));
         };
     }
 

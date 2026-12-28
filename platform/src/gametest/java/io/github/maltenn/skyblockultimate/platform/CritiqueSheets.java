@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Kind;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -175,6 +177,7 @@ final class CritiqueSheets {
         context.waitTicks(10);
         SbuClientGameTest.clearToasts(context);
         shot("hud");
+        bars(server);
         context.runOnClient(client -> {
             var alerts = mod.services().alerts();
             alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
@@ -208,6 +211,44 @@ final class CritiqueSheets {
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
+    }
+
+    /** Round 17: a filled hotbar under the bars, then a level up and a best hit on the way in and at rest. */
+    private void bars(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        List<String> slots = List.of("hotbar.0 with minecraft:diamond_sword[enchantment_glint_override=true]",
+                "hotbar.1 with minecraft:bow[damage=200]", "hotbar.2 with minecraft:golden_carrot 12",
+                "hotbar.4 with minecraft:ender_pearl 16", "hotbar.8 with minecraft:nether_star",
+                "weapon.offhand with minecraft:shield[damage=90]");
+        slots.forEach(slot -> server.runCommand("item replace entity @a " + slot));
+        server.runCommand("xp set @a 37 levels");
+        server.runCommand("xp set @a 60 points");
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(2));
+        context.waitTicks(20);
+        shot("bars");
+        var clock = context.computeOnClient(client -> mod.hud().clock());
+        try {
+            context.runOnClient(client -> {
+                clock.hold(true);
+                mod.services().moments().show(new Moment(Kind.LEVEL_UP, "Farming", "49", "50"));
+                mod.services().moments().show(new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M"));
+            });
+            context.waitTicks(3);
+            int at = 0;
+            for (int age : new int[] {250, 400, 550, 1500}) {
+                for (; at < age; at += 50) context.runOnClient(client -> clock.advanceMillis(50));
+                context.waitTicks(3);
+                shot("moments-" + age);
+            }
+        } finally {
+            context.runOnClient(client -> clock.hold(false));
+        }
+        context.waitTicks(40);
+        slots.forEach(slot -> server.runCommand("item replace entity @a " + slot.substring(0, slot.indexOf(' '))
+                + " with minecraft:air"));
+        server.runCommand("xp set @a 0 levels");
+        server.runCommand("xp set @a 0 points");
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.waitTicks(5);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. */
