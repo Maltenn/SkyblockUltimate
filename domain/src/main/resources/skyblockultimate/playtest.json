@@ -7170,6 +7170,7 @@
           "todo": [
             "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
+            "Set the Star Cult reminder to 60 in /sbu settings cult",
             "Wait near a Star Cult meeting start, or note the countdown",
             "During Mithril Gourmand, carry and deliver Tasty Mithril",
             "During a Raffle, hand in a few tickets"
@@ -9050,7 +9051,7 @@
           "title": "Contest planning",
           "where": "Hub: the calendar, Jacob and Anita",
           "todo": [
-            "Set your crops in Jacob's contest",
+            "In Jacob's contest, turn the reminder on, set your crops",
             "Open the calendar, then two of its months",
             "Hover Extra Farming Fortune at Anita",
             "Carry Zorro's Cape, claim in Your Contests",
@@ -12694,6 +12695,7 @@
           "title": "Advent Calendar",
           "where": "SkyBlock Menu, in December",
           "todo": [
+            "Turn on its reminder in /sbu settings advent",
             "Open Advent Calendar from the SkyBlock Menu",
             "Open one day's gift and look at the calendar again",
             "Note the time a new day unlocks"
@@ -12834,6 +12836,7 @@
           "title": "New Year Cakes",
           "where": "Cake Bag, Ender Chest, AH; Baker at New Year",
           "todo": [
+            "Turn on the reminder in /sbu settings cakes",
             "Open your New Year Cake Bag",
             "Open an Ender Chest page and a backpack",
             "Search the AH for New Year Cake",

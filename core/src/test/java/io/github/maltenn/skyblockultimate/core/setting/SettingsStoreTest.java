@@ -31,14 +31,14 @@ class SettingsStoreTest {
         store.onUserChange(() -> saves.add(store.toJson()));
         store.set(SOUND, false);
         assertFalse(store.get(SOUND));
-        assertEquals("{\"_version\":1,\"addon.other\":3}", store.toJson());
+        assertEquals("{\"_version\":1,\"_defaults\":1,\"addon.other\":3}", store.toJson());
         store.override(SOUND, true);
         store.clearOverride(SOUND);
         store.reset(SOUND);
         assertEquals(List.of(false, true, false, true), changes);
         assertTrue(saves.isEmpty());
         store.set(SECONDS, 60L);
-        assertEquals(List.of("{\"_version\":1,\"addon.other\":3,\"garden.timer.seconds\":60}"), saves);
+        assertEquals(List.of("{\"_version\":1,\"_defaults\":1,\"addon.other\":3,\"garden.timer.seconds\":60}"), saves);
     }
 
     private static final Setting<Boolean> SOUND = Setting.toggle("garden.timer.sound", true);

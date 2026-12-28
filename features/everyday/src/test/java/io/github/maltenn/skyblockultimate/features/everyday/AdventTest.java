@@ -28,6 +28,8 @@ class AdventTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        assertFalse(game.kernel().settings().get(Advent.REMINDER), "off until the player asks");
+        game.kernel().settings().set(Advent.REMINDER, true);
         warp();
     }
 

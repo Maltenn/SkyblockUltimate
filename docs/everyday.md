@@ -198,8 +198,8 @@ guide includes optional steps for messages without a reference.
 
 ## Mayor and election
 
-Pin the Mayor and election card in `/sbu hud` to keep it visible. By default it appears for
-five minutes after voting opens, during the final five minutes, for five minutes after the
+Pin the Mayor and election card in `/sbu hud` to keep it visible. With `everyday.mayor.soon_minutes` (0, off) at 5 it
+also comes up for five minutes after voting opens, during the final five minutes, for five minutes after the
 result and within five minutes of Jerry's perk changes. Hold Left Alt for details, including
 perk names, the minister's perk and the predicted special candidate and election year.
 The switch is `everyday.mayor.enabled`.
@@ -279,7 +279,7 @@ gone from the game.
 
 In December, days of the Advent Calendar that you can open and took no gift from are tinted. Once a day a small line
 says that a new day is ready. It only comes if you opened a gift this December, not on a day you already looked at
-the calendar, and it stops after three days without a look. Settings: `mark` and `reminder`, both on.
+the calendar, and it stops after three days without a look. Settings: `mark` (on) and `reminder` (off).
 
 The texts come from our recording of 2026-12-14. **Not verified yet:** when a new day unlocks (we assume midnight in
 New York: on 14 and 17 December the last open day was that date). The first gift can still be taken on a later day. The second
@@ -981,6 +981,14 @@ the total with the items at Bazaar prices, and the cheapest Legendary in the Auc
 cheaper. On Ironman and similar profiles only his price shows. The month pages name the pet on the zoo's days.
 Value: `event.traveling_zoo.pet`. The order comes from the wiki and agrees with SkyHanni; it was not checked at
 Oringo's shop yet.
+
+**Reminders are off until you choose** (Marc, 2026-12-28). `everyday.event_timers.remind` stays on as the switch for all of
+them, and every event has its own, `everyday.event_timers.remind.<event>`, all off. The card comes up only around events you
+picked. Off too: the Garden's contest notice (`garden.contest.remind`), the Baker (`everyday.cakes.reminder` and `last_call`), the
+Advent Calendar (`everyday.advent.reminder`), Hoppity's shop (`items.chocolate_shop.yearly_line`), the Star Cult
+(`mining.dailies.cult_remind_seconds` and `cult_hud_minutes`) and the mayor card around an election (`everyday.mayor.soon_minutes`).
+The triggers `event.starting_soon`, `event.started`, `garden.contest_soon` and `mining.cult_soon` still fire for your own rules. Whoever had
+already set up when or of what they are reminded keeps the reminders they had: `SettingMoves.reminders`, once per settings file.
 
 **More reminder times** (`everyday.event_timers.remind_earlier`, empty): `30m 10m` reminds at both before every event that is
 switched on, besides the usual reminder. An event can have its own: `30m; dark auction 10m 5m; zoo 1h`. Part of a name is
@@ -3995,8 +4003,8 @@ reminders. A purchase or trade can therefore also silence them. No commands or c
 | `owned` | off | Mark owned years pink |
 | `ah_panel` | on | Show auction counts and the bag check |
 | `bag_panel` | on | Show collection beside the bag |
-| `reminder` | on | Remind once to visit the Baker |
-| `last_call` | on | Remind once in the final ten minutes if unclaimed |
+| `reminder` | off | Remind once to visit the Baker |
+| `last_call` | off | Remind once in the final ten minutes if unclaimed |
 
 Under `everyday.`, Long values are `cakes_owned` (absent at zero), `cakes_missing`,
 `cakes_newest` and `cakes_in_bag` (last lore bonus). Boolean `cake_claimed` exists only

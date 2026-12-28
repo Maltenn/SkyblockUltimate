@@ -110,6 +110,25 @@ class ContestCalendarTest {
         assertTrue(values.get(ContestCalendar.BOOSTED).isEmpty());
     }
 
+    /** Marc, 2026-12-28: silent until asked. The player's own rules hear of the contest all the same. */
+    @Test void theGardenIsSilentUntilAsked() {
+        game.warp("mini2", "garden", "Apple", PROFILE);
+        tabList();
+        assertEquals(1, soon.size());
+        assertEquals(List.of(), game.alerts());
+        game.kernel().settings().set(ContestWatch.REMIND, true);
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of()));
+        tabList();
+        assertEquals(1, soon.size());
+        assertEquals(1, game.alerts().stream().filter(a -> a.contains("Jacob's contest")).count(), "turned on late, still said");
+    }
+
+    private void tabList() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Jacob's Contest:", " Starts In: 1m", " ○ Sugar Cane", " ○ Potato", "  Sunflower")
+                .stream().map(GameText::of).toList()));
+        game.ticks(40);
+    }
+
     @Test void remindsOnceOnAnyIslandAndOnlyWhenAsked() {
         game.services().trackers().tracker(Id.of("garden.farm_start")).setLabel("pin_potato_7", "-96,68,96,100");
         game.kernel().settings().set(ContestWatch.WANTED, "Potato");

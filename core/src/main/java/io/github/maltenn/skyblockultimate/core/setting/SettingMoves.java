@@ -52,6 +52,46 @@ final class SettingMoves {
         moves.taskbar();
     }
 
+    /** The last change of defaults in {@link #once}. */
+    static final int DEFAULTS = 1;
+
+    /**
+     * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
+     * same words mean what they say. A pack leaves such settings out, so whoever puts it on keeps their own.
+     *
+     * @param done the last change this file went through, or null
+     */
+    static void once(Map<Id, JsonElement> saved, JsonElement done) {
+        if (number(done) >= 1) return;
+        new SettingMoves(saved).reminders();
+    }
+
+    /**
+     * Reminders of events became off (Marc, 2026-12-28). Whoever had set up when or of what they are reminded keeps the ones
+     * that were on for them; a choice that is saved stays what it is.
+     */
+    private void reminders() {
+        String clock = "everyday.event_timers.", contest = "garden.contest.";
+        String earlier = text(clock + "remind_earlier");
+        boolean chosen = saved.keySet().stream().anyMatch(id -> id.value().startsWith(clock + "remind."))
+                || saved.containsKey(id(clock + "remind_seconds")) || number(saved.get(id(clock + "soon_minutes"))) > 0
+                || on(clock + "remind", false) || earlier != null && !earlier.isBlank();
+        if (chosen && on(clock + "remind", true)) {
+            for (String event : List.of("dark_auction", "jacobs_contest", "spooky_festival", "fishing_festival", "traveling_zoo",
+                    "jerrys_workshop", "season_of_jerry", "new_year")) {
+                saved.putIfAbsent(id(clock + "remind." + event), new JsonPrimitive(true));
+            }
+        }
+        String crops = text(contest + "crops"), medal = text(contest + "medal");
+        JsonElement minutes = saved.get(id(contest + "warn_minutes"));
+        if (number(minutes) > 0 || minutes == null && (crops != null && !crops.isBlank() || medal != null && !medal.equals("off"))) {
+            saved.putIfAbsent(id(contest + "remind"), new JsonPrimitive(true));
+        }
+        if (on("mining.dailies.cult_anywhere", false)) {
+            saved.putIfAbsent(id("mining.dailies.cult_remind_seconds"), new JsonPrimitive(60));
+        }
+    }
+
     /**
      * The settings of a pack. A pack names what its maker changed, so what it leaves out was at its default there. Two
      * choices stay under their old id, which the reader does not know: an air warning without a word about Low air,

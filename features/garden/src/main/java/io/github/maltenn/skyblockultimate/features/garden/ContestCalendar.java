@@ -163,7 +163,7 @@ public final class ContestCalendar implements Feature {
             return;
         }
         if (!settings.get(REMIND)) return;
-        if (seconds > 0 && seconds <= warn) ContestWatch.remind(ctx, next.start().toEpochMilli(), seconds, next.crops(), own);
+        if (seconds > 0 && seconds <= warn) ContestWatch.remind(ctx, next.start().toEpochMilli(), seconds, next.crops(), own, true);
     }
 
     private void refresh() {

@@ -210,7 +210,20 @@ class OneVoiceTest {
         assertEquals(1, said("ontest"), "the crops are not known there, so the clock speaks");
     }
 
-    private void contest(boolean garden) {
+    @Test
+    void aNewPlayerHearsOfNoContest() {
+        contest(true, false);
+        contest(false, false);
+        assertEquals(0, said("ontest"), game.alerts()::toString);
+    }
+
+    private void contest(boolean garden) { contest(garden, true); }
+
+    private void contest(boolean garden, boolean asked) {
+        if (asked) {
+            settings.set(ContestWatch.REMIND, true);
+            settings.set(Setting.toggle("everyday.event_timers.remind.jacobs_contest", false), true);
+        }
         var next = SkyblockEvent.JACOBS_CONTEST.current(now);
         while (!next.start().isAfter(now.plusSeconds(180))) {
             now = now.plusSeconds(600);

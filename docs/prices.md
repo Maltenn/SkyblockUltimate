@@ -1802,8 +1802,8 @@ steps aside for chocolate entries, including in mixed shops.
 Point at a row to see how its rate comes about: worth, extra costs, gain, chocolate, how many you can buy and
 what all of them bring. Its slot is outlined in the shop meanwhile.
 
-**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year says so
-once the hunt runs (`yearly_line`, on). Opening the shop answers it for that year.
+**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year can say so
+once the hunt runs (`yearly_line`, off). Opening the shop answers it for that year.
 
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.

@@ -32,7 +32,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
     public static final Setting<Long> WARN_PERCENT = Setting.wholeNumber(ID + ".warn_percent", 50, 1, 100);
     public static final Setting<Boolean> GUARD = Setting.toggle(ID + ".guard", false);
     public static final Setting<Long> GUARD_PERCENT = Setting.wholeNumber(ID + ".guard_percent", 0, 0, 100);
-    public static final Setting<Boolean> YEARLY = Setting.toggle(ID + ".yearly_line", true);
+    public static final Setting<Boolean> YEARLY = Setting.toggle(ID + ".yearly_line", false);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 30, 0, 240);
 
     public static final ValueKey<Long> BALANCE = ValueKey.of("items.chocolate_balance", Long.class);

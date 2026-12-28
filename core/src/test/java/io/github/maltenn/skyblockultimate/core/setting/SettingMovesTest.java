@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -32,6 +32,56 @@ class SettingMovesTest {
     void nothingSavedStaysNothing() {
         moves("", "");
         moves("\"addon.other\":3", "\"addon.other\":3");
+    }
+
+    private static final String EIGHT = """
+            "everyday.event_timers.remind.dark_auction":true,"everyday.event_timers.remind.jacobs_contest":true,
+            "everyday.event_timers.remind.spooky_festival":true,"everyday.event_timers.remind.fishing_festival":true,
+            "everyday.event_timers.remind.traveling_zoo":true,"everyday.event_timers.remind.jerrys_workshop":true,
+            "everyday.event_timers.remind.season_of_jerry":true,"everyday.event_timers.remind.new_year":true""";
+
+    /** Every reminder of an event is off by default since 2026-12-28. */
+    @Test
+    void whoSetUpRemindersKeepsThem() {
+        for (String own : List.of("\"everyday.event_timers.remind_seconds\":120", "\"everyday.event_timers.soon_minutes\":10",
+                "\"everyday.event_timers.remind_earlier\":\"dark auction 5m\"", "\"everyday.event_timers.remind\":true",
+                "\"everyday.event_timers.remind.hoppitys_hunt\":true")) {
+            moves(own, own + "," + EIGHT);
+        }
+        moves("\"everyday.event_timers.remind.new_year\":false",
+                EIGHT.replace("new_year\":true", "new_year\":false"));
+        for (String none : List.of("\"everyday.event_timers.remind\":false,\"everyday.event_timers.remind_seconds\":120",
+                "\"everyday.event_timers.soon_minutes\":0", "\"everyday.event_timers.remind_earlier\":\" \"",
+                "\"everyday.event_timers.shown\":3")) {
+            moves(none, none);
+        }
+    }
+
+    @Test
+    void whoChoseCropsKeepsTheContestReminder() {
+        for (String own : List.of("\"garden.contest.crops\":\"Wheat\"", "\"garden.contest.medal\":\"gold\"",
+                "\"garden.contest.warn_minutes\":5")) {
+            moves(own, own + ",\"garden.contest.remind\":true");
+        }
+        for (String none : List.of("\"garden.contest.crops\":\"\"", "\"garden.contest.medal\":\"off\"",
+                "\"garden.contest.crops\":\"Wheat\",\"garden.contest.warn_minutes\":0")) {
+            moves(none, none);
+        }
+    }
+
+    @Test
+    void whoIsRemindedOfTheCultElsewhereStillIs() {
+        moves("\"mining.dailies.cult_anywhere\":true",
+                "\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":60");
+        moves("\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":0",
+                "\"mining.dailies.cult_anywhere\":true,\"mining.dailies.cult_remind_seconds\":0");
+    }
+
+    /** From the next save on, a time alone turns nothing on. */
+    @Test
+    void theNewDefaultsAreGoneThroughOnlyOnce() {
+        String own = "\"_defaults\":1,\"everyday.event_timers.remind_seconds\":120,\"garden.contest.crops\":\"Wheat\"";
+        moves(own, own.substring(own.indexOf(',') + 1));
     }
 
     @Test
