@@ -823,9 +823,14 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Worth repeating.** Above that, up to three fusions you confirmed before, that your shards
   allow now and that earn coins at the current prices: result, repeats, what all of them earn
   and the two inputs. Hover a shard for the fusions it goes into. Without a market the list
-  leaves out finished attributes instead of losses. Each profile learns its fusions from
+  leaves out finished attributes instead of losses. What they earn is after the Bazaar tax on both sides. Each profile learns its fusions from
   Confirm Fusion (the last 300) and how many shards come out from chat; the smallest result
   seen counts, so a Pure Reptile double never raises it. Each takes two of the panel's `rows`.
+- **Fusions you never did** are in the same list (`listed`), from a list of 69 fixed recipes and the Chameleon rule that
+  comes with the mod. For each result it takes the cheapest shards you own and says **not tried yet**. As soon as you did one,
+  what your own menus said counts, and a fusion you did always wins over the list. Without a market it only uses shards
+  of finished attributes. About 3 in 100 are not offered by the machine for that very pair: look at its results before you
+  confirm. What the list covers: [research/fusion-list.md](research/fusion-list.md).
 - **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
   level and remaining shards for the next level. The layout may include inputs too.
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
@@ -842,7 +847,7 @@ repeats unknown. Only a complete copy can infer new shards from absence. The exp
 `NEW SHARD` flag also counts. Locked attributes have no level projection. A result that could level but needs a higher
 Hunting level than yours says `needs Hunting 20` and is not ready.
 
-Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
+Except in the list above, prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
 unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this
 fusion gave you before. The first time it counts one and says so, because no menu line is known
 to tell the number. There is no extra fee. Chat supplies the real quantity.
@@ -865,7 +870,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift
+Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating), listed (also those you never did) and log default on. require_shift
 defaults off and is under “more”. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
 sell_order (instant buy) and none available.
 
@@ -880,11 +885,9 @@ insufficient stock wording. Capture the full `PURE REPTILE` tail and order relat
 
 ### Not done yet
 
-No fusions you never did: that needs a recipe list. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
-and unsuitable for this distribution. SkyShards (github.com/Campionnn/SkyShards, checked 2026-12-24
-at `dee7f05`) publishes a full list under MIT, but its parser builds it from a page of the same
-kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
-what you confirmed yourself. No automated keys or loss guard.
+The one-for-one fusions to "the next shard of the same kind" and about 30 fixed recipes: no source we may use has
+them. SkyShards does, but its list is a wiki page under CC BY-NC-SA 3.0. No line of it is here, see
+[research/fusion-list.md](research/fusion-list.md). No automated keys or loss guard.
 
 ## Shard goals (foraging.shard_goals)
 
@@ -899,6 +902,9 @@ A goal is what the attribute still needs to its maximum, or a number of shards i
 - **Beside the shard menus:** each goal with have/need and what the rest costs at the Attribute levels price source.
   Hover a line for the missing number and who drops the shard, click it for its Bazaar page. No coins on Ironman,
   Stranded and Bingo. Enough to max comes first.
+- **Fuse:** the same hover says how to fuse the shard with what you have to spare, the cheapest pair first and never shards of
+  another goal, or else its recipe in words ("Shulker family + Cave Dweller family"). It knows your own fusions and the
+  [list](research/fusion-list.md), marked "not tried yet".
 - **HUD:** the card shows after a goal moved and hides `stay` minutes later (default 3).
 - **Reached:** one line, once. What a menu read shows as reached is not announced, nor is anything after a warp.
   A maxed attribute leaves the list by itself.

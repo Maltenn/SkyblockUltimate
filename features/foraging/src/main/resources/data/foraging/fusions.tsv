@@ -1,0 +1,398 @@
+# tools/foraging/build_fusions.py, from NotEnoughUpdates-REPO (MIT), see fusions.LICENSE.txt.
+# K: shard, kind, families, how many one fusion takes (empty: not known).
+# F: result and its two inputs. s: a shard, / or, f: a family, c: a kind, r: a rarity, + or better, & and. Makes 2.
+K	Grove	Forest	Elemental	2
+K	Mist	Water	Elemental	2
+K	Flash	Combat	Elemental	2
+K	Phanpyre	Forest	Phantom	5
+K	Cod	Water	Tropical Fish	5
+K	Howling Spirit	Combat	Cave Dweller	5
+K	Phanflare	Forest	Phantom	5
+K	Dumpster Diver	Water	Trash Lover	5
+K	Lapis Zombie	Combat	Lapis	5
+K	Hideonleaf	Forest	Shulker	5
+K	Verdant	Water	Tropical Fish	5
+K	Chill	Combat		5
+K	Fly	Forest	Bug,Trash Lover	5
+K	Bogged	Water		5
+K	Voracious Spider	Combat	Spider	5
+K	Hideongift	Forest	Shulker	5
+K	Birries	Water		5
+K	Tank Zombie	Combat		5
+K	Crow	Forest	Bird,Trash Lover	5
+K	Tadgang	Water	Amphibian,Frog	2
+K	Zealot	Combat		5
+K	Rabbit Mafioso	Forest	Crime	5
+K	Coralot	Water	Amphibian,Axolotl	2
+K	Harpy	Combat	Bird	5
+K	Mudworm	Forest		5
+K	Lotusfish	Water	Tropical Fish	5
+K	Golden Ghoul	Combat		5
+K	Locust	Forest	Bug,Trash Lover	5
+K	Azure	Water	Tropical Fish	5
+K	Bezal	Combat		5
+K	Stag Beetle	Forest	Bug	5
+K	Inkling	Water	Squid	5
+K	Yog	Combat		5
+K	Boreal Owl	Forest	Bird	5
+K	Newt	Water	Lizard,Reptile	2
+K	Miner Zombie	Combat	Cave Dweller	5
+K	Flitter	Forest	Cave Dweller	5
+K	Tepid	Water	Tropical Fish	5
+K	Cretan Bull	Combat		5
+K	Ant	Forest	Bug	5
+K	Cavernfish	Water	Cave Dweller,Tropical Fish	5
+K	Strongarm	Combat	Arctic	5
+K	Hideonsun	Forest	Shulker	5
+K	Haggard	Water		5
+K	Honeyhog	Combat		5
+K	Shyworm	Forest	Cave Dweller	5
+K	Brineling	Water		5
+K	Chocobun	Forest		5
+K	Foxtrot	Forest		5
+K	Firefox	Forest		5
+K	Groundhog	Forest		5
+K	Timil	Water	Tropical Fish	5
+K	Blue Jay	Forest	Bird	5
+K	Bunbun	Forest		5
+K	Honeybuzz	Forest	Bug	5
+K	Pollendart	Forest	Bug	5
+K	Terra	Forest	Elemental	2
+K	Cryo	Water	Elemental	2
+K	Aero	Combat	Elemental	2
+K	Pandarai	Forest	Panda	5
+K	Leviathan	Water	Lizard,Reptile	2
+K	Alligator	Combat	Croco,Reptile	2
+K	Fenlord	Forest	Amphibian,Frog	2
+K	Abyssal Miner	Water	Cave Dweller,Elusive	5
+K	Basilisk	Combat	Reptile,Serpent	2
+K	Iguana	Forest	Reptile,Scaled	2
+K	Moray Eel	Water	Amphibian,Eel	2
+K	Special Zealot	Combat	Elusive	5
+K	Lunar Moth	Forest	Bug	5
+K	Fire Eel	Water	Amphibian,Eel	2
+K	Bal	Combat	Cave Dweller	5
+K	Hideonsack	Forest	Shulker	5
+K	Water Hydra	Water		5
+K	Flare	Combat		5
+K	Murderwing	Forest	Phantom	5
+K	Loch Emperor	Water		5
+K	Prince	Combat		5
+K	Komodo Dragon	Forest	Reptile,Scaled	2
+K	Blue Crab	Water	Crustacean	5
+K	Mimic	Combat	Elusive,Poltergeist	5
+K	Wolverine	Forest	Elusive	5
+K	Shellwise	Water	Reptile,Turtle	2
+K	Barbarian Duke X	Combat	Elusive	5
+K	Toucan	Forest	Bird	5
+K	Caiman	Combat	Croco,Reptile	2
+K	Firefly	Forest	Bug	5
+K	Sea Serpent	Water	Amphibian,Eel,Serpent	2
+K	Ghost	Combat	Cave Dweller	5
+K	XYZ	Forest		5
+K	Leatherback	Water	Reptile,Turtle	2
+K	Cavernshade	Combat	Cave Dweller	5
+K	Dragonfly	Forest	Bug	5
+K	Sphinx	Combat		5
+K	King Minos	Combat		5
+K	Dive Ghast	Forest		5
+K	Silkbreeze	Water		5
+K	Gemzie	Combat	Cave Dweller	5
+K	Rabbit Godmother	Forest	Crime	5
+K	Giant Isopod	Water	Crustacean,Elusive	5
+K	Inferno Demonlord	Combat	Demon	5
+K	Queen Bee	Forest	Bug	5
+K	Bonzo	Combat	Demon	5
+K	Beeheemoth	Forest	Bug,Elusive	5
+K	Scarf	Combat		5
+K	Thorn	Combat		5
+K	Mountain Goat	Forest		5
+K	Scatha	Combat	Cave Dweller	5
+K	Nilbog	Combat	Cave Dweller,Poltergeist	5
+K	Littlefoot	Combat	Arctic	5
+K	Tenebris	Forest	Elemental	2
+K	Blizzard	Water	Elemental	2
+K	Tempest	Combat	Elemental	2
+K	Chameleon	Forest	Reptile	1
+K	Nessie	Water	Reptile	2
+K	Tiamat	Combat	Croco,Reptile	2
+K	Wyvern	Forest	Reptile,Scaled	2
+K	Tortoise	Water	Reptile,Turtle	2
+K	End Stone Protector	Combat		5
+K	Rabbit Godfather	Forest	Crime	5
+K	Naga	Water	Amphibian,Eel	2
+K	Lapis Creeper	Combat	Lapis	5
+K	Wartybug	Forest	Bug	5
+K	Spike	Water		5
+K	Kraken	Combat	Demon	5
+K	Taurus	Water		5
+K	Daemon	Combat	Demon	5
+K	Moltenfish	Water	Demon	5
+K	Doomspiral	Combat	Demon,Elemental	2
+K	Macaw	Forest	Bird	5
+K	Shinyfish	Water		5
+K	Ananke	Combat	Bird,Demon	5
+K	Hideonbox	Forest	Shulker	5
+K	Lord Jawbus	Water	Creation,Elusive	5
+K	Hellwisp	Combat	Demon	5
+K	Cinderbat	Forest		5
+K	Megalith	Water	Reptile,Turtle	2
+K	Power Dragon	Combat	Dragon	5
+K	Condor	Forest	Bird	5
+K	Sun Fish	Water		5
+K	Apex Dragon	Combat	Dragon	5
+K	Dodo	Forest	Bird	5
+K	Queen Snake	Water		
+K	Jormung	Combat	Demon,Dragon	5
+K	Ghost Crab	Water	Crustacean	5
+K	Etherdrake	Combat	Demon,Dragon	5
+K	Grizzly Bear	Forest		5
+K	Galaxy Fish	Water		5
+K	Molthorn	Combat	Demon,Dragon	5
+K	Starborn	Water	Elemental	2
+K	Primordial	Combat	Spider	5
+K	Cocoaleech	Forest	Bug	5
+K	Titanoboa	Water	Reptile	2
+K	Rainbug	Forest	Bug,Miracle	5
+K	Packmaster	Combat		5
+K	Flora	Forest		5
+K	Paragon	Combat		5
+K	Timestalk Clone	Combat	Poltergeist	5
+K	Wumpa	Combat	Arctic	5
+K	Sylvan	Forest	Elemental	2
+K	Cascade	Water	Elemental	2
+K	Bolt	Combat	Elemental	2
+K	Bambloom	Forest	Panda	5
+K	Toad	Water	Amphibian,Frog	2
+K	Glacite Walker	Combat		5
+K	Beaconmite	Forest	Bug	5
+K	Lizard King	Water	Lizard,Reptile	2
+K	Python	Combat	Reptile,Serpent	2
+K	Invisibug	Forest	Bug	5
+K	Piranha	Water	Treasure Fish	5
+K	Hideongeon	Forest	Shulker	5
+K	Lapis Skeleton	Combat	Lapis	5
+K	Beetle	Forest	Bug,Trash Lover	5
+K	Drowned	Combat	Drowned	5
+K	Vulture	Forest	Bird	5
+K	Star Sentry	Combat		5
+K	Hideondra	Forest	Shulker	5
+K	Abyssal Lanternfish	Water	Treasure Fish	5
+K	Arachne	Combat	Spider	5
+K	Bitbug	Forest	Bug	5
+K	Lava Leech	Water		5
+K	Revenant	Combat		5
+K	Folf	Combat		5
+K	Silentdepth	Water	Treasure Fish	5
+K	Skeletor	Combat		5
+K	Thyst	Forest	Cave Dweller	5
+K	Seashine	Water	Squid	5
+K	Quartzfang	Combat	Cave Dweller	5
+K	Hideonring	Forest	Shulker	5
+K	Snowfin	Water	Treasure Fish	5
+K	Kada Knight	Combat		5
+K	Hummingbird	Forest	Bird	5
+K	Carrot King	Water		5
+K	Wither Spectre	Combat		5
+K	Badger	Forest		5
+K	Matcho	Combat		5
+K	Ladybug	Forest	Bug	5
+K	Lumisquid	Water	Squid	5
+K	Crocodile	Combat	Croco,Reptile	2
+K	Wild Hog	Forest		5
+K	Bullfrog	Water	Amphibian,Frog	2
+K	Dreadwing	Forest	Phantom	5
+K	Joydive	Water		5
+K	Stalagmight	Combat	Cave Dweller	5
+K	Fungloom	Forest	Cave Dweller	5
+K	Eel	Water	Amphibian,Eel	2
+K	King Cobra	Combat	Reptile,Serpent	2
+K	Hewver	Forest		5
+K	Lava Flame	Water		5
+K	Draconic	Combat	Dragon	5
+K	Falcon	Forest	Bird	5
+K	Inferno Koi	Water	Treasure Fish	5
+K	Wither	Combat		5
+K	Gecko	Forest	Reptile,Scaled	2
+K	Wiki Tiki	Water	Creation,Elusive	5
+K	Minotaur	Combat		5
+K	Hivethief	Forest		5
+K	Maggot	Water	Bug,Trash Lover	5
+K	Snoozle	Combat		5
+K	Parakeet	Forest	Bird	5
+K	Thunder	Water	Elusive	5
+K	Rockmite	Combat	Bug,Cave Dweller	5
+K	Anteater	Forest		5
+K	Scrappy	Combat	Cave Dweller	5
+K	Hideyho	Forest	Poltergeist	5
+K	Mantis Shrimp	Water	Crustacean	5
+K	Chuckwalla	Combat	Lizard,Reptile	2
+K	Hideonfloor	Forest	Shulker	5
+K	Gimmiegold	Water	Treasure Fish	5
+K	Billygoat	Combat	Arctic	5
+K	Hideonwall	Forest	Shulker	5
+K	Nozzlenose	Water		5
+K	Stoneworm	Combat	Cave Dweller	5
+K	Fluffling	Forest	Panda	5
+K	Stingray	Water	Treasure Fish	5
+K	Zombuddy	Combat		5
+K	Puck	Forest	Poltergeist	5
+K	Troodon	Water	Dinosaur	5
+K	Black Widow	Combat	Elusive,Spider	5
+K	Pangolin	Forest		5
+K	Giant Water Bug	Water	Bug	5
+K	Murkbat	Forest		5
+K	Goldolot	Water	Axolotl	2
+K	Rabbit Neighbor	Forest	Crime	5
+K	Torrid	Water	Poltergeist	5
+K	Drybark	Forest		5
+K	Bramble	Forest	Elemental	2
+K	Moth	Forest	Bug,Trash Lover	5
+K	Mosquito	Forest	Bug,Trash Lover	5
+K	Rabbit Cat	Forest	Crime	5
+K	Tide	Water	Elemental	2
+K	Quake	Combat	Elemental	2
+K	Sparrow	Forest	Bird	5
+K	Goldfin	Water		5
+K	Troglobyte	Combat	Cave Dweller	5
+K	Hideoncave	Forest	Shulker	5
+K	Salamander	Water	Lizard,Reptile	2
+K	Cuboa	Combat	Reptile,Serpent	2
+K	Field Mouse	Forest	Elusive,Trash Lover	5
+K	Mossybit	Water	Amphibian,Frog	2
+K	Rain Slime	Combat		5
+K	Wetwing	Water	Drowned	5
+K	Seer	Combat		5
+K	Heron	Forest	Bird	5
+K	Sea Witch	Water		5
+K	Obsidian Defender	Combat		5
+K	Cricket	Forest	Bug,Trash Lover	5
+K	Salmon	Water		5
+K	Viper	Combat	Reptile,Serpent	2
+K	Praying Mantis	Forest	Bug	5
+K	Lotum	Water	Amphibian,Frog	2
+K	Zombie Soldier	Combat		5
+K	Bambuleaf	Forest	Panda	5
+K	Treasure Hoarder	Water	Cave Dweller	5
+K	Sycophant	Combat		5
+K	Seagull	Forest	Bird,Trash Lover	5
+K	Ent	Water		5
+K	Soul of the Alpha	Combat		5
+K	Mochibear	Forest	Panda	5
+K	Magma Slug	Water		5
+K	Flaming Spider	Combat	Spider	5
+K	Kiwi	Forest	Bird	5
+K	Zealot Bruiser	Combat		5
+K	Stridersurfer	Water	Drowned	5
+K	Rana	Combat	Amphibian,Frog	2
+K	Earthworm	Forest	Trash Lover	5
+K	Flipflopper	Water		5
+K	Polaris	Combat	Arctic	5
+K	Treefrog	Forest	Amphibian,Frog	2
+K	Bayou Sludge	Water	Trash Lover	5
+K	Areita	Combat	Spider	5
+K	Bluebird	Forest	Bird	5
+K	Osedax	Water	Elusive	5
+K	Duplico	Combat	Poltergeist	5
+K	Litterbug	Forest	Bug,Trash Lover	5
+K	Water Snake	Water		
+K	Gazer	Combat	Demon	5
+K	Honeybug	Forest	Bug	5
+K	Shuddersquid	Water	Squid	5
+K	Solsnatcher	Forest	Phantom	5
+K	Sepialot	Water	Axolotl	2
+K	Honey Badger	Combat		5
+K	Driftling	Forest	Cave Dweller	5
+K	Tewtil	Water	Reptile,Turtle	2
+K	Minos Hunter	Combat		5
+K	Woodchucker	Forest		5
+K	Solar	Water	Tropical Fish	5
+K	Parched	Combat		5
+K	Bloodbat	Forest		5
+K	Dustybit	Water	Frog	5
+K	Woodlouse	Forest		5
+K	Ember	Water	Tropical Fish	5
+K	Cheeky Tiki	Combat	Creation	5
+K	Red Panda	Forest	Elusive,Panda	5
+K	Sprawl	Water		5
+K	Sneaky Tiki	Combat	Creation	5
+K	Packrat	Forest		5
+K	Shrieky Tiki	Combat	Creation	5
+K	Woodpecker	Forest	Bird	5
+K	Honeymite	Combat		5
+K	Queen Ant	Forest	Bug,Elusive	5
+K	Hawk	Forest	Bird	5
+K	June Bug	Forest	Bug	5
+K	Dung Beetle	Forest	Bug,Trash Lover	5
+K	Rat	Forest	Trash Lover	5
+K	Keeled Slug	Forest	Trash Lover	5
+K	Mite	Forest	Trash Lover	5
+F	Aero	c:Combat&r:Epic	r:Legendary+
+F	Alligator	s:Crocodile	c:Combat&r:Rare+
+F	Ananke	s:Kraken	f:Bird
+F	Apex Dragon	s:Power Dragon	r:Common+
+F	Bambloom	f:Panda	r:Uncommon+
+F	Basilisk	s:King Cobra	c:Combat&r:Rare+
+F	Blizzard	f:Elemental&r:Epic+	c:Water&r:Legendary+
+F	Bolt	c:Combat&r:Rare	r:Epic+
+F	Boreal Owl	f:Bird	r:Common+
+F	Bramble	c:Forest&r:Uncommon	r:Rare+
+F	Caiman	s:Alligator	c:Combat&r:Rare+
+F	Cascade	c:Water&r:Rare	r:Epic+
+F	Cavernshade	f:Cave Dweller&r:Rare+	f:Cave Dweller&r:Epic+
+F	Condor	f:Bird	r:Legendary+
+F	Cryo	c:Water&r:Epic	r:Legendary+
+F	Cuboa	f:Shulker	f:Reptile
+F	Daemon	s:Kraken	s:Kraken
+F	Dodo	s:Condor	r:Legendary+
+F	Dreadwing	s:Phanpyre/Phanflare	r:Rare+
+F	Falcon	f:Bird	r:Rare+
+F	Fire Eel	s:Firefly	s:Moray Eel
+F	Flash	c:Combat&r:Common	r:Uncommon+
+F	Galaxy Fish	s:Sun Fish	s:Sun Fish
+F	Goldfin	s:Golden Ghoul	c:Water
+F	Grove	c:Forest&r:Common	r:Uncommon+
+F	Harpy	f:Bird	c:Combat
+F	Hideonbox	f:Shulker&r:Epic+	r:Legendary+
+F	Hideoncave	f:Shulker	f:Cave Dweller
+F	Hideongeon	s:Wither	f:Shulker
+F	Hideongift	f:Shulker	r:Common+
+F	Hideonring	f:Shulker&r:Rare+	r:Rare+
+F	Hideonsack	f:Shulker&r:Rare+	r:Epic+
+F	Iguana	s:Gecko	c:Forest&r:Rare+
+F	King Cobra	s:Python	c:Combat&r:Uncommon+
+F	Kiwi	f:Bird	r:Uncommon+
+F	Komodo Dragon	s:Iguana	c:Forest&r:Rare+
+F	Lapis Creeper	s:Lapis Skeleton	r:Legendary+
+F	Lapis Skeleton	s:Lapis Zombie	r:Rare+
+F	Leatherback	s:Shellwise	c:Water&r:Rare+
+F	Leviathan	f:Lizard	c:Water&r:Rare+
+F	Lizard King	f:Lizard	c:Water&r:Uncommon+
+F	Megalith	s:Tortoise	c:Water&r:Epic+
+F	Mist	c:Water&r:Common	r:Uncommon+
+F	Moltenfish	s:Kraken	c:Water
+F	Molthorn	s:Etherdrake	s:Jormung
+F	Moray Eel	s:Eel	c:Water&r:Rare+
+F	Mossybit	s:Tadgang	c:Forest
+F	Naga	s:Sea Serpent	c:Water&r:Epic+
+F	Newt	f:Axolotl	c:Water
+F	Pandarai	f:Panda	r:Rare+
+F	Python	s:Viper	c:Combat&r:Uncommon+
+F	Quake	c:Combat&r:Uncommon	r:Rare+
+F	Quartzfang	s:Troglobyte	f:Cave Dweller
+F	Rana	f:Frog	c:Combat
+F	Salamander	s:Newt	c:Water
+F	Sea Serpent	s:Moray Eel	c:Water&r:Rare+
+F	Skeletor	s:Lapis Skeleton	r:Rare+
+F	Stalagmight	s:Silentdepth	s:Quartzfang
+F	Starborn	f:Elemental&r:Legendary+	s:Galaxy Fish
+F	Sylvan	c:Forest&r:Rare	r:Epic+
+F	Tenebris	f:Elemental&r:Epic+	c:Forest&r:Legendary+
+F	Terra	c:Forest&r:Epic	r:Legendary+
+F	Tiamat	s:Caiman	c:Combat&r:Epic+
+F	Tide	c:Water&r:Uncommon	r:Rare+
+F	Tortoise	s:Leatherback	c:Water&r:Epic+
+F	Toucan	f:Bird	r:Epic+
+F	Troglobyte	c:Combat	f:Cave Dweller
+F	Viper	s:Cuboa	c:Combat
+F	Wyvern	s:Komodo Dragon	c:Forest&r:Epic+

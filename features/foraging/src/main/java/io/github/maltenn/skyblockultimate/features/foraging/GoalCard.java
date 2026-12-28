@@ -61,8 +61,9 @@ record GoalCard(GoalPlan plan, String moved) {
         return !row.enough() ? row.count() : row.goal().max() ? "enough to max" : row.count() + " reached";
     }
 
-    /** Beside the menus of the shards. {@code parts} gets what each line answers to the pointer. */
-    static Element panel(GoalPlan plan, String island, long most, Map<Element, PanelPart> parts) {
+    /** Beside the menus of the shards. {@code fusions} has lines on how to fuse a shard, {@code parts} gets what each line answers to the pointer. */
+    static Element panel(GoalPlan plan, String island, long most, Map<String, List<Element>> fusions,
+                         Map<Element, PanelPart> parts) {
         if (plan.rows().isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         for (var row : plan.rows()) {
@@ -71,7 +72,8 @@ record GoalCard(GoalPlan plan, String moved) {
                     row.enough() ? Tone.SUCCESS : Tone.NEUTRAL);
             var bazaar = bazaar(row);
             parts.put(line, new PanelPart(Optional.empty(), bazaar, Optional.empty(),
-                    Optional.of(shift -> hover(row, plan.boxRead(), island, bazaar.isPresent()))));
+                    Optional.of(shift -> hover(row, plan.boxRead(), island, bazaar.isPresent(),
+                            fusions.getOrDefault(row.goal().id(), List.of())))));
             rows.add(line);
         }
         int hidden = plan.rows().size() - rows.size();
@@ -92,7 +94,7 @@ record GoalCard(GoalPlan plan, String moved) {
                 "minecraft:gold_ingot", "bz " + name + " Shard", MenuButtons.State.NORMAL, false));
     }
 
-    static Element hover(GoalPlan.Row row, boolean boxRead, String island, boolean bazaar) {
+    static Element hover(GoalPlan.Row row, boolean boxRead, String island, boolean bazaar, List<Element> fusion) {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("In your box", boxRead || row.have() > 0 ? number(row.have()) : "not read yet"));
         rows.add(Ui.row(row.goal().max() ? "To max" : "Goal", row.known() ? number(row.need()) : "open the Attribute Menu"));
@@ -103,6 +105,7 @@ record GoalCard(GoalPlan plan, String moved) {
         if (!row.enough()) {
             var from = ShardCatalog.rows(row.goal().id(), island, 3);
             rows.addAll(from.isEmpty() ? List.of(Ui.hint("not known who drops it")) : from);
+            rows.addAll(fusion);
         }
         if (bazaar) rows.add(Ui.hint("Click: open the Bazaar"));
         return Ui.card(Ui.header(row.goal().name()), rows);
