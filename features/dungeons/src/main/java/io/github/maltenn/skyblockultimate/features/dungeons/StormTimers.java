@@ -11,7 +11,14 @@ final class StormTimers {
     /** A crush leaves him open for about ten seconds, so two lines closer than this are about the same one. */
     private static final int ONE_CRUSH = 100;
 
+    /**
+     * In Master Mode he charges it in 5 seconds instead of 10 (docs/game/guides/master-mode.md). No source times it
+     * from his greeting there, so it can strike from this much sooner on.
+     */
+    static final long MASTER_SOONER = 100;
+
     private long lightningAfter = 520, pillarAfter = 55;
+    private boolean master;
     private double ticks, charged;
     private boolean lightningDone, pillarDone;
     private int crushes;
@@ -22,7 +29,8 @@ final class StormTimers {
         pillarAfter = pillarTicks;
     }
 
-    void start() {
+    void start(boolean master) {
+        this.master = master;
         ticks = 0;
         charged = -1;
         crushes = 0;
@@ -50,7 +58,7 @@ final class StormTimers {
     /** A corrected clock may rewind the ticks, but never repeats an edge. */
     List<Edge> update(double elapsed) {
         ticks = elapsed;
-        boolean lightning = !lightningDone && ticks >= lightningAfter;
+        boolean lightning = !lightningDone && ticks >= earliest();
         boolean pillar = !pillarDone && charged >= 0 && ticks - charged >= pillarAfter;
         if (!lightning && !pillar) return List.of();
         var edges = new ArrayList<Edge>(2);
@@ -61,9 +69,11 @@ final class StormTimers {
         return edges;
     }
 
-    /** Ticks left, empty once it struck. */
+    private long earliest() { return master ? Math.max(0, lightningAfter - MASTER_SOONER) : lightningAfter; }
+
+    /** Ticks until it can strike, zero while it may at any moment, empty once it struck. */
     OptionalLong lightning() {
-        return lightningDone ? OptionalLong.empty() : left(lightningAfter - ticks);
+        return lightningDone && ticks >= lightningAfter ? OptionalLong.empty() : left(earliest() - ticks);
     }
 
     /** Ticks left, empty before the charge line and after the crush. */

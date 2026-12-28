@@ -143,9 +143,10 @@ public final class BossGuide implements Feature {
 
     private long revive() { return Math.round(settings.get(master() ? Guardians.MASTER : Guardians.WINDOW)); }
 
+    /** The times are those of the long talks. Since patch 0.27.2 a party that has cleared the floor waits less. */
     private BossStep countdown(long left, DungeonClass job) {
         return !settings.get(COUNTDOWN) ? null
-                : new BossStep(fight.phase.who + " in " + (left + 999) / 1000 + "s", fight.phase.waiting(job));
+                : new BossStep(fight.phase.who + " within " + (left + 999) / 1000 + "s", fight.phase.waiting(job));
     }
 
     private BossPhase.Facts facts() {

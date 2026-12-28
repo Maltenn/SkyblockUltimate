@@ -148,7 +148,8 @@ that says how or why. SAFE, on by default in `dungeon`. It has no card of its ow
 unsure: [dungeon-boss-phases.md](research/dungeon-boss-phases.md).
 
 - A phase begins and ends with the boss's own chat lines. Where the time is known, the card first counts down until the
-  boss can be hit ("Bonzo in 9s"). Between two phases nothing shows.
+  boss can be hit ("Bonzo within 9s": the times are those of the long talks, and since patch 0.27.2 a party that has cleared the
+  floor waits less). Between two phases nothing shows.
 - F3 follows the [Guardians](#guardians-dungeonsguardians-770) readings: lower all four, hit the one that is behind, kill all, or finish the
   others before the first is back. F4 follows the [Spirit Bear](#spirit-bear): animals left, the bear, then shoot with the bow in your hand.
 - Livid, the F7 phases up to the core and the dragons keep their own steps, which go first.
@@ -2378,7 +2379,7 @@ the body that was already certain. That body stays the certain one while it is t
 ceiling's colour is never hidden. It is on by default: it only takes
 away what you must not hit, and only when certain. Hits still land on hidden clones.
 
-**Can be hit in 12s** counts down his protection: 340 server ticks after his welcome line
+**Can be hit within 12s** counts down his protection: 340 server ticks after his welcome line
 (Odin) or 260 after his line about the orb (13 seconds in SkyHanni), whichever we saw.
 It uses server heartbeats, so lag does not shorten it. The copilot says `Hit … Livid`
 only afterwards, and no more once he is dead.
@@ -2527,7 +2528,7 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Card | Starts on | What to watch |
 | --- | --- | --- |
 | Storm pads | Storm greeting Maxor | Meter repeats every 20 ticks until Storm dies. |
-| Lightning (row on Storm's card) | Storm greeting Maxor | Count down 520 ticks, amber in the last five seconds, then the row goes away. |
+| Lightning (row on Storm's card) | Storm greeting Maxor | F7: count down 520 ticks, amber in the last five seconds, then the row goes away. M7: count down 420 ticks to the earliest moment, then **any moment** until 520. |
 | Purple pillar (row on Storm's card) | Storm's first “ENERGY HEED MY CALL!” or “THUNDER LET ME BE YOUR CATALYST!” | Count down 55 ticks to the crush under the purple pillar, then a **Crush Storm** alert. Later charge lines are ignored. |
 | Crushed (row on Storm's card) | “Oof” or “Ouch, that hurt!” | Storm's crushes so far. After the second one a **Last pillar** line: three of the four pillars work and each crushes him once, so at most one is left. |
 | Terminals in | First of Storm's two death lines received | Count down 64 ticks until terminals and devices work. A second line keeps the original timing. |
@@ -2551,7 +2552,7 @@ seen: no reference mod reads that line or tells a whole pillar from a broken one
 | Goldor cycle | 60 (all four) | none |
 | Storm pads | 20 (Odin, OdinLegacy, NoammAddons) | none |
 | Purple pillar | 55 (Odin) | 56 devonian, 62 NoammAddons |
-| Lightning | 520 (Odin only) | A guide (skykings.net, 2026-12-20) has the Giga Lightning last 10 s, 5 s in Master Mode |
+| Lightning | 520 (Odin only) | A guide (skykings.net, 2026-12-20) has the Giga Lightning last 10 s, 5 s in Master Mode. So on M7 it can strike from 100 ticks sooner on; the exact time there needs a recording |
 | Necron | 60 (OdinLegacy only) | none |
 
 **Exact** counts the server's per-tick
@@ -2581,7 +2582,7 @@ the feature off clears the run silently.
   Only the run total persists between phases.
 - `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
   `dungeon.tick_cycle` supplies `phase` and the latest one-based `index`, even after skipped cycles.
-- `dungeon.tick_storm` supplies `event`: `lightning` or `pillar`, once each when its countdown ends, or `crush` for each crush.
+- `dungeon.tick_storm` supplies `event`: `lightning` (on M7 at its earliest moment) or `pillar`, once each when its countdown ends, or `crush` for each crush.
 - `dungeon.tick_countdown_done` supplies `phase` and `lag`. `dungeon.tick_phase_end` supplies
   `phase`, `ticks`, `real_seconds`, `lag` and `source`. Trigger lag is −1 when unknown.
 

@@ -328,6 +328,26 @@ class TickTimersTest {
         assertEquals(2, storms.size());
     }
 
+    /** Master Mode's lightning charges in half the time, and nobody has timed it from his greeting. */
+    @Test
+    void masterLightningCountsToTheEarliestMoment() {
+        floor("M7");
+        var storms = listen("storm");
+        beats(3);
+        chat(GREETING);
+        assertEquals(420L, values.get(LIGHTNING_LEFT).orElseThrow());
+        beats(420);
+        assertEquals(List.of(Map.of("event", "lightning")), storms);
+        assertEquals(0L, values.get(LIGHTNING_LEFT).orElseThrow());
+        assertTrue(card().contains("any moment"), card());
+        beats(99);
+        assertTrue(card().contains("any moment"), card());
+        beats(1);
+        assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
+        assertFalse(card().contains("Lightning"), card());
+        assertEquals(1, storms.size());
+    }
+
     @Test
     void stormExtrasHaveTheirOwnSwitchesAndEndWithHim() {
         beats(1);
