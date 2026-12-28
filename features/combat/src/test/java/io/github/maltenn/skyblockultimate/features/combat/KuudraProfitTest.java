@@ -38,10 +38,12 @@ class KuudraProfitTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        // What a sale costs has its own test: the others count whole prices.
+        settings.set(BazaarTax.SETTING, 0L);
         game.services().triggers().listen(Id.of("combat.kuudra_run_profit"), claims::add);
         game.services().triggers().listen(Id.of("combat.kuudra_chest_value"), views::add);
         game.prices().bazaar(KeyFaction.BARBARIAN.id, 100, 90).lowestBin(KeyTier.STAR, 10)
-                .name("REWARD", "Reward").lowestBin("REWARD", 4_000_000).lowestBin("WHEEL_OF_FATE", 500);
+                .name("REWARD", "Reward").bazaar("REWARD", 4_000_000, 4_000_000).lowestBin("WHEEL_OF_FATE", 500);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("kuudra");
         profile = values.publish(SkyblockValues.PROFILE_ID);
@@ -193,7 +195,7 @@ class KuudraProfitTest {
                 KeyTier.BASIC, new KeyShop.Offer(330, 2, 2, true),
                 KeyTier.HOT, new KeyShop.Offer(630, 4, 2, true))));
         game.kernel().services().get(Trackers.class).tracker(Id.of("combat.kuudra_keys")).setLabel("book", book.encode());
-        game.prices().lowestBin("REWARD", 500).npc("REWARD", 100);
+        game.prices().bazaar("REWARD", 500, 500).npc("REWARD", 100);
         var one = icon(1, "Paid Chest", "Reward", "Kuudra Key", "");
         var two = icon(2, "Paid", "Reward x2", "Hot Kuudra Key", "");
         menu("Kuudra - Hot", one, two, icon(3, "Free", "Unknown", "FREE", ""));
@@ -263,7 +265,7 @@ class KuudraProfitTest {
         profile.set("pear");
         game.kernel().services().get(PetHistory.class).remember("pear",
                 new PetReading("Kuudra", 100, Rarity.LEGENDARY, 0, 0, 0, null, true, false));
-        game.prices().lowestBin("ESSENCE_CRIMSON", 10);
+        game.prices().bazaar("ESSENCE_CRIMSON", 10, 10);
         menu("Free Chest", icon(31, "Open Reward Chest", "Crimson Essence x250", "FREE", ""),
                 new SlotItem(13, "minecraft:player_head", null, 1,
                         new GameText("Crimson Essence x250", "§dCrimson Essence §8x250"), List.of()));
@@ -278,12 +280,26 @@ class KuudraProfitTest {
         assertTrue(claims.isEmpty());
     }
 
+    /** An Infernal Key for 3,008,020 and a drop that sells for a little more than that. */
+    @Test
+    void aChestThatOnlyPaysBeforeTheFeesIsALoss() {
+        settings.set(BazaarTax.SETTING, 125L);
+        game.prices().bazaar("REWARD", 3_100_000, 3_030_000);
+        assertTrue(open("Paid", "Click to open!").contains("skip"), this::panel);
+        assertEquals(2_992_125L, values.get(CHEST_VALUE).orElseThrow());
+        assertEquals(3_008_020L, values.get(COST_VALUE).orElseThrow(), "what you buy costs its whole price");
+        assertEquals(-15_895L, values.get(CHEST).orElseThrow());
+        settings.set(BazaarTax.SETTING, 0L);
+        assertEquals(21_980L, values.get(CHEST).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+    }
+
     @Test
     void salvageSavesPaidButDoesNotMoveMarksOrClaims() {
         location("crimson_isle");
         settings.set(KEY_COST, "coins");
-        game.prices().name("CRIMSON_HELMET", "Crimson Helmet").lowestBin("CRIMSON_HELMET", 100_000)
-                .lowestBin("REWARD", 10_000);
+        game.prices().name("CRIMSON_HELMET", "Crimson Helmet").bazaar("CRIMSON_HELMET", 100_000, 100_000)
+                .bazaar("REWARD", 10_000, 10_000);
         var free = icon(1, "Free", "Reward", "FREE", "");
         var paid = icon(2, "Paid", "Crimson Helmet", "Kuudra Key", "Click to open!");
         var opened = icon(2, "Paid", "Crimson Helmet", "Kuudra Key", "Already opened!");
@@ -292,7 +308,7 @@ class KuudraProfitTest {
         menu("Kuudra - Basic", free, paid);
         assertTrue(panel().contains("120 essence"), this::panel);
         assertTrue(values.get(SALVAGE_NET).isEmpty());
-        game.prices().lowestBin("ESSENCE_CRIMSON", 2000);
+        game.prices().bazaar("ESSENCE_CRIMSON", 2000, 2000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(panel().contains("only if salvaged"), this::panel);
         assertTrue(panel().contains("With salvage"));
@@ -337,7 +353,7 @@ class KuudraProfitTest {
     @Test
     void lavaLeechUsesHigherEnabledPercentAndRepricesWhileOpen() {
         location("crimson_isle");
-        game.prices().lowestBin("ESSENCE_CRIMSON", 10);
+        game.prices().bazaar("ESSENCE_CRIMSON", 10, 10);
         menu("Kuudra - Hot", icon(1, "Free", "Crimson Essence x250", "FREE", ""));
         assertEquals(2500L, values.get(CHEST).orElseThrow());
         var table = values.publish(ATTR);
@@ -404,7 +420,7 @@ class KuudraProfitTest {
     @Test
     void favoritesAreStarredWithThePinKeyAndNeverSkipped() {
         location("crimson_isle");
-        game.prices().lowestBin("REWARD", 500);
+        game.prices().bazaar("REWARD", 500, 500);
         var paid = new Facts.MenuContents(1, List.of(icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", ""),
                 new SlotItem(13, "minecraft:stick", null, 1, GameText.of("Unmapped"), List.of())));
         game.accept(new Facts.MenuOpened(1, GameText.of("Paid Chest"), 54));

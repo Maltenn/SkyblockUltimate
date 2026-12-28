@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,8 @@ class ChestProfitTest {
         state = game.kernel().services().get(SkyblockState.class);
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
+        // What a sale costs has its own tests: the others count whole prices.
+        settings.set(BazaarTax.SETTING, 0L);
         game.services().triggers().listen(Id.of("dungeon.chest_profit_ready"), opened::add);
         game.services().triggers().listen(Id.of("dungeon.chest_valuable"), valuable::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -121,14 +124,14 @@ class ChestProfitTest {
     @Test
     void latePricesAndSettings() {
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon_hub", null));
-        settings.set(ALERT_VALUE, 100L);
+        settings.set(ALERT_VALUE, 99L);
         Menu menu = run("");
         assertTrue(panel().contains("M5"));
         assertTrue(values.get(INCOMPLETE).orElseThrow());
         assertTrue(decoration(menu, 11).orElseThrow().highlight().isEmpty());
         game.prices().lowestBin("A", 200).averageBin("A", 150, 100);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
-        assertEquals(140L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(139L, values.get(BEST_PROFIT).orElseThrow());
         assertEquals("Wood", values.get(SECOND).orElseThrow());
         assertTrue(panel().contains("Best"));
         assertTrue(decoration(menu, 11).orElseThrow().highlight().isPresent());
@@ -147,11 +150,11 @@ class ChestProfitTest {
         settings.set(KEY_ADVICE, false);
         assertTrue(values.get(SECOND).isEmpty());
         settings.set(PRICE, "buy");
-        assertEquals(180L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(179L, values.get(BEST_PROFIT).orElseThrow());
         settings.set(ESSENCE, false);
-        assertEquals(100L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(99L, values.get(BEST_PROFIT).orElseThrow());
         settings.set(STEADY_PRICES, false);
-        assertEquals(200L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(198L, values.get(BEST_PROFIT).orElseThrow());
         settings.set(BREAKDOWN, false);
         assertFalse(panel().contains("Apple"));
         settings.set(PANEL, false);
@@ -167,7 +170,7 @@ class ChestProfitTest {
 
     @Test
     void openAndReturn() {
-        game.prices().lowestBin("A", 100);
+        game.prices().bazaar("A", 100, 100);
         run("");
         settings.set(REROLL_BELOW, 100L);
         page("Gold Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"),
@@ -197,6 +200,24 @@ class ChestProfitTest {
         assertTrue(values.get(BEST).isEmpty());
     }
 
+    /** One chest with an item from the Auction House, one with something from the Bazaar. */
+    @Test
+    void aChestThatOnlyPaysBeforeTheFeesIsALoss() {
+        settings.set(BazaarTax.SETTING, 125L);
+        game.prices().lowestBin("A", 2_010_000).name("B", "Berry").bazaar("B", 1_100_000, 1_000_000);
+        page("Catacombs - Floor VII", item(11, "Bedrock", "Contents", "Apple", "", "Cost", "2,000,000 Coins"),
+                item(12, "Diamond", "Contents", "Berry", "", "Cost", "990,000 Coins"));
+        // 1% to list, 1% to collect; the Bazaar keeps 1.25%.
+        assertTrue(values.get(BEST).isEmpty());
+        game.prices().lowestBin("A", 2_100_000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals("Bedrock", values.get(BEST).orElseThrow());
+        assertEquals(58_000L, values.get(BEST_PROFIT).orElseThrow());
+        // A bought key costs its whole price.
+        assertTrue(values.get(SECOND).isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+    }
+
     @Test
     void ignoresUnrelatedAndWaitsForLore() {
         page("Kuudra", item(1, "Wood", "Contents", "Apple", "", "FREE"));
@@ -212,7 +233,7 @@ class ChestProfitTest {
 
     @Test
     void profileAndServerReset() {
-        game.prices().lowestBin("A", 100);
+        game.prices().bazaar("A", 100, 100);
         run("");
         game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b11"), false));
         assertTrue(values.get(BEST).isEmpty());
@@ -224,7 +245,7 @@ class ChestProfitTest {
 
     @Test
     void marksTheRerollOfAGoodChest() {
-        game.prices().lowestBin("A", 6_000_000).bazaar("ESSENCE_WITHER", 6000, 5000);
+        game.prices().bazaar("A", 6_000_000, 6_000_000).bazaar("ESSENCE_WITHER", 6000, 5000);
         run("");
         page("Gold Chest", item(1, "Wither Essence x8"), item(31, "Open Reward Chest", "FREE"), item(32, "Reroll Chest"));
         assertFalse(panel().contains("Keep this"));
@@ -258,7 +279,7 @@ class ChestProfitTest {
 
     @Test
     void npcProfilesCountNpcPrices() {
-        game.prices().lowestBin("A", 100).valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.prices().bazaar("A", 100, 100).valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
         run("");
         assertTrue(values.get(INCOMPLETE).orElseThrow(), "no NPC price is unknown, not the market's");
         game.prices().npc("A", 25);
@@ -299,7 +320,7 @@ class ChestProfitTest {
 
     @Test
     void anOpenedChestCountsOnce() {
-        game.prices().lowestBin("A", 100);
+        game.prices().bazaar("A", 100, 100);
         run("");
         gold();
         assertEquals(0, claimed("opened"), "looking is not opening");
@@ -314,7 +335,7 @@ class ChestProfitTest {
 
     @Test
     void oneFeatherIsPaidOncePerRun() {
-        game.prices().lowestBin("A", 100).bazaar("KISMET_FEATHER", 20, 20);
+        game.prices().bazaar("A", 100, 100).bazaar("KISMET_FEATHER", 20, 20);
         run("");
         // The game says so on every chest of the run.
         for (String tier : List.of("Gold", "Wood")) {
@@ -329,7 +350,7 @@ class ChestProfitTest {
 
     @Test
     void aChestOpenedBeforeWeLookedIsNotCounted() {
-        game.prices().lowestBin("A", 100);
+        game.prices().bazaar("A", 100, 100);
         run("Already opened!");
         assertEquals(0, claimed("opened"));
         page("Croesus", item(11, "The Catacombs", "Floor V"));

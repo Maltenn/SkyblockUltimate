@@ -37,6 +37,7 @@ class ChestRevealTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.services().triggers().listen(Id.of("dungeon.chest_revealed"), events::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));

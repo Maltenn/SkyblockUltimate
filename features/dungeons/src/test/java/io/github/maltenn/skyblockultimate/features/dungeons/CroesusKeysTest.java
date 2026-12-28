@@ -33,9 +33,10 @@ class CroesusKeysTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> time, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.warp("mini1", "dungeon_hub", "Apple", PROFILE);
         game.services().setInventory(match -> match.test(PuzzleStatusTest.item(DungeonStock.KEY)));
-        game.prices().name("APPLE", "Apple").lowestBin("APPLE", 1000).name("GEM", "Gem").lowestBin("GEM", 5000)
+        game.prices().name("APPLE", "Apple").bazaar("APPLE", 1000, 1000).name("GEM", "Gem").bazaar("GEM", 5000, 5000)
                 .bazaar("DUNGEON_CHEST_KEY", 300, 300);
     }
 

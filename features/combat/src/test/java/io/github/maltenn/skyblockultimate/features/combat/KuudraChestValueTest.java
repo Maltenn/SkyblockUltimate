@@ -154,6 +154,19 @@ class KuudraChestValueTest {
         assertEquals("Crimson Chestplate", result.lines().getFirst().name());
     }
 
+    /** A Hero of his faction who has not opened the Emissary yet: 20% off, not the list price. */
+    @Test
+    void theKeyCostKnowsTheReputation() {
+        var chest = lore("Paid", KeyTier.INFERNAL, List.of("Contents", "Aurora Staff", "Cost", "Infernal Kuudra Key"));
+        prices.lowestBin("RUNIC_STAFF", 2_700_000);
+        var coins = new Options(true, 0, "coins");
+        book.widget(KeyFaction.MAGE, 12_000L);
+        var result = price(chest, prices, book, coins);
+        assertEquals(2_400_000L, result.cost());
+        assertEquals(300_000L, result.net());
+        assertEquals("usual price · coins only", result.source());
+    }
+
     @Test
     void keyModesAndBlocked() {
         var chest = lore("Paid", null, List.of("Contents", "2 x Aurora Staff", "Cost", "Kuudra Key",
@@ -180,11 +193,15 @@ class KuudraChestValueTest {
         var legendary = new PetReading("Kuudra", 100, Rarity.LEGENDARY, 0, 0, 0, null, true, false);
         var common = new PetReading("Kuudra", 50, Rarity.COMMON, 0, 0, 0, null, false, false);
         assertEquals(20, bonus(legendary));
-        assertEquals(5, bonus(common));
+        // Since patch 0.24.2 the essence perk starts at Rare.
+        assertEquals(0, bonus(common));
+        assertEquals(0, bonus(new PetReading("Kuudra", 100, Rarity.UNCOMMON, 0, 0, 0, null, false, false)));
+        var rare = new PetReading("Kuudra", 100, Rarity.RARE, 0, 0, 0, null, false, false);
+        assertEquals(15, bonus(rare));
         var free = price(chest, prices, book, new Options(true, bonus(legendary), "full"));
         assertEquals(0L, free.cost());
         assertEquals(1215L, free.net());
-        assertEquals(1085L, price(chest, prices, book, new Options(true, bonus(common) + 2, "full")).net());
+        assertEquals(1185L, price(chest, prices, book, new Options(true, bonus(rare) + 2, "full")).net());
         assertEquals(5L, price(chest, prices, book, new Options(false, 0, "full")).net());
     }
 
