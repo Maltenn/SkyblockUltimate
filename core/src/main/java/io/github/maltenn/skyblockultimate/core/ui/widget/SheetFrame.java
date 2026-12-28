@@ -149,6 +149,7 @@ public final class SheetFrame {
             c.setBounds(new Rect(x - w, y, w, CONTROL), ctx);
             x -= w + GAP;
         }
+        from = Math.max(sheet.x(), Math.min(from, x));
         between = new Rect(from, y, Math.max(0, x - from), CONTROL);
     }
 

@@ -141,6 +141,6 @@ class SheetFrameTest {
         assertTrue(tabs.tab(0).right() < 0);
         tabs.show(-1);
         assertEquals("", tabs.valueText());
-        assertEquals(7, opened.size(), "showing tells nobody");
+        assertEquals(List.of(1, 2, 3, 4, 5, 6), opened, "showing tells nobody");
     }
 }
