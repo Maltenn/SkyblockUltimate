@@ -109,12 +109,12 @@ class CarriesTest {
     @Test
     void offUntilThePlayerWantsIt() {
         settings.reset(ON);
-        game.ticks(1);
+        game.kernel().features().refresh();
         assertFalse(new GeneratedModule().modules().getFirst().features().stream()
                 .filter(f -> f.id().equals(Id.of("combat.carry"))).findFirst().orElseThrow().enabledByDefault());
         assertFalse(carry("").contains("No carries yet"), carry(""));
         settings.set(ON, true);
-        game.ticks(1);
+        game.kernel().features().refresh();
         assertTrue(carry("").startsWith("No carries yet"));
         assertTrue(values.get(Carries.OPEN).isEmpty());
     }
