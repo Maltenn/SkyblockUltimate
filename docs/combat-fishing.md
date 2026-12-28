@@ -852,8 +852,8 @@ enough even far behind the first place. No card before somebody places an eye, s
 The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
-(≈5, ≈10 for Superior). `eye_cost` freezes sell value at spawn or uses Bazaar buy with
-sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
+(≈5, ≈10 for Superior). Loot counts after the Bazaar tax or the Auction House fees. `eye_cost` freezes at spawn what
+selling the eye would have brought after tax, or uses the full Bazaar buy price with sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
 The profile keeps ten recent results, records, kind totals and the own-eye split.
 Session profit per hour uses fight seconds only, starting at 20 seconds.
 
@@ -1414,7 +1414,7 @@ for two seconds. Entry, individual pickups and death stay quiet. There is no car
 
 Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
 Own deaths count for three seconds after leaving and Cubs bonuses for ten.
-Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait,
+Clearing predicts the next midnight UTC, all year ([crimson-isle.md](game/guides/crimson-isle.md)). Death predicts a ten-minute wait,
 unless every pile was already taken. Then the daily reset still counts.
 The profile remembers both waits and the daily count. Re-entry cancels either wait.
 Walking into Matriarch's Lair early shows the wait at most once in five minutes.
@@ -1426,7 +1426,7 @@ while you are on the Crimson Isle.
 Under `combat.matriarch_`, `in_belly` reports presence on the isle. During a visit,
 `piles` and `belly_seconds` track progress and `pile_source` identifies `body` or
 `stack` while piles remain. Known `state` is `ready`, `cleared` or `cooldown`.
-`ready_in` gives seconds while waiting. `pearls_today` resets at 20:00 New York.
+`ready_in` gives seconds while waiting. `pearls_today` resets at midnight UTC.
 `pearls_session` includes Cubs bonuses. `value_session` uses the profile's current
 Heavy Pearl price and stays absent without a price.
 
@@ -1443,7 +1443,7 @@ skin hashes alongside the known skin in `HeadSkins` and starts empty.
 
 #### Not verified yet
 
-Pile detection, the ten minutes and the 20:00 New York reset are estimates pending
+Pile detection, the ten minutes and the midnight UTC reset are estimates pending
 a recording. Check both sidebar spellings, the apostrophe and any server change.
 Record the head item IDs, heights and stand counts for real and decorative piles.
 Check whether the slime appears in `bodies()`. Invisible slimes leave the stack
@@ -2871,7 +2871,8 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 - Rare drops count during a shown quest and for 15 seconds after a kill. `You dug out` and
   `You dropped` lines (Diana, Crop Fever) are left out. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
-  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
+  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback, after the Bazaar tax or the
+  Auction House fees. The drop line and `slayer_profit.alert_value` keep the price before them.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
 - Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
   Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command
@@ -7195,7 +7196,7 @@ below the 100% cap. It does not predict coins or kills per hour. Moving from
 300 to 305 MF gives 1.25%. Mythic Tracking 30 to 45 gives about 11%.
 Replacement estimates subtract the worn contribution. Unknown contributions
 stay unranked. Mythic Griffin unlocks Manticore and King Minos and changes
-base rates, so its unlock appears separately before the ratios.
+base rates, so its unlock has no ratio and stands last: no source says when it is the next thing to buy.
 
 **Prices.** The value order uses coins divided by `100 × gain`, including
 the shard count for the next level. Quotes compare Bazaar, BIN and craft,
