@@ -333,9 +333,9 @@ public final class ElementLayout {
         float weights = 0;
         // A plot or icon grid loses its meaning if the last cells disappear.
         if (narrow && h && Float.isFinite(maxMain)) {
-            boolean grid = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
+            boolean icons = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
                     || k instanceof Element.Stack || k instanceof Element.Spacer);
-            if (gaps > maxMain || grid && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
+            if (gaps > maxMain || icons && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
             LayoutNode lines = buttonLines(flow, c);
             if (lines != null) return lines;
             LayoutNode two = NarrowRows.twoLines(this, measurer, flow, c);
