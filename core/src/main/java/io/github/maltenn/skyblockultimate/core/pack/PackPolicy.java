@@ -20,7 +20,7 @@ public final class PackPolicy {
             "online.", "social.",
             // The mod's own notices, such as an important update.
             "sbu.",
-            "everyday.streamer_mode.", "combat.player_tags.", "dungeons.run_log.together", "chat.history.", "everyday.profile.",
+            "everyday.streamer_mode.", "combat.player_tags.", "combat.carry.", "dungeons.run_log.together", "chat.history.", "everyday.profile.",
             // A friend's setup never takes the guard off this player's items.
             "items.protection.", "items.protect_use.", "items.slot_lock.", "items.dungeon_salvage.", "items.quick_craft.",
             "items.sack_guard.", "items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "foraging.huntrap_guard.",

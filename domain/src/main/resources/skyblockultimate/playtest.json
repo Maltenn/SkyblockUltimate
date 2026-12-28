@@ -4418,6 +4418,30 @@
           "optional": true
         },
         {
+          "id": "carry_tracker",
+          "title": "Carries",
+          "where": "Any slayer area, with a friend",
+          "todo": [
+            "Type /sbu carry add <friend> rev1 2 1000",
+            "Let your friend spawn and kill two tier I bosses beside you",
+            "Trade: get 1,000 coins, then give 500 back",
+            "Finish one dungeon run together with an order for that floor"
+          ],
+          "judge": [
+            "Each boss of your friend counts once, no other one does",
+            "The coins you got are added and those you gave are taken off",
+            "The dungeon run counts once",
+            "The card goes away by itself"
+          ],
+          "features": [
+            "combat-carry"
+          ],
+          "enable": [
+            "combat.carry"
+          ],
+          "optional": true
+        },
+        {
           "id": "zealots",
           "title": "Zealots",
           "where": "The End",

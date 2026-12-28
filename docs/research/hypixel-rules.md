@@ -102,3 +102,6 @@ Hypixel's approval of a backend or a future official route. Features must not as
 8. A guard may stop the player's own first click when it would lose something valuable, also by default (Marc, 2026-12-28, for the
    Inferno Minion's fuel). The line: only that one click, only where we know what it costs, one line says why, the same click again
    within three seconds goes through, and nothing is ever sent, changed or clicked in its place.
+9. A carry tracker may count for the player, off by default (Marc, 2026-12-28). Hypixel lists boosting as disallowed, so the line
+   is: it only counts what the game already shows and keeps notes. It never sends, copies or offers a message, writes no advert or price text, finds no
+   customers, and other people's names stay on the PC.

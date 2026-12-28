@@ -4525,6 +4525,47 @@ and SkyHanni together.
 
 **Not in this run.** An extra line, self tags and entity tints.
 
+## Carries (`combat.carry`)
+
+Counts what you carry other players through: Slayer bosses, dungeon floors and Kuudra tiers, per customer. Off by
+default (Marc, 2026-12-28). **It sends nothing**: no message, no advert, no price text, and no Share key line. Hypixel's
+rules list boosting as disallowed ([rules](research/hypixel-rules.md)), so whether to carry is the player's own call.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu carry` or `list` | Your customers, what is done, paid and still to pay |
+| `/sbu carry add Steve eman4 5 1.2m` | Five Voidgloom IV for 1.2M each. Without a price it only counts. Again adds to the order |
+| `/sbu carry done Steve eman4 [amount]` | Count by hand, `-1` takes one back |
+| `/sbu carry paid Steve 3m` | Note coins, `-1m` takes them off |
+| `/sbu carry price Steve eman4 1m` | The price of one, afterwards |
+| `/sbu carry remove Steve [eman4]` | Take a customer or one order away |
+| `/sbu carry undo` | Take back one of the last ten changes, also a counted one, until the game closes |
+| `/sbu carry clear done` | Take away who is finished and paid |
+| `/sbu carry clear confirm` | Delete everything for good |
+
+Carries: `rev1` to `rev5`, `tara1-5`, `sven1-5`, `eman1-4`, `blaze1-4`, `vamp1-5`, `f1-7`, `m1-7`, `k1-5`. Up to 20
+customers with 6 orders each, kept per profile over restarts.
+
+- **Slayers** count when a boss with the customer's name under it dies near you, once per boss, and only the tier in its
+  name tag. A tag without a tier counts nothing. Tier V Tarantula counts at the Conjoined Brood, not at the Broodfather.
+  A Packmaster Soul counts about five seconds after its death, as it hides in wolves during the fight. A boss that dies
+  out of sight is not counted: use `done`.
+- **Dungeons and Kuudra** count after a win for each customer who was in the run in its last two minutes. They come from
+  Dungeon stats and from Kuudra splits or Kuudra records, which have to be on.
+- **Trades** with a customer add the coins you get and take off those you give (`payments`, on).
+- A small line says each count (`lines`, on). A finished order gets a line in your own chat and a sound.
+- **The card** comes with a customer's boss, a count, a payment or a command, and leaves by itself.
+
+**The names are other people's.** They are saved in the profile's tracker file on your PC and nowhere else. A pack, a style
+code or a shared widget never holds them, and no value or event does: `carry.open` (orders not finished), `carry.left`
+(carries left), `carry.counted` (`type`, `done`, `wanted`) and `carry.finished` (`type`, `wanted`) are numbers and kinds.
+Discord status refuses values that begin with `carry.`. A removed name leaves the file and its backup at once; undo keeps it in
+memory until the game closes, `clear confirm` does not. In Streamer mode the card, lines and answers say Customer 1, and
+`#1` works in the commands in place of the name.
+
+**Not verified yet:** the whole feature live, above all the line for coins you give (`chat.carry.coins_given`) and whether the
+Packmaster Soul's end reads as one death. **Not in this run:** an outline on a customer's boss.
+
 ## For developers
 
 - #373 · While a block watch is active, `EntityCapture` checks live Giants within 128

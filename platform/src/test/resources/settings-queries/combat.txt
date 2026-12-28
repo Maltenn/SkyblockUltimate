@@ -235,3 +235,5 @@ fewer enderman sounds > combat.enderman_sounds
 crimson isle miniboss respawn > combat.crimson_minibosses
 faction rep > combat.crimson_quests
 aote teleport block > combat.etherwarp
+count my carries > combat.carry
+customer paid for slayer > combat.carry

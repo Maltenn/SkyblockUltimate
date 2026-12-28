@@ -41,6 +41,7 @@ public final class CardIcons {
             Map.entry("combat.magma_boss", new Icon("minecraft:magma_cube_spawn_egg", 0xFF7A4D)),
             Map.entry("combat.crimson_npcs", new Icon("minecraft:poppy", 0xFF746E)),
             Map.entry("combat.trevor", new Icon("minecraft:leather", 0xC8915A)),
+            Map.entry("combat.carry", new Icon("minecraft:writable_book", 0x7AA7FF)),
             Map.entry("combat.rescue", new Icon("minecraft:iron_bars", 0xFF8A94)),
             Map.entry("combat.crimson_quests", new Icon("minecraft:written_book", 0xFF8A94)),
             Map.entry("combat.damage", new Icon("minecraft:netherite_sword", 0xFF7A7A)),
