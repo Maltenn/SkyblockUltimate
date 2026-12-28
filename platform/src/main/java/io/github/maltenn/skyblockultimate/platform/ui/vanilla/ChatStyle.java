@@ -349,7 +349,7 @@ public final class ChatStyle {
         int guiWidth = window.getGuiScaledWidth();
         float bottom = window.getGuiScaledHeight() - 40
                 - io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.closedChatLift(guiWidth);
-        return ChatRoom.lines(wanted, bottom, Math.min(width() + 10, guiWidth / 2f), lineHeight * scale(), host.cards());
+        return ChatRoom.lines(wanted, bottom, Math.min(reach(), guiWidth / 2f), lineHeight * scale(), host.cards());
     }
 
     /**
@@ -364,7 +364,12 @@ public final class ChatStyle {
         int line = (int) (9 * (spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
         float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : 0;
         float top = guiHeight - 40 - lift - ChatRoom.LEAST * line * scale() - ChatRoom.GAP;
-        return new Rect(0, top, Math.min(width() + 10, guiWidth / 2f), guiHeight - 37 - top);
+        return new Rect(0, top, Math.min(reach(), guiWidth / 2f), guiHeight - 37 - top);
+    }
+
+    /** How far the closed chat reaches over the screen, in GUI pixels. */
+    static float reach() {
+        return width() + 10 + ChatBacking.inset();
     }
 
     /** The fold settings, for the game test. */

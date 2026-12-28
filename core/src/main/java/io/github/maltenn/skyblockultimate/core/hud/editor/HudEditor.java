@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.hud.AutoAnchor;
+import io.github.maltenn.skyblockultimate.core.hud.Dock;
 import io.github.maltenn.skyblockultimate.core.hud.EditHistory;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
@@ -86,6 +87,7 @@ public final class HudEditor {
     /** {@link #rects} and {@link #raw} when the drag began: the other cards hold still until the drop. */
     private Map<Id, Rect> heldRects = Map.of();
     private Map<Id, Rect> heldRaw = Map.of();
+    private Map<Id, Dock.Side> heldDock = Map.of();
     private Set<Id> offCanvas = Set.of();
     /** Cards that are not here but that others hang on. */
     private Map<Id, Placement> standIns = Map.of();
@@ -93,6 +95,10 @@ public final class HudEditor {
     private List<Id> resolvedIds = List.of();
     private int resolvedRevision = -1;
     private boolean screenChanged = true;
+    /** The cards in the docked columns ({@link Dock}), as wide as those are, and our scoreboard over the right one. */
+    private Map<Id, Dock.Side> docked = Map.of();
+    private Map<Dock.Side, Float> dockWidths = Map.of();
+    private Rect board;
 
     private Mode mode = Mode.NONE;
     private float startX;
@@ -237,6 +243,10 @@ public final class HudEditor {
 
     /** The entry that applies to a widget in the edited scope, falling back to its default. */
     public WidgetLayout entry(Id widget) {
+        return layout.shown(widget, stored(widget));
+    }
+
+    private WidgetLayout stored(Id widget) {
         if (HeldLayer.is(scope)) {
             boolean replace = catalog.heldReplaces();
             return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).map(e -> e.at(() -> catalog.defaultPlacement(widget))).orElseGet(() -> {
@@ -293,20 +303,21 @@ public final class HudEditor {
             }
             Map<Id, Size> places = new LinkedHashMap<>(sizes);
             places.keySet().removeIf(id -> !catalog.place(id).equals(id));
-            StandIns away = StandIns.of(places, id -> entry(id).placement(), catalog, this::placed);
+            StandIns away = StandIns.of(places, id -> entry(id).placement(), catalog, this::placed).sharing(layout.cardScale());
             standIns = away.placements();
             Set<Id> empty = new HashSet<>(off);
             standIns.keySet().forEach(id -> {
                 sizes.put(id, Size.ZERO);
                 empty.add(id);
             });
+            dock(away, off, sizes);
             stretchStacks(ids, off, sizes);
             raw = PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout());
             rects = new HashMap<>(raw);
             if (mode == Mode.MOVE || mode == Mode.RESIZE) {
                 hold();
             } else {
-                flow(ids, away);
+                flow(ids, away, sizes, empty);
             }
             resolvedRevision = layout.revision();
             screenChanged = false;
@@ -316,9 +327,63 @@ public final class HudEditor {
         return rects;
     }
 
+    /** Finds the cards of the docked columns, as on the HUD, and gives them the columns' widths. */
+    private void dock(StandIns away, Set<Id> off, Map<Id, Size> sizes) {
+        Dock.Widths widths = catalog.dock();
+        docked = widths == null ? Map.of() : Dock.sides(away.order(), this::placementOf, id -> {
+            if (CardFlow.docked(placementOf(id)) || id.value().startsWith("sbu.alert") || catalog.moves(id) != null) {
+                return false;
+            }
+            return standIns.containsKey(id) ? away.untouched().contains(id)
+                    : !entry(id).sized() && CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id));
+        });
+        Map<Dock.Side, Float> widest = new EnumMap<>(Dock.Side.class);
+        docked.forEach((id, side) -> {
+            if (sizes.containsKey(id) && !standIns.containsKey(id)) {
+                Size size = catalog.dockedSize(cardAt(id));
+                sizes.put(id, size);
+                if (!off.contains(id) && catalog.docks(cardAt(id))) {
+                    widest.merge(side, size.width() * placementOf(id).scale(), Math::max);
+                }
+            }
+        });
+        if (widths == null) {
+            return;
+        }
+        dockWidths = Dock.widths(widest, widths, layout.cardScale(), board() == null ? 0 : board().width());
+        docked.forEach((id, side) -> {
+            if (!off.contains(id) && !standIns.containsKey(id) && catalog.docks(cardAt(id))) {
+                sizes.computeIfPresent(id, (i, size) -> new Size(dockWidths.get(side) / placementOf(id).scale(), size.height()));
+            }
+        });
+    }
+
+    /** Whether a card stands in a docked column now, where its badge is inside the panel. */
+    public boolean docked(Id widget) {
+        return docked.containsKey(widget);
+    }
+
+    /** The card drawn at a place, or the card itself. */
+    private Id cardAt(Id id) {
+        return catalog.place(id).equals(id) ? face(id) : id;
+    }
+
+    /** Our scoreboard in layout space, on the real screen only. */
+    private Rect board() {
+        return board == null || preview != null ? null : space().toLayout(board);
+    }
+
+    /** Where our own scoreboard shows, in GUI pixels, or null: the right column hangs under it, as on the HUD. */
+    public void setBoard(Rect place) {
+        if (!java.util.Objects.equals(place, board)) {
+            board = place;
+            screenChanged = true;
+        }
+    }
+
     /** Cards in one stack that are nearly as wide as its widest take that width, as on the HUD. */
     private void stretchStacks(List<Id> ids, Set<Id> off, Map<Id, Size> sizes) {
-        List<Id> shown = ids.stream().filter(id -> !off.contains(id)).toList();
+        List<Id> shown = ids.stream().filter(id -> !off.contains(id) && !docked.containsKey(id)).toList();
         Map<Id, Id> roots = CardFlow.stackRoots(shown, id -> ids.contains(id) || standIns.containsKey(id) ? placementOf(id) : null);
         Map<Id, Float> widest = new HashMap<>();
         roots.forEach((id, root) -> widest.merge(root, sizes.get(id).width(), Math::max));
@@ -343,12 +408,12 @@ public final class HudEditor {
     }
 
     /** Cards at their default spot make room, as on the HUD (round 8). */
-    private void flow(List<Id> ids, StandIns away) {
+    private void flow(List<Id> ids, StandIns away, Map<Id, Size> sizes, Set<Id> empty) {
         Set<Id> free = new HashSet<>(away.untouched());
-        Set<Id> docked = new HashSet<>();
+        Set<Id> bars = new HashSet<>();
         for (Id id : away.untouched()) {
             if (CardFlow.docked(placementOf(id))) {
-                docked.add(id);
+                bars.add(id);
             }
         }
         Set<Id> loose = new HashSet<>();
@@ -358,16 +423,20 @@ public final class HudEditor {
             } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 free.add(id);
                 if (CardFlow.docked(entry(id).placement())) {
-                    docked.add(id);
+                    bars.add(id);
                 }
             }
         }
-        java.util.function.ToDoubleFunction<Id> hang = id -> standIns.containsKey(id) ? 0 : catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
+        java.util.function.ToDoubleFunction<Id> hang = id -> standIns.containsKey(id) || docked.containsKey(id) ? 0 : catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
                 * entry(id).placement().scale();
-        CardFlow.flow(rects, away.order(), this::placementOf, free, docked, loose,
-                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(),
-                preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of(),
-                hang, screen());
+        List<Rect> fixed = keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList();
+        List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
+        if (docked.isEmpty() || Dock.flow(rects, new Dock.Scene(away.order(), this::placementOf, docked,
+                id -> catalog.panels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
+                fixed, kept, hang, board(), screen()),
+                known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout(), known)) == null) {
+            CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
+        }
     }
 
     /**
@@ -383,19 +452,27 @@ public final class HudEditor {
                 continue;
             }
             Rect now = e.getValue();
-            e.setValue(now.withPosition(was.x() + now.x() - from.x(), was.y() + now.y() - from.y()));
+            if (docked.containsKey(id)) {
+                e.setValue(was); // the column may get narrower without the dragged card: after the drop
+            } else if (heldDock.containsKey(id)) {
+                continue; // it hung on the dragged card and leaves the dock with it
+            } else {
+                e.setValue(now.withPosition(was.x() + now.x() - from.x(), was.y() + now.y() - from.y()));
+            }
         }
     }
 
     private void startHolding() {
         heldRects = rects();
         heldRaw = raw;
+        heldDock = docked;
     }
 
     /** Lets the cards settle again after a drag. */
     private void release() {
         heldRects = Map.of();
         heldRaw = Map.of();
+        heldDock = Map.of();
         resolvedRevision = -1;
     }
 
@@ -630,8 +707,10 @@ public final class HudEditor {
     /** The rectangle of a card that leaves its stack: its own width again, so it snaps as it is drawn. */
     private Rect alone(Id id, Rect inStack) {
         Placement p = entry(id).placement();
-        float width = catalog.previewSize(face(id)).width() * p.scale();
-        return new Rect(inStack.x() + p.self().fx() * (inStack.width() - width), inStack.y(), width, inStack.height());
+        Size own = catalog.previewSize(face(id));
+        float width = own.width() * p.scale();
+        return new Rect(inStack.x() + p.self().fx() * (inStack.width() - width), inStack.y(), width,
+                docked.containsKey(id) ? own.height() * p.scale() : inStack.height());
     }
 
     /** A move with the button held, in real GUI pixels. */
@@ -979,7 +1058,7 @@ public final class HudEditor {
         remember(ids);
         for (Id id : ids) {
             Placement p = entry(id).placement();
-            layout.put(scope, id, entry(id).withPlacement(p.withScale(p.scale() * factor)));
+            layout.put(scope, id, resized(id, p.scale() * factor));
         }
         commit("Scale");
     }
@@ -992,9 +1071,36 @@ public final class HudEditor {
         }
         remember(ids);
         for (Id id : ids) {
-            layout.put(scope, id, entry(id).withPlacement(entry(id).placement().withScale(scale)));
+            layout.put(scope, id, resized(id, scale));
         }
         commit("Scale");
+    }
+
+    /** A size of its own for a card; a part of the game's HUD has never had another. */
+    private WidgetLayout resized(Id id, float scale) {
+        WidgetLayout entry = entry(id);
+        return catalog.moves(id) != null ? entry.withPlacement(entry.placement().withScale(scale)) : entry.withSize(scale);
+    }
+
+    /** The size of every card the player did not size by hand (1 is 100 %). */
+    public float cardScale() {
+        return layout.cardScale();
+    }
+
+    /** One size for all cards; a card with its own size keeps it until it is reset. */
+    public void setCardScale(float scale) {
+        remember(List.of());
+        float before = layout.cardScale();
+        layout.setCardScale(scale);
+        if (layout.cardScale() != before) {
+            history.record(new EditHistory.Edit("Size of all cards", List.of(), new EditHistory.Size(before, layout.cardScale())));
+        }
+        clearDragState();
+    }
+
+    /** Whether the player changed this card in the edited scope, so that Reset has something to do. */
+    public boolean changed(Id widget) {
+        return placeCardsOf(List.of(widget)).stream().anyMatch(id -> layout.at(scope, id).isPresent());
     }
 
     /**
@@ -1068,8 +1174,12 @@ public final class HudEditor {
 
     /** The selection with every card of a shared place, which is one card here: all of them go, or come back. */
     private Set<Id> placeCards() {
-        Set<Id> cards = new java.util.LinkedHashSet<>(selection);
-        selection.forEach(id -> cards.addAll(catalog.turns(id)));
+        return placeCardsOf(selection);
+    }
+
+    private Set<Id> placeCardsOf(java.util.Collection<Id> ids) {
+        Set<Id> cards = new java.util.LinkedHashSet<>(ids);
+        ids.forEach(id -> cards.addAll(catalog.turns(catalog.place(id))));
         return cards;
     }
 
@@ -1175,7 +1285,10 @@ public final class HudEditor {
         WidgetLayout before = layout.at(where, widget).orElse(null);
         if (!Objects.equals(before, after)) {
             layout.put(where, widget, after);
-            changes.add(new EditHistory.Change(where, widget, before, after));
+            WidgetLayout stored = layout.at(where, widget).orElse(null); // without the size of all cards
+            if (!Objects.equals(before, stored)) {
+                changes.add(new EditHistory.Change(where, widget, before, stored));
+            }
         }
     }
 

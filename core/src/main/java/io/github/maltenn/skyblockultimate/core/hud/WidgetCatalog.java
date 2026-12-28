@@ -49,6 +49,31 @@ public interface WidgetCatalog {
         paintPreview(widget, out);
     }
 
+    /** The docked HUD's column widths, or null while every card stands on its own. */
+    default Dock.Widths dock() {
+        return null;
+    }
+
+    /** Whether a docked card takes its column's width: a plain card the player did not restyle ({@link Dock}). */
+    default boolean docks(Id widget) {
+        return false;
+    }
+
+    /** Whether such cards share one panel where they touch, which not every card design does. */
+    default boolean panels() {
+        return true;
+    }
+
+    /** {@link #previewSize(Id)} of a card in a docked panel. */
+    default Size dockedSize(Id widget) {
+        return previewSize(widget);
+    }
+
+    /** {@link #paintPreview(Id, float, DrawList)} of a card in a docked panel. */
+    default void paintDocked(Id widget, float width, DrawList out) {
+        paintPreview(widget, width, out);
+    }
+
     /** Translation key of the widget's name. */
     String name(Id widget);
 

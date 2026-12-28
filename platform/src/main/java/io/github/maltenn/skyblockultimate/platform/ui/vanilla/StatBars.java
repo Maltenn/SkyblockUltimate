@@ -281,7 +281,7 @@ public final class StatBars {
 
     /** Whether the chat reaches over to the health bar at this width. */
     static boolean chatMeetsBar(int screenWidth) {
-        return ChatStyle.width() + 10 > screenWidth / 2f - 91 - 6;
+        return ChatStyle.reach() > screenWidth / 2f - 91 - 6;
     }
 
     /** Whether the health bar replaces the hearts now. */

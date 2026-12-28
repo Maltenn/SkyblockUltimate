@@ -17,10 +17,22 @@ public final class EditHistory {
     public record Change(Id scope, Id widget, WidgetLayout before, WidgetLayout after) {
     }
 
-    /** One user action, such as a drag of five widgets. */
-    public record Edit(String name, List<Change> changes) {
+    /** A change of the size of all cards. */
+    public record Size(float before, float after) {
+    }
+
+    /**
+     * One user action, such as a drag of five widgets.
+     *
+     * @param size what it did to the size of all cards, or null
+     */
+    public record Edit(String name, List<Change> changes, Size size) {
         public Edit {
             changes = List.copyOf(changes);
+        }
+
+        public Edit(String name, List<Change> changes) {
+            this(name, changes, null);
         }
     }
 
@@ -29,7 +41,7 @@ public final class EditHistory {
 
     /** Records an edit that was already applied. Empty edits are ignored. */
     public void record(Edit edit) {
-        if (edit.changes().isEmpty()) {
+        if (edit.changes().isEmpty() && edit.size() == null) {
             return;
         }
         undo.push(edit);
@@ -62,6 +74,9 @@ public final class EditHistory {
             Change c = changes.get(i);
             layout.put(c.scope(), c.widget(), c.before());
         }
+        if (edit.size() != null) {
+            layout.setCardScale(edit.size().before());
+        }
         redo.push(edit);
         return true;
     }
@@ -73,6 +88,9 @@ public final class EditHistory {
         Edit edit = redo.pop();
         for (Change c : edit.changes()) {
             layout.put(c.scope(), c.widget(), c.after());
+        }
+        if (edit.size() != null) {
+            layout.setCardScale(edit.size().after());
         }
         undo.push(edit);
         return true;

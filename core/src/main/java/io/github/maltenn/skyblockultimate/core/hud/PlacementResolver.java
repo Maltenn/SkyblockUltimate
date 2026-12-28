@@ -39,7 +39,13 @@ public final class PlacementResolver {
      */
     public static Map<Id, Rect> resolve(Function<Id, Placement> placements, Map<Id, Size> sizes, Set<Id> hidden,
                                         Rect screen, Map<VanillaElement, Rect> vanilla) {
-        Map<Id, Rect> out = new HashMap<>();
+        return resolve(placements, sizes, hidden, screen, vanilla, Map.of());
+    }
+
+    /** The same with some widgets already in place ({@code known}): the others are placed against them there. */
+    public static Map<Id, Rect> resolve(Function<Id, Placement> placements, Map<Id, Size> sizes, Set<Id> hidden, Rect screen,
+                                 Map<VanillaElement, Rect> vanilla, Map<Id, Rect> known) {
+        Map<Id, Rect> out = new HashMap<>(known);
         Set<Id> visiting = new HashSet<>();
         for (Id id : sizes.keySet()) {
             resolveOne(id, placements, sizes, hidden, screen, vanilla, out, visiting);

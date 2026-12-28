@@ -64,7 +64,7 @@ public final class SidebarStyle {
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     /** The HUD's own margin, so the board and the cards over and under it end at one line. */
-    private static final float MARGIN = 8;
+    public static final float MARGIN = 8;
     private static final float NEWS_GAP = 4;
     private static final Id NEWS = Id.of("sbu.alert.toast");
     /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
@@ -286,10 +286,22 @@ public final class SidebarStyle {
         return Math.round(down.value());
     }
 
+    /** The width the board was laid out to fill at least. */
+    private static float laidLeast;
+
+    /** How wide the docked cards under the board are: the right side has one width. 0 without them, or once the player moved it. */
+    private static float dockWidth() {
+        var host = VanillaStyle.host();
+        return host == null || host.vanilla().moves().containsKey(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR)
+                ? 0 : host.runtime().dockRight();
+    }
+
     private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {
         int scale = UiFonts.guiScale();
-        boolean same = laid != null && laid.fits(board, look, pen.theme(), pen.crisp(), scale);
-        float want = same ? laid.want() : look.width(board, pen);
+        float least = dockWidth();
+        boolean same = laid != null && laid.fits(board, look, pen.theme(), pen.crisp(), scale) && least == laidLeast;
+        laidLeast = least;
+        float want = same ? laid.want() : Math.max(least, look.width(board, pen));
         float width = settled(want, look);
         if (!same || rising || laid.width() != width) {
             rising = false;

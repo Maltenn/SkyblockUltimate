@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.hud.HeldLayer;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -62,7 +63,11 @@ public final class EditorChrome {
         /** A tab of the row under the strip: the activity whose cards the canvas shows. */
         TAB,
         /** The card page of the drawer: back to the list, the feature's switch, its place, all its settings. */
-        BACK, FEATURE, POSITION, MORE
+        BACK, FEATURE, POSITION, MORE,
+        /** Everything the player changed about the card goes back, its own size too. */
+        RESET,
+        /** One size for all cards, on top of the list; the percent goes back to 100. */
+        ALL_DOWN, ALL_UP, ALL_RESET
     }
 
     /**
@@ -134,6 +139,11 @@ public final class EditorChrome {
             Map.entry("card.size", "Size"),
             Map.entry("card.position", "Locked in place"),
             Map.entry("card.more", "All settings"),
+            Map.entry("card.reset", "Reset"),
+            Map.entry("all.size", "Size of all"),
+            Map.entry("all.down", "All cards smaller"),
+            Map.entry("all.up", "All cards larger"),
+            Map.entry("all.reset", "All cards at 100%"),
             Map.entry("scale", "Type a size"),
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
@@ -857,7 +867,7 @@ public final class EditorChrome {
         float w = wide ? 176 : LIST_WIDTH;
         int total = groups.stream().mapToInt(Group::rows).sum();
         // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.
-        float head = 4 + TITLE_HEIGHT + 4;
+        float head = 4 + TITLE_HEIGHT + 4 + (card == null ? ALL_ROW : 0);
         float page = head + (!editor.widgets().contains(card) ? 2
                 : editor.catalog().moves(card) != null ? CARD_ROWS - 1 : CARD_ROWS) * CARD_ROW + 6;
         Rect over = tabRow.width() > 0 ? strip.union(tabRow) : strip;
@@ -903,7 +913,7 @@ public final class EditorChrome {
         float pad = 4;
         // Round 7: the "Widgets" title is back (round 6 went too far: the drawer needs to say what it
         // lists). Round 9: no "5 of 97 on" counts.
-        float start = top + pad + TITLE_HEIGHT + 4;
+        float start = top + head;
         listRows = Math.min(total, Math.max(1, (int) Math.floor((list.bottom() - start - pad) / ROW)));
         if (reveal != null) {
             // As many of the opened activity's cards as fit, its name always among them.
@@ -934,6 +944,7 @@ public final class EditorChrome {
         out.fillRect(list.x() + PAD, title.bottom() + 1, list.width() - 2 * PAD, 1, 0,
                 theme.color(ThemeTokens.STRIP_DIVIDER));
         boolean live = widgetList && eased >= 1;
+        allCards(editor, theme, out, start - ALL_ROW, live, px, py);
         boolean scrolls = listRows < total;
         float rowW = list.width() - (scrolls ? GUTTER : 0);
 
@@ -1060,6 +1071,37 @@ public final class EditorChrome {
         add(new Button(Action.WIDGETS, hit, t("widgets"), false, true, widgetList, null));
     }
 
+    /** One size for all cards (round 17): a step of 10 % a click, the percent itself goes back to 100. */
+    private void allCards(HudEditor editor, Theme theme, DrawList out, float y, boolean clickable, float px, float py) {
+        float size = editor.cardScale();
+        float field = scaleWidth();
+        float x = list.right() - PAD - 2 * CONTROL - field;
+        float cy = y + (ALL_ROW - CONTROL) / 2;
+        out.text(fit(t("all.size"), x - list.x() - 2 * PAD, TextStyle.BODY), list.x() + PAD, textY(y, ALL_ROW, TextStyle.BODY),
+                TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        Rect percent = new Rect(x + CONTROL, cy, field, CONTROL);
+        boolean changed = size != 1;
+        String shown = Math.round(size * 100) + "%";
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, percent.x(), cy + 1, field, CONTROL - 2,
+                theme.number(ThemeTokens.RADIUS_SMALL, 0), opaque(theme.color(ThemeTokens.SURFACE_SUNKEN)));
+        if (clickable && changed && percent.contains(px, py)) {
+            out.strokeRect(percent.x(), cy + 1, field, CONTROL - 2, 1, 0, theme.color(ThemeTokens.STRIP_DIVIDER));
+        }
+        out.text(shown, Math.round(percent.x() + (field - measurer.width(shown, TextStyle.BODY)) / 2),
+                textY(cy, CONTROL, TextStyle.BODY), TextStyle.BODY,
+                theme.color(changed ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        if (clickable) {
+            control(out, theme, new Button(Action.ALL_DOWN, new Rect(x, cy, CONTROL, CONTROL), t("all.down"), false,
+                    size > HudLayout.MIN_CARDS, false, null), px, py, Icon.MINUS);
+            if (changed) {
+                add(new Button(Action.ALL_RESET, percent, t("all.reset"), false, true, true, null));
+            }
+            control(out, theme, new Button(Action.ALL_UP, new Rect(percent.right(), cy, CONTROL, CONTROL), t("all.up"), false,
+                    size < HudLayout.MAX_CARDS, false, null), px, py, Icon.PLUS);
+        }
+    }
+
+    private static final float ALL_ROW = 20;
     private static final int CARD_ROWS = 6;
     private static final float CARD_ROW = 20;
 
@@ -1115,10 +1157,17 @@ public final class EditorChrome {
         y += CARD_ROW;
         y = cardSwitch(out, theme, y, "card.position", Action.POSITION, locked, true, clickable, px, py);
         float w = list.width() - 2 * PAD;
-        Rect more = new Rect(list.x() + PAD, y + 1, w, CARD_ROW - 2);
-        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, more.x(), more.y(), more.width(), more.height(),
+        float reset = Math.round(measurer.width(t("card.reset"), TextStyle.BODY)) + 2 * PAD;
+        pageButton(out, theme, new Button(Action.RESET, new Rect(list.x() + PAD, y + 1, reset, CARD_ROW - 2), t("card.reset"),
+                false, !locked && editor.changed(card), false, card), clickable, px, py);
+        pageButton(out, theme, new Button(Action.MORE, new Rect(list.x() + PAD + reset + 2, y + 1, w - reset - 2, CARD_ROW - 2),
+                t("card.more"), false, true, false, card), clickable, px, py);
+    }
+
+    private void pageButton(DrawList out, Theme theme, Button button, boolean clickable, float px, float py) {
+        Rect r = button.rect();
+        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, r.x(), r.y(), r.width(), r.height(),
                 theme.number(ThemeTokens.RADIUS_SMALL, 0), opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
-        Button button = new Button(Action.MORE, more, t("card.more"), false, true, false, card);
         if (clickable) {
             control(out, theme, button, px, py, Icon.NONE);
         }

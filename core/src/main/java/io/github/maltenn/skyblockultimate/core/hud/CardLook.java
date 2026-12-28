@@ -41,6 +41,9 @@ public enum CardLook {
     private static final float BADGE_ICON = 12;
     /** How far the badge stands out of the card, to the left and up. */
     static final float BADGE_OUT = 5;
+    /** A docked badge: the icon at the panel's corner, the rows beside it. */
+    private static final float DOCKED_GAP = 5;
+    private static final Insets DOCKED_PAD = new Insets(3, 3, 6, 3);
     private static final BoxStyle BADGE_ROOM = BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0));
     private static final float BIG = 1.6f;
     /** Scaled text sits high on its line; this puts it back in the middle between the edge and its word. */
@@ -77,6 +80,16 @@ public enum CardLook {
      * @param open whether the card shows all its rows now (the pointer is on it, or the details key)
      */
     Element.Box apply(Element.Box card, Id widget, boolean open) {
+        return apply(card, widget, open, false);
+    }
+
+    /** Whether cards of this look are one panel while they are docked ({@link Dock}). */
+    boolean docks() {
+        return this != TILES && this != BARE;
+    }
+
+    /** @param docked whether it is part of a docked panel: its badge stands inside then, with no block of its own */
+    Element.Box apply(Element.Box card, Id widget, boolean open, boolean docked) {
         if (this == PLAIN || !BoxStyle.HUD_PANEL.equals(card.style()) || !(card.child() instanceof Element.Flow rows)
                 || rows.horizontal() || rows.children().isEmpty()) {
             return card;
@@ -89,7 +102,8 @@ public enum CardLook {
             case NUMBER -> number(p);
             case TILES -> tiles(p);
             case BARE -> bare(p);
-            case BADGE -> badge(p);
+            case BADGE -> docked && p.picture(BADGE_ICON) != null
+                    ? beside(p.picture(BADGE_ICON), p.rows(), DOCKED_GAP, Align.START, DOCKED_PAD) : badge(p);
         };
     }
 

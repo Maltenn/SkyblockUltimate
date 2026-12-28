@@ -154,6 +154,17 @@ public final class Surfaces {
         return blocky(theme) ? 0 : radius;
     }
 
+    /** The line between two cards of one docked panel: the outline's color, a little lighter than the edge itself. */
+    public static int hudDivider(Theme theme) {
+        return Colors.scaleAlpha(hudOutline(theme), 0.8f * edgeFade(theme.color(ThemeTokens.HUD_BACKGROUND)));
+    }
+
+    /** The color of a HUD card's edge, before it fades with the card. */
+    public static int hudOutline(Theme theme) {
+        return theme.color(blocky(theme) ? ThemeTokens.PIXEL_OUTLINE : hudBlocky(theme) ? ThemeTokens.HUD_OUTLINE
+                : ThemeTokens.HUD_BORDER);
+    }
+
     /** The corner radius of a HUD card: square when the HUD is blocky. */
     public static float hudRadius(Theme theme) {
         return hudBlocky(theme) ? 0 : theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));

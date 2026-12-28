@@ -371,6 +371,7 @@ public final class Packs {
     private HudLayout layout(HudLayout theirs, Map<String, String> ids) {
         HudLayout out = new HudLayout();
         out.setHudScale(theirs.hudScale());
+        out.setCardScale(hud.cardScale()); // a setting (appearance.style.card_size), which comes with the pack's settings
         out.setConstantPixelSize(theirs.constantPixelSize());
         theirs.base().forEach((id, entry) -> place(out, null, id, entry, ids));
         theirs.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> place(out, context, id, entry, ids)));
@@ -390,7 +391,7 @@ public final class Packs {
             if (beside.isEmpty()) return;
             at = new Placement(new Placement.Target.Widget(beside.get()), at.at(), at.self(), at.offsetX(), at.offsetY(), at.scale());
         }
-        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show(), entry.atDefault()));
+        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show(), entry.atDefault(), entry.sized()));
     }
 
     private static void keep(HudLayout out, Id context, Id id, WidgetLayout entry, Set<String> given) {
@@ -878,6 +879,7 @@ public final class Packs {
             hud.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> {
                 if (made.contains(id) && back.at(context, id).isEmpty()) keep(back, context, id, entry, given);
             }));
+            back.setCardScale(hud.cardScale());
             hud.replaceWith(back);
         });
         whole &= part(before, "widgets", old -> old.getAsJsonObject().entrySet().forEach(e -> {
