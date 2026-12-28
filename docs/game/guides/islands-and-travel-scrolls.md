@@ -153,9 +153,9 @@ Aliases do the same as the first name. `/travel` works like `/warp`.
 | Dragon's Nest | drag, dragon, dragons | Unstable Dragon, 35% with 250 Loot Quality; [dragons-and-the-end.md](dragons-and-the-end.md) |
 | Void Sepulture | void, sepulture | Enderman Slayer IV: 3 Null Ovoid, 80 Raw Soulflow, 16 Absolute Ender Pearls |
 | Smoldering Tomb | smold, smoldering, smoldering_tomb | Blaze Slayer IV: 12 Molten Powder, 8 Enchanted Blaze Rods, 4 Gold Magmafish, 1 Inferno Vertex |
-| Forgotten Skull | kuudra, skull | paid chest of **Infernal** Kuudra only, about 0.8% ([below](#epic-only-mvp-no-skyblock-xp)) |
+| Forgotten Skull | kuudra, skull | paid chest of **Infernal** Kuudra, about 0.8% ([below](#epic-only-mvp-no-skyblock-xp)) |
 
-**The Kuudra scroll in numbers:** Hypixel's loot sheet of June 2025 gives it weight 1.5 and the lowest tier 5, so the four cheaper tiers cannot drop it. The Kuudra Mandible has weight 3 there and 1.6% on [Infernal](kuudra.md), so the scroll comes to about 0.8%, or 1 in 125 paid chests *(ours)*. The sheet is from the alpha before 0.23; no later note names the scroll.
+**The Kuudra scroll in numbers:** Hypixel's loot sheet of June 2025 gives it weight 1.5 and the lowest tier 5, so the four cheaper tiers should not drop it. The Kuudra Mandible has weight 3 there and 1.6% on [Infernal](kuudra.md), so the scroll comes to about 0.8%, or 1 in 125 paid chests *(ours)*. The sheet is from the alpha before 0.23. No later note names the scroll, but the sheet also keeps the Mandible to Infernal while our Kuudra guide has it from Burning up, so a cheaper tier is not ruled out.
 
 Wasteland, Scarleton and Dragontail have scrolls nobody can get. Only Bingo profiles use those warps.
 
@@ -222,6 +222,7 @@ A portal stands on your Private Island, works for every rank, and only starts fr
 
 ## Open questions
 
-1. **Forge warp:** does it still ask for Mining XV? Two wiki pages say so (The Forge and Portals, the second for the portal), but both still print other levels from before 0.28, and the scroll's own page and item text name none. The 0.28 notes drop the level for the Dwarven Mines and do not mention the warp. A player who does Deep Caverns Chapter IV with a low Mining level can settle it.
+1. **Kuudra scroll below Infernal:** the only source for the tier is that sheet of June 2025. One drop seen on Burning or Fiery would settle it.
+2. **Forge warp:** does it still ask for Mining XV? Two wiki pages say so (The Forge and Portals, the second for the portal), but both still print other levels from before 0.28, and the scroll's own page and item text name none. The 0.28 notes drop the level for the Dwarven Mines and do not mention the warp. A player who does Deep Caverns Chapter IV with a low Mining level can settle it.
 
-Settled on 2026-12-28: the pad to The End is at height 120 (SkyHanni's path data and NotEnoughUpdates' list of teleporters agree; both wikis' 89 is wrong or old), the tier of the Kuudra scroll, and the XP of the Golemforge scroll as far as menus can show it.
+Settled on 2026-12-28: the pad to The End is at height 120 (SkyHanni's path data and NotEnoughUpdates' list of teleporters agree; both wikis' 89 is wrong or old), and the XP of the Golemforge scroll as far as menus can show it.

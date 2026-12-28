@@ -210,7 +210,7 @@ A paid chest holds the essence, the teeth, the **Kraken Shards**, and **two rand
 - **Second item:** one of the four Vitality books (17.7% each on Basic, 8.8% on Infernal), a shard, a Tentacle, a Wheel of Fate (about 2.5%), and from Burning extra teeth or 500 essence. Fiery adds 3 Heavy Pearls (5.7%).
 - **Armor always drops as the Basic version**, whatever tier you run.
 
-**Infernal jackpots, chance per paid chest:** Fatal Tempo book 0.20%, Inferno book 0.20%, Burning Kuudra Core 0.51%, Ananke Feather 0.27%, Tormentor 0.10%, Hellstorm Wand 0.10%, Ananke Shard about 0.10% over both slots, 10,000 essence 0.05%. The Travel Scroll to the Kuudra Skull drops on this tier only, about 0.8% ([how we know](islands-and-travel-scrolls.md#epic-only-mvp-no-skyblock-xp)).
+**Infernal jackpots, chance per paid chest:** Fatal Tempo book 0.20%, Inferno book 0.20%, Burning Kuudra Core 0.51%, Ananke Feather 0.27%, Tormentor 0.10%, Hellstorm Wand 0.10%, Ananke Shard about 0.10% over both slots, 10,000 essence 0.05%. The Travel Scroll to the Kuudra Skull is most likely a drop of this tier only, about 0.8% ([how we know](islands-and-travel-scrolls.md#epic-only-mvp-no-skyblock-xp)).
 
 **Tentacle Dye** is a drop of the win, not of the chest, so you need no key for it: 1 in 50,000 / 40,000 / 30,000 / 20,000 / 10,000 from Basic to Infernal since 0.27.3.
 
