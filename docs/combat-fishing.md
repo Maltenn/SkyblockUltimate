@@ -4443,7 +4443,8 @@ Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/
 
 - **The list is remembered** per profile once `/mobtypes` was open and believed: which types are open and which wait to be claimed. Before that nothing shows.
 - **Believed** means that something proven agrees with it, once per profile: the number of types in SkyBlock Leveling (Ways to Level Up, Slaying, *Collect Mob Types*)
-  fits the icons that are not gray and does not fit the gray ones, or a coloured icon says that it was collected. A list read before SkyBlock Leveling waits for it.
+  fits the icons that are not gray and does not fit the gray ones, or a coloured icon says that it was collected. A list read before SkyBlock Leveling waits for it,
+  and the menu then has one line beside it: *Open Ways to Level Up once*.
 - **Beside the menu:** *Easiest next*, up to six open types with the easiest mob and where it is. What needs a higher Combat level comes last
   (level from the tab list or Your Skills). Places are in `TypeSpot.java`.
 - **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.

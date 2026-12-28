@@ -33,6 +33,10 @@ final class TypeBook {
     private Set<MobType> unprovenWaiting;
 
     boolean known() { return known; }
+    /** Whether a list waits for its proof that has something in it for the player. */
+    boolean unproven() {
+        return !known && unprovenOpen != null && !(unprovenOpen.isEmpty() && unprovenWaiting.isEmpty());
+    }
     /** Whether kills matter: a type is open, or a list waits to be believed. */
     boolean watching() { return known ? !open.isEmpty() : unprovenOpen != null && !unprovenOpen.isEmpty(); }
     Set<MobType> open() { return open; }

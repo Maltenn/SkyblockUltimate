@@ -231,7 +231,7 @@ class NewMobTypesTest {
         list(open, Set.of());
         assertEquals(-1, waiting(), "SkyBlock Leveling was never read");
         assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
-        assertFalse(panel().contains("Easiest"), panel());
+        assertEquals("Open Ways to Level Up once|", panel());
         close();
         assertFalse(tag(SPIDER).contains("new"));
         kill(1, SPIDER);
@@ -247,6 +247,7 @@ class NewMobTypesTest {
         list(Set.of(MobType.CUBIC), Set.of());
         assertEquals(0, waiting());
         assertEquals("cubic", values.get(NewMobTypes.OPEN).orElseThrow());
+        assertFalse(panel().contains("Level Up"), panel());
     }
 
     /** Should gray stand for claimed, five claimed types look like five open ones. The count of five says no. */
@@ -293,6 +294,7 @@ class NewMobTypesTest {
         tasks(0);
         list(Set.of(), Set.of());
         assertEquals(-1, waiting(), "no kill, and nothing gray: gray does not stand for open here");
+        assertEquals("", panel(), "nothing in it for the player, so nothing is asked");
     }
 
     /** A line that says so on a coloured icon is proof without the count. */

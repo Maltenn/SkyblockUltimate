@@ -178,12 +178,12 @@ public final class NewMobTypes implements Feature {
         if (!title.test(menu.title())) return;
         TOLD.of(values).add(profile);
         alerts.settled("new");
-        String before = book.save();
+        String before = book.save() + book.unproven();
         boolean proven = tracker.label(PROVEN).isPresent();
         if (book.read(menu, count(), values.get(SkyblockValues.SKYBLOCK_LEVEL), proven) && !proven) {
             tracker.setLabel(PROVEN, "yes");
         }
-        if (!book.save().equals(before) || book.watching() != (need != null)) save();
+        if (!(book.save() + book.unproven()).equals(before) || book.watching() != (need != null)) save();
     }
 
     private void save() {
@@ -255,6 +255,8 @@ public final class NewMobTypes implements Feature {
     }
 
     private Element panel(Menu menu) {
+        // The one thing the player can do about a list nothing has proven yet.
+        if (book.unproven() && title.test(menu.title())) return Ui.card(Ui.hint("Open Ways to Level Up once"));
         if (!book.known() || book.open().isEmpty() || !title.test(menu.title())) return Element.EMPTY;
         long combat = number("combat");
         var spots = TypeSpot.of(book.open(), combat);
