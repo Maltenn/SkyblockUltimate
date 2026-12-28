@@ -4212,7 +4212,8 @@ coordinates into a waypoint.
 
 `/sbu warps`, or the key **Warp screen** in Controls (unbound), opens the SkyBlock islands as one picture. Each
 island is the button of its own warp, and its other warps stand beside it. One click sends one `/warp` and closes the
-screen. It is a menu, not a map: no players, no mobs, not where you are.
+screen. It is a menu, not a map: no other players and no mobs. A dot on an island says that you
+are there and which way you looked when it opened (not on somebody else's island).
 
 - **Type** and what does not fit fades. The best match is ringed and Enter takes it. Every name a warp answers to
   counts (`golem`, `gold`), and so does its island. `/sbu warps crypts` opens it with that word typed.

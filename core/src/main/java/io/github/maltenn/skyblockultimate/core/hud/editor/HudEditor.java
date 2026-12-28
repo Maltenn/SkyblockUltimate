@@ -355,7 +355,8 @@ public final class HudEditor {
         for (Id id : ids) {
             if (id.value().startsWith("sbu.alert") || catalog.moves(id) != null) {
                 loose.add(id); // a part of the game's HUD is where it is: cards keep clear of it as a reserved place
-            } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
+            } else if (!CardFlow.aimed(entry(id).placement())
+                    && CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 free.add(id);
                 if (CardFlow.docked(entry(id).placement())) {
                     docked.add(id);

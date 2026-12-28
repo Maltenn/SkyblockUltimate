@@ -36,6 +36,8 @@ class CopilotLayoutTest {
         var after = layout(folder.resolve("after"), module, scale);
         Rect own = after.remove(card);
         assertNotNull(own);
+        // The arrow under the crosshair belongs to the next step and is there whatever stands around it.
+        if (card.equals(Id.of("dungeons.copilot"))) assertNotNull(after.remove(Id.of("dungeons.copilot_aim")));
         if (scale == 3 && card.equals(Id.of("dungeons.copilot"))) {
             // With the HUD's 8 px margin the right column alone fills this height, so one more wide card at the top
             // re-seats it. It keeps its own place, and layout() has checked that nothing overlaps.

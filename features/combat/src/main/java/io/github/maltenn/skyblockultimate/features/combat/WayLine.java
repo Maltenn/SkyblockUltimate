@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
@@ -36,9 +37,8 @@ final class WayLine {
             return;
         }
         List<Shape> lines = new ArrayList<>(way.lines(argb, false));
-        int first = from == null && way.firm() ? argb : Route.faint(argb);
-        lines.addFirst(from == null ? new Shape.Guide(way.first(), false, first, false)
-                : new Shape.Line(from, way.first(), first, false));
+        lines.addFirst(from == null ? way.lead(argb, false)
+                : new Shape.Line(from, way.first(), Route.faint(argb), false, Ground.LEAP));
         shapes.set(lines);
     }
 

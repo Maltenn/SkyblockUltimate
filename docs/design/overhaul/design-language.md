@@ -2017,6 +2017,19 @@ yet:* the search field and dragging a card out of the list.
 
 ---
 
+### 9.14 Marks in the world
+
+- **Guide line, dots.** One flat square a block, on top of the ground and never over a mob. *Filled* is ground the player walked.
+  *Hollow* (an edge, a faint middle) is a ready-made way or one worked out from the blocks: the shape says it, not the colour, so it also
+  holds for colour-blind players. A *thin faint line* is a stretch nobody knows. Dots have a dark rim up to 22 blocks and grow with distance, so
+  that far ones stay a dot. They fade in just ahead of the feet and keep their place in the world. Blocks hide them as they hide the line.
+- **Beam.** A core of 40 % of its width in a wider, weaker light, turned to the camera, 0.2 blocks wide and at least 3 px. It fades upwards over 60
+  blocks. Height, opacity and width of the waypoint look still apply.
+- **Names.** In Overhaul the labels we draw use our letters, at the reading size they had. Name tags of players and mobs stay the game's, and
+  so do our labels in Lite and Classic, with the smooth font off, or where the hook is missing (`/sbu status`).
+- **You on a map** (`Pointers.you`). A 3 px white dot with a dark rim and a fading view, in 16 directions. No map draws its own arrow.
+- **Under the crosshair** stands only the next step of a dungeon, 15 px below, outlined and without a panel. Words rest after five seconds.
+
 ## 10. What we remove
 
 1. Every stone or grey bevelled button, slider, field and scrollbar (vanilla and ours), and the
@@ -2328,6 +2341,16 @@ kerning or smooth text scaling turns out to matter.
 - **Frame (6.3):** every full screen of ours has the same bar (title, count, search, cross), tabs under it
   and actions at the bottom. Settings has a title now, and its areas as tabs.
 - **Spotlight (8):** cards leave behind a sheet, light from above, a deeper shadow, dark corners.
+
+**2026-12-28, round 17: the world** ([feedback-round17.md](feedback-round17.md)). How it looks now: [9.14](#914-marks-in-the-world).
+
+- **Guide line:** dots on the ground, filled where you walked, hollow where only we know the way. `appearance.style.guide_line`
+  has the drawn line as its other value.
+- **Beams** are a soft light instead of the game's beacon, in all looks.
+- **Names we draw** use our letters in Overhaul.
+- **You** are the same white dot with a view on every map of ours.
+- **Next step in a dungeon:** a waypoint, an arrow under the crosshair while it is out of view, a ladder at the top. Role strip, arrow block
+  and card are the other choices of `dungeons.copilot.style`.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Pointers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
@@ -17,7 +18,10 @@ final class HollowsMapCard {
         String here = model.here().label + (turned ? " · N" + model.north() : " " + model.heading());
         rows.add(model.missing().isEmpty() ? Ui.row("Here", here) : Ui.row(here, "Get " + model.missing()));
         // A direct vertical flow is split into separate lines by several card looks.
-        rows.add(MapGrid.row(grid(model)));
+        // On a map that turns the player always looks up.
+        rows.add(turned ? MapGrid.row(grid(model), TurnedGrid.WIDTH, TurnedGrid.WIDTH, TurnedGrid.size(model),
+                TurnedGrid.place(model.player(), model.turn()), 0)
+                : MapGrid.row(grid(model), HollowsGrid.SIDE, HollowsGrid.SIDE, model.size(), model.player(), Pointers.degrees(model.heading())));
         if (expanded) {
             if (hint != null) {
                 rows.add(Ui.row("Search " + hint.zone(), model.tracking() ? hint.percent() + "% walked"

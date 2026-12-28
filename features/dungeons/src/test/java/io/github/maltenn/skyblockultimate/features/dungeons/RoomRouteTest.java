@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -375,12 +376,12 @@ class RoomRouteTest {
         assertEquals(2, lines.size());
         // Off the way: a faint line leads back to it.
         assertEquals(at(12, 70.6, 10), lines(guide.draw(way, "1/2", at(12, 70, 10))).getFirst().from());
-        // Worked out, not walked: dashes, and the unknown rest shows its direction only.
+        // Worked out, not walked: it looks different, and the unknown rest shows its direction only.
         var guess = new RoomWay(way.goal(), List.of(at(1.5, 70, 1.5), at(11.5, 70, 1.5)), List.of("walk", "walk"), false, false);
         lines = lines(guide.draw(guess, "1/2", at(1.5, 70, 1.5)));
         assertEquals(6, lines.size());
         assertTrue((lines.getLast().argb() >>> 24) < 128);
-        assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.from().distanceTo(l.to()) < 2));
+        assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.ground() == WalkedPaths.Ground.MAPPED));
         assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
         // No way known at all: walls hide the direction and the name too.
         var direction = guide.draw(new RoomWay(way.goal(), List.of(), List.of(), false, false), "1/2", at(1.5, 70, 1.5));

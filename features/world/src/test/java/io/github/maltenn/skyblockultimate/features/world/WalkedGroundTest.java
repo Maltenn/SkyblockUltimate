@@ -118,20 +118,18 @@ class WalkedGroundTest {
     }
 
     @Test
-    void onTheFirstVisitTheLineIsDashedAroundTheWalls() {
+    void onTheFirstVisitTheLineLeadsAroundTheWallsOverUnwalkedGround() {
         var settings = game.kernel().settings();
         assertEquals("Paths on this island forgotten", paths("forget"));
         assertEquals(List.of(), game.services().worldShapes().shapes(), "nothing before the player asks");
         line("85 72 -152 farms");
         var lines = lines();
         assertTrue(lines.size() > 20, "" + lines);
-        int dashes = 0;
         for (int i = 2; i < lines.size() - 1; i++) {
             assertEquals(COLOR, lines.get(i).argb());
             assertFalse(lines.get(i).throughWalls());
-            if (lines.get(i).from().distanceTo(lines.get(i - 1).to()) > .3) dashes++;
         }
-        assertTrue(dashes > 20, "open between the steps " + lines);
+        assertTrue(lines.stream().filter(l -> l.ground() == io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.MAPPED).count() > 20, "nobody walked it " + lines);
         // Not the player's own: nothing to tell or forget.
         assertFalse(paths("").contains("blocks of paths"), paths(""));
         settings.set(WalkedGround.MAPPED, false);

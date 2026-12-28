@@ -47,6 +47,8 @@ public final class GoldorTasks implements Feature {
     /** With the terminal's number where it is known. */
     public static final ValueKey<String> NEAREST_NAME = ValueKey.of("dungeon.p3_nearest_name", String.class);
     public static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("dungeon.p3_nearest_distance", Double.class);
+    /** The middle of the task {@link #NEAREST} is about. */
+    static final ValueKey<Vec3> NEAREST_AT = ValueKey.of("dungeons.p3_nearest_at", Vec3.class);
     private static final ValueKey<GoldorCard> CARD = ValueKey.of("dungeon.p3_card", GoldorCard.class);
 
     /** The phase in progress. It waits out a disconnect. */
@@ -85,6 +87,7 @@ public final class GoldorTasks implements Feature {
     private Output<String> state;
     private Output<String> nearest;
     private Output<String> nearestName;
+    private Output<Vec3> nearestAt;
     private Output<Double> nearestDistance;
     private Output<BossJobs.Tasks> tasks;
 
@@ -126,6 +129,7 @@ public final class GoldorTasks implements Feature {
         state = new Output<>(STATE);
         nearest = new Output<>(NEAREST);
         nearestName = new Output<>(NEAREST_NAME);
+        nearestAt = new Output<>(NEAREST_AT);
         nearestDistance = new Output<>(NEAREST_DISTANCE);
         tasks = new Output<>(BossJobs.Tasks.KEY);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Goldor tasks")
@@ -345,6 +349,7 @@ public final class GoldorTasks implements Feature {
         nearestName.update(name);
         tasks.update(spots == null || number == 0 ? null : new BossJobs.Tasks(spots.tasks(number)));
         nearest.update(closest == null ? null : closest.mark().kind().id());
+        nearestAt.update(closest == null ? null : closest.position());
         nearestDistance.update(closest == null ? null : spots.distance(closest));
         String label = closest == null || !settings.get(SHOW_NEAREST) ? null
                 : name + " · " + Math.round(spots.distance(closest)) + " m";
