@@ -317,25 +317,23 @@ public final class MinionStorage implements Feature {
     }
 
     private OptionalDouble unitPrice(String id) {
+        return price(id, false);
+    }
+
+    /** What one brings once it is sold. A payback decides, so the Bazaar's tax or the Auction House's fees come off. */
+    private OptionalDouble netPrice(String id) {
+        return price(id, true);
+    }
+
+    private OptionalDouble price(String id, boolean net) {
         String source = settings.get(PRICE);
         if (source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
             var npc = prices.npcSell(id);
             return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
         }
-        var price = source.equals("bazaar_buy") ? prices.bazaarBuy(id) : prices.bazaarSell(id);
-        return price.isPresent() ? price : prices.lowestBin(id);
-    }
-
-    /** What one brings once it is sold. A payback decides, so the Bazaar's tax or the Auction House's fees come off. */
-    private OptionalDouble netPrice(String id) {
-        var price = unitPrice(id);
-        String source = settings.get(PRICE);
-        if (price.isEmpty() || source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
-            return price;
-        }
-        var fees = SaleFees.of(values);
-        boolean bazaar = (source.equals("bazaar_buy") ? prices.bazaarBuy(id) : prices.bazaarSell(id)).isPresent();
-        return OptionalDouble.of(bazaar ? fees.afterBazaar(price.getAsDouble()) : fees.afterBin(price.getAsDouble()));
+        var price = MinionPrice.of(prices, id, source.equals("bazaar_buy"));
+        if (price == null) return OptionalDouble.empty();
+        return OptionalDouble.of(net ? price.after(SaleFees.of(values)) : price.coins());
     }
 
     private Optional<MinionPayback> payback(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,

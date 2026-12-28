@@ -3423,7 +3423,7 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
 | `payback` | on | Cost, gain and payback time of the next tier |
 | `items_per_action` | 0 | 0 uses the usual drop: 4 for clay and snow, 6 for lapis, 5 for melon, 4.5 for redstone, 3 for glowstone and nether wart, else 1. Or set your own, up to 64 |
-| `price` | `auto` | Instant sell, or the NPC price where [item values](#item-values-pricesvaluation) are NPC (Ironman, Stranded, Bingo). `bazaar_sell`, `bazaar_buy` and `npc` count on every profile. Bazaar prices fall back to lowest BIN, NPC prices to nothing: then the Coins row is absent |
+| `price` | `auto` | Instant sell, or the NPC price where [item values](#item-values-pricesvaluation) are NPC (Ironman, Stranded, Bingo). `bazaar_sell`, `bazaar_buy` and `npc` count on every profile. A raw crop or log counts as 1/160 of its enchanted item, and nothing counts less than an NPC pays. Bazaar prices fall back to lowest BIN, NPC prices to nothing: then the Coins row is absent |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
 | `full_alert` | off | Show a local line on the first full reading per name and tier this session |
 | `labels`, `label_name`, `label_range` | off, off, 24 | [Labels over minions](#labels-over-minions) |

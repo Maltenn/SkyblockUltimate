@@ -15,6 +15,7 @@ played on the live server.
 | Sell method (off by default) | A thin product, 3 bought in a week | Instant sale; an offer may never fill | Sell offer +20% | **fixed**: "few buyers" |
 | Minion storage: coins per hour, payback | Early, Oak or Carrot or Slime Minion | 3 logs away, 3 carrots, 2 slimeballs a harvest (guide minions, wiki minion data) | 1 of each, so a third of the income | **fixed** |
 | Minion storage: the same | Slayer minions | Rotten Flesh, String, Obsidian | The tier material from the recipe | **fixed**; Sven Minion shows none |
+| Minion storage: price of a crop or log | Early, Carrot or Oak Minion without a compactor | 1/160 of the enchanted item, never less than an NPC pays | The raw Bazaar price, often far too low, so the payback looked too long | **fixed** |
 | Craft cost: Craft and sell | Late, one listing at 40M where 2M is usual | About 2M less fees | Profit from 40M | **fixed** |
 | Craft plans: cost | Late, Divan's Drill | Materials and 50M at the Forge (Hypixel item list, recipes) | Materials alone | **fixed** |
 | Listing price, sign fill-in | Level 100 pet | What a level 100 pet brings | One coin under a level 1 pet | **says less now**: no price, a hint; level 100 price as soon as it is published |
