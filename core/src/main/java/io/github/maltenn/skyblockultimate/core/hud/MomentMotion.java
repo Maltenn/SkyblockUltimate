@@ -46,7 +46,7 @@ public final class MomentMotion {
         }
         float in = LIFT.apply(part(age, 0, 420));
         float gone = part(age, GONE_AT, GONE_MS);
-        return new Lift(Math.clamp(in, 0, 1) * (1 - gone), 0.55f + 0.45f * in, 34 * (1 - in) - 4 * gone,
+        return new Lift(Math.clamp(in, 0, 1) * (1 - gone), 1 - 0.45f * (1 - in), 34 * (1 - in) - 4 * gone,
                 running(age, 300, 500, RING), FLIP.apply(part(age, 420, 300)), part(age, 500, 200));
     }
 
@@ -59,7 +59,7 @@ public final class MomentMotion {
         float thud = part(age, 300, 220);
         // Down 4 with the blow, back over by 2, then at rest.
         float dy = age < 300 || thud >= 1 ? 0 : thud < 0.4f ? 4 - 6 * thud / 0.4f : -2 + 2 * (thud - 0.4f) / 0.6f;
-        return new Heavy(in * (1 - gone), 2.4f - 1.4f * in, dy - 4 * gone, running(age, 300, 600, BURST),
+        return new Heavy(in * (1 - gone), 1 + 1.4f * (1 - in), dy - 4 * gone, running(age, 300, 600, BURST),
                 part(age, 400, 200));
     }
 

@@ -137,6 +137,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
@@ -407,7 +408,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> services.account(client.getUser().getProfileId()));
         hud.setParts(services.hudParts());
-        io.github.maltenn.skyblockultimate.platform.ui.MomentLayer.register(hud, services.moments());
+        MomentLayer.register(hud, services.moments());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(

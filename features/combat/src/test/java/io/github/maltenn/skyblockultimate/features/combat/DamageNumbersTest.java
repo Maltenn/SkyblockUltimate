@@ -206,12 +206,14 @@ class DamageNumbersTest {
         var best = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.best_hit.enabled", true);
         profile(6);
         settings.set(damage, false);
+        game.kernel().features().refresh();
         game.ticks(3);
         read(1, "1000");
         read(2, "2000");
         assertEquals(1, moments().size());
         settings.set(damage, true);
         settings.set(best, false);
+        game.kernel().features().refresh();
         game.ticks(3);
         now = now.plusSeconds(60);
         read(3, "5000");

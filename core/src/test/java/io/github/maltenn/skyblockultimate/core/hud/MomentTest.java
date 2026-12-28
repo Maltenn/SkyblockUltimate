@@ -75,7 +75,7 @@ class MomentTest {
 
     @Test
     void aHitSlamsThudsAndLeaves() {
-        assertEquals(2.4f, MomentMotion.heavy(0, false).scale());
+        assertEquals(2.4f, MomentMotion.heavy(0, false).scale(), 0.001f);
         assertEquals(4, MomentMotion.heavy(300, false).dy());
         assertTrue(MomentMotion.heavy(300 + 88, false).dy() < 0);
         assertEquals(new MomentMotion.Heavy(1, 1, 0, -1, 1), MomentMotion.heavy(1500, false));
