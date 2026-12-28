@@ -36,7 +36,7 @@ a recording settle it. Nothing else here was checked live. `MobTypes` belongs to
 | Spirit Bear, pads, pillar, Goldor, Blood room | 68; 20; 55; 64, then 60; 410 ticks, learned | Odin; NoammAddons has 62 for the pillar | agrees, not recorded |
 | Croesus | 60 runs, 72 h, warning at 50 | Guide | right |
 | Diana: creatures, weights, drop chances, gear, chains, creature time, Magic Find cap | `diana_rates.csv` and code | Guide | right |
-| Diana: loot share distance, Hub warps | 30 blocks; warps within one block | Guide | right |
+| Diana: loot share distance, Hub warps, arrow colours | 30 blocks; warps within one block; under 117, 112 to 282, 281 to 600 | Guide | right |
 
 ## Only the live game can answer
 
@@ -53,4 +53,4 @@ a recording settle it. Nothing else here was checked live. `MobTypes` belongs to
 
 Dojo thresholds, the starting guesses for miniboss places (7 to 11 s), Vengeance (120 ticks), Cocoon hatching (6.4 s, learned), the M7 dragon (100) and
 relic (42) ticks, the next run cooldown (30 s), the first Kuudra phase clocks (178 and 102 s), reach of Black Hole, flares and Umberella, Gyro reach,
-Healing Melon, the Diana spade's waits (3, 2 and 1 s) and arrow distance, and single rows of the secrets, room, Trevor and Bestiary tables.
+Healing Melon, the Diana spade's waits (3, 2 and 1 s), and single rows of the secrets, room, Trevor and Bestiary tables.
