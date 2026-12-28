@@ -24,7 +24,9 @@ class FigureMeshTest {
 
     private static List<Corner> build(FigureModel model, FigurePose from, FigurePose to, double t, Vec3 eye) {
         var all = new ArrayList<Corner>();
-        new FigureMesh().build(model, from, to, t, eye.x(), eye.y(), eye.z(), (x, y, z, c, u, v) -> all.add(new Corner(x, y, z, c, u, v)));
+        for (boolean rim : new boolean[] {false, true}) {
+            new FigureMesh().build(model, from, to, t, eye.x(), eye.y(), eye.z(), rim, (x, y, z, c, u, v) -> all.add(new Corner(x, y, z, c, u, v)));
+        }
         return all;
     }
 

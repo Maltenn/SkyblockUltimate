@@ -66,8 +66,12 @@ public final class FigureRenderer {
                 if (to.opacity() == 0 && from.opacity() == 0
                         || camera.distanceToSqr(feet.x(), feet.y(), feet.z()) > FAR * FAR) continue;
                 double part = figure.part(now);
-                context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type(model.texture()),
-                        (pose, out) -> mesh.build(model, from, to, part, camera.x, camera.y, camera.z,
+                var type = type(model.texture());
+                context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type,
+                        (pose, out) -> mesh.build(model, from, to, part, camera.x, camera.y, camera.z, false,
+                                (x, y, z, argb, u, v) -> corner(pose, out, x, y, z, argb, u, v)));
+                if (model.rim() > 0) context.submitNodeCollector().order(1).submitCustomGeometry(context.poseStack(), type,
+                        (pose, out) -> mesh.build(model, from, to, part, camera.x, camera.y, camera.z, true,
                                 (x, y, z, argb, u, v) -> corner(pose, out, x, y, z, argb, u, v)));
                 drawn++;
             }
