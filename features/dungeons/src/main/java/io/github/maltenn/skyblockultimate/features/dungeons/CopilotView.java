@@ -53,7 +53,7 @@ record CopilotView(String style, CopilotStep step, String done, String coming, S
         if (away) {
             var row = new ArrayList<Element>();
             row.add(pointer(9));
-            if (meters >= 0) row.add(outlined(meters + " m", ThemeTokens.ACCENT_TEXT));
+            if (meters >= 0) row.add(outlined(meters + " m", ThemeTokens.KEY_VALUE));
             lines.add(new Element.Flow(true, row, 3, Align.CENTER));
         }
         return Element.row(0, new Element.Flow(false, lines, 1, Align.CENTER));
@@ -64,7 +64,7 @@ record CopilotView(String style, CopilotStep step, String done, String coming, S
         if (!done.isEmpty()) rows.add(rung(square(5, ThemeTokens.SUCCESS), done, ThemeTokens.TEXT_MUTED));
         var now = new ArrayList<Element>(List.of(square(8, ThemeTokens.ACCENT),
                 new Element.Flex(flat(words(step.text()), ThemeTokens.TEXT), 1)));
-        if (meters >= 0) now.add(flat(meters + " m", ThemeTokens.ACCENT_TEXT));
+        if (meters >= 0) now.add(flat(meters + " m", ThemeTokens.KEY_VALUE));
         rows.add(new Element.Flow(true, now, 5, Align.CENTER));
         if (!step.detail().isEmpty()) rows.add(rung(new Element.Spacer(8, 8), step.detail(), ThemeTokens.TEXT_SECONDARY));
         if (!coming.isEmpty()) {
@@ -90,7 +90,7 @@ record CopilotView(String style, CopilotStep step, String done, String coming, S
         if (turn >= 0 || meters >= 0) {
             var end = new ArrayList<Element>();
             if (turn >= 0) end.add(Pointers.arrow(9, turn * 360.0 / Pointers.TURNS, ThemeTokens.ACCENT_TEXT));
-            if (meters >= 0) end.add(flat(meters + " m", ThemeTokens.ACCENT_TEXT));
+            if (meters >= 0) end.add(flat(meters + " m", ThemeTokens.KEY_VALUE));
             parts.add(part(new Element.Flow(true, end, 3, Align.CENTER), ThemeTokens.SURFACE_SUNKEN));
         }
         Element strip = new Element.Flow(true, parts, 0, Align.STRETCH);
@@ -111,7 +111,7 @@ record CopilotView(String style, CopilotStep step, String done, String coming, S
         else if (role.isEmpty()) under = "Next step";
         return new Element.Box(new Element.Flow(true, List.of(
                 new Element.Stack(List.of(new Element.Bar(1, 25, 25, ThemeTokens.ACCENT, ThemeTokens.ACCENT), sign), Anchor.CENTER),
-                new Element.Flow(false, List.of(flat(words(step.text()), ThemeTokens.TEXT), flat(under, ThemeTokens.ACCENT_TEXT)),
+                new Element.Flow(false, List.of(flat(words(step.text()), ThemeTokens.TEXT), flat(under, ThemeTokens.KEY_VALUE)),
                         2, Align.START)), 6, Align.CENTER), BoxStyle.HUD_PANEL.withPadding(new Insets(3, 3, 9, 3)));
     }
 
