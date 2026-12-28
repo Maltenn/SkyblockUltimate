@@ -88,4 +88,19 @@ class StyleCatalogTest {
         assertEquals(50, solid.at(0.51));
         assertEquals(100, solid.at(2));
     }
+
+    @Test
+    void aSliderAlsoStopsWhereTheLookHasIt() {
+        Slider solid = new Slider("Opacity", "a.solid", 0, 100, 5, "%", null);
+        assertEquals(71, solid.at(0.712, 71));
+        assertEquals(70, solid.at(0.70, 71));
+        assertEquals(75, solid.at(0.735, 71));
+        assertEquals(List.of(75L, 71L, 70L), List.of(solid.next(71, 1, 71), solid.next(70, 1, 71), solid.next(71, -1, 71)));
+        assertEquals(List.of(71L, 80L, 0L, 100L), List.of(solid.next(75, -1, 71), solid.next(75, 1, 71),
+                solid.next(0, -1, 71), solid.next(100, 1, 71)));
+        // The end of a slider that its steps miss, and a look's value outside it.
+        Slider uneven = new Slider("Width", "a.width", 160, 401, 4, "", null);
+        assertEquals(List.of(401L, 400L), List.of(uneven.next(400, 1, 0), uneven.next(401, -1, 900)));
+        assertEquals(160, uneven.at(0, 0));
+    }
 }

@@ -25,9 +25,9 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
- * Holds setting values in three layers over the code's defaults: what the user's preset says, what the user chose, and
- * temporary overrides on top (the remote kill switch, later also per-island and conditional overrides). Only what the
- * user chose is ever saved.
+ * Holds setting values in four layers over the code's defaults: what the user's preset says, what the look they wear
+ * says, what the user chose, and temporary overrides on top (the remote kill switch, later also per-island and
+ * conditional overrides). Only what the user chose is ever saved.
  * Session-only user values also stay in memory and never schedule a save.
  *
  * <p>User values are kept as raw JSON by id. An id that no code declares (a removed feature, an
@@ -45,6 +45,11 @@ public final class SettingsStore implements Settings {
     private final Map<Id, JsonElement> userValues = new TreeMap<>();
     /** What the player's preset says, by id. Not theirs, and never saved. */
     private Map<Id, JsonElement> preset = Map.of();
+    /** The setting that says which look the player chose, or null; what each look says; and what the chosen one says. */
+    private Id lookSetting;
+    private Map<String, Map<Id, JsonElement>> looks = Map.of();
+    private Consumer<Runnable> together = Runnable::run;
+    private Map<Id, JsonElement> worn = Map.of();
     private final Map<Id, Object> overrides = new HashMap<>();
     /** By setting, the first of a chain: an island change adds 1,500, nearly every one alone. */
     private final Map<Id, Listener<?>> listeners = new HashMap<>();
@@ -112,7 +117,7 @@ public final class SettingsStore implements Settings {
 
     @Override
     public <T> T presetValue(Setting<T> setting) {
-        JsonElement raw = preset.get(setting.id());
+        JsonElement raw = worn.getOrDefault(setting.id(), preset.get(setting.id()));
         return raw == null ? setting.defaultValue() : LookPreset.decode(setting, raw).orElse(setting.defaultValue());
     }
 
@@ -131,9 +136,44 @@ public final class SettingsStore implements Settings {
     public void preset(Map<Id, JsonElement> values) {
         clientThread.check("SettingsStore.preset");
         Map<Id, JsonElement> next = Map.copyOf(values);
-        Set<Id> touched = new HashSet<>(preset.keySet());
+        lay(preset, next, () -> preset = next);
+    }
+
+    /**
+     * What each look says, laid under the player's values too. Choosing a look stores its values, so a setting that is
+     * newer than that choice has none stored, and would show another look's default. It reads as the chosen look has it
+     * instead. Only a look that is stored counts, and whatever the player has stored of their own wins, always.
+     *
+     * @param setting which look the player chose
+     * @param values by look, only what the look names
+     * @param batch runs what a change of look sets off as one change
+     */
+    public void looks(Setting<String> setting, Map<String, Map<String, JsonElement>> values, Consumer<Runnable> batch) {
+        clientThread.check("SettingsStore.looks");
+        lookSetting = setting.id();
+        Map<String, Map<Id, JsonElement>> all = new HashMap<>();
+        values.forEach((look, named) -> {
+            Map<Id, JsonElement> byId = new HashMap<>();
+            named.forEach((id, value) -> byId.put(Id.of(id), value));
+            all.put(look, Map.copyOf(byId));
+        });
+        looks = Map.copyOf(all);
+        together = Objects.requireNonNull(batch);
+        wear();
+    }
+
+    /** Lays the values of the stored look under the player's. */
+    private void wear() {
+        JsonElement look = lookSetting == null ? null : userValues.get(lookSetting);
+        Map<Id, JsonElement> next = look instanceof JsonPrimitive name && name.isString()
+                ? looks.getOrDefault(name.getAsString(), Map.of()) : Map.of();
+        lay(worn, next, () -> worn = next);
+    }
+
+    private void lay(Map<Id, JsonElement> old, Map<Id, JsonElement> next, Runnable put) {
+        Set<Id> touched = new HashSet<>(old.keySet());
         touched.addAll(next.keySet());
-        touched.removeIf(id -> Objects.equals(preset.get(id), next.get(id)));
+        touched.removeIf(id -> Objects.equals(old.get(id), next.get(id)));
         if (touched.isEmpty()) {
             return;
         }
@@ -143,7 +183,7 @@ public final class SettingsStore implements Settings {
                 before.put(one, get(one.setting));
             }
         }
-        preset = next;
+        put.run();
         decoded.clear();
         before.forEach((listener, was) -> {
             if (!was.equals(get(listener.setting))) {
@@ -161,7 +201,7 @@ public final class SettingsStore implements Settings {
         }
         change(setting, () -> {
             // What the preset says anyway is no choice of its own: the next preset may change it again.
-            if (preset.containsKey(setting.id()) && value.equals(presetValue(setting))) {
+            if (preset.containsKey(setting.id()) && !worn.containsKey(setting.id()) && value.equals(presetValue(setting))) {
                 userValues.remove(setting.id());
             } else {
                 userValues.put(setting.id(), encode(value));
@@ -272,6 +312,7 @@ public final class SettingsStore implements Settings {
         loaded.keySet().removeAll(sessionOnly);
         userValues.putAll(loaded);
         decoded.clear();
+        wear();
     }
 
     /**
@@ -354,6 +395,18 @@ public final class SettingsStore implements Settings {
     }
 
     private <T> void change(Setting<T> setting, Runnable mutation) {
+        if (setting.id().equals(lookSetting)) {
+            // First the values under the player's, then those who hear of the look: they store the rest of it.
+            together.accept(() -> changeOne(setting, () -> {
+                mutation.run();
+                wear();
+            }));
+        } else {
+            changeOne(setting, mutation);
+        }
+    }
+
+    private <T> void changeOne(Setting<T> setting, Runnable mutation) {
         T before = get(setting);
         mutation.run();
         decoded.clear();

@@ -75,6 +75,24 @@
               "set": {
                 "appearance.style.accent": "violet"
               }
+            },
+            {
+              "name": "Tide",
+              "set": {
+                "appearance.style.accent": "tide"
+              }
+            },
+            {
+              "name": "Moss",
+              "set": {
+                "appearance.style.accent": "moss"
+              }
+            },
+            {
+              "name": "Graphite",
+              "set": {
+                "appearance.style.accent": "graphite"
+              }
             }
           ],
           "only": {
@@ -247,6 +265,45 @@
       ]
     },
     {
+      "id": "tab",
+      "name": "Tab list",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "tab",
+          "options": [
+            {
+              "name": "Two halves",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "halves"
+              }
+            },
+            {
+              "name": "Side strip",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "strip"
+              }
+            },
+            {
+              "name": "Three numbers",
+              "set": {
+                "appearance.game_ui.tab_list": true,
+                "appearance.game_ui.tab_design": "numbers"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.tab_list": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "cards",
       "name": "HUD cards",
       "controls": [
@@ -385,7 +442,7 @@
     },
     {
       "id": "bars",
-      "name": "Health and mana",
+      "name": "Bars and hotbar",
       "controls": [
         {
           "name": "Style",
@@ -415,6 +472,134 @@
               true
             ]
           }
+        },
+        {
+          "name": "XP bar",
+          "picture": "xp",
+          "options": [
+            {
+              "name": "Minecraft",
+              "set": {
+                "appearance.game_ui.xp_bar": "game"
+              }
+            },
+            {
+              "name": "Matching",
+              "set": {
+                "appearance.game_ui.xp_bar": "matching"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hotbar",
+          "picture": "hotbar",
+          "options": [
+            {
+              "name": "Minecraft",
+              "set": {
+                "appearance.game_ui.hotbar": "game"
+              }
+            },
+            {
+              "name": "Slab",
+              "set": {
+                "appearance.game_ui.hotbar": "slab"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "name": "Boss bars and notices",
+      "controls": [
+        {
+          "name": "Boss bars",
+          "picture": "boss",
+          "options": [
+            {
+              "name": "Above",
+              "set": {
+                "appearance.game_ui.boss_bar": true,
+                "appearance.game_ui.boss_bar_design": "above"
+              }
+            },
+            {
+              "name": "Inside",
+              "set": {
+                "appearance.game_ui.boss_bar": true,
+                "appearance.game_ui.boss_bar_design": "inside"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.game_ui.boss_bar": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Small notices",
+          "picture": "notice",
+          "options": [
+            {
+              "name": "In chat",
+              "set": {
+                "appearance.notices.show": false
+              }
+            },
+            {
+              "name": "Card",
+              "set": {
+                "appearance.notices.show": true,
+                "appearance.notices.design": "card"
+              }
+            },
+            {
+              "name": "Unroll",
+              "set": {
+                "appearance.notices.show": true,
+                "appearance.notices.design": "unroll"
+              }
+            }
+          ]
+        },
+        {
+          "name": "New level",
+          "options": [
+            {
+              "name": "Off",
+              "set": {
+                "everyday.level_moment.look": "off"
+              }
+            },
+            {
+              "name": "Lift",
+              "set": {
+                "everyday.level_moment.look": "lift"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Best hit",
+          "options": [
+            {
+              "name": "Off",
+              "set": {
+                "combat.best_hit.look": "off"
+              }
+            },
+            {
+              "name": "Heavy",
+              "set": {
+                "combat.best_hit.look": "heavy"
+              }
+            }
+          ]
         }
       ]
     },
@@ -646,6 +831,63 @@
       ]
     },
     {
+      "id": "screens",
+      "name": "Title and settings",
+      "controls": [
+        {
+          "name": "Title screen",
+          "picture": "title",
+          "options": [
+            {
+              "name": "Left column",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "column"
+              }
+            },
+            {
+              "name": "Bottom row",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "row"
+              }
+            },
+            {
+              "name": "Only words",
+              "set": {
+                "appearance.style.vanilla_menus": true,
+                "appearance.style.title_buttons": "words"
+              }
+            },
+            {
+              "name": "Vanilla",
+              "set": {
+                "appearance.style.vanilla_menus": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Settings list",
+          "picture": "rows",
+          "options": [
+            {
+              "name": "Branch",
+              "set": {
+                "appearance.style.setting_rows": "branch"
+              }
+            },
+            {
+              "name": "One block",
+              "set": {
+                "appearance.style.setting_rows": "block"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "motion",
       "name": "Motion",
       "controls": [
@@ -706,13 +948,37 @@
           "unit": "%"
         }
       ]
+    },
+    {
+      "id": "safe",
+      "name": "Color-blind colors",
+      "controls": [
+        {
+          "name": "Colors",
+          "picture": "safe",
+          "options": [
+            {
+              "name": "Normal",
+              "set": {
+                "appearance.style.safe_colors": false
+              }
+            },
+            {
+              "name": "Color-blind safe",
+              "set": {
+                "appearance.style.safe_colors": true
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "code": {
     "looks": ["overhaul", "lite", "classic"],
     "settings": [
       {"setting": "appearance.style.theme", "bits": 3, "values": ["modern", "lite", "vanilla"]},
-      {"setting": "appearance.style.accent", "bits": 4, "values": ["indigo", "blue", "violet"]},
+      {"setting": "appearance.style.accent", "bits": 4, "values": ["indigo", "blue", "violet", "tide", "moss", "graphite"]},
       {"setting": "appearance.style.font", "bits": 4, "values": ["smooth", "game"]},
       {"setting": "appearance.style.text_edge", "bits": 3, "values": ["none", "shadow", "outline", "both"]},
       {"setting": "appearance.style.ambient_motion", "bits": 1},
@@ -751,7 +1017,17 @@
       {"setting": "appearance.chat.panel_opacity", "bits": 7},
       {"setting": "appearance.chat.action_bar", "bits": 1},
       {"setting": "appearance.chat.stat_bars", "bits": 1},
-      {"setting": "appearance.chat.bar_numbers", "bits": 1}
+      {"setting": "appearance.chat.bar_numbers", "bits": 1},
+      {"setting": "appearance.game_ui.xp_bar", "bits": 2, "values": ["matching", "game"]},
+      {"setting": "appearance.game_ui.hotbar", "bits": 2, "values": ["slab", "game"]},
+      {"setting": "appearance.game_ui.tab_design", "bits": 3, "values": ["halves", "strip", "numbers"]},
+      {"setting": "appearance.game_ui.boss_bar_design", "bits": 3, "values": ["above", "inside"]},
+      {"setting": "appearance.notices.show", "bits": 1},
+      {"setting": "appearance.notices.design", "bits": 3, "values": ["card", "unroll"]},
+      {"setting": "appearance.style.setting_rows", "bits": 2, "values": ["branch", "block"]},
+      {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
+      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
+      {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]}
     ]
   }
 }
