@@ -36,7 +36,7 @@ record KuudraRecordCard(int tier, KuudraRecordBook.Stats stats) {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Last", time(stats.latest())));
         rows.add(Ui.row("Best", time(stats.best())));
-        rows.add(Ui.row("Typical", time(stats.typical())));
+        rows.add(Ui.row("Typical time", time(stats.typical())));
         sections.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
         if (expanded) {
             rows.clear();

@@ -224,7 +224,7 @@ public final class DungeonRun implements Feature {
         // What counts all run long, as one block: it never folds away.
         List<Element> core = new ArrayList<>();
         floor.ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
-                elapsed.map(s -> Ui.value(clock(s))).orElse(Element.EMPTY))));
+                elapsed.map(s -> Ui.value(clock(s) + " in")).orElse(Element.EMPTY))));
         values.get(SCORE).ifPresent(n -> core.add(Ui.keyRow("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {

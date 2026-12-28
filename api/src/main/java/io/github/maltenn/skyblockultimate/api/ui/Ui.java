@@ -114,7 +114,7 @@ public final class Ui {
         }
         Span number = text.spans().getFirst();
         if (!number.bold() || !ThemeTokens.TEXT.equals(number.color())
-                || number.text().chars().noneMatch(c -> c >= '0' && c <= '9')) {
+                || !hasDigit(number.text())) {
             return header;
         }
         for (int i = from; i < rows.size(); i++) {
@@ -122,19 +122,39 @@ public final class Ui {
                 return header;
             }
         }
-        List<Element> parts = new ArrayList<>(flow.children());
-        parts.set(parts.size() - 1, key(number.text()));
-        return new Element.Flow(true, parts, flow.gap(), flow.cross());
+        Element[] parts = flow.children().toArray(Element[]::new);
+        parts[parts.length - 1] = key(number.text());
+        return new Element.Flow(true, List.of(parts), flow.gap(), flow.cross());
+    }
+
+    // Plain loops: cards are built all the time.
+    private static boolean hasDigit(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) >= '0' && text.charAt(i) <= '9') return true;
+        }
+        return false;
     }
 
     private static boolean hasKey(Element element) {
         return switch (element) {
-            case Element.Text text -> text.spans().stream().anyMatch(span -> ThemeTokens.KEY_VALUE.equals(span.color()));
-            case Element.Flow flow -> flow.children().stream().anyMatch(Ui::hasKey);
+            case Element.Text text -> {
+                for (int i = 0; i < text.spans().size(); i++) {
+                    if (ThemeTokens.KEY_VALUE.equals(text.spans().get(i).color())) yield true;
+                }
+                yield false;
+            }
+            case Element.Flow flow -> hasKey(flow.children());
             case Element.Flex flex -> hasKey(flex.child());
-            case Element.Columns row -> row.cells().stream().anyMatch(Ui::hasKey);
+            case Element.Columns row -> hasKey(row.cells());
             default -> false;
         };
+    }
+
+    private static boolean hasKey(List<? extends Element> elements) {
+        for (int i = 0; i < elements.size(); i++) {
+            if (hasKey(elements.get(i))) return true;
+        }
+        return false;
     }
 
     /**
@@ -202,7 +222,9 @@ public final class Ui {
 
     /** {@link #columns(String, Element...)} with any label, such as a badge and a name. */
     public static Element columns(Element label, List<Element> facts) {
-        return new Element.Columns(label, facts.stream().map(Element.Text.class::cast).toList(), false);
+        Element.Text[] cells = new Element.Text[facts.size()];
+        for (int i = 0; i < cells.length; i++) cells[i] = (Element.Text) facts.get(i);
+        return new Element.Columns(label, List.of(cells), false);
     }
 
     /** What the columns below mean, in quiet words above the first row that has them; "" leaves one without a name. */

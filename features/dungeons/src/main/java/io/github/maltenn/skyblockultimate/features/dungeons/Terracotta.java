@@ -234,7 +234,7 @@ public final class Terracotta implements Feature {
     }
 
     private static Element render(Card card) {
-        String timer = card.left == null ? duration(card.elapsed) : "~" + duration(card.left) + " left";
+        String timer = card.left == null ? duration(card.elapsed) + " in" : "~" + duration(card.left) + " left";
         var header = Ui.header("Terracotta", Ui.value(timer));
         if (card.next == null) return Ui.card(header, List.of());
         if (!card.available) return Ui.card(header, List.of(Ui.hint("Cannot tell when they come back")));

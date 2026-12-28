@@ -117,7 +117,7 @@ class MiningTest {
         tab("Powders:\n Mithril: 27");
         Menu menu = open(HEART, icon(1, "Mining Speed", "Level 1/3"));
         assertTrue(harness.services().modCommands().run("perk Mining Speed").text().contains("Ready"));
-        assertTrue(plain(HotmCost.panel(menu, values, Map.of())).contains("Mining Speed 2 Ready"));
+        assertTrue(plain(HotmCost.panel(values, List.of(), new java.util.IdentityHashMap<>())).contains("Mining Speed 2 Ready"));
         assertEquals("", line());
         harness.warp("mini12B", "crystal_hollows", "Apple", FIRST.substring(12));
         tab("Powders:\n Mithril: 40");
@@ -194,7 +194,7 @@ class MiningTest {
         assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
         var plans = values.get(Hotm.TREE).orElseThrow().perks().values().stream()
                 .collect(Collectors.toMap(HotmPerk::name, HotmCosts::plan));
-        String panel = plain(HotmCost.panel(menu, values, plans));
+        String panel = plain(HotmCost.panel(values, HotmCost.ranked(plans), new java.util.IdentityHashMap<>()));
         var layout = new ElementLayout(new FixedWidthMeasurer());
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);

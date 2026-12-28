@@ -28,7 +28,7 @@ record ShinyPigCard(List<Line> pigs, long profit, long done, long tokens, long l
         for (var pig : pigs) {
             String name = pigs.size() > 1 ? "Shiny Pig " + (pig.slot + 1) : "Shiny Pig";
             if (pig.charged) rows.add(Ui.row(name, "loot ready", Tone.SUCCESS));
-            else rows.add(Ui.row(name, (pig.seconds > 0 ? clock(pig.seconds) : "ending")
+            else rows.add(Ui.row(name, (pig.seconds > 0 ? clock(pig.seconds) + " left" : "ending")
                     + (pig.metres < 0 ? "" : " · " + pig.metres + " m to orb"), pig.soon ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (expanded || stats) {

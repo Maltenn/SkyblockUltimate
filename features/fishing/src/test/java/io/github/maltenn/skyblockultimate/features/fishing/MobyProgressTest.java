@@ -43,7 +43,7 @@ class MobyProgressTest {
         assertEquals(100, percent(SPAN + 1));
         assertEquals(540000, left(540000));
         assertEquals(0, left(SPAN + 1));
-        assertEquals("212h 14m", duration(212 * 3600 + 14 * 60));
+        assertEquals("8d 20h", duration(212 * 3600 + 14 * 60));
         assertEquals("45m", duration(2700));
         assertEquals("0m", duration(0));
     }

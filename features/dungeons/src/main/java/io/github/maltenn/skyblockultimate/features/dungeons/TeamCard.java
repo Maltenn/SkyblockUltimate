@@ -23,6 +23,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.StringJoiner;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
@@ -88,22 +89,26 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
     }
 
     private Element card(Map<String, Integer> metres) {
-        long alive = mates.stream().filter(Mate::living).count();
-        Tone tone = mates.stream().anyMatch(m -> m.state() == State.DEAD) ? Tone.DANGER
-                : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
+        // Plain loops: the card is made again with every step of a teammate.
+        int alive = 0, shown = 0;
+        Tone tone = Tone.NEUTRAL;
+        boolean roles = false, away = false, notes = false, badges = chips;
+        for (Mate m : mates) {
+            if (m.living()) alive++;
+            if (m.state() == State.DEAD) tone = Tone.DANGER;
+            else if (m.state() == State.LOW && tone != Tone.DANGER) tone = Tone.WARNING;
+            if (m.self() && !showSelf) continue;
+            shown++;
+            boolean badge = chips && m.cls().isPresent();
+            roles |= !badge || levels && m.level().isPresent();
+            badges &= badge;
+            away |= metres.getOrDefault(m.name(), -1) >= 0;
+            notes |= noted(m);
+        }
         var rows = new ArrayList<Element>();
         if (!missing.isEmpty()) rows.add(Ui.hint("Missing: " + missing));
         if (!doubled.isEmpty()) rows.add(Ui.hint("Twice: " + doubled));
-        var shown = mates.stream().filter(m -> showSelf || !m.self()).toList();
-        boolean roles = shown.stream().anyMatch(m -> !role(m).isEmpty());
-        boolean away = shown.stream().anyMatch(m -> metres.getOrDefault(m.name(), -1) >= 0);
-        boolean notes = shown.stream().anyMatch(m -> !notes(m).isEmpty());
-        var names = new ArrayList<String>();
-        if (roles) names.add(chips && shown.stream().allMatch(m -> m.cls().isPresent()) ? "level" : "class");
-        names.add("health");
-        if (away) names.add("away");
-        if (notes) names.add("");
-        if (names.size() > 1 && shown.size() > 1) rows.add(Ui.columnNames(names.toArray(String[]::new)));
+        if (shown > 1 && (roles || away || notes)) rows.add(names(roles, badges, away, notes));
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
@@ -130,8 +135,27 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return m.cls().map(c -> c.display).orElse("Unknown") + (level.isEmpty() ? "" : " " + level);
     }
 
+    private static Element names(boolean roles, boolean badges, boolean away, boolean notes) {
+        return NAMES.computeIfAbsent((roles ? 1 : 0) | (badges ? 2 : 0) | (away ? 4 : 0) | (notes ? 8 : 0), ignored -> {
+            var names = new ArrayList<String>();
+            if (roles) names.add(badges ? "level" : "class");
+            names.add("health");
+            if (away) names.add("away");
+            if (notes) names.add("");
+            return Ui.columnNames(names.toArray(String[]::new));
+        });
+    }
+
+    /** The names over the columns, one row for each choice of columns. */
+    private static final Map<Integer, Element> NAMES = new ConcurrentHashMap<>();
+
+    private boolean noted(Mate m) {
+        return deaths && m.deaths() > 0 || m.revives() > 0 || m.ult().isPresent() && !notes(m).isEmpty();
+    }
+
     /** What only some teammates have. */
     private String notes(Mate m) {
+        if (!(deaths && m.deaths() > 0) && m.revives() == 0 && m.ult().isEmpty()) return "";
         var facts = new StringJoiner(" · ");
         if (deaths && m.deaths() > 0) facts.add(m.deaths() + (m.deaths() == 1 ? " death" : " deaths"));
         if (m.revives() > 0) facts.add(m.revives() + (m.revives() == 1 ? " revive" : " revives"));
@@ -145,16 +169,18 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
     }
 
     private Element row(Mate m, long age, int metres, boolean roles, boolean away, boolean notes) {
-        var cells = new ArrayList<Element>();
+        var cells = new ArrayList<Element>(4);
         if (roles) cells.add(Ui.value(role(m)));
         if (m.state() == State.DEAD) {
             cells.add(Ui.value("Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER));
         } else if (m.state() == State.OFFLINE) {
             cells.add(Ui.value("Offline"));
         } else if (m.health().isPresent()) {
-            String amount = ShortNumber.of(m.health().getAsLong()) + " HP";
             // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
-            if (m.percent().isPresent()) amount = (away ? "" : amount + " · ") + m.percent().getAsInt() + "%";
+            String amount = m.percent().isPresent() ? m.percent().getAsInt() + "%" : "";
+            if (amount.isEmpty() || !away) {
+                amount = ShortNumber.of(m.health().getAsLong()) + " HP" + (amount.isEmpty() ? "" : " · " + amount);
+            }
             cells.add(Ui.value(amount, m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL));
         } else {
             cells.add(Ui.value("–"));

@@ -84,6 +84,6 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
             lag.ifPresent(s -> rows.add(Ui.row("Lost to lag", String.format(Locale.ROOT, "%.1fs", s))));
             if (sidebar >= 0) rows.add(Ui.row("Hypixel time", SkyblockCalendar.countdown(sidebar)));
         }
-        return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier, trailing), rows);
+        return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier + " run", trailing), rows);
     }
 }

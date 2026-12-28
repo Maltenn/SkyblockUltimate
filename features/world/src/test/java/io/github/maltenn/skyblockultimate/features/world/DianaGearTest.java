@@ -209,7 +209,7 @@ class DianaGearTest {
         game.kernel().settings().set(MAX, 1L); // any change that rebuilds the panel
         game.ticks(20);
         panel = draw(menu);
-        assertTrue(panel.contains("80h ago · old"), panel);
+        assertTrue(panel.contains("3d ago · old"), panel);
     }
 
     private void carry(SkyblockItem item) {

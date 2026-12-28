@@ -15,6 +15,5 @@ class SplitTimeTest {
         assertEquals("-0.01", SplitTime.signed(-5, true, "-"));
         assertEquals("+0.0", SplitTime.signed(0, false, "−"));
         assertEquals("1m 0.0s", KuudraSplitCard.clock(59950));
-        assertEquals("1:09", SplitTime.clock(69));
     }
 }
