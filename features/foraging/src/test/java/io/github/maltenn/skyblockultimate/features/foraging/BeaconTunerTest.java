@@ -182,6 +182,22 @@ class BeaconTunerTest {
         assertEquals(2, alerts.size());
     }
 
+    /** The Moonglade and the Torrhus Beacon cool down apart, so each says once that it is ready. */
+    @Test
+    void oneBeaconDoesNotSilenceTheOther() {
+        tab("45s");
+        tab("AVAILABLE");
+        assertEquals(1, ready.size());
+        location("torrhus_canyon");
+        now = now.plusSeconds(120);
+        tab("30s");
+        tab("AVAILABLE");
+        assertEquals(2, ready.size());
+        tab("5s");
+        tab("AVAILABLE");
+        assertEquals(2, ready.size(), "the same beacon again within ten minutes");
+    }
+
     @Test
     void staleCooldownFromAnotherIslandDoesNotPrimeTheAlert() {
         location("hub");

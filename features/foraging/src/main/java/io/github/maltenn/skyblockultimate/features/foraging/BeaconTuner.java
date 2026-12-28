@@ -159,7 +159,7 @@ public final class BeaconTuner implements Feature {
         boolean transition = Boolean.FALSE.equals(previous) && current.ready();
         previous = current.ready();
         if (transition && !throttled()) {
-            tracker.setLabel("last_ready", Long.toString(clock.millis()));
+            tracker.setLabel(readyKey(), Long.toString(clock.millis()));
             triggers.fire(Id.of("foraging.beacon_ready"), Map.of());
             if (settings.get(READY_ALERT)) {
                 Alerts alerts = context.service(Alerts.class);
@@ -169,10 +169,15 @@ public final class BeaconTuner implements Feature {
         }
     }
 
+    /** Each island has a beacon of its own: one that got ready must not silence the other for ten minutes. */
+    private String readyKey() {
+        return "last_ready_" + values.get(SkyblockValues.ISLAND).orElse("");
+    }
+
     // Feature instances are recreated on island joins. Keep the throttle across trips.
     private boolean throttled() {
         try {
-            long last = Long.parseLong(tracker.label("last_ready").orElse("-600000"));
+            long last = Long.parseLong(tracker.label(readyKey()).orElse("-600000"));
             long elapsed = clock.millis() - last;
             return elapsed >= 0 && elapsed < 600000;
         } catch (NumberFormatException ignored) {
