@@ -55,7 +55,7 @@
           ]
         },
         {
-          "name": "Colour",
+          "name": "Color",
           "picture": "accent",
           "options": [
             {
@@ -683,7 +683,7 @@
           ]
         },
         {
-          "name": "Header colour",
+          "name": "Header color",
           "setting": "appearance.tooltip.header",
           "min": 0,
           "max": 100,

@@ -17,10 +17,28 @@ test("the launcher ships the mod's own list of options", () => {
 });
 
 test("codes read and write as in the mod", () => {
+  const start = (look) => table.read(looks[look]).values;
+  let whole = 0;
   for (const { code, look, values } of json("platform/src/test/resources/style-codes.json")) {
-    assert.deepEqual(table.read(`try this: ${code}!`), { look, values });
-    assert.equal(table.write({ look, values }), code);
+    // What an older code does not say comes from its look; what it says never changes.
+    const read = table.read(`try this: ${code}!`, start);
+    assert.deepEqual(read, { look, values: { ...start(look), ...values } });
+    const again = table.write(read);
+    assert.deepEqual(table.read(again), read);
+    if (Object.keys(values).length === builder.code.settings.length) {
+      assert.equal(again, code);
+      whole++;
+    }
   }
+  assert.ok(whole >= 2, "add a code of the whole table to style-codes.json when it grows");
+});
+
+test("a value the table does not know never stops a style from being written", () => {
+  const { look, values } = table.read(looks.overhaul);
+  const odd = { ...values, "appearance.style.accent": "from tomorrow", "appearance.style.card_opacity": 4000 };
+  assert.equal(table.read(table.write({ look, values: { ...odd, "appearance.style.card_opacity": 71 } })).values["appearance.style.accent"], "indigo");
+  assert.doesNotThrow(() => table.write({ look, values: odd }));
+  assert.throws(() => table.write({ look, values: {} }));
 });
 
 test("an older code takes what it does not say from its look", () => {
@@ -69,6 +87,8 @@ test("each look starts with one option of every choice picked", () => {
 test("the launcher leaves the player's sounds and comfort alone", () => {
   const shown = parts(builder);
   assert.ok(!shown.some((p) => p.id === "sounds"));
+  assert.ok(!shown.some((p) => p.id === "safe"), "the color-blind colors are the player's, not the style's");
+  assert.deepEqual(shown.find((p) => p.id === "way").controls.map((c) => c.name), ["Guide line"]);
   const held = new Set(builder.code.settings.map((row) => row.setting));
   for (const part of shown) for (const id of settingsOf(part)) assert.ok(held.has(id), id);
   assert.deepEqual(shown.find((p) => p.id === "motion").controls[0].options.map((o) => o.name), ["Full", "Calm"]);
