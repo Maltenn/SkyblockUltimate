@@ -319,13 +319,40 @@ class TickTimersTest {
         assertEquals(List.of("title Crush Storm", "sound PING"), game.alerts());
         assertTrue(values.get(PILLAR_LEFT).isEmpty());
         beats(65);
+        // The one count from his greeting names no floor: if it is Master Mode's, F7 strikes five seconds later.
+        assertEquals(0L, values.get(LIGHTNING_LEFT).orElseThrow());
+        assertTrue(card().contains("any moment"), card());
+        assertEquals(List.of(Map.of("event", "pillar"), Map.of("event", "lightning")), storms);
+        beats(99);
+        assertTrue(card().contains("any moment"), card());
+        beats(1);
         assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
         assertFalse(card().contains("Lightning"), card());
-        assertEquals(List.of(Map.of("event", "pillar"), Map.of("event", "lightning")), storms);
+        assertEquals(2, storms.size());
         assertEquals(2, game.alerts().size());
         chat(DEATH);
         beats(100);
         assertEquals(2, storms.size());
+    }
+
+    /** Master Mode's lightning charges in half the time, and nobody has timed it from his greeting. */
+    @Test
+    void masterLightningCountsToTheEarliestMoment() {
+        floor("M7");
+        var storms = listen("storm");
+        beats(3);
+        chat(GREETING);
+        assertEquals(420L, values.get(LIGHTNING_LEFT).orElseThrow());
+        beats(420);
+        assertEquals(List.of(Map.of("event", "lightning")), storms);
+        assertEquals(0L, values.get(LIGHTNING_LEFT).orElseThrow());
+        assertTrue(card().contains("any moment"), card());
+        beats(99);
+        assertTrue(card().contains("any moment"), card());
+        beats(1);
+        assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
+        assertFalse(card().contains("Lightning"), card());
+        assertEquals(1, storms.size());
     }
 
     @Test

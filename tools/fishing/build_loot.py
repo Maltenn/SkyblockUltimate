@@ -18,10 +18,11 @@ SKIP = re.compile(r"SKYBLOCK_COIN|ATTRIBUTE_SHARD_.*|\w+_IN_A_BOTTLE|\w+_BAIT|(A
 SKIP_CATEGORIES = ("Trophy Fish", "Trophy Frog")
 
 # Ours, in neither list.
-EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND EMPEROR_SKULL HYDRA_HEAD SHREDDER""".split()
+EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND EMPEROR_SKULL HYDRA_HEAD SHREDDER FEATHER
+ENCHANTED_WOOL""".split()
 
 # What the rod itself brings up all the time, and what is only told in the moment it is caught.
-FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_FISH|COOKED_SALMON|PUFFERFISH|CLOWNFISH|PRISMARINE_\w+"
+FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_FISH|COOKED_SALMON|(COOKED_)?PUFFERFISH|CLOWNFISH|PRISMARINE_\w+"
                   r"|(WET_)?SPONGE|INK_SACK(:0)?|WATER_LILY)|LILY_PAD|MAGMA_FISH(_\w+)?|LOTUS(_\w+)?|CHUM|SHARD_\w+")
 
 # Drops that are used up or salvaged. Their Auction House listings ask many times what anybody pays.
@@ -33,7 +34,7 @@ COMMON = set("""GRAND_EXP_BOTTLE TITANIC_EXP_BOTTLE SULPHUR_ORE CORRUPTED_FRAGME
 GOLDEN_APPLE:1 ENCHANTED_DIAMOND ENCHANTED_GOLD ENCHANTED_IRON ENCHANTED_CLAY_BALL RED_MUSHROOM ROTTEN_FLESH
 PET_ITEM_FISHING_SKILL_BOOST_UNCOMMON PET_ITEM_FISHING_SKILL_BOOST_RARE PET_ITEM_FISHING_SKILL_BOOST_EPIC BONE
 ENCHANTED_BONE RABBIT RABBIT_HIDE RABBIT_FOOT ENCHANTED_RABBIT MUTTON WOOL ENCHANTED_MUTTON ENCHANTED_COOKED_MUTTON
-ENCHANTED_FEATHER ENCHANTED_ROTTEN_FLESH ENCHANTED_CARROT ENCHANTED_RABBIT_FOOT SEA_LUMIES ENCHANTED_SEA_LUMIES
+FEATHER ENCHANTED_FEATHER ENCHANTED_WOOL ENCHANTED_ROTTEN_FLESH ENCHANTED_CARROT ENCHANTED_RABBIT_FOOT SEA_LUMIES ENCHANTED_SEA_LUMIES
 MOUND_OF_SEAGRASS VIBRANT_CORAL MANGROVE_LOG ENCHANTED_MANGROVE_LOG FIG_LOG ENCHANTED_FIG_LOG
 PET_ITEM_FORAGING_SKILL_BOOST_EPIC PLASMA MAGMA_CREAM NETHERRACK BLAZE_POWDER COAL ENCHANTED_MAGMA_CREAM
 ENCHANTED_BLAZE_POWDER ENCHANTED_NETHER_STALK ENCHANTED_COAL ENCHANTED_GLOWSTONE_DUST ENCHANTED_GLOWSTONE SINGED_POWDER
@@ -116,7 +117,7 @@ def main():
         "# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/FishingProfitItems.json,",
         f"# commit {sys.argv[4]}, MIT, Copyright (c) 2022 hannibal2, text in fishing_places.LICENSE.txt.",
         "# Changed: only these columns, our price keys, the kinds, a few items added; without baits, coins, trophy fish,",
-        "# bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.",
+        "# contest coupons, bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.",
         "# Not checked in the game by us yet, and there may be more.",
         "id,name,kind,worth_id,worth_count"]
     for item, (name, worth, count) in sorted(rows.items()):

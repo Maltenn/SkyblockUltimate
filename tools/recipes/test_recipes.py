@@ -35,6 +35,11 @@ class MappingTest(unittest.TestCase):
                 row = fix(["npc_shop", [pet, 1], [["REFINED_MITHRIL", 1, 0], [part, 1, 1]], 0, None, None, None])
                 self.assertEqual(row[2], [["REFINED_MITHRIL", 1, 0], ["GOLEMHEART", 1, 1]])
 
+    def test_kat(self):
+        for pet, old, now in (("SILVERFISH;2", 1000, 2500), ("ZOMBIE;2", 1000, 2500), ("ZOMBIE;3", 2500, 5000),
+                              ("ZOMBIE;4", 5000, 10000), ("CHICKEN;2", 2500, 2500)):
+            self.assertEqual(script["fix"](["katgrade", [pet, 1], [], old, 20, None, None])[3], now)
+
     def test_gone(self):
         gone = script["gone"]
         self.assertTrue(gone(["crafting", ["FISHING_GENERATOR_4", 1]]))

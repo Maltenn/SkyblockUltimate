@@ -277,6 +277,20 @@ class HoppityRabbitsTest {
     }
 
     @Test
+    void theHitmanAttributeShortensTheWaitForASlot() {
+        var attributes = values.publish(ATTR);
+        for (boolean enabled : List.of(false, true)) {
+            attributes.set(new AttributeLevels(Map.of("SHARD_RABBIT_MAFIOSO",
+                    new AttributeLevels.Level("Hitman Cooldown", 10, 0, 0, enabled)), true, 0));
+            factory(head(30, "Rabbit Hitman", "Available eggs: 11", "Purchased slots: 28/28"));
+            chat(RabbitPatterns.HITMAN_EGG.examples().getFirst());
+            assertEquals(enabled ? 900 : 1200, values.get(ALL_SLOTS).orElseThrow());
+            assertEquals(17, values.get(OPEN).orElseThrow());
+        }
+        attributes.close();
+    }
+
+    @Test
     void eggsReadBeforeAHuntNobodyFollowedAreTheLeast() {
         factory(timer());
         show(null);

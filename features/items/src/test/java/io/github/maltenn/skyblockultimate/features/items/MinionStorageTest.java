@@ -303,12 +303,12 @@ class MinionStorageTest {
         assertEquals(1L, values.get(LEARNED).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(
                 new SlotItem(21, "minecraft:cobblestone", "COBBLESTONE", 64, GameText.of("Cobblestone"), List.of()),
-                new SlotItem(22, "minecraft:stone", "LOG_2", 1, GameText.of("Acacia Log"), List.of()))));
+                new SlotItem(22, "minecraft:stone", "DERELICT_ASHE", 1, GameText.of("Derelict Ashe"), List.of()))));
         assertFalse(values.get(KNOWN).orElseThrow());
         assertEquals(16, values.get(XP).orElseThrow());
         assertTrue(text(-1).contains("16 Mining XP+"), text(-1));
         assertFalse(text(-1).contains("base"), text(-1));
-        assertTrue(text(22).contains("XP not learned yet"), "the table has no Acacia Log");
+        assertTrue(text(22).contains("XP not learned yet"), "the table has no Derelict Ashe");
         // Without the menu's own line the tier's table speed stands in.
         assertEquals(3600 / (2 * MinionTable.find("Cobblestone Minion").orElseThrow().seconds()[4]),
                 values.get(ACTIONS).orElseThrow());
@@ -416,7 +416,7 @@ class MinionStorageTest {
         assertFalse(text(21).contains("base"), text(21));
         assertFalse(values.get(KNOWN).orElseThrow());
 
-        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 10), stack(22, "LOG_2", 5), stack(23, "DIAMOND", 5));
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 10), stack(22, "DERELICT_ASHE", 5), stack(23, "DIAMOND", 5));
         assertTrue(text(-1).contains("~4.5 Mining XP+ base"), text(-1));
         assertTrue(text(-1).contains("1 item type not learned yet"), text(-1));
     }

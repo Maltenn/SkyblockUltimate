@@ -21,6 +21,12 @@ class RespawnBookTest {
         assertEquals(113, book.min(ASHFANG));
         assertEquals(126, book.max(ASHFANG));
         assertFalse(book.learned(BLADESOUL));
+        book.start(BLADESOUL, 300);
+        assertEquals(300, book.min(BLADESOUL));
+        assertEquals(300, book.max(BLADESOUL));
+        assertEquals(126, book.max(ASHFANG));
+        book.start(BLADESOUL, 0);
+        assertEquals(150, book.max(BLADESOUL));
         book.configure(180, false);
         assertFalse(book.record(ASHFANG, 300));
         assertFalse(book.learned(ASHFANG));

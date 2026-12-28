@@ -72,6 +72,8 @@ class BlockTableTest {
             assertEquals("Gray Mithril", name(id, "mining_3", ""));
             assertEquals("Gray Mithril", name(id, "mineshaft", ""));
         }
+        assertEquals(100, BlockTable.lookup("minecraft:cyan_terracotta", "crystal_hollows", "").orElseThrow().strength());
+        assertEquals(50, BlockTable.lookup("minecraft:stone", "crystal_hollows", "").orElseThrow().strength());
         assertEquals("Hard Stone", name("brown_terracotta", "crystal_hollows", ""));
         assertEquals("Umber", name("brown_terracotta", "mineshaft", ""));
         assertEquals("Umber", name("red_sandstone", "mining_3", "Glacite Tunnels"));

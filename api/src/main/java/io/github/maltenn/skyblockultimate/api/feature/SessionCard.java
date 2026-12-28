@@ -19,6 +19,7 @@ public final class SessionCard {
     public static final String KAT = "kat";
     public static final String SHOP_UPGRADES = "shop_upgrades";
     public static final String BOSS_REWARDS = "boss_rewards";
+    public static final String MOB_TYPES = "mob_types";
     public static final String CLOCK = "clock";
     public static final String MAYOR = "mayor";
 

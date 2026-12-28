@@ -1147,7 +1147,7 @@ boss afterward confirms it silently. A sighting without a warning can alert on i
 A kill announcement or nearby mob death starts a countdown. Signals within ten seconds
 count once. A missed deadline leaves **Probably alive** until new evidence arrives or the server expires.
 
-The wiki disagrees on respawn times. A `~` marks the unverified 120-second fallback.
+Nobody has timed the respawns for us. Until your own kills teach them, four bosses start at 120 seconds and Bladesoul at 300 (the wiki, 2026-12-28: "around 5 minutes"). A `~` on the card and "about" in the chat lines mark such a time.
 For each boss we time confirmed kills to the next warning on that server, accepting 30–900
 seconds. After three samples, the card shows the shortest to longest of the last ten,
 with five seconds of padding at each end. Samples and learned locations follow the profile.
@@ -1173,7 +1173,7 @@ default on. Turning off `bladesoul`, `ashfang`, `mage_outlaw`, `barbarian_duke_x
   `chat` defaults off and adds local kill and reminder lines.
   `remind_seconds` defaults to 15 (0–120). `alert_scope` defaults to `zone`:
   the local boss, or the next boss outside those areas. `all` covers every enabled boss. `off` silences all alerts.
-- `respawn_seconds` defaults to 120 (30–900). `learn` defaults on. Turning it off ignores
+- `respawn_seconds` defaults to 120 (30–900); Bladesoul starts at 300 while it stands at 120, and a time you set counts for all five. `learn` defaults on. Turning it off ignores
   saved samples and stops collecting them. `forget_minutes` defaults to 15 (1–60) away.
 
 #### Values and triggers
@@ -1215,7 +1215,8 @@ A fight that was already running when you came counts as a kill without a time.
 
 New blaze sightings start a 46.1-second recall estimate with a ten-second guard.
 When all remaining blazes vanish together within four blocks of the boss, the estimate
-restarts from that observation. A predicted recall shows “now” for three seconds.
+restarts from that observation. A predicted recall shows “any moment” for
+five seconds, because the wiki says 50 seconds.
 A Follower's Cryogenic Blast starts a three-second freeze chip.
 
 #### Settings
@@ -2364,7 +2365,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
 | `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `ichor`, `ichor_color` | on, FFFFC83D | Ichor Pool rings with their time, and the ring's colour |
-| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
+| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
 | `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |
@@ -3586,16 +3587,15 @@ for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber li
 selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
 memories. Galatea uses `moonglade`. `torrhus` tracks Silkbreeze and Giant Isopod, `lotus` tracks
 Puddle Jumper and Frog Prince, the creatures Feesh tracks there (TorrhusCanyonTracker.kt,
-LotusAtollTracker.kt). Catch lines come from Skyblocker SeaCreature.java. Known chances for
-Isopod Husk, Reinforced Netting, Distant Echo and Prince's Crown Jewel come from
-NotEnoughUpdates-REPO (MIT).
+LotusAtollTracker.kt). Catch lines come from Skyblocker SeaCreature.java. Chances are those of
+patch 0.27.3 (2026-11-17, Minecraft Wiki). Shards are no drops any more, so none is listed.
 
 The keyed drop pattern reads raw chat before display compaction. Only names in the current
 area's `fishing_drops.csv` count, ignoring case. Each drop tracks eligible catches since the
 last announcement. The row with most eligible catches wins, with table order breaking ties.
 It shows the dry count before the first drop, then observed items per eligible catch as
-one in N, alongside the known percent when available. Bobbin' Scriptures uses all Crimson
-catches because the source is uncertain. Carmine Dye has no single known chance.
+one in N, alongside the known percent when available. Bobbin' Scriptures come
+from Lord Jawbus on the Crimson Isle. Carmine Dye has no single known chance.
 
 #### Settings
 
@@ -3797,7 +3797,7 @@ and trophies. Before any priced loot the counts lead as usual.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 461 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+- **What counts.** `data/fishing/fishing_loot.csv` lists 464 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
   by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. A `CHARM!` line counts for
   your own sea creature, a shared shard never does. A charge bottle counts once it is full, for its price less that of
@@ -4378,7 +4378,7 @@ row gives an enchant or tool when known.
 
 Rules can read `combat.target_types` (`Undead, Skeletal`), `combat.target_type_ids`
 (`undead,skeletal`) and `combat.target_enchant` (`Smite` here). `combat.mob_types_unknown`
-collects up to 32 sorted code points such as `U+E088` until the profile changes.
+collects up to 32 sorted code points such as `U+E08A` until the profile changes.
 `combat.mob_types_bad_colors` counts ignored colour entries.
 
 | Glyph / alias | ID | Long | Short | Enchant or tool | Evidence |
@@ -4406,6 +4406,12 @@ collects up to 32 sorted code points such as `U+E088` until the profile changes.
 | `\uE084` | `undead` | Undead | Und | Smite | anchored (Skyblocker and SkyHanni) |
 | `\uE085` | `wither` | Wither | Wthr | Smite | order |
 | `\uE086` | `woodland` | Woodland | Wood | Woodsplitter · axe | order |
+| `\uE087` | `critter` | Critter | Crit | — | order, and critter tags on the Safari |
+| `\uE088` | `timid` | Timid | Tim | — | order |
+
+Name tags in our recordings of December 2026 show twelve of the icons on mobs of that type: Airborne, Animal, Aquatic, Arcane, Arthropod,
+Construct, Elusive, Ender, Humanoid, Skeletal, Undead and Wither. The list of another mod (Devonian, GPL-3.0: compared only, nothing taken)
+has all 25 in the same order.
 
 #### Settings
 
@@ -4418,8 +4424,8 @@ or enter e.g. `undead=55FF55, ender=AA00AA` (RRGGBB or AARRGGBB, alpha ignored).
 
 Use `/sbu record` for playtest step `mob_types` in the Graveyard, Spider's Den, The End,
 Crimson Isle, Dwarven Mines, Glacite areas and Galatea. Include a sea creature, a Garden pest
-and a Jerry. Match each code point and colour to its mob to check the 20 order rows and name
-`\uE087` and `\uE088`. Look for legacy ⚓, ♃, ✿ and the unmapped ☃. Check alignment and
+and a Jerry. Match each code point and colour to its mob to check the remaining order
+rows. Look for legacy ⚓, ♃, ✿ and the unmapped ☃. Check alignment and
 readability with and without the pack. Check whether corrupted mobs carry icons and stay
 unchanged. Include Diana, Rift and Kuudra tags.
 
@@ -4430,6 +4436,38 @@ because Livid and starred tags have their own readers. World and dungeon feature
 This covers name tags only. Chat, sidebar, menus (including bestiary), tab list, hover legends
 (name tags have no hover), type filters and type-based highlights are outside this feature.
 Adding types to `combat.mob_highlight` would be separate work.
+
+### New mob types (#1573, `combat.new_mob_types`)
+
+Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/guides/first-day.md), part 3). The reward has to be claimed in
+`/mobtypes`, and nothing in the game says at a mob that it is a new one.
+
+- **The list is remembered** per profile once `/mobtypes` was open and believed: which types are open and which wait to be claimed. Before that nothing shows.
+- **Believed** means that something proven agrees with it, once per profile: the number of types in SkyBlock Leveling (Ways to Level Up, Slaying, *Collect Mob Types*)
+  fits the icons that are not gray and does not fit the gray ones, or a coloured icon says that it was collected. A list read before SkyBlock Leveling waits for it,
+  and the menu then has one line beside it: *Open Ways to Level Up once*.
+- **Beside the menu:** *Easiest next*, up to six open types with the easiest mob and where it is. First what the player can surely reach (the Hub, and islands
+  that ask only for the Combat level they have), then places that ask for something we do not read (the Barn, Fishing V, the Dwarven Mines, the Garden,
+  Galatea, rare goblins), then what needs a higher Combat level (level from the tab list or Your Skills), and event mobs last. Places are in `TypeSpot.java`.
+- **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.
+- **After your kill** of an open type one line: `New mob type: Undead · claim it with /mobtypes`. After a run or boss fight it comes on the card with the others.
+- **To claim:** a row in [Waiting for you](everyday.md#waiting-for-you-everydaywaiting), or one line per game start on your island, in the Hub or the Spider's Den.
+- **Ike himself** is named once, in chat, when SkyBlock Leveling shows 0 XP for Collect Mob Types and he has not taken you on: only from
+  Combat I to XIV, as far as the tab list or Your Skills showed your level, and never on the Alpha network.
+- **Finished:** with nothing open or waiting it is silent.
+
+Settings: `marks` (on) and `reminder` (on, both reminders). Values: `combat.mob_types_open` (ids, absent with the marks off) and
+`combat.mob_types_waiting`. No amounts are named: 1,000 Combat XP and 1,000 coins stand on one wiki page only. The 1 SkyBlock XP is in our recording.
+
+**Not proven:** the text of `/mobtypes`. No recording and no mod has it. We expect a title with "Mob Types", 25 icons named after the types, gray dye
+for an open one and "Click to claim" on a waiting one, from the wiki's picture of the menu. With other text nothing is read. A list is also refused when it leaves
+less room than the types SkyBlock Leveling counts, or shows all 25 open to a player of SkyBlock Level 15. Should gray dye mean claimed, the count
+does not fit and the feature stays silent: a player with 5 claimed would otherwise see those 5 marked as new. So a player who never opens Ways to Level Up
+gets nothing from this feature, and one whose 12 or 13 types fit both ways round waits for the next claim. What is left: a count read long ago that by
+chance equals the number of coloured icons, and a waiting type without the words "Click to claim", which then counts as open until it is claimed.
+Whether a kill from before the first talk counts is not known, nor whether SkyBlock Leveling counts a type from the kill or from the claim (both fit).
+Should it count from the kill, the number to claim is cut down to 0 and the reminder to claim never comes (`TypeBook.waiting`): silence, no wrong claim.
+Playtest step `new_mob_types`.
 
 ## Player tags (`combat.player_tags`)
 
@@ -8471,6 +8509,8 @@ Signs to new areas: whether they stand well on Galatea (28 areas close together)
 Enabled by default across SkyBlock, rated SAFE. A placed totem may corrupt sea creatures
 caught in its area, making them tougher and adding drops such as Corrupted Fragments.
 The card counts **your sea creature catches inside your own totem**. It cannot confirm corruption.
+The item's own text (live, 2026-12-14): 5 minutes, 30 blocks, "buffing only yourself", one deployable at a time. Other players' totems do
+nothing for your catches.
 All alerts and drawing are local. Nothing is sent to the server.
 
 We look for visible name tags and pair the closest timer and owner within 0.6 blocks
@@ -8494,10 +8534,10 @@ All keys start with `fishing.totem.`.
 | --- | --- | --- |
 | `hud` | on | Show the Totem card. |
 | `own_only` | on | Only select your own totem. |
-| `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
+| `range` | 30 | Effect radius in blocks, adjustable from 4 to 32. The item says 30 (live, 2026-12-14). |
 | `ring` | on | Draw a 48-segment ground circle. |
 | `hide_particles` | off | Hide witch effects within two blocks of the selected totem's name tag while its ring is drawn. Other placements and offscreen timers keep their particles. |
-| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
+| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack, end 8 blocks beyond the ring and never show through walls. |
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
 | `warn_sound` | on | Play a warning sound with the expiry title. |
@@ -8522,7 +8562,6 @@ counter and the row hides when the tracker is unavailable or the totem belongs t
 
 Use `/sbu record` while placing your own totem and standing near another player's.
 Check all three lines’ exact wording, order and spacing, seconds-only text near expiry,
-full duration, radius (16 blocks?), whether other players’ totems corrupt your catches,
 the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
 the local item cache), tag read distance and how the lines disappear at expiry.
 

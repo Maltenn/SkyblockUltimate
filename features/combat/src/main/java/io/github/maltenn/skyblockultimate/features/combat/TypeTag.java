@@ -10,7 +10,12 @@ import java.util.Optional;
 import java.util.Set;
 
 final class TypeTag {
-    record Options(boolean shortNames, boolean keepIcon, Map<MobType, Integer> colours) {}
+    /** @param open types this player has not collected yet, marked as new */
+    record Options(boolean shortNames, boolean keepIcon, Map<MobType, Integer> colours, Set<MobType> open) {
+        Options(boolean shortNames, boolean keepIcon, Map<MobType, Integer> colours) {
+            this(shortNames, keepIcon, colours, Set.of());
+        }
+    }
 
     static List<MobType> types(String plainLine) {
         return read(plainLine, null).orElse(List.of());
@@ -45,12 +50,21 @@ final class TypeTag {
                 || SpecialPatterns.CORRUPTED.compiled().matcher(tag.plain()).matches()) {
             return Optional.empty();
         }
+        var result = fitted(tag, start, end, options);
+        // The mark must never cost a tag its type names: without room for it, the tag is as it was before.
+        if (result.isEmpty() && !options.open().isEmpty()) {
+            result = fitted(tag, start, end, new Options(options.shortNames(), options.keepIcon(), options.colours()));
+        }
+        return result;
+    }
+
+    private static Optional<Edit> fitted(Tag tag, int start, int end, Options options) {
         var result = render(tag, start, end, options);
         if (result.isEmpty() && !options.shortNames()) {
-            result = render(tag, start, end, new Options(true, options.keepIcon(), options.colours()));
+            result = render(tag, start, end, new Options(true, options.keepIcon(), options.colours(), options.open()));
         }
         if (result.isEmpty() && options.keepIcon()) {
-            result = render(tag, start, end, new Options(true, false, options.colours()));
+            result = render(tag, start, end, new Options(true, false, options.colours(), options.open()));
         }
         return result;
     }
@@ -68,6 +82,7 @@ final class TypeTag {
                 append(out, glyph, style);
             } else {
                 String name = options.shortNames() ? type.shortName() : type.longName();
+                if (options.open().contains(type)) name += " (new)";
                 int rgb = options.colours().getOrDefault(type, style.rgb());
                 append(out, new Span(options.keepIcon() ? glyph + name : name, rgb, style.bold()));
             }

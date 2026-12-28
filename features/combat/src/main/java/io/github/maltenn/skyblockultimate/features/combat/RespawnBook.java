@@ -9,6 +9,7 @@ final class RespawnBook {
     static final int MAX_SAMPLES = 10;
     static final int MIN_SAMPLES = 3;
     private final EnumMap<CrimsonBoss, ArrayDeque<Long>> samples = new EnumMap<>(CrimsonBoss.class);
+    private final EnumMap<CrimsonBoss, Long> starts = new EnumMap<>(CrimsonBoss.class);
     private long fallback;
     private boolean learn;
 
@@ -30,16 +31,24 @@ final class RespawnBook {
         return true;
     }
 
+    /** A boss that is known to take another time than the rest, until it is learned. Zero takes that away. */
+    void start(CrimsonBoss boss, long seconds) {
+        if (seconds > 0) starts.put(boss, seconds);
+        else starts.remove(boss);
+    }
+
+    private long guess(CrimsonBoss boss) { return starts.getOrDefault(boss, fallback); }
+
     boolean learned(CrimsonBoss boss) {
         return learn && samples.get(boss).size() >= MIN_SAMPLES;
     }
 
     long min(CrimsonBoss boss) {
-        return learned(boss) ? Collections.min(samples.get(boss)) - 5 : fallback;
+        return learned(boss) ? Collections.min(samples.get(boss)) - 5 : guess(boss);
     }
 
     long max(CrimsonBoss boss) {
-        return learned(boss) ? Collections.max(samples.get(boss)) + 5 : fallback;
+        return learned(boss) ? Collections.max(samples.get(boss)) + 5 : guess(boss);
     }
 
     String encode(CrimsonBoss boss) {

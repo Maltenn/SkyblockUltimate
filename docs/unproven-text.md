@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 376 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 378 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 88 texts, 46 of them among the 68 that most players meet.
+14 stops, about 67 minutes. It can settle 89 texts, 47 of them among the 70 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -28,6 +28,7 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 - Open a recipe you cannot craft and hover Supercraft
 - Open a backpack with a star in its title
 - Press Tab, best with a God Potion on
+- Open /mobtypes (after talking to Ike in the Spider's Den) and hover an open, a claimed and a waiting type
 
 **Stop 3** (5 min)
 
@@ -147,7 +148,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (54, 1 off by default)
+### Most active players, every week (56, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -183,6 +184,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Slayer reminders | Menu 'Zombie Slayer LVL Rewards' with 'Click to claim rewards!' | Open Boss Leveling Rewards with a reward unclaimed (`combat.slayer_start`) | Unclaimed slayer rewards are not marked |
 | Slayer level | Lock line in a tier's lore, 'Requires ...' or 'Slay Sven Packmaster IV!' | Open a boss at Maddox that still has a locked tier (`combat.slayer_start`) | The panel recommends a tier the player has not unlocked |
 | Boss highlight | [Lv393] Voidgloom Seraph II 12M/12M❤ over Player1's SLAYER BOSS | Fight your own slayer boss and check that its health shows on the slayer card (`combat.slayer_fight`) | No boss card, box, health or time to kill |
+| Guides for new players | [NPC] Ike: when he talks, and his two lines before he takes you on: You heard what Michael said about Mob Types? / Then go talk to him, bro. | Talk to Ike in the Spider's Den (`combat.new_mob_types`) | The guide step Talk to Ike waits for /sbu guides next, or is ticked by his question before the talk with Michael |
+| New mob types | The /mobtypes menu: its title, the 25 names, gray dye for an open type, Click to claim on a waiting one | After talking to Ike open /mobtypes and hover an open, a claimed and a waiting type (`combat.new_mob_types`) | No panel, no (new) on mobs and no row for rewards to claim. Should gray dye mean claimed, the count in SkyBlock Leveling does not fit and it stays silent |
 | Mining events | The event's name and time in the boss bar | Stand in the Dwarven Mines during an event (`mining.commissions`) | The styled boss bar shows no separate time or value |
 | Mining events | ⚑ The 2X Powder event starts in 20 seconds! | Be in the Dwarven Mines when an event starts (`mining.commissions`) | No notice 20 seconds before a mining event |
 | Mining events | ✯ A Fallen Star has crashed at Royal Mines! ... / Find the Powder Ghast near the Forge Basin! | Stay in the Dwarven Mines until one appears (`mining.commissions`) | No alert for a Fallen Star or a Powder Ghast |

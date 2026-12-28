@@ -2065,6 +2065,7 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | Key | Confidence | Source and plain example |
 | --- | --- | --- |
 | `chat.world.guide_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Mort: Good luck.` |
+| `chat.world.guide_ike_not_yet` | unverified | no reference (wiki) · `[NPC] Ike: Then go talk to him, bro.` · Record `new_mob_types` |
 | `tab.world.guide_skill` | observed | SkyHanni SkillApi.kt skill.tab · ` Farming 35: 12.4%`, ` Farming 60: MAX` |
 | `menu.world.guide_skill` | observed | SkyHanni SkillApi.kt, Your Skills · `Mining LIV` |
 | `chat.world.guide_slayer_started` | observed | SkyHanni SlayerApi.kt, and our own recordings · `  SLAYER QUEST STARTED!` |
@@ -2787,6 +2788,16 @@ patterns directly against titles and lore, including menus of unknown type.
 | `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` · no reference · Record `slayer_start` |
 | `menu.combat.slayer_level_rewards` | observed | `Wolf Slayer LVL Rewards` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
 | `menu.combat.slayer_reward_claimable` | observed | `Click to claim!` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
+
+## New mob types
+
+`combat.new_mob_types` reads Ike's list once. No recording and no other mod has the menu, so a list that does not fit is not believed.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.combat.mob_type_list` | unverified | `Collected Mob Types` · no reference (heading on the wiki) · Record `new_mob_types` |
+| `menu.combat.mob_type_icon` | unverified | `Undead` · no reference · Record `new_mob_types` |
+| `menu.combat.mob_type_collected` | unverified | `Already claimed!` · no reference · Record `new_mob_types` |
 
 ## Boss Collection rewards
 

@@ -68,12 +68,28 @@ class TypeTagTest {
 
     @Test
     void unknownAndBrackets() {
-        assertEquals("[Lv1] Shielded \uE088 Humanoid Throwpo's Green Jerry 3 Hits",
+        assertEquals("[Lv1] Shielded Timid Humanoid Throwpo's Green Jerry 3 Hits",
                 rewrite("[Lv1] \uE080\uE088\uE07B Throwpo's Green Jerry 3 Hits", LONG));
-        assertEquals(Set.of(0xE088), unknown);
+        assertTrue(unknown.isEmpty());
+        assertEquals("[Lv1] Shielded \uE08A Humanoid Jerry 3 Hits",
+                rewrite("[Lv1] \uE080\uE08A\uE07B Jerry 3 Hits", LONG));
+        assertEquals(Set.of(0xE08A), unknown);
         assertEquals("﴾ Humanoid Arcane Livid 7M❤ ﴿", rewrite("﴾ \uE07B\uE073 Livid 7M❤ ﴿", LONG));
-        assertTrue(TypeTag.rewrite(tag("\uE087☃ Mystery"), LONG, unknown).isEmpty());
-        assertEquals(Set.of(0xE088, 0xE087, (int) '☃'), unknown);
+        assertTrue(TypeTag.rewrite(tag("\uE089☃ Mystery"), LONG, unknown).isEmpty());
+        assertEquals(Set.of(0xE08A, 0xE089, (int) '☃'), unknown);
+    }
+
+    @Test
+    void openTypesAreMarkedAndGiveWayToTheName() {
+        var open = new Options(false, false, Map.of(), Set.of(MobType.UNDEAD));
+        assertEquals("[Lv1] Undead (new) Graveyard Zombie 100/100❤", rewrite(ZOMBIE, open));
+        assertEquals("[Lv1] Undead (new) Skeletal Bones 1/1❤", rewrite("[Lv1] \uE084\uE081 Bones 1/1❤", open));
+        String longName = "[Lv100] \uE084 " + "A".repeat(36) + " 100/100❤";
+        assertTrue(rewrite(longName, open).contains(" Und (new) "));
+        // No room for the mark even beside the short name: the tag stays as it is without the mark.
+        String full = "[Lv100] \uE084 " + "A".repeat(44) + " 1/1\u2764";
+        assertEquals(rewrite(full, new Options(false, false, Map.of())), rewrite(full, open));
+        assertTrue(rewrite(full, open).contains(" Undead A"), rewrite(full, open));
     }
 
     @Test

@@ -1,14 +1,12 @@
 key,area,item,source,chance
-radioactive_vial,crimson,Radioactive Vial,lord_jawbus,0.5
-thunder_shard,crimson,Thunder Shard,thunder,2
-lord_jawbus_shard,crimson,Lord Jawbus Shard,lord_jawbus,2
-scuttler_shell,crimson,Scuttler Shell,fiery_scuttler,0.1
-chain_of_the_end_times,crimson,Chain of the End Times,ragnarok,2.5
-brimstone_handle,crimson,Brimstone Handle,ragnarok,2
-bobbin_scriptures,crimson,Bobbin' Scriptures,*,4
+radioactive_vial,crimson,Radioactive Vial,lord_jawbus,1.25
+scuttler_shell,crimson,Scuttler Shell,fiery_scuttler,0.3
+chain_of_the_end_times,crimson,Chain of the End Times,ragnarok,2
+brimstone_handle,crimson,Brimstone Handle,ragnarok,1.5
+jawbus_scriptures,crimson,Bobbin' Scriptures,lord_jawbus,2.5
 carmine_dye,crimson,Carmine Dye,*,
 hollows_carmine_dye,hollows_lava,Carmine Dye,*,
-isopod_husk,torrhus,Isopod Husk,giant_isopod,2
+isopod_husk,torrhus,Isopod Husk,giant_isopod,2.5
 reinforced_netting,torrhus,Reinforced Netting,giant_isopod,1
 distant_echo,torrhus,Distant Echo,silkbreeze,1
 princes_crown_jewel,lotus,Prince's Crown Jewel,frog_prince,1

@@ -206,7 +206,12 @@ The switch is `everyday.mayor.enabled`.
 
 The card ranks the top two by votes from Hypixel's public election data. Enable the Election
 tab widget for more recent percentages. Each visible percentage replaces that candidate's
-API estimate. Missing vote totals leave the lead unknown. Voting in year Y opens on Late
+API estimate. Missing vote totals leave the lead unknown.
+**2nd brings** is the one perk the runner-up would have as minister (the one with the star on the ballot). `EZPZ, stands again` means that the
+leader has Long Term Investment, so his minister may stand in the next election with all perks. The row stays away while a special candidate
+is first or second: then there is no minister. It also stays away while second place has the same number as the first or the third (the tab
+list shows whole percent). Not shown: Diaz in second place with Long Term Investment among the perks would stand again too, which the wiki
+lists as a bug ([mayors.md](game/guides/mayors.md)). Voting in year Y opens on Late
 Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
 from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections); the card
 names it as the game does, by the year the ballot closes (`Derpy Y537` opens in Year 536).
@@ -530,8 +535,8 @@ The Math Teacher answer appears after the question. Hover for a reminder to type
 The Public Speaking Demon gets a short hint. Both are display only (SAFE, on by default).
 Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat unchanged.
 
-The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
-Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
+The timer starts at the summon and estimates `max(15, 360 − 3 × Fear)` seconds using live
+Fear (SkyHanni TheGreatSpook.kt; the 15 seconds from the wiki page Primal Fear, 2026-12-28). Without the stat the timer uses the full
 base and marks the time with "~". Add Fear to the tab Stats widget for exact timing. Changing
 islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
 
@@ -1223,7 +1228,7 @@ Open today   Fetchur, Experiments
   seconds stand still in a run or fight; on a visit they run out, unless the card was not on screen yet: then it comes after the visit.
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
-  Collection rewards, Enchanted Clock boosts.
+  Collection rewards, new mob types at Ike, Enchanted Clock boosts.
 - **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, and one row more: two things their perks are
   good for, or what ended when that is this player's and nothing new is. Under Jerry, perks he brings back for six hours do not count as ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
   14 days (50 XP gains of a skill on one island, 10 in Fishing), and perks that matter to everybody. While none of it is known, the two biggest. Playing when it changes, or

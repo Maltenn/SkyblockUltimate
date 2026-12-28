@@ -27,7 +27,9 @@ class ElectionServiceTest {
              "mayor":{"key":"mining","name":"Cole","perks":[{"name":"Mining Fiesta","description":"Mine!"}],
                       "minister":{"name":"Paul","perk":{"name":"EZPZ","description":"Score"}}},
              "current":{"year":256,"candidates":[{"name":"Jerry","key":"jerry","votes":43,
-                         "perks":[{"name":"Surprise!","description":"New"}]}]}}
+                         "perks":[{"name":"Surprise!","description":"New"}]},
+                         {"name":"Marina","key":"fishing","votes":7,"perks":[{"name":"Luck of the Sea 2.0","description":"Fish","minister":false},
+                         {"name":"Double Trouble","description":"Two","minister":true}]}]}}
             """;
     private static final String SPECIAL = """
             {"success":true,"lastUpdated":%d,"mayor":{"name":"%s","perks":[]},"current":{}}
@@ -72,6 +74,8 @@ class ElectionServiceTest {
         var candidate = snapshot.candidates().getFirst();
         assertEquals(43, candidate.votes());
         assertEquals("Surprise!", candidate.perks().getFirst().name());
+        assertTrue(candidate.asMinister().isEmpty());
+        assertEquals("Double Trouble", snapshot.candidates().get(1).asMinister().orElseThrow().name());
         assertThrows(UnsupportedOperationException.class, () -> candidate.perks().clear());
         for (String name : List.of("Derpy", "Jerry")) {
             var result = ElectionJson.parse(special(name, CLOSE.plusSeconds(1)));

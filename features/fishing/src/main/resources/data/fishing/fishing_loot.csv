@@ -3,7 +3,7 @@
 # Feesh, https://github.com/Sleepy-Panda/Feesh, constants/FishingProfitDrops.kt and TrophyFrogs.kt,
 # commit f2775253fe35184616cd2bbf36ca23bec0903afa, Apache-2.0, text in fishing_loot.LICENSE.txt;
 # SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/FishingProfitItems.json,
-# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2, text in fishing_places.LICENSE.txt.
+# commit a3d060a937dd47c0c3468002e5e733bd08d9c602, MIT, Copyright (c) 2022 hannibal2, text in fishing_places.LICENSE.txt.
 # Changed: only these columns, our price keys, the kinds, a few items added; without baits, coins, trophy fish,
 # contest coupons, bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.
 # Not checked in the game by us yet, and there may be more.
@@ -85,6 +85,7 @@ ENCHANTED_COAL,Enchanted Coal,common,,
 ENCHANTED_COAL_BLOCK,Enchanted Coal Block,common,,
 ENCHANTED_COOKED_FISH,Enchanted Cooked Cod,fish,,
 ENCHANTED_COOKED_MUTTON,,common,,
+ENCHANTED_COOKED_PUFFERFISH,,fish,,
 ENCHANTED_COOKED_SALMON,Enchanted Cooked Salmon,fish,,
 ENCHANTED_DIAMOND,Enchanted Diamond,common,,
 ENCHANTED_FEATHER,Enchanted Feather,common,,
@@ -131,6 +132,7 @@ ENCHANTED_SPONGE,Enchanted Sponge,fish,,
 ENCHANTED_SULPHUR,Enchanted Sulphur,common,,
 ENCHANTED_WATER_LILY,Enchanted Lily Pad,fish,,
 ENCHANTED_WET_SPONGE,Enchanted Wet Sponge,fish,,
+ENCHANTED_WOOL,,common,,
 ENCHANTMENT_ANGLER_6,Enchanted Book (Angler VI),drop,,
 ENCHANTMENT_BLESSING_6,Enchanted Book (Blessing VI),drop,,
 ENCHANTMENT_CASTER_6,Enchanted Book (Caster VI),drop,,
@@ -157,6 +159,7 @@ FAIRY_BOOTS,Fairy's Galoshes,gear,,
 FAIRY_CHESTPLATE,Fairy's Polo,gear,,
 FAIRY_HELMET,Fairy's Fedora,gear,,
 FAIRY_LEGGINGS,Fairy's Trousers,gear,,
+FEATHER,,common,,
 FIG_LOG,Fig Log,common,,
 FINE_AMBER_GEM,Fine Amber Gemstone,common,,
 FINE_AMETHYST_GEM,Fine Amethyst Gemstone,common,,

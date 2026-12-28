@@ -61,7 +61,10 @@ public final class CrimsonMinibosses implements Feature {
     public static final Setting<Long> REMIND = Setting.wholeNumber(ID + ".remind_seconds", 15, 0, 120);
     public static final Setting<String> SCOPE = Setting.choice(ID + ".alert_scope", "zone", "all", "zone", "off");
     // Unverified fallback. Wiki pages disagree even for the same boss.
-    public static final Setting<Long> RESPAWN = Setting.wholeNumber(ID + ".respawn_seconds", 120, 30, 900);
+    private static final long USUAL_SECONDS = 120;
+    /** The wiki: he "spawns around 5 minutes after being defeated", the other four after two (read 2026-12-28). */
+    static final long BLADESOUL_SECONDS = 300;
+    public static final Setting<Long> RESPAWN = Setting.wholeNumber(ID + ".respawn_seconds", USUAL_SECONDS, 30, 900);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Long> FORGET = Setting.wholeNumber(ID + ".forget_minutes", 15, 1, 60);
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(ID + ".show_unknown", true).more();
@@ -143,6 +146,8 @@ public final class CrimsonMinibosses implements Feature {
 
     private void configureClock() {
         book.configure(settings.get(RESPAWN), settings.get(LEARN));
+        // A time the player chose counts for all five.
+        book.start(CrimsonBoss.BLADESOUL, settings.get(RESPAWN) == USUAL_SECONDS ? BLADESOUL_SECONDS : 0);
         var enabled = EnumSet.noneOf(CrimsonBoss.class);
         for (var boss : BOSSES) if (settings.get(boss.toggle)) enabled.add(boss);
         clock.configure(settings.get(FORGET), enabled, time.instant());
@@ -278,12 +283,12 @@ public final class CrimsonMinibosses implements Feature {
                 || (scope.equals("zone") && boss != (zone == null ? next : zone))) return;
         switch (change.edge()) {
             case KILLED -> {
-                if (settings.get(CHAT)) alerts.chat(name + " down, back in "
-                        + duration(book.min(boss)) + "–" + duration(book.max(boss)));
+                if (settings.get(CHAT)) alerts.chat(name + " down, back in " + (book.learned(boss)
+                        ? duration(book.min(boss)) + "–" + duration(book.max(boss)) : "about " + duration(book.max(boss))));
             }
             case SOON -> {
                 notifyLocal(name + " soon", 2, Alerts.Sound.WARNING);
-                if (settings.get(CHAT)) alerts.chat(name + " respawns in " + duration(change.seconds()));
+                if (settings.get(CHAT)) alerts.chat(name + " respawns in " + (book.learned(boss) ? "" : "about ") + duration(change.seconds()));
             }
             case SPAWNING -> notifyLocal(name + " spawning", 2, Alerts.Sound.MOB);
             case SPAWNED -> notifyLocal(name + "!", 3, Alerts.Sound.MOB);

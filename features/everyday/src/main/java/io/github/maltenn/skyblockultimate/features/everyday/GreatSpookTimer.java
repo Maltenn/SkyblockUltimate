@@ -8,6 +8,8 @@ import java.util.OptionalLong;
 final class GreatSpookTimer {
     static final int BASE = 360;
     static final int REDUCTION = 3;
+    /** No Fear stat makes the wait shorter than this (wiki, Primal Fear, read 2026-12-28). */
+    static final int SHORTEST = 15;
 
     private long base = BASE;
     private long reduction = REDUCTION;
@@ -33,7 +35,7 @@ final class GreatSpookTimer {
         if (spawn == null) return -1;
         // A disappearing Stats widget cannot undo a completed cooldown.
         if (!armed) return 0;
-        long cooldown = base - reduction * Math.min(base, fear.orElse(0));
+        long cooldown = Math.max(SHORTEST, base - reduction * Math.min(base, fear.orElse(0)));
         return Math.max(0, cooldown - Math.max(0, Duration.between(spawn, now).getSeconds()));
     }
 

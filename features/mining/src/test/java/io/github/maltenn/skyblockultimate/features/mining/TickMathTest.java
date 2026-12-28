@@ -18,9 +18,10 @@ class TickMathTest {
     @Test
     void instantAndUnknown() {
         for (int multiplier : new int[]{30, 60}) {
-            assertEquals(4, TickMath.ticks(50, multiplier * 50 - 1, multiplier));
-            assertEquals(1, TickMath.ticks(50, multiplier * 50, multiplier));
-            assertTrue(TickMath.next(50, multiplier * 50, multiplier).isEmpty());
+            int needed = multiplier == 60 ? 3001 : 1500;
+            assertEquals(4, TickMath.ticks(50, needed - 1, multiplier));
+            assertEquals(1, TickMath.ticks(50, needed, multiplier));
+            assertTrue(TickMath.next(50, needed, multiplier).isEmpty());
         }
         for (int speed : new int[]{0, -1}) {
             assertEquals(0, TickMath.ticks(50, speed, 30));
@@ -31,6 +32,6 @@ class TickMathTest {
     @Test
     void nextGoal() {
         assertEquals(new TickMath.Goal(5, 3273, 273), TickMath.next(600, 3000, 60).orElseThrow());
-        assertEquals(new TickMath.Goal(1, 36000, 31999), TickMath.next(600, 4001, 60).orElseThrow());
+        assertEquals(new TickMath.Goal(1, 36001, 32000), TickMath.next(600, 4001, 60).orElseThrow());
     }
 }

@@ -147,10 +147,10 @@ class MobTypesTest {
         settings.set(MobTypes.COLORS, "undead=00FF00, nope=12, ender=zz");
         assertEquals(2L, values.get(MobTypes.BAD_COLORS).orElseThrow());
         assertEquals(new Span("Undead", 0x00FF00, false), edit(ZOMBIE).orElseThrow().spans().get(1));
-        edit(JERRY);
-        assertEquals("U+E088", values.get(MobTypes.UNKNOWN).orElseThrow());
-        read(ZOMBIE.replace("\uE084", "\uE084\uE087"));
-        assertEquals("U+E087, U+E088", values.get(MobTypes.UNKNOWN).orElseThrow());
+        edit(JERRY.replace('\uE088', '\uE08A'));
+        assertEquals("U+E08A", values.get(MobTypes.UNKNOWN).orElseThrow());
+        read(ZOMBIE.replace("\uE084", "\uE084\uE089"));
+        assertEquals("U+E089, U+E08A", values.get(MobTypes.UNKNOWN).orElseThrow());
         location("combat_1");
         assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
         assertTrue(values.get(MobTypes.UNKNOWN).isPresent());

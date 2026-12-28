@@ -206,6 +206,50 @@ class GuidesTest {
         assertEquals("Talk to Farmer Rigby", step());
     }
 
+    /** Sienna and the Lumber Jack speak before the work is done, and no line we know says when it is: the player ticks. */
+    @Test
+    void aQuestThatBeginsWithATalkIsNotTickedByIt() {
+        type("first days");
+        next(2);
+        chat("[NPC] Lazy Miner: Hello!");
+        chat("[NPC] Farmer Rigby: Hello!");
+        assertEquals("Visit Smelter Sienna", step());
+        chat("[NPC] Smelter Sienna: Hello!");
+        assertEquals("Visit Smelter Sienna", step());
+        next(1);
+        tab("Info", "Area: Hub", "Skills:", " Combat 1: 50%");
+        assertEquals("Talk to the Librarian", step());
+        chat("[NPC] Master Librarian: Hello!");
+        assertEquals("Help the Lumber Jack", step());
+        chat("[NPC] Lumber Jack: Hello!");
+        assertEquals("Help the Lumber Jack", step());
+    }
+
+    /** The wiki: Ike asks about Michael first, and sends away who has not talked to him. */
+    @Test
+    void ikeCountsOnlyOnceHeTakesThePlayerOn() {
+        type("first days");
+        var guide = GuideCatalog.bundled().stream().filter(g -> g.id().equals("first_days")).findFirst().orElseThrow();
+        while (!step().equals("Talk to Ike")) next(1);
+        chat("[NPC] Ike: You heard what Michael said about Mob Types?");
+        chat("[NPC] Ike: Then go talk to him, bro.");
+        assertEquals("Talk to Ike", step());
+        chat("[NPC] Ike: You heard what Michael said about Mob Types?");
+        chat("[NPC] Ike: Not to flex, but I've seen enough films to know about every mob type in existence.");
+        assertEquals("Kill five mob types", step());
+        assertEquals(17, guide.steps().size());
+    }
+
+    /** Progress is the id of the step to do: the steps of the older guide keep their order, so nobody skips one. */
+    @Test
+    void whoWasHalfwayThroughTheOlderGuideSkipsNothingOfIt() {
+        var steps = GuideCatalog.bundled().stream().filter(guide -> guide.id().equals("first_days")).findFirst()
+                .orElseThrow().steps().stream().map(GuideCatalog.Step::id).toList();
+        var older = List.of("getting_started", "minions", "hub", "lazy_miner", "rigby", "librarian", "bank", "level_3",
+                "elizabeth", "unique", "storage", "level_7");
+        assertEquals(older, steps.stream().filter(older::contains).toList());
+    }
+
     @Test
     void theWayIsNotShownTwice() {
         type("first days");
@@ -379,6 +423,20 @@ class GuidesTest {
         sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
         chat("  NICE! SLAYER BOSS SLAIN!");
         assertEquals("Reach Combat V", step());
+        assertEquals("Spiders Den", card().orElseThrow().place(), "Ike is where the levels come from");
+    }
+
+    /** Ike is the way to Combat V, so a player who is past it is not sent to him. */
+    @Test
+    void whoIsPastCombatFiveIsNotSentToIke() {
+        tab("Info", "Area: Hub", "Skills:", " Combat 14: 50%");
+        type("first slayer");
+        chat("[NPC] Bartender: Hello!");
+        menu("Slayer");
+        chat("  SLAYER QUEST STARTED!");
+        sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
+        chat("  NICE! SLAYER BOSS SLAIN!");
+        assertEquals("Do Revenant Horror II", step());
     }
 
     @Test
@@ -465,7 +523,7 @@ class GuidesTest {
         assertEquals(List.of("Guides"), pages().pages().stream().map(ItemPages.Page::title).toList());
         screen.click(row("Guides", "First days").slot(), 0);
         assertEquals("All guides", pages().other().orElseThrow().label());
-        assertEquals(13, pages().pages().getFirst().rows().size());
+        assertEquals(18, pages().pages().getFirst().rows().size());
         screen.click(row("First days", "Start").slot(), 0);
         assertNull(screen);
         assertEquals("Do Jerry's first task", step());
@@ -473,11 +531,11 @@ class GuidesTest {
         screen.click(row("Now: First days", "Do Jerry's first task").slot(), 0);
         assertNotNull(screen, "several can be ticked off");
         assertEquals("Craft more minions", step());
-        assertEquals("1/12", row("Guides", "First days").count());
+        assertEquals("1/17", row("Guides", "First days").count());
         screen.click(row("Guides", "First days").slot(), 0);
         assertEquals("Done", row("First days", "1. Do Jerry's first task").count());
         assertEquals("Now", row("First days", "2. Craft more minions").count());
-        screen.click(row("First days", "7. Bank your coins").slot(), 0);
+        screen.click(row("First days", "10. Bank your coins").slot(), 0);
         assertNull(screen);
         assertEquals("Bank your coins", step());
         open();

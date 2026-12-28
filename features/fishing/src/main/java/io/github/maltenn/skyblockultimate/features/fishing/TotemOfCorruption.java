@@ -42,7 +42,8 @@ import java.util.Objects;
 public final class TotemOfCorruption implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("fishing.totem.hud", true);
     public static final Setting<Boolean> OWN_ONLY = Setting.toggle("fishing.totem.own_only", true);
-    public static final Setting<Long> RANGE = Setting.wholeNumber("fishing.totem.range", 16, 4, 32);
+    /** The item: "Place a totem down for 5m, buffing only yourself within 30 blocks." Live recording 2026-12-14. */
+    public static final Setting<Long> RANGE = Setting.wholeNumber("fishing.totem.range", 30, 4, 32);
     public static final Setting<Boolean> RING = Setting.toggle("fishing.totem.ring", true);
     public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false).onlyIf(RING);
     public static final Setting<Boolean> LABEL = Setting.toggle("fishing.totem.label", true);
@@ -60,7 +61,10 @@ public final class TotemOfCorruption implements Feature {
     public static final ValueKey<Long> COUNT = ValueKey.of("fishing.totem_count", Long.class);
     static final ValueKey<Card> CARD = ValueKey.of("fishing.totem_card", Card.class);
 
+    /** Closer than this a missing name tag means that the totem is gone. */
     private static final int TAG_RANGE = 24;
+    /** How far outside the ring it is still drawn, so that one finds the way back. */
+    private static final int BEYOND = 8;
     private final Map<Integer, PlacementState> tracked = new LinkedHashMap<>();
     private Mobs mobs;
     private Subscription demand;
@@ -297,7 +301,7 @@ public final class TotemOfCorruption implements Feature {
         } else card.clear();
 
         boolean ring = settings.get(RING), label = settings.get(LABEL);
-        if (state.visible && blocks <= TAG_RANGE && (ring || label)) {
+        if (state.visible && blocks <= radius() + BEYOND && (ring || label)) {
             String text = !label ? "" : time.isEmpty() ? who.isEmpty() ? "Totem" : who
                     : who.isEmpty() ? time : who + " · " + time;
             draw(new Drawing(seen.id(), seen.position(), seen.bottom(), seen.top(),

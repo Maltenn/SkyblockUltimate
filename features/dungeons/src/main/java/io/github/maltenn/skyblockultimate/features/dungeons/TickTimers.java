@@ -156,7 +156,7 @@ public final class TickTimers implements Feature {
         if (task != null) finish();
         if (!enabled(kind)) return;
         phase.start(kind, time.millis(), false);
-        if (kind == Kind.STORM) storm.start();
+        if (kind == Kind.STORM) storm.start(floor.equals("M7"));
         started();
         task = context.scheduler().every(1, this::tick);
         tick();
@@ -357,7 +357,7 @@ public final class TickTimers implements Feature {
         body.add(Ui.meter(card.progress, soon ? Tone.WARNING : Tone.ACCENT));
         if (card.pillar != null) body.add(Ui.row("Purple pillar", card.time(card.pillar), Tone.WARNING));
         if (card.lightning != null) {
-            body.add(Ui.row("Lightning", card.time(card.lightning), card.lightning <= 100 ? Tone.WARNING : Tone.NEUTRAL));
+            body.add(Ui.row("Lightning", card.lightning == 0 ? "any moment" : card.time(card.lightning), card.lightning <= 100 ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (card.crushes != null) {
             boolean last = card.crushes == 2;

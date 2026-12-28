@@ -52,7 +52,9 @@ final class BlockTable {
         add(rows, "Hard Stone", STONES, 50, 4, Category.STONE,
                 "stone", "black_terracotta", "gray_terracotta", "light_gray_terracotta", "light_gray_wool");
         // The grey blocks that are Mithril in the Dwarven Mines are plain rock here.
-        add(rows, "Hard Stone", HOLLOWS, 50, 4, Category.STONE, "brown_terracotta", "cyan_terracotta", "gray_wool");
+        add(rows, "Hard Stone", HOLLOWS, 50, 4, Category.STONE, "brown_terracotta", "gray_wool");
+        // Both wikis: the dark tunnel walls are twice as strong as the rest.
+        add(rows, "Hard Stone", HOLLOWS, 100, 4, Category.STONE, "cyan_terracotta");
         guess(rows, "Hard Stone", DWARVEN, 50, 4, Category.STONE, "stone");
         add(rows, "Tungsten", METALS, 5600, 9, Category.GLACITE_METAL, "clay", "cobblestone");
         add(rows, "Umber", METALS, 5600, 9, Category.GLACITE_METAL,

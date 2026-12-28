@@ -152,7 +152,9 @@ public final class Guides implements Feature, ModCommands.Command {
             if (key.feature().equals(context.featureId())) open();
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), GuidePatterns.NPC,
-                said -> happened(Type.NPC, said.group("npc"))));
+                said -> {
+                    if (!GuidePatterns.notYet(state, said)) happened(Type.NPC, said.group("npc"));
+                }));
         event(GuidePatterns.SLAYER_STARTED, said -> "slayer_started");
         event(GuidePatterns.SLAYER_DONE, said -> {
             // A boss that died before the sidebar told of it was there all the same.

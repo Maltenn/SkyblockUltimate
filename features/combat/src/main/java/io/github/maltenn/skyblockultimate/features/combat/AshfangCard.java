@@ -39,7 +39,7 @@ record AshfangCard(long hp, long max, long seconds, long recallMs, long frozenMs
         var rows = new ArrayList<Element>();
         if (max > 0) rows.add(Ui.meter(Math.clamp((float) hp / max, 0f, 1f), Tone.DANGER));
         if (frozenMs > 0) rows.add(Ui.chip("Frozen " + decimal(Math.ceil(frozenMs / 100.) / 10) + "s left", Tone.DANGER));
-        if (recallMs >= 0) rows.add(Ui.row("Recall", recallMs == 0 ? "now" : "in " + decimal(recallMs / 1000.) + "s",
+        if (recallMs >= 0) rows.add(Ui.row("Recall", recallMs == 0 ? "any moment" : "in " + decimal(recallMs / 1000.) + "s",
                 recallMs < 5000 ? Tone.WARNING : Tone.NEUTRAL));
         if (souls + delivered > 0) rows.add(Ui.row("Souls", (souls > 0 ? souls + " near" : "")
                 + (delivered > 0 ? (souls > 0 ? " · " : "") + delivered + " delivered" : "")));

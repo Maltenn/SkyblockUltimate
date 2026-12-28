@@ -122,7 +122,7 @@ class AbilityAreasTest {
         assertTrue(content(values).toString().contains("Gyro"));
         held.clear();
         feet = feet.add(3, 0, 0);
-        now = now.plusMillis(4500);
+        now = now.plusMillis(4000);
         game.ticks(2);
         var veil = game.services().renderLimits().current().local().particles().iterator().next();
         assertTrue(veil.center().distanceTo(feet) < .25, "Follows you, so the wand next to you keeps its flames");
@@ -133,7 +133,7 @@ class AbilityAreasTest {
         now = now.plusMillis(1000);
         game.ticks(3);
         empty();
-        assertEquals(List.of(Map.of("seconds", 5.5)), ends);
+        assertEquals(List.of(Map.of("seconds", 5.0)), ends);
         assertTrue(values.get(FireFreeze.PHASE).isEmpty());
     }
 
@@ -210,19 +210,19 @@ class AbilityAreasTest {
     void coveredManaLineKeepsEstimateAndSamplesEverySecondTick() {
         int idle = game.kernel().scheduler().pending();
         click("FIRE_VEIL_WAND");
-        assertEquals(55L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
+        assertEquals(50L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
         now = now.plusMillis(2000);
         game.ticks(1);
-        assertEquals(55L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
+        assertEquals(50L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
         game.ticks(1);
-        assertEquals(35L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
+        assertEquals(30L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
         assertFalse(values.get(FIRE_VEIL_CONFIRMED).orElseThrow());
         assertTrue(content(values).toString().contains("~"));
         settings.set(CARD, false);
         assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY, content(values));
         settings.set(VEIL_COLOR, "80112233");
         assertEquals(0x40112233, first().argb());
-        now = now.plusMillis(3500);
+        now = now.plusMillis(3000);
         game.ticks(1);
         empty();
         assertTrue(casts.isEmpty());

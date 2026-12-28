@@ -70,7 +70,7 @@ class BossGuideTest {
         board("F1", "2m 0s");
         game.accept(chat(BONZO));
         pass(1.5);
-        assertEquals("Bonzo in 10s", next());
+        assertEquals("Bonzo within 10s", next());
         pass(10.5);
         assertEquals("Kill Bonzo", next());
         assertTrue(detail("He comes back once"));
@@ -79,7 +79,7 @@ class BossGuideTest {
         assertEquals("", next(), "nothing to hit");
         game.accept(chat("[BOSS] Bonzo: Oh I'm dead!"));
         pass(1.2);
-        assertEquals("Bonzo in 3s", next());
+        assertEquals("Bonzo within 3s", next());
         pass(4);
         assertEquals("Kill Bonzo again", next());
         game.accept(chat(SplitCues.END.examples().getFirst()));
@@ -102,7 +102,7 @@ class BossGuideTest {
             game.accept(chat("[BOSS] Scarf: Those toys are not strong enough I see."));
             game.accept(chat("[BOSS] Scarf: Don't get too excited though."));
             pass(3);
-            assertEquals("Scarf in 4s", next());
+            assertEquals("Scarf within 4s", next());
             pass(5);
             assertEquals(master ? "Kill 4 undead, then Scarf" : "Priest first, then Scarf", next());
             game.accept(chat(SplitCues.END.examples().getFirst()));
@@ -121,7 +121,7 @@ class BossGuideTest {
         assertTrue(detail("1 s sooner"));
         game.accept(chat("[BOSS] Sadan: ENOUGH!"));
         pass(3);
-        assertEquals("Giants in 5s", next());
+        assertEquals("Giants within 5s", next());
         settings.set(BossGuide.COUNTDOWN, false);
         pass(1);
         assertEquals("", next());
@@ -143,7 +143,7 @@ class BossGuideTest {
         game.accept(chat(SADAN));
         game.accept(chat("[BOSS] Sadan: You did it. I understand now, you have earned my respect."));
         pass(2);
-        assertEquals("Sadan in 10s", next());
+        assertEquals("Sadan within 10s", next());
         assertTrue(detail("Whoever falls in the hole kills you too"));
         pass(11);
         assertEquals("Kill Sadan", next());
@@ -217,7 +217,7 @@ class BossGuideTest {
         assertTrue(values.get(BossGuide.ABILITY).isEmpty(), "not while clearing");
         game.accept(chat(BONZO));
         pass(5);
-        assertEquals("Bonzo in 7s", next(), "not before he can be hit");
+        assertEquals("Bonzo within 7s", next(), "not before he can be hit");
         pass(7.5);
         assertEquals("Use Ragnarok", next());
         pass(8);
