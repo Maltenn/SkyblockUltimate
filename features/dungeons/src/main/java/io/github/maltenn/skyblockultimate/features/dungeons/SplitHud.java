@@ -37,18 +37,18 @@ final class SplitHud {
 
     record Row(String name, long time, long best, long cumulative, long bestTotal) {
         Element detail() {
-            return Ui.row(name + "  " + format(time) + " / " + format(best),
-                    format(cumulative) + " / " + format(bestTotal));
+            return Ui.columns(name, Ui.value(format(time)), Ui.value(format(best)), Ui.value(format(cumulative)),
+                    Ui.value(format(bestTotal)));
         }
 
         Element compact(boolean live) {
-            if (best == 0 || (!live && time == 0)) {
-                return Ui.row(name, live && time == 0 ? "0.00s" : format(time));
-            }
+            Element now = Ui.value(live && time == 0 ? "0.00s" : format(time));
+            if (best == 0 || (!live && time == 0)) return Ui.columns(name, now, Ui.value("–"));
             long difference = time - best;
-            return Ui.row(live ? name + "  " + (time == 0 ? "0.00s" : format(time)) : name,
-                    SplitTime.signed(difference, true, "−") + "s vs best",
-                    difference < 0 ? Tone.SUCCESS : difference > 0 ? Tone.DANGER : Tone.NEUTRAL);
+            String text = SplitTime.signed(difference, true, "−") + "s";
+            Tone tone = difference < 0 ? Tone.SUCCESS : difference > 0 ? Tone.DANGER : Tone.NEUTRAL;
+            // How the running split goes is what the player looks for.
+            return Ui.columns(name, now, live ? Ui.key(text, tone) : Ui.value(text, tone));
         }
     }
 
@@ -56,22 +56,24 @@ final class SplitHud {
         /** Live split, the finished ones and the next. The details table replaces them, so no split shows twice. */
         Element card(boolean expanded) {
             Row live = rows.get(current);
-            if (expanded) return Ui.card(live.compact(true), group(details()), Ui.row("Sum of best", format(sum)));
+            if (expanded) {
+                return Ui.card(Ui.columnNames("time", "best", "total", "best total"), group(details()),
+                        Ui.row("Sum of best", format(sum)));
+            }
             List<Element> summary = new ArrayList<>();
             for (int i = 0; i < current; i++) {
                 summary.add(kept(COMPACT, rows.get(i), row -> row.compact(false)));
             }
             if (current + 1 < rows.size()) {
                 Row next = rows.get(current + 1);
-                summary.add(Ui.row("Next · " + next.name(), "best " + format(next.best())));
+                summary.add(Ui.columns("Next, " + next.name(), Ui.value("–"), Ui.value("best " + format(next.best()))));
             }
-            return Ui.card(live.compact(true), group(summary));
+            return Ui.card(Ui.columnNames("time", "to best"), live.compact(true), group(summary));
         }
 
         private List<Element> details() {
             Row live = rows.get(current);
             List<Element> details = new ArrayList<>();
-            details.add(Ui.row("Split / best", "Total / best"));
             for (int i = 0; i < rows.size(); i++) {
                 details.add(i == current ? live.detail() : kept(DETAIL, rows.get(i), Row::detail));
             }

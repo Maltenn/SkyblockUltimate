@@ -36,7 +36,7 @@ class FortuneCardsTest {
         for (String crop : FortuneRead.CROPS) assertTrue(panel.contains(crop));
         assertTrue(panel.indexOf("Potato") < panel.indexOf("Wheat"));
         assertTrue(panel.indexOf("Wheat") < panel.indexOf("Sunflower"));
-        assertTrue(panel.contains(Ui.row("Wheat", "564", Tone.ACCENT).toString()));
+        assertTrue(panel.contains(Ui.keyRow("Wheat", "564").toString()));
         assertTrue(panel.contains("Farming Fortune"));
     }
 }

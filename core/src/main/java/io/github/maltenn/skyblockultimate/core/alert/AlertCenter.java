@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.alert;
 
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -49,6 +50,14 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     public static final Id WIDGET = Id.of("sbu.alert");
     /** Chat lines from the mod start with this, so players can tell them from the server's. */
     public static final String CHAT_PREFIX = "[SBU] ";
+    /**
+     * Small notices, the cards at the top right. Off, in every look (Marc, round 17): the same news is then one
+     * quiet line in chat, unless chat has it already. What the player asked a card for by name, such as a rule of
+     * their own, shows either way.
+     */
+    public static final Setting<Boolean> CARDS = Setting.toggle("appearance.notices.show", false);
+    /** What a small notice looks like: a card with its picture, or a block that unrolls from the edge. */
+    public static final Setting<String> DESIGN = Setting.choice("appearance.notices.design", "card", "card", "unroll").onlyIf(CARDS);
     private static final int MAX_TEXT = 120;
     /** A notice stays at least three seconds: it is at the edge of the screen, so it takes longer to notice. */
     private static final int NOTICE_TICKS = 60;
@@ -140,7 +149,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
                 .build());
         Subscription cards = hud.add(HudWidget.builder("sbu.alert.toast").show(Show.ALWAYS)
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8))
-                .content(AlertCenter::cards)
+                .content(this::cards)
                 .preview(SLOTS.getFirst(), new ToastStack.Card("minecraft:chest", "Inventory full", "Your sacks still have room", 1, ToastStack.STEPS))
                 .build());
         return () -> {
@@ -153,18 +162,20 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     /** Between two pieces of news: they are separate cards. */
     private static final int NOTICE_GAP = 4;
 
-    private static Element cards(ValueReader values) {
-        List<Element> cards = new ArrayList<>();
+    private Element cards(ValueReader values) {
+        List<ToastStack.Card> cards = new ArrayList<>();
         for (var slot : SLOTS) {
-            values.get(slot).ifPresent(card -> {
-                cards.add(notice(card));
-            });
+            values.get(slot).ifPresent(cards::add);
         }
-        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, NOTICE_GAP, Align.STRETCH);
+        if (cards.isEmpty()) {
+            return Element.EMPTY;
+        }
+        return unroll.getAsBoolean() ? NewsRoll.blocks(cards)
+                : new Element.Flow(false, cards.stream().map(AlertCenter::notice).toList(), NOTICE_GAP, Align.STRETCH);
     }
 
     /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
-    private static Element notice(ToastStack.Card card) {
+    static Element notice(ToastStack.Card card) {
         Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
         Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));
@@ -287,11 +298,15 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     private void tellHeld(List<HeldNews.Piece> news) {
         news.forEach(piece -> log.add(piece.feature(), "notice", piece.words()));
         String words = HeldNews.words(news);
-        say(HeldNews.TITLE + ": " + words);
-        startExpiry();
         output.notice(HeldNews.TITLE + " · " + words);
-        stack.offer(tick, "minecraft:clock", HeldNews.TITLE, words, HeldNews.TICKS);
-        publishCards();
+        if (shows.getAsBoolean()) {
+            say(HeldNews.TITLE + ": " + words);
+            startExpiry();
+            stack.offer(tick, "minecraft:clock", HeldNews.TITLE, words, HeldNews.TICKS);
+            publishCards();
+        } else {
+            inChat(HeldNews.TITLE + ": " + words);
+        }
         news.stream().filter(HeldNews.Piece::sound).findFirst()
                 .ifPresent(piece -> play(piece.feature(), SoundChoice.of(Sound.BELL)));
     }
@@ -309,6 +324,18 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     @Override
     public void notice(String itemId, String text, double seconds) {
         thread.check("Alerts.notice");
+        if (shows.getAsBoolean()) {
+            card(itemId, text, seconds);
+            return;
+        }
+        log.add(speaker, "notice", limit(text));
+        output.notice(limit(text));
+        inChat(limit(text));
+    }
+
+    /** A small notice the player asked for by name, in a rule of their own: it shows whatever {@link #CARDS} says. */
+    public void card(String itemId, String text, double seconds) {
+        thread.check("Alerts.card");
         log.add(speaker, "notice", limit(text));
         say(text);
         startExpiry();
@@ -318,6 +345,44 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
         stack.offer(tick, picture(itemId), split < 0 ? shown : shown.substring(0, split),
                 split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
         publishCards();
+    }
+
+    private BooleanSupplier shows = () -> true;
+    private BooleanSupplier unroll = () -> false;
+
+    /** Whether small notices show, and whether they unroll; until this is set they show as cards. */
+    public void setNotices(BooleanSupplier shown, BooleanSupplier unrolling) {
+        shows = Objects.requireNonNull(shown);
+        unroll = Objects.requireNonNull(unrolling);
+    }
+
+    private final ToldInChat told = new ToldInChat();
+    private final List<ChatLine> untold = new ArrayList<>();
+
+    /** A line of the server that the player sees in chat now. */
+    public void heard(String line) {
+        told.server(line);
+    }
+
+    /**
+     * News as a quiet chat line. It waits for the end of the tick: a feature often writes a line of its own right
+     * after, and one of the two is enough.
+     */
+    private void inChat(String text) {
+        if (untold.isEmpty()) {
+            scheduler.after(1, this::tellInChat);
+        }
+        untold.add(new ChatLine(speaker, "", text, "", "", ""));
+    }
+
+    private void tellInChat() {
+        List<ChatLine> lines = List.copyOf(untold);
+        untold.clear();
+        for (ChatLine line : lines) {
+            if (told.news(line.feature(), line.text())) {
+                output.news(line);
+            }
+        }
     }
 
     /** Every piece of news has a picture: its own, else the one of the card it comes from, else a bell. */
@@ -358,12 +423,12 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
             if (idleSince != 0) {
                 tick += (System.nanoTime() - idleSince) / 50_000_000;
             }
-            expiry = scheduler.every(5, this::expire);
+            expiry = scheduler.every(ToastStack.EVERY, this::expire);
         }
     }
 
     private void expire() {
-        tick += 5;
+        tick += ToastStack.EVERY;
         nextLine();
         stack.advance(tick);
         publishCards();
@@ -445,6 +510,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     private void write(String rule, String text, String hover, String button, String command) {
         thread.check("Alerts.chat");
         log.add(speaker, "chat", limit(text));
+        told.own(speaker, text);
         output.write(new ChatLine(speaker, rule, text, hover, button, command));
     }
 

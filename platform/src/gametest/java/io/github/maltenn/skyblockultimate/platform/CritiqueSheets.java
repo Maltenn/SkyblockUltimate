@@ -2,29 +2,37 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Kind;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.world.IslandNames;
 import io.github.maltenn.skyblockultimate.core.world.RouteNames;
 import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
 import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
 import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
@@ -101,6 +109,11 @@ final class CritiqueSheets {
         for (String each : Looks.LEVELS) {
             wear(each);
             screen("title", () -> new TitleScreen(false));
+            with(Appearance.VANILLA_MENUS, true, () -> {
+                for (String design : List.of("row", "words")) {
+                    with(Appearance.TITLE_BUTTONS, design, () -> screen("title-" + design, () -> new TitleScreen(false)));
+                }
+            });
             screen("worlds", () -> new SelectWorldScreen(new TitleScreen(false)));
             screen("servers", () -> new JoinMultiplayerScreen(new TitleScreen(false)));
             screen("disconnected", () -> new DisconnectedScreen(new TitleScreen(false),
@@ -110,6 +123,13 @@ final class CritiqueSheets {
         new GameScreenSheet(context, scale).title();
         context.setScreen(() -> new TitleScreen(false));
         context.waitTicks(5);
+    }
+
+    /** A picture with one setting changed. */
+    private <T> void with(Setting<T> setting, T value, Runnable pictures) {
+        context.runOnClient(client -> mod.kernel().settings().override(setting, value));
+        pictures.run();
+        context.runOnClient(client -> mod.kernel().settings().clearOverride(setting));
     }
 
     void world(TestSingleplayerContext world) {
@@ -139,8 +159,31 @@ final class CritiqueSheets {
             wear(each);
             number = taken.get(each);
         });
+        colorSets(world);
         wear("overhaul");
         new GameScreenSheet(context, scale).world(world);
+    }
+
+    /** The color sets that turn the panels too, on what a player sees most. */
+    private void colorSets(TestSingleplayerContext world) {
+        var settings = mod.kernel().settings();
+        for (String each : List.of("overhaul", "lite")) {
+            for (String set : List.of("tide", "moss", "graphite")) {
+                wear(each);
+                look = each + "-" + set;
+                context.runOnClient(client -> settings.override(Appearance.ACCENT, set));
+                context.waitTicks(10);
+                SbuClientGameTest.clearToasts(context);
+                shot("hud");
+                world.getServer().runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
+                screen("inventory", () -> new InventoryScreen(Minecraft.getInstance().player));
+                screen("pause", () -> new PauseScreen(true));
+                screen("sound", () -> new SoundOptionsScreen(null, Minecraft.getInstance().options));
+                context.setScreen(() -> null);
+                context.waitTicks(3);
+            }
+        }
+        context.runOnClient(client -> settings.clearOverride(Appearance.ACCENT));
     }
 
     private void hud(TestSingleplayerContext world) {
@@ -175,20 +218,42 @@ final class CritiqueSheets {
         context.waitTicks(10);
         SbuClientGameTest.clearToasts(context);
         shot("hud");
-        context.runOnClient(client -> {
-            var alerts = mod.services().alerts();
-            alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
-            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
-            alerts.forFeature(Id.of("everyday.bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+        rhythm(io.github.maltenn.skyblockultimate.platform.ui.Appearance.HUD_RHYTHM, "free", "docked", "hud-free");
+        rhythm(io.github.maltenn.skyblockultimate.platform.ui.Appearance.CARD_SIZE, 80L, 100L, "hud-smaller");
+        bars(server);
+        seasons();
+        drop();
+        with(VanillaStyle.BOSS_BAR, true, () -> with(VanillaStyle.BOSS_BAR_DESIGN, "inside", () -> {
+            context.waitTicks(6);
+            shot("boss-inside");
+        }));
+        with(AlertCenter.CARDS, true, () -> {
+            context.runOnClient(client -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6));
+            news();
+            shot("alerts");
+            context.waitTicks(130);
+            with(AlertCenter.DESIGN, "unroll", () -> {
+                news();
+                context.waitTicks(8);
+                shot("alerts-unroll");
+                context.waitTicks(130);
+            });
         });
-        context.waitTicks(8);
-        shot("alerts");
-        context.waitTicks(130);
+        news(); // as it is by default: a quiet line in chat
+        shot("alerts-chat");
 
         var fakes = context.computeOnClient(SbuClientGameTest::addTabEntries);
         context.getInput().holdKey(options -> options.keyPlayerList);
         context.waitTicks(6);
         shot("tab");
+        with(VanillaStyle.TAB_LIST, true, () -> {
+            for (String design : List.of("strip", "numbers")) {
+                with(VanillaStyle.TAB_DESIGN, design, () -> {
+                    context.waitTicks(10);
+                    shot("tab-" + design);
+                });
+            }
+        });
         ownTabList();
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
@@ -204,13 +269,141 @@ final class CritiqueSheets {
         shot("chat");
         context.setScreen(() -> null);
         movedParts(server);
+        nextStep();
         marks(server);
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
     }
 
-    /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. */
+    /** The HUD with another setting, and back. */
+    private <T> void rhythm(io.github.maltenn.skyblockultimate.api.setting.Setting<T> setting, T value, T usual, String name) {
+        context.runOnClient(client -> mod.kernel().settings().set(setting, value));
+        context.waitTicks(10);
+        shot(name);
+        context.runOnClient(client -> mod.kernel().settings().set(setting, usual));
+        context.waitTicks(10);
+    }
+
+    /** Round 17: a filled hotbar under the bars, then a level up and a best hit on the way in and at rest. */
+    private void bars(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        List<String> slots = List.of("hotbar.0 with minecraft:diamond_sword[enchantment_glint_override=true]",
+                "hotbar.1 with minecraft:bow[damage=200]", "hotbar.2 with minecraft:golden_carrot 12",
+                "hotbar.4 with minecraft:ender_pearl 16", "hotbar.8 with minecraft:nether_star",
+                "weapon.offhand with minecraft:shield[damage=90]");
+        slots.forEach(slot -> server.runCommand("item replace entity @a " + slot));
+        server.runCommand("xp set @a 37 levels");
+        server.runCommand("xp set @a 60 points");
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(2));
+        context.waitTicks(20);
+        shot("bars");
+        var clock = context.computeOnClient(client -> mod.hud().clock());
+        try {
+            context.runOnClient(client -> {
+                clock.hold(true);
+                mod.services().moments().show(new Moment(Kind.LEVEL_UP, "Farming", "49", "50"));
+                mod.services().moments().show(new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M"));
+            });
+            context.waitTicks(3);
+            int at = 0;
+            for (int age : new int[] {250, 400, 550, 1500}) {
+                for (; at < age; at += 50) context.runOnClient(client -> clock.advanceMillis(50));
+                context.waitTicks(3);
+                shot("moments-" + age);
+            }
+        } finally {
+            context.runOnClient(client -> clock.hold(false));
+        }
+        context.waitTicks(40);
+        slots.forEach(slot -> server.runCommand("item replace entity @a " + slot.substring(0, slot.indexOf(' '))
+                + " with minecraft:air"));
+        server.runCommand("xp set @a 0 levels");
+        server.runCommand("xp set @a 0 points");
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.waitTicks(5);
+    }
+
+    private void news() {
+        context.runOnClient(client -> {
+            var alerts = mod.services().alerts();
+            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
+            alerts.forFeature(Id.of("everyday.bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+        });
+        context.waitTicks(8);
+    }
+
+    /** The Next step of a dungeon in its four styles, and what stands under the crosshair. */
+    private void nextStep() {
+        int[] down = {8, 76, 108, 152};
+        var shown = context.computeOnClient(client -> {
+            var hud = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.hud.Hud.class);
+            var out = new java.util.ArrayList<io.github.maltenn.skyblockultimate.api.event.Subscription>();
+            var samples = io.github.maltenn.skyblockultimate.features.dungeons.DungeonCopilot.samples();
+            for (int i = 0; i < samples.size(); i++) {
+                var sample = samples.get(i);
+                var at = i < down.length ? io.github.maltenn.skyblockultimate.api.hud.Placement.screen(Anchor.TOP_CENTER, 0, down[i])
+                        : new io.github.maltenn.skyblockultimate.api.hud.Placement(io.github.maltenn.skyblockultimate.api.hud.Placement.Target.SCREEN,
+                                Anchor.CENTER, Anchor.TOP_CENTER, 0, 15, 1);
+                out.add(hud.add(io.github.maltenn.skyblockultimate.api.hud.HudWidget.builder("gametest.next_" + i).name("Next " + i)
+                        .placement(at).show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS).content(v -> sample).build()));
+            }
+            mod.hud().runtime().preview(Set.of());
+            return out;
+        });
+        context.waitTicks(20);
+        shot("next-step");
+        context.runOnClient(client -> {
+            shown.forEach(io.github.maltenn.skyblockultimate.api.event.Subscription::close);
+            mod.hud().runtime().preview(EVERYTHING ? Set.copyOf(mod.hud().runtime().widgets()) : Set.copyOf(SCENE));
+        });
+    }
+
+    /** The card edges on each holiday. */
+    private void seasons() {
+        var settings = mod.kernel().settings();
+        for (String day : List.of("2026-12-24", "2026-10-31", "2027-03-28")) {
+            context.runOnClient(client -> {
+                HudHost.today = () -> java.time.LocalDate.parse(day);
+                settings.override(Appearance.SEASON, true);
+                mod.hud().dressForToday();
+            });
+            context.waitTicks(4);
+            shot("season-" + day.substring(5, 7));
+        }
+        context.runOnClient(client -> {
+            HudHost.today = java.time.LocalDate::now;
+            settings.override(Appearance.SEASON, false);
+            mod.hud().dressForToday();
+        });
+    }
+
+    /** The unlock moment of the collection log, at rest among the cards. */
+    private void drop() {
+        Id banner = Id.of("everyday.collection_banner");
+        var settings = mod.kernel().settings();
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, true);
+            mod.kernel().features().refresh();
+            var hud = mod.hud().runtime();
+            mod.hud().layout().put(null, banner, hud.defaultLayout(banner));
+            var shown = new java.util.HashSet<>(EVERYTHING ? hud.widgets() : SCENE);
+            shown.add(banner);
+            hud.preview(shown);
+            hud.wake();
+        });
+        context.waitTicks(6);
+        shot("drop");
+        context.runOnClient(client -> {
+            settings.override(Appearance.REDUCE_MOTION, false);
+            var hud = mod.hud().runtime();
+            if (!EVERYTHING) mod.hud().layout().put(null, banner, hud.defaultLayout(banner).withHidden(true));
+            hud.preview(EVERYTHING ? Set.copyOf(hud.widgets()) : Set.copyOf(SCENE));
+            hud.wake();
+        });
+        context.waitTicks(4);
+    }
+
+    /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. Guide lines over walked and unwalked ground, and a beam. */
     private void marks(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
         server.runCommand("execute as @p at @s rotated as @s run tp @s ~ ~ ~ 0 12");
         server.runCommand("execute at @p run summon item ~-2 ~1 ~5 {Item:{id:\"minecraft:cod\",count:3},NoGravity:1b,Tags:[\"crit\"]}");
@@ -234,6 +427,19 @@ final class CritiqueSheets {
                 shapes.add(new Shape.Outline(Box.block(x, y, z), color, false, false));
                 shapes.add(new Shape.Label(new Vec3(x + .5, y + 1.25, z + .5), i == 0 ? "<5s" : "3s", color, false, false));
             }
+            for (int side = 0; side < 3; side++) {
+                var ground = new io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground[] {
+                        io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.WALKED,
+                        io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.MAPPED,
+                        io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.LEAP}[side];
+                for (int i = 0; i < 14; i++) {
+                    double x = feet.x - 1.6 + side * 1.6;
+                    shapes.add(new Shape.Line(new Vec3(x, feet.y + .6, feet.z + 1 + i), new Vec3(x, feet.y + .6, feet.z + 2 + i),
+                            ground == io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.LEAP ? 0x805B8CFF : 0xFF5B8CFF, false, ground));
+                }
+            }
+            shapes.add(new Shape.Beam(new Vec3(feet.x + 7, feet.y, feet.z + 14), 0xFF8F88FF));
+            shapes.add(new Shape.Label(new Vec3(feet.x + 7, feet.y + 1.8, feet.z + 14), "Fairy Soul 12", 0xFF8F88FF, true, true));
             return mod.kernel().services().get(WorldShapes.class).add(shapes);
         });
         // This world is no SkyBlock server, and the picture is of the marks alone.
@@ -435,6 +641,18 @@ final class CritiqueSheets {
     private void ours() {
         screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
         screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
+        // A new player's preset with one area on its own and some changes, so that every button of the choice is there.
+        context.runOnClient(client -> {
+            mod.kernel().presets().pick("everything");
+            mod.kernel().presets().pick("garden", "minimal");
+            mod.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.enabled", true), true);
+        });
+        screen("settings-presets", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
+        context.runOnClient(client -> {
+            mod.kernel().settings().reset(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.enabled", true));
+            mod.kernel().presets().pick("garden", "everything");
+            mod.kernel().presets().pick("balanced");
+        });
         screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
         // The pointer on a line that is cut shows all of it.
         context.getInput().setCursorPos(610, 418);
@@ -455,6 +673,11 @@ final class CritiqueSheets {
         screen("settings-long", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ragnarock"));
         screen("settings-long-names", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ghosts"));
         screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
+        with(SettingsPage.ROWS, "block", () -> {
+            screen("settings-block", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+            screen("settings-block-many", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.chat_filter"));
+            screen("settings-block-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
+        });
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
         // The sheets' own pictures so far; the grid needs a moment to load them.

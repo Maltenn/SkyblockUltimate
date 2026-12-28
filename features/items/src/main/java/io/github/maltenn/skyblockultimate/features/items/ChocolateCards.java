@@ -88,9 +88,9 @@ final class ChocolateCards {
         wallet.filter(w -> p.readable()).ifPresent(w -> {
             long buys = row.buys(w);
             if (buys == 0) lines.add(Ui.row("Affordable", w.rate().orElse(0) > 0
-                    ? "in " + row.affordability(w) : row.affordability(w), Tone.INFO));
+                    ? "in " + row.affordability(w) : row.affordability(w)));
             else {
-                lines.add(Ui.row("Enough for", "×" + shortNumber(buys), Tone.INFO));
+                lines.add(Ui.row("Enough for", "×" + shortNumber(buys)));
             }
         });
         var best = ranking.best().orElse(null);

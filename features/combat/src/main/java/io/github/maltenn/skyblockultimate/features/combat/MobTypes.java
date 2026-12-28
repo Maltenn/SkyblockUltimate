@@ -16,7 +16,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -266,7 +265,7 @@ public final class MobTypes implements Feature {
         for (String name : names.get().split(", ")) {
             var type = MobType.valueOf(name.toUpperCase(Locale.ROOT));
             String advice = type.enchant().orElse("No enchantment");
-            rows.add(open.contains(type) ? Ui.row(name, advice + " · new", Tone.INFO) : Ui.row(name, advice));
+            rows.add(open.contains(type) ? Ui.row(name, advice + " · new") : Ui.row(name, advice));
         }
         return Ui.card(Ui.header(target == null ? values.get(MobHealth.TARGET_NAME).orElse("Mob types") : target), rows);
     }

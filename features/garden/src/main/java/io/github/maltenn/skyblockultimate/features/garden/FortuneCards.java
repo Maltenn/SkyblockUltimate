@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -32,9 +33,7 @@ final class FortuneCards {
     }
 
     private static String age(long seconds) {
-        if (seconds >= 86400) return seconds / 86400 + "d";
-        if (seconds >= 3600) return seconds / 3600 + "h";
-        return seconds >= 60 ? seconds / 60 + "m" : seconds + "s";
+        return SkyblockCalendar.rough(seconds);
     }
 
     static Element hud(Card card, boolean garden, boolean expanded) {
@@ -96,8 +95,8 @@ final class FortuneCards {
         totals.sort(Map.Entry.<String, Double>comparingByValue().reversed());
         var rows = new ArrayList<Element>();
         for (var entry : totals) {
-            rows.add(Ui.row(entry.getKey(), number(entry.getValue()),
-                    entry.getKey().equals(current) ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(entry.getKey().equals(current) ? Ui.keyRow(entry.getKey(), number(entry.getValue()))
+                    : Ui.row(entry.getKey(), number(entry.getValue())));
         }
         return Ui.card(Ui.header("Farming Fortune"), rows);
     }

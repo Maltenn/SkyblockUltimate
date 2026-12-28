@@ -1,0 +1,34 @@
+{
+  "area": "mining",
+  "minimal": {
+    "settings": {
+      "mining.spread_map.enabled": false,
+      "mining.area_walls.enabled": false,
+      "mining.treasure_chests.enabled": false,
+      "mining.hotm_cost.enabled": false,
+      "mining.forge_timing.enabled": false,
+      "mining.precision_target.enabled": false,
+      "mining.commission_menu.enabled": false
+    },
+    "cards": {
+      "mining.hollows_map": false,
+      "mining.tunnels_map": false,
+      "mining.monolith": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "mining.hollows_veins.enabled": true,
+      "mining.area_walls.names": true,
+      "mining.fossil_solver.shade": true
+    },
+    "cards": {
+      "mining.corpse_profit": true,
+      "mining.fossil_profit": true,
+      "mining.gem_profit": true,
+      "mining.flowstate": true,
+      "mining.nucleus_profit": true,
+      "mining.chest_loot": true
+    }
+  }
+}

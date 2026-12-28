@@ -345,7 +345,7 @@ public final class MiningHud implements Feature {
                 rows.add(Ui.meter((float) percent / 100, percent >= 90 ? tone : Tone.ACCENT));
                 if (state.equals("stale")) {
                     long age = values.get(Mineshafts.AGE).orElse(0L);
-                    String seen = age >= 3600 ? age / 3600 + "h" : age >= 60 ? age / 60 + "m" : age + "s";
+                    String seen = SkyblockCalendar.rough(age);
                     rows.add(Ui.hint("Pity seen " + seen + " ago"));
                 } else values.get(Mineshafts.CHANCE).ifPresent(chance -> {
                     String odds = "1/" + Double.toString(chance).replaceFirst("\\.0$", "")
@@ -451,7 +451,7 @@ public final class MiningHud implements Feature {
                     (values.get(DailyCommissions.PARTIAL).orElse(false) ? "at least " : "")
                             + values.get(DailyCommissions.COUNT).orElse(0L) + "/" + BonusDay.BONUS
                             + values.get(DailyCommissions.RESET).map(s -> " · resets in "
-                                    + (s >= 3_600 ? s / 3_600 + "h " : "") + s % 3_600 / 60 + "m").orElse(""))));
+                                    + (s < 60 ? "0m" : SkyblockCalendar.countdown(s / 60 * 60))).orElse(""))));
         }
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> {
             long rate = values.get(Commissions.PER_HOUR).orElse(0L);
@@ -470,7 +470,7 @@ public final class MiningHud implements Feature {
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
                 .filter(e -> !raffle || !e.equals("Raffle"))
                 .ifPresent(e -> rows.add(Ui.row(e,
-                values.get(MiningEvents.LEFT).map(s -> (s < 60 ? s + "s" : s / 60 + "m") + " left").orElse("Now"))));
+                values.get(MiningEvents.LEFT).map(s -> SkyblockCalendar.rough(s) + " left").orElse("Now"))));
         if (rows.isEmpty()) {
             return Element.EMPTY;
         }

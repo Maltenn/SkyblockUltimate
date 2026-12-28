@@ -1,0 +1,29 @@
+{
+  "area": "world",
+  "minimal": {
+    "settings": {
+      "world.glowing_mushrooms.enabled": false,
+      "world.rift_orbs.enabled": false,
+      "world.rift_creatures.enabled": false,
+      "world.teleport_pads.enabled": false,
+      "world.chat_coords.enabled": false
+    },
+    "cards": {
+      "world.warp_suggest": false,
+      "world.barn_clues": false
+    }
+  },
+  "everything": {
+    "settings": {
+      "world.diana_burrows.arrow_others": true,
+      "world.diana_lobby.sound": false
+    },
+    "cards": {
+      "world.diana_info": true,
+      "world.diana_loot": true,
+      "world.diana_mobs": true,
+      "world.diana_rates": true,
+      "world.rift_motes": true
+    }
+  }
+}

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -59,8 +60,7 @@ final class FarmStartCard {
                 : v.get(STOP_DISTANCE).map(d -> d + " m away").orElse("");
         v.get(STOP_PLOT).ifPresent(plot -> {
             long age = v.get(STOP_AGE).orElse(0L);
-            String elapsed = age >= 86400 ? age / 86400 + "d" : age >= 3600 ? age / 3600 + "h"
-                    : age >= 60 ? age / 60 + "m" : age + "s";
+            String elapsed = SkyblockCalendar.rough(age);
             rows.add(Ui.row("Last stop", plot + (trailing.equals("At start") ? " · " + v.get(STOP_DISTANCE).orElse(0L) + " m" : "")
                     + " · " + elapsed + " ago"));
         });

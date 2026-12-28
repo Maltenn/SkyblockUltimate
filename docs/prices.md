@@ -5109,7 +5109,7 @@ may still be locked. **Only what is ready** beside the sort button switches to *
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
 Iron"). Profit then compares with selling the materials that really go in. One more click, **With the Forge too**, also lists what
 the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts
-("First forge 2× Refined Diamond · 8h 0m each"). A part that can be crafted is never sent to the Forge. Free Forge slots
+("First forge 2× Refined Diamond · 8h each"). A part that can be crafted is never sent to the Forge. Free Forge slots
 and parts that cost coins to forge are not counted.
 A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
 "Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs

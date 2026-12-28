@@ -221,7 +221,7 @@ public final class TradeValue implements Feature {
         if (!uncertain && quote.percent().isPresent()) net += " (" + sign + Format.shortNumber(quote.percent().getAsDouble()) + "%)";
         boolean undecided = quote.partial() || (quote.net() >= 0 ? quote.you().uncertain() : quote.them().uncertain());
         // While something unknown could turn the trade around, the balance has no colour: the rows say what is missing.
-        Tone tone = undecided ? Tone.INFO : quote.net() >= 0 ? Tone.SUCCESS
+        Tone tone = undecided ? Tone.NEUTRAL : quote.net() >= 0 ? Tone.SUCCESS
                 : quote.bad(settings.get(MIN), settings.get(WARN)) ? Tone.DANGER : Tone.WARNING;
         var rows = new ArrayList<Element>();
         if (quote.partial()) rows.add(Ui.hint("Reading trade..."));

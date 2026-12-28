@@ -30,6 +30,16 @@ public interface WarpScreen {
         /** Words of the warps used last, newest first. */
         List<String> recent();
 
+        /** The id of the island the player is on, empty elsewhere. */
+        default String here() {
+            return "";
+        }
+
+        /** Where they look when the screen opens, in degrees clockwise from north; below 0 when unknown. */
+        default double facing() {
+            return -1;
+        }
+
         /** What stands in the search when the screen opens. */
         String search();
 

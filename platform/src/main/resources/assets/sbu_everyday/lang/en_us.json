@@ -563,6 +563,11 @@
   "skyblockultimate.choice.everyday.collection_log.banner.new": "New drops only",
   "skyblockultimate.choice.everyday.collection_log.banner.all": "Every rare drop",
   "skyblockultimate.choice.everyday.collection_log.banner.off": "Never",
+  "skyblockultimate.setting.everyday.collection_log.banner_look": "Look of the drop card",
+  "skyblockultimate.setting.everyday.collection_log.banner_look.desc": "Into its slot shows the log's row, and the item falls into place.",
+  "skyblockultimate.choice.everyday.collection_log.banner_look.look": "Look's own",
+  "skyblockultimate.choice.everyday.collection_log.banner_look.slot": "Into its slot",
+  "skyblockultimate.choice.everyday.collection_log.banner_look.card": "Card with details",
   "skyblockultimate.setting.everyday.collection_log.seconds": "Drop card stays, seconds",
   "skyblockultimate.setting.everyday.collection_log.sound": "Sound of the drop card",
   "skyblockultimate.setting.everyday.collection_log.sound.desc": "ping, bell, rare, level_up, huge or none. /sbu sound lists more.",
@@ -1241,5 +1246,12 @@
   "skyblockultimate.setting.everyday.skill_tracker.goal_notice.words": "skill goal target level done alert",
   "skyblockultimate.setting.everyday.skill_tracker.past_max": "Levels past the maximum",
   "skyblockultimate.setting.everyday.skill_tracker.past_max.desc": "Time to the next level also for maxed skills. Hypixel has no such levels.",
-  "skyblockultimate.setting.everyday.skill_tracker.past_max.words": "overflow skill xp level 60 maxed beyond cap"
+  "skyblockultimate.setting.everyday.skill_tracker.past_max.words": "overflow skill xp level 60 maxed beyond cap",
+  "skyblockultimate.feature.everyday.level_moment": "Level up moment",
+  "skyblockultimate.feature.everyday.level_moment.desc": "A new skill or SkyBlock level lifts out of the XP bar. The chat message stays.",
+  "skyblockultimate.feature.everyday.level_moment.words": "skill level up animation title celebration new level",
+  "skyblockultimate.setting.everyday.level_moment.look": "Style",
+  "skyblockultimate.setting.everyday.level_moment.look.desc": "Lift grows the new number out of the XP bar. Off shows nothing.",
+  "skyblockultimate.choice.everyday.level_moment.look.off": "Off",
+  "skyblockultimate.choice.everyday.level_moment.look.lift": "Lift"
 }

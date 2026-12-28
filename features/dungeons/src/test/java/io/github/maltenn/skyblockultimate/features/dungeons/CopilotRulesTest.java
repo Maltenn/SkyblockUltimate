@@ -28,6 +28,14 @@ class CopilotRulesTest implements ValueReader {
         return rule == null ? "" : rule.step(state).text();
     }
 
+    /** The state while the key guide says this. */
+    static CopilotState keys(String step, long keys) {
+        var now = new CopilotRulesTest();
+        now.data.put(DoorKeys.KEY_STEP, step);
+        now.data.put(DoorKeys.WITHER_KEYS, keys);
+        return CopilotState.read(now, new CopilotState.Options(true, true, true, false, true, 300, true, true, true), false, Set.of(), true, "", "");
+    }
+
     @Test void ready() {
         data.remove(DungeonRun.SECONDS);
         assertEquals("Ready up", line());

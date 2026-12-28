@@ -278,7 +278,7 @@ class GuardiansTest {
         game.ticks(60);
         assertEquals(1, done.size());
         settings.set(PROFESSOR, false);
-        card("Done", "0:03 · 0 revives");
+        card("Done", "3s · 0 revives");
         tags("﴾ The Professor 3M❤ ﴿");
         settings.set(PROFESSOR, true);
         card("Professor");

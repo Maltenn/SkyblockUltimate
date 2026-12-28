@@ -112,7 +112,7 @@ public final class Chips implements Feature {
                         affordable(c) ? Tone.SUCCESS : Tone.NEUTRAL)));
         // At its cap a chip needs copies of itself, not Sowdust.
         chips.stream().filter(Chip::capped).forEach(c -> rows.add(Ui.row(c.name() + " " + c.nextRarity(),
-                copies(c) + coins(c).map(n -> " · " + n).orElse(""), Tone.INFO)));
+                copies(c) + coins(c).map(n -> " · " + n).orElse(""))));
         if (rows.isEmpty()) return Element.EMPTY;
         var balance = values.get(SkyblockValues.SOWDUST);
         return Ui.card(balance.map(n -> Ui.header("Chips", Ui.chip(GardenHud.compact(n), Tone.ACCENT)))
@@ -124,7 +124,7 @@ public final class Chips implements Feature {
         if (chip.price().isPresent()) {
             long price = chip.price().getAsLong();
             rows.add(Ui.row("Level " + (chip.level() + 1), GardenHud.compact(price) + " Sowdust",
-                    affordable(chip) ? Tone.SUCCESS : Tone.ACCENT));
+                    affordable(chip) ? Tone.SUCCESS : Tone.NEUTRAL));
             var balance = values.get(SkyblockValues.SOWDUST);
             long missing = balance.map(n -> price - n).orElse(0L);
             if (missing > 0) {
@@ -134,7 +134,7 @@ public final class Chips implements Feature {
             }
         }
         if (chip.copies() > 0) {
-            rows.add(Ui.row(chip.nextRarity(), copies(chip), chip.capped() ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(chip.nextRarity(), copies(chip)));
             coins(chip).ifPresent(n -> rows.add(Ui.row("Bazaar", most(chip) + n)));
             String shop = chip.shop(chip.copies());
             if (!shop.isEmpty()) rows.add(Ui.row(shop.endsWith("Brass") ? "SkyMart" : "Anita", most(chip) + shop));

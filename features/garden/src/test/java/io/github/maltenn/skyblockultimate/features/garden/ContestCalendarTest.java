@@ -99,7 +99,7 @@ class ContestCalendarTest {
         assertEquals("Mushroom", values.get(ContestCalendar.CROPS).orElseThrow());
         assertEquals("Mushroom", values.get(ContestCalendar.BOOSTED).orElseThrow());
         String text = panel();
-        assertTrue(text.contains("boosted · in 2h 0m") && text.contains("Melon"), text);
+        assertTrue(text.contains("boosted · in 2h") && text.contains("Melon"), text);
         game.kernel().settings().set(ContestCalendar.MARKS, false);
         assertFalse(marked(4));
         game.kernel().settings().set(ContestCalendar.PANEL, false);

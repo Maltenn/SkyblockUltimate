@@ -275,6 +275,26 @@ class SettingMovesTest {
     }
 
     @Test
+    void whoWoreLiteGetsItsNewSurfacesOnce() {
+        String look = "\"appearance.look\":\"lite\"", done = ",\"appearance.look.pixels\":true";
+        String old = ",\"appearance.style.vanilla_menus\":false,\"appearance.surface.containers\":false,\"appearance.style.card_opacity\":85";
+        moves(look + old, look + ",\"appearance.style.card_opacity\":73" + done);
+        // The player's own numbers stay, and so does whatever was chosen since.
+        moves(look + ",\"appearance.surface.containers\":false,\"appearance.style.card_opacity\":60",
+                look + ",\"appearance.style.card_opacity\":60" + done);
+        moves(look + old + done, look + old + done);
+        moves("\"appearance.look\":\"classic\"" + old, "\"appearance.look\":\"classic\"" + old);
+        moves(old.substring(1), old.substring(1));
+    }
+
+    @Test
+    void aPackKeepsTheLiteItWasMadeWith() {
+        Map<String, JsonElement> pack = Map.of("appearance.look", new JsonPrimitive("lite"),
+                "appearance.surface.containers", new JsonPrimitive(false));
+        assertEquals(pack, SettingMoves.pack(pack));
+    }
+
+    @Test
     void twoSwitchesForTheTaskbarAreOne() {
         String on = "\"everyday.sounds.flash\":true";
         moves("\"everyday.party_full.flash\":true", on);

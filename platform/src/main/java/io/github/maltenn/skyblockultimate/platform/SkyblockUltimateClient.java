@@ -53,6 +53,7 @@ import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
@@ -135,9 +136,12 @@ import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.terrain.FarTerrainHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.WarpWipe;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
@@ -354,7 +358,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     recentProblems.add("settings", "persistence", problem);
                     LOG.warn("Skyblock Ultimate: {}", problem);
                 });
-        LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
+        Looks.underlay(kernel.settings());
+        SettingsPersistence.LoadResult loaded = settingsFile.load();
+        LOG.info("Skyblock Ultimate settings: {}", loaded);
+        // Whoever has a settings file or a HUD of their own keeps what they see; only a new player starts on Everything.
+        java.nio.file.Path hudFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve(HudHost.FILE_NAME);
+        kernel.presets().begin(loaded == SettingsPersistence.LoadResult.FRESH && !java.nio.file.Files.exists(hudFile)
+                && !java.nio.file.Files.exists(AtomicFiles.backupOf(hudFile)),
+                problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.Cosmetics.class, online.backend());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.backend());
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
@@ -383,10 +394,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // The HUD service must exist before features activate, since they add widgets to it.
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
+        kernel.presets().setLayout(hud.layout());
         hud.register();
         ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
+        WarpWipe.install(hud, session);
         ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
         Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());
@@ -410,6 +423,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> services.account(client.getUser().getProfileId()));
         hud.setParts(services.hudParts());
+        MomentLayer.register(hud, services.moments());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
@@ -497,7 +511,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
-                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion).register();
+                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion)
+                .guides(() -> kernel.settings().get(Appearance.GUIDE_LINE).equals("dots")).register();
         new FigureRenderer(services.figures(), () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.

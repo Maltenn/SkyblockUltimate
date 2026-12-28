@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -54,7 +55,7 @@ public final class CustomProfit implements Feature {
                     if (row.value > 0 && ++top > 5) continue;
                     lines.add(Ui.row(row.label(), row.shown()));
                 }
-                if (seconds > 0) lines.add(Ui.row("Active time", seconds / 60 + "m " + seconds % 60 + "s"));
+                if (seconds > 0) lines.add(Ui.row("Active time", SkyblockCalendar.countdown(seconds)));
             }
             return Ui.card(Ui.header(name, Ui.value(amount, coins < 0 ? Tone.DANGER : coins > 0 ? Tone.SUCCESS : Tone.NEUTRAL)), lines);
         }

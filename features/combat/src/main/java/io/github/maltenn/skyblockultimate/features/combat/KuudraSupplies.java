@@ -192,8 +192,7 @@ public final class KuudraSupplies implements Feature {
         }
         if (carrying) rows.add(Ui.line(cells ? "Carrying a Fuel Cell" : "Carrying a crate"));
         for (var time : times) {
-            rows.add(Ui.row(time.mine() ? "You" : time.player(), FightRecords.time(time.millis()),
-                    time.mine() ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(time.mine() ? "You" : time.player(), FightRecords.time(time.millis())));
         }
         return Ui.card(Ui.header(fuel ? "Fuel" : "Supplies", Ui.value(count, tone)), rows);
     }

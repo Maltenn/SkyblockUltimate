@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -65,9 +66,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
     }
 
     static String age(long millis) {
-        if (millis < 60000) return millis / 1000 + "s";
-        if (millis < 3600000) return millis / 60000 + "m";
-        return millis / 3600000 + "h";
+        return SkyblockCalendar.rough(millis / 1000);
     }
 
     static String number(long amount) {

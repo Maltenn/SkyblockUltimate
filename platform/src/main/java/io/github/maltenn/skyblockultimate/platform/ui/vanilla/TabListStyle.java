@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.domain.tab.TabFigures;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
@@ -22,6 +23,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * The tab list. Hypixel's usual list is sorted into two halves ({@link TabHalves}); any other
+ * The tab list. Hypixel's usual list is sorted into two halves ({@link TabHalves}), or drawn as a strip on
+ * the left ({@link TabStrip}) or as three numbers ({@link TabNumbers}), as the player chose; any other
  * structured list is one sheet (design-language.md 9.8): a {@code hud_background} sheet with
  * {@code radius_large}, centred 8 gp from the top, padded 8, with the HUD edge, highlight and grain
  * and no shadow. Hypixel's columns and grouping are kept: bold lines become Section headings in
@@ -85,6 +88,13 @@ public final class TabListStyle {
     }
 
     private static boolean drawing;
+    /** The design drawn last; another one than chosen when that one had no room. */
+    private static String drawnDesign = "halves";
+
+    /** The design the list was drawn in last, for the game test. */
+    public static String drawnDesign() {
+        return drawnDesign;
+    }
 
     /** Whether our list is asking for the rows right now; it draws the marks behind names itself. */
     public static boolean drawing() {
@@ -152,8 +162,8 @@ public final class TabListStyle {
         sheet = new TabSheet(catalog);
     }
 
-    /** Hypixel's list as last read: sorted, and each row worked out when it is first drawn. */
-    private record Read(long at, TabSheet.Plan plan, List<PlayerInfo> infos, Row[] rows, StyledText.Look look, int scale) {
+    /** Hypixel's list as last read: sorted, with its large numbers, and each row worked out when it is first drawn. */
+    private record Read(long at, TabSheet.Plan plan, List<TabFigures.Figure> figures, List<PlayerInfo> infos, Row[] rows, StyledText.Look look, int scale) {
     }
 
     enum Kind {
@@ -202,7 +212,12 @@ public final class TabListStyle {
             }
             graphics.pose().pushMatrix();
             try {
-                graphics.pose().translate(0, Motion.slide(there, Motion.SLIDE_MENU, Surfaces.pixel(VanillaStyle.theme())));
+                boolean pixel = Surfaces.pixel(VanillaStyle.theme());
+                if (VanillaStyle.choice(VanillaStyle.TAB_DESIGN).equals("strip")) {
+                    graphics.pose().translate(Motion.slide(there, TabStrip.SLIDE, pixel), 0);
+                } else {
+                    graphics.pose().translate(0, Motion.slide(there, Motion.SLIDE_MENU, pixel));
+                }
                 return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
             } finally {
                 graphics.pose().popMatrix();
@@ -370,19 +385,21 @@ public final class TabListStyle {
         long now = System.nanoTime();
         Read list = read;
         if (list == null || now - list.at() >= READ_NANOS || !list.look().equals(look) || list.scale() != UiFonts.guiScale()) {
-            var plan = sheet.plan(plain(overlay, infos));
+            List<String> lines = plain(overlay, infos);
+            var plan = sheet.plan(lines);
             if (plan.isEmpty()) {
                 read = null;
                 return false;
             }
             seen = plan.get();
             // With nothing chosen this is the same plan.
-            list = new Read(now, VanillaStyle.tabChoice().apply(seen), List.copyOf(infos), new Row[infos.size()], look,
+            TabSheet.Plan chosen = VanillaStyle.tabChoice().apply(seen);
+            list = new Read(now, chosen, TabFigures.pick(chosen, lines, TabNumbers.MOST), List.copyOf(infos), new Row[infos.size()], look,
                     UiFonts.guiScale());
             read = list;
         }
         Read shown = list;
-        return TabHalves.draw(graphics, shown.plan(), slot -> {
+        IntFunction<Row> rows = slot -> {
             Row row = shown.rows()[slot];
             if (row == null) {
                 PlayerInfo info = shown.infos().get(slot);
@@ -390,9 +407,84 @@ public final class TabListStyle {
                 shown.rows()[slot] = row;
             }
             return row;
-        }, screenWidth, theme, VanillaStyle.setting(VanillaStyle.TAB_NARROW),
-                "right".equals(VanillaStyle.choice(VanillaStyle.TAB_PLAYERS)),
-                VanillaStyle.tabChoice().hidden().contains(TabChoice.STRIP));
+        };
+        boolean narrow = VanillaStyle.setting(VanillaStyle.TAB_NARROW);
+        boolean bare = VanillaStyle.tabChoice().hidden().contains(TabChoice.STRIP);
+        String design = VanillaStyle.choice(VanillaStyle.TAB_DESIGN);
+        // A design without room for all of the list leaves it to the two halves, which hold the most.
+        if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(),
+                        theme, narrow, bare)
+                || design.equals("numbers") && TabNumbers.draw(graphics, shown.plan(), shown.figures(), rows, screenWidth,
+                        graphics.guiHeight(), theme, narrow, bare)) {
+            drawnDesign = design;
+            return true;
+        }
+        drawnDesign = "halves";
+        return TabHalves.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(), theme, narrow,
+                "right".equals(VanillaStyle.choice(VanillaStyle.TAB_PLAYERS)), bare);
+    }
+
+    // ---- the setup tour's sample ----------------------------------------------------------------
+
+    /** The four columns of a Garden list with made-up names and numbers, as Hypixel sends them. */
+    static final String[][] SAMPLE = {
+        {"         §a§lPlayers §f(6)", "§8[§b214§8] §bOakstep", "§8[§a186§8] §6BlueWisp", "§8[§a153§8] §aMallow",
+            "§8[§a128§8] §7Sunfinch", "§8[§e97§8] §7Corvid", "§8[§f63§8] §7Lumen"},
+        {"         §a§lPlayers §f(6)"},
+        {"               §3§lInfo", "§b§lArea: §7Garden", " Server: §8mini12AB", " Gems: §a1,204", " Garden Level: §aXV", "",
+            "§e§lProfile: §aKiwi", " SB Level: §8[§b246§8] §b64§3/§b100 §bXP", " Bank: §624.6M", " Interest: §e14 Hours", "",
+            "§e§lPet:", " §7[Lvl 100] §6Bee", " §b§lMAX LEVEL", "", "§e§lSkills:", " Farming 54: §a100%",
+            " Mining 45: §a12.5%", " Fishing 32: §a35%"},
+        {"               §3§lInfo", "§e§lStats:", " Speed: §f320", " Farming Fortune: §6410", "", "§b§lVisitors: §f(5)",
+            " §aPearl Dealer", " Next Visitor: §cQueue Full!", "", "§4§lPests:", " Alive: §c8", " Plots: §b2§f, §b4§f, §b9"}};
+
+    private static List<PlayerInfo> sampleInfos;
+    private static List<Component> sampleNames;
+
+    /**
+     * The sample list in one of our designs, for a screen of this size.
+     *
+     * @return {@code false} when it has no room there, or the list's patterns are not read yet
+     */
+    static boolean sample(GuiGraphicsExtractor graphics, String design, int width, int height, Theme theme) {
+        if (sheet == null) {
+            return false;
+        }
+        if (sampleInfos == null) {
+            List<PlayerInfo> infos = new ArrayList<>();
+            List<Component> names = new ArrayList<>();
+            for (String[] column : SAMPLE) {
+                for (int i = 0; i < MAX_ROWS; i++) {
+                    String name = "sample" + infos.size();
+                    infos.add(new PlayerInfo(new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(
+                            name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name), false));
+                    names.add(Component.literal(i < column.length ? column[i] : ""));
+                }
+            }
+            sampleInfos = infos;
+            sampleNames = names;
+        }
+        List<String> lines = sampleNames.stream().map(name -> StyledText.plain(name.getVisualOrderText())).toList();
+        TabSheet.Plan plan = sheet.plan(lines).orElse(null);
+        if (plan == null) {
+            return false;
+        }
+        Font font = Minecraft.getInstance().font;
+        StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, UiFonts.smooth() ? TextStyle.BODY : null,
+                theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
+        Row[] known = new Row[sampleInfos.size()];
+        IntFunction<Row> rows = slot -> {
+            if (known[slot] == null) {
+                known[slot] = classify(sampleNames.get(slot), sampleInfos.get(slot), font, look);
+            }
+            return known[slot];
+        };
+        return switch (design) {
+            case "strip" -> TabStrip.draw(graphics, plan, rows, width, height, theme, false, false);
+            case "numbers" -> TabNumbers.draw(graphics, plan, TabFigures.pick(plan, lines, TabNumbers.MOST), rows, width,
+                    height, theme, false, false);
+            default -> TabHalves.draw(graphics, plan, rows, width, height, theme, false, false, false);
+        };
     }
 
     static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, Row row, float x, float y,
@@ -442,10 +534,14 @@ public final class TabListStyle {
     }
 
     private static void face(GuiGraphicsExtractor graphics, PlayerInfo info, float x, float y) {
+        face(graphics, info, x, y, HEAD);
+    }
+
+    static void face(GuiGraphicsExtractor graphics, PlayerInfo info, float x, float y, int size) {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(x, y);
-            PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, HEAD);
+            PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, size);
         } finally {
             graphics.pose().popMatrix();
         }

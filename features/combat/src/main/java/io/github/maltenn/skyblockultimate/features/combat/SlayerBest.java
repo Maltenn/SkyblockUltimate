@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -322,8 +323,7 @@ public final class SlayerBest implements Feature {
     }
 
     private static String whole(long millis) {
-        long seconds = millis / 1000;
-        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        return SkyblockCalendar.countdown(millis / 1000);
     }
 
     /** @param total the time of the whole quest, ready to add to a line, or empty */
@@ -380,7 +380,7 @@ public final class SlayerBest implements Feature {
             Tone tone = settings.get(PACE) && elapsed > target.orElse(Double.MAX_VALUE)
                     ? Tone.WARNING : Tone.NEUTRAL;
             long whole = (long) elapsed;
-            String text = whole < 60 ? whole + "s" : String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
+            String text = SkyblockCalendar.countdown(whole);
             rows.add(Ui.row("Fight time", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
             target.ifPresent(b -> rows.add(HealthLabel.meter(b == 0 ? 1 : Math.min(1, elapsed / b), tone)));
             if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("Start of the fight not seen"));
@@ -388,10 +388,10 @@ public final class SlayerBest implements Feature {
             if (result.isEmpty()) return Element.EMPTY;
             String text = time(Math.round(result.get() * 1000));
             if (reader.get(PARTIAL).orElse(false)) {
-                rows.add(Ui.row("Fight time", "~" + text));
+                rows.add(Ui.keyRow("Fight time", "~" + text));
                 rows.add(Ui.hint("Start of the fight not seen"));
             } else if (improved) {
-                rows.add(Ui.row("Fight time", text));
+                rows.add(Ui.keyRow("Fight time", text));
                 rows.add(Ui.chip("New best", Tone.SUCCESS));
             } else {
                 rows.add(Ui.row("Fight time", text + reader.get(FIGHT_DELTA)

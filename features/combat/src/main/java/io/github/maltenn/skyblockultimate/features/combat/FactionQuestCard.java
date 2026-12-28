@@ -102,7 +102,7 @@ final class FactionQuestCard {
         if (book.count(READY) > 0) quests.add(Ui.hint("Claim at the Town Board"));
         if (summary.isEmpty() && quests.isEmpty() && rows.isEmpty()) return Element.EMPTY;
         // Keep the quest list together when the HUD folds secondary details.
-        summary.addFirst(Ui.value(title, Tone.ACCENT));
+        summary.addFirst(Ui.value(title));
         var sections = new ArrayList<Element>();
         if (!quests.isEmpty()) sections.add(Element.column(Ui.ROW_GAP, quests));
         if (!rows.isEmpty()) sections.add(Element.column(Ui.ROW_GAP, rows));

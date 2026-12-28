@@ -110,6 +110,14 @@ public final class ElementLayout {
                 if (keep[i]) {
                     out.add(e);
                 }
+            } else if (e instanceof Element.Columns) {
+                int named = 0;
+                for (int j = i + 1; j < children.size(); j++) {
+                    if (keep[j]) named += columns(children.get(j));
+                }
+                if (named > 1) {
+                    out.add(e); // names over a single row take more room than they explain
+                }
             } else if (lastLineKept || i == children.size() - 1) {
                 out.add(e); // a meter stays with its line; the card's closing meter always stays
             }
@@ -118,6 +126,16 @@ public final class ElementLayout {
             out.add(Ui.hint("+" + (lines - kept) + " more"));
         }
         return new Element.Box(new Element.Flow(false, out, flow.gap(), flow.cross()), box.style());
+    }
+
+    /** How many rows of columns a line of a card is, or a group of them has. */
+    private static int columns(Element line) {
+        if (line instanceof Element.Columns row) return row.names() ? 0 : 1;
+        int rows = 0;
+        if (line instanceof Element.Flow group && !group.horizontal()) {
+            for (Element child : group.children()) rows += columns(child);
+        }
+        return rows;
     }
 
     /** {@code card} with only the lines this layout shows, for a caller that rearranges them. */
@@ -147,11 +165,12 @@ public final class ElementLayout {
             case Element.Flex f -> shows(f.child(), color);
             case Element.Flow f -> anyShows(f.children(), color);
             case Element.Stack s -> anyShows(s.children(), color);
+            case Element.Columns row -> shows(row.label(), color) || anyShows(row.cells(), color);
             default -> false;
         };
     }
 
-    private static boolean anyShows(List<Element> children, ColorRef color) {
+    private static boolean anyShows(List<? extends Element> children, ColorRef color) {
         for (int i = 0; i < children.size(); i++) {
             if (shows(children.get(i), color)) {
                 return true;
@@ -160,8 +179,11 @@ public final class ElementLayout {
         return false;
     }
 
-    /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
+    /** A line of a card: anything but a meter (bare or in its spacing box), a spacer or the names of columns. */
     public static boolean isLine(Element e) {
+        if (e instanceof Element.Columns row && row.names()) {
+            return false;
+        }
         if (e instanceof Element.Bar || e instanceof Element.Spacer || e instanceof Element.Empty) {
             return false;
         }
@@ -184,6 +206,7 @@ public final class ElementLayout {
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
             case Element.WornSet s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
+            case Element.Pixels p -> LayoutNode.leaf(p, c.clampWidth(p.width()), c.clampHeight(p.height()));
             case Element.Ring r -> LayoutNode.leaf(r, c.clampWidth(r.size()), c.clampHeight(r.size()));
             case Element.Bar b -> {
                 float w = b.width() > 0 ? b.width() : Float.isFinite(c.maxWidth()) ? c.maxWidth() : 0;
@@ -193,6 +216,7 @@ public final class ElementLayout {
             case Element.Box b -> box(b, c);
             case Element.Flow f -> memo != null && f.horizontal() ? row(f, c) : flow(f, c);
             case Element.Stack s -> stack(s, c);
+            case Element.Columns row -> ColumnRows.layout(this, measurer, row, ColumnRows.Grid.of(measurer, this, List.of(row)), c);
         };
     }
 
@@ -286,6 +310,19 @@ public final class ElementLayout {
     }
 
     private LayoutNode flow(Element.Flow flow, Constraints c) {
+        return flow(flow, c, flow.horizontal() ? null : ColumnRows.Grid.of(measurer, this, flow.children()));
+    }
+
+    /** A child of a flow. Rows of columns and the groups they stand in share the widths of the whole card. */
+    private LayoutNode child(Element kid, Constraints c, ColumnRows.Grid grid) {
+        if (grid != null) {
+            if (kid instanceof Element.Columns row) return ColumnRows.layout(this, measurer, row, grid, c);
+            if (kid instanceof Element.Flow inner && !inner.horizontal()) return flow(inner, c, grid);
+        }
+        return layout(kid, c);
+    }
+
+    private LayoutNode flow(Element.Flow flow, Constraints c, ColumnRows.Grid grid) {
         boolean h = flow.horizontal();
         List<Element> kids = flow.children();
         int n = kids.size();
@@ -297,9 +334,9 @@ public final class ElementLayout {
         float weights = 0;
         // A plot or icon grid loses its meaning if the last cells disappear.
         if (narrow && h && Float.isFinite(maxMain)) {
-            boolean grid = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
+            boolean icons = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
                     || k instanceof Element.Stack || k instanceof Element.Spacer);
-            if (gaps > maxMain || grid && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
+            if (gaps > maxMain || icons && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
             LayoutNode lines = buttonLines(flow, c);
             if (lines != null) return lines;
             LayoutNode two = NarrowRows.twoLines(this, measurer, flow, c);
@@ -325,7 +362,7 @@ public final class ElementLayout {
             if (room == null || (h ? room.maxWidth() : room.maxHeight()) != left) {
                 room = h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left);
             }
-            nodes[i] = layout(kids.get(i), room);
+            nodes[i] = child(kids.get(i), room, grid);
             if (nodes[i] == OMIT) {
                 // A badge without room goes alone; the words beside it stay.
                 if (h && !(n > 1 && Ui.isChip(kids.get(i)))) return OMIT;
@@ -355,7 +392,7 @@ public final class ElementLayout {
         }
         if (h && weights > 0 && !Float.isFinite(maxMain) && used < c.minWidth()) {
             // Asked to be at least this wide, with no limit: the flexible children take the rest.
-            return flow(flow, new Constraints(c.minWidth(), c.minWidth(), c.minHeight(), c.maxHeight()));
+            return flow(flow, new Constraints(c.minWidth(), c.minWidth(), c.minHeight(), c.maxHeight()), grid);
         }
         float cross = 0;
         for (LayoutNode node : nodes) {
@@ -375,7 +412,7 @@ public final class ElementLayout {
                         && !(kids.get(i) instanceof Element.Flow || kids.get(i) instanceof Element.Stack)) {
                     continue; // a text or an icon that already fits
                 }
-                nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
+                nodes[i] = child(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main), grid);
             }
         }
         float[] xs = new float[n];
@@ -559,7 +596,14 @@ public final class ElementLayout {
                     }
                 }
             }
+            case Element.Pixels p -> {
+                for (int i = 0; i < p.runs().size(); i++) {
+                    var run = p.runs().get(i);
+                    out.fillRect(x + run.x(), y + run.y(), run.width(), run.height(), 0, theme.color(run.color()));
+                }
+            }
             case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));
+            case Element.ItemIcon i when i.lands() -> out.landing(i.landingItem(), x, y, node.width(), i.landingColor());
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width(), i.opacity());
             case Element.WornSet s -> out.worn(s.pieces(), x, y, node.width(), node.height());
             default -> {

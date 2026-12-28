@@ -94,8 +94,7 @@ public final class Loadouts implements Feature {
             if (info.page() != page) number += " · page " + info.page();
             if (info.state() == State.EQUIPPED) number += " ✓";
             if (book.favourite(LOADOUTS, info.number())) number += " ★";
-            Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS
-                    : book.favourite(LOADOUTS, info.number()) ? Tone.ACCENT : Tone.NEUTRAL;
+            Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(number, SetShelf.label(info), tone));
         }
         if (entries.size() > limit) rows.add(Ui.hint("+" + (entries.size() - limit) + " more"));

@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
+import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -38,6 +39,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -73,6 +75,10 @@ public final class HudHost {
     /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
     private final AmbientClock ambient = new AmbientClock(clock);
     private final Arrival arrival = new Arrival();
+    /** How long the cards take to leave behind a sheet of ours. */
+    private static final double CLEAR_MS = 90;
+    /** When a sheet of ours sent the cards away, or not a number while they may stand. */
+    private double clearedAt = Double.NaN;
     private final AlphaPainter fader = new AlphaPainter();
     private int lastGuiScale;
     private boolean lastSmooth;
@@ -116,6 +122,24 @@ public final class HudHost {
     /** The player's edge for text on cards, or null for each card's own. */
     void setTextEdge(io.github.maltenn.skyblockultimate.core.ui.TextEdge value) {
         edge = value;
+    }
+
+    private static final int DAY_TICKS = 1200;
+    private boolean seasonal;
+    private int dayTicks;
+    /** The day the card edges go by; a test puts its own here. */
+    public static java.util.function.Supplier<java.time.LocalDate> today = java.time.LocalDate::now;
+
+    /** Whether the card edges are dressed at a holiday. */
+    void setSeasonal(boolean value) {
+        seasonal = value;
+        dressForToday();
+    }
+
+    /** Looks at the calendar now; it does so once a minute by itself. */
+    public void dressForToday() {
+        dayTicks = 0;
+        runtime.setSeason(seasonal ? Season.on(today.get()) : null);
     }
 
     /** Hides the real HUD, the scoreboard and chat included, while a screen of ours stands in for them. */
@@ -193,11 +217,15 @@ public final class HudHost {
         vanilla.register();
         Appearance.comfort(this, kernel.settings());
         VanillaMover.register(vanilla);
+        DeathHud.register();
     }
 
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
     public void tick(Minecraft client) {
         vanilla.tick(client);
+        if (seasonal && ++dayTicks >= DAY_TICKS) {
+            dressForToday();
+        }
         Appearance.setHighContrast(this, client.options.highContrast().get());
         safeColors.set(runtime.theme().safeColors());
         noFlashes.set(clock.reducedMotion() || client.options.hideLightningFlash().get());
@@ -223,6 +251,19 @@ public final class HudHost {
             // The editor draws every widget itself; the death screen's buttons and, on a low window, the sign stand where cards do.
             return;
         }
+        // Behind a full sheet of ours the cards leave: shining through the blur they read as a second, broken sheet.
+        float here = 1;
+        if (cardsAway()) {
+            if (Double.isNaN(clearedAt)) {
+                clearedAt = clock.now();
+            }
+            here = clock.reducedMotion() ? 0 : 1 - (float) ((clock.now() - clearedAt) / CLEAR_MS);
+            if (here <= 0) {
+                return;
+            }
+        } else {
+            clearedAt = Double.NaN;
+        }
         try {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
@@ -230,10 +271,12 @@ public final class HudHost {
             var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
             runtime.setReserved(vanilla.reserved());
+            runtime.setBoard(vanilla.board());
             runtime.setCovers(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()));
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
             Painter target = painter.begin(graphics).withEdge(edge);
+            back *= here;
             runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -243,6 +286,22 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /**
+     * Whether a full sheet of ours is open that the cards, and the scoreboard with them, leave behind. The pause menu and
+     * the game's option screens in our skin count too; a sign and the death screen lie over the live game.
+     */
+    public static boolean cardsAway() {
+        var screen = Minecraft.getInstance().gui.screen();
+        if (screen instanceof ClearsCards sheet) {
+            return sheet.clearsCards();
+        }
+        if (screen instanceof PauseScreen pause) {
+            return pause.showsPauseMenu() && VanillaSkin.enabled(screen);
+        }
+        return VanillaSkin.knows(screen) && VanillaSkin.enabled(screen) && !(screen instanceof DeathScreen)
+                && !screen.getClass().getName().startsWith("net.minecraft.client.gui.screens.inventory.");
     }
 
     /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */
@@ -351,6 +410,11 @@ public final class HudHost {
         Rect r = runtime.drawn(widget);
         float f = lastSpace == null ? 1 : lastSpace.factor();
         return r == null || f == 1 ? r : new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f);
+    }
+
+    /** The game's own HUD parts where they are drawn on this screen. */
+    java.util.Map<io.github.maltenn.skyblockultimate.api.hud.VanillaElement, Rect> places(int guiWidth, int guiHeight) {
+        return vanilla.at(guiWidth, guiHeight);
     }
 
     public HudRuntime runtime() {

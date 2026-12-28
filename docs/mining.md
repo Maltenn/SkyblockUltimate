@@ -104,7 +104,7 @@ prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readi
 
 While a slot is empty or finished, the Forge card (`mining.forge`, off by default like before) adds `Next: Refined Umber 287k/h`:
 the job with the most coins per slot hour. With the details key it lists two more and the best single run
-(`Best per run: Mithril Plate 1.6M in 18h 0m`), for who looks in once a day. Setting `advice` (default on).
+(`Best per run: Mithril Plate 1.6M in 18h`), for who looks in once a day. Setting `advice` (default on).
 
 - **Market:** material bought at once, product sold at once after your Bazaar tax. **NPC prices** (`prices.valuation`, Ironman):
   what the product sells for more than its material would. Any unknown price leaves the job out. So Auction House items are
@@ -415,7 +415,7 @@ For a group of veins only the nearest one on that leg appears. Distances are str
 The route updates on widget, area and spot changes and after moving over 16 blocks. Position
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
-A line leads to the first stop around walls, solid over ground you have walked and dashed over ready-made paths
+A line leads to the first stop around walls, filled dots over ground you have walked and hollow ones over ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. In the Tunnels a line to your
 [chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival, with `markers` off and while [another guide](combat-fishing.md#one-line-at-a-time) leads.
 

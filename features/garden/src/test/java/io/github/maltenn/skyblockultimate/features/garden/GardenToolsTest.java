@@ -95,7 +95,7 @@ class GardenToolsTest {
         boots.clear();
         chat(LOOT);
         assertEquals(1L, values.get(Mantid.STACKS).orElseThrow());
-        assertTrue(GardenHud.content(values).toString().contains("1/20 · 1 ends in 10:00"));
+        assertTrue(GardenHud.content(values).toString().contains("1/20 · 1 ends in 10m"));
     }
 
     @Test void inclusiveGroupingAndIndependentExpiry() {

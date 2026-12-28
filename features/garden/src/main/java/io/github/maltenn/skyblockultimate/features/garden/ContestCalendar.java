@@ -188,9 +188,7 @@ public final class ContestCalendar implements Feature {
     }
 
     private static String in(long minutes) {
-        if (minutes < 60) return "in " + minutes + "m";
-        long hours = minutes / 60;
-        return hours < 24 ? "in " + hours + "h " + minutes % 60 + "m" : "in " + hours / 24 + "d " + hours % 24 + "h";
+        return "in " + SkyblockCalendar.countdown(minutes * 60);
     }
 
     private Element panel(Instant now) {
@@ -212,7 +210,7 @@ public final class ContestCalendar implements Feature {
     }
 
     private static Element hud(ValueReader values) {
-        return values.get(CROPS).map(names -> Ui.card(Ui.row(names, in(values.get(IN).orElse(60L) / 60),
+        return values.get(CROPS).map(names -> Ui.card(Ui.keyRow(names, in(values.get(IN).orElse(60L) / 60),
                 values.get(BOOSTED).isPresent() ? Tone.SUCCESS : Tone.NEUTRAL))).orElse(Element.EMPTY);
     }
 }

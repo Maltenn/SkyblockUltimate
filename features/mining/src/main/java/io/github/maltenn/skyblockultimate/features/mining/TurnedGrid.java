@@ -14,10 +14,12 @@ final class TurnedGrid {
     static Element.Flow render(HollowsMapModel model) {
         int[] source = cells(model);
         int player = place(model.player(), model.turn());
-        // One step smaller, so the card stays about as large.
-        return MapGrid.render(WIDTH, WIDTH, Math.max(2, model.size() - 1), i -> source[i] < 0 ? MapGrid.CLEAR
+        return MapGrid.render(WIDTH, WIDTH, size(model), i -> source[i] < 0 ? MapGrid.CLEAR
                 : i == player ? model.color(model.player()) : model.ground(source[i]));
     }
+
+    /** One step smaller than the still map, so the card stays about as large. */
+    static int size(HollowsMapModel model) { return Math.max(2, model.size() - 1); }
 
     /** The map cell each drawn cell shows, or -1 beside the map. */
     static int[] cells(HollowsMapModel model) {

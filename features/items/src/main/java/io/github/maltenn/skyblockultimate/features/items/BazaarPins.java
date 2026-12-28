@@ -72,7 +72,7 @@ public final class BazaarPins implements Feature {
             var change = BazaarPinBook.change(id, prices);
             String value = buy.isEmpty() ? "" : Format.coins(buy.getAsDouble())
                     + (change.isPresent() ? " " + BazaarPinBook.percent(change.getAsDouble()) : "");
-            Element row = Ui.itemRow(id, name, value, id.equals(open) ? Tone.ACCENT : Tone.NEUTRAL);
+            Element row = id.equals(open) ? Ui.keyItemRow(id, name, value, Tone.NEUTRAL) : Ui.itemRow(id, name, value);
             var lore = new ArrayList<String>();
             buy.ifPresent(coins -> lore.add("Buy now: " + Format.coins(coins)));
             prices.bazaarSell(id).ifPresent(coins -> lore.add("Sell now: " + Format.coins(coins)));

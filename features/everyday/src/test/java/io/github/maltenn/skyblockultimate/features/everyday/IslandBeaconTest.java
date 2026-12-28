@@ -97,9 +97,9 @@ class IslandBeaconTest {
         assertTrue(values.get(IslandBeacon.KNOWN).orElseThrow());
         assertEquals(5L, values.get(IslandBeacon.TIER).orElseThrow());
         assertEquals(200800L, values.get(IslandBeacon.ENDS_AT).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.keyRow("Beacon", "1d 4h left · +5 Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
         game.kernel().settings().set(IslandBeacon.SHOW_STAT, false);
-        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left", Tone.NEUTRAL)), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.keyRow("Beacon", "1d 4h left", Tone.NEUTRAL)), IslandBeacon.content(values));
         island("hub");
         advance(79320);
         assertEquals(Ui.card(Ui.row("Beacon", "5h 58m left", Tone.WARNING)), IslandBeacon.content(values));
@@ -156,7 +156,7 @@ class IslandBeaconTest {
         restart(7200);
         advance(1);
         assertEquals(List.of("title Beacon out of power", "sound PING",
-                "chat [SBU] Your island Beacon ran out of power 1h 0m ago"), game.alerts());
+                "chat [SBU] Your island Beacon ran out of power 1h ago"), game.alerts());
         open("Beacon", "Fuel", "No power!");
         close();
         advance(1);

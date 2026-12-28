@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -47,10 +48,7 @@ final class StorageCard {
     }
 
     static String age(long elapsed) {
-        if (elapsed >= 24 * HOUR) return elapsed / (24 * HOUR) + "d";
-        if (elapsed >= HOUR) return elapsed / HOUR + "h";
-        if (elapsed >= 60_000) return elapsed / 60_000 + "m";
-        return "now";
+        return elapsed < 60_000 ? "now" : SkyblockCalendar.rough(elapsed / 1000);
     }
 
     static Element.Flow grid(StoragePage page) {

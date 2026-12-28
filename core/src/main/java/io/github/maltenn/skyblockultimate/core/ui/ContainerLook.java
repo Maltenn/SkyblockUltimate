@@ -9,13 +9,17 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
  * platform decides which slot gets which well and never changes where anything is.
  *
  * <p>Wells are drawn 1 px smaller than the 18 px slot cell, centred, so neighbouring wells keep a
- * hairline of panel between them instead of merging into one dark grid.
+ * hairline of panel between them instead of merging into one dark grid. In the pixel look (Lite) a well
+ * fills its cell, like the game's own slots, so every edge is on a whole pixel, and nothing fades.
  */
 public final class ContainerLook {
     /** The vanilla slot cell, in GUI pixels; the item sits 1 px inside it. */
     public static final float CELL = 18;
     private static final float WELL = 17;
-    private static final float WELL_INSET = (CELL - WELL) / 2;
+
+    private static float size(Theme theme) {
+        return Surfaces.pixel(theme) ? CELL : WELL;
+    }
 
     private ContainerLook() {
     }
@@ -166,8 +170,9 @@ public final class ContainerLook {
 
     /** The well of one 18 px slot cell whose top left corner is ({@code x}, {@code y}). */
     public static void well(Painter out, Theme theme, Well kind, float x, float y) {
-        float wx = x + WELL_INSET;
-        float wy = y + WELL_INSET;
+        float size = size(theme);
+        float wx = x + (CELL - size) / 2;
+        float wy = y + (CELL - size) / 2;
         float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
         switch (kind) {
             case NONE -> {
@@ -177,17 +182,21 @@ public final class ContainerLook {
                 if (flat >>> 24 == 0) {
                     return;
                 }
-                int top = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_SUNKEN_TOP), flat);
-                int bottom = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_SUNKEN_BOTTOM), flat);
-                out.fillGradient(wx, wy, WELL, WELL, radius, top, flat,
-                        theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, bottom);
+                if (Surfaces.pixel(theme)) {
+                    out.fillRect(wx, wy, size, size, 0, flat);
+                } else {
+                    int top = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_SUNKEN_TOP), flat);
+                    int bottom = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_SUNKEN_BOTTOM), flat);
+                    out.fillGradient(wx, wy, size, size, radius, top, flat,
+                            theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, bottom);
+                }
                 if (Surfaces.blocky(theme)) {
-                    Surfaces.bevel(out, theme, wx, wy, WELL, WELL, true);
+                    Surfaces.bevel(out, theme, wx, wy, size, size, true);
                 }
             }
-            case FILLED -> Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, wx, wy, WELL, WELL, radius,
+            case FILLED -> Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, wx, wy, size, size, radius,
                     ThemeTokens.SURFACE_SUNKEN);
-            case NAVIGATION -> Surfaces.fill(out, theme, Surfaces.Kind.RAISED, wx, wy, WELL, WELL, radius,
+            case NAVIGATION -> Surfaces.fill(out, theme, Surfaces.Kind.RAISED, wx, wy, size, size, radius,
                     ThemeTokens.SURFACE_RAISED);
         }
     }
@@ -198,26 +207,27 @@ public final class ContainerLook {
      * Drawn behind the item, instantly, with no glow.
      */
     public static void hoverWell(Painter out, Theme theme, float x, float y) {
-        float wx = x + WELL_INSET;
-        float wy = y + WELL_INSET;
+        float size = size(theme);
+        float wx = x + (CELL - size) / 2;
+        float wy = y + (CELL - size) / 2;
         float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
-        Surfaces.fill(out, theme, Surfaces.Kind.SLOT_HOVER, wx, wy, WELL, WELL, radius, ThemeTokens.SLOT_HOVER);
+        Surfaces.fill(out, theme, Surfaces.Kind.SLOT_HOVER, wx, wy, size, size, radius, ThemeTokens.SLOT_HOVER);
         int light = Colors.withAlpha(theme.color(ThemeTokens.ACCENT),
                 percent(theme.number(ThemeTokens.SLOT_HOVER_LIGHT, 0)));
         if (light >>> 24 != 0) {
-            out.fillGradient(wx + 1, wy + 1, WELL - 2, 2, 0, light, Colors.scaleAlpha(light, 0.5f), 0.5f,
+            out.fillGradient(wx + 1, wy + 1, size - 2, 2, 0, light, Colors.scaleAlpha(light, 0.5f), 0.5f,
                     light & 0x00FFFFFF);
         }
         int edge = theme.color(ThemeTokens.SLOT_HOVER_EDGE);
         if (edge >>> 24 != 0) {
-            out.strokeRect(wx, wy, WELL, WELL, 1, radius, edge);
+            out.strokeRect(wx, wy, size, size, 1, radius, edge);
         }
     }
 
     /**
      * The rarity mark (section 9.4): the tier colour rising from nothing at 40 % of the well to
      * {@code rarity_floor} at its bottom, plus a 1 px floor line at {@code rarity_floor_line},
-     * inset 4 px, its ends fading. Drawn under the item.
+     * inset 4 px, its ends fading. Drawn under the item. In the pixel look two flat steps and a plain line.
      */
     public static void rarityFloor(Painter out, Theme theme, float x, float y, int rgb) {
         int floor = percent(theme.number(ThemeTokens.RARITY_FLOOR, 0));
@@ -225,10 +235,20 @@ public final class ContainerLook {
         if (floor == 0 && lineAlpha == 0) {
             return;
         }
-        float wx = x + WELL_INSET;
-        float wy = y + WELL_INSET;
-        float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
         int clear = rgb & 0x00FFFFFF;
+        if (Surfaces.pixel(theme)) {
+            if (floor > 0) {
+                out.fillRect(x + 1, y + 9, CELL - 2, 4, 0, floor / 2 << 24 | clear);
+                out.fillRect(x + 1, y + 13, CELL - 2, 4, 0, floor << 24 | clear);
+            }
+            if (lineAlpha > 0) {
+                out.fillRect(x + 1, y + CELL - 2, CELL - 2, 1, 0, lineAlpha << 24 | clear);
+            }
+            return;
+        }
+        float wx = x + (CELL - WELL) / 2;
+        float wy = y + (CELL - WELL) / 2;
+        float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
         if (floor > 0) {
             float from = WELL * 0.4f;
             int bottom = floor << 24 | clear;

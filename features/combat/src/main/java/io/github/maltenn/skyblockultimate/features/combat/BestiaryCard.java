@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -21,7 +22,7 @@ record BestiaryCard(Family family, OptionalDouble rate) {
 
     static String eta(long left, double rate) {
         long minutes = (long) Math.ceil(left * 60d / rate);
-        return minutes < 60 ? minutes + "m" : minutes / 60 + "h " + minutes % 60 + "m";
+        return SkyblockCalendar.countdown(minutes * 60);
     }
 
     Element render() {

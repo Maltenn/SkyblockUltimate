@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
  * The screen itself is a thin bridge: the page and its components live in {@code core} and are
  * tested there. Reopening restores the last area, open feature and scroll position.
  */
-public final class SettingsScreen extends net.minecraft.client.gui.screens.Screen {
+public final class SettingsScreen extends net.minecraft.client.gui.screens.Screen implements ClearsCards {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     /** Where the player was when the screen last closed (9.12, memory). */
     private static SettingsPage.Memory memory;
@@ -109,6 +109,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         }, settings::options);
         this.page = new SettingsPage(catalog, settings, () -> kernel.features().refresh(), query, memory);
         page.setPreviews(host.runtime());
+        page.setPresets(kernel.presets());
         page.onClose(this::onClose);
         page.setHudEditor(() -> {
             memory = page.memory();

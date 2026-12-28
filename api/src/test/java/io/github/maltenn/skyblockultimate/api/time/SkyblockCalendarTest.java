@@ -144,6 +144,18 @@ class SkyblockCalendarTest {
         assertEquals("3h 5m", SkyblockCalendar.countdown(Duration.ofMinutes(185)));
         assertEquals("2d 4h", SkyblockCalendar.countdown(Duration.ofHours(52)));
         assertEquals("0s", SkyblockCalendar.countdown(Duration.ofSeconds(-5)));
+        // Whole minutes, hours and days lose the zero (round 17).
+        assertEquals("6m", SkyblockCalendar.countdown(360));
+        assertEquals("1h", SkyblockCalendar.countdown(3_600));
+        assertEquals("1h", SkyblockCalendar.countdown(3_659));
+        assertEquals("2d", SkyblockCalendar.countdown(2 * 86_400));
+        assertEquals("1m 23s", SkyblockCalendar.countdown(83));
+        assertEquals("3h", SkyblockCalendar.rough(3 * 3_600 + 1_700));
+        assertEquals("59s", SkyblockCalendar.rough(59));
+        assertEquals("2d", SkyblockCalendar.rough(2 * 86_400 + 80_000));
+        assertEquals("48.2s", SkyblockCalendar.precise(48_210));
+        assertEquals("1m 12.4s", SkyblockCalendar.precise(72_400));
+        assertEquals("1m 0.0s", SkyblockCalendar.precise(59_960));
         assertEquals("1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 31st",
                 String.join(" ", SkyblockCalendar.ordinal(1), SkyblockCalendar.ordinal(2), SkyblockCalendar.ordinal(3),
                         SkyblockCalendar.ordinal(4), SkyblockCalendar.ordinal(11), SkyblockCalendar.ordinal(12),

@@ -398,9 +398,9 @@ class RecipeBookModelTest {
         var keys = List.of("BLADE", "BAR");
         assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.PARTS).isEmpty());
         var rows = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.FORGE);
-        assertEquals("First forge 2\u00D7 " + ShoppingListBook.name(game.prices(), "BAR") + " \u00B7 8h 0m each",
+        assertEquals("First forge 2\u00D7 " + ShoppingListBook.name(game.prices(), "BAR") + " \u00B7 8h each",
                 rows.get("BLADE").lore().getLast());
-        assertTrue(rows.get("BAR").lore().containsAll(List.of("2 in the Forge", "8h 0m each", "Heart of the Mountain 2")),
+        assertTrue(rows.get("BAR").lore().containsAll(List.of("2 in the Forge", "8h each", "Heart of the Mountain 2")),
                 rows.get("BAR").lore().toString());
     }
 

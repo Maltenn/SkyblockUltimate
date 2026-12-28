@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.features.combat.FightClock.Fight;
 import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
@@ -100,8 +101,6 @@ record FightRecords(Tracker tracker) {
     }
 
     static String time(long millis) {
-        long tenths = Math.round(millis / 100.0);
-        if (tenths < 600) return tenths / 10 + "." + tenths % 10 + "s";
-        return String.format(Locale.ROOT, "%d:%02d.%d", tenths / 600, tenths / 10 % 60, tenths % 10);
+        return SkyblockCalendar.precise(millis);
     }
 }

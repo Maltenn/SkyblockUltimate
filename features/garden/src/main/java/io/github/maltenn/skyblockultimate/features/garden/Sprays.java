@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -259,8 +260,7 @@ public final class Sprays implements Feature {
     }
 
     static String time(long seconds) {
-        return seconds % 60 == 0 ? seconds / 60 + "m"
-                : (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static String names(Map<String, SprayBook.Effect> plots) {

@@ -85,8 +85,8 @@ class RunLogTest {
         chat("                         Secrets Found: 14");
         game.ticks(200);
         now += 7_200_000;
-        assertEquals(List.of("F7 6:00 · 305 S+ · Mage · 14 secrets · 1 death · 2h ago"), lines("runs"));
-        assertEquals("F7: 1 run · 1 S+ · best 6:00 · typical 6:00", totals("runs f7"));
+        assertEquals(List.of("F7 6m · 305 S+ · Mage · 14 secrets · 1 death · 2h ago"), lines("runs"));
+        assertEquals("F7: 1 run · 1 S+ · best 6m · typical 6m", totals("runs f7"));
         assertEquals("No M7 runs yet.", totals("runs m7"));
         assertTrue(totals("runs f9").contains("Type a floor"));
     }
@@ -97,7 +97,7 @@ class RunLogTest {
         now += 3_000;
         chat(END);
         assertEquals("1 run", totals("runs"));
-        assertEquals("F7: 1 run · best 6:00 · typical 6:00", totals("runs 7"));
+        assertEquals("F7: 1 run · best 6m · typical 6m", totals("runs 7"));
         // The next run's boss says nothing about a run lost before it.
         run("F7", LOST);
         now += 90_000;
@@ -122,7 +122,7 @@ class RunLogTest {
         side("F7", "06m 02s");
         chat(END);
         profile(1);
-        assertEquals(List.of("F7 6:00 · 180 B · 2 deaths · just now"), lines("runs"));
+        assertEquals(List.of("F7 6m · 180 B · 2 deaths · just now"), lines("runs"));
     }
 
     @Test void joiningLateClaimsNoDeaths() {
@@ -131,7 +131,7 @@ class RunLogTest {
         now += 180_000;
         side("F7", "06m 00s");
         chat(WON);
-        assertEquals(List.of("F7 6:00 · 305 S+ · just now"), lines("runs"));
+        assertEquals(List.of("F7 6m · 305 S+ · just now"), lines("runs"));
     }
 
     @Test void profilesStayApartAndSwitchingOffKeepsTheList() {

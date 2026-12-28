@@ -22,8 +22,18 @@ public interface Settings {
      */
     <T> void set(Setting<T> setting, T value);
 
-    /** Forgets the user's choice so the default applies again. */
+    /** Forgets the user's choice so that {@link #presetValue} applies again. */
     void reset(Setting<?> setting);
+
+    /** What the setting is at when the user changes nothing: what their preset says, else its default. */
+    default <T> T presetValue(Setting<T> setting) {
+        return setting.defaultValue();
+    }
+
+    /** Whether the user has it at something else than their preset does. */
+    default boolean isChanged(Setting<?> setting) {
+        return !get(setting).equals(presetValue(setting));
+    }
 
     /** Calls {@code listener} with the new effective value whenever it changes. */
     <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener);

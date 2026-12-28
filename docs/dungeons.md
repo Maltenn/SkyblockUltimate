@@ -20,11 +20,25 @@ meter stays quiet. The optional Dungeon Hub playtest checks the menu titles and 
 
 ## Dungeon copilot (`dungeons.copilot`)
 
-The movable **Next** card shows one action. SAFE, enabled by default in `dungeon`.
-It appears at the top center, eight HUD pixels down, leaving the right side free
-for the score stack and teammate roster. It hides when there is no action.
-It never sends, clicks, scans the world or reveals hidden locations. Only the matching
-known door or a live Goldor task can supply a distance. An absent action clears the
+Shows one action at a time, as a waypoint. SAFE, enabled by default in `dungeon`.
+It hides when there is no action. It never sends, clicks, scans the world or reveals hidden locations.
+
+`dungeons.copilot.style` says how it looks:
+
+- **Waypoint** (default). At the top center a slim **ladder**: the step before (only when it is proven done: a key that
+  merely went out of sight is not), the step now with its distance, and the one that follows if that is certain. At the place
+  a mark with the step and its distance, unless the owner already marks it (doors, Goldor tasks, the relic). **Under the crosshair**, 15 px
+  below it, the words of a new step for five seconds; after that only an arrow and the distance, and only while the place is
+  more than 38 degrees to the side. With the place in view or unknown there is nothing.
+- **Role strip**: your role, the step, arrow and distance in one bar at the top. **Arrow block**: an arrow in a block with the
+  step and your role beside it. **Card**: the plain Next card. These three mark nothing and leave the middle of the screen alone.
+
+A place is known only for: a door you saw or that is on the map in your hand, the first door on the way of your
+[role](#speedrun-roles-dungeonsroles), an open puzzle or Fairy room on that map, a Goldor task whose tag stands open, the altar of the relic you
+carry. Never a key (it can lie behind a wall) and never a secret. Marks from the held map show through walls. It draws no line of its own: the
+line is the one of the door or the role. Any other step has words alone.
+
+An own distance appears in the values too, for the matching known door or a live Goldor task. An absent action clears the
 card and values immediately. A change must last 400 ms. A lower priority cannot
 displace a still-valid step during its first two seconds. Changing a distance or count
 updates the line silently. A returning step after an island switch also stays silent.
@@ -86,7 +100,7 @@ Under `chat.dungeon.`, `countdown` and `ready` track readiness. Reused cues
 `blood_spawned`, `blood_done`, `boss_entry` and `run_end` supply phase evidence.
 Owner values take precedence. Missing door data never creates a key instruction.
 
-Under `dungeons.copilot.`, `hud`, `ready_up`, `keys_and_doors`, `puzzles`, `score_check`,
+Under `dungeons.copilot.`, `style` is `waypoint`, `role_strip`, `arrow_block` or `card`; `hud`, `ready_up`, `keys_and_doors`, `puzzles`, `score_check`,
 `boss`, `chests` and `distances` default on. `target_score` defaults to 300 (250–317).
 `blood_everyone` and `alert` default off. Alert plays a single ping on a new step.
 The trigger `dungeons.copilot_step` carries `step`, `text`, `previous`.
@@ -1365,16 +1379,16 @@ may still be the last room's. Which chest a teammate opened is not known until y
 
 ### The way from secret to secret
 
-`route` (on) leads to one secret at a time. The line is solid where you walked it before and dashed where it was worked out:
+`route` (on) leads to one secret at a time. Its dots are filled where you walked it before and hollow where it was worked out:
 
 - **Around walls from the first visit.** The mod reads the blocks of the room you stand in, and of no other: where one can
   stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
   A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
   From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, two and a
-  half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dashes keep their place in the world while you walk along them. Until then a faint line gives the direction as far as you can see it, which turns to another secret
+  half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dots keep their place in the world while you walk along them. Until then a faint line gives the direction as far as you can see it, which turns to another secret
   when you walk towards that one; it stays so for the whole visit if the blocks cannot be read. A wall that opens is noticed and the ways are worked out again. Should the hook for changed blocks be missing
   (`/sbu status`), the room is read again every five seconds instead.
-- **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
+- **No way there** (a hidden wall, a closed gate, a ledge): the hollow dots end at the closest place you can reach, and a faint
   one points on from there. It does not know which wall breaks or which lever opens it.
 - **Walls hide all of it**, the faint lines and the name of the secret too: the game does not show what is behind a wall
   ([rule 3](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)).
@@ -3711,7 +3725,7 @@ you were in, on its last square (a room of one square shows the count in place o
 what the game said while you were there, so what teammates find later is missing. For 1.5 seconds after a door an unchanged
 bar may still belong to the room before and is ignored. A rejoin into the same run brings the counts back.
 
-**People.** Your arrow stands on the exact spot, worked out from your own position as long as it agrees with the map to
+**People.** You are a white dot with a fading view towards where you look, the same on every map of ours (`own_arrow`). It stands on the exact spot, worked out from your own position as long as it agrees with the map to
 half a room, and follows your view in eight directions, falling back to the marker. Without a frame, feet identify your
 discovered room for values and notices. Teammates stand where the map puts them, four readings a second, and glide in
 between. A leap jumps. Their faces have an edge in the class colour, with the class letter until the game knows the skin

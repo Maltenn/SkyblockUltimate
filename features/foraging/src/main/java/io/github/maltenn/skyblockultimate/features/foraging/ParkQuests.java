@@ -522,7 +522,7 @@ public final class ParkQuests implements Feature {
     static List<Shape> line(WalkedPaths.Route way, int argb) {
         if (way.isEmpty()) return List.of();
         List<Shape> lines = new ArrayList<>(way.lines(argb, false));
-        lines.addFirst(new Shape.Guide(way.first(), false, way.firm() ? argb : WalkedPaths.Route.faint(argb), false));
+        lines.addFirst(way.lead(argb, false));
         return lines;
     }
 

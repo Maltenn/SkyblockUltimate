@@ -27,7 +27,7 @@ final class PairCard {
         for (Card card : pairs.stream().limit(PAIRS).toList()) {
             String value = worth.of(card).text();
             String letter = board.letter(card.slot());
-            rows.add(Ui.itemRow(card.itemId(), card.label(), value.isEmpty() ? letter : value + " · " + letter));
+            rows.add(Ui.itemColumns(card.itemId(), card.label(), Ui.value(value), Ui.value(letter)));
         }
         if (pairs.size() > PAIRS) rows.add(Ui.hint("+" + (pairs.size() - PAIRS) + " more"));
         if (advice) rows.add(Ui.hint(hint(board, shortBudget, pairs)));

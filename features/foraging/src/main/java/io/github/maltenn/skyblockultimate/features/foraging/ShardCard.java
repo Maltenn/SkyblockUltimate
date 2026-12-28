@@ -68,8 +68,13 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         return coins < 0 ? "no price" : WoodCard.number(coins) + " coins";
     }
 
-    private static String drops(long count, long coins) {
-        return "×" + WoodCard.number(count) + (coins > 0 ? " · " + compact(coins) : "");
+    /** What came in, what it is worth and how fast: the same columns for shards and other drops. */
+    private static Element line(String name, long count, String coins, String hourly, Tone tone) {
+        return Ui.columns(name, Ui.value("×" + WoodCard.number(count), tone), Ui.value(coins, tone), Ui.value(hourly, tone));
+    }
+
+    private static Element drops(String name, long count, long coins) {
+        return line(name, count, coins > 0 ? compact(coins) : "", "", Tone.NEUTRAL);
     }
 
     private static String rate(double value) {
@@ -92,17 +97,15 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         if (fresh) reader.get(SkyblockValues.TIME);
         boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
         for (Row row : card.rows) {
-            String text = "×" + WoodCard.number(row.count);
-            if (coins.isPresent()) text += " · " + compact(row.coins);
-            if (details && row.hourly != null) text += " · " + rate(row.hourly);
-            lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.SUCCESS : Tone.NEUTRAL));
+            lines.add(line(row.name, row.count, coins.isPresent() ? compact(row.coins) : "",
+                    details && row.hourly != null ? rate(row.hourly) : "", fresh && newest.equals(row.name) ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         long others = reader.get(ITEM_COUNT).orElse(0L);
         if (others > 0) {
             var worth = reader.get(ITEM_COINS);
-            lines.add(Ui.row("Other drops", drops(others, worth.orElse(0L))));
+            lines.add(drops("Other drops", others, worth.orElse(0L)));
             if (details) reader.get(LOOT).ifPresent(loot -> {
-                for (Row row : loot.rows()) lines.add(Ui.row("  " + row.name, drops(row.count, row.coins)));
+                for (Row row : loot.rows()) lines.add(drops("  " + row.name, row.count, row.coins));
             });
         }
         if (!newest.isEmpty()) {

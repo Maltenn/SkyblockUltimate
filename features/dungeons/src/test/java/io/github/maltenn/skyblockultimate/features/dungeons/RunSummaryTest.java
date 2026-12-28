@@ -62,7 +62,7 @@ class RunSummaryTest {
         chat("Team Score: 287 (S)");
         assertTrue(card().contains("287 S"), card());
         assertTrue(card().contains("Secrets"), card());
-        assertTrue(card().contains("6:40 · +0:20"), card());
+        assertTrue(card().contains("6m 40s · +20s"), card());
         assertFalse(card().contains("Full speed bonus"), "nothing of the running card is left");
         game.accept(new Facts.MenuOpened(1, GameText.of("Catacombs - Floor VII"), 54));
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:player_head", null, 1, GameText.of("Obsidian"),
@@ -73,7 +73,7 @@ class RunSummaryTest {
         assertTrue(values.get(RunSummary.KEY).isEmpty(), "gone with the next run");
         side("F7", "06m 00s");
         chat("Team Score: 305 (S+)");
-        assertTrue(card().contains("0:40 faster"), card());
+        assertTrue(card().contains("40s faster"), card());
         assertFalse(card().contains("Lost"), card());
         assertEquals(360L, settings.get(DungeonStats.best("F7")));
     }

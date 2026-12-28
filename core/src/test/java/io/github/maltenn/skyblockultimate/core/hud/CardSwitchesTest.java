@@ -105,6 +105,41 @@ class CardSwitchesTest {
     }
 
     @Test
+    void theCardsOfAPresetAreNoChoiceOfThePlayers() {
+        hud.add(HudWidget.builder(CARD.value()).hiddenByDefault().content(v -> Element.text("a")).build());
+        Setting<Boolean> row = toggle(switches.options(feature()).get(0));
+        layout.preset(java.util.Map.of(CARD, true));
+        assertTrue(switches.get(row));
+        assertTrue(switches.presetValue(row));
+        assertFalse(switches.isChanged(row));
+        assertEquals(new HudLayout(), layout, "nothing of the player's");
+
+        switches.set(row, false);
+        assertTrue(switches.isChanged(row));
+        assertFalse(switches.get(row));
+        layout.preset(java.util.Map.of());
+        layout.preset(java.util.Map.of(CARD, true));
+        assertFalse(switches.get(row), "hidden by hand stays hidden");
+        switches.reset(row);
+        assertTrue(switches.get(row));
+        assertTrue(layout.at(null, CARD).isEmpty());
+        layout.preset(java.util.Map.of());
+        assertFalse(switches.get(row), "it went with the preset");
+    }
+
+    @Test
+    void aSharedLayoutHoldsTheCardsOfItsPreset() {
+        layout.preset(java.util.Map.of(CARD, true));
+        HudLayout sent = layout.whole();
+        assertFalse(sent.at(null, CARD).orElseThrow().hidden());
+        assertTrue(sent.at(null, CARD).orElseThrow().atDefault(), "where its feature puts it");
+        // The other way round: somebody without the preset sends theirs to one who has it.
+        HudLayout theirs = new HudLayout();
+        theirs.undoPreset(layout);
+        assertTrue(theirs.at(null, CARD).orElseThrow().hidden());
+    }
+
+    @Test
     void aFeatureWithoutACardIsLeftAlone() {
         assertEquals(List.of(OTHER, HUD), switches.options(feature(OTHER, HUD)));
         assertTrue(switches.get(HUD));

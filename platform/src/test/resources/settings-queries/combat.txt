@@ -237,3 +237,4 @@ faction rep > combat.crimson_quests
 aote teleport block > combat.etherwarp
 count my carries > combat.carry
 customer paid for slayer > combat.carry
+new best hit > combat.best_hit

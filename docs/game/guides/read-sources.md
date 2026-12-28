@@ -1,8 +1,8 @@
 # Reading the sources through the browser
 
 How a guide run reads both wikis whole and gets YouTube transcripts. It needs the built-in browser on
-Marc's PC (`mcp__remote-devices__Claude_Browser__*`, found working on 2026-12-24). Without it, use WebFetch
-on the Minecraft Wiki, which cuts pages near 100,000 characters and never shows the revision id.
+Marc's PC (`mcp__remote-devices__Claude_Browser__*`, found working on 2026-12-24). Without it, use the
+wikis' API ([below](#both-wikis-whole-from-a-cloud-session)); WebFetch cuts pages near 100,000 characters and never shows the revision id.
 
 Good manners: at most six page fetches in one call, ask for the lines you need (`find`) instead of whole
 pages, own tab for YouTube, close it at the end. Marc is signed in there: only read, never like, subscribe,
@@ -40,6 +40,20 @@ window.FS=async q=>(await (await fetch('/api.php?action=query&list=search&srlimi
    `transcript-segment-view-model` (new layout) or `ytd-transcript-segment-renderer` (old one). Join and slice the text, or filter it by keyword.
 4. `ytInitialPlayerResponse.videoDetails.shortDescription` holds the chapters, `microformat.playerMicroformatRenderer.publishDate`
    the date. If YouTube asks for a robot check or says there were too many requests, stop and note it in the log.
+
+## Both wikis whole, from a cloud session
+
+Since 2026-12-28 our cloud environment reaches both wikis and `api.hypixel.net` directly, so a run without Marc's PC can
+read pages in full, with revision id and edit date. The wikitext of 50 pages comes in one call:
+
+```sh
+curl -sS --compressed 'https://hypixelskyblock.minecraft.wiki/api.php?action=query&generator=allpages&gapnamespace=0&gapfilterredir=nonredirects&gaplimit=50&prop=revisions&rvprop=ids|timestamp|content&rvslots=main&format=json&formatversion=2&maxlag=5'
+```
+
+Fandom answers the same query at `https://hypixel-skyblock.fandom.com/api.php`. For single pages replace the `generator` and
+`gap...` parts with `titles=Kuudra|Hyperion`. Pass the answer's `continue` values on for the next pages, with one second between
+calls; the whole Minecraft Wiki took 188 calls. Use `curl`: Python's urllib got a 403 there. The text is under the wikis' own
+licences (Minecraft Wiki CC BY-NC-SA, Fandom CC BY-SA): read and cite it, never commit it.
 
 ## Data that needs no browser
 

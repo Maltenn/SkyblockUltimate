@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -76,7 +77,7 @@ final class SackDisplay {
 
     static String hover(SackLedger.Batch batch, long seconds, String mode) {
         List<String> lines = new ArrayList<>();
-        if (seconds > 0) lines.add("Last " + (seconds % 60 == 0 ? seconds / 60 + "m" : seconds + "s"));
+        if (seconds > 0) lines.add("Last " + SkyblockCalendar.countdown(seconds));
         for (var item : batch.top(12)) {
             lines.add(count(item.delta()) + " " + item.name() + "  "
                     + (item.priced() ? amount(Math.abs(item.value())) : "no price"));

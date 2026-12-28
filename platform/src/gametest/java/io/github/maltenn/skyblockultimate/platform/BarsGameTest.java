@@ -1,10 +1,13 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Kind;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.hud.XpBar;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
@@ -13,10 +16,13 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.combat.MobHealth;
 import io.github.maltenn.skyblockultimate.features.world.WaypointStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.DeathHud;
 import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -77,6 +83,9 @@ final class BarsGameTest {
             waypoints();
             health();
             levelBar();
+            slab();
+            moments();
+            death();
             bazaar();
         } finally {
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -446,5 +455,90 @@ final class BarsGameTest {
 
     private void run(String command) {
         world.getServer().runCommand(command);
+    }
+
+    /** Round 17: the carved experience bar and the hotbar block, each only with its choice, and the game's behind it. */
+    private void slab() {
+        var settings = mod.kernel().settings();
+        boolean creative = client(() -> Minecraft.getInstance().player.getAbilities().instabuild);
+        run("gamemode survival @a");
+        run("item replace entity @a weapon.offhand with minecraft:shield[damage=100]");
+        run("item replace entity @a hotbar.1 with minecraft:golden_carrot 12");
+        context.waitTicks(8);
+        for (VanillaStyle.Area area : List.of(VanillaStyle.Area.XP_BAR, VanillaStyle.Area.HOTBAR)) {
+            long before = client(() -> VanillaStyle.frames(area));
+            context.waitTicks(4);
+            check.accept(area + " is ours", client(() -> VanillaStyle.frames(area)) > before);
+        }
+        context.takeScreenshot("sbu-slab");
+        context.runOnClient(c -> {
+            settings.set(VanillaStyle.XP_BAR, "game");
+            settings.set(VanillaStyle.HOTBAR, "game");
+        });
+        context.waitTicks(3);
+        long bars = client(() -> VanillaStyle.frames(VanillaStyle.Area.XP_BAR) + VanillaStyle.frames(VanillaStyle.Area.HOTBAR));
+        context.waitTicks(4);
+        check.accept("the game's own bars come back", bars == client(() -> VanillaStyle.frames(VanillaStyle.Area.XP_BAR)
+                + VanillaStyle.frames(VanillaStyle.Area.HOTBAR)));
+        context.takeScreenshot("sbu-slab-off");
+        context.runOnClient(c -> {
+            settings.reset(VanillaStyle.XP_BAR);
+            settings.reset(VanillaStyle.HOTBAR);
+        });
+        run("item replace entity @a weapon.offhand with minecraft:air");
+        run("item replace entity @a hotbar.1 with minecraft:air");
+        if (creative) run("gamemode creative @a");
+        context.waitTicks(4);
+    }
+
+    /** A level and a hit are drawn off the crosshair, and wait while a menu is open. */
+    private void moments() {
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+        var stage = mod.services().moments();
+        long before = client(MomentLayer::frames);
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(false));
+        context.waitTicks(3);
+        context.runOnClient(c -> stage.show(new Moment(Kind.LEVEL_UP, "Farming", "49", "50")));
+        context.waitTicks(5);
+        check.accept("no moment behind a menu", client(MomentLayer::frames) == before);
+        context.setScreen(() -> null);
+        context.waitTicks(20);
+        check.accept("the level shows when the menu closes", client(MomentLayer::frames) > before);
+        context.takeScreenshot("sbu-moment-level");
+        check.accept("the level is off the crosshair", client(MomentLayer::lastPlace) != null && offCrosshair());
+        context.waitTicks(70);
+        long level = client(MomentLayer::frames);
+        context.waitTicks(4);
+        check.accept("the level goes away", client(MomentLayer::frames) == level);
+        context.runOnClient(c -> stage.show(new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M")));
+        context.waitTicks(20);
+        context.takeScreenshot("sbu-moment-hit");
+        check.accept("the hit shows off the crosshair", client(MomentLayer::frames) > level && offCrosshair());
+        context.waitTicks(70);
+    }
+
+    private boolean offCrosshair() {
+        return client(() -> {
+            var window = Minecraft.getInstance().getWindow();
+            return !MomentLayer.lastPlace().intersects(new Rect(window.getGuiScaledWidth() / 2f - 8,
+                    window.getGuiScaledHeight() / 2f - 8, 16, 16));
+        });
+    }
+
+    /** The death screen has no hotbar and no crosshair behind it, and both are back once it is gone. */
+    private void death() {
+        long before = client(DeathHud::skipped);
+        context.setScreen(() -> new net.minecraft.client.gui.screens.DeathScreen(
+                net.minecraft.network.chat.Component.literal("You fell into the void"), false, Minecraft.getInstance().player));
+        context.waitTicks(4);
+        long hidden = client(DeathHud::skipped);
+        check.accept("the death screen hides hotbar and crosshair", hidden > before);
+        context.takeScreenshot("sbu-death");
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+        long after = client(DeathHud::skipped);
+        context.waitTicks(4);
+        check.accept("they are back after it", client(DeathHud::skipped) == after);
     }
 }

@@ -60,7 +60,7 @@ class WholeRunTest {
     void fourRunsInARow(@TempDir Path folder) throws java.io.IOException {
         var screen = new RunScreen(folder);
         screen.enter("77CK", "F1");
-        clear(screen, false, false, true, "Next  You come back by yourself");
+        clear(screen, false, false, true, "You come back by yourself");
         bonzo(screen);
         over(screen, 30);
         screen.enter("12AB", "F5");
@@ -82,7 +82,7 @@ class WholeRunTest {
         assertEquals(List.of(), screen.game.errors());
     }
 
-    private static final String BOSS = "Next  You come back when the boss starts";
+    private static final String BOSS = "You come back when the boss starts";
 
     /** What must hold for every run, then out to the Dungeon Hub. */
     private static void over(RunScreen screen, int savers) {
@@ -139,7 +139,7 @@ class WholeRunTest {
         if (rejoin) {
             screen.rejoin(40);
             screen.seconds(8);
-            assertEquals("Next  Solve Water Board +1", screen.card("dungeons.copilot"), "back in the same run");
+            assertEquals("Solve Water Board +1", screen.card("dungeons.copilot"), "back in the same run");
         }
         screen.say("Player2 has obtained Blood Key!");
         screen.seconds(5);

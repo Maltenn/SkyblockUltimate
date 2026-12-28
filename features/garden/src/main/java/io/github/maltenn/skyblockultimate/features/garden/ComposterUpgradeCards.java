@@ -128,7 +128,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
         }
         rows.add(Ui.row("Total", r.total().isPresent() ? cost(r) : status(r), tone(r)));
         if (covered(r)) rows.add(Ui.chip("You have it all", Tone.SUCCESS));
-        else if (owned && missing > 0) rows.add(Ui.row("Still to buy", coins(missing), Tone.ACCENT));
+        else if (owned && missing > 0) rows.add(Ui.keyRow("Still to buy", coins(missing)));
         if (!r.entry().maxed()) {
             if (Double.isFinite(r.gain())) {
                 rows.add(Ui.row("Profit/h", coins(r.before()) + " → " + coins(r.after())));

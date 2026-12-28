@@ -514,7 +514,7 @@ public final class EnigmaSouls implements Feature {
         if (done == 0 && !book.synced() && !book.hasWanted()) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", done + "/" + max));
+        rows.add(Ui.keyRow("Found", done + "/" + max));
         rows.add(Ui.meter((float) done / max, tone));
         reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name + next.map(this::doubt).orElse(""),
                 reader.get(NEAREST_DISTANCE).map(d -> Math.round(d) + " m").orElse(""))));

@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -61,13 +60,13 @@ final class PickupDisplay {
 
     private static Element line(PickupBook.Row row, boolean npc) {
         String name = row.name() + (row.sack() ? " (sack)" : "");
-        String text = Format.signed(row.amount());
-        if (row.id().equals(COINS)) text = "+" + Format.shortNumber(row.amount());
-        else if (row.value() != 0) text += " · " + Format.shortNumber(row.value()).replace('-', '−') + " coins";
-        else if (npc) text += " · ?";
-        if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
+        boolean coins = row.id().equals(COINS);
         Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;
-        return row.id().isEmpty() ? Ui.row(name, text, tone)
-                : Ui.itemRow(row.id(), name, Span.of(text, tone.text()));
+        Element amount = Ui.value(coins ? "+" + Format.shortNumber(row.amount()) : Format.signed(row.amount()), tone);
+        Element value = Ui.value(coins ? "" : row.value() != 0
+                ? Format.shortNumber(row.value()).replace('-', '−') + " coins" : npc ? "?" : "", tone);
+        Element pace = Ui.value(row.perMinute() > 0 ? Format.shortNumber(row.perMinute()) + "/min" : "");
+        return row.id().isEmpty() ? Ui.columns(name, amount, value, pace)
+                : Ui.itemColumns(row.id(), name, amount, value, pace);
     }
 }

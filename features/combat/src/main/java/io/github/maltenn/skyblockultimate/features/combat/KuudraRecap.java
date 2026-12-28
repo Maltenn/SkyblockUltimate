@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -151,7 +150,7 @@ final class KuudraRecap {
         return values.get(LINES).map(lines -> {
             var rows = new ArrayList<Element>();
             for (Line line : lines.all()) {
-                rows.add(Ui.row(line.name(), line.text(), line.name().equals(YOU) ? Tone.ACCENT : Tone.NEUTRAL));
+                rows.add(line.name().equals(YOU) ? Ui.keyRow(line.name(), line.text()) : Ui.row(line.name(), line.text()));
             }
             return Ui.card(Ui.header("Who did what"), rows);
         }).orElse(Element.EMPTY);

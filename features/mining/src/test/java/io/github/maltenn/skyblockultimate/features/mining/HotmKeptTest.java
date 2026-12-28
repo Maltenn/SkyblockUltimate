@@ -96,7 +96,7 @@ class HotmKeptTest {
         var fresh = new MenuPanelRegistry(thread, (id, during, error) -> {
             throw new AssertionError(error);
         });
-        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(menu, values, plans));
+        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(values, HotmCost.ranked(plans), new java.util.IdentityHashMap<>()));
         fresh.addHover(Id.of("test.fresh"), (open, item, held) -> {
             var plan = plans.get(HotmCosts.key(item.name()));
             return plan == null || !settings.get(HotmCost.TOOLTIP) ? Element.EMPTY

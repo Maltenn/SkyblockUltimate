@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -256,6 +257,85 @@ class CollectionLogTest {
         chat("RARE DROP! Beheaded Horror");
         assertEquals(3, slots.size());
         assertTrue(values.get(CollectionBanner.VIEW).isEmpty());
+    }
+
+    private CollectionBanner banner() {
+        return values.get(CollectionBanner.VIEW).orElseThrow();
+    }
+
+    @Test
+    void aNewDropFallsIntoTheRowOfTheLog() {
+        chat("RARE DROP! Undead Catalyst");
+        var row = banner().row();
+        assertTrue(row.slots().size() <= CollectionBanner.ACROSS);
+        assertEquals(banner().itemId(), row.slots().get(row.at()).itemId());
+        assertTrue(row.slots().get(row.at()).filled());
+        assertEquals(1, row.slots().stream().filter(CollectionBanner.Slot::filled).count());
+        assertTrue(banner().content().toString().contains("land:"), banner().content().toString());
+        // The window moves with the slot, and a short source shows all it has.
+        var items = values.get(CollectionView.VIEW).orElseThrow().tabs().stream().flatMap(t -> t.sources().stream())
+                .filter(s -> s.items().size() > CollectionBanner.ACROSS + 2).findFirst().orElseThrow().items();
+        for (var item : items) {
+            var part = CollectionBanner.Row.of(items, item.id(), 0);
+            assertEquals(CollectionBanner.ACROSS, part.slots().size());
+            assertEquals(item.id(), part.slots().get(part.at()).itemId());
+        }
+        assertEquals(2, CollectionBanner.Row.of(items.subList(0, 2), items.get(1).id(), 0).slots().size());
+    }
+
+    @Test
+    void classicKeepsTheCardAndTheSettingWins() {
+        settings.set(Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla"), "vanilla");
+        chat("RARE DROP! Undead Catalyst");
+        assertNull(banner().row());
+        later(7000);
+        game.ticks(20);
+        settings.set(CollectionLog.BANNER_LOOK, "slot");
+        chat("RARE DROP! Revenant Catalyst");
+        assertNotNull(banner().row());
+        later(7000);
+        game.ticks(20);
+        settings.set(CollectionLog.BANNER_LOOK, "card");
+        chat("RARE DROP! Beheaded Horror");
+        assertNull(banner().row());
+    }
+
+    @Test
+    void aDropInAFightWaitsForItsEndAlsoOverAWarp() {
+        fight("Slay the boss!");
+        chat("RARE DROP! Undead Catalyst");
+        game.ticks(40);
+        assertTrue(values.get(CollectionBanner.VIEW).isEmpty(), "not during the fight");
+        fight("Boss slain!");
+        game.ticks(20);
+        assertEquals("Undead Catalyst", banner().item());
+        later(7000);
+        game.ticks(20);
+        assertTrue(values.get(CollectionBanner.VIEW).isEmpty());
+
+        fight("Slay the boss!");
+        chat("RARE DROP! Revenant Catalyst");
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        fight("Purse: 1");
+        game.ticks(CollectionLog.SETTLE_TICKS + 20);
+        assertEquals("Revenant Catalyst", banner().item());
+        later(7000);
+        game.ticks(20);
+        game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(CollectionLog.SETTLE_TICKS + 20);
+        assertTrue(values.get(CollectionBanner.VIEW).isEmpty(), "said once");
+
+        chat("RARE DROP! Beheaded Horror");
+        game.warp("mini4", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(CollectionLog.SETTLE_TICKS + 20);
+        assertEquals("Beheaded Horror", banner().item(), "the warp left no time to read it");
+    }
+
+    /** The sidebar of a slayer quest. */
+    private void fight(String line) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"), GameText.of("Revenant Horror IV"),
+                GameText.of(line))));
+        game.ticks(2);
     }
 
     @Test

@@ -117,6 +117,7 @@ as a top-lit gradient between its `_top` and `_bottom` stops (section 4.5.1).
 | `accent_hover` *(new)* | `0xFF8E87FF` | Primary button hover (ink 6.6 : 1) |
 | `accent_pressed` *(new)* | `0xFF7068FA` | Primary button pressed (ink 4.7 : 1) |
 | `accent_text` *(new)* | `0xFFB7B4FF` | Accent-coloured text: screen title, active tab label, search match highlight, a highlighted HUD value. 9.6 : 1 on `surface` |
+| `key_value` *(round 17)* | `0xFFB7B4FF`, Classic `0xFFFFFFFF` | The one number of a HUD card or menu panel the player came for (section 5) |
 | `accent_soft` | `0xFF272A60` | "New" chip fill. `accent_text` on it reads at 6.9 : 1 |
 | `accent_start` / `accent_end` *(new)* | `0xFF5B8CFF` / `0xFFA66BFF` | The signature gradient, along the filled part (left to right; top to bottom on the vertical selection bar). On a meter it spans the fill, not the track, so every fill shows both ends; on the underline, the bar and the highlight the fill is the whole shape. Used only on: HUD meters, menu progress meters, the XP bar, accent boss bar fills, the active tab underline, the 2 gp selected-row bar, the one hero halo per screen (7.1) and, at 65 to 72 %, the top highlight of the frontmost floating sheet (4.5.2). Its midpoint drifts (7.1). A run shorter than 8 gp along the gradient uses flat `accent`, because a short gradient looks stepped. Never on sliders, toggles, buttons, text, rails, panels or backgrounds, so it stays the mod's signature |
 | `focus_ring` | `0xFFDEF5FF` | 1 gp keyboard-focus outline only. Ice white, so it is never mistaken for "on". (The HUD editor's mouse selection uses `accent_text`, 9.13) |
@@ -127,10 +128,25 @@ There is one accent hue. Location and action do not get separate colours (a judg
 against Meridian). The flat accent sits in the middle of the gradient, so the gradient reads as
 "the accent, moving".
 
-**The "Accent" setting** keeps three choices. All of them pass the same contrast tests:
+**The "Main color" setting** (`appearance.style.accent`) has six choices. All of them pass the same contrast tests:
 - `indigo`: `#7C74FF`, the default.
 - `blue`: `#6E8BFF`. Ink 6.3 : 1, and 5.9 : 1 on `surface`.
 - `violet`: `#9472FF`. Ink 5.7 : 1, and 5.3 : 1 on `surface`.
+- `tide`, `moss` and `graphite` (round 17) are whole color sets: panels, lines and quiet text turn with the
+  accent. `core.ui.ColorSet` turns every indigo color in OKLCH and keeps its WCAG luminance, so the
+  figures of the indigo table hold (text shades get 2 % more light against rounding). Status, rarity
+  and server colors never turn.
+
+| Set | Panels: hue, chroma × | Accent: hue, chroma × | `accent` | `accent_text` |
+| --- | --- | --- | --- | --- |
+| Tide | 222, 0.85 | 192, 0.62 | `#0B9693` | `#86C7C7` |
+| Moss | 158, 0.42 | 122, 0.78 | `#769107` | `#ACC48A` |
+| Graphite | 262, 0.13 | 252, 0.52 | `#568AC3` | `#A5BEDF` |
+
+  Moss was drawn with the accent at hue 149 (`#249A49`). That stood 6 apart (OKLab × 100) from `success`,
+  so what is on looked like what is good. At 122 it stands 9 apart, and its gradient ends keep half the spread, away
+  from `warning`. A test holds every accent at least 8 from `success`. Fixed shades of night blue in the
+  code go through `Themes.night(theme, shade)`; a new one must too. New sets go at the end of `Themes.ACCENTS`.
 
 Each choice sets `accent`. `accent_hover` and `accent_pressed` are derived by moving the colour one
 lightness step up or down.
@@ -721,8 +737,11 @@ world, chat lines, and vanilla screens we do not know.
 
 - Accent pixels cover **< 5 % of a HUD card** and **< 10 % of a screen**. The accent pixels are
   `accent`, `accent_text`, `accent_soft` and the gradient.
-- A HUD card shows either its title in `accent_text` or one highlighted value. It never shows
-  both, and by default it shows neither.
+- *Round 17, "One number":* values are `text`. Only good (`success`), soon (`warning`) and bad (`danger`)
+  have a colour, and **at most one value on a card, the number the player came for, is `key_value`** (the
+  accent text in Overhaul and Lite, plain in Classic). This replaces "accent only for what the player
+  picked" for that one number. A plain number beside the card's title gets it by itself; elsewhere mark it
+  with `Ui.key` or `Ui.keyRow`. The title stays `hud_label`. `HudCardsTest` checks every card's preview.
 - Each screen has one title in `accent_text` and at most one filled primary button.
 - On a selected row, the accent is a **2 gp bar** on the left edge. The row fill is
   `surface_selected`, not an accent colour.
@@ -815,6 +834,21 @@ never clipped. A selected row keeps its selection bar while it is focused.
   so the blurred world shows around it. A
   region that runs flush to the sheet's edge (the settings sidebar) is part of the sheet, not a
   card inside it.
+- **The frame of a full screen of ours** *(round 17, all three looks)*: one component,
+  `core.ui.widget.SheetFrame`. Never draw a title, a search field or a way out of a sheet by hand.
+  - **Bar**, 26 high: the title (12, `accent_text`), the count beside it (small, `text_muted`), then at
+    the right the search (120 × 16, `/` or Ctrl+F) and the cross (20 × 20). Nothing else stands there
+    but one filter that belongs to the search (the island of the waypoints).
+  - **Tabs**, 20 high, only where the page has parts: names without boxes, a 2 gp signature line under
+    the open one (`TabRow`). Where they do not all fit, only whole names, and an arrow at the end for more.
+  - **Foot**, 26 high, controls 16 high: the usual actions left, a gap, Delete, and last the one main
+    action in the accent. A page without actions has no foot. What just happened is said in the gap.
+  - The **cross** acts as the mouse button comes up over it, never on the press: the release would go to
+    whatever stands behind. Escape does the same. The narrator says "Close".
+  - Too narrow: the count goes first, then the title is cut; the buttons of the foot get up to 8 narrower.
+    Settings below 240 gp drop the tabs, which only repeat their headings.
+  - Our menus in a chest (recipe book, profiles, auctions) keep the chest's place and search box and have
+    the cross at the right of the title row.
 - **Tooltip.** See section 9.6.
 - **Notice (toast).** `surface_raised`, `radius` 3, padding 6 × 4, one line at the top right,
   16 gp from the edges. Glass edge and highlight; a shadow only while a screen is open (none over
@@ -822,6 +856,13 @@ never clipped. A selected row keeps its selection bar while it is focused.
   - It stays for `notice_hold` 2600 ms, then fades in 80 ms.
   - Errors stay until dismissed.
   - At most one notice shows at a time; others queue.
+- **Small notices since round 17 (Marc: "these should definitely be off by default").** The cards of `Alerts.notice` have a
+  switch, `appearance.notices.show`, off in every look. While it is off, the news is one gray line in chat, and nothing at all
+  when chat has it already: from the server just now, or from the same feature in the same tick (`ToldInChat`). Lines at the
+  crosshair and big messages are no small notices and stay. A card the player asked for by name (a rule of their own, a chat
+  line sent to the corner) shows either way.
+  - `appearance.notices.design` = `card` (default) or `unroll`: a 24 gp picture slides in from the edge (160 ms), its words open
+    to the left (260 ms), a 2 gp line shows the time left, and at the end it closes and leaves. Reduced motion: open at once.
 
 ---
 
@@ -836,6 +877,18 @@ the same menu still swap at once). Still true: nothing but colour moves while id
 screen and unroll when they gain a line, and a new value rises 3 gp into place. The number itself is
 always the true one from the first frame; it is never counted up. Exact constants: the Motion section
 of [design-system.md](../../design-system.md#motion).
+
+**Two moments of their own (round 17).** Both are off with Reduce motion.
+
+- **Block wipe between islands** (`BlockWipe`, `WarpWipe`; `appearance.style.warp_screen`): 16 x 9 blocks in the
+  colour of the island grow from the top left over the game's loading screen (13 ms a step, 200 ms a block), its
+  name in the middle, and shrink away the same way over the running game. It only draws: it never opens, holds
+  or closes a screen and takes no key, so a warp takes as long as without it. A load shorter than the wipe
+  turns the blocks round where they are; a second change of server goes on from there. After five seconds the
+  game's own screen shows again. Colours per island: `WarpPlace`; an unknown target uses the accent.
+- **Into the slot** (`Landing`): the item of a new drop falls 36 gp into its slot of the log's row in half a second,
+  a light in the colour of its rarity runs over the slot, and ten bits fly off. Any card can ask for it with
+  `ItemIcon.landing`, for one icon.
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -917,6 +970,15 @@ our own full screens, and the aurora (7.1) on the title screen and our settings 
 - At blur 0, draw `scrim_opaque` (78 %) instead.
 - We never add a second blur pass and never blur behind the HUD.
 
+**Spotlight** *(round 17)*. A full sheet of ours stands alone (`Backdrop`, `Surfaces.spotlit`):
+- The HUD cards and the scoreboard leave behind it (90 ms, at once with Reduce motion) and are back when it closes. A screen
+  that shows them says so with `ClearsCards`: the HUD editor, the looks, the styles, the setup tour and a
+  pack on trial keep them.
+- Light falls on the sheet from above (`sheet_light` over the top of the surface), a deep shadow lies
+  under it (`sheet_depth`, 80 %), and the corners of the screen go dark (`vignette`, 60 %) around a faint
+  blue middle. Classic has the shadow and the corners, not the tinted light.
+- All of it is cached sprites: nothing is built per frame.
+
 **Backdrop fades.** Where text sits straight on the backdrop, the backdrop darkens under it with a
 fade between scrim values (not an accent gradient):
 - **Pause menu:** `scrim_rail` (85 %) from the left edge to 16 gp past the button column, easing
@@ -963,6 +1025,16 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Buttons from other mods:** any button we do not recognise is kept, in our style, under our
   column. If the layout collides, the host layout is kept and only the styling applies.
 
+- **Round 17: where the buttons stand is a choice**, `appearance.style.title_buttons`:
+  - `column` (default): as above.
+  - `row`: Singleplayer, Multiplayer, Hypixel, Options and Quit side by side along the bottom, 30 tall, the hero 40 tall and 1.7
+    times as wide; the art is free above them. Realms, the small buttons and those of other mods stand small above the right
+    end. Where the words of a language have no room beside each other, the column is used.
+  - `words`: large words (18, the game font at twice its size) without faces, under each other; the one under the pointer steps
+    14 gp to the right behind an accent square, and Hypixel does while the pointer is on none. Buttons of other mods become words
+    too, pictures stay small buttons below.
+  - Only the game's own widgets are moved, so the keyboard, the narrator and other mods see the same buttons.
+
 ### 9.2 Pause menu
 
 - **Backdrop:** blur + `scrim_rail` behind the column, easing to `scrim` across the open world
@@ -1006,6 +1078,9 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Untouched:** Sodium's video settings screen and any screen we do not know.
 - Key conflicts show the key label in `danger` with a `!`.
 
+- **Lite (round 17):** the same screens, flat, with hard edges and the game's letters: no fades on
+  hover lines, lists or the title's backdrop, whole pixels everywhere.
+
 ### 9.4 Inventory and vanilla containers
 
 - **Panel:** one `menu_background` panel, `radius_large`, padding 8, where vanilla's texture is.
@@ -1013,6 +1088,8 @@ doc's default is blur plus scrim, because it gives depth without glass.
   the vanilla texture is skipped. *Round 2:* surface lighting, 7 % highlight, bottom shade, glass
   edge, two-layer shadow, 3 % grain and the key light when it is the frontmost panel (4.5).
   Nothing in a container animates.
+- **Lite (round 17):** ours too. A well fills its 18 gp cell on whole pixels, the rarity mark is two flat
+  steps and a plain line.
 - **Slots:** every slot is a section 6.2 well. Empty slots use `slot_empty`, so the items
   outweigh the grid. The hotbar is set off by its existing gap. *Round 2:* filled wells get the
   sunken gradient, the 2 gp inner shadow and the 4 % lip; empty `slot_empty` wells get only the
@@ -1038,7 +1115,7 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
   2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
-  and arrows go over it. Overhaul only. Art the tint would turn black is replaced: the anvil and
+  and arrows go over it. Overhaul and Lite. Art the tint would turn black is replaced: the anvil and
   smithing table are drawn as their items, the furnace's heat, the recipe book's buttons and search
   and the enchanting rows in our own shapes. A result slot is one 26 px well.
 - **Tabs for pages of one menu** (wardrobe pages) carry their number, since they share a picture.
@@ -1237,6 +1314,9 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   fold off shows them again at once.
 - **Never hidden** by a fold or a tab: private messages, party, trade, friend and guild invites,
   rare drops and warnings. They show in every tab except Chat, which keeps only those from people.
+- **Docked HUD (round 17):** the closed chat's panel stands 8 gp from the edge like the cards, has a card's outline and
+  is as wide as the chat, so it does not change with every line; on a window where that would reach the bars in the
+  middle it is as wide as its lines. The open chat stays where the game puts it, since clicks go by the game's places.
 - **Merge repeats:** the chip is `×N` in a `surface_raised` pill (radius 3) behind it, 2 gp after
   the text.
 - **Open chat:** one floating `surface` sheet (92 %, grain 3 %, the signature highlight) from the
@@ -1272,6 +1352,9 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   this place first, then skills and stats, then events. Each group has its colour down the side and on
   its name; the panel is 80 %. Every line keeps a place, a widget we do not know counts as part of
   this place. Dungeon lists, lists that do not fit and lists with Hypixel's header on use the sheet below.
+- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: one strip down the left edge,
+  sliding in from it: the place and who you are, the groups under each other, and the players as heads at its foot. `numbers`: up to three large numbers (`TabFigures` picks
+  them from the groups) over the rest. Both fall back to the two halves when the screen has no room.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a
@@ -1371,6 +1454,8 @@ icon." This replaces round 7's surface and symbols:
 - Segment notches become 1 gp `surface_sunken` gaps.
 - The name sits above the bar in Inter Medium 9, `text`, with the 1 device-pixel shadow (3.3;
   it is over the world). Icon glyphs in it fall back to the game font.
+- **Round 17: `appearance.game_ui.boss_bar_design`.** `above` is the default. `inside`: a bar 12 gp tall with the name on it, white on
+  the fill and on the track, 16 gp from one bar to the next.
 
 **Action bar:** *Round 3 (issue #174, built 2026-12-15):* centred in Inter Medium on a pill of
 `hud_background` (radius half its 13 gp height, the HUD edge), fading with the message, without the
@@ -1503,7 +1588,22 @@ after his example, in our own pixel art:
   thick; gold with absorption, pale under 30 % health; overflow as `+N` in violet.
 - **Motion:** the same rules, drawn in pixels: pale trail, flash, one band of light on a rise, and
   under 30 % the empty part turns dark red and breathes with the heart. Reduce motion freezes it.
-- Defence stays gone and the XP bar is the game's own; the example restyles both.
+- Defence stays gone; the XP bar followed in round 17 (below).
+
+*2026-12-28 (round 17: "Matching", "Slab", hidden behind the death screen).* This replaces the meter and the card-like
+strip described under "Vanilla status bars" below.
+- **XP bar, "Matching"** (`appearance.game_ui.xp_bar`; Overhaul): the third of the family. 182 x 7 gp around the game's
+  five rows, the same outline and five bands in green, the level in the same letters on the line of the health and mana
+  numbers. Without our health and mana bars, or when the player moved one of them, the level straddles the bar's own top
+  edge. The SkyBlock level inside the bar works as before. Locator and jump bars stay the game's. Lite and Vanilla keep
+  the game's bar.
+- **Hotbar, "Slab"** (`appearance.game_ui.hotbar`; Overhaul and Lite): one HUD card surface of 182 x 22 gp, nine sunken
+  18 gp wells, and one bright slot: hover fill, 1 gp accent ring, 1 gp dark ring, bevel in lighter and darker accent.
+  It follows card opacity and the accent. No slot moves: only the game's four pictures (bar, selection, both offhand
+  slots) are replaced, so items, counts, durability, cooldowns, our marks, the attack indicator and other mods' drawing
+  stay where they were. Spectators keep the game's bar.
+- **Death screen** (every look, no setting): hotbar, held item name and crosshair are gone from the first frame of the
+  screen until the player is alive again.
 
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
@@ -1598,6 +1698,11 @@ sidebar.
 
 ### 9.11 HUD cards
 
+**Holiday edges (round 17, off by default):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
+of our scoreboard, by the PC's calendar (`Season`: 18 October to 1 November, December to New Year's Day, the week before
+Easter to Easter Monday). They are a layer over finished cards (`SeasonEdge`): they take no room, keep to the
+top three rows and the outer five columns inside a card, and stay off whatever stands above it.
+
 **Anatomy:**
 ```text
 Farming 42             61%      title (hud_label) · most useful live value (text)
@@ -1624,6 +1729,20 @@ Session             1h 12m
   the card padding, centred in the gap between two members. When a member fades (When active),
   the panel's foot glides up with it. The default clock and skill cards are such a stack, so a
   Garden visit shows **2 cards**. The editor still moves each member on its own.
+- *Round 17, docked (Marc's pick, `appearance.style.hud_rhythm`; `core/hud/Dock`):* the cards at their
+  default spot at the top left, at the top right and at our scoreboard stand in **one column a side**, 8 gp from the edges. Cards that
+  touch are **one panel**: no gap, one outline around the run, a 1 gp line across between two cards
+  (`Surfaces.hudDivider`), also when only one card is there. The left column is 122 gp wide while every card fits, else
+  142 (134 and 148 with the game's font), and a card that needs more widens it. The right side is 122 (134), and the
+  scoreboard and the cards that hang right under it always have the same width. In a docked panel the badge's icon
+  stands at the panel's corner without its block. A full column goes on beside it (on the right first over the
+  scoreboard); a column goes around everything else. Only where a small screen has no room left it goes over the chat,
+  then over the end of the bars, never over another card or the scoreboard. **What the player moved or sized stays where
+  it is** and has its own panel; a default card under a moved one follows it, as before. Reset brings a card back.
+  Comings and goings glide (160 ms), at once with Reduce motion. A panel that stands is recorded once and replayed.
+  *Separate* is the HUD from before. Styled cards, Tiles and No panel keep their own boxes in the same columns.
+- *Round 17, one size for all cards* (`appearance.style.card_size`, 50 to 200 %): the size of every card the player did
+  not size by hand, set in Appearance or on top of the editor's card list. Pop-ups and the game's own parts keep theirs.
 - *Round 3 surface:* grain on every HUD card (`grain_hud` 4 %, no minimum height), a 14 % top
   highlight, a 16 % top edge tint and the 1 gp bottom shade (black 25 %) that sheets have, so a
   card reads as a lit object. `hud_label` is `#C6CAF0` (was `#B8BDE6`; Marc found the text muted).
@@ -1658,8 +1777,12 @@ Session             1h 12m
 
 **Colour:**
 - Labels, units and titles are `hud_label`; values are `text`. Never `text_muted` on the HUD.
-- **Accent:** by default none. A player may highlight one value in `accent_text`, or use the
-  meter. Never both, and never alongside an accent title.
+- **Accent:** at most one value, the number the player came for, in `key_value` (section 5, round 17).
+  A key number that is good, soon or bad shows that colour instead.
+- **Several facts about several things** stand in columns that line up over the whole card
+  (`Ui.columns`), not in one text with dots; quiet names stand above them (`Ui.columnNames`).
+- **Lengths of time:** `6m` and `1h`, never `6m 0s` or `1h 0m`; a fight timer is `1m 23s`
+  (`SkyblockCalendar.countdown`).
 - **Status:**
   - A value turns `warning` only when its state is unusual, e.g. a timer under 30 s, which also
     gets a `!`.
@@ -1720,7 +1843,16 @@ clamped to 80 on load, and a one-time notice says so.
 > removal of the path line went too far). Rows grow open over `duration_expand` (200 ms, ease out)
 > in Overhaul; Lite and reduced motion open at once. The sheet sizes, the rows, the controls and
 > the preview window below are unchanged; the sidebar and path line below are history. Built in
-> `core.setting.SettingsPage`; [design-system.md](../../design-system.md#settings-screen).
+> `core.setting.SettingsPage`; since round 17 the bar is the shared frame (6.3), with the areas as tabs
+> under it and the buttons at the bottom; [design-system.md](../../design-system.md#settings-screen).
+
+> **Round 17: `appearance.style.setting_rows`.** `branch` (default) hangs the settings on lines under their feature. `block`: the
+> feature's face and a darker well under it share one outline; 1 gp lines part the settings, and no branches are drawn.
+
+> **Presets (2026-12-28):** the list begins with a row **Preset**: name and one muted line at the left, the segments Minimal, Balanced
+> and Everything ending in the control column, and a button `Reset n` before them while the player changed something. An open
+> area has the same row first, with Off, behind its guide line. Below 420 gp the segments go under the name. The row is 30 high
+> (48 narrow) and never moves; nothing on it animates but the segments' own slide. Built in `core.setting.PresetPicker`.
 
 **Geometry at 480 × 270:**
 - A centred **448 × 238 sheet** (`surface`, `radius_large`, padding 8) with the 4.5 sheet
@@ -1915,6 +2047,10 @@ yet:* the search field and dragging a card out of the list.
 - Overlap shows a `warning` tint over the intersecting area only.
 - Alt bypasses snapping.
 
+**One size for all (round 17):** the first row of the card list reads *Size of all* with minus, the percent and plus, 10 %
+a click; a click on the percent goes back to 100. Undo works. A card's own page has *Reset* beside *All settings*: its
+place, its size and its switches go back, and it follows the size of all cards again.
+
 **Keys:**
 - Ctrl+click adds to the selection.
 - The arrow keys nudge 1 gp; Shift+arrow nudges 4.
@@ -1926,6 +2062,19 @@ yet:* the search field and dragging a card out of the list.
 **Done** returns to the previous screen with the placement saved.
 
 ---
+
+### 9.14 Marks in the world
+
+- **Guide line, dots.** One flat square a block, on top of the ground and never over a mob. *Filled* is ground the player walked.
+  *Hollow* (an edge, a faint middle) is a ready-made way or one worked out from the blocks: the shape says it, not the colour, so it also
+  holds for colour-blind players. A *thin faint line* is a stretch nobody knows. Dots have a dark rim up to 22 blocks and grow with distance, so
+  that far ones stay a dot. They fade in just ahead of the feet and keep their place in the world. Blocks hide them as they hide the line.
+- **Beam.** A core of 40 % of its width in a wider, weaker light, turned to the camera, 0.2 blocks wide and at least 3 px. It fades upwards over 60
+  blocks. Height, opacity and width of the waypoint look still apply.
+- **Names.** In Overhaul the labels we draw use our letters, at the reading size they had. Name tags of players and mobs stay the game's, and
+  so do our labels in Lite and Classic, with the smooth font off, or where the hook is missing (`/sbu status`).
+- **You on a map** (`Pointers.you`). A 3 px white dot with a dark rim and a fading view, in 16 directions. No map draws its own arrow.
+- **Under the crosshair** stands only the next step of a dungeon, 15 px below, outlined and without a panel. Words rest after five seconds.
 
 ## 10. What we remove
 
@@ -2206,6 +2355,71 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-28, round 17, the setup tour.** Every design with more than one version is a choice in the tour, drawn by its
+own painter: accents, XP bar, hotbar, tab list, boss bars, notices, new level, best hit, title screen, settings rows,
+guide line, the dungeon step and holiday edges. Color-blind colors are its last part, and a new player is asked how much
+to show. Details: [style-builder.md](../../style-builder.md) section 0.
+
+**2026-12-28, round 17: bars and moments** ([feedback-round17.md](feedback-round17.md)).
+
+- **XP bar "Matching"** and **hotbar "Slab"** (9.10), both choices with the game's own as the other value.
+- **Level up "Lift"** (`everyday.level_moment`): a green box rises 34 gp out of the XP bar, a ring runs off it, the old
+  number turns into the new one, the skill's name fades in below. **Best hit "Heavy"** (`combat.best_hit`): the number
+  slams down from 2.4 times its size right of the crosshair and sheds 16 pixels. Both 2.95 s, no sound, no input, never
+  within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla
+  (the setting `look` of each).
+- **Death screen** without hotbar and crosshair.
+
+**2026-12-28, round 17: Lite in pixels, three color sets.**
+
+- **Lite (9.3, 9.4):** title, Options, lists, sliders, inventory and plain chests get our skin with hard
+  edges and the game's font (`vanilla_menus` and `surface.containers` on). Cards at 73 % instead of 85 %:
+  over snow `text` keeps at least 6.2 : 1 and `hud_label` 4.5 : 1; the outline carries `text_secondary` (4.4 : 1).
+  Who already wore Lite gets each of the three where it was still Lite's old value.
+- **Color sets (2.3):** Tide, Moss and Graphite, which turn the panels too. Moss leans to yellow, away from `success`.
+
+**2026-12-28, round 17: second designs** ([feedback-round17.md](feedback-round17.md)).
+
+- Choices beside today's design, which stays the default: tab list (9.8), boss bar (9.10), settings rows (9.12), title buttons (9.1).
+- Small notices are off by default in every look and go to chat as one gray line; they can also unroll from the edge (section 6).
+
+**2026-12-28, round 17: presets.** The settings begin with Minimal, Balanced and Everything, and each area can go its own way
+(9.12, [settings-presets.md](../../settings-presets.md)). A new player starts on Everything.
+
+**2026-12-28, round 17: one frame, one light** ([feedback-round17.md](feedback-round17.md)).
+
+- **Frame (6.3):** every full screen of ours has the same bar (title, count, search, cross), tabs under it
+  and actions at the bottom. Settings has a title now, and its areas as tabs.
+- **Spotlight (8):** cards leave behind a sheet, light from above, a deeper shadow, dark corners.
+
+**2026-12-28, round 17: the world** ([feedback-round17.md](feedback-round17.md)). How it looks now: [9.14](#914-marks-in-the-world).
+
+- **Guide line:** dots on the ground, filled where you walked, hollow where only we know the way. `appearance.style.guide_line`
+  has the drawn line as its other value.
+- **Beams** are a soft light instead of the game's beacon, in all looks.
+- **Names we draw** use our letters in Overhaul.
+- **You** are the same white dot with a view on every map of ours.
+- **Next step in a dungeon:** a waypoint, an arrow under the crosshair while it is out of view, a ladder at the top. Role strip, arrow block
+  and card are the other choices of `dungeons.copilot.style`.
+
+**2026-12-28, round 17: three moments.** Holiday edges on cards (9.11), a new drop falls into its slot of the log, and
+blocks in the island's colour between two islands (7). Overhaul and Lite; Classic keeps its card and loading screen.
+
+**2026-12-28, round 17: one number** ([feedback-round17.md](feedback-round17.md)).
+
+- **Colour (5, 9.11):** values are plain, colour is for good, soon and bad, and one number a card has the
+  new token `key_value`. Classic keeps every value plain.
+- **Columns (9.11):** `Ui.columns` and `Ui.columnNames` for Splits, Team and other lists.
+- **Times:** `6m` and `1h` without a zero part, from one formatter.
+- **Panels:** Crop Milestones shows only the time, Heart of the Mountain and Forest only the next cost;
+  the rest is a card over the line (or over the reset button).
+
+**2026-12-28, round 17: docked HUD** ([feedback-round17.md](feedback-round17.md)).
+
+- **HUD (9.11):** one column a side, touching cards in one panel, one width for the scoreboard and what hangs under it.
+- **Chat (9.7):** the closed chat at the cards' margin with a card's edge.
+- **HUD editor (9.13):** one size for all cards, and Reset on a card's page.
 
 **2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
 

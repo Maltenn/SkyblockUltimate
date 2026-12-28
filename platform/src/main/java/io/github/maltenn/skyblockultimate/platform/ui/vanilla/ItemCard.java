@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.domain.item.LoreLayout;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
@@ -1014,9 +1015,10 @@ final class ItemCard {
         private void well(Brush brush, int x, int y) {
             MinecraftPainter out = brush.painter();
             int glow = rarity == 0 ? theme.color(ThemeTokens.ACCENT) : 0xFF000000 | rarity;
-            out.fillRect(x, y, well, well, 0, Colors.mix(0xFF05060F, glow, 0.5f));
-            out.fillGradient(x + 1, y + 1, well - 2, well - 2, 0, Colors.mix(0xFF0B0C1D, glow, 0.10f),
-                    Colors.mix(0xFF0B0C1D, glow, 0.16f), 0.5f, Colors.mix(0xFF0B0C1D, glow, 0.30f));
+            out.fillRect(x, y, well, well, 0, Colors.mix(Themes.night(theme, 0xFF05060F), glow, 0.5f));
+            int night = Themes.night(theme, 0xFF0B0C1D);
+            out.fillGradient(x + 1, y + 1, well - 2, well - 2, 0, Colors.mix(night, glow, 0.10f),
+                    Colors.mix(night, glow, 0.16f), 0.5f, Colors.mix(night, glow, 0.30f));
             Surfaces.bevel(out, x + 1, y + 1, well - 2, well - 2, true, Colors.withAlpha(glow, 0x40), 0x80000000);
             int scale = well >= 36 ? 2 : 1;
             brush.graphics().pose().pushMatrix();

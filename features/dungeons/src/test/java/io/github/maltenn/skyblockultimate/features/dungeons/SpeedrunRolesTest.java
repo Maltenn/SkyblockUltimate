@@ -29,6 +29,7 @@ class SpeedrunRolesTest {
     private Settings settings;
     private MapPicture picture;
     private Vec3 feet = IN_ZERO;
+    private float yaw;
     private final MapFixtures map = new MapFixtures().tile(0, GREEN).tile(1, 63).tile(2, 85);
 
     @BeforeEach void setup(@TempDir Path folder) {
@@ -44,6 +45,7 @@ class SpeedrunRolesTest {
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
             @Override public boolean available() { return true; }
+            @Override public Optional<Look> look() { return Optional.of(new Look(yaw, 0)); }
         });
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
@@ -117,6 +119,35 @@ class SpeedrunRolesTest {
         game.accept(chat("A Wither Key was picked up!"));
         wait(50);
         assertEquals("Leap to Player3", next());
+    }
+
+    private String under() { return values.get(DungeonCopilot.AIM).map(Object::toString).orElse(""); }
+
+    /** The way as a waypoint: a mark at the door, words for a moment, then only the direction while it is out of view. */
+    @Test void theNextStepIsAWaypoint() {
+        team("Archer");
+        board("5s");
+        game.accept(chat(SplitCues.START.examples().getFirst()));
+        in(0, IN_ZERO);
+        assertEquals("Go to the key room", next());
+        var mark = game.services().worldShapes().shapes().stream().filter(Shape.Label.class::isInstance)
+                .map(Shape.Label.class::cast).filter(l -> l.text().equals("Go to the key room")).findFirst().orElseThrow();
+        assertEquals(SpeedrunRoles.door(0).add(0, 2.5, 0), mark.position(), "the first door of the way");
+        assertEquals(1, lines(), "one line, that of the role");
+        assertTrue(under().contains("Go to the key room"), under());
+        // The door is to the east; looking south it is on the left, out of view.
+        wait(120);
+        assertFalse(under().contains("Go to the key room"), "the words rest");
+        assertTrue(under().contains(" m"), under());
+        yaw = -90;
+        wait(5);
+        assertEquals("", under(), "in view: the mark itself says it");
+        settings.set(DungeonCopilot.STYLE, CopilotView.STRIP);
+        yaw = 0;
+        wait(5);
+        assertEquals("", under());
+        assertTrue(game.services().worldShapes().shapes().stream().noneMatch(s -> s instanceof Shape.Label l && l.text().equals("Go to the key room")), "a strip marks nothing");
+        assertTrue(values.get(DungeonCopilot.CARD).orElseThrow().toString().contains("Blood rush"));
     }
 
     @Test void aPickedRoleWins() {

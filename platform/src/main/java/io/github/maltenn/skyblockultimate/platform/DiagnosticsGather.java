@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
 import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems.Problem;
 import io.github.maltenn.skyblockultimate.core.diagnostics.Scrubber;
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
+import io.github.maltenn.skyblockultimate.core.preset.PresetCatalog;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
@@ -283,11 +285,17 @@ final class DiagnosticsGather {
     private List<SettingLine> settings() {
         var store = mod.kernel().settings();
         var result = new ArrayList<SettingLine>();
+        // What the preset sets stands in its name; the rest is what the player has otherwise.
+        var presets = mod.kernel().presets();
+        result.add(SettingLine.from(Presets.GLOBAL, presets.global(), false));
+        for (String area : PresetCatalog.AREAS) {
+            if (presets.apart(area)) result.add(SettingLine.from(presets.areaSetting(area), presets.level(area), false));
+        }
         for (var setting : mod.diagnostics().settings()) {
             var value = store.get(setting);
             boolean overridden = store.isOverridden(setting);
-            if (overridden || !setting.defaultValue().equals(value)) {
-                result.add(SettingLine.from(setting, value, overridden));
+            if (overridden || !store.presetValue(setting).equals(value)) {
+                result.add(SettingLine.from(setting, value, store.presetValue(setting), overridden));
             }
         }
         return result;

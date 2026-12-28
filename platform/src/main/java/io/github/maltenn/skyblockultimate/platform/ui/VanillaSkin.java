@@ -67,9 +67,32 @@ public final class VanillaSkin {
         PRIMARY,
         /** The title screen's primary button: also carries the hero halo (7.1). */
         HERO,
+        /** {@link #HERO} at twice the height, with a larger word ("Bottom row" on the title screen). */
+        HERO_LARGE,
+        /** A large word with no face at all ("Only words" on the title screen). */
+        WORD,
+        /** The word that is lit while the pointer is on none. */
+        WORD_FIRST,
         /** A text button with no fill until hovered ("More"). */
-        QUIET
+        QUIET;
+
+        boolean filled() {
+            return this == PRIMARY || hero();
+        }
+
+        boolean hero() {
+            return this == HERO || this == HERO_LARGE;
+        }
+
+        boolean word() {
+            return this == WORD || this == WORD_FIRST;
+        }
     }
+
+    /** The words of the title screen; 18 is the game font at twice its size, so its pixels stay sharp. */
+    static final TextStyle WORDS = new TextStyle(TextStyle.Weight.MEDIUM, 18);
+    /** How far a word steps to the right under the pointer. */
+    static final int WORD_STEP = 14;
 
     private static final Map<Hook, Boolean> FIRED = new EnumMap<>(Hook.class);
     private static final Map<Hook, Boolean> FAILED = new EnumMap<>(Hook.class);
@@ -252,6 +275,40 @@ public final class VanillaSkin {
         return MEASURER.width(SHORT.getOrDefault(widget, widget.getMessage().getString()), TextStyle.BODY);
     }
 
+    static float labelWidth(AbstractWidget widget, TextStyle style) {
+        return MEASURER.width(SHORT.getOrDefault(widget, widget.getMessage().getString()), style);
+    }
+
+    /** The style of a button's label. */
+    static TextStyle labelStyle(Role role) {
+        if (role == null) {
+            return TextStyle.BODY;
+        }
+        return switch (role) {
+            case PRIMARY, HERO -> TextStyle.MEDIUM;
+            // The game font is sharp at its own size and twice that only.
+            case HERO_LARGE -> UiFonts.smooth() ? TextStyle.TITLE : TextStyle.MEDIUM;
+            case WORD, WORD_FIRST -> WORDS;
+            case QUIET -> TextStyle.BODY;
+        };
+    }
+
+    /** How lit a word is, 0 to 1: the pointer or the keyboard is on it, or it is the first and they are on none. */
+    static float wordLight(AbstractWidget b) {
+        float own = b.active ? feel(b).light() : 0;
+        Screen screen = currentScreen();
+        if (ROLES.get(b) != Role.WORD_FIRST || screen == null) {
+            return own;
+        }
+        float others = 0;
+        for (var child : screen.children()) {
+            if (child != b && child instanceof AbstractWidget widget && ROLES.get(widget) == Role.WORD) {
+                others = Math.max(others, feel(widget).light());
+            }
+        }
+        return Math.max(own, 1 - others);
+    }
+
     /** Runs a drawing step; returns whether it drew. A throw switches the hook off for the session. */
     static boolean run(Hook hook, GuiGraphicsExtractor graphics, Drawing drawing) {
         Painter out = begin(graphics);
@@ -378,6 +435,18 @@ public final class VanillaSkin {
         Feel feel = feel(b);
         float hover = enabled ? feel.light() : 0;
 
+        if (role != null && role.word()) {
+            float light = wordLight(b);
+            float size = Math.round(7 * light);
+            if (size > 0) {
+                float left = x - 13 + (7 - size) / 2;
+                float top = y + (h - size) / 2;
+                out.fillRect(left, top, size, size, 0, theme.color(ThemeTokens.ACCENT));
+                Surfaces.bevel(out, theme, left, top, size, size, false);
+            }
+            focusRing(b, out, theme, x, y, w, h, r);
+            return;
+        }
         if (role == Role.QUIET) {
             if (hover > 0.02f) {
                 Surfaces.control(LIT.wrap(out, hover), theme, Surfaces.Kind.HOVER, x, y, w, h, 1, 0,
@@ -386,8 +455,8 @@ public final class VanillaSkin {
             focusRing(b, out, theme, x, y, w, h, r);
             return;
         }
-        boolean accent = role == Role.PRIMARY || role == Role.HERO;
-        if (role == Role.HERO && enabled) {
+        boolean accent = role != null && role.filled();
+        if (accent && role.hero() && enabled) {
             heroHalo(out, theme, x, y, w, h, r);
         } else {
             out.shadow(x, y, w, h, r, 3, 1, percent(theme.color(ThemeTokens.SHADOW),
@@ -413,7 +482,9 @@ public final class VanillaSkin {
         if (hover > 0 && !accent) {
             // An accent line along the lit top edge.
             int a = theme.color(ThemeTokens.ACCENT);
-            out.fillHorizontalGradient(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, 0), Colors.withAlpha(a, Math.round(230 * hover)),
+            if (Surfaces.pixel(theme)) {
+                out.fillRect(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, Math.round(230 * hover)));
+            } else out.fillHorizontalGradient(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, 0), Colors.withAlpha(a, Math.round(230 * hover)),
                     0.5f, Colors.withAlpha(a, 0));
         }
         focusRing(b, out, theme, x, y, w, h, r);
@@ -484,20 +555,23 @@ public final class VanillaSkin {
         }
         String text = SHORT.getOrDefault(button, message.getString());
         Role role = ROLES.get(button);
-        TextStyle style = role == Role.PRIMARY || role == Role.HERO ? TextStyle.MEDIUM : TextStyle.BODY;
+        TextStyle style = labelStyle(role);
+        boolean word = role != null && role.word();
         float width = MEASURER.width(text, style);
         boolean chevron = role == Role.QUIET && VanillaMenus.isMore(button);
         float room = button.getWidth() - 2 * margin - (chevron ? 10 : 0);
-        if (text.isEmpty() || width > room) {
+        if (text.isEmpty() || !word && width > room) {
             return false;
         }
         return run(Hook.LABEL, graphics, (out, theme) -> arriving(button, out, theme, p -> {
             int colour = labelColour(button, role, theme);
-            float x = LEFT.containsKey(button) ? button.getX() + 6
+            float x = word ? button.getX() + WORD_STEP * wordLight(button) : LEFT.containsKey(button) ? button.getX() + 6
                     : button.getX() + (button.getWidth() - width - (chevron ? 9 : 0)) / 2f;
             // On the face: it ends above the button's base, and moves.
-            float face = button.active && role != Role.QUIET ? faceOffset(button, theme) - 1 : 0;
-            float y = button.getY() + (button.getHeight() - 9) / 2f + 1;
+            float face = button.active && role != Role.QUIET && !word ? faceOffset(button, theme) - 1 : 0;
+            // Every size stands on one line of its font, so a larger word is centred from that line, not from its top.
+            float y = style.size() == TextStyle.BODY.size() ? button.getY() + (button.getHeight() - 9) / 2f + 1
+                    : button.getY() + button.getHeight() / 2f + style.size() * 0.37f - MEASURER.baseline(style);
             p.text(text, Math.round(x), Math.round(y) + face, style, colour, TextShadow.NONE);
             if (!UiFonts.smooth() && !UiFonts.gameBold(style)) {
                 // Round 9 (Marc: Lite's font "should be a little thicker"): half a pixel more stem.
@@ -524,8 +598,11 @@ public final class VanillaSkin {
         if (!b.active) {
             return theme.color(ThemeTokens.TEXT_DISABLED);
         }
-        if (role == Role.PRIMARY || role == Role.HERO) {
+        if (role != null && role.filled()) {
             return theme.color(ThemeTokens.TEXT_ON_ACCENT);
+        }
+        if (role != null && role.word()) {
+            return Colors.mix(theme.color(ThemeTokens.TEXT_SECONDARY), theme.color(ThemeTokens.TEXT), wordLight(b));
         }
         boolean hovered = b.isHovered() || keyboardFocus(b);
         if (role == Role.QUIET) {
@@ -778,7 +855,7 @@ public final class VanillaSkin {
             if (selected) {
                 Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, x, y, size, size, r,
                         theme.color(hovered ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT));
-                check(out, x, y, size, theme.color(ThemeTokens.KNOB_ON));
+                check(out, x, y, size, theme.color(ThemeTokens.KNOB_ON), Surfaces.pixel(theme));
             } else {
                 Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, size, size, r,
                         theme.color(hovered ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_SUNKEN));
@@ -790,16 +867,17 @@ public final class VanillaSkin {
     }
 
     /** A check mark drawn from short runs, so it needs no glyph. */
-    private static void check(Painter out, float x, float y, float size, int argb) {
+    private static void check(Painter out, float x, float y, float size, int argb, boolean pixel) {
         float unit = Math.max(1, Math.round(size / 9f));
-        float cx = x + size / 2f;
-        float cy = y + size / 2f;
+        float left = Motion.px(x + size / 2f - 3.5f * unit, pixel);
+        float top = Motion.px(y + size / 2f - 0.5f * unit, pixel);
+        float run = pixel ? unit + 1 : unit + 0.5f;
         // Short arm down-right, then the long arm up-right.
         for (int i = 0; i < 3; i++) {
-            out.fillRect(cx - 3.5f * unit + i * unit, cy - 0.5f * unit + i * unit, unit + 0.5f, unit, 0, argb);
+            out.fillRect(left + i * unit, top + i * unit, run, unit, 0, argb);
         }
         for (int i = 0; i < 5; i++) {
-            out.fillRect(cx - 1.5f * unit + i * unit, cy + 1.5f * unit - i * unit, unit + 0.5f, unit, 0, argb);
+            out.fillRect(left + (2 + i) * unit, top + (2 - i) * unit, run, unit, 0, argb);
         }
     }
 
@@ -836,6 +914,10 @@ public final class VanillaSkin {
         }
         return run(Hook.LIST, graphics, (out, theme) -> {
             int surface = theme.color(ThemeTokens.SURFACE);
+            if (Surfaces.pixel(theme)) {
+                out.fillRect(x, y, w, h, 0, Colors.withAlpha(surface, 0x68));
+                return;
+            }
             out.fillGradient(x, y, w, h, 0, Colors.withAlpha(surface, 0x55), Colors.withAlpha(surface, 0x70), 0.5f,
                     Colors.withAlpha(surface, 0x55));
         });

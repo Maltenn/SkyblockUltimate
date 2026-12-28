@@ -82,7 +82,7 @@ final class VisitorStockCard {
         if (!result.raw().isEmpty()) {
             lines.add(Ui.chip("Missing to craft", Tone.ACCENT));
             result.raw().entrySet().stream().limit(limit).forEach(entry -> {
-                var line = Ui.row(entry.getKey(), "×" + entry.getValue(), Tone.ACCENT);
+                var line = Ui.row(entry.getKey(), "×" + entry.getValue());
                 lines.add(line);
                 search(line, entry.getKey(), bazaar, parts);
             });
@@ -107,8 +107,8 @@ final class VisitorStockCard {
         for (Row row : result.shopping()) {
             if (lines.size() == limit) break;
             String value = (row.flag().isEmpty() ? "" : "~") + "×" + grouped(row.missing());
-            if (cost && Math.round(row.cost()) > 0) value += " · " + GardenHud.compact(Math.round(row.cost()));
-            lines.add(Ui.row(row.name(), value, row.flag().isEmpty() ? Tone.NEUTRAL : Tone.WARNING));
+            lines.add(Ui.columns(row.name(), Ui.value(value, row.flag().isEmpty() ? Tone.NEUTRAL : Tone.WARNING),
+                    Ui.value(cost && Math.round(row.cost()) > 0 ? GardenHud.compact(Math.round(row.cost())) : "")));
         }
         int more = result.shopping().size() - lines.size();
         if (more > 0) lines.add(Ui.hint("+" + more + " more"));

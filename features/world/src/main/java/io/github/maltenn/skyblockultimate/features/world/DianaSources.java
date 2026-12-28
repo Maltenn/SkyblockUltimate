@@ -30,7 +30,7 @@ final class DianaSources {
 
         Element row() {
             String way = cost != null ? DianaCrownCard.compact(cost) : have > 0 || source.price().isEmpty() ? source.how() : "";
-            return Ui.row(source.name(), "+" + DianaGearCard.number(missing()) + (way.isEmpty() ? "" : " · " + way), Tone.ACCENT);
+            return Ui.row(source.name(), "+" + DianaGearCard.number(missing()) + (way.isEmpty() ? "" : " · " + way));
         }
     }
 

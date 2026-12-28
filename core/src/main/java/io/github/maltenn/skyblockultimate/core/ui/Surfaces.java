@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 
 /**
@@ -152,6 +153,21 @@ public final class Surfaces {
     /** A radius written in code as the theme draws it: none when the theme is blocky. */
     public static float round(Theme theme, float radius) {
         return blocky(theme) ? 0 : radius;
+    }
+
+    /**
+     * The line between two cards of one docked panel: the outline's color, a little lighter than the edge itself; on
+     * cards without an outline (Classic) a faint light one.
+     */
+    public static int hudDivider(Theme theme) {
+        int line = Colors.scaleAlpha(hudOutline(theme), 0.8f * edgeFade(theme.color(ThemeTokens.HUD_BACKGROUND)));
+        return line >>> 24 >= 24 ? line : Colors.scaleAlpha(theme.color(ThemeTokens.HUD_LABEL), 0.25f);
+    }
+
+    /** The color of a HUD card's edge, before it fades with the card. */
+    public static int hudOutline(Theme theme) {
+        return theme.color(blocky(theme) ? ThemeTokens.PIXEL_OUTLINE : hudBlocky(theme) ? ThemeTokens.HUD_OUTLINE
+                : ThemeTokens.HUD_BORDER);
     }
 
     /** The corner radius of a HUD card: square when the HUD is blocky. */
@@ -378,6 +394,40 @@ public final class Surfaces {
         glassEdge(out, theme, x, y, w, h, radius);
     }
 
+    /** How far down a full sheet its light reaches, and how tall Lite's one hard step of it is. */
+    private static final float LIGHT_SHARE = 0.16f;
+    private static final float LIGHT_STEP = 12;
+
+    /**
+     * A full screen of ours under the spotlight (round 17): a sheet with light from above and a deep shadow
+     * under it. Lite takes the light in one hard step, Classic has none.
+     */
+    public static void spotlit(Painter out, Theme theme, Rect at, int flat) {
+        float x = at.x(), y = at.y(), w = at.width(), h = at.height();
+        if (w <= 16 || h <= 2) {
+            return;
+        }
+        float radius = round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5));
+        float depth = theme.number(ThemeTokens.SHEET_DEPTH, 0) / 100f;
+        out.shadow(x + 8, y, w - 16, h, radius, 44, 22, Colors.withAlpha(0x02030C, Math.round(140 * depth)));
+        out.shadow(x, y, w, h, radius, 20, 10, Colors.withAlpha(0x02030C, Math.round(190 * depth)));
+        out.shadow(x, y, w, h, radius, 3, 3, Colors.withAlpha(0x05061A, Math.round(130 * depth)));
+        fill(out, theme, Kind.SURFACE, x, y, w, h, radius, flat);
+        int light = theme.color(ThemeTokens.SHEET_LIGHT);
+        if (light >>> 24 != 0) {
+            if (pixel(theme)) {
+                out.fillRect(x + 1, y + 1, w - 2, LIGHT_STEP, 0, light);
+            } else {
+                int clear = light & 0x00FFFFFF;
+                out.fillGradient(x + 1, y + 1, w - 2, Math.round(h * LIGHT_SHARE), radius, light,
+                        Colors.mix(clear, light, 0.4f), 0.5f, clear);
+            }
+        }
+        signatureHighlight(out, theme, x, y, w, radius);
+        bottomShade(out, theme, x, y, w, h, radius);
+        glassEdge(out, theme, x, y, w, h, radius);
+    }
+
     /** A popover or floating panel: float shadow, lit fill, highlight, glass edge. */
     public static void floating(Painter out, Theme theme, Kind kind, float x, float y, float w, float h, float radius,
             int flat) {
@@ -404,7 +454,7 @@ public final class Surfaces {
         }
         int start = Colors.withAlpha(theme.color(ThemeTokens.ACCENT_START), Math.round(255 * ends));
         int end = Colors.withAlpha(theme.color(ThemeTokens.ACCENT_END), Math.round(255 * ends));
-        int mid = Colors.withAlpha(0x8475FF, Math.round(255 * middle));
+        int mid = Colors.withAlpha(Themes.glow(theme, 0xFF8475FF), Math.round(255 * middle));
         float fade = Math.max(1, theme.number(ThemeTokens.HIGHLIGHT_FADE, 15) / 100f * len);
         out.fillHorizontalGradient(x0, y, fade, 1, 0, start & 0x00FFFFFF, Colors.mix(start & 0x00FFFFFF, start, 0.5f),
                 0.5f, start);

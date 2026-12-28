@@ -42,6 +42,11 @@ public final class OwnChat {
         if (player != null) player.sendSystemMessage(line);
     }
 
+    /** The same line in gray, for news that needs nothing from the player. */
+    public static MutableComponent quiet(ChatLine line) {
+        return component(line).withStyle(ChatFormatting.GRAY);
+    }
+
     static MutableComponent component(ChatLine line) {
         var text = Component.literal(line.text());
         if (!line.hover().isEmpty()) {

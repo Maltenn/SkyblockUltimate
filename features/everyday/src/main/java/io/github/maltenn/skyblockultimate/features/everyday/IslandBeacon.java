@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -251,11 +252,7 @@ public final class IslandBeacon implements Feature {
     }
 
     static String duration(long seconds) {
-        if (seconds >= 86400) return seconds / 86400 + "d " + seconds / 3600 % 24 + "h";
-        if (seconds >= 3600) return seconds / 3600 + "h " + seconds / 60 % 60 + "m";
-        if (seconds >= 600) return seconds / 60 + "m";
-        if (seconds >= 60) return seconds / 60 + "m " + seconds % 60 + "s";
-        return seconds + "s";
+        return seconds >= 600 && seconds < 3600 ? SkyblockCalendar.rough(seconds) : SkyblockCalendar.countdown(seconds);
     }
 
     static Element content(ValueReader values) {
@@ -264,7 +261,7 @@ public final class IslandBeacon implements Feature {
         return switch (values.get(STATE).orElse("")) {
             case "empty" -> Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER));
             case "low" -> Ui.card(Ui.row("Beacon", time + " left", Tone.WARNING));
-            case "active" -> Ui.card(Ui.row("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
+            case "active" -> Ui.card(Ui.keyRow("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
                     ? values.get(STAT).map(text -> " · " + text.replaceAll("[\\p{So}\\p{Co}] ?", "")).orElse("") : ""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };

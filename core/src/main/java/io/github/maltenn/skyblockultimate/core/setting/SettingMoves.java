@@ -58,6 +58,7 @@ final class SettingMoves {
     private static final String FILTER = "everyday.chat_filter.", OLD_REPEAT = "everyday.chat_repeat.";
     /** Chat lines are hidden in Chat filter only (Marc, 2026-12-28). The same switch under another id, with the same default. */
     private static final Map<String, String> TO_FILTER = toFilter();
+    private static final String PIXELS = "appearance.look.pixels", OPACITY = "appearance.style.card_opacity";
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
@@ -80,15 +81,30 @@ final class SettingMoves {
         this.saved = saved;
     }
 
-    /** What a settings file needs. */
+    /** The settings file itself: the moves below, and what a look got new. A pack or a backup keeps the values it has. */
     static void file(Map<Id, JsonElement> saved, int done) {
         if (done < WARDROBE_APART) new SettingMoves(saved).wardrobeApart();
         apply(saved);
+        new SettingMoves(saved).pixelLite();
     }
 
     /** What to write as {@link #DONE_KEY}, 0 for nothing. */
     static int done(Map<Id, JsonElement> saved) {
         return STILL_USED.stream().anyMatch(id -> saved.containsKey(id(id))) ? DONE : 0;
+    }
+
+    /**
+     * Round 17: Lite draws the game's own screens and containers too, on more see-through cards. Choosing a look writes
+     * its values, so whoever wore Lite has the old ones stored. Each that is still Lite's old one follows, once:
+     * {@code appearance.look.pixels} says it is done, also for a look chosen since.
+     */
+    private void pixelLite() {
+        if (!"lite".equals(text("appearance.look")) || saved.containsKey(id(PIXELS))) return;
+        for (String surface : List.of("appearance.style.vanilla_menus", "appearance.surface.containers")) {
+            if (is(saved.get(id(surface)), false)) take(surface);
+        }
+        if (number(saved.get(id(OPACITY))) == 85) put(OPACITY, new JsonPrimitive(73));
+        put(PIXELS, new JsonPrimitive(true));
     }
 
     static void apply(Map<Id, JsonElement> saved) {

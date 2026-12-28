@@ -19,8 +19,8 @@ final class ChronoCard {
             rows.add(Ui.hint("Missed a color, use your memory"));
         } else if (follow) {
             start = board.position();
-            board.next().ifPresent(color -> rows.add(Ui.row("Next",
-                    color.label() + (board.nextRun() > 1 ? " ×" + board.nextRun() : ""), Tone.ACCENT)));
+            board.next().ifPresent(color -> rows.add(Ui.keyRow("Next",
+                    color.label() + (board.nextRun() > 1 ? " ×" + board.nextRun() : ""))));
             rows.add(Ui.row("Step", Math.min(start + 1, length) + "/" + length));
         }
         int end = Math.min(length, start + 24);

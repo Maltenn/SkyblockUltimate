@@ -206,8 +206,8 @@ final class GearUpgrades {
         for (Row row : rows.subList(state.start, end)) {
             String value = row.step().price(market);
             if (value.isEmpty()) value = source(row.step()).orElse("");
-            var line = Ui.itemRow(row.piece().iconId(), row.label(), value.equals("no price") ? "No price" : value,
-                    listed(row) ? Tone.ACCENT : Tone.NEUTRAL);
+            var line = Ui.itemRow(row.piece().iconId(), row.label() + (listed(row) ? " ✓" : ""),
+                    value.equals("no price") ? "No price" : value);
             body.add(line);
             parts.put(line, row);
         }

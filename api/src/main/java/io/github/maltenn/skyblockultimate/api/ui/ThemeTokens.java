@@ -31,6 +31,8 @@ public final class ThemeTokens {
     public static final ColorRef ACCENT_PRESSED = ColorRef.token("accent_pressed");
     /** Accent-coloured text: a screen title, the active tab, a search match, a highlighted value. */
     public static final ColorRef ACCENT_TEXT = ColorRef.token("accent_text");
+    /** The one number of a card the player came for ({@link Ui#key}): accent text, plain in the Classic look. */
+    public static final ColorRef KEY_VALUE = ColorRef.token("key_value");
     public static final ColorRef ACCENT_SOFT = ColorRef.token("accent_soft");
     /** Toggle knob when on. */
     public static final ColorRef KNOB_ON = ColorRef.token("knob_on");
@@ -318,6 +320,11 @@ public final class ThemeTokens {
     /** The frontmost sheet's signature-gradient highlight: alpha at the ends and at the middle, percent. */
     public static final String SHEET_HIGHLIGHT_ACCENT = "sheet_highlight_accent";
     public static final String SHEET_HIGHLIGHT_ACCENT_MID = "sheet_highlight_accent_mid";
+    /** The light from above on a full sheet of ours, over the first part of its height. Clear for none. */
+    public static final ColorRef SHEET_LIGHT = ColorRef.token("sheet_light");
+    /** The deep shadow under a full sheet of ours, and how dark the corners of the screen go behind it, in percent. */
+    public static final String SHEET_DEPTH = "sheet_depth";
+    public static final String VIGNETTE = "vignette";
     /** The rarity tint at the bottom of a slot well, in percent (section 9.4). */
     public static final String RARITY_FLOOR = "rarity_floor";
     /** The 1 px rarity line near the bottom of a slot well, in percent. */

@@ -108,7 +108,7 @@ final class StoragePanel {
         boolean here = id.equals(open);
         long age = age(id);
         return new Element.Flow(true, List.of(
-                Ui.flat(new Span(id.label(), here ? ThemeTokens.HUD_LABEL : ThemeTokens.ACCENT_TEXT, true)),
+                Ui.flat(new Span(id.label(), here ? ThemeTokens.HUD_LABEL : ThemeTokens.TEXT, true)),
                 new Element.Flex(new Element.Spacer(Ui.LABEL_GAP, 0), 1),
                 here ? Ui.value("Here") : Ui.value(StorageCard.age(age), age > stale ? Tone.WARNING : Tone.NEUTRAL)),
                 0, Align.CENTER);

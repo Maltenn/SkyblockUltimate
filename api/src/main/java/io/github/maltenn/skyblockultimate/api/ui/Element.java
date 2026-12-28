@@ -73,6 +73,25 @@ public sealed interface Element {
         }
     }
 
+    /**
+     * A row of a table: what it is about on the left, up to four facts on the right. The facts of all such rows of one
+     * card stand in columns; a row with fewer facts than its neighbours fills the last ones. Where the columns do not
+     * fit, the facts stand behind each other with dots, as in any other row. Made with {@link Ui#columns}.
+     *
+     * @param names whether this row only names the columns below it
+     */
+    record Columns(Element label, List<Text> cells, boolean names) implements Element {
+        public static final int MOST = 4;
+
+        public Columns {
+            Objects.requireNonNull(label);
+            cells = List.copyOf(cells);
+            if (cells.isEmpty() || cells.size() > MOST) {
+                throw new IllegalArgumentException("a row has 1 to " + MOST + " columns, not " + cells.size());
+            }
+        }
+    }
+
     /** Children on top of each other, the first at the back, each aligned to {@code alignment}. */
     record Stack(List<Element> children, Anchor alignment) implements Element {
         public Stack {
@@ -117,6 +136,31 @@ public sealed interface Element {
          * While the slot is empty it is the item after the bar.
          */
         public static final String SLOT = "slot:";
+        private static final String LANDING = "land:";
+
+        /**
+         * An item that has just come into its slot. On the HUD it falls in from above the first time the card shows it,
+         * the slot lights up in {@code color} and a few bits fly off; after that, and with reduced motion, it lies in the
+         * lit slot. The slot reaches one pixel past the icon on each side.
+         */
+        public static ItemIcon landing(String itemId, float size, int rgb) {
+            return new ItemIcon(String.format(java.util.Locale.ROOT, "%s%06x:%s", LANDING, rgb & 0xFFFFFF, itemId), size);
+        }
+
+        /** Whether this was made by {@link #landing}. */
+        public boolean lands() {
+            return itemId.startsWith(LANDING) && itemId.length() > LANDING.length() + 7;
+        }
+
+        /** The colour given to {@link #landing}. */
+        public int landingColor() {
+            return Integer.parseInt(itemId.substring(LANDING.length(), LANDING.length() + 6), 16);
+        }
+
+        /** The item given to {@link #landing}. */
+        public String landingItem() {
+            return itemId.substring(LANDING.length() + 7);
+        }
 
         public ItemIcon(String itemId, float size) {
             this(itemId, size, 1);
@@ -138,6 +182,20 @@ public sealed interface Element {
             if (pieces.size() != 4) {
                 throw new IllegalArgumentException("a set has four pieces");
             }
+        }
+    }
+
+    /** A small picture of whole pixels, such as an arrow or the player on a map. It has no text. */
+    record Pixels(int width, int height, List<Run> runs) implements Element {
+        /** One piece of it, from the top left corner. */
+        public record Run(int x, int y, int width, int height, ColorRef color) {
+            public Run {
+                Objects.requireNonNull(color);
+            }
+        }
+
+        public Pixels {
+            runs = List.copyOf(runs);
         }
     }
 

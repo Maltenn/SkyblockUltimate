@@ -140,7 +140,7 @@ function ui(name, given, work, size = { width: 1040, height: 660 }) {
 }
 
 const PLAY = "#play", LABEL = "#play-label", RESULT = "#result";
-const LITE = "SBU1-UkgKJQVQYSi44IWSJlvkxP4";
+const LITE = JSON.parse(await readFile(path.join(UI, "style/looks.json"), "utf8")).lite;
 const EVIL = '<img src=x onerror="window.hit=1">';
 
 /* ---- the hub ---- */
@@ -553,7 +553,7 @@ ui("the keyboard alone goes through the whole tour", {}, async ({ page, text, se
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getAttribute('.column:has-text("Lite")', "aria-checked"), "true");
   await page.focus(".custom");
-  for (let i = 0; i < 12 && !await page.isVisible(".code-out"); i++) {
+  for (let i = 0; i < 24 && !await page.isVisible(".code-out"); i++) {
     await page.keyboard.press("Enter");
     await settle();
   }

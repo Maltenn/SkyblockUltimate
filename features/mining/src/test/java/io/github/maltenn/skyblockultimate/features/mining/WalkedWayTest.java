@@ -124,7 +124,7 @@ class WalkedWayTest {
         var lines = lines();
         assertTrue(lines.size() > 5 && lines.size() <= 48, "one way at most " + lines.size());
         assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
-        assertTrue(lines.get(1).from().distanceTo(lines.get(0).to()) > .3, "dashed " + lines);
+        assertEquals(io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground.MAPPED, lines.get(1).ground(), "nobody walked it " + lines);
         tab("Lava Springs Mithril: DONE");
         settings.set(CommissionRoute.HAND_IN, false);
         game.ticks(10);

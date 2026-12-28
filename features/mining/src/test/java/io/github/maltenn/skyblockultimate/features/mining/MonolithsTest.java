@@ -35,6 +35,8 @@ class MonolithsTest {
         game.services().setOutput(new io.github.maltenn.skyblockultimate.core.alert.ClientOutput() {
             public void notice(String text) { notices.add(text); }
             public void chat(String text) { fail(text); }
+            // The way of that notice into chat, since small notices are off by default.
+            public void news(io.github.maltenn.skyblockultimate.core.alert.ChatLine line) { }
             public void sound(io.github.maltenn.skyblockultimate.api.alert.Alerts.Sound sound) { fail(sound.name()); }
         });
         game.services().setPlayerPosition(new PlayerPosition() {

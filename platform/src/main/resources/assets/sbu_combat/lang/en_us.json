@@ -1058,5 +1058,12 @@
   "skyblockultimate.setting.combat.slayer_cleanup.full_names.words": "full health name tags crowd",
   "skyblockultimate.setting.combat.etherwarp.short": "Preview short teleports too",
   "skyblockultimate.setting.combat.etherwarp.short.desc": "For Aspect of the End, Wither Impact, Leech and Sinseeker.",
-  "skyblockultimate.setting.combat.etherwarp.short.words": "instant transmission hyperion aote overlay"
+  "skyblockultimate.setting.combat.etherwarp.short.words": "instant transmission hyperion aote overlay",
+  "skyblockultimate.feature.combat.best_hit": "Best hit moment",
+  "skyblockultimate.feature.combat.best_hit.desc": "Your best hit ever lands large beside the crosshair, at most twice a minute.",
+  "skyblockultimate.feature.combat.best_hit.words": "record highest damage new best big hit animation",
+  "skyblockultimate.setting.combat.best_hit.look": "Style",
+  "skyblockultimate.setting.combat.best_hit.look.desc": "Heavy drops the number in beside the crosshair. Off shows nothing.",
+  "skyblockultimate.choice.combat.best_hit.look.off": "Off",
+  "skyblockultimate.choice.combat.best_hit.look.heavy": "Heavy"
 }

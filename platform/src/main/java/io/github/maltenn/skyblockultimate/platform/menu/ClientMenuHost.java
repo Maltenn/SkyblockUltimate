@@ -43,6 +43,7 @@ public final class ClientMenuHost implements ClientMenus {
             if (screen instanceof ClientMenuScreen menu) {
                 ScreenEvents.afterForeground(screen).register((current, graphics) -> {
                     menu.drawHints(graphics);
+                    menu.drawCross(graphics, hud);
                     menu.drawSearch(graphics, hud);
                 });
             }

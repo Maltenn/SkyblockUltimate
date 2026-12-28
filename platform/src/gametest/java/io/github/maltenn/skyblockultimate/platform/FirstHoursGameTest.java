@@ -18,8 +18,8 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
 /**
- * A new player's first hours (docs/settings-search.md): each stop as they would come by it, with every setting and
- * card at its default, in all three looks ({@code -PsbuFirst}, pictures {@code first-*}). Checks that few cards show,
+ * A new player's first hours (docs/settings-search.md): each stop as they would come by it, with the preset
+ * a new player starts with (Everything) and nothing changed, in all three looks ({@code -PsbuFirst}, pictures {@code first-*}). Checks that few cards show,
  * that they do not cover each other, that nothing puts up a banner, and that no two of our keys clash.
  */
 final class FirstHoursGameTest {
@@ -82,6 +82,7 @@ final class FirstHoursGameTest {
 
     void run() {
         keys();
+        context.runOnClient(client -> mod.kernel().presets().pick("everything")); // what a new player starts with
         List<String> heard = new ArrayList<>();
         context.runOnClient(client -> mod.services().alerts().log().listen(e -> {
             if (!e.kind().equals("sound")) {
@@ -118,7 +119,10 @@ final class FirstHoursGameTest {
             context.setScreen(() -> null);
             context.waitTicks(3);
         }
-        context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+        context.runOnClient(client -> {
+            Looks.choose(mod.kernel().settings(), "overhaul");
+            mod.kernel().presets().pick("balanced");
+        });
     }
 
     private void visit(Stop stop, List<String> heard) {

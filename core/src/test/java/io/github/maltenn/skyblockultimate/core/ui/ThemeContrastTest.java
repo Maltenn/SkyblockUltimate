@@ -51,7 +51,7 @@ class ThemeContrastTest {
         for (Theme base : Themes.ALL) {
             for (Themes.Accent accent : Themes.ACCENTS) {
                 Theme theme = base.derive(Id.of(base.id().value() + "_" + accent.name()),
-                        base == Themes.LITE ? Themes.flatAccentColors(accent) : Themes.accentColors(accent), Map.of());
+                        Themes.colors(base, accent), Themes.worn(accent));
                 String name = base.id().value() + "/" + accent.name();
                 check(theme, name, failures);
                 check(SafeColors.apply(theme, true), name + "/safe colours", failures);
@@ -60,6 +60,55 @@ class ThemeContrastTest {
             }
         }
         assertTrue(failures.isEmpty(), "contrast failures:\n" + String.join("\n", failures));
+    }
+
+    /** Lite's cards let more of the world through than the table's 80 %. */
+    @Test
+    void liteCardsReadOverSnow() {
+        for (Themes.Accent accent : Themes.ACCENTS) {
+            Theme lite = Themes.LITE.derive(Id.of("snow"), Themes.colors(Themes.LITE, accent), Themes.worn(accent));
+            int behind = Contrast.over(lite.color(ThemeTokens.HUD_BACKGROUND), 0.73, SNOW);
+            for (ColorRef text : List.of(ThemeTokens.TEXT, ThemeTokens.HUD_LABEL)) {
+                double ratio = Contrast.ratio(lite.color(text), behind);
+                assertTrue(ratio >= 4.5, accent.name() + ": " + text + " " + ratio);
+            }
+        }
+    }
+
+    /** What is on must not look like what is good, in any set, and least of all in the green one. */
+    @Test
+    void noAccentLooksLikeGood() {
+        for (Theme base : List.of(Themes.MODERN, Themes.LITE)) {
+            for (Themes.Accent accent : Themes.ACCENTS) {
+                Theme theme = base.derive(Id.of("good"), Themes.colors(base, accent), Themes.worn(accent));
+                for (ColorRef mark : List.of(ThemeTokens.ACCENT, ThemeTokens.ACCENT_TEXT)) {
+                    double[] a = ColorSet.lab(theme.color(mark));
+                    double[] b = ColorSet.lab(theme.color(ThemeTokens.SUCCESS));
+                    double apart = 100 * Math.hypot(Math.hypot(a[0] - b[0], a[1] - b[1]), a[2] - b[2]);
+                    assertTrue(apart >= 8, accent.name() + ": " + mark + " is " + apart + " from good");
+                }
+            }
+        }
+    }
+
+    @Test
+    void aSetTurnsThePanelsAndLeavesTheStatusColors() {
+        assertEquals(List.of("indigo", "blue", "violet", "tide", "moss", "graphite"),
+                Themes.ACCENTS.stream().map(Themes.Accent::name).toList(), "new ones go at the end");
+        for (Themes.Accent accent : Themes.ACCENTS) {
+            Theme theme = Themes.MODERN.derive(Id.of("set"), Themes.colors(Themes.MODERN, accent), Themes.worn(accent));
+            boolean turned = accent.set() != null;
+            for (ColorRef surface : List.of(ThemeTokens.SURFACE, ThemeTokens.BORDER, ThemeTokens.HUD_BACKGROUND)) {
+                assertEquals(turned, theme.color(surface) != Themes.MODERN.color(surface), accent.name() + " " + surface);
+                assertEquals(Themes.MODERN.color(surface) >>> 24, theme.color(surface) >>> 24, "alpha stays");
+                assertEquals(Contrast.luminance(Themes.MODERN.color(surface)), Contrast.luminance(theme.color(surface)), 0.003);
+            }
+            assertEquals(turned, Themes.night(theme, 0xFF14162C) != 0xFF14162C);
+            for (ColorRef same : List.of(ThemeTokens.SUCCESS, ThemeTokens.WARNING, ThemeTokens.DANGER,
+                    ThemeTokens.RARITY_EPIC, ThemeTokens.MC_YELLOW, ThemeTokens.TEXT_ON_ACCENT)) {
+                assertEquals(Themes.MODERN.color(same), theme.color(same));
+            }
+        }
     }
 
     @Test
@@ -153,6 +202,7 @@ class ThemeContrastTest {
                 String where = String.format("card #%06X at %.0f %% over #%06X", card & 0xFFFFFF, floor * 100,
                         world & 0xFFFFFF);
                 one.check(t.color(ThemeTokens.TEXT), behind, 4.5, "text on " + where);
+                one.check(t.color(ThemeTokens.KEY_VALUE), behind, 4.5, "key_value on " + where);
                 one.check(t.color(ThemeTokens.HUD_LABEL), behind, 4.5, "hud_label on " + where);
                 one.check(t.color(ThemeTokens.TEXT_SECONDARY), behind, 4.5, "text_secondary on " + where);
             }

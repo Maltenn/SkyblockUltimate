@@ -278,12 +278,12 @@ public final class HelmetLedger implements Feature {
         View view = values.get(VIEW).get();
         Sheet sheet = view.sheet();
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Doubled", count(sheet.doubled(), sheet.gained(), "+")));
-        lines.add(Ui.row("Deleted", count(sheet.deleted(), sheet.lost(), "−")));
+        lines.add(sum("Doubled", sheet.doubled(), sheet.gained(), "+"));
+        lines.add(sum("Deleted", sheet.deleted(), sheet.lost(), "−"));
         for (Row row : sheet.rows()) {
             String amounts = (row.doubled() > 0 ? "+" + row.doubled() : "")
                     + (row.doubled() > 0 && row.deleted() > 0 ? " " : "") + (row.deleted() > 0 ? "−" + row.deleted() : "");
-            lines.add(Ui.row(row.name(), amounts + " · " + (row.price().isEmpty() ? "No price" : signed(row.net()))));
+            lines.add(Ui.columns(row.name(), Ui.value(amounts), Ui.value(row.price().isEmpty() ? "No price" : signed(row.net()))));
         }
         if (sheet.priced() && sheet.unpriced() > 0) {
             lines.add(Ui.row("No price", sheet.unpriced() + (sheet.unpriced() == 1 ? " item" : " items")));
@@ -297,8 +297,8 @@ public final class HelmetLedger implements Feature {
                 tone)), lines);
     }
 
-    private static String count(long count, double coins, String sign) {
-        return count + (coins > 0 ? " · " + sign + Format.shortNumber(coins) : "");
+    private static Element sum(String label, long count, double coins, String sign) {
+        return Ui.columns(label, Ui.value(Long.toString(count)), Ui.value(coins > 0 ? sign + Format.shortNumber(coins) : "–"));
     }
 
     private static String signed(double coins) {

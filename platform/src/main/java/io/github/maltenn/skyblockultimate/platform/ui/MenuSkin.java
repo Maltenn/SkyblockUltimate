@@ -362,7 +362,12 @@ public final class MenuSkin {
 
     /** {@code color} times what turns the window grey into our panel colour. */
     private static int tint(int color) {
-        return tint(color, ThemeTokens.SURFACE_RAISED);
+        return tint(color, window(theme(mode())));
+    }
+
+    /** The color of a window the game draws. Lite's panels are flat, so a furnace has the very color of a chest there. */
+    static ColorRef window(Theme theme) {
+        return Surfaces.pixel(theme) ? ThemeTokens.SURFACE : ThemeTokens.SURFACE_RAISED;
     }
 
     private static int tint(int color, ColorRef grey) {

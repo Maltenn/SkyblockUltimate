@@ -98,7 +98,7 @@ class HollowsPassTest {
         chat(BOUGHT);
         assertEquals(360L, left().orElseThrow());
         assertFalse(row(false).contains("Hollows pass"));
-        assertTrue(row(true).contains("6h 0m left"));
+        assertTrue(row(true).contains("6h left"));
         warp("hub");
         pass(Duration.ofMinutes(335));
         assertEquals(25L, left().orElseThrow());

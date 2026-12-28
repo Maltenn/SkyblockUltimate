@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Pointers;
 import java.util.function.IntFunction;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,13 @@ final class MapGrid {
     static Element.Flow row(Element.Flow picture) {
         return Element.row(0, new Element.Flex(new Element.Spacer(0, 0), 1), picture,
                 new Element.Flex(new Element.Spacer(0, 0), 1));
+    }
+
+    /** A map with the player on it, at the middle of one of its squares. */
+    static Element.Flow row(Element.Flow picture, int cols, int rows, int size, int you, double degrees) {
+        if (you < 0) return row(picture);
+        return row(Element.row(0, Pointers.you(picture, cols * size, rows * size, (you % cols + .5f) * size, (you / cols + .5f) * size,
+                degrees)));
     }
 
     /** A square picture of {@code side} squares drawn {@code width} gp wide, each square whole gp and some a step larger. */

@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -392,7 +393,7 @@ public final class SackPins implements Feature {
             row.pin().goal().ifPresent(goal -> body.add(Ui.meter(Math.min(1, (float) e.amount() / goal),
                     e.amount() >= goal ? Tone.SUCCESS : Tone.ACCENT)));
             row.secondsToGoal().ifPresent(s -> body.add(Ui.hint("Goal in " +
-                    (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s / 3600 + "h"))));
+                    SkyblockCalendar.rough(s))));
         }
         if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings pinned sack items"));
         if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not understood: write Coal:20k<10"));

@@ -93,7 +93,7 @@ class HotmCostTest {
         var harness = start(folder);
         var values = harness.kernel().services().get(Values.class);
         open(harness, List.of(icon(1, "Mining Speed", "Level 2/5", "Cost: 70 Mithril Powder")));
-        Menu menu = open(harness, List.of(icon(2, "Mining Fortune", "Level 1/50"),
+        open(harness, List.of(icon(2, "Mining Fortune", "Level 1/50"),
                 icon(3, "Reset Heart of the Mountain", "- 3 Token of the Mountain")));
         assertEquals("Mining Speed L2 expected 64 Mithril Powder, saw 70 Mithril Powder",
                 values.get(HotmCost.MISMATCH).orElseThrow());
@@ -103,9 +103,11 @@ class HotmCostTest {
         assertTrue(values.get(HotmCost.REFUND).orElseThrow().contains("Mithril ?"));
         var plan = HotmCosts.plan(values.get(Hotm.TREE).orElseThrow().perks().get("Mining Fortune"));
         var plans = Map.of(plan.name(), plan);
-        String panel = MiningTest.plain(HotmCost.panel(menu, values, plans));
+        String panel = MiningTest.plain(HotmCost.panel(values, HotmCost.ranked(plans), new java.util.IdentityHashMap<>()));
         assertTrue(panel.contains("Mining Fortune 28 Mithril"), panel);
-        assertTrue(panel.contains("Tokens 3") && panel.contains("Open every page once"), panel);
+        assertFalse(panel.contains("Tokens 3") || panel.contains("To max"), panel);
+        String back = MiningTest.plain(HotmCost.returns(values, plans));
+        assertTrue(back.contains("Tokens 3") && back.contains("Open every page once"), back);
         assertFalse(panel.contains("Next 2") || panel.contains("Spent"), panel);
         String card = MiningTest.plain(HotmCost.hover(plan, Map.of(), 2));
         assertTrue(card.contains("Next 2 levels 96"), card);

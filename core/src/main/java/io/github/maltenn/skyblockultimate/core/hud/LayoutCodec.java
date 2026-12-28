@@ -39,7 +39,8 @@ import java.util.zip.GZIPOutputStream;
  *  "contexts": {"island.garden": {"garden.visitors": {...}}}}
  * }</pre>
  *
- * Targets are {@code screen}, {@code widget:<id>} or {@code vanilla:<element>}. One broken entry
+ * {@code card_scale} is the size of all cards, there when it is not 1; {@code sized} marks a card the player set to
+ * exactly 100 %. Targets are {@code screen}, {@code widget:<id>} or {@code vanilla:<element>}. One broken entry
  * is skipped and reported, never the whole file; entries for widgets that are not installed are
  * kept as they are.
  */
@@ -61,6 +62,9 @@ public final class LayoutCodec {
         root.addProperty("format", FORMAT);
         root.addProperty("hud_scale", layout.hudScale());
         root.addProperty("constant_pixel_size", layout.constantPixelSize());
+        if (layout.cardScale() != 1) {
+            root.addProperty("card_scale", layout.cardScale());
+        }
         root.add("base", writeLayer(layout.base()));
         JsonObject contexts = new JsonObject();
         layout.overrides().forEach((context, layer) -> contexts.add(context.value(), writeLayer(layer)));
@@ -91,6 +95,11 @@ public final class LayoutCodec {
             float scale = e.getAsFloat();
             if (!Float.isFinite(scale)) throw new IllegalArgumentException("not a size");
             layout.setHudScale(scale);
+        });
+        readPart(root, "card_scale", problems, e -> {
+            float scale = e.getAsFloat();
+            if (!Float.isFinite(scale)) throw new IllegalArgumentException("not a size");
+            layout.setCardScale(scale);
         });
         readPart(root, "constant_pixel_size", problems, e -> layout.setConstantPixelSize(e.getAsBoolean()));
         readPart(root, "base", problems, e -> readLayer(e.getAsJsonObject(), null, layout, problems));
@@ -224,6 +233,9 @@ public final class LayoutCodec {
         if (entry.atDefault()) {
             o.addProperty("default", true);
         }
+        if (entry.sized() && p.scale() == 1) {
+            o.addProperty("sized", true); // any other size says so itself
+        }
         if (entry.hidden()) {
             o.addProperty("hidden", true);
         }
@@ -289,7 +301,8 @@ public final class LayoutCodec {
         Show show = o.has("show") ? Show.valueOf(o.get("show").getAsString().toUpperCase(Locale.ROOT)) : null;
         return new WidgetLayout(p, o.has("hidden") && o.get("hidden").getAsBoolean(),
                 o.has("locked") && o.get("locked").getAsBoolean(), style, show,
-                o.has("default") && o.get("default").getAsBoolean());
+                o.has("default") && o.get("default").getAsBoolean(),
+                p.scale() != 1 || o.has("sized") && o.get("sized").getAsBoolean());
     }
 
     /** A layout can come from a stranger: a panel edge has no more than this. */

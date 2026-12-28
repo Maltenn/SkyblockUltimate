@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
@@ -25,8 +26,7 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
         if (animal == null && height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
         if (animal == null && spotDistance != null) rows.add(Ui.row("Likely spot", "~" + spotDistance + " m", Tone.NEUTRAL));
         if (seconds != null && seconds > 0) {
-            rows.add(Ui.row("Time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "")
-                    + seconds % 60 + " left", Tone.NEUTRAL));
+            rows.add(Ui.row("Time", SkyblockCalendar.countdown(seconds) + " left"));
         }
         if (pelts > 0) rows.add(Ui.row("Pelts", "+" + pelts + Ui.perHour(rate, Long.toString(rate)), Tone.SUCCESS));
         return Ui.card(rarity.isEmpty() ? Ui.header("Trevor hunt")

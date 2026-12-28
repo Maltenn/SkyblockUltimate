@@ -24,6 +24,7 @@ public final class Button extends Component {
     private boolean pressed;
     private Feel feel;
     private Consumer<Boolean> held;
+    private boolean primary;
 
     public Button(String text, Runnable action) {
         this.text = text;
@@ -41,6 +42,16 @@ public final class Button extends Component {
 
     public void setText(String value) {
         text = value;
+    }
+
+    /** Makes it the main thing to do on its sheet: in the accent, and at most one a sheet. */
+    public Button primary() {
+        primary = true;
+        return this;
+    }
+
+    public boolean isPrimary() {
+        return primary;
     }
 
     @Override
@@ -128,21 +139,22 @@ public final class Button extends Component {
         float faceH = b.height();
         boolean down = feel.pressed();
         if (enabled() && Surfaces.blocky(theme)) {
-            Surfaces.Kind kind = down ? Surfaces.Kind.SELECTED : Surfaces.Kind.RAISED;
-            int fill = down ? theme.color(ThemeTokens.SURFACE_SELECTED) : Colors.mix(
+            Surfaces.Kind kind = primary ? Surfaces.Kind.ACCENT : down ? Surfaces.Kind.SELECTED : Surfaces.Kind.RAISED;
+            int fill = primary ? theme.color(down ? ThemeTokens.ACCENT_PRESSED : feel.light() > 0.5f
+                    ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT) : down ? theme.color(ThemeTokens.SURFACE_SELECTED) : Colors.mix(
                     theme.color(ThemeTokens.SURFACE_RAISED), theme.color(ThemeTokens.SURFACE_HOVER), feel.light());
             top = Surfaces.control(out, theme, kind, b.x(), b.y(), b.width(), b.height(), Surfaces.BUTTON_DEPTH,
                     feel.offset(Surfaces.pixel(theme)), fill);
             faceH -= Surfaces.BUTTON_DEPTH;
         } else if (enabled()) {
-            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(pressed
-                    ? ThemeTokens.SURFACE_SELECTED : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
+            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(primary
+                    ? ThemeTokens.ACCENT : pressed ? ThemeTokens.SURFACE_SELECTED : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
         }
         if (focusVisible()) {
             Marks.focusRing(out, theme, b.x(), b.y(), b.width(), b.height(), ctx.radius());
         }
         float tw = ctx.measurer().width(text, false);
-        ColorRef label = !enabled() ? ThemeTokens.TEXT_DISABLED
+        ColorRef label = !enabled() ? ThemeTokens.TEXT_DISABLED : primary ? ThemeTokens.TEXT_ON_ACCENT
                 : pressed || isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY;
         out.text(text, b.x() + (b.width() - tw) / 2, top + (faceH - ctx.measurer().lineHeight()) / 2, 1,
                 theme.color(label), false, TextShadow.NONE);

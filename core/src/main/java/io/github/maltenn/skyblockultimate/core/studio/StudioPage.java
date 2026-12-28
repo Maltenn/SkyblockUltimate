@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
-import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -31,6 +30,8 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ import java.util.function.Supplier;
  */
 @SuppressWarnings("this-escape")
 public final class StudioPage extends Component implements CloseButton.Host {
-    static final float MAX_W = 560, MAX_H = 320, PAD = 8, LIST_W = 140, FOOT = 18, WELL = 62;
+    static final float MAX_W = 560, MAX_H = 320, PAD = 8, LIST_W = 140, WELL = 62;
 
     /** What only the game can do. */
     public interface Host {
@@ -93,8 +94,9 @@ public final class StudioPage extends Component implements CloseButton.Host {
     private final Host host;
     private final Memory memory;
 
-    private final Segmented tabs;
+    private final TabRow tabs;
     private final CloseButton close = adopt(new CloseButton());
+    private final SheetFrame frame = new SheetFrame(close);
     private final Rows list = adopt(new Rows("List", 18, this::select, ignored -> focusForm(), false));
     private final Button create = adopt(new Button("New", this::examples));
     private final Rows starts = adopt(new Rows("Start from an example", 27, ignored -> { }, this::start, true));
@@ -132,8 +134,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
         if (rules != null) memory.rules = rules;
         names.learn(values.published(), id -> values.get(id).orElse(null));
         meanwhile();
-        tabs = adopt(new Segmented("Show", List.of("widgets", "rules"), v -> v.equals("rules") ? "Rules" : "Widgets",
-                memory.rules ? "rules" : "widgets", v -> tab(v.equals("rules"))));
+        tabs = adopt(new TabRow("Show", List.of("Widgets", "Rules"), memory.rules ? 1 : 0, i -> tab(i == 1)));
         open();
     }
 
@@ -538,7 +539,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
 
     private void added(String done) {
         seen = content.revision();
-        tabs.show(memory.rules ? "rules" : "widgets");
+        tabs.show(memory.rules ? 1 : 0);
         unshare();
         say(refused.isEmpty() ? done : refused);
     }
@@ -1182,8 +1183,8 @@ public final class StudioPage extends Component implements CloseButton.Host {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = Form.rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        sheet = SheetFrame.centred(b, MAX_W, MAX_H);
+        float w = sheet.width();
         float x = sheet.x() + PAD, top = sheet.y() + PAD, end = sheet.right() - PAD, bottom = sheet.bottom() - PAD;
         if (view == View.PICK) {
             picker.setBounds(Form.rect(x, top, end - x, bottom - top), ctx);
@@ -1195,23 +1196,23 @@ public final class StudioPage extends Component implements CloseButton.Host {
         }
         // At the smallest windows the fields need the room more than the names.
         float side = Math.clamp(Math.round(w * 0.302f), 90, (int) LIST_W);
-        tabs.setBounds(Form.rect(x, top, side, 18), ctx);
-        float shut = close.place(sheet, top + FOOT / 2f, ctx);
-        code.setBounds(Form.rect(shut - 4 - 62, top, 62, FOOT), ctx);
         clipboard = ctx.clipboard();
-        float body = top + 26;
-        boolean alone = view == View.EXAMPLES && keys().isEmpty();
-        list.setBounds(Form.rect(x, body, side, bottom - FOOT - 6 - body), ctx);
-        create.setBounds(Form.rect(x, bottom - FOOT, side, FOOT), ctx);
+        boolean examples = view == View.EXAMPLES, alone = examples && keys().isEmpty();
+        frame.place(sheet, tabs, true, ctx);
+        int count = memory.rules ? content.rules().size() : content.widgets().size();
+        frame.bar("Widgets & rules", examples ? memory.rules ? "New rule" : "New widget" : count == 0 ? "" : Integer.toString(count),
+                null, List.of(), ctx);
+        frame.foot(alone ? List.of(code) : examples ? List.of(create, code) : List.of(create, code, extra), examples ? null : delete, null, ctx);
+        float body = frame.body().y();
+        bottom = frame.body().bottom();
+        list.setBounds(Form.rect(x, body, side, bottom - body), ctx);
         float from = alone ? x : x + side + 10;
         right = Form.rect(from, body, end - from, bottom - body);
         starts.setBounds(Form.rect(from + 1, body + 1, right.width() - 2, right.height() - 2), ctx);
-        delete.setBounds(Form.rect(end - 50, bottom - FOOT, 50, FOOT), ctx);
-        extra.setBounds(Form.rect(end - 50 - 4 - 44, bottom - FOOT, 44, FOOT), ctx);
         extra.setEnabled(widget == null || widget.saved != null);
-        well = memory.rules ? Rect.EMPTY : Form.rect(from, body, right.width(), WELL);
+        well = memory.rules ? Rect.EMPTY : Form.rect(from, body, right.width(), Math.min(WELL, Math.round(right.height() * 0.33f)));
         float formTop = memory.rules ? body : well.bottom() + 6;
-        form.setBounds(Form.rect(from, formTop, right.width(), bottom - FOOT - 6 - formTop), ctx);
+        form.setBounds(Form.rect(from, formTop, right.width(), bottom - formTop), ctx);
     }
 
     /** Typing searches also after a click beside everything, when nothing has the focus. */
@@ -1250,23 +1251,23 @@ public final class StudioPage extends Component implements CloseButton.Host {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         var theme = ctx.theme();
-        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
-                Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
+        // Choosing a value and looking at a code have a heading of their own.
+        if (view == View.PICK || view == View.SHARED) Surfaces.spotlit(out, theme, sheet, theme.color(ThemeTokens.SURFACE));
+        else frame.paint(out, ctx);
         extra.setEnabled(widget != null ? widget.saved != null : problem().isEmpty());
         code.setEnabled(view == View.EXAMPLES || problem().isEmpty());
         for (Component child : children()) child.paint(out, ctx);
         if (view == View.PICK || view == View.SHARED) return;
         if (view == View.EXAMPLES) {
-            float x = tabs.bounds().right() + 10, room = code.bounds().x() - tabs.bounds().right() - 18;
-            if (!message.isEmpty()) Picker.lines(out, ctx, message, x, code.bounds().centerY(), room, ThemeTokens.WARNING);
-            else Picker.text(out, ctx, memory.rules ? "New rule" : "New widget", x, code.bounds().y() + 4, room, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
+            Rect free = frame.between();
+            if (!message.isEmpty()) Picker.lines(out, ctx, message, free.x(), free.centerY(), free.width(), ThemeTokens.WARNING);
             return;
         }
         if (widget != null) paintPreview(out, ctx, well, preview(), hidden());
         String say = message();
         if (!say.isEmpty()) {
             ColorRef color = !problem().isEmpty() ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED;
-            Picker.lines(out, ctx, say, right.x(), extra.bounds().centerY(), extra.bounds().x() - 6 - right.x(), color);
+            Picker.lines(out, ctx, say, frame.between().x(), frame.between().centerY(), frame.between().width(), color);
         }
     }
 

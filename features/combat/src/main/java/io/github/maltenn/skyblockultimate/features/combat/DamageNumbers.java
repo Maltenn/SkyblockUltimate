@@ -12,14 +12,10 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.track.Tracker;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
-import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
@@ -33,9 +29,9 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
+/** Damage numbers shortened, joined or hidden, and the card about them. The counting is {@link HitReading}. */
 @RegisterFeature(id = "combat.damage")
 public final class DamageNumbers implements Feature {
     private static final String PREFIX = "combat.damage.";
@@ -58,56 +54,24 @@ public final class DamageNumbers implements Feature {
     public static final ValueKey<Long> SESSION = ValueKey.of("combat.damage_session", Long.class);
     public static final ValueKey<Long> BEST = ValueKey.of("combat.damage_best", Long.class);
 
-    private ValuePublisher<Long> dps;
-    private ValuePublisher<Long> hits;
-    private ValuePublisher<Long> crit;
-    private ValuePublisher<Long> last;
-    private ValuePublisher<Long> biggest;
-    private ValuePublisher<Long> session;
-    private ValuePublisher<Long> best;
     private Mobs mobs;
     private Settings settings;
     private InstantSource clock;
-    private Triggers triggers;
-    private Tracker tracker;
     private NameTagText.Handle handle;
-    private static final WarpMemory<DamageLedger> MEMORY = new WarpMemory<>(DamageLedger::new, WarpMemory.SESSION);
-    private DamageLedger ledger;
     private SplashStack stack;
     private boolean identified;
     private boolean hiding;
-    private long record;
-    private long pending;
 
     @Override
     public void activate(FeatureContext context) {
+        HitReading.READING.join(context);
         stack = new SplashStack();
-        pending = -1;
         hiding = false;
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
-        triggers = context.service(Triggers.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("combat_damage"));
         Values values = context.service(Values.class);
-        dps = context.own(values.publish(DPS));
-        hits = context.own(values.publish(HITS));
-        crit = context.own(values.publish(CRIT_PERCENT));
-        last = context.own(values.publish(LAST));
-        biggest = context.own(values.publish(BIGGEST));
-        session = context.own(values.publish(SESSION));
-        best = context.own(values.publish(BEST));
-        ledger = MEMORY.open(context, fresh -> {
-            ledger = fresh;
-            biggest.clear();
-            session.clear();
-        });
-        ledger.clearWindow();
-        if (ledger.biggest() >= 0) {
-            biggest.set(ledger.biggest());
-            session.set(ledger.total());
-        }
         new AbilityHits(context);
         handle = context.own(context.service(NameTagText.class).add(context.featureId(), this::rewrite));
         for (Setting<?> setting : List.of(HIDE, COMPACT, DIGITS, MIN, CRIT_STYLE, MERGE, DPS_RANGE, BIG_HIT)) {
@@ -118,16 +82,15 @@ public final class DamageNumbers implements Feature {
                 handle.refresh();
             }));
         }
-        profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
+        identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (identified) {
                 resetWindow();
             }
-            profile(id.isPresent());
+            identified = id.isPresent();
         }));
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) {
-                pending = -1;
                 resetWindow();
             }
         });
@@ -141,48 +104,9 @@ public final class DamageNumbers implements Feature {
                 .preview(BIGGEST, 8_900_000L).preview(BEST, 12_300_000L).build()));
     }
 
-    private void profile(boolean known) {
-        identified = known;
-        record = -1;
-        best.clear();
-        if (known) {
-            try {
-                record = Long.parseLong(tracker.label("best").orElse("-1"));
-            } catch (NumberFormatException ignored) {
-                // A damaged label can be replaced by the next hit.
-            }
-            if (record >= 0) {
-                best.set(record);
-            }
-            if (pending >= 0) {
-                save(pending, false);
-            }
-            pending = -1;
-        }
-    }
-
-    private void save(long amount, boolean live) {
-        if (!identified) {
-            pending = Math.max(amount, pending);
-        } else if (amount > record) {
-            long previous = record;
-            record = amount;
-            tracker.setLabel("best", Long.toString(amount));
-            best.set(amount);
-            if (live && previous >= 0) {
-                triggers.fire(Id.of("combat.damage_best"), Map.of("amount", amount, "previous", previous));
-            }
-        }
-    }
-
     private void resetWindow() {
-        ledger.clearWindow();
         stack = new SplashStack();
         handle.refresh();
-        dps.clear();
-        hits.clear();
-        crit.clear();
-        last.clear();
     }
 
     private void read() {
@@ -196,44 +120,20 @@ public final class DamageNumbers implements Feature {
             hiding = hide;
             handle.refresh();
         }
+        if (!settings.get(MERGE)) {
+            return;
+        }
         var now = clock.instant();
-        ledger.begin(now);
-        boolean merge = settings.get(MERGE);
-        boolean changed = merge && stack.begin(now);
+        boolean changed = stack.begin(now);
         long minimum = settings.get(MIN);
-        long range = settings.get(DPS_RANGE);
-        long threshold = settings.get(BIG_HIT);
         for (var tag : mobs.nameTags()) {
             Splash splash = DamageSplash.parse(tag.text()).orElse(null);
-            if (splash == null) {
-                continue;
-            }
-            if (merge && splash.amount() >= minimum) {
+            if (splash != null && splash.amount() >= minimum) {
                 changed |= stack.offer(tag, splash.amount(), now);
-            }
-            if (ledger.count(tag.id(), splash, player.distanceTo(tag.position()), range, now)) {
-                if (threshold > 0 && splash.amount() >= threshold) {
-                    triggers.fire(Id.of("combat.damage_big_hit"), Map.of("amount", splash.amount(), "crit", splash.crit()));
-                }
-                save(splash.amount(), true);
             }
         }
         if (changed) {
             handle.refresh();
-        }
-        ledger.dps(now).ifPresentOrElse(dps::set, dps::clear);
-        ledger.critPercent().ifPresentOrElse(crit::set, crit::clear);
-        if (ledger.hits() > 0) {
-            hits.set(ledger.hits());
-        } else {
-            hits.clear();
-        }
-        if (ledger.last() >= 0) {
-            last.set(ledger.last());
-            biggest.set(ledger.biggest());
-            session.set(ledger.total());
-        } else {
-            last.clear();
         }
     }
 

@@ -6,7 +6,7 @@ Search the settings (`/sbu settings accessibility`) for everything in one list.
 
 | You want | Do this |
 | --- | --- |
-| Colors you can tell apart | **Color-blind safe colors**: light blue is good, yellow is soon, orange red is bad, violet is information. One set works for red-green and blue-yellow color blindness. Marks that only their color told apart also get a word or a sign: in the world, on dungeon terminals and for special rooms on the dungeon map |
+| Colors you can tell apart (also the last part of `/sbu tour`, shown on values, slots and marks in the world) | **Color-blind safe colors**: light blue is good, yellow is soon, orange red is bad, violet is information. One set works for red-green and blue-yellow color blindness. Marks that only their color told apart also get a word or a sign: in the world, on dungeon terminals and for special rooms on the dungeon map |
 | No movement or flashing | **Reduce motion**. The damage flash of our health bar and the flash of the dungeon chest reveal also stop with Minecraft's own **Hide Lightning Flashes** |
 | Easier text | **Font**: *game* is Minecraft's own. **Text edge** and **Card opacity** help over a bright world. Minecraft's **High Contrast** also makes our quiet text bright and our cards solid |
 | Bigger text | Minecraft's **GUI Scale** enlarges everything. **Chat size** is for chat, **Menu and tooltip size** for menus. HUD cards: `/sbu hud`, Ctrl+A, then `+` |

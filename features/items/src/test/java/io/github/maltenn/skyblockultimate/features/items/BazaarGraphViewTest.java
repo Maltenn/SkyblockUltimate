@@ -124,7 +124,7 @@ class BazaarGraphViewTest {
         onlyLore.bazaar("W", 8, 6);
         String priced = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString();
         assertTrue(priced.contains("4m"));
-        assertTrue(priced.contains("0:50"));
+        assertTrue(priced.contains("50s"));
         var prices = new FixedPrices().bazaarBook("W", BOOK);
         Instant later = NOW.plusSeconds(720);
         String mixed = build(live, "W", prices, OPTIONS, new OrderBook(), later, 0.0125).panel().toString();

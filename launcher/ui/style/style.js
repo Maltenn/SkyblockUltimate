@@ -31,8 +31,9 @@ export class StyleCode {
     let bits = this.rows.length.toString(2).padStart(7, "0") + this.looks.indexOf(look).toString(2).padStart(3, "0");
     for (const row of this.rows) {
       const value = values[row.setting];
-      const number = row.values ? row.values.indexOf(value) : Number(value);
-      if (!(number >= 0 && number < 2 ** row.bits)) throw new Error(`${value} does not fit ${row.setting}`);
+      if (value === undefined || value === null || (!row.values && Number.isNaN(Number(value)))) throw new Error(`No value for ${row.setting}`);
+      // A value the table does not know (a setting ahead of it) is written as the table's first, as in the mod.
+      const number = row.values ? Math.max(0, row.values.indexOf(value)) : Math.min(2 ** row.bits - 1, Math.max(0, Math.round(Number(value))));
       bits += number.toString(2).padStart(row.bits, "0");
     }
     bits = bits.padEnd(Math.ceil(bits.length / 8) * 8, "0");
@@ -79,7 +80,8 @@ export class StyleCode {
 
 /**
  * The parts of the setup the launcher can show: only settings a style holds. That leaves out the
- * sounds, the inventory on screen, and an option that would switch on something of the player's comfort (Motion: None).
+ * sounds, the inventory on screen, the color-blind colors, a feature's own design, and an option that would switch on
+ * something of the player's comfort (Motion: None).
  */
 export function parts(builder) {
   const held = new Set(builder.code.settings.map((row) => row.setting));
@@ -90,8 +92,8 @@ export function parts(builder) {
       ...part,
       controls: part.controls
         .filter((c) => c.view || c.options || held.has(c.setting))
-        .map((c) => (c.options ? { ...c, options: c.options.filter(offered).map(trimmed) } : c))
-        .filter((c) => !c.options || c.options.length),
+        .map((c) => (c.options ? { ...c, options: c.options.filter(offered).map(trimmed).filter((o) => Object.keys(o.set).length) } : c))
+        .filter((c) => !c.options || c.options.length > 1),
     }))
     .filter((part) => part.controls.some((c) => !c.view));
 }

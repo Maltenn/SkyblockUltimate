@@ -59,7 +59,10 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
         return best;
     }
 
-    record Grid(int cols, int rows, int scale, List<ColorRef> colors) {}
+    record Grid(int cols, int rows, int scale, List<ColorRef> colors) {
+        /** The player's square, which nothing is painted over; -1 without one. */
+        int you() { return colors.indexOf(ThemeTokens.TEXT); }
+    }
 
     private static final class Window {
         final int x, z, cols, rows, scale;

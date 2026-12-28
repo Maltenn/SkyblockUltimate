@@ -22,6 +22,16 @@ import java.util.function.Function;
  * @param order all cards, each stand-in before the first one that hangs on it
  */
 public record StandIns(Map<Id, Placement> placements, Set<Id> untouched, List<Id> order) {
+    /** The same at the size of all cards, so that a stack with an absent card in it stays one. */
+    public StandIns sharing(float scale) {
+        if (scale == 1) {
+            return this;
+        }
+        Map<Id, Placement> next = new LinkedHashMap<>();
+        placements.forEach((id, p) -> next.put(id, p.scale() == 1 ? p.withScale(scale) : p));
+        return new StandIns(next, untouched, order);
+    }
+
     /**
      * @param shown the cards that have a size
      * @param placed where the player put a card, if anywhere

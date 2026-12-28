@@ -80,6 +80,24 @@ public final class StyleCatalog {
         public long at(double fraction) {
             return Math.clamp(min + Math.round(Math.clamp(fraction, 0, 1) * (max - min) / step) * step, min, max);
         }
+
+        /** As {@link #at(double)}, with one stop more: the look's {@code own} value, which may lie between two steps. */
+        public long at(double fraction, long own) {
+            double exact = min + Math.clamp(fraction, 0, 1) * (max - min);
+            long stop = at(fraction);
+            return stops(own) && Math.abs(own - exact) < Math.abs(stop - exact) ? own : stop;
+        }
+
+        /** The stop after {@code value}, or the one before it when {@code by} is negative; {@code own} is one of them. */
+        public long next(long value, int by, long own) {
+            long steps = by > 0 ? Math.floorDiv(value - min, step) + 1 : Math.ceilDiv(value - min, step) - 1;
+            long stop = Math.clamp(min + steps * step, min, max);
+            return stops(own) && (by > 0 ? own > value && own < stop : own < value && own > stop) ? own : stop;
+        }
+
+        private boolean stops(long own) {
+            return own >= min && own <= max;
+        }
     }
 
     public record Toggle(String name, String setting, Only only) implements Control {

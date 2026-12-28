@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.lang.ref.WeakReference;
@@ -247,13 +248,14 @@ public final class NpcDialogueHost {
                         return;
                     }
                     float lift = closedChatLift(graphics.guiWidth());
-                    if (lift <= 0) {
+                    float side = ChatBacking.inset();
+                    if (lift <= 0 && side == 0) {
                         vanilla.extractRenderState(graphics);
                         return;
                     }
                     var pose = graphics.pose();
                     pose.pushMatrix();
-                    pose.translate(0, -lift);
+                    pose.translate(side, -lift);
                     try {
                         vanilla.extractRenderState(graphics);
                     } finally {

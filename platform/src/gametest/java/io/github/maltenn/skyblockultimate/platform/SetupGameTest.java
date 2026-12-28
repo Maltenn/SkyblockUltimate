@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -41,6 +43,7 @@ final class SetupGameTest {
             Looks.choose(mod.kernel().settings(), "overhaul");
         });
         scale(4);
+        newcomer();
         looks();
         parts();
         keys();
@@ -56,6 +59,46 @@ final class SetupGameTest {
         scale(scaleBefore);
         context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
         context.waitTicks(5);
+    }
+
+    /** Somebody who never saw the setup is asked how much the mod shows; going past it writes nothing. */
+    private void newcomer() {
+        var presets = mod.kernel().presets();
+        var settings = mod.kernel().settings();
+        String before = context.computeOnClient(client -> presets.global());
+        context.runOnClient(client -> {
+            presets.pick(Presets.EVERYTHING);
+            settings.set(Looks.WELCOME_SEEN, false);
+        });
+        open();
+        String stored = context.computeOnClient(client -> settings.toJson());
+        click(tour(t -> t.hitRect("Use Overhaul")));
+        check.accept("setup: a new player is asked how much to show", tour(t -> t.part().equals("preset")));
+        shot("preset-everything");
+        click(tour(t -> t.hitRect("Next")));
+        check.accept("setup: past it is the last page", tour(t -> t.part().equals("done")));
+        check.accept("setup: past it nothing of it is written", presetOf(stored).equals(presetOf(
+                context.computeOnClient(client -> settings.toJson()))));
+        click(tour(t -> t.hitRect("Back")));
+        click(tour(t -> t.hitRect("Minimal")));
+        check.accept("setup: a click picks Minimal", Presets.MINIMAL.equals(context.computeOnClient(client -> presets.global())));
+        shot("preset-minimal");
+        key(InputConstants.KEY_UP);
+        check.accept("setup: an arrow key picks Balanced", Presets.BALANCED.equals(context.computeOnClient(client -> presets.global())));
+        shot("preset-balanced");
+        key(InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> presets.pick(Presets.EVERYTHING));
+        open();
+        int again = tour(WelcomeScreen::steps);
+        context.runOnClient(client -> ((WelcomeScreen) client.gui.screen()).go(again - 2));
+        check.accept("setup: nobody is asked twice", !tour(t -> t.part().equals("preset")));
+        key(InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> presets.pick(before));
+    }
+
+    private static String presetOf(String json) {
+        return com.google.gson.JsonParser.parseString(json).getAsJsonObject().entrySet().stream()
+                .filter(e -> e.getKey().startsWith("preset")).toList().toString();
     }
 
     /** Looks are only tried on until a button is pressed. */
@@ -114,6 +157,70 @@ final class SetupGameTest {
         check.accept("setup: letting go brings the pick back", "tiles".equals(get(Appearance.CARD_LOOK)));
         click(tour(t -> t.hitRect("Reset")));
         check.accept("setup: Reset puts the part back", "badge".equals(own(Appearance.CARD_LOOK)));
+
+        Rect solid = tour(t -> t.optionRect("Opacity", ""));
+        hold(new Rect(solid.x() + solid.width() / 2, solid.y() + 12, 1, 1));
+        release();
+        check.accept("setup: the opacity moves", own(Appearance.CARD_OPACITY) != 71L);
+        hold(new Rect(solid.x() + 3 + (solid.width() - 6) * 0.71f, solid.y() + 12, 0, 0));
+        release();
+        check.accept("setup: the look's own opacity can be reached", own(Appearance.CARD_OPACITY) == 71L);
+        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        point(new Rect(1, 1, 1, 1));
+        shot("cards-holiday");
+        click(tour(t -> t.hitRect("Reset")));
+        check.accept("setup: no holiday edges after Reset", !own(Appearance.SEASON));
+
+        // A design switches on the area it needs, and the game's own switches it off.
+        go("tab");
+        click(tour(t -> t.optionRect("Style", "Vanilla")));
+        check.accept("setup: the game's own tab list", !own(VanillaStyle.TAB_LIST));
+        shot("tab-game");
+        click(tour(t -> t.optionRect("Style", "Three numbers")));
+        check.accept("setup: a design brings our tab list back", own(VanillaStyle.TAB_LIST)
+                && "numbers".equals(own(VanillaStyle.TAB_DESIGN)));
+        shot("tab-numbers");
+        click(tour(t -> t.optionRect("Style", "Side strip")));
+        shot("tab-strip");
+        click(tour(t -> t.hitRect("Reset")));
+        go("notices");
+        click(tour(t -> t.optionRect("Small notices", "Unroll")));
+        check.accept("setup: a design switches the notices on", own(AlertCenter.CARDS) && "unroll".equals(own(AlertCenter.DESIGN)));
+        context.waitTicks(8);
+        shot("notices-unroll");
+        click(tour(t -> t.optionRect("Boss bars", "Inside")));
+        click(tour(t -> t.optionRect("Small notices", "Card")));
+        context.waitTicks(8);
+        shot("notices-card-inside");
+        click(tour(t -> t.optionRect("Best hit", "Off")));
+        click(tour(t -> t.optionRect("Best hit", "Heavy")));
+        context.waitTicks(16);
+        shot("notices-best-hit");
+        click(tour(t -> t.hitRect("Reset")));
+        check.accept("setup: Reset takes the notices away", !own(AlertCenter.CARDS));
+        go("screens");
+        for (String design : List.of("Bottom row", "Only words", "Vanilla")) {
+            click(tour(t -> t.optionRect("Title screen", design)));
+            shot("screens-" + design.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+        }
+        check.accept("setup: the game's own title screen", !own(Appearance.VANILLA_MENUS));
+        click(tour(t -> t.optionRect("Settings list", "One block")));
+        shot("screens-block");
+        click(tour(t -> t.hitRect("Reset")));
+        go("way");
+        for (String style : List.of("Role strip", "Arrow block", "Card")) {
+            click(tour(t -> t.optionRect("Next step in a dungeon", style)));
+            shot("way-" + style.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+        }
+        click(tour(t -> t.optionRect("Guide line", "Line")));
+        shot("way-line");
+        click(tour(t -> t.hitRect("Reset")));
+        go("safe");
+        click(tour(t -> t.optionRect("Colors", "Safe")));
+        check.accept("setup: the color-blind colors are on", own(Appearance.SAFE_COLORS));
+        point(new Rect(1, 1, 1, 1));
+        shot("safe-on");
+        click(tour(t -> t.hitRect("Reset")));
 
         go("chat");
         Rect track = tour(t -> t.optionRect("Width", ""));
@@ -195,6 +302,8 @@ final class SetupGameTest {
     /** Saving, sharing and wearing whole styles, and the launcher's way in. */
     private void styles() {
         String shared = "SBU1-UgED4SKA4QS44t3OWmacmDw";
+        // The same style as a version with more settings writes it.
+        String grown = "SBU1-bAED4SKA4QS44t3OWmacAAAAANdB";
         open();
         click(tour(t -> t.hitRect("Styles and codes")));
         context.waitTicks(8);
@@ -225,7 +334,7 @@ final class SetupGameTest {
         shot("styles-worn");
         click(styles(t -> t.hitRect("Copy code")));
         check.accept("styles: its code is the one that came in",
-                shared.equals(context.computeOnClient(client -> client.keyboardHandler.getClipboard())));
+                grown.equals(context.computeOnClient(client -> client.keyboardHandler.getClipboard())));
         key(InputConstants.KEY_ESCAPE);
         check.accept("styles: Escape goes back to the setup", context.computeOnClient(client ->
                 client.gui.screen() instanceof WelcomeScreen));
@@ -323,11 +432,16 @@ final class SetupGameTest {
         for (int i = 1; i <= last; i++) {
             int page = i;
             context.runOnClient(client -> ((WelcomeScreen) client.gui.screen()).go(page));
-            boolean bag = tour(WelcomeScreen::part).equals("inventory");
-            if (bag) context.runOnClient(client -> mod.kernel().settings().override(Looks.INVENTORY, true));
+            // What is off by default is shown on its page.
+            Setting<Boolean> off = switch (tour(WelcomeScreen::part)) {
+                case "inventory" -> Looks.INVENTORY;
+                case "notices" -> AlertCenter.CARDS;
+                default -> null;
+            };
+            if (off != null) context.runOnClient(client -> mod.kernel().settings().override(off, true));
             context.waitTicks(12);
             shot(look + "-" + scale + "-" + i + "-" + tour(WelcomeScreen::part));
-            if (bag) context.runOnClient(client -> mod.kernel().settings().clearOverride(Looks.INVENTORY));
+            if (off != null) context.runOnClient(client -> mod.kernel().settings().clearOverride(off));
         }
         key(InputConstants.KEY_ESCAPE);
     }

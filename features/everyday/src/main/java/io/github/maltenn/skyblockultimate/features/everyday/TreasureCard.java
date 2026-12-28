@@ -25,7 +25,7 @@ final class TreasureCard {
         for (Row row : values.get(FrozenTreasure.BREAKDOWN).orElseThrow().rows()) {
             String amount = row.quantity == null ? row.finds + (row.finds == 1 ? " find" : " finds")
                     : (row.estimated ? "~" : "×") + Math.round(row.quantity);
-            lines.add(Ui.row(row.item, amount + (row.coins == null ? "" : " · " + shorten(row.coins) + " coins")));
+            lines.add(Ui.columns(row.item, Ui.value(amount), Ui.value(row.coins == null ? "–" : shorten(row.coins))));
         }
         values.get(FrozenTreasure.COMPACT).ifPresent(n -> lines.add(Ui.row("Compact", "×" + n)));
         values.get(FrozenTreasure.COINS_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Profit/h", shorten(n))));

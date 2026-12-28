@@ -14,6 +14,9 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.*;
 
@@ -21,6 +24,9 @@ import java.util.*;
 public final class DungeonCopilot implements Feature {
     private static final String ID = "dungeons.copilot";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    /** How the step is shown: a waypoint with a short ladder, a strip, an arrow, or a card. */
+    public static final Setting<String> STYLE = Setting.choice(ID + ".style", CopilotView.WAYPOINT,
+            CopilotView.WAYPOINT, CopilotView.STRIP, CopilotView.BLOCK, CopilotView.CARD);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", false);
     public static final Setting<Boolean> READY_UP = Setting.toggle(ID + ".ready_up", true);
     public static final Setting<Boolean> KEYS_AND_DOORS = Setting.toggle(ID + ".keys_and_doors", true);
@@ -35,6 +41,14 @@ public final class DungeonCopilot implements Feature {
     public static final ValueKey<String> STEP = ValueKey.of("dungeon.copilot_step", String.class);
     public static final ValueKey<String> TEXT = ValueKey.of("dungeon.copilot_text", String.class);
     static final ValueKey<Element> CARD = ValueKey.of("dungeons.copilot_card", Element.class);
+    static final ValueKey<Element> AIM = ValueKey.of("dungeons.copilot_aim", Element.class);
+    /** How long the words of a new step stay under the crosshair. */
+    private static final long WORDS = 5_000;
+    /** Degrees from the middle of the screen: gone past the first, back within the second. */
+    private static final int OUT = 38, IN = 30;
+    /** This close there is nothing left to point at. */
+    private static final double THERE = 4;
+    private static final int COLOR = 0xFF8F88FF;
     static final Id CHANGE = Id.of("dungeons.copilot_step");
 
     // Fresh feature instance on each activation. Keep only the last visible id per client session.
@@ -62,6 +76,20 @@ public final class DungeonCopilot implements Feature {
     private CopilotRules.Rule shown;
     private CopilotStep rendered;
     private String previous = "";
+    private final CopilotTrail trail = new CopilotTrail();
+    private PlayerPosition player;
+    private WorldShapes.Handle marks;
+    private List<Shape> marked = List.of();
+    private ValuePublisher<Element> aim;
+    private CopilotState state;
+    private CopilotView view, ladder;
+    private CopilotPlace place;
+    private int sought;
+    private String words = "", coming = "";
+    private Shape.Label label;
+    private Element under;
+    private boolean away;
+    private long wordsUntil;
 
     @Override
     public void activate(FeatureContext context) {
@@ -79,17 +107,24 @@ public final class DungeonCopilot implements Feature {
         step = context.own(values.publish(STEP));
         text = context.own(values.publish(TEXT));
         card = context.own(values.publish(CARD));
+        aim = context.own(values.publish(AIM));
+        player = context.service(PlayerPosition.class);
+        marks = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(() -> {
             if (shown != null) BASELINES.put(values, shown.id());
         });
-        var sample = new CopilotStep("open_wither_door", "Open the Wither door · 14 m", "", Tone.NEUTRAL);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Next step in dungeons")
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 8)).show(Show.WHEN_ACTIVE)
                 .activity(STEP, TEXT, CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).orElse(Element.EMPTY))
-                .preview(TEXT, sample.text()).preview(CARD, CopilotCard.render(sample)).build()));
+                .preview(TEXT, sample(CopilotView.WAYPOINT).step().text()).preview(CARD, sample(CopilotView.WAYPOINT).top()).build()));
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.copilot_aim").name("Way to the next step").settings(ID)
+                // Below the crosshair and the bar that fills up after a hit.
+                .placement(new Placement(Placement.Target.SCREEN, Anchor.CENTER, Anchor.TOP_CENTER, 0, 15, 1f)).show(Show.WHEN_ACTIVE)
+                .activity(AIM).happening(v -> v.get(AIM).isPresent())
+                .content(v -> v.get(AIM).orElse(Element.EMPTY)).preview(AIM, sample(CopilotView.WAYPOINT).aim()).build()));
         for (var key : CopilotState.INPUTS) context.own(values.observe(key, ignored -> dirty = true));
-        for (var option : List.of(HUD, READY_UP, KEYS_AND_DOORS, PUZZLES, BLOOD_EVERYONE, SCORE_CHECK,
+        for (var option : List.of(HUD, STYLE, READY_UP, KEYS_AND_DOORS, PUZZLES, BLOOD_EVERYONE, SCORE_CHECK,
                 TARGET_SCORE, BOSS, CHESTS, DISTANCES)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
@@ -122,6 +157,24 @@ public final class DungeonCopilot implements Feature {
         context.scheduler().every(1, () -> {
             if (dirty || steady.pending()) reevaluate();
         });
+        context.scheduler().every(4, () -> {
+            // A room is entered or a nearer one opens; between the steps that is soon enough.
+            sought--;
+            draw();
+        });
+    }
+
+    private static CopilotView sample(String style) {
+        return new CopilotView(style, new CopilotStep("open_wither_door", "Open the Wither door · 14 m", "", Tone.NEUTRAL),
+                "Pick up the key", "Solve Water Board", "Blood rush", 2, 14, false, true);
+    }
+
+    /** Every style with the same step, for the pictures of the game test; the last is what stands under the crosshair. */
+    public static List<Element> samples() {
+        var out = new ArrayList<Element>();
+        for (String style : STYLE.choices()) out.add(sample(style).top());
+        out.add(sample(CopilotView.WAYPOINT).aim());
+        return out;
     }
 
     private void sidebar(Sidebar sidebar) {
@@ -139,6 +192,7 @@ public final class DungeonCopilot implements Feature {
     private void reset() {
         countdown = started = false;
         ready.clear();
+        trail.clear();
         blood = stage = "";
         dirty = true;
     }
@@ -150,6 +204,7 @@ public final class DungeonCopilot implements Feature {
 
     private void stage(String phase) {
         stage = phase;
+        if (phase.equals("done")) trail.clear();
         started = dirty = true;
     }
 
@@ -158,17 +213,18 @@ public final class DungeonCopilot implements Feature {
         var options = new CopilotState.Options(settings.get(READY_UP), settings.get(KEYS_AND_DOORS),
                 settings.get(PUZZLES), settings.get(BLOOD_EVERYONE), settings.get(SCORE_CHECK),
                 settings.get(TARGET_SCORE), settings.get(BOSS), settings.get(CHESTS), settings.get(DISTANCES));
-        var state = CopilotState.read(values, options, countdown, ready, started, stage, blood);
+        state = CopilotState.read(values, options, countdown, ready, started, stage, blood);
         var next = CopilotRules.choose(state);
         shown = steady.update(next, shown != null && CopilotRules.holds(shown, state));
+        if (shown != null || next == null) trail.update(shown, state, values.get(PuzzleStatus.FAILED).orElse(null));
         if (shown == null) {
             if (next == null) previous = "";
             if (rendered != null) {
                 step.clear();
                 text.clear();
-                card.clear();
                 rendered = null;
             }
+            draw();
             return;
         }
         var line = shown.step(state);
@@ -176,14 +232,79 @@ public final class DungeonCopilot implements Feature {
             step.set(line.id());
             text.set(line.text());
         }
-        if (!settings.get(HUD)) card.clear();
-        else if (!line.equals(rendered) || values.get(CARD).isEmpty()) card.set(CopilotCard.render(line));
         rendered = line;
+        if (!line.id().equals(previous) && !line.id().equals(baseline)) wordsUntil = clock.millis() + WORDS;
         if (!line.id().equals(previous) && !line.id().equals(baseline)) {
             triggers.fire(CHANGE, Map.of("step", line.id(), "text", line.text(), "previous", previous));
             if (settings.get(ALERT)) alerts.sound(Alerts.Sound.PING);
         }
         baseline = null;
         previous = line.id();
+        words = CopilotView.words(line.text());
+        coming = CopilotTrail.coming(shown, state);
+        place = null;
+        sought = 0;
+        draw();
+    }
+
+    /** Where the player looks changes all the time; what is drawn changes only in steps. */
+    private void draw() {
+        if (rendered == null || !settings.get(HUD)) {
+            if (view == null) return;
+            view = ladder = null;
+            under = null;
+            place = null;
+            sought = 0;
+            away = false;
+            card.clear();
+            aim.clear();
+            mark(List.of());
+            return;
+        }
+        String style = settings.get(STYLE);
+        String text = rendered.text();
+        int turn = -1;
+        long meters = CopilotView.meters(text);
+        var feet = style.equals(CopilotView.CARD) ? null : player.feet().orElse(null);
+        if (feet == null) place = null;
+        else if (sought <= 0) {
+            place = CopilotPlace.find(rendered.id(), state, values, settings, feet);
+            sought = 5;
+        }
+        boolean gone = false;
+        if (place != null) {
+            double dx = place.at().x() - feet.x(), dz = place.at().z() - feet.z(), far = Math.hypot(dx, dz);
+            meters = settings.get(DISTANCES) ? Math.round(far) : -1;
+            var look = player.look().orElse(null);
+            if (look != null && far > THERE) {
+                double off = Math.toDegrees(Math.atan2(-dx, dz)) - look.yaw();
+                off -= 360 * Math.rint(off / 360);
+                turn = Pointers.turn(off);
+                gone = Math.abs(off) > (away ? IN : OUT);
+            }
+        }
+        away = gone;
+        String role = state.job() == null ? "" : state.job().title;
+        var next = new CopilotView(style, rendered, trail.done(), coming, role, turn, meters, clock.millis() < wordsUntil, away);
+        if (!next.equals(view)) {
+            view = next;
+            // A turn of the head changes nothing on the ladder.
+            var above = style.equals(CopilotView.WAYPOINT) ? next.still() : next;
+            if (!above.equals(ladder)) card.set((ladder = above).top());
+            var now = next.aim();
+            if (now == Element.EMPTY) {
+                if (under != null) aim.clear();
+                under = null;
+            } else if (!now.equals(under)) aim.set(under = now);
+        }
+        if (place == null || !place.mark() || !style.equals(CopilotView.WAYPOINT)) mark(List.of());
+        else if (marked.isEmpty() || !label.position().equals(place.at()) || !label.text().equals(words)
+                || label.showDistance() != settings.get(DISTANCES)) {
+            mark(List.of(label = new Shape.Label(place.at(), words, COLOR, place.walls(), settings.get(DISTANCES))));
+        }
+    }
+
+    private void mark(List<Shape> next) {
+        if (!next.equals(marked)) marks.set(marked = next);
     }
 }

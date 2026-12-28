@@ -23,8 +23,12 @@ public record DiagnosticsInput(Versions versions, List<ModInfo> mods, List<HookL
     public record SettingLine(String id, String value, String defaultValue, boolean overridden) {
         /** A fixed choice is a public option ID. Never retain user-entered strings. */
         public static SettingLine from(Setting<?> setting, Object value, boolean overridden) {
-            return new SettingLine(setting.id().value(), display(setting, value),
-                    display(setting, setting.defaultValue()), overridden);
+            return from(setting, value, setting.defaultValue(), overridden);
+        }
+
+        /** @param standard what it is at when the player changes nothing */
+        public static SettingLine from(Setting<?> setting, Object value, Object standard, boolean overridden) {
+            return new SettingLine(setting.id().value(), display(setting, value), display(setting, standard), overridden);
         }
 
         private static String display(Setting<?> setting, Object value) {
