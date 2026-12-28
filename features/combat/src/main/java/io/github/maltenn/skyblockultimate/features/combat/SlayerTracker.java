@@ -334,6 +334,17 @@ public final class SlayerTracker implements Feature {
         return Optional.empty();
     }
 
+    /** The boss's own clock, {@code 02:41}, as every other time here is written. */
+    static String timeLeft(String clock) {
+        int colon = clock.indexOf(':');
+        try {
+            return SkyblockCalendar.countdown(Long.parseLong(clock.substring(0, Math.max(0, colon))) * 60
+                    + Long.parseLong(clock.substring(colon + 1)));
+        } catch (NumberFormatException e) {
+            return clock;
+        }
+    }
+
     static Element content(ValueReader values) {
         return content(values, SPAWN_SOON_KILLS.defaultValue(), KILLS_BY_MOB_ROWS.defaultValue());
     }
@@ -431,7 +442,7 @@ public final class SlayerTracker implements Feature {
         }
         if (health.isPresent()) {
             rows.add(Ui.row("Boss health", shortNumber(health.get())));
-            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t.length() == 5 && t.startsWith("0") ? t.substring(1) : t)));
+            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", timeLeft(t))));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }
         if (session > 0 || rate > 0) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
