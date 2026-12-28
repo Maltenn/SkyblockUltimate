@@ -408,7 +408,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
 - **Pack browser (#1507, 2026-12-25):** Featured setups in the mod, on top of `/sbu pack`: `/sbu pack featured`, `/sbu pack <id>`, **Try it** (also after a
   restart until kept or taken back) and **Exactly like theirs**. They come as data set `packs` ([data-repo.md](docs/data-repo.md#packs)), and only samples of ours show until it
-  has one. A real name goes in only once that person sent the pack. Community is a plan: [README](docs/design/pack-browser/README.md).
+  has one. A real name goes in only once that person sent the pack. Community opens at the beta, with a report button: [README](docs/design/pack-browser/README.md).
+- **Marc's catch-up answers (2026-12-28):** 100 decisions on looks, defaults, rules, the online service and prices, first entry in [decisions.md](docs/decisions.md). Read it before you change a default.
+  Work: #160, #1577, #1578, #1579, #69.
 - **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
@@ -431,7 +433,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   was answered on 2026-12-15 (decisions.md); its three look-and-feel calls moved to
   [docs/decisions-for-marc-2.md](docs/decisions-for-marc-2.md), current defaults meanwhile. Steps that
   need Marc's own accounts, money or keys: [docs/guides/marc-steps.md](docs/guides/marc-steps.md).
-**Everything waiting on Marc in one place: [docs/review-sheet.md](docs/review-sheet.md)** (2026-12-28, with the page for the answers; tick items off and remove them when answered).
+**Everything waiting on Marc in one place: [docs/review-sheet.md](docs/review-sheet.md)** (2026-12-28: the choices are answered, mostly hands-on steps are left; tick items off and remove them when answered).
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
