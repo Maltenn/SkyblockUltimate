@@ -416,8 +416,7 @@ purse: from a loss of a twelfth of it on, 2,000 coins at least ("A death costs u
 For them the Hub counts as dangerous, because of its Graveyard. That needs a known bank balance, `min_loss` at its default,
 and a profile with a banker (not Stranded). Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
 Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
-the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
-`items.cookie_bits`).
+the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown.
 
 Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
 same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
@@ -889,10 +888,14 @@ triggers stay, the card, the alert, the tooltip line and the slot marks go.
 ## Bits
 
 With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu
-to check Bits Available. This is the pool you can still earn. The existing Cookie Buff
-widget shows your spendable purse and buff timer. The diamond row below it reads **~4.8k left · 12h**.
+to check Bits Available. This is the pool you can still earn. One card (off by default, add it in `/sbu hud`) shows the
+Cookie Buff's time, **Off** in amber without one, and **Bits left to earn ~4.8k · 12h of play**; the Bits on hand, which
+the sidebar has too, wait for the details key. In the Bits shop an item says its coins per Bit after the Bazaar tax or the
+auction fees (`shop_value`, on), and nothing on Ironman. Until 2026-12-28 half of this was `items.cookie_bits`: its card's place,
+also in packs and shared layouts, went to this one (`CardMoves`), and whoever had turned one of the two off keeps that
+part quiet (`SettingMoves.oneBitsCard`).
 The tilde marks an estimate, including a restored balance. Opening a menu refreshes the exact
-count. **12k waiting** means the buff is off. **0** means the pool is empty: nothing left to earn until
+count. **12k · no Cookie active** means the buff is off. **0** means the pool is empty: nothing left to earn until
 the next Booster Cookie. The alerts compare with the stored pool, so a world change or restart never
 repeats them, and the drain warning comes at most once a day.
 
@@ -1563,7 +1566,7 @@ with over a day left and no upcoming expiry leaves the screen clear.
 The God Potion stands for its bundled effects. `/effects` lists them one by one with the
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
-The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
+The Cookie Buff stays with [Bits](#bits). Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
 unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and

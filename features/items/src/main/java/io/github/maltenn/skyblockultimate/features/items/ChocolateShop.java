@@ -107,7 +107,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         session = COUNTS.of(values);
         blocked.set(session.count);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate value")
-                .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
+                .placement(Placement.below(Id.of("everyday.bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(
                         r.get(BALANCE).map(n -> wallet == null ? "~" + Format.shortNumber(n)

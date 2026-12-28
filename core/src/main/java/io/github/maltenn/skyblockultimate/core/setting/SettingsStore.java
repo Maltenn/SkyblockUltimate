@@ -218,8 +218,8 @@ public final class SettingsStore implements Settings {
     public void loadJson(String json) {
         clientThread.check("SettingsStore.loadJson");
         Map<Id, JsonElement> loaded = parse(json);
-        SettingMoves.apply(loaded);
         SettingMoves.once(loaded, JsonParser.parseString(json).getAsJsonObject().get(DEFAULTS_KEY));
+        SettingMoves.apply(loaded);
         userValues.clear();
         loaded.keySet().removeAll(sessionOnly);
         userValues.putAll(loaded);

@@ -110,8 +110,8 @@ enchant parsing > items.enchant_lore
 experimentation table solver > items.superpairs
 pet display > everyday.pet
 pet overlay > everyday.pet
-cookie timer > items.cookie_bits
-booster cookie > items.cookie_bits
+cookie timer > everyday.bits
+booster cookie > everyday.bits
 god pot timer > everyday.effects
 bz flip > items.bazaar_flip
 outbid > everyday.auctions

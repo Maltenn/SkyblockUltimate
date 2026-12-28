@@ -1231,7 +1231,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The cards a Garden player keeps on: a HUD someone could really have, not every card at once. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"),
             Id.of("everyday.coin_tracker"), Id.of("everyday.skill_tracker"), Id.of("garden.hud"),
-            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("items.cookie_bits"));
+            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("everyday.bits"));
 
     private static void garden(TestSingleplayerContext world) {
         sidebar(world, SIDEBAR_GARDEN);

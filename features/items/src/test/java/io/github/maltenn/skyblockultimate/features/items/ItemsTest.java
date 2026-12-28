@@ -241,7 +241,7 @@ class ItemsTest {
     }
 
     @Test
-    void cookieAndBits() {
+    void cookieBuffTime() {
         assertEquals(3L * 86_400 + 4 * 3_600 + 12 * 60, CookieBuff.time("", List.of("3d 4h 12m")).getAsLong());
         assertEquals(2 * 3_600 + 5 * 60, CookieBuff.time("2h 5m", List.of()).getAsLong());
         assertEquals(0, CookieBuff.time("", List.of("Not active! Obtain booster cookies")).getAsLong());
@@ -252,20 +252,7 @@ class ItemsTest {
         assertEquals(0, CookieBuff.footer(List.of("Cookie Buff",
                 "Not active! Obtain booster cookies from the community", "shop in the hub.")).getAsLong());
         assertTrue(CookieBuff.footer(List.of("Active Effects", "No effects active.")).isEmpty());
-        assertEquals("3d 4h", CookieAndBits.duration(3L * 86_400 + 4 * 3_600 + 59));
-
-        SkyblockItem shopItem = item("{\"id\":\"GOD_POTION_2\"}", "God Potion", 1, "Cost", "1,500 Bits", "", "Click to trade!");
-        harness.prices().bazaar("GOD_POTION_2", 0, 3_000_000);
-        assertTrue(tooltip(shopItem).contains("Coins per Bit: 2k"));
-        // The Bits shop sells Inferno Fuel Blocks one at a time for 75 Bits and as a stack of 64 for 3,600.
-        SkyblockItem stack = item("{\"id\":\"INFERNO_FUEL_BLOCK\"}", "Inferno Fuel Block", 64, "Cost", "3,600 Bits");
-        harness.prices().bazaar("INFERNO_FUEL_BLOCK", 0, 45_000);
-        // 64 for 45,000 each are 2.88M, less the Bazaar's 1.25%.
-        assertTrue(tooltip(stack).contains("Coins per Bit: 790"), tooltip(stack).toString());
-        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
-        assertTrue(tooltip(stack).stream().noneMatch(line -> line.startsWith("Coins per Bit")), tooltip(stack).toString());
-        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.MARKET);
-        assertTrue(harness.hud().widgets().contains(io.github.maltenn.skyblockultimate.api.Id.of("items.cookie_bits")));
+        assertEquals("3d 4h", FactoryCards.shortTime(3L * 86_400 + 4 * 3_600 + 59));
     }
 
     @Test

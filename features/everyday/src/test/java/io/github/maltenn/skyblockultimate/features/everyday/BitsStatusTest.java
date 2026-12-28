@@ -97,7 +97,7 @@ class BitsStatusTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.card(Ui.itemRow("diamond", "Bits available", text, tone)), BitsStatus.content(values));
+        assertEquals(Ui.itemRow("diamond", "Bits left to earn", text, tone), BitsStatus.left(values));
     }
 
     @Test
@@ -302,7 +302,7 @@ class BitsStatusTest {
         sidebar(200);
         assertEquals(200.0, values.get(BitsStatus.RATE).orElseThrow());
         assertEquals(12.0, values.get(BitsStatus.HOURS).orElseThrow());
-        row("~2.4k · 12h to earn", Tone.NEUTRAL);
+        row("~2.4k · 12h of play", Tone.NEUTRAL);
         now = now.plusSeconds(3600);
         sidebar(700);
         now = now.plusSeconds(1800);
@@ -522,6 +522,42 @@ class BitsStatusTest {
         game.kernel().settings().set(BitsStatus.TOOLTIP, false);
         assertTrue(game.services().tooltips().lines(ItemReader.read(Map.of("id", "BOOSTER_COOKIE"),
                 "Cookie", List.of(), 3).orElseThrow()).isEmpty());
+    }
+
+    private static List<String> shop(ReplayHarness game, String id, String name, int count, String price) {
+        var item = ItemReader.read(Map.of("id", id), name, List.of("Cost", price, "", "Click to trade!"), count).orElseThrow();
+        return game.services().tooltips().lines(item).stream().map(line -> line.text()).toList();
+    }
+
+    @Test
+    void coinsPerBitInTheShop() {
+        game.prices().bazaar("GOD_POTION_2", 0, 3_000_000);
+        assertEquals(List.of("Coins per Bit: 2k"), shop(game, "GOD_POTION_2", "God Potion", 1, "1,500 Bits"));
+        // The Bits shop sells Inferno Fuel Blocks one at a time for 75 Bits and as a stack of 64 for 3,600.
+        // 64 for 45,000 each are 2.88M, less the Bazaar's 1.25%.
+        game.prices().bazaar("INFERNO_FUEL_BLOCK", 0, 45_000);
+        assertEquals(List.of("Coins per Bit: 790"), shop(game, "INFERNO_FUEL_BLOCK", "Inferno Fuel Block", 64, "3,600 Bits"));
+        assertEquals(List.of(), shop(game, "INFERNO_FUEL_BLOCK", "Inferno Fuel Block", 64, "3,600 Coins"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertEquals(List.of(), shop(game, "GOD_POTION_2", "God Potion", 1, "1,500 Bits"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.MARKET);
+        game.kernel().settings().set(BitsStatus.SHOP_VALUE, false);
+        assertEquals(List.of(), shop(game, "GOD_POTION_2", "God Potion", 1, "1,500 Bits"));
+    }
+
+    /** The Cookie's time, what is left to earn and the Bits on hand, each as soon as it is known. */
+    @Test
+    void oneCardForAllOfIt() {
+        cookie("3 days, 4 hours");
+        var time = Ui.itemRow("cookie", "Booster Cookie", "3d 4h left", Tone.NEUTRAL);
+        assertEquals(Ui.card(Element.EMPTY, List.of(time, Element.EMPTY,
+                Ui.itemRow("diamond", "Bits", "Not read yet", Tone.NEUTRAL))), BitsStatus.content(values));
+        sidebar(12_500);
+        pool(4800);
+        assertEquals(Ui.card(Element.EMPTY, List.of(time, Ui.itemRow("diamond", "Bits left to earn", "4.8k", Tone.NEUTRAL),
+                Ui.itemRow("diamond", "Bits", "12.5k", Tone.NEUTRAL))), BitsStatus.content(values));
+        cookie("Not active!");
+        assertTrue(BitsStatus.content(values).toString().contains("Off"));
     }
 
     /** The sidebar shows the Bits before the chat names the profile. */

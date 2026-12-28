@@ -22,7 +22,7 @@ record BazaarLimitCard(BazaarLimitDay.Snapshot day, long limit, long warning) {
 
     String countdown() {
         long minutes = (day.seconds() + 59) / 60;
-        return CookieAndBits.duration(minutes * 60);
+        return FactoryCards.shortTime(minutes * 60);
     }
 
     Element draw() {

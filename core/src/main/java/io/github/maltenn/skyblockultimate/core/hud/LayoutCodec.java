@@ -254,7 +254,7 @@ public final class LayoutCodec {
     }
 
     private static void readLayer(JsonObject layer, Id scope, HudLayout out, List<String> problems) {
-        for (Map.Entry<String, JsonElement> e : layer.entrySet()) {
+        for (Map.Entry<String, JsonElement> e : CardMoves.apply(layer).entrySet()) {
             try {
                 out.put(scope, Id.of(e.getKey()), readEntry(e.getValue().getAsJsonObject()));
             } catch (RuntimeException ex) {

@@ -427,7 +427,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | done | med | M | done | #1452 (`everyday.vanilla_hud`): hotbar, XP bar, health and mana, action bar, item name and scoreboard move and scale in `/sbu hud`, per island like cards. |
 | hud-pet | Active pet, level and XP | SH/SB | missing | high | M | done | PR #213 (#202). Needs a levelling and Autopet recording. Beyond this: docs/mods/Skysoft.md. |
 | hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | done | PR #296 (#283). everyday.effects; needs recording. Beyond this: docs/mods/CW.md. |
-| hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
+| hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | `everyday.bits`: one card with the time, the Bits left to earn and the Bits on hand (#1577). |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | done | PR #255 (#246). Labelled estimates, self-calibrating Bits per Cookie, play-hours left. Needs recording. |
 | hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | done | PR #238 (#226). Slot 9 lore as truth, rolling rate, minutes left, refill hysteresis, quiver.low trigger. Needs recording. |
 | hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | done | #560, PR #569; needs recording (NPC filter, Bobbin' Time rate). Adds experimental armor values, real/NPC body variant and bobber capture. |

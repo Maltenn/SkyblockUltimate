@@ -222,7 +222,6 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
-| `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit after the Bazaar tax or the auction fees, and none on Ironman | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
@@ -1734,7 +1733,7 @@ upgrade!") on an item with a price, since upgrade menus use that line too. It re
 `menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
 and materials with quantities on either side. Names resolve through the item list.
 `items.essence_cost` maps to the corresponding Bazaar essence product.
-`items.cookie.bits_cost` leaves the entire trade to CookieAndBits for its coins-per-Bit line.
+`items.cookie.bits_cost` leaves the entire trade to [Bits](everyday.md#bits) for its coins-per-Bit line.
 
 Profit is the displayed stack’s net resale minus coins and what selling the materials would
 earn. Both sides use the same mode. Instant uses Bazaar instant sell, then for auction items

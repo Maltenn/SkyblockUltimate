@@ -226,6 +226,40 @@ class SettingMovesTest {
         assertEquals(yes, kept.values().getOrDefault("everyday.sounds.flash", yes));
     }
 
+    private static final String SILENT = """
+            "everyday.bits.enabled":true,"everyday.bits.warn_at":0,"everyday.bits.gain_line":false,"everyday.bits.empty_alert":false,
+            "everyday.bits.drain_alert":false,"everyday.bits.no_cookie_alert":false,"everyday.bits.cookie_ending":false,
+            "everyday.bits.cookie_tooltip":false""";
+
+    /** Two features are one since 2026-12-28: nobody hears more than before, and nobody loses a card. */
+    @Test
+    void bitsAndTheCookieAreOneFeature() {
+        moves("\"items.cookie_bits.enabled\":true", "");
+        moves("\"items.cookie_bits.enabled\":false", "\"everyday.bits.shop_value\":false");
+        moves("\"items.cookie_bits.enabled\":false,\"everyday.bits.enabled\":false", "\"everyday.bits.enabled\":false");
+        moves("\"items.cookie_bits.enabled\":true,\"everyday.bits.enabled\":false", SILENT);
+        moves("\"everyday.bits.enabled\":false,\"everyday.bits.warn_at\":900", SILENT);
+        // Turned off after the two were one.
+        moves("\"_defaults\":1,\"everyday.bits.enabled\":false", "\"everyday.bits.enabled\":false");
+        moves("\"items.cookie_bits.enabled\":3", "");
+    }
+
+    @Test
+    void aPackAndItsBackupKnowTheOneBitsFeature() {
+        JsonElement no = new JsonPrimitive(false), yes = new JsonPrimitive(true);
+        assertEquals(Map.of("everyday.bits.shop_value", no), SettingMoves.pack(Map.of("items.cookie_bits.enabled", no)));
+        // The pack had turned the cookie card off; the player had never touched it.
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("items.cookie_bits.enabled", JsonNull.INSTANCE);
+        var back = SettingMoves.backup(before, Map.of(Id.of("everyday.bits.shop_value"), no));
+        assertEquals(List.of(), back.lost());
+        assertEquals(JsonNull.INSTANCE, back.values().get("everyday.bits.shop_value"));
+        before.put("items.cookie_bits.enabled", no);
+        assertEquals(no, SettingMoves.backup(before, Map.of()).values().get("everyday.bits.shop_value"));
+        assertEquals(yes, SettingMoves.backup(Map.of("items.cookie_bits.enabled", yes, "everyday.bits.enabled", no), Map.of())
+                .values().get("everyday.bits.enabled"));
+    }
+
     @Test
     void aDamagedValueDoesNoHarm() {
         moves("""

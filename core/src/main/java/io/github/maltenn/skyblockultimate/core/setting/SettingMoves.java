@@ -32,6 +32,9 @@ final class SettingMoves {
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
     private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
+    private static final String OLD_COOKIE = "items.cookie_bits.enabled", BITS = "everyday.bits.", BITS_SHOP = BITS + "shop_value";
+    private static final List<String> BITS_VOICE = List.of("gain_line", "empty_alert", "drain_alert", "no_cookie_alert",
+            "cookie_ending", "cookie_tooltip");
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
@@ -50,6 +53,7 @@ final class SettingMoves {
         moves.sackAlert();
         moves.inventoryLook();
         moves.taskbar();
+        moves.oneBitsCard();
     }
 
     /** The last change of defaults in {@link #once}. */
@@ -63,7 +67,10 @@ final class SettingMoves {
      */
     static void once(Map<Id, JsonElement> saved, JsonElement done) {
         if (number(done) >= 1) return;
-        new SettingMoves(saved).reminders();
+        var moves = new SettingMoves(saved);
+        moves.reminders();
+        // Cookie and Bits was on without a word in the file. Whoever turned Bits off had it all the same.
+        if (is(saved.get(id(BITS + "enabled")), false)) saved.putIfAbsent(id(OLD_COOKIE), new JsonPrimitive(true));
     }
 
     /**
@@ -193,6 +200,11 @@ final class SettingMoves {
             if (old.containsKey(id(OLD_PARTY_FLASH)) && old.containsKey(id(OLD_CONTEST_FLASH))) take(FLASH);
             else lost.add(flash);
         }
+        if (old.containsKey(id(OLD_COOKIE))) {
+            if (!old.containsKey(id(BITS_SHOP))) take(BITS_SHOP);
+            // On was its default, and a switch that nobody touched says nothing to the move.
+            if (old.get(id(OLD_COOKIE)).isJsonNull()) old.put(id(OLD_COOKIE), new JsonPrimitive(true));
+        }
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -287,6 +299,22 @@ final class SettingMoves {
         boolean party = is(take(OLD_PARTY_FLASH), true) && on("everyday.party_full.enabled", true);
         boolean contest = is(take(OLD_CONTEST_FLASH), true) && on("garden.contest.enabled", true);
         if (party || contest) saved.putIfAbsent(id(FLASH), new JsonPrimitive(true));
+    }
+
+    /**
+     * Cookie and Bits is a part of Bits now. Who had only the first keeps the card and the coins per Bit, and hears
+     * nothing of what they had turned off. Who had only the second gets no line on shop items.
+     */
+    private void oneBitsCard() {
+        JsonElement cookie = take(OLD_COOKIE);
+        boolean bits = on(BITS + "enabled", true);
+        if (is(cookie, false) && bits) {
+            saved.putIfAbsent(id(BITS_SHOP), new JsonPrimitive(false));
+        } else if (is(cookie, true) && !bits) {
+            put(BITS + "enabled", new JsonPrimitive(true));
+            put(BITS + "warn_at", new JsonPrimitive(0));
+            for (String own : BITS_VOICE) put(BITS + own, new JsonPrimitive(false));
+        }
     }
 
     /** A code or a file made by hand can hold anything. */

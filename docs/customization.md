@@ -835,7 +835,7 @@ For a late-night reminder, try
 and `bits.earned_session` (Long, active buff only, absent at zero). Each gain fires
 `bits.gained` with `amount` and, if known, `available` after the gain. The silent line uses
 `everyday.bits.gain_line` (on) and `everyday.bits.gain_min` (100, range 0–5,000).
-Zero shows each gain. Neither setting filters triggers.
+Zero shows each gain. Neither setting filters triggers. `everyday.bits.shop_value` (on) is the line with the coins per Bit.
 
 [Held item cooldowns](prices.md#ability-cooldowns-on-slots-365) give rules
 `items.held_cooldown_left` in seconds and `items.held_cooldown_ready` during recovery and the ready flash.

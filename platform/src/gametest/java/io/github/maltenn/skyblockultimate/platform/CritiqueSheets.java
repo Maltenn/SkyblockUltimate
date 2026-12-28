@@ -79,7 +79,7 @@ final class CritiqueSheets {
     /** A HUD someone could really have. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"), Id.of("everyday.coin_tracker"),
             Id.of("everyday.inventory_hud"), Id.of("everyday.inventory_hud.armor"), Id.of("everyday.inventory_hud.equipment"),
-            Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"),
+            Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("everyday.bits"),
             Id.of("everyday.waiting"));
 
     /** {@code -PsbuEverything}: every feature on and every card on the HUD at once. */
@@ -179,7 +179,7 @@ final class CritiqueSheets {
             var alerts = mod.services().alerts();
             alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
             alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
-            alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+            alerts.forFeature(Id.of("everyday.bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
         });
         context.waitTicks(8);
         shot("alerts");
