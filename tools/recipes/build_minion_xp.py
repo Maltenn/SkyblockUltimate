@@ -49,6 +49,12 @@ FIXES = {
     "ENCHANTED_NETHER_STALK": ("Farming", 32), "MUTANT_NETHER_STALK": ("Farming", 5120),
     "DOUBLE_PLANT": ("Farming", 0.3),
     "ENCHANTED_SUGAR": ("Farming", 16), "ENCHANTED_SUGAR_CANE": ("Farming", 2560),
+    # The wiki's overview page Minions agrees with the source on these five, the page of the minion and of the item do not.
+    # The recipe settles it: nine mushrooms at 0.3 make a block, and the source's numbers are those of recipes that
+    # changed, 576 Rabbit Hide until 0.23.1 (now 160) and 40 Sponge until 0.28 (now 160). Read 2026-12-28.
+    "HUGE_MUSHROOM_1": ("Farming", 2.7), "HUGE_MUSHROOM_2": ("Farming", 2.7),
+    "ENCHANTED_RABBIT_HIDE": ("Farming", 32),
+    "ENCHANTED_SPONGE": ("Fishing", 80), "ENCHANTED_WET_SPONGE": ("Fishing", 12800),
 }
 
 # What the source lacks: id to skill and XP, from the wiki page of the minion that makes it (2026-12-28). Only items whose
@@ -113,7 +119,8 @@ def main():
         f"# constants/MinionXP.json, commit {commit},",
         "# MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.",
         "# Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.",
-        "# Seven rows (pearls, Nether Wart, Sunflower, sugar) corrected from the wiki, see FIXES in the script.",
+        f"# {len(FIXES)} rows (pearls, Nether Wart, Sunflower, sugar, mushroom blocks, Rabbit Hide, sponges) corrected from the wiki,",
+        "# see FIXES in the script.",
         f"# {len(ADDED)} rows the source lacks added from the wiki, see ADDED in the script.",
         "# Not checked in the game by us, and items are missing.",
         "# id\tskill\txp"]

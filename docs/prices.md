@@ -3345,11 +3345,13 @@ When a collection shows another skill than the one learned, the game has changed
 - 25 products the source lacks come from the wiki's minion pages (`ADDED`): Acacia Logs, copper, ink, Enchanted Wheat and Hay Bale, both
   night and day flowers, Wild Roses and more. The script stops when a compacted one does not give what its material gives.
 - Items it lacks, such as slayer drops and Enchanted Cooked Pufferfish, still need one collection.
-- Seven rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
+- Twelve rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
   Absolute Ender Pearl 480 (7,680), Enchanted Nether Wart 32 (48), Mutant Nether Wart 5,120 (7,680), Sunflower 0.3 Farming XP (0.2 Foraging),
-  Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08).
-- The script prints where a compacted item is not its material times the recipe: Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
-  Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
+  Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08). Where the wiki's overview page and the
+  minion's own page disagree, the recipe decides: both mushroom blocks 2.7 (0.3; nine mushrooms), Enchanted Rabbit Hide 32 (115, from
+  the 576 hides it took until 0.23.1), Enchanted Sponge 80 and Enchanted Wet Sponge 12,800 (20 and 800, from the 40 Sponge it took until 0.28).
+- The script prints where a compacted item is not its material times the recipe: Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather
+  and String, and Leather itself. The table's number is used.
 - An Inferno Minion shows no XP per hour from the table, because one item cannot stand for its mix.
 
 **From the first look.** A new, empty minion already shows what it makes, items and coins per hour

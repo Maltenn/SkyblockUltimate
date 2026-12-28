@@ -3,7 +3,8 @@
 # constants/MinionXP.json, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
 # MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.
 # Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.
-# Seven rows (pearls, Nether Wart, Sunflower, sugar) corrected from the wiki, see FIXES in the script.
+# 12 rows (pearls, Nether Wart, Sunflower, sugar, mushroom blocks, Rabbit Hide, sponges) corrected from the wiki,
+# see FIXES in the script.
 # 25 rows the source lacks added from the wiki, see ADDED in the script.
 # Not checked in the game by us, and items are missing.
 # id	skill	xp
@@ -122,7 +123,7 @@ ENCHANTED_QUARTZ	Mining	48
 ENCHANTED_QUARTZ_BLOCK	Mining	7680
 ENCHANTED_RABBIT	Farming	16
 ENCHANTED_RABBIT_FOOT	Farming	32
-ENCHANTED_RABBIT_HIDE	Farming	115
+ENCHANTED_RABBIT_HIDE	Farming	32
 ENCHANTED_RAW_BEEF	Farming	16
 ENCHANTED_RAW_CHICKEN	Farming	16
 ENCHANTED_RAW_FISH	Fishing	80
@@ -139,7 +140,7 @@ ENCHANTED_SLIME_BALL	Combat	32
 ENCHANTED_SLIME_BLOCK	Combat	5120
 ENCHANTED_SNOW_BLOCK	Mining	64
 ENCHANTED_SPIDER_EYE	Combat	48
-ENCHANTED_SPONGE	Fishing	20
+ENCHANTED_SPONGE	Fishing	80
 ENCHANTED_SPRUCE_LOG	Foraging	16
 ENCHANTED_STRING	Combat	38
 ENCHANTED_SUGAR	Farming	16
@@ -148,7 +149,7 @@ ENCHANTED_SULPHUR	Combat	0
 ENCHANTED_SULPHUR_CUBE	Combat	0
 ENCHANTED_SUNFLOWER	Farming	48
 ENCHANTED_WATER_LILY	Fishing	128
-ENCHANTED_WET_SPONGE	Fishing	800
+ENCHANTED_WET_SPONGE	Fishing	12800
 ENCHANTED_WHEAT	Farming	32
 ENCHANTED_WILD_ROSE	Farming	48
 ENCHANTED_WOOL	Farming	16
@@ -170,8 +171,8 @@ HAY_BLOCK	Farming	1.8
 HEMOBOMB	Combat	12000
 HEMOGLASS	Combat	800
 HEMOVIBE	Combat	5
-HUGE_MUSHROOM_1	Farming	0.3
-HUGE_MUSHROOM_2	Farming	0.3
+HUGE_MUSHROOM_1	Farming	2.7
+HUGE_MUSHROOM_2	Farming	2.7
 ICE	Mining	0.5
 INFERNO_APEX	Combat	0
 INFERNO_VERTEX	Combat	0

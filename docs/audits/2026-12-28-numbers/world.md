@@ -16,6 +16,9 @@ Layout, throttles and performance limits are left out. Advice and profits are in
 | The same: Enchanted and Mutant Nether Wart | 48 and 7,680 Farming XP | 32 and 5,120 | wiki page Nether Wart Minion; 160 at 0.2 | the same |
 | The same: Sunflower | 0.2 Foraging XP | 0.3 Farming XP | wiki page Sunflower Minion | the same |
 | The same: Enchanted Sugar, Enchanted Sugar Cane | Alchemy XP | Farming XP | patch 0.28 of 2026-12-08, wiki page Sugar Cane Minion | the same |
+| The same: Red and Brown Mushroom Block | 0.3 Farming XP | 2.7 | wiki page Mushroom Minion; nine mushrooms at 0.3. The overview page Minions has 0.3 | the same |
+| The same: Enchanted Rabbit Hide | 115 Farming XP | 32 | wiki pages Rabbit Minion and Enchanted Rabbit Hide; 160 at 0.2. 115 is the 576 hides of before 0.23.1, and the overview still has it | the same |
+| The same: Enchanted Sponge, Enchanted Wet Sponge | 20 and 800 Fishing XP | 80 and 12,800 | wiki pages Fishing Minion and Enchanted Sponge; 160 at 0.5. 20 is the 40 Sponge of before patch 0.28, and the overview still has it | the same |
 | Great Spook: next Primal Fear with 116 Fear or more | down to 0 seconds | never under 15 seconds | wiki page Primal Fear | `GreatSpookTimerTest` |
 | Bingo guide: Puzzler | resets at night | 24 hours after the last solve | wiki page Puzzler (rev 890680, 2026-12-04), newer than the guide's sources; no recording | text only |
 
@@ -52,7 +55,7 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 | Stacking enchantments, all goals to X | enchanting | right |
 | Reforge stone fees, all 93 by the stone's rarity | item-upgrades; Hypixel's item list and the wiki for the last seven | right |
 | Essence perk prices, 11 shops | wiki | right: nine shops add up to its overview; Forest and Safari match their own pages perk by perk, the overview does not |
-| Minion XP, the other rows | wiki page Minions | 197 of 225 stand there and agree, 23 are not listed there. The other five are the two pearls (the overview has its own numbers), the Poisonous Potato and its enchanted form (Open) and the old Enchanted Hay Bale, right for what it was |
+| Minion XP, the other rows | wiki page Minions | 192 of 225 stand there and agree (the five rows of mushroom blocks, Rabbit Hide and sponges above also stood there, with numbers of old recipes), 23 are not listed there. The other five are the two pearls (the overview has its own numbers), the Poisonous Potato and its enchanted form (Open) and the old Enchanted Hay Bale, right for what it was |
 | Sphinx: 15 questions and answers | wiki page Sphinx, diana | right |
 | Gifts: Generow's 600 players | events-calendar | right |
 | City Project, Coral's fish | none needed | amounts are read from the menu, none are built in |
@@ -78,7 +81,7 @@ The Kat prices come from an old row in NotEnoughUpdates-REPO: `KAT_FIXES` in `to
 4. Coins and time of Kat's first three Megalodon steps. We show only the last.
 5. Training Weights: 5,500 minutes to +50 Strength comes from one mod.
 6. XP of one collected Enchanted Ender Pearl, Enchanted Nether Wart and Sunflower: the bar should say 6, 32 and 0.3 without boosts.
-7. Sponge, Rabbit Hide and mushroom block forms: our table and the wiki's overview say 20, 115 and 0.3, the minions' own pages 80, 32 and 2.7.
+7. XP of one collected Mushroom Block, Enchanted Rabbit Hide and Enchanted Sponge: the bar should say 2.7, 32 and 80 without boosts. Enchanted Leather (115, recipe 160 at 0.2) and Enchanted Egg (115, recipe 144 at 0.2) look like the same kind of old number and were not read.
 8. Does a Poisonous Potato from a minion give XP? We say none, the wiki 0.1 Farming XP (16 for the enchanted one).
 
 ## Not reached

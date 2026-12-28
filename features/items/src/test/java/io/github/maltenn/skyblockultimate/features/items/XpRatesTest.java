@@ -68,12 +68,12 @@ class XpRatesTest {
                 "ENCHANTED_ENDER_PEARL", new RawForm("ENDER_PEARL", 20),
                 "SUGAR_CANE", new RawForm("SUGAR_CANE", 1), "ENCHANTED_SUGAR", new RawForm("SUGAR_CANE", 160),
                 "CLAY_BALL", new RawForm("SUGAR_CANE", 2),
-                "SPONGE", new RawForm("SPONGE", 1), "ENCHANTED_SPONGE", new RawForm("SPONGE", 160),
+                "STRING", new RawForm("STRING", 1), "ENCHANTED_STRING", new RawForm("STRING", 160),
                 "NEW_PEARL", new RawForm("ENDER_PEARL", 5));
         rates.learn("ENDER_PEARL", "Combat", 10, 6);
-        // 20 against 0.5 in the table, though the recipe takes 160.
-        rates.learn("SPONGE", "Fishing", 10, 10);
-        assertEquals(40, rates.rate("ENCHANTED_SPONGE", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        // 38 against 0.2 in the table, though the recipe takes 160.
+        rates.learn("STRING", "Combat", 10, 10);
+        assertEquals(190, rates.rate("ENCHANTED_STRING", forms::get).orElseThrow().xpPerItem(), 1e-9);
         assertEquals(12, rates.rate("ENCHANTED_ENDER_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         assertEquals(3, rates.rate("NEW_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         rates.learn("SUGAR_CANE", "Farming", 10, 2);
@@ -91,7 +91,11 @@ class XpRatesTest {
                 // Corrected in the build script: the wiki's minion pages, 2026-12-28.
                 Map.entry("ENCHANTED_ENDER_PEARL", 6.0), Map.entry("ABSOLUTE_ENDER_PEARL", 480.0),
                 Map.entry("ENCHANTED_NETHER_STALK", 32.0), Map.entry("MUTANT_NETHER_STALK", 5120.0),
-                Map.entry("DOUBLE_PLANT", 0.3));
+                Map.entry("DOUBLE_PLANT", 0.3),
+                // The recipe decides where the wiki's pages disagree: 9 mushrooms, 160 Rabbit Hide, 160 Sponge.
+                Map.entry("HUGE_MUSHROOM_1", 2.7), Map.entry("HUGE_MUSHROOM_2", 2.7),
+                Map.entry("ENCHANTED_RABBIT_HIDE", 32.0), Map.entry("ENCHANTED_SPONGE", 80.0),
+                Map.entry("ENCHANTED_WET_SPONGE", 12800.0));
         for (String id : List.of("DOUBLE_PLANT", "ENCHANTED_SUGAR", "ENCHANTED_SUGAR_CANE")) {
             assertEquals("Farming", MinionXpTable.find(id).orElseThrow().skill(), id);
         }
