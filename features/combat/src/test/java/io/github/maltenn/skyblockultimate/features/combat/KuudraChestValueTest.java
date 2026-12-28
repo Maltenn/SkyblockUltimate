@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.nio.charset.StandardCharsets;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -95,6 +96,18 @@ class KuudraChestValueTest {
         var npc = preview("Fervor Boots", compare);
         assertNull(npc.salvageNet());
         assertTrue(KuudraProfitCard.panel(List.of(npc), npc, 50, 0, OptionalDouble.empty()).toString().contains("salvage ~120 essence"));
+    }
+
+    /** Armor at 9,830 on the Auction House against 120 essence at 82: the sale loses 1%, the essence 1.25%. */
+    @Test
+    void sellOrSalvageComparesAfterFees() {
+        prices.name("FERVOR_BOOTS", "Fervor Boots").bazaar("ESSENCE_CRIMSON", 90, 82).lowestBin("FERVOR_BOOTS", 9_830);
+        var before = preview("Fervor Boots", compare);
+        assertEquals(9_840L, before.salvageNet());
+        var fees = new Options(true, 20, "full", true, null, true, KuudraFavorites.NONE, new SaleFees(true, 0.0125, 0));
+        var after = preview("Fervor Boots", fees);
+        assertEquals(9_732L, after.net());
+        assertNull(after.salvageNet(), "9,732 against 9,717 after fees");
     }
 
     @Test

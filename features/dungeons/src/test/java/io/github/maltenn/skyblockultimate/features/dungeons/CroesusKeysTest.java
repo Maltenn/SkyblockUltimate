@@ -106,6 +106,19 @@ class CroesusKeysTest {
         assertTrue(marked(10) && marked(11), "no advice wanted");
     }
 
+    /** An apple for 1,000 in a chest for 690: 10 coins over the key before the Bazaar tax, 2.50 short of it after. */
+    @Test
+    void theMarkCountsWhatASaleCosts() {
+        page("Croesus", taken(10, "Finch"));
+        look(10, "690 Coins");
+        page("Croesus", taken(10, "Finch"));
+        assertTrue(marked(10));
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 125L);
+        look(10, "690 Coins");
+        page("Croesus", taken(10, "Finch"));
+        assertFalse(marked(10));
+    }
+
     @Test
     void theChestTakenLaterNoLongerCounts() {
         page("Croesus", run(10, "Finch", "4 minutes ago", "No chests opened yet!"));
