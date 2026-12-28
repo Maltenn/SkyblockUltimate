@@ -260,7 +260,11 @@ class ItemsTest {
         // The Bits shop sells Inferno Fuel Blocks one at a time for 75 Bits and as a stack of 64 for 3,600.
         SkyblockItem stack = item("{\"id\":\"INFERNO_FUEL_BLOCK\"}", "Inferno Fuel Block", 64, "Cost", "3,600 Bits");
         harness.prices().bazaar("INFERNO_FUEL_BLOCK", 0, 45_000);
-        assertTrue(tooltip(stack).contains("Coins per Bit: 800"), tooltip(stack).toString());
+        // 64 for 45,000 each are 2.88M, less the Bazaar's 1.25%.
+        assertTrue(tooltip(stack).contains("Coins per Bit: 790"), tooltip(stack).toString());
+        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertTrue(tooltip(stack).stream().noneMatch(line -> line.startsWith("Coins per Bit")), tooltip(stack).toString());
+        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.MARKET);
         assertTrue(harness.hud().widgets().contains(io.github.maltenn.skyblockultimate.api.Id.of("items.cookie_bits")));
     }
 
