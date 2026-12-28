@@ -111,6 +111,6 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 4. Great Spook: 6 minutes between Fears, 3 s less for each, from one source.
 5. The order of the seven Kings by day.
 6. Gem profit, tier `auto`: it values gems as the dearest tier, Flawless too, without knowing whether the player can craft it.
+7. The hour at which the Fossil Muncher changes his mind: New York midnight, as for Fetchur, is a guess.
 8. HotM perk tooltip: a locked perk that says **Click to unlock!** can be bought with the spare token, yet it is no longer green either. The reader does not tell it from **Requires Tier n**.
 9. Bingo tips carry one difficulty per goal name, whatever amount this card asks for (12 pets, Slayer 5, 100 minions), and Dirty Reforger and Ferocious still count as easy.
-7. The hour at which the Fossil Muncher changes his mind: New York midnight, as for Fetchur, is a guess.
