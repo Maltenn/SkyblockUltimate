@@ -1,22 +1,22 @@
 # Marc's review sheet
 
-Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
+Everything waiting on Marc's review, decision or direction, as of 2026-12-28. Grouped by urgency; each item has its context, the recommended option and links. Update this file when an item is answered.
 
-32 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+**Answer on the [Holiday catch-up page](https://claude.ai/artifact/3QHR5n9t2gLWuQkWkFgxh3)** (private to Marc): 100 choices, most with a recommended answer, and 18 hands-on steps, more than this file lists. It replaces the page of 2026-12-17. Marc's answers are saved in the page; once Marc says "done", an assistant records them in [decisions.md](decisions.md) and removes the items here.
 
 ## Answer now
 
 Work is waiting on these.
 
-### 1. Overhaul walkthrough 4
+### 1. Design round 17: the five big looks
 
-*Marc · 30 min*
+*Marc · 10 min, all 34 questions 25 min*
 
-The three looks (Overhaul, Lite, Classic) with the first-launch tour, animated health and mana bars, icon HUD with Profit/h, chat tabs, HUD editor drawer and NPC dialogue are in your Prism instance. Mocks: 3 grid SkyBlock menus, pause D, tooltips on 12 items, a denser title world.
+What the whole mod looks like: Lite's screens, one frame for every screen, hits, item rows and pop-ups first, then 29 smaller parts. The next design round waits on the first five.
 
-**Recommended:** Answer the looks first, then the mocks. Grid menu B is the design thread's pick. Paste the copied feedback into the overhaul thread.
+**Recommended:** answer on the [catch-up page](https://claude.ai/artifact/3QHR5n9t2gLWuQkWkFgxh3), or try them moving on the [round 17 page](https://claude.ai/artifact/3RTCCSGiDb6QYLuSUk1mPr).
 
-Links: [Walkthrough 4](https://claude.ai/artifact/Mvhi9Y9RXvT9MAVT5iwVqP), [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160)
+Links: [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160)
 
 ### 4. One live recording session
 
@@ -37,14 +37,6 @@ Both Discord ids are in the bot, but /start and /next only use them after a depl
 **Recommended:** In G:\SkyblockUltimate\discord-bot run npm run register, then npm run deploy.
 
 Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
-
-### 6. Shared dungeon secrets and small editor edits
-
-*Marc · 2 min*
-
-**First:** may players import Odin packs (#1042)? Their own routes can be shared by code since #1369. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
-
-**Also:** may one line in `ContainerStyle` let `items.inventory_tidy` hide the 2x2 crafting grid (#1073)?
 
 ### 7. Seven rule and privacy calls
 
@@ -88,7 +80,7 @@ Your accounts, keys and PC.
 
 *Marc · 15 min*
 
-The content-signing key and the updater key unblock signed mod lists and launcher self-update. Private halves go only into GitHub secrets and a written backup.
+The content-signing key is done. The updater key is still missing; it unblocks launcher self-update. Its private half goes only into GitHub secrets and a written backup.
 
 **Recommended:** Follow marc-steps §3 on your PC; paste only the public keys on #144.
 
@@ -123,16 +115,6 @@ Nine leftovers from the overhaul spec: pixel font in chat and text fields, statu
 **Recommended:** Let the overhaul thread take them in order, chat font and boss-bar overlap first. Reorder only if something bothers you more.
 
 Links: [#173](https://github.com/Maltenn/SkyblockUltimate/issues/173)
-
-### 5. Guides waiting on Fandom and video checks
-
-*Marc · 0 min*
-
-Five guides are drafts (Abiphone, SkyBlock Level, first day, fairy souls, islands and travel scrolls). Fandom and YouTube block cloud fetches, so checks need the Claude desktop app open on your PC.
-
-**Recommended:** Leave the Claude desktop app open overnight so the scheduled runs can use its browser. Nothing else needed.
-
-Links: [guides README](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/game/guides/README.md), [#193](https://github.com/Maltenn/SkyblockUltimate/issues/193)
 
 ### 6. Even quieter defaults
 
@@ -363,26 +345,6 @@ Issues #26 to #40 list areas that parity.md and the milestone docs now cover row
 **Recommended:** Close them, linking parity.md.
 
 Links: [#26](https://github.com/Maltenn/SkyblockUltimate/issues/26), [roadmap.md](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/roadmap.md)
-
-### 4. Fold the four "beat SkyHanni" issues into parity
-
-*Marc · 1 min*
-
-#117 to #120 only hold still-behind lists for items, slayers, fishing and farming.
-
-**Recommended:** Move what's left into parity rows and close them.
-
-Links: [#117](https://github.com/Maltenn/SkyblockUltimate/issues/117), [#118](https://github.com/Maltenn/SkyblockUltimate/issues/118), [#119](https://github.com/Maltenn/SkyblockUltimate/issues/119), [#120](https://github.com/Maltenn/SkyblockUltimate/issues/120)
-
-### 5. Fix the failing self-test check
-
-*Marc · 1 min*
-
-One dev self-test check (the recording guide count) fails on main for a reason unrelated to features.
-
-**Recommended:** Hand it to the feature manager as a small fix.
-
-Links: [#159](https://github.com/Maltenn/SkyblockUltimate/issues/159)
 
 ### 6. Resolve old threads
 
