@@ -92,7 +92,7 @@ public final class Dock {
     }
 
     /** Whether a feature put the card straight under or over the scoreboard: with our board it docks at the right. */
-    static boolean onBoard(Placement p) {
+    public static boolean onBoard(Placement p) {
         return p.target() instanceof Placement.Target.Vanilla(VanillaElement element) && element == VanillaElement.SIDEBAR
                 && p.at().fx() == 1 && p.self().fx() == 1 && p.at().fy() + p.self().fy() == 1;
     }
