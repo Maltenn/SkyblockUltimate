@@ -297,7 +297,7 @@ class WaypointsPageTest {
         click(named("Import"));
         assertTrue(panel().line().startsWith("Copy waypoints from"));
         clipboard.set("hello");
-        click(named("Import"));
+        press("Import");
         assertTrue(panel().line().startsWith("Not a waypoint export"));
         press("Cancel");
         assertEquals("Bank", page.chosen().name());

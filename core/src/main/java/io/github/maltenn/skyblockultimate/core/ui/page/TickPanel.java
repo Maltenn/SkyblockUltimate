@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
+import io.github.maltenn.skyblockultimate.core.ui.widget.SheetFrame;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -25,7 +26,7 @@ import java.util.Set;
 
 /** Things to tick, one option for all of them and what to do with them. It stands over the list of a {@link ListPage}. */
 public final class TickPanel extends Component {
-    static final float ROW_H = 18, BUTTON_H = 18;
+    static final float ROW_H = 18;
 
     /** @param detail at the right end, quiet, or in the warning colour with {@code warn} */
     public record Item(String name, String detail, boolean warn) {}
@@ -43,7 +44,7 @@ public final class TickPanel extends Component {
 
     /**
      * @param option a control for all of it, or null
-     * @param buttons right to left
+     * @param buttons the main one, the way back, then what stands left of the main one
      * @param changed something was ticked or unticked
      */
     public TickPanel(String title, String optionName, Component option, List<Button> buttons, Runnable changed) {
@@ -53,6 +54,7 @@ public final class TickPanel extends Component {
         this.buttons = List.copyOf(buttons);
         this.changed = changed;
         this.buttons.forEach(this::adopt);
+        buttons.getFirst().primary();
     }
 
     /** The same things with new details keep their ticks. */
@@ -111,14 +113,20 @@ public final class TickPanel extends Component {
     @Override
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
-        float foot = b.bottom() - BUTTON_H, x = b.right();
-        for (Button button : buttons) {
-            float w = Math.max(48, button.measure(ctx, Constraints.UNBOUNDED).width());
+        // The buttons lie in the foot of the sheet, whose band begins above them.
+        float foot = b.bottom() - SheetFrame.CONTROL, x = b.right();
+        for (int i = 0; i < buttons.size(); i++) {
+            Button button = buttons.get(i);
+            float w = Math.max(48, button.measure(ctx, Constraints.UNBOUNDED).width() + 2);
+            if (i == 1) {
+                button.setBounds(new Rect(b.x(), foot, w, SheetFrame.CONTROL), ctx);
+                continue;
+            }
             x -= w;
-            button.setBounds(new Rect(x, foot, w, BUTTON_H), ctx);
-            x -= 4;
+            button.setBounds(new Rect(x, foot, w, SheetFrame.CONTROL), ctx);
+            x -= 5;
         }
-        float end = foot - 5;
+        float end = foot - (SheetFrame.FOOT - SheetFrame.CONTROL) / 2 - 7;
         if (option != null) {
             end -= 16;
             float from = b.x() + ctx.measurer().width(optionName, TextStyle.BODY) + 10;

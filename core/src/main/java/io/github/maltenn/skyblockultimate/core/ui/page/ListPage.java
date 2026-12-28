@@ -648,7 +648,7 @@ public class ListPage extends Component implements CloseButton.Host {
     public List<Component> children() {
         if (cover() != null) {
             var all = new ArrayList<>(tools());
-            all.addAll(listActions());
+            all.add(close);
             all.add(cover());
             return all;
         }
@@ -689,7 +689,10 @@ public class ListPage extends Component implements CloseButton.Host {
         frame.place(sheet, null, true, ctx);
         frame.bar(list.title(), shown.isEmpty() ? "" : Integer.toString(shown.size()), searchable() ? search : null, tools(), ctx);
         Rect body = frame.body();
-        if (cover() != null) cover().setBounds(body, ctx);
+        // It has its own actions, in the same foot.
+        if (cover() != null) {
+            cover().setBounds(new Rect(body.x(), body.y(), body.width(), frame.foot().y() + (SheetFrame.FOOT + SheetFrame.CONTROL) / 2 - body.y()), ctx);
+        }
         float top = body.y(), bottom = body.bottom(), right = body.right();
         float listW = Math.min(LIST_W, Math.round(sheet.width() * 0.35f));
         rows.setBounds(new Rect(body.x(), top, listW, body.height()), ctx);
@@ -700,8 +703,8 @@ public class ListPage extends Component implements CloseButton.Host {
                 if (list.ordered()) usual.addAll(List.of(up, down));
                 else usual.addAll(actions());
             }
+            usual.addAll(listActions());
         }
-        usual.addAll(listActions());
         boolean chosenOne = cover() == null && draft == null && entry() != null;
         boolean asking = cover() == null && draft != null;
         frame.foot(usual, chosenOne ? delete : asking ? cancel : null, asking ? add : null, ctx);
