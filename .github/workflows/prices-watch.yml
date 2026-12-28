@@ -1,0 +1,27 @@
+# Opens an issue when the auction prices of SkyblockUltimate-Data are more than a day old (tools/prices-timer/watch.mjs).
+name: Prices watch
+
+on:
+  schedule:
+    - cron: '40 5,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/prices-timer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: How old are the prices
+        run: node tools/prices-timer/watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

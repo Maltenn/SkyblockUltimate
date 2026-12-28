@@ -64,7 +64,7 @@ public final class PriceTooltips implements Feature {
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, Settings settings) {
         if (MenuPicture.is(item, prices)) return List.of();
         int count = settings.get(STACK) ? Math.max(1, item.count()) : 1;
-        return lines(prices.priceKey(item), item.id(), count, prices, settings);
+        return lines(prices.exactKey(item), item.id(), count, prices, settings);
     }
 
     /** The Experimentation Table's RNG meter shows drops without an id: only the name says what they are. */

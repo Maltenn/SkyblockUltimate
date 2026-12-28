@@ -28,6 +28,23 @@ export function setHost(origin, fn) {
 }
 export const setDiscord = (fn) => setHost('https://discord.com', fn);
 
+/**
+ * A stand-in for Discord's gateway: says hello, takes the sign-in, then sends READY and each server. `silent` servers
+ * are only named in READY, as during an outage. `heard` collects what the bot sent.
+ */
+export function gateway(guilds, { silent = [], heard = [] } = {}) {
+  const [client, server] = Object.values(new WebSocketPair());
+  server.accept();
+  server.addEventListener('message', ({ data }) => {
+    heard.push(JSON.parse(data));
+    const send = (t, d) => server.send(JSON.stringify({ op: 0, t, d }));
+    send('READY', { guilds: [...guilds, ...silent].map(({ id }) => ({ id, unavailable: true })) });
+    for (const guild of guilds) send('GUILD_CREATE', guild);
+  });
+  server.send(JSON.stringify({ op: 10, d: { heartbeat_interval: 41250 } }));
+  return new Response(null, { status: 101, webSocket: client });
+}
+
 const realFetch = globalThis.fetch;
 vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
   const req = new Request(input, init);

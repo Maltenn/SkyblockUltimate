@@ -35,8 +35,10 @@ hands-on steps.** The page has each one with its commands.
 
 - [ ] **Website: when does it go online?** Not answered yet. **Recommended:** after new screenshots ([#81](https://github.com/Maltenn/SkyblockUltimate/issues/81)).
 - [ ] **Update the running backend** (30 min, [#101](https://github.com/Maltenn/SkyblockUltimate/issues/101)). `git pull --rebase`; in `tools\backend`: `npm ci`, `npm run db:migrate`, **then**
-  `npm run deploy`, then `<address>/v1/health` must say `"ok":true` and `"limits":true`. The bot needs **Manage Channels** and **Create Invite**. Admin
-  commands: [discord.md](discord.md#backend-admin-commands). Best done once [#1578](https://github.com/Maltenn/SkyblockUltimate/issues/1578) is merged.
+  `npm run deploy`, then `<address>/v1/health` must say `"ok":true` and `"limits":true`. For party voice the server needs an AFK
+  channel and the bot **Manage Channels**, **Create Invite** and **Move Members** ([README, step 7](../tools/backend/README.md)); that can wait for the
+  new server. Admin commands: [discord.md](discord.md#backend-admin-commands).
+- [ ] **Limit the Discord to-do commands to Developers** (2 min): in `tools\discord`, `npm run deploy`. Nothing to set in Discord.
 - [ ] **Privacy** (20 min, [#102](https://github.com/Maltenn/SkyblockUltimate/issues/102)). Accept Cloudflare's Data Processing Addendum ([marc-steps §5](guides/marc-steps.md)). Read the privacy page once: it must
   name the 18 months without a sign-in, purchase records after a deletion, the admin log (two years), reports (a year at most), Discord voice, that
   worn items are visible to others, and that a ban and the account id stay after a deletion with no end date. A native speaker for each language

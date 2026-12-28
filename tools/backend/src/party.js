@@ -98,10 +98,10 @@ async function claim(env, uuid, activity, listingId) {
 
 const unclaim = (env, listingId) => env.DB.prepare('UPDATE party_open SET expires = 0 WHERE listing_id = ?1').bind(listingId).run();
 
-/** A listing is gone: the player may open another one, and the voice channel goes back to the pool. */
+/** A listing is gone for a reason that is not the party's own: its voice channel ends with it. */
 async function closed(env, listingId) {
   await unclaim(env, listingId);
-  await voice.release(env, listingId);
+  await voice.end(env, listingId);
 }
 
 async function claimOrRefuse(env, uuid, activity, listingId) {
@@ -135,14 +135,14 @@ async function undo(env, activity, listingId) {
  * Discord. Nobody can see a shadow-flagged one, so it must not take a channel from the others.
  * The listing stays when this fails: an error would tell the leader it is not open.
  */
-async function addVoice(env, activity, listing, shadow) {
+async function addVoice(env, activity, listing, shadow, previous) {
   try {
-    const leased = shadow ? null : await voice.lease(env, listing.id, listing.slots.max, listing.expires);
+    const leased = shadow ? null : await voice.lease(env, listing.id, listing.slots.max, listing.expires, previous);
     return await lobby(env, activity).attachVoice(listing.id, leased ?? { unavailable: true });
   } catch (e) {
     console.error('no voice for a listing', e?.message ?? e);
     // When this fails as well, the channel is free again once the listing's time is over.
-    await voice.release(env, listing.id).catch(() => {});
+    await voice.end(env, listing.id).catch(() => {});
     return { status: 200, body: { listing: { ...listing, voice: { unavailable: true } } } };
   }
 }
@@ -170,6 +170,8 @@ export async function create(request, env, activity) {
     requirements: checkRequirements(body.requirements),
     note: checkNote(body.note),
   };
+  // The claim replaces it. Its party may still have a voice channel.
+  const previous = await env.DB.prepare('SELECT listing_id FROM party_open WHERE uuid = ?1').bind(me.uuid).first('listing_id');
   const refused = await claimOrRefuse(env, me.uuid, activity, listing.id);
   if (refused) return refused;
   let shadow = (me.flags & FLAG_SHADOW) !== 0;
@@ -195,8 +197,12 @@ export async function create(request, env, activity) {
     shadow = true;
     await stub.shadow(me.uuid, true);
   }
-  if (body.voice !== true) return answer(result);
-  const withVoice = await addVoice(env, activity, result.body.listing, shadow);
+  if (body.voice !== true) {
+    // Or a player could hold one channel after another by opening listings with and without voice in turn.
+    if (previous) await voice.end(env, previous);
+    return answer(result);
+  }
+  const withVoice = await addVoice(env, activity, result.body.listing, shadow, previous);
   if (withVoice.status !== 200) {
     await closed(env, listing.id);
     return answer(withVoice);
@@ -217,7 +223,8 @@ export async function update(request, env, activity) {
   if (body.note !== undefined) changes.note = checkNote(body.note);
   if (body.tags !== undefined) changes.tags = checkTags(body.tags);
   const result = await lobby(env, activity).update(me.uuid, changes);
-  if (result.body.removed) await closed(env, result.body.removed);
+  // Full. The party keeps its voice channel for the rest of its time.
+  if (result.body.removed) await unclaim(env, result.body.removed);
   const listing = result.body.listing;
   if (!listing) return answer(result);
   await env.DB.prepare('UPDATE party_open SET expires = ?2 WHERE listing_id = ?1').bind(listing.id, listing.expires).run();
@@ -237,7 +244,8 @@ export async function remove(request, env, activity) {
   checkActivity(activity);
   const me = await requireSession(request, env);
   const result = await lobby(env, activity).remove(me.uuid);
-  if (result.body.removed) await closed(env, result.body.removed);
+  // Most leaders close it because the party is complete, so the voice channel stays here too.
+  if (result.body.removed) await unclaim(env, result.body.removed);
   return answer(result);
 }
 

@@ -189,12 +189,26 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
   (outgoing messages are free, no charge while idle). The mod connects only while the finder screen
   is open or it has a listing; one HTTP snapshot on open is also the fallback. Polling instead
   would cost hundreds of dollars a month at a few thousand players.
-- **Discord voice:** a stateless Worker cannot see who is in a voice channel (that needs Discord's
-  gateway, which a Durable Object cannot hold cheaply). So start with a **fixed pool** of voice
-  channels ("Party 1" to "Party 20") in a Parties category. A listing with voice gets a free
-  channel and a unique invite (`max_age` 30 min, `max_uses` = slots); the channel returns to the
-  pool when the listing ends. Created-and-deleted channels only if we later run a small always-on
-  gateway bot. The mod opens the invite link in the browser on click.
+- **Discord voice:** a **fixed pool** of voice channels ("Party 1" to "Party 20") in a Parties category. A listing with
+  voice gets a free channel and a unique invite (at most an hour, `max_uses` = slots). The mod opens the invite link in the
+  browser on click. When the channel closes (Marc, 2026-12-28, #1578):
+  - It is the party's **until its time runs out**, also when the party is full or the leader closes the listing. The
+    leader's next listing gets the same channel. A ban, a takedown or deleted data ends it at once.
+  - After that time the 10-minute cron looks who is inside. At least two people who are not deafened count as talking,
+    and they **keep the channel for as long as they stay**. An empty one goes back to the pool.
+  - If nobody talks on two looks in a row, whoever is left is **moved to the server's AFK channel** (out of voice when the
+    server has none), then the channel closes. If moving fails it stays taken: a party must not find a stranger inside.
+  - **What the service cannot tell:** who speaks, and who is away from the keyboard. Discord gives neither to a bot
+    that is not in the call itself. A party that fell asleep in the call is therefore Discord's part: with an
+    **inactive channel** set in the server, the desktop app moves everybody who neither speaks nor touches mouse or
+    keyboard for the set time. Playing counts as activity, so a quiet party that plays stays. Browsers and
+    phones do not do this (read in [an analysis of Discord's app](https://slack.green/en/blog/discord-afk-timeout),
+    not tested), so people there hold a channel until fewer than two are left.
+  - **How it sees them:** Discord has no plain request for "who is in this channel". `src/gateway.js` signs in to Discord's
+    gateway for a second or two, reads what it sends first, and leaves. It does so only when a channel's time is over, so at
+    most 144 times a day (Discord allows 1,000), and no bot has to run all day.
+  - No server id is written down anywhere: the pool's channel ids say which server it is, so the new public
+    server (#1579) only needs `/sbu-voice` with its own channels.
 - Listings are also mirrored into a Discord channel so people on Discord can see and join.
 - Optional Discord account link through Discord's OAuth (Linked Roles), proved on our side by the
   Mojang sign-in. Gives a "Verified player" role and lets the bot DM a party (only if they opt in).

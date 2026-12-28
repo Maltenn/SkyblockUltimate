@@ -1,9 +1,14 @@
 // Fixed pool of Discord voice channels for the party finder (decision 6.4, docs/backend.md §7).
 // Marc creates "Party 1" to "Party N" in Discord and registers them with PUT /v1/admin/voice-channels.
-// A listing with voice leases a free channel until it expires; the cron frees leases that ran out.
+// A listing with voice leases a free channel for as long as it would be open. The channel stays the party's for
+// that time, also when the listing closes early because the party is full. After it, the cron looks who is still
+// inside (gateway.js; Marc, 2026-12-28): a party that talks keeps its channel, an empty channel goes back to the pool,
+// and where nobody talks on two looks in a row, whoever is left is moved to the server's AFK channel first.
 //
-// We cannot see who is in a channel. So the invite is deleted when a party ends, and the channel
-// that was free the longest is lent next, to give the last party time to leave.
+// Discord does not say who speaks or who is away from the keyboard. "Talking" here means: at least two people who are
+// not deafened. People who fall asleep in a call are moved by Discord itself, when the server has an inactive channel.
+
+import { lookInside } from './gateway.js';
 
 const DISCORD_API = 'https://discord.com/api/v10';
 /** An invite this close to its end is replaced when somebody needs it. */
@@ -12,22 +17,23 @@ const RENEW_MS = 5 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
 /** How long one caller has to make a new invite before another one may try. */
 const RENEWING_MS = 15 * 1000;
+/** People the cron moves in one run; each is a call to Discord. The others wait for the next run. */
+const MOVES_PER_RUN = 20;
 /** Invites the cron deletes in one run; the rest end by themselves within the hour. */
 const REVOKES_PER_RUN = 10;
 
-/** Leases a free channel to a listing. Returns {channelId, name, invite} or null when the pool is empty. */
-export async function lease(env, listingId, maxUses, until) {
+/**
+ * Leases a channel to a listing: the one the same leader's `previous` listing still holds, since their party may sit
+ * in it, or else the one that was free the longest. Returns {channelId, name, invite} or null when all are taken.
+ */
+export async function lease(env, listingId, maxUses, until, previous = null) {
   const t = Date.now();
-  // `invite` is still the one of the party before, so it can be deleted below.
-  const row = await env.DB.prepare(
-    `UPDATE voice_channels SET listing_id = ?1, leased_until = ?2
-     WHERE channel_id = (
-       SELECT channel_id FROM voice_channels WHERE listing_id IS NULL OR leased_until <= ?3
-       ORDER BY COALESCE(leased_until, released_at, 0), name LIMIT 1)
-     RETURNING channel_id, name, invite, invite_expires`,
-  )
-    .bind(listingId, until, t)
-    .first();
+  // `invite` is still the one of the listing before, so it can be deleted below.
+  const take = (where, value) => env.DB.prepare(
+    `UPDATE voice_channels SET listing_id = ?1, leased_until = ?2, quiet = 0 WHERE ${where} RETURNING channel_id, name, invite, invite_expires`,
+  ).bind(listingId, until, ...value).first();
+  const row = (previous && (await take('listing_id = ?3', [previous])))
+    ?? (await take(`channel_id = (SELECT channel_id FROM voice_channels WHERE listing_id IS NULL ORDER BY COALESCE(released_at, 0), name LIMIT 1)`, []));
   if (!row) return null;
   // Both at once: the player waits for this, and Discord can take seconds.
   const [code] = await Promise.all([
@@ -39,7 +45,7 @@ export async function lease(env, listingId, maxUses, until) {
 
 /** Keeps the lease for a renewed listing. Does nothing when the channel is no longer this listing's. */
 export async function renew(env, listingId, until) {
-  await env.DB.prepare('UPDATE voice_channels SET leased_until = ?2 WHERE listing_id = ?1').bind(listingId, until).run();
+  await env.DB.prepare('UPDATE voice_channels SET leased_until = ?2, quiet = 0 WHERE listing_id = ?1').bind(listingId, until).run();
 }
 
 /**
@@ -60,28 +66,81 @@ export async function current(env, listingId, maxUses, until) {
   return answer(row, await newInvite(env, row.channel_id, listingId, maxUses, until));
 }
 
-export async function release(env, listingId) {
-  // One batch is one transaction: nobody can lease the channel between the two.
+/**
+ * Ends a lease before its time: after a ban, or when the listing never opened. The invite stops working at once; the
+ * next cron run frees the channel once nobody talks in it.
+ */
+export async function end(env, listingId) {
+  const t = Date.now();
+  // One batch is one transaction: the invite read is the one removed.
   const [held] = await env.DB.batch([
-    env.DB.prepare('SELECT invite FROM voice_channels WHERE listing_id = ?1 AND invite IS NOT NULL AND invite_expires > ?2').bind(listingId, Date.now()),
-    env.DB.prepare(
-      `UPDATE voice_channels SET listing_id = NULL, leased_until = NULL, invite = NULL, invite_expires = NULL, released_at = ?2
-       WHERE listing_id = ?1`,
-    ).bind(listingId, Date.now()),
+    env.DB.prepare('SELECT invite FROM voice_channels WHERE listing_id = ?1 AND invite IS NOT NULL AND invite_expires > ?2').bind(listingId, t),
+    env.DB.prepare('UPDATE voice_channels SET leased_until = ?2, invite = NULL, invite_expires = NULL WHERE listing_id = ?1').bind(listingId, t),
   ]);
   for (const { invite } of held.results) await revoke(env, invite);
 }
 
+/** The cron: frees the channels whose time is over, unless people are talking in them. */
 export async function releaseExpired(env) {
-  const t = Date.now();
-  const [held] = await env.DB.batch([
-    env.DB.prepare('SELECT invite FROM voice_channels WHERE leased_until <= ?1 AND invite IS NOT NULL AND invite_expires > ?1 LIMIT ?2').bind(t, REVOKES_PER_RUN),
-    env.DB.prepare(
-      `UPDATE voice_channels SET released_at = leased_until, listing_id = NULL, leased_until = NULL, invite = NULL, invite_expires = NULL
-       WHERE leased_until <= ?1`,
-    ).bind(t),
-  ]);
-  for (const { invite } of held.results) await revoke(env, invite);
+  const { results: due } = await env.DB.prepare(
+    'SELECT channel_id, listing_id, quiet, invite, invite_expires FROM voice_channels WHERE listing_id IS NOT NULL AND leased_until <= ?1',
+  ).bind(Date.now()).all();
+  if (due.length === 0) return;
+  // When Discord does not answer, this throws: the channels stay taken until a later run knows who is in them.
+  const { rooms, complete } = env.DISCORD_BOT_TOKEN
+    ? await lookInside(env.DISCORD_BOT_TOKEN, due.map((row) => row.channel_id))
+    : { rooms: new Map(), complete: true };
+  let moves = MOVES_PER_RUN;
+  let revokes = REVOKES_PER_RUN;
+  for (const row of due) {
+    const room = rooms.get(row.channel_id);
+    if (!room && !complete) continue;
+    const people = room?.people ?? [];
+    const talking = people.filter((p) => !p.deaf).length >= 2;
+    if (talking || (people.length > 0 && !row.quiet)) {
+      await note(env, row, talking ? 0 : 1);
+      continue;
+    }
+    if (people.length > moves) continue;
+    moves -= people.length;
+    if (!(await emptyRoom(env, room, people))) continue;
+    if ((await free(env, row)) && row.invite && row.invite_expires > Date.now() && revokes-- > 0) await revoke(env, row.invite);
+  }
+}
+
+/** The leader may have opened a new listing with the same channel meanwhile, so each change names the lease it means. */
+const SAME_LEASE = 'channel_id = ?1 AND listing_id = ?2 AND leased_until <= ?3';
+
+const note = (env, row, quiet) => (row.quiet === quiet ? null : env.DB.prepare(`UPDATE voice_channels SET quiet = ?4 WHERE ${SAME_LEASE}`)
+  .bind(row.channel_id, row.listing_id, Date.now(), quiet).run());
+
+async function free(env, row) {
+  const { meta } = await env.DB.prepare(
+    `UPDATE voice_channels SET released_at = ?3, listing_id = NULL, leased_until = NULL, invite = NULL, invite_expires = NULL, quiet = 0
+     WHERE ${SAME_LEASE}`,
+  ).bind(row.channel_id, row.listing_id, Date.now()).run();
+  return meta.changes > 0;
+}
+
+/**
+ * Moves everybody to the server's AFK channel, or out of voice when it has none. False when somebody could not be
+ * moved: the next party must not find a stranger in its channel, so it stays taken.
+ */
+async function emptyRoom(env, room, people) {
+  for (const { id } of people) {
+    const res = await fetch(`${DISCORD_API}/guilds/${room.guild}/members/${id}`, {
+      method: 'PATCH',
+      headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ channel_id: room.afk }),
+      signal: AbortSignal.timeout(5000),
+    });
+    // 400: they left voice since we looked. 403: the bot lacks "Move Members" or "Connect" (README, step 7).
+    if (!res.ok && res.status !== 400) {
+      console.error('could not empty a voice channel, Discord answered', res.status);
+      return false;
+    }
+  }
+  return true;
 }
 
 const answer = (row, code) => ({ channelId: row.channel_id, name: row.name, invite: code ? `https://discord.gg/${code}` : null });

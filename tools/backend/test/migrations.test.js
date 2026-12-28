@@ -1,6 +1,7 @@
 // The new migrations on a database that already holds data, applied in order as `npm run db:migrate` does.
 import { applyD1Migrations } from 'cloudflare:test';
 import { expect, it } from 'vitest';
+import { housekeeping } from '../src/app.js';
 import { admin, call, env, player, signIn } from './helpers.js';
 
 it('keeps what an old database holds, and the backend works on it', async () => {
@@ -25,6 +26,7 @@ it('keeps what an old database holds, and the backend works on it', async () => 
   expect(body.unlocks).toHaveLength(1);
   expect(body.unlockHistory).toEqual([{ action: 'unlock.grant', detail: null, at: 1 }]);
   expect(body.account.created).toBe(1);
+  await housekeeping(env);
   const made = await call('POST', '/v1/party/slayer/listings', { token, body: { tier: 'T5', slotsMax: 3, voice: true } });
   expect(made.body.listing.voice.name).toBe('Party 1');
   expect((await admin('POST', '/v1/admin/access', { orderRef: 'M-1', uuid: p.uuid })).status).toBe(201);

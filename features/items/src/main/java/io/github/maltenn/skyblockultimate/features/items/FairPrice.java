@@ -23,7 +23,7 @@ final class FairPrice {
 
     record Market(double typical, String basis, double lowest, double npc) {
         static Market read(SkyblockItem item, Prices prices) {
-            var key = prices.priceKey(item);
+            var key = prices.exactKey(item);
             int n = item.count();
             double lowest = prices.lowestBin(key).orElse(0) * n;
             double npc = prices.npcSell(item.id()).orElse(0) * n;

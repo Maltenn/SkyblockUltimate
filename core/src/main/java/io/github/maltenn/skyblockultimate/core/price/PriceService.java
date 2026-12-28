@@ -294,6 +294,9 @@ public final class PriceService implements Prices {
         String key = key(item);
         OptionalDouble price = bazaarSell(key);
         if (price.isEmpty()) {
+            price = lowestBin(exactKey(item));
+        }
+        if (price.isEmpty()) {
             price = lowestBin(key);
         }
         if (price.isEmpty()) {

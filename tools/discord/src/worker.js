@@ -48,12 +48,27 @@ function who(interaction) {
   return { id: u.id, name: plain(u.global_name || u.username, 40) };
 }
 
+const NOT_ALLOWED = { content: 'These commands are for Developers only.' };
+
+/**
+ * The to-do commands write to GitHub with our token, so only Developers may use them (Marc, 2026-12-28). A Developer is
+ * somebody in USER_MAP, whose Discord id is the same on every server, or has a role from DEVELOPER_ROLES. Checked here
+ * and not in Discord's settings: those must be set by hand again on a new server and never cover the buttons.
+ */
+export function isDeveloper(interaction, env) {
+  const { id } = who(interaction);
+  if (Object.hasOwn(JSON.parse(env.USER_MAP || '{}'), id)) return true;
+  const roles = String(env.DEVELOPER_ROLES ?? '').split(',').map((s) => s.trim()).filter((s) => /^\d{17,20}$/.test(s));
+  return roles.some((role) => interaction.member?.roles?.includes(role));
+}
+
 const withPriority = (labels, p) => (p && PRIORITIES[p] ? [...labels, PRIORITIES[p].name] : labels);
 const prioText = (p) => (p && PRIORITIES[p] ? ` ${PRIORITIES[p].emoji} ${p} priority` : '');
 
 // Returns the message to show in Discord. Throws on failure.
 export async function runCommand(interaction, env, fetchImpl = fetch) {
   if (isAdminCommand(interaction.data.name)) return runAdminCommand(interaction, env, fetchImpl);
+  if (!isDeveloper(interaction, env)) return NOT_ALLOWED;
   const gh = github(env.GITHUB_TOKEN, env.GITHUB_REPO, fetchImpl);
   const o = opts(interaction);
   const user = who(interaction);
@@ -111,6 +126,8 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
 
 export async function runComponent(interaction, env, fetchImpl = fetch) {
   if (isAdminButton(interaction.data.custom_id)) return runAdminButton(interaction, env, fetchImpl);
+  // The message with the buttons may be somebody else's, so a refused press leaves it as it is.
+  if (!isDeveloper(interaction, env)) return null;
   const gh = github(env.GITHUB_TOKEN, env.GITHUB_REPO, fetchImpl);
   if (!interaction.data.custom_id.startsWith('rv|')) return { content: 'This button is no longer supported.' };
   return handleReview(interaction, gh, who(interaction), JSON.parse(env.USER_MAP || '{}'));
@@ -125,6 +142,7 @@ async function finish(interaction, env, fetchImpl, run) {
     console.error(why);
     message = { content: `⚠️ That did not work: ${why.slice(0, 300)}` };
   }
+  if (!message) return;
   await fetchImpl(`https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -142,7 +160,7 @@ export function makeHandler(fetchImpl = (...a) => fetch(...a)) {
     if (interaction.type === APPLICATION_COMMAND) {
       ctx.waitUntil(finish(interaction, env, fetchImpl, runCommand));
       // The review menu is personal, and admin answers are private: only the person who asked sees them.
-      const hidden = interaction.data.name === 'review' || isAdminCommand(interaction.data.name);
+      const hidden = interaction.data.name === 'review' || isAdminCommand(interaction.data.name) || !isDeveloper(interaction, env);
       return json(hidden ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
     }
     if (interaction.type === MESSAGE_COMPONENT) {

@@ -98,7 +98,7 @@ test('make to-do, park, and list switching', async () => {
 
 test('/priority and /idea with priority', async () => {
   const f = fakeGitHub([issue(5, ['todo'])]);
-  const env = { GITHUB_TOKEN: 't', GITHUB_REPO: 'x/y' };
+  const env = { GITHUB_TOKEN: 't', GITHUB_REPO: 'x/y', USER_MAP: '{"1":"someone"}' };
   const cmd = (name, o) => ({ member: { user: { id: '1', username: 'm' } }, data: { name, options: Object.entries(o).map(([n, value]) => ({ name: n, value })) } });
   await runCommand(cmd('priority', { number: 5, priority: 'low' }), env, f.fn);
   assert.deepEqual(f.store.get(5).labels.map((l) => l.name), ['todo', 'priority: low']);

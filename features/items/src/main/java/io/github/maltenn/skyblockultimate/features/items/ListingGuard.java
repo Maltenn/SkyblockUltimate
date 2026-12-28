@@ -67,7 +67,7 @@ final class ListingGuard {
                                    Instant now) {
         if (percent <= 0 || ask <= 0 || FairPrice.staleHours(prices, now, MAX_AGE_HOURS) > 0) return Optional.empty();
         int count = Math.max(1, item.count());
-        String key = prices.priceKey(item);
+        String key = prices.exactKey(item);
         double lowest = prices.lowestBin(key).orElse(0) * count;
         if (!(lowest > 0) || !Double.isFinite(lowest)) return Optional.empty();
         double usual = prices.averageBin(key, 3).orElse(0) * count;

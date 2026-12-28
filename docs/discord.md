@@ -58,6 +58,11 @@ track it on GitHub, `/start` when someone begins, `/done` when finished. `#board
 
 ### Commands
 
+Only Developers can use these commands and the buttons of `/review` (Marc, 2026-12-28); everybody else gets a refusal only
+they see. The Worker checks it itself: a Developer is everybody in `USER_MAP`, plus everybody with a role whose id is in
+`DEVELOPER_ROLES` (both in `wrangler.toml`). Nothing has to be set in Discord. Server Settings > Integrations can hide the
+commands from others as well, if you like. On a new server `USER_MAP` still fits; role ids are different there.
+
 - `/idea title [details]`: new issue labelled `idea`.
 - `/todo title [details]`: new issue labelled `todo`. `/todo from_idea:12` turns idea #12 into a to-do.
 - `/start number`: labels the issue `doing`, comments who started, and assigns them if their Discord id

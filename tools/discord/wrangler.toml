@@ -20,3 +20,6 @@ GITHUB_REPO = "Maltenn/SkyblockUltimate"
 # Discord user id -> GitHub login, so /start assigns the right person and /next knows whose list
 # to show. Discord ids are public, not secrets. Marc and Lucas, added 2026-12-15 (decision 1.3).
 USER_MAP = '{"798692143308210217":"Maltenn","219178688845971457":"v1dd7"}'
+# Only Developers may use the to-do commands. Everybody in USER_MAP is one. For more people, give the ids of roles
+# that count as Developer, separated by commas (Server Settings, Roles, right-click, Copy Role ID). Not secrets.
+DEVELOPER_ROLES = ""
