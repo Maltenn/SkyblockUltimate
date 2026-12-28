@@ -289,6 +289,11 @@ Read the last one before picking up anything the other side started.
   shared reading `BossRoom` says which phase runs), `/sbu runs` lists the last runs, the Next card counts who leaped to you and reminds of
   Maxor's crystal, and the Goldor card shows who is on Melody. A new dungeon notice goes on the Next card (`CopilotRules`), not on a card of its own.
 
+- **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
+  (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
+  Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
+  Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.

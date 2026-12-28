@@ -22,6 +22,8 @@ hands-on steps.** The page has each one with its commands.
 
 ## In the game
 
+- [ ] **Your picks for the look** (10 min, [#1580](https://github.com/Maltenn/SkyblockUltimate/issues/1580)), once a version after alpha.34 is out. `/sbu tour` goes through every choice. Two to decide while
+  you look: cards docked in Vanilla too, or separate there? Hearts and XP bar stay behind the death screen, or go as the hotbar does?
 - [ ] **What changed in alpha.34** (10 min): `/mobtypes` while recording, and our times for Storm, Bladesoul and Ashfang.
 - [ ] **Sea Creature Talisman and Ring recipes** in the Sponge collection (2 min, [#1561](https://github.com/Maltenn/SkyblockUltimate/issues/1561)).
 - [ ] **Two menus and one enchanted drop** while recording: Manage Chips, Your Bazaar Orders (5 min, [#1437](https://github.com/Maltenn/SkyblockUltimate/issues/1437)).
