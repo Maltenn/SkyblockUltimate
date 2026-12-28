@@ -206,7 +206,10 @@ The switch is `everyday.mayor.enabled`.
 
 The card ranks the top two by votes from Hypixel's public election data. Enable the Election
 tab widget for more recent percentages. Each visible percentage replaces that candidate's
-API estimate. Missing vote totals leave the lead unknown. Voting in year Y opens on Late
+API estimate. Missing vote totals leave the lead unknown.
+**2nd brings** is the one perk the runner-up would have as minister (the one with the star on the ballot). `EZPZ, stands again` means that the
+leader has Long Term Investment, so his minister may stand in the next election with all perks. The row stays away while a special candidate
+is first or second: then there is no minister. Voting in year Y opens on Late
 Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
 from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections); the card
 names it as the game does, by the year the ballot closes (`Derpy Y537` opens in Year 536).
@@ -1223,7 +1226,7 @@ Open today   Fetchur, Experiments
   seconds stand still in a run or fight; on a visit they run out, unless the card was not on screen yet: then it comes after the visit.
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
-  Collection rewards, Enchanted Clock boosts.
+  Collection rewards, new mob types at Ike, Enchanted Clock boosts.
 - **New mayor** (`everyday.mayor.news`, on): once per term and profile, who took office with the minister, and one row more: two things their perks are
   good for, or what ended when that is this player's and nothing new is. Under Jerry, perks he brings back for six hours do not count as ended. Only for what this player does: slayers, Combat, Mining, Farming, Fishing, dungeons, Hunting or the Forge in the last
   14 days (50 XP gains of a skill on one island, 10 in Fishing), and perks that matter to everybody. While none of it is known, the two biggest. Playing when it changes, or

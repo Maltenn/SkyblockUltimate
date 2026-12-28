@@ -283,7 +283,7 @@ The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of
 - **First-day quest line** (Lucas's call). Steps the game shows clearly: quest lines in chat, minion placed, unique crafts in the Crafted Minions menu, coins in the bank, chapter tasks, SkyBlock Level 3, 5 and 7.
 - **"Full in N minutes"** for each minion from tier and storage, and one hint when a Small Storage would help.
 - **Next cheapest unique craft** with the count to the next slot is built (`items.minion_helper`).
-- **Ike hint:** from Combat I on, one line until the player has talked to him; later one when a new type waits in `/mobtypes`. The in-game guides `first_days` and `first_slayer` do not name him yet.
+- **Ike hint:** from Combat I on, one line until the player has talked to him; later one when a new type waits in `/mobtypes`. The in-game guides `first_days`, `first_slayer` and `skills_collections` name him (#1571).
 - **Bank reminder** that uses the 10% rule and says the amount at risk.
 - **Elizabeth reminder** once at Level 3: Gems, cookie, slot upgrade. Later one when an upgrade is done.
 - **Old-guide guard:** our tips use only the 0.28 unlock tiers from the table above.

@@ -33,11 +33,23 @@ final class ElectionJson {
             for (var entry : ballot.getAsJsonArray("candidates")) {
                 var c = entry.getAsJsonObject();
                 candidates.add(new Candidate(name(c), text(c, "key"), perks(c),
-                        c.has("votes") ? Math.max(0, c.get("votes").getAsLong()) : 0));
+                        c.has("votes") ? Math.max(0, c.get("votes").getAsLong()) : 0, ministerPerk(c)));
             }
         });
         return new Snapshot(name(mayor), text(mayor, "key"), perks(mayor), minister,
                 term.year(), updated, candidates, term.open(updated));
+    }
+
+    /** Hypixel marks it with {@code "minister": true} among the candidate's perks. */
+    private static Optional<Perk> ministerPerk(JsonObject candidate) {
+        if (!candidate.has("perks")) return Optional.empty();
+        for (var entry : candidate.getAsJsonArray("perks")) {
+            var perk = entry.getAsJsonObject();
+            if (perk.has("minister") && perk.get("minister").isJsonPrimitive() && perk.get("minister").getAsBoolean()) {
+                return Optional.of(perk(perk));
+            }
+        }
+        return Optional.empty();
     }
 
     private static Optional<JsonObject> object(JsonObject parent, String field) {

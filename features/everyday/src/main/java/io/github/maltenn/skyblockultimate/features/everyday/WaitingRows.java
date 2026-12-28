@@ -46,6 +46,7 @@ final class WaitingRows {
     private static final ValueKey<Long> SHOP_NEXT = ValueKey.of("items.shop_upgrades_next_seconds", Long.class);
     private static final ValueKey<Long> CONTESTS = ValueKey.of("garden.contest_unclaimed", Long.class);
     private static final ValueKey<Long> BOSSES = ValueKey.of("combat.boss_rewards_waiting", Long.class);
+    private static final ValueKey<Long> MOB_TYPES = ValueKey.of("combat.mob_types_waiting", Long.class);
     private static final ValueKey<Long> CLOCK = ValueKey.of("everyday.clock_ready", Long.class);
     private static final ValueKey<Long> MINIONS = ValueKey.of("items.minions_known", Long.class);
     private static final ValueKey<Long> MINIONS_FULL = ValueKey.of("items.minions_full", Long.class);
@@ -103,7 +104,7 @@ final class WaitingRows {
     /** The kinds of news the ready rows can tell. */
     static java.util.Set<String> news() {
         return java.util.Set.of(SessionCard.AUCTIONS, SessionCard.BAZAAR, SessionCard.FORGE, SessionCard.KAT,
-                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.CLOCK, SessionCard.MAYOR);
+                SessionCard.SHOP_UPGRADES, SessionCard.BOSS_REWARDS, SessionCard.MOB_TYPES, SessionCard.CLOCK, SessionCard.MAYOR);
     }
 
     private void add(Group group, String news, String label, String value, Place place) {
@@ -128,6 +129,7 @@ final class WaitingRows {
         count(SHOP_READY, SessionCard.SHOP_UPGRADES, "Shop upgrades", "to claim", "to claim", Place.ELIZABETH);
         count(CONTESTS, "", "Jacob's contests", "reward to claim", "rewards to claim", null);
         count(BOSSES, SessionCard.BOSS_REWARDS, "Boss Collections", "reward to claim", "rewards to claim", null);
+        count(MOB_TYPES, SessionCard.MOB_TYPES, "Mob types", "to claim", "to claim", null);
         count(CLOCK, SessionCard.CLOCK, "Enchanted Clock", "boost ready", "boosts ready", null);
     }
 

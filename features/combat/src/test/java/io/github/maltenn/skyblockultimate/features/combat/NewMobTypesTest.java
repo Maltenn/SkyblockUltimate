@@ -1,0 +1,277 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Span;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The list as the wiki describes it: gray while open. Its real text is not proven, so most of this is about silence. */
+class NewMobTypesTest {
+    private static final String ONE = "691d6a3b-23ea-4541-80b5-771facc73b16";
+    private static final String TWO = "691d6a3b-23ea-4541-80b5-771facc73b17";
+    private static final String CLAIM = "Click to claim!";
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private int server;
+
+    @BeforeEach
+    void start() {
+        launch();
+        warp("hub", ONE);
+    }
+
+    private void launch() {
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void warp(String mode, String profile) {
+        game.warp("mini" + ++server + "A", mode, "Apple", profile);
+        game.ticks(200);
+    }
+
+    private static SlotItem item(int slot, String id, String name, String... lore) {
+        return new SlotItem(slot, id, null, 1, GameText.of(name), Stream.of(lore).map(GameText::of).toList());
+    }
+
+    private void menu(String title, List<SlotItem> items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    private void list(Set<MobType> open, Set<MobType> ready) {
+        var items = new ArrayList<SlotItem>();
+        for (MobType type : MobType.values()) {
+            boolean gray = open.contains(type);
+            items.add(item(items.size() + 10, gray ? "minecraft:gray_dye" : "minecraft:lime_dye", type.longName(),
+                    ready.contains(type) ? CLAIM : "Some lore"));
+        }
+        menu("Mob Types", items);
+    }
+
+    private void close() { game.accept(new Facts.MenuClosed(1)); }
+
+    private void tasks(int xp) {
+        menu("Ways to Level Up", List.of(item(24, "minecraft:spawner", "Collect Mob Types", "Total Progress: 54.3%",
+                "                 " + xp + "/35 XP")));
+        close();
+    }
+
+    private void kill(int id, String tag) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new SeenEntity(id, SeenEntity.MOB, null, 2, 64, 0, 0.6, 2),
+                new SeenEntity(id + 500, SeenEntity.NAME_TAG, tag, 2, 66, 0, 0, 0))));
+        game.session().mobs().attacked(id);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new SeenEntity(id, SeenEntity.DEAD, null, 2, 64, 0, 0, 0))));
+        game.readLines();
+    }
+
+    private static final String SPIDER = "[Lv2] \uE074 Splitter Spider 0/180❤";
+    private static final String ZOMBIE = "[Lv1] \uE084 Graveyard Zombie 0/100❤";
+
+    private String tag(String text) {
+        return game.services().nameTagText().edit(new Tag(1, text, List.of(new Span(text, 1, false)))).orElseThrow()
+                .spans().getFirst().text();
+    }
+
+    private long waiting() { return values.get(NewMobTypes.WAITING).orElse(-1L); }
+
+    private List<String> said() {
+        return game.said().stream().filter(line -> line.contains("mob type") || line.contains("Ike")).toList();
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var text = new StringBuilder();
+        panels.drawList().replay(new Painter() {
+            public void text(String s, float x, float y, TextStyle style, int color, TextShadow shadow) { text.append(s).append('|'); }
+            public void fillRect(float x, float y, float w, float h, float radius, int color) {}
+            public void strokeRect(float x, float y, float w, float h, float line, float radius, int color) {}
+            public void item(String id, float x, float y, float size) {}
+            public void pushClip(float x, float y, float w, float h) {}
+            public void popClip() {}
+            public void pushTransform(float x, float y, float scale) {}
+            public void popTransform() {}
+        });
+        return text.toString();
+    }
+
+    @Test
+    void nothingBeforeTheListWasRead() {
+        kill(1, SPIDER);
+        assertEquals(-1, waiting());
+        assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
+        assertFalse(tag(ZOMBIE).contains("new"));
+        assertEquals(List.of(), said());
+    }
+
+    @Test
+    void aKillOfAnOpenTypeWaitsUntilTheListSaysOtherwise() {
+        list(Set.of(MobType.ARTHROPOD, MobType.CUBIC), Set.of(MobType.UNDEAD));
+        assertEquals(1, waiting());
+        assertTrue(panel().contains("Splitter Spider"), panel());
+        assertTrue(panel().contains("Emerald Slime"), panel());
+        assertFalse(panel().contains("Graveyard Zombie"), panel());
+        close();
+        assertTrue(tag(SPIDER).contains("Arthropod (new) "));
+        assertFalse(tag(ZOMBIE).contains("new"));
+        kill(1, ZOMBIE);
+        assertEquals(List.of(), said());
+        kill(2, SPIDER);
+        assertEquals("New mob type: Arthropod · claim it with /mobtypes", game.lastLine());
+        assertEquals(2, waiting());
+        assertFalse(tag(SPIDER).contains("new"));
+        kill(3, SPIDER);
+        assertEquals(1, said().size(), said().toString());
+
+        warp("spiders_den", ONE);
+        assertEquals(2, waiting());
+        assertEquals("cubic", values.get(NewMobTypes.OPEN).orElseThrow());
+        warp("hub", TWO);
+        assertEquals(-1, waiting());
+        warp("hub", ONE);
+        list(Set.of(MobType.CUBIC), Set.of());
+        assertEquals(0, waiting());
+    }
+
+    @Test
+    void remindsOncePerGameStart() {
+        list(Set.of(MobType.CUBIC), Set.of(MobType.UNDEAD, MobType.ENDER));
+        close();
+        warp("hub", ONE);
+        assertEquals(List.of(), said(), "the player has just looked");
+        game.services().flush();
+        launch();
+        warp("hub", ONE);
+        assertEquals("2 mob types to claim · /mobtypes", game.lastLine());
+        warp("combat_1", ONE);
+        assertEquals(1, said().size());
+    }
+
+    @Test
+    void theMarkCanBeTurnedOff() {
+        list(Set.of(MobType.UNDEAD), Set.of());
+        assertTrue(tag(ZOMBIE).contains("(new)"));
+        game.kernel().services().get(Settings.class).set(NewMobTypes.MARKS, false);
+        assertFalse(tag(ZOMBIE).contains("(new)"));
+        kill(1, ZOMBIE);
+        assertEquals(1, waiting());
+    }
+
+    @Test
+    void aFinishedListIsSilent() {
+        list(Set.of(), Set.of());
+        assertEquals(0, waiting());
+        assertTrue(values.get(NewMobTypes.OPEN).isEmpty());
+        assertFalse(panel().contains("Easiest"), panel());
+        tasks(35);
+        kill(1, SPIDER);
+        assertEquals(List.of(), said());
+    }
+
+    /** SkyBlock Leveling counted more types than such a list leaves room for. */
+    @Test
+    void aListThatCannotBeRightIsNotBelieved() {
+        tasks(19);
+        list(Set.of(MobType.values()), Set.of());
+        assertEquals(-1, waiting());
+        close();
+        var six = Set.of(MobType.AIRBORNE, MobType.CUBIC, MobType.ENDER, MobType.FROZEN, MobType.PEST, MobType.TIMID);
+        list(six, Set.of());
+        assertEquals(0, waiting());
+        close();
+        tasks(20);
+        assertEquals(-1, waiting(), "one more was claimed since");
+    }
+
+    @Test
+    void anotherMenuOfThatNameChangesNothing() {
+        var items = new ArrayList<SlotItem>();
+        for (int i = 0; i < 30; i++) items.add(item(i, "minecraft:gray_dye", "Something else"));
+        menu("Mob Types", items);
+        assertEquals(-1, waiting());
+        close();
+        menu("Bestiary", Arrays.stream(MobType.values())
+                .map(type -> item(type.ordinal(), "minecraft:gray_dye", type.longName(), CLAIM)).toList());
+        assertEquals(-1, waiting());
+        assertFalse(panel().contains("Easiest"));
+    }
+
+    @Test
+    void aVeteranHasNotEverythingOpen() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Area: Hub", "SB Level: [120] 10/100 XP").map(GameText::of).toList()));
+        list(Set.of(MobType.values()), Set.of());
+        assertEquals(-1, waiting());
+    }
+
+    @Test
+    void whatNeedsAHigherLevelComesLast() {
+        var types = Set.of(MobType.ENDER, MobType.INFERNAL, MobType.ANIMAL, MobType.TIMID);
+        assertEquals(List.of(MobType.ANIMAL, MobType.ENDER, MobType.TIMID, MobType.INFERNAL),
+                TypeSpot.of(types, 0).stream().map(TypeSpot::type).toList());
+        var early = TypeSpot.of(types, 8);
+        assertEquals(List.of(MobType.ANIMAL, MobType.TIMID, MobType.ENDER, MobType.INFERNAL),
+                early.stream().map(TypeSpot::type).toList());
+        assertEquals("The End, Combat XII", early.get(2).where(8));
+        assertEquals("Enderman · The End", early.get(2).where(12));
+        for (MobType type : MobType.values()) assertEquals(1, TypeSpot.of(Set.of(type), 60).size(), type.id());
+    }
+
+    @Test
+    void ikeIsNamedOnceAndOnlyWhenTheGameSaysNoTypeWasCollected() {
+        warp("hub", ONE);
+        assertEquals(List.of(), said(), "nothing is known yet");
+        tasks(0);
+        game.ticks(200);
+        assertEquals(1, said().size(), said().toString());
+        assertTrue(said().getFirst().contains("/sbu area ike"));
+        warp("dynamic", ONE);
+        assertEquals(1, said().size());
+    }
+
+    @Test
+    void whoMetIkeIsNotSentToHim() {
+        game.accept(new Facts.Chat(GameText.of("[NPC] Ike: Hello!"), false));
+        tasks(0);
+        game.ticks(200);
+        assertEquals(List.of(), said());
+    }
+}

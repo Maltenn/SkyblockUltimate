@@ -60,10 +60,15 @@ public interface Election {
     @Experimental
     record Minister(String name, Perk perk) {}
 
+    /** @param asMinister the one perk that counts after second place; empty for special candidates and while not known */
     @Experimental
-    record Candidate(String name, String key, List<Perk> perks, long votes) {
+    record Candidate(String name, String key, List<Perk> perks, long votes, Optional<Perk> asMinister) {
         public Candidate {
             perks = List.copyOf(perks);
+        }
+
+        public Candidate(String name, String key, List<Perk> perks, long votes) {
+            this(name, key, perks, votes, Optional.empty());
         }
     }
 

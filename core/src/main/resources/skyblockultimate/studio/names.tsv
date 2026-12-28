@@ -344,6 +344,8 @@ combat.magma_boss_phase	Magma Boss phase
 combat.magma_boss_soaked	The arena is soaked in blood
 combat.matriarch_in_belly	You are inside the Matriarch
 combat.mob_types_bad_colors	~Colors that could not be read
+combat.mob_types_open	~Mob types Ike still pays for
+combat.mob_types_waiting	Mob types to claim at Ike
 combat.mob_types_unknown	~Mob type without a name
 combat.party_nearby	Party members near you
 combat.player_tags_count	Players you tagged

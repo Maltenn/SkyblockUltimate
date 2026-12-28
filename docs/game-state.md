@@ -2788,6 +2788,16 @@ patterns directly against titles and lore, including menus of unknown type.
 | `menu.combat.slayer_level_rewards` | observed | `Wolf Slayer LVL Rewards` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
 | `menu.combat.slayer_reward_claimable` | observed | `Click to claim!` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
 
+## New mob types
+
+`combat.new_mob_types` reads Ike's list once. No recording and no other mod has the menu, so a list that does not fit is not believed.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.combat.mob_type_list` | unverified | `Collected Mob Types` · no reference (heading on the wiki) · Record `new_mob_types` |
+| `menu.combat.mob_type_icon` | unverified | `Undead` · no reference · Record `new_mob_types` |
+| `menu.combat.mob_type_collected` | unverified | `Already claimed!` · no reference · Record `new_mob_types` |
+
 ## Boss Collection rewards
 
 `combat.boss_rewards` reads the three menus locally. Other collections share the title forms, so every pattern names

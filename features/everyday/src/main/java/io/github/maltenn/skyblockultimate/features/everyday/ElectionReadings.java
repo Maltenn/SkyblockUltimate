@@ -71,6 +71,25 @@ final class ElectionReadings {
                 .sorted(Comparator.comparingDouble(Share::percent).reversed()).limit(2).toList();
     }
 
+    /**
+     * What the candidate in second place would bring as minister: one perk, and with Diaz's Long Term Investment a
+     * place on the next ballot with all of them. Empty while not known, and when a special candidate leads or is
+     * second: then there is no minister. docs/game/guides/mayors.md, "Every mayor, perk by perk" and "Special mayors".
+     */
+    static String second(List<Share> leaders, List<Candidate> ballot) {
+        if (leaders.size() < 2 || !BORROWED.containsKey(leaders.getFirst().name())
+                || !BORROWED.containsKey(leaders.get(1).name())) return "";
+        var first = candidate(ballot, leaders.getFirst().name());
+        var perk = candidate(ballot, leaders.get(1).name()).flatMap(Candidate::asMinister);
+        if (first.isEmpty() || perk.isEmpty()) return "";
+        boolean again = first.get().perks().stream().anyMatch(p -> p.named("Long Term Investment"));
+        return perk.get().name() + (again ? ", stands again" : "");
+    }
+
+    private static Optional<Candidate> candidate(List<Candidate> ballot, String name) {
+        return ballot.stream().filter(c -> c.name().equalsIgnoreCase(name)).findFirst();
+    }
+
     static Optional<String> borrowed(Menu menu) {
         if (!menu.type().equals("calendar")) {
             return Optional.empty();

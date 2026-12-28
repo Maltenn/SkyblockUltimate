@@ -41,11 +41,19 @@
           "source": "first-day.md#the-short-version"
         },
         {
-          "id": "rigby",
-          "title": "Talk to Farmer Rigby",
-          "text": ["Farm wheat for him", "You get a Rookie Hoe"],
-          "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
-          "done": {"type": "npc", "name": "Farmer Rigby"},
+          "id": "smelter_sienna",
+          "title": "Visit Smelter Sienna",
+          "text": ["Mine about 120 coal beside her", "Craft a Smelting Talisman, show it to her", "Opens the Golemforge"],
+          "at": {"island": "hub", "kind": "npc", "name": "Smelter Sienna"},
+          "done": {"type": "npc", "name": "Smelter Sienna"},
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
+        },
+        {
+          "id": "bartender",
+          "title": "Help the Bartender",
+          "text": ["He gives you an Undead Sword", "Kill 10 zombies, then talk to him again", "That is Combat I"],
+          "at": {"island": "hub", "name": "Bartender", "spot": [-41, 69, -73]},
+          "done": {"type": "skill", "name": "Combat", "amount": 1},
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
@@ -57,12 +65,43 @@
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
+          "id": "lumber_jack",
+          "title": "Help the Lumber Jack",
+          "text": ["Talk to him first, then cut 20 oak logs", "He pays coins, so bank them next"],
+          "at": {"island": "hub", "kind": "npc", "name": "Lumber Jack"},
+          "done": {"type": "npc", "name": "Lumber Jack"},
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
+        },
+        {
           "id": "bank",
           "title": "Bank your coins",
           "text": ["A death costs 10% of your purse", "The bank costs nothing"],
           "at": {"island": "hub", "kind": "npc", "name": "Banker"},
           "done": {"type": "menu", "name": "bank_deposit"},
           "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "ike",
+          "title": "Talk to Ike",
+          "text": ["Talk to Michael beside him first", "Ike pays for each new mob type you kill", "Launch pad behind the Graveyard, Combat I"],
+          "at": {"island": "spiders_den", "kind": "npc", "name": "Ike"},
+          "done": {"type": "npc", "name": "Ike"},
+          "source": "first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day"
+        },
+        {
+          "id": "mob_types",
+          "title": "Kill five mob types",
+          "text": ["Spider, skeleton, zombie, animal, fish mob", "Then claim each one with /mobtypes", "They bring you to about Combat VIII"],
+          "done": {"type": "skill", "name": "Combat", "amount": 8},
+          "source": "first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day"
+        },
+        {
+          "id": "rigby",
+          "title": "Talk to Farmer Rigby",
+          "text": ["Farm 10 wheat for him", "You get a Rookie Hoe"],
+          "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
+          "done": {"type": "npc", "name": "Farmer Rigby"},
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
           "id": "level_3",
@@ -74,7 +113,7 @@
         {
           "id": "elizabeth",
           "title": "Get more minion slots",
-          "text": ["Free profile upgrade at Elizabeth", "Each level takes days, so start early"],
+          "text": ["Free profile upgrade at Elizabeth", "Each level takes days, so start early", "Also 75 free Gems and a Booster Cookie"],
           "at": {"island": "hub", "kind": "npc", "name": "Elizabeth"},
           "done": {"type": "menu", "name": "community_shop"},
           "source": "first-day.md#the-short-version"
@@ -82,7 +121,7 @@
         {
           "id": "unique",
           "title": "Craft 5 unique minions",
-          "text": ["Each new type and tier counts", "5 give one more slot"],
+          "text": ["Each new type and tier counts", "5 give one more slot, 15 give two"],
           "source": "first-day.md#the-short-version"
         },
         {
@@ -148,8 +187,8 @@
         },
         {
           "id": "accessories",
-          "title": "Unlock accessory slots",
-          "text": ["250 Redstone Dust: collection II", "6 slots, and 6 more with each tier"],
+          "title": "Get more accessory slots",
+          "text": ["250 Redstone Dust: collection II", "6 more slots, and 6 with each next tier"],
           "source": "collections.md#the-short-version"
         },
         {
@@ -169,9 +208,9 @@
         {
           "id": "combat_12",
           "title": "Reach Combat XII",
-          "text": ["Opens The End", "Fight in the Hub and the Spider's Den"],
+          "text": ["Opens The End", "New mob types first: Ike, Spider's Den", "Then spiders in Arachne's Burrow"],
           "done": {"type": "skill", "name": "Combat", "amount": 12},
-          "source": "skills.md#the-short-version"
+          "source": "skills.md#combat"
         }
       ]
     },
@@ -419,9 +458,17 @@
           "source": "slayers.md#before-the-first-quest"
         },
         {
+          "id": "ike",
+          "title": "Talk to Ike",
+          "text": ["Talk to Michael beside him first", "Ike pays Combat XP for each new mob type", "Launch pad behind the Graveyard, Combat I"],
+          "at": {"island": "spiders_den", "kind": "npc", "name": "Ike"},
+          "done": {"type": "npc", "name": "Ike"},
+          "source": "first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day"
+        },
+        {
           "id": "combat_5",
           "title": "Reach Combat V",
-          "text": ["Needed for every Tier II"],
+          "text": ["Needed for every Tier II", "Five new mob types get you past it", "Claim each one with /mobtypes"],
           "done": {"type": "skill", "name": "Combat", "amount": 5},
           "source": "slayers.md#the-short-version"
         },

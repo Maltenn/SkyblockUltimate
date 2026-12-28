@@ -14,7 +14,10 @@ class MobTypeTest {
     void alphabeticalSheetAndEvidence() {
         var names = List.of("Airborne", "Animal", "Aquatic", "Arcane", "Arthropod", "Construct", "Cubic",
                 "Elusive", "Ender", "Frozen", "Glacial", "Humanoid", "Infernal", "Magmatic", "Mythological",
-                "Pest", "Shielded", "Skeletal", "Spooky", "Subterranean", "Undead", "Wither", "Woodland");
+                "Pest", "Shielded", "Skeletal", "Spooky", "Subterranean", "Undead", "Wither", "Woodland",
+                "Critter", "Timid");
+        assertEquals(TypeBook.ALL, names.size());
+        assertEquals(names.size(), MobType.values().length);
         var ids = new HashSet<String>();
         for (int i = 0; i < names.size(); i++) {
             var type = MobType.of(0xE070 + i).orElseThrow();
@@ -33,6 +36,6 @@ class MobTypeTest {
         assertEquals(MobType.AQUATIC, MobType.of('⚓').orElseThrow());
         assertEquals(MobType.ARCANE, MobType.of('♃').orElseThrow());
         assertEquals(MobType.MYTHOLOGICAL, MobType.of('✿').orElseThrow());
-        for (char glyph : "\uE087\uE088☃☠".toCharArray()) assertFalse(MobType.of(glyph).isPresent());
+        for (char glyph : "\uE089\uE08A☃☠".toCharArray()) assertFalse(MobType.of(glyph).isPresent());
     }
 }

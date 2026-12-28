@@ -120,7 +120,7 @@ public final class ForgeTiming implements Feature {
             if (left <= 0 || left > settings.get(LAST_HOURS) * 3600) return;
             // Rounded, so the same end keeps its name while the seconds jitter.
             if (said("last", (now.getEpochSecond() + left + 1800) / 3600)) return;
-            // A minister may lead the next vote, and then the bonus may go on.
+            // Mayor and minister sit out one election, but Diaz's Long Term Investment lets the minister stand again.
             boolean again = office && leader(data).filter(ForgeTiming::molten).isPresent();
             alerts.notice("minecraft:anvil", "Forge bonus " + (again ? "may end in " : "ends in ") + time(left)
                     + " · " + open

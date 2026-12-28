@@ -196,14 +196,14 @@ class GuidesTest {
         chat("Bob: [NPC] Lazy Miner: Hello!");
         assertEquals("Talk to the Lazy Miner", step());
         chat("[NPC] Lazy Miner: Hello!");
-        assertEquals("Talk to Farmer Rigby", step());
+        assertEquals("Visit Smelter Sienna", step());
         assertEquals(1, marks());
-        assertEquals("rigby", began.getLast().get("step"));
+        assertEquals("smelter_sienna", began.getLast().get("step"));
         assertEquals("Guide stopped, your place is kept", type("stop"));
         assertTrue(card().isEmpty());
         assertEquals(0, marks());
         type("first days");
-        assertEquals("Talk to Farmer Rigby", step());
+        assertEquals("Visit Smelter Sienna", step());
     }
 
     @Test
@@ -364,9 +364,9 @@ class GuidesTest {
         warp("hub", 1);
         assertEquals("Kill the boss", step());
         chat("  SLAYER QUEST COMPLETE!");
-        assertEquals("Reach Combat V", step());
+        assertEquals("Talk to Ike", step());
         chat("  SLAYER QUEST COMPLETE!");
-        assertEquals("Reach Combat V", step());
+        assertEquals("Talk to Ike", step());
     }
 
     @Test
@@ -378,6 +378,8 @@ class GuidesTest {
         assertEquals("Kill zombies", step());
         sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
         chat("  NICE! SLAYER BOSS SLAIN!");
+        assertEquals("Talk to Ike", step());
+        chat("[NPC] Ike: Hello!");
         assertEquals("Reach Combat V", step());
     }
 
@@ -465,7 +467,7 @@ class GuidesTest {
         assertEquals(List.of("Guides"), pages().pages().stream().map(ItemPages.Page::title).toList());
         screen.click(row("Guides", "First days").slot(), 0);
         assertEquals("All guides", pages().other().orElseThrow().label());
-        assertEquals(13, pages().pages().getFirst().rows().size());
+        assertEquals(18, pages().pages().getFirst().rows().size());
         screen.click(row("First days", "Start").slot(), 0);
         assertNull(screen);
         assertEquals("Do Jerry's first task", step());
@@ -473,11 +475,11 @@ class GuidesTest {
         screen.click(row("Now: First days", "Do Jerry's first task").slot(), 0);
         assertNotNull(screen, "several can be ticked off");
         assertEquals("Craft more minions", step());
-        assertEquals("1/12", row("Guides", "First days").count());
+        assertEquals("1/17", row("Guides", "First days").count());
         screen.click(row("Guides", "First days").slot(), 0);
         assertEquals("Done", row("First days", "1. Do Jerry's first task").count());
         assertEquals("Now", row("First days", "2. Craft more minions").count());
-        screen.click(row("First days", "7. Bank your coins").slot(), 0);
+        screen.click(row("First days", "9. Bank your coins").slot(), 0);
         assertNull(screen);
         assertEquals("Bank your coins", step());
         open();

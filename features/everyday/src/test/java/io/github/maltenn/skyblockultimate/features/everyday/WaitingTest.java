@@ -576,6 +576,16 @@ class WaitingTest {
     }
 
     @Test
+    void mobTypesToClaimAreARow() {
+        other("combat.mob_types_waiting", 2L);
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(7);
+        assertTrue(card().contains("Mob types 2 to claim"), card());
+    }
+
+    @Test
     void eightLinesAtMost() {
         for (String key : List.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
                 "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting",
