@@ -17,7 +17,7 @@
 The End is the first island where kills turn into real money. Its Zealots sometimes drop a **Summoning Eye**;
 eight eyes on the altar call an Ender Dragon. You need Combat XII and a weapon that kills a mob with 13,000 Health in one or two hits.
 
-1. **Reach Combat XII**, then take the launch pad in the Spider's Den at -382 89 -268. Use it once even if you have a portal or a scroll: only the pad finishes the "Travel to the End" objective.
+1. **Reach Combat XII**, then take the launch pad in the Spider's Den at about -384 120 -262 (the wikis say height 89; two mods' position lists say 120). Use it once even if you have a portal or a scroll: only the pad finishes the "Travel to the End" objective.
 2. **Wear Ender Armor and the four Ender equipment pieces.** They cost nothing but kills, and all their stats are doubled here.
 3. **Farm Zealots in the Dragon's Nest.** 1 in 420 kills brings a Special Zealot, which always drops a Summoning Eye. Since October 2026 a pity rule (a guarantee after a dry streak) gives you one after 400 kills without.
 4. **Use a Legendary Enderman pet** (+25% Special Zealots). Once you hold Combat XX and enough damage, move to the Zealot Bruisers: better odds and far less competition.

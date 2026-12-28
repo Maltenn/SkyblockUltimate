@@ -1,7 +1,7 @@
 # How to unlock every island and Fast Travel scroll
 
 > **Topic:** what opens each island, the first way in, every Travel Scroll with its cost, and Private Island portals · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 5 and 6) · Related guides: [first-day.md](first-day.md), [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md), [foraging.md](foraging.md), [private-island.md](private-island.md), [skyblock-level.md](skyblock-level.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes do not touch travel. Before that, 0.27.3 (2026-11-17) changed how the Spider Mound scroll drops.
+> **Checked:** 2026-12-28 (open questions, all scrolls against the wiki table and the item data) · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes do not touch travel, and Hypixel's list has no patch after 2026-12-19. Before that, 0.27.3 (2026-11-17) changed how the Spider Mound scroll drops.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - **The game itself:** our recordings of 2026-12-14 in `testkit/.../recordings/live` hold the Fast Travel menu, the Hub warp menu, the Fast Travel task list and the recipe pages with nine of the scrolls. They win over any wiki here.
@@ -10,6 +10,7 @@
 > - Patch notes on MCW: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
 > - Fandom, to compare: [Travel Scrolls](https://hypixel-skyblock.fandom.com/wiki/Travel_Scrolls) (622221, 2026-04-05), Fast Travel 501838, The Barn 492704, Mushroom Desert 596679, The Park 617540, The End 615542, Spider's Den 619371, Portalizer 478452. All older than 0.25.
 > - Recipes and item texts: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Launch pad places and warp names: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) (MIT).
+> - Kuudra loot: Hypixel's [alpha notes of 2025-06-10](https://hypixel.net/threads/june-10-foraging-alpha-foraging-kuudra-changes.5927093/) and the [loot sheet](https://docs.google.com/spreadsheets/d/1JLge2j9QhHuaWN5aiuBMaUCmHlt-c7hWxleUTPNRASs/edit?gid=697740972#gid=697740972) they link to. Read on 2026-12-28 with the wiki's stored copies of 2026-12-12 to 12-27.
 > - Video: one search found no guide on this topic newer than three years. Advice and sums marked *(ours)* are our own.
 
 ## The short version
@@ -44,7 +45,7 @@ The order follows what a new Classic profile reaches first *(ours)*. How to earn
 | Dungeon Hub | nothing | portal in the Village, -34 72 23; more in [dungeons.md](dungeons.md) |
 | Lotus Atoll | **Fishing X and one Busted Belt Buckle**, see below | Ship Navigator |
 | The Rift | **SkyBlock Level 12** and an infusion | Wizard Portal at the top of the Wizard Tower, about 43 121 96; [rift.md](rift.md) |
-| The End | Combat XII | pad on the west side of the Spider's Den, about -384 z -262 |
+| The End | Combat XII | pad on the west side of the Spider's Den, about -384 120 -262, west of the Archaeologist's Camp |
 | Moonglade Marsh | Foraging XII | from Jungle Island in the Park |
 | Torrhus Canyon | **Heart of the Forest 4** | pad at Moonglade's Edge, -728 100 87 |
 | Critter Safari | **Hunting XV and a Safari Ticket** (Miria's contests) | Safari Manager in Torrhus Canyon, -732.5 99 185.5; [hunting.md](hunting.md) |
@@ -137,7 +138,7 @@ Aliases do the same as the first name. `/travel` works like `/warp`.
 
 "Pearls" are Enchanted Ender Pearls. The number after a collection tier is how many you must have collected.
 
-One doubt about the XP: the wiki says the Golemforge scroll is the only Rare one without it. The game's own list shows 27 tasks and 405 XP, which fits all 27. You get the scroll for free anyway.
+**The Golemforge scroll counts too** *(ours, very likely)*. An older reading of the wiki had it as the only Rare one without XP; its page says nothing about XP now. Our recording of 2026-12-14 shows 27 tasks, 405 XP and 21 done. We can name 18 of the 21 from the menus, Golemforge among them, and only three more Rare scrolls (Forge, Base Camp, Nucleus) were not in view: 18 and 3 make 21. Without Golemforge the list would need a place that has no scroll in use.
 
 ### Epic: only MVP+, no SkyBlock XP
 
@@ -152,7 +153,9 @@ One doubt about the XP: the wiki says the Golemforge scroll is the only Rare one
 | Dragon's Nest | drag, dragon, dragons | Unstable Dragon, 35% with 250 Loot Quality; [dragons-and-the-end.md](dragons-and-the-end.md) |
 | Void Sepulture | void, sepulture | Enderman Slayer IV: 3 Null Ovoid, 80 Raw Soulflow, 16 Absolute Ender Pearls |
 | Smoldering Tomb | smold, smoldering, smoldering_tomb | Blaze Slayer IV: 12 Molten Powder, 8 Enchanted Blaze Rods, 4 Gold Magmafish, 1 Inferno Vertex |
-| Forgotten Skull | kuudra, skull | paid Kuudra chest; the wiki lists 0.7% but marks its table as unsure |
+| Forgotten Skull | kuudra, skull | paid chest of **Infernal** Kuudra, about 0.8% ([below](#epic-only-mvp-no-skyblock-xp)) |
+
+**The Kuudra scroll in numbers:** Hypixel's loot sheet of June 2025 gives it weight 1.5 and the lowest tier 5, so the four cheaper tiers should not drop it. The Kuudra Mandible has weight 3 there and 1.6% on [Infernal](kuudra.md), so the scroll comes to about 0.8%, or 1 in 125 paid chests *(ours)*. The sheet is from the alpha before 0.23. No later note names the scroll, but the sheet also keeps the Mandible to Infernal while our Kuudra guide has it from Burning up, so a cheaper tier is not ruled out.
 
 Wasteland, Scarleton and Dragontail have scrolls nobody can get. Only Bingo profiles use those warps.
 
@@ -219,7 +222,7 @@ A portal stands on your Private Island, works for every rank, and only starts fr
 
 ## Open questions
 
-1. **Does the Golemforge scroll give 15 SkyBlock XP?** The wiki says no, the task total fits yes. Use one on a new profile and watch the chat.
-2. **The pad to The End:** both wikis put it at -382 89 -268, SkyHanni's path data at -384 120 -262. Same spot from above, different height.
-3. **Forge warp:** does it still ask for Mining XV after 0.28 dropped the level for the Mines? No patch note says so.
-4. **Kuudra scroll chance** is not known for sure, and neither is the tier it needs.
+1. **Kuudra scroll below Infernal:** the only source for the tier is that sheet of June 2025. One drop seen on Burning or Fiery would settle it.
+2. **Forge warp:** does it still ask for Mining XV? Two wiki pages say so (The Forge and Portals, the second for the portal), but both still print other levels from before 0.28, and the scroll's own page and item text name none. The 0.28 notes drop the level for the Dwarven Mines and do not mention the warp. A player who does Deep Caverns Chapter IV with a low Mining level can settle it.
+
+Settled on 2026-12-28: the pad to The End is at height 120 (SkyHanni's path data and NotEnoughUpdates' list of teleporters agree; both wikis' 89 is wrong or old), and the XP of the Golemforge scroll as far as menus can show it.
