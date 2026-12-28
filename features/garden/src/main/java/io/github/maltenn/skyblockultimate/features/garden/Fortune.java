@@ -343,7 +343,7 @@ public final class Fortune implements Feature {
         FortuneAdvice.crop(crop, book.upgrade(crop), brass, values.get(GardenLevel.LEVEL).orElse(0L)).ifPresent(options::add);
         options.addAll(FortuneAdvice.rank(book.plot(), values.get(COMPOST).orElse(0L),
                 coins.isPresent() ? OptionalDouble.of(coins.get()) : OptionalDouble.empty(),
-                book.anita(), AnitaPlan.ticket(prices), prices.bazaarSell(AnitaPlan.TICKET)));
+                book.anita(), AnitaPlan.ticket(prices), AnitaPlan.ticketSale(prices, BazaarTax.points(values))));
         return FortuneAdvice.best(options);
     }
 

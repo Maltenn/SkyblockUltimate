@@ -53,6 +53,16 @@ public final class AnitaPlan implements Feature {
         return prices.valuation() == Valuation.MARKET ? prices.bazaarBuy(TICKET) : OptionalDouble.empty();
     }
 
+    /**
+     * What a Jacob's Ticket brings when sold: the Bazaar after its tax, or an NPC where that pays more.
+     *
+     * @param tax the Bazaar tax in hundredths of a percent, 125 for 1.25%
+     */
+    static OptionalDouble ticketSale(Prices prices, long tax) {
+        double best = Math.max(prices.npcSell(TICKET).orElse(0), prices.bazaarSell(TICKET).orElse(0) * (1 - tax / 10_000.0));
+        return best > 0 ? OptionalDouble.of(best) : OptionalDouble.empty();
+    }
+
     private static Element card(Rest rest, Prices prices, Values values) {
         var rows = new ArrayList<Element>();
         var have = values.get(GOLD);

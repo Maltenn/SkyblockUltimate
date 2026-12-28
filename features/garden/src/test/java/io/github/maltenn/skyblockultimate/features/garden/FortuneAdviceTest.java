@@ -4,6 +4,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import java.util.*;
 class FortuneAdviceTest {
+    /** A Gold medal trades for 16 tickets, and an NPC pays 10,000 for each: docs/game/guides/jacobs-contests.md. */
+    @Test void aTicketSellsAfterTaxAndNeverBelowAnNpc() {
+        var prices = new io.github.maltenn.skyblockultimate.testkit.FixedPrices().npc("JACOBS_TICKET", 10_000)
+                .bazaar("JACOBS_TICKET", 21_000, 20_000);
+        assertEquals(19_750, AnitaPlan.ticketSale(prices, 125).getAsDouble(), 1e-6);
+        prices.bazaar("JACOBS_TICKET", 10_500, 9_000);
+        assertEquals(10_000, AnitaPlan.ticketSale(prices, 125).getAsDouble());
+        assertEquals(10_000, AnitaPlan.ticketSale(new io.github.maltenn.skyblockultimate.testkit.FixedPrices()
+                .npc("JACOBS_TICKET", 10_000), 125).getAsDouble(), "no Bazaar price yet");
+    }
+
     @Test void rankOnlyKnownPrices() {
         var tier = new FortuneSnapshot.Anita(12, 4, "2 Gold", 100);
         var plot = OptionalDouble.of(1_200_000);
