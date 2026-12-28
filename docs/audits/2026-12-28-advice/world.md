@@ -17,6 +17,7 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 | Nucleus, what to bring | King's Scent ran out or touched water | Another Goblin Egg (crystal-hollows) | The egg stayed ticked off for this lobby | fixed |
 | Carnival perks, buy now | 1,500 tokens, one shop nearly done, others open | Every 1,000-token tier last: each tier gives 2 SkyBlock XP (events-calendar) | Named the 1,000-token tier of the first shop | fixed |
 | Fossil Muncher line | Ironman without the fossil | Cannot buy it | "costs about 412,000 coins" | says "you have 0" now |
+| Wishing Compass | All five crystals found, none placed | The Nucleus (crystal-hollows) | The name of the zone corner it lies in, such as "Lost Precursor City" | fixed |
 | Refused `/warp kuudra` | Has done Basic to Fiery | The scroll is in paid chests of Infernal only, about 1 in 125 (islands-and-travel-scrolls) | "paid Kuudra chest" | fixed |
 | `/sbu guides`, Vampiric Timecharm | Never killed a Sven Tier III | Vampire Slayer opens outside the Rift (rift) | "6 Bloodbadge, at Vampire Slayer III", not what opens it | fixed |
 
@@ -39,7 +40,8 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 | Nucleus: structures left, profit per run | crystal-hollows; both ways to pay for Sapphire | right |
 | Hollows lobby: "Locks in", "closes at the latest" | Day 19 and day 35, 20 minutes each | right |
 | Hollows pass: time left, where to buy | 6 hours, Gwendolyn | right |
-| Wishing Compass, Metal Detector | crystal-hollows | right |
+| Wishing Compass: where it leads | crystal-hollows | right after the fix |
+| Metal Detector, treasure chest loot | Distances and loot the game shows; no guide number to compare | read, no fault seen |
 | Fossil Excavator: next click, chance; profit | glacite-tunnels | right |
 | Fossil Muncher: today's fossil, forecast | glacite-tunnels, order of eight; "Probably" and "?" on a guess | right after the fix |
 | Fetchur: item of today, amount | commissions, all 12 days, start again on the 1st | right |
@@ -59,7 +61,8 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 | Zone gates "needs about 8:00" | rift, all six; Barrier Street and Colosseum left out on purpose | right |
 | Rift guide: next Timecharm and place | rift, all eight | right |
 | Enigma Souls: what a soul needs, which are open | rift, all 52 souls | right |
-| Timite aging, tools; Buttons; Hearts; Agaricus; Effigies | rift | right |
+| Timite aging, tools; Buttons; Hearts | rift | right |
+| Agaricus, Blood Effigies: when the next is ready | Learned or read in the game | read, no guide number to compare |
 | Ubik's Cube ready | rift, 2 hours | right |
 | McGrubber's Burgers left | rift, 12 s and 5% each, 5 in all | right |
 | Fairy Souls: left per island, ready for Tia, next backpack slot | fairy-souls, 295 souls, all 17 slots, 5 souls give 10 XP | right |
