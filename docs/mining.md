@@ -2014,7 +2014,7 @@ Settings under `mining.tunnel_gems.` apply immediately.
 - `show` defaults to `commission`, only wanted gems (#1118). Choose `all` to mark every gem.
   `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).
   The card can still guide you to distant veins. `recent_seconds` defaults
-  to 60 (0–600, zero disables the penalty).
+  to 180, the 3 minutes a Tunnel gem takes to come back (0–600, zero disables the penalty).
 - At 150 veins the hint says “List full”. To replace the list, clear or paste
   `learned`. Share that text with a friend to pass on recorded spots. It
   stores gem, inclusive bounds, anchor and count. Revisited blocks inside

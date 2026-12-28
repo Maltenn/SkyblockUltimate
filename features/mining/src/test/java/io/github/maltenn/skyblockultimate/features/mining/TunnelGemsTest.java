@@ -365,6 +365,21 @@ class TunnelGemsTest {
         assertEquals("Onyx", first());
     }
 
+    /** Tunnel gems come back after 3 minutes (glacite-tunnels.md): until then the mined vein is no place to go back to. */
+    @Test
+    void aMinedVeinStaysLastUntilItsGemsAreBack() {
+        mine(RED, 40);
+        for (int i = 0; i < 5; i++) mine(BLACK, i);
+        game.ticks(10);
+        feet = pos(12);
+        now = 150_000;
+        game.ticks(10);
+        assertEquals("Ruby", first());
+        now = 185_000;
+        game.ticks(10);
+        assertEquals("Onyx", first());
+    }
+
     @Test
     void saveThrottleFlushRestartReplaceAndClear() {
         mine(BLACK, 2);
