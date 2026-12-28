@@ -252,7 +252,7 @@ What to cut next is in [foraging.md](foraging.md).
 | Quest | Who and where | Do | Reward |
 | --- | --- | --- | --- |
 | Beginning of The End | Pearl Dealer, -505 101 -285 | Mine 1 End Stone, then stand in the Dragon's Nest when a dragon spawns | 100 Combat XP |
-| Lone Adventurer | -524.5 101 -275.5, later -588.5 22 -270.5 | Kill 5 Endermen; wear all 8 Ender Armor and equipment pieces; bring a Dragon Shortbow from Seers; reach Combat XVIII; wait a SkyBlock day | Right after the 5 Endermen: the Void Sword for 200,000 coins (you may say no; Rusty sells it later). At the end: a Dragon Shortbow of your own from the Pearl Dealer, a menu with your dragon stats |
+| Lone Adventurer | -524.5 101 -275.5, later -588.5 22 -270.5 | Kill 5 Endermen; wear all 8 Ender Armor and equipment pieces; bring a Dragon Shortbow from Seers; reach Combat XVIII; wait a SkyBlock day | Right after the 5 Endermen: the Void Sword for 200,000 coins (you may say no; Rusty sells it later). As soon as you bring the lost bow back: a Dragon Shortbow of your own from the Pearl Dealer, no Combat XVIII needed. At the end: a menu with your dragon stats |
 | End Race | Guber, -495 121 -242 | To -774 101 -299 and back: 3 minutes, 2 minutes, 80 seconds, **48 seconds**. No pearls; a Grappling Hook alone can do it | 8 Silent Pearls, Enderman Mask, Nope the Fish, **Pig's Foot** with +5 SkyBlock XP |
 | Dungeon Hub Races | Guildford, -19 86 4 | Three races, four rule sets, with or without the way back | Cat, Lynx and Cheetah Talisman, up to 432 Wither Essence |
 | Chicken Race | Gulliver, 68 105 33. Talk to Frosty first | Four checkpoints under 33, 52, 68 and 104 seconds | Red Gift, Gift Compass, **Frozen Chicken**, Jingle Bells with +5 SkyBlock XP |
