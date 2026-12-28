@@ -133,17 +133,27 @@ public final class Dock {
      *
      * @param rects resolved rectangles, changed in place; a card that takes no space has size zero
      * @param again resolves all placements anew with these cards already in place, for cards that hang on them
+     * @param force keeps the columns although cards that are not docked find no free place: when nothing else helps either
      * @return the cards that stand in one panel each, from top to bottom; null when the columns do not hold all cards
      *     without one on another, and {@code rects} is then as it was
      */
-    public static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again) {
-        List<List<Id>> runs = flow(rects, s, again, s.reserved(), false, s.reserved().isEmpty());
-        if (runs == null) {
-            float foot = s.screen().bottom() - 2 * CardFlow.MARGIN;
-            List<Rect> bars = s.reserved().stream().filter(r -> r.bottom() >= foot).toList();
-            runs = bars.size() == s.reserved().size() ? null : flow(rects, s, again, bars, true, false);
+    public static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, boolean force) {
+        if (force) {
+            return flow(rects, s, again, List.of(), true, false, true);
         }
-        return runs != null || s.reserved().isEmpty() ? runs : flow(rects, s, again, List.of(), true, true);
+        float foot = s.screen().bottom() - 2 * CardFlow.MARGIN;
+        List<Rect> bars = s.reserved().stream().filter(r -> r.bottom() >= foot).toList();
+        List<List<Rect>> avoid = s.reserved().isEmpty() ? List.of(List.of()) : List.of(s.reserved(), bars, List.of());
+        // First with every card in its column, then with the ones that do not fit wherever there is a gap.
+        for (boolean scatter : new boolean[] {false, true}) {
+            for (int i = 0; i < avoid.size(); i++) {
+                List<List<Id>> runs = flow(rects, s, again, avoid.get(i), i > 0 && !scatter, scatter, false);
+                if (runs != null) {
+                    return runs;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -152,7 +162,7 @@ public final class Dock {
      * @param last whether a card with no room in its column may stand anywhere else that is free
      */
     private static List<List<Id>> flow(Map<Id, Rect> rects, Scene s, UnaryOperator<Map<Id, Rect>> again, List<Rect> avoid,
-                                       boolean first, boolean last) {
+                                       boolean first, boolean last, boolean force) {
         Map<Id, Rect> before = new HashMap<>(rects);
         Set<Id> hangers = new HashSet<>();
         Map<Id, List<Id>> placedOn = new HashMap<>();
@@ -216,7 +226,7 @@ public final class Dock {
         if (!rest.isEmpty()) {
             CardFlow.flow(rects, s.order(), s.placements(), rest, first ? bars : Set.of(), s.loose(), s.fixed(), s.reserved(), s.hang(), s.screen());
         }
-        if (!left.isEmpty() && crowded(rects, s)) {
+        if (!force && (first || !left.isEmpty()) && crowded(rects, s)) {
             rects.putAll(before);
             return null;
         }
@@ -424,10 +434,13 @@ public final class Dock {
         return false;
     }
 
-    private static boolean crowded(Map<Id, Rect> rects, Scene s) {
+    /** Whether a card nobody placed lies on another one or on the scoreboard. */
+    public static boolean crowded(Map<Id, Rect> rects, Scene s) {
         List<Rect> all = new ArrayList<>();
+        List<Rect> ours = new ArrayList<>(); // of those, what the player placed or sized: two of these may overlap
         if (s.board() != null) {
             all.add(s.board());
+            ours.add(s.board());
         }
         for (Id id : s.order()) {
             Rect r = rects.get(id);
@@ -435,12 +448,16 @@ public final class Dock {
                 continue;
             }
             Rect at = PlacementResolver.clamp(r, s.screen());
+            boolean free = s.free().contains(id);
             for (Rect other : all) {
-                if (at.intersects(other)) {
+                if (at.intersects(other) && (free || !ours.contains(other))) {
                     return true;
                 }
             }
             all.add(at);
+            if (!free) {
+                ours.add(at);
+            }
         }
         return false;
     }

@@ -302,27 +302,10 @@ public final class HudEditor {
             }
         }
         if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas) || !ids.equals(resolvedIds)) {
-            Map<Id, Size> sizes = new LinkedHashMap<>();
-            for (Id id : ids) {
-                sizes.put(id, catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id));
-            }
-            Map<Id, Size> places = new LinkedHashMap<>(sizes);
-            places.keySet().removeIf(id -> !catalog.place(id).equals(id));
-            StandIns away = StandIns.of(places, id -> entry(id).placement(), catalog, this::placed).sharing(layout.cardScale());
-            standIns = away.placements();
-            Set<Id> empty = new HashSet<>(off);
-            standIns.keySet().forEach(id -> {
-                sizes.put(id, Size.ZERO);
-                empty.add(id);
-            });
-            dock(away, off, sizes);
-            stretchStacks(ids, off, sizes);
-            raw = PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout());
-            rects = new HashMap<>(raw);
             if (mode == Mode.MOVE || mode == Mode.RESIZE) {
-                hold();
-            } else {
-                flow(ids, away, sizes, empty);
+                layOut(ids, off, !heldDock.isEmpty(), false);
+            } else if (!layOut(ids, off, true, false) && !layOut(ids, off, false, false) && !layOut(ids, off, true, true)) {
+                layOut(ids, off, false, false);
             }
             resolvedRevision = layout.revision();
             screenChanged = false;
@@ -332,9 +315,40 @@ public final class HudEditor {
         return rects;
     }
 
+    /**
+     * Places every card.
+     *
+     * @param dock whether the columns are docked, where that is switched on
+     * @param force keeps the columns on a screen that is too full, as {@link Dock#flow} does
+     * @return whether it holds them all; without a docked card always true, as there is no other way
+     */
+    private boolean layOut(List<Id> ids, Set<Id> off, boolean dock, boolean force) {
+        Map<Id, Size> sizes = new LinkedHashMap<>();
+        for (Id id : ids) {
+            sizes.put(id, catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id));
+        }
+        Map<Id, Size> places = new LinkedHashMap<>(sizes);
+        places.keySet().removeIf(id -> !catalog.place(id).equals(id));
+        StandIns away = StandIns.of(places, id -> entry(id).placement(), catalog, this::placed).sharing(layout.cardScale());
+        standIns = away.placements();
+        Set<Id> empty = new HashSet<>(off);
+        standIns.keySet().forEach(id -> {
+            sizes.put(id, Size.ZERO);
+            empty.add(id);
+        });
+        dock(dock ? catalog.dock() : null, away, off, sizes);
+        stretchStacks(ids, off, sizes);
+        raw = PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout());
+        rects = new HashMap<>(raw);
+        if (mode == Mode.MOVE || mode == Mode.RESIZE) {
+            hold();
+            return true;
+        }
+        return flow(ids, away, sizes, empty, dock, force);
+    }
+
     /** Finds the cards of the docked columns, as on the HUD, and gives them the columns' widths. */
-    private void dock(StandIns away, Set<Id> off, Map<Id, Size> sizes) {
-        Dock.Widths widths = catalog.dock();
+    private void dock(Dock.Widths widths, StandIns away, Set<Id> off, Map<Id, Size> sizes) {
         docked = widths == null ? Map.of() : Dock.sides(away.order(), this::knownPlacement, id -> {
             if (CardFlow.docked(placementOf(id)) || id.value().startsWith("sbu.alert") || catalog.moves(id) != null
                     || board() == null && Dock.onBoard(placementOf(id))) {
@@ -414,7 +428,7 @@ public final class HudEditor {
     }
 
     /** Cards at their default spot make room, as on the HUD (round 8). */
-    private void flow(List<Id> ids, StandIns away, Map<Id, Size> sizes, Set<Id> empty) {
+    private boolean flow(List<Id> ids, StandIns away, Map<Id, Size> sizes, Set<Id> empty, boolean dock, boolean force) {
         Set<Id> free = new HashSet<>(away.untouched());
         Set<Id> bars = new HashSet<>();
         for (Id id : away.untouched()) {
@@ -437,12 +451,15 @@ public final class HudEditor {
                 * entry(id).placement().scale();
         List<Rect> fixed = keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList();
         List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
-        if (docked.isEmpty() || Dock.flow(rects, new Dock.Scene(away.order(), this::knownPlacement, docked,
+        Dock.Scene scene = new Dock.Scene(away.order(), this::knownPlacement, docked,
                 id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
-                fixed, kept, hang, board(), screen()),
-                known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout(), known)) == null) {
-            CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
+                fixed, kept, hang, board(), screen());
+        if (!docked.isEmpty()) {
+            return Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
+                    vanillaLayout(), known), force) != null;
         }
+        CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
+        return dock || !Dock.crowded(rects, scene);
     }
 
     /**

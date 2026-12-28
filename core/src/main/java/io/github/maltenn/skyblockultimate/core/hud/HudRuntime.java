@@ -1170,13 +1170,23 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             };
             List<Rect> fixed = keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList();
             List<Rect> kept = reserved.stream().map(space::toLayout).toList();
-            List<List<Id>> runs = docked.isEmpty() ? null : Dock.flow(rects, new Dock.Scene(settled, this::placementOf, docked,
+            Dock.Scene scene = new Dock.Scene(settled, this::placementOf, docked,
                     id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed, kept, hang,
-                    board == null ? null : space.toLayout(board), screen),
-                    known -> PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla, known));
+                    board == null ? null : space.toLayout(board), screen);
+            java.util.function.UnaryOperator<Map<Id, Rect>> again =
+                    known -> PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla, known);
+            List<List<Id>> runs = docked.isEmpty() ? null : Dock.flow(rects, scene, again, false);
             if (runs == null) {
+                Map<Id, Rect> columns = docked.isEmpty() ? null : new HashMap<>(rects);
                 CardFlow.flow(rects, settled, this::placementOf, free, bars, loose, fixed, kept, hang, screen);
-            } else {
+                if (columns != null && Dock.crowded(rects, scene)) {
+                    runs = Dock.flow(columns, scene, again, true); // it is full either way: then in good order
+                    if (runs != null) {
+                        rects.putAll(columns);
+                    }
+                }
+            }
+            if (runs != null) {
                 for (List<Id> run : runs) {
                     List<Slot> members = new ArrayList<>(run.size());
                     for (Id id : run) {
