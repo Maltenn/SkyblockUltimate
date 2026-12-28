@@ -307,6 +307,16 @@ final class VisitorStockBook {
         return (order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(-1);
     }
 
+    /**
+     * Where nothing can be bought, everything is made from raw items. NPC prices only choose between two ways to the
+     * same thing, so that wheat stays wheat and is not taken out of Hay Bales. They are no costs, so the plan has none.
+     */
+    private static RecipePlan harvest(Recipes recipes, String key, long count, Map<String, Long> stock, Prices prices, int depth) {
+        var plan = RecipePlan.plan(recipes, key, count, stock, id -> id.equals(key) || id.startsWith("ENCHANTED_") ? -1
+                : prices.npcSell(id).orElse(-1), depth);
+        return new RecipePlan(plan.crafts(), plan.rawMissing(), plan.reserved(), -1, plan.rawMissing().isEmpty() ? 0 : -1);
+    }
+
     private static long add(long a, long b) {
         return Long.MAX_VALUE - a < b ? Long.MAX_VALUE : a + b;
     }
@@ -325,8 +335,8 @@ final class VisitorStockBook {
                     continue;
                 }
                 String key = prices.idForName(row.name).orElse(byName(row.name));
-                var plan = RecipePlan.plan(recipes, key, row.missing(), stock,
-                        id -> cost(prices, id, input.order), input.depth);
+                var plan = prices.valuation() == Valuation.NPC ? harvest(recipes, key, row.missing(), stock, prices, input.depth)
+                        : RecipePlan.plan(recipes, key, row.missing(), stock, id -> cost(prices, id, input.order), input.depth);
                 plan.reserved().forEach((id, count) -> stock.merge(id, -count, Long::sum));
                 plan.rawMissing().forEach((id, count) -> raw.merge(id.equals(key) ? row.name
                         : prices.nameForId(id).orElse(id.replace('_', ' ')), count, VisitorStockBook::add));
