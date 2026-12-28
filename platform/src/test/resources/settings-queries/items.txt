@@ -120,6 +120,7 @@ inferno minion fuel cost > items.inferno_minion
 inferno minion profit > items.inferno_minion
 hide recipe book > items.inventory_tidy
 remove green book button > items.inventory_tidy
+hide 2x2 crafting grid > items.inventory_tidy
 wardrobe numbers > items.loadouts
 which loadout am i wearing > items.loadouts
 why are items dark in my inventory > items.menu_focus

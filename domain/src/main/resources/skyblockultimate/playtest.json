@@ -1751,10 +1751,12 @@
             "Open the recipe book in your inventory, close the screen",
             "Turn on items.inventory_tidy, open the inventory",
             "Move, split and shift-click a few items",
+            "Turn on Hide the 2x2 crafting grid there and open the inventory again",
             "Go to /lobby and open the inventory again"
           ],
           "judge": [
             "No recipe book and no button on SkyBlock",
+            "No crafting grid either, and no item was lost",
             "The inventory is centred, panels beside it fit",
             "In the lobby the recipe book is open as before"
           ],

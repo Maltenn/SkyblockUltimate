@@ -4,11 +4,13 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryParts.Part;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.Slot;
 import org.slf4j.LoggerFactory;
 
 /** Client thread only. The book must see the same preference at init and on every tick. */
@@ -24,6 +26,10 @@ public final class InventoryPartsHook {
         boolean sbu$typing();
     }
 
+    /** On the game's slots: they can be switched off. */
+    public interface SlotApplied {
+    }
+
     public static final class Snapshot {
         private final Set<Part> parts;
         private boolean masked;
@@ -33,8 +39,13 @@ public final class InventoryPartsHook {
         }
     }
 
+    /** The player's own menu holds the result in slot 0 and the grid in slots 1 to 4. */
+    private static final int RESULT_AND_GRID = 4;
+
     private static InventoryPartRegistry registry;
     private static Set<Part> current = Set.of();
+    /** Asked for every slot in every frame, so it is one field. */
+    private static boolean grid;
     private static boolean failed;
 
     private InventoryPartsHook() {}
@@ -55,7 +66,10 @@ public final class InventoryPartsHook {
         try {
             boolean ready = available();
             service.report(Part.RECIPE_BOOK, ready);
+            boolean slots = ready && SlotApplied.class.isAssignableFrom(Slot.class);
+            service.report(Part.CRAFTING_GRID, slots);
             current = ready && onSkyblock && client.level != null ? service.current() : Set.of();
+            grid = slots && current.contains(Part.CRAFTING_GRID);
         } catch (RuntimeException | LinkageError | AssertionError error) {
             fail(error);
         }
@@ -104,11 +118,38 @@ public final class InventoryPartsHook {
         }
     }
 
+    /**
+     * Whether this slot belongs to a crafting grid that is hidden right now. Read from the slots themselves each time,
+     * so nothing that lands in the grid stays out of reach for even a frame.
+     */
+    public static boolean hides(Slot slot) {
+        if (!grid || slot.index > RESULT_AND_GRID) return false;
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (!client.isSameThread() || !(client.gui.screen() instanceof InventoryScreen screen)) return false;
+            var slots = screen.getMenu().slots;
+            if (slots.get(slot.index) != slot || ((ScreenAccess) screen).sbu$book().isVisible()) return false;
+            for (int i = 0; i <= RESULT_AND_GRID; i++) {
+                if (slots.get(i).hasItem()) return false;
+            }
+            return true;
+        } catch (RuntimeException | LinkageError | AssertionError error) {
+            fail(error);
+            return false;
+        }
+    }
+
+    /** Whether the grid's frame, arrow and title go too: only when its slots really are switched off. */
+    public static boolean gridHidden(Screen screen) {
+        return grid && screen instanceof InventoryScreen inventory && !inventory.getMenu().slots.get(1).isActive();
+    }
+
     private static void fail(Throwable error) {
         if (failed) return;
         failed = true;
         current = Set.of();
+        grid = false;
         LoggerFactory.getLogger(InventoryPartsHook.class).warn("Using vanilla inventory after {}", error.toString());
-        if (registry != null) registry.report(Part.RECIPE_BOOK, false);
+        if (registry != null) for (Part part : Part.values()) registry.report(part, false);
     }
 }

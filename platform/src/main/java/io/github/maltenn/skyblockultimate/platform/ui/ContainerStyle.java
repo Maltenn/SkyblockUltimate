@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import java.util.ArrayList;
@@ -482,7 +483,7 @@ public final class ContainerStyle {
             if (screen instanceof InventoryScreen) {
                 // Where the vanilla texture framed the player model and the crafting arrow.
                 ContainerLook.recess(painter, theme, left + 26, top + 8, 49, 70);
-                ContainerLook.arrow(painter, theme, left + 135, top + 30, 14, 13);
+                if (!InventoryPartsHook.gridHidden(screen)) ContainerLook.arrow(painter, theme, left + 135, top + 30, 14, 13);
             }
             for (Map.Entry<SlotWidget, Entry> e : plan.entrySet()) {
                 SlotWidget widget = e.getKey();

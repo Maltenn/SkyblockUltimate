@@ -120,6 +120,7 @@
     "PlayerTabOverlayAccessor",
     "PlayerTabOverlayMixin",
     "SkyFlashMixin",
+    "SlotActiveMixin",
     "SlotWidgetMixin",
     "SoundManagerMixin",
     "SoundLevelMixin",

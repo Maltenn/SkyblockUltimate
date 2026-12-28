@@ -4838,6 +4838,11 @@ the inventory reads the player's saved choice. If the book stays open, its butto
 `items.inventory_tidy.enabled` defaults off. With it enabled, `items.inventory_tidy.recipe_book`
 defaults on and hides both the book and the button.
 
+`items.inventory_tidy.crafting_grid` defaults off (Marc, 2026-12-28). It hides the 2×2 crafting grid with its result,
+arrow and title. The hidden slots do not exist for the game's screen: no click, drag, hotbar key, tooltip or keyboard focus
+reaches them. The slots themselves are read each time, so the grid is back at once while anything lies in it, whoever put it
+there, and while the recipe book is open, which fills it. The crafting table and SkyBlock's own crafting menu stay as they are.
+
 ### Values and triggers
 
 `items.inventory_tidy_active` is true when hiding is requested. `items.inventory_tidy_available`
@@ -4847,12 +4852,8 @@ No trigger.
 ### Not verified yet
 
 Check whether Hypixel resets the saved preference on join or warp. Check the centred
-layout and side panels with REI, JEI and Skyblocker installed.
-
-### Not done yet
-
-Skysoft can also hide the 2×2 crafting grid. We are behind there. The grid and all slots
-stay unchanged.
+layout and side panels with REI, JEI and Skyblocker installed. A resource pack that paints the
+strip under the grid would show that strip twice where the grid was, in the vanilla look only.
 
 ## Fame rank (#874, `items.fame`)
 
