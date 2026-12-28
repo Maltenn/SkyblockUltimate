@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 /** Skyblocker KuudraProfileData and ChestValue, Odin and NEU amounts. Odin coins assume
- * a discount, the wiki lists higher Barbarian amounts. Gates are wiki estimates only. */
+ * a discount, the wiki lists higher Barbarian amounts. Gates are the titles of the faction. */
 enum KeyTier {
     BASIC("Basic", 200_000, 2, 0),
     HOT("Hot", 400_000, 4, 1_000),
