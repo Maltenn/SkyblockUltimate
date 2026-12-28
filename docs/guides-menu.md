@@ -12,7 +12,7 @@ setup tour names the command too. Part of the free mod ([client.md](client.md) s
 | Unlock the Garden | 9 | [garden.md](game/guides/garden.md), [islands-and-travel-scrolls.md](game/guides/islands-and-travel-scrolls.md) |
 | Your first Dungeon | 9 | [dungeons.md](game/guides/dungeons.md) |
 | Hub Fairy Souls | 6 | [fairy-souls.md](game/guides/fairy-souls.md) |
-| Your first Slayer quest | 11 | [slayers.md](game/guides/slayers.md), [first-day.md](game/guides/first-day.md) |
+| Your first Slayer quest | 10 | [slayers.md](game/guides/slayers.md), [first-day.md](game/guides/first-day.md) |
 | Start the Crimson Isle | 13 | [crimson-isle.md](game/guides/crimson-isle.md) |
 | Your first Kuudra run | 11 | [kuudra.md](game/guides/kuudra.md) |
 | The Rift's Timecharms | 13 | [rift.md](game/guides/rift.md) |

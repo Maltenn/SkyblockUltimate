@@ -458,17 +458,10 @@
           "source": "slayers.md#before-the-first-quest"
         },
         {
-          "id": "ike",
-          "title": "Talk to Ike",
-          "text": ["Talk to Michael beside him first", "Ike pays Combat XP for each new mob type", "Launch pad behind the Graveyard, Combat I"],
-          "at": {"island": "spiders_den", "kind": "npc", "name": "Ike"},
-          "done": {"type": "npc", "name": "Ike"},
-          "source": "first-day.md#3-ike-and-the-mob-types-combat-viii-on-the-first-day"
-        },
-        {
           "id": "combat_5",
           "title": "Reach Combat V",
-          "text": ["Needed for every Tier II", "Five new mob types get you past it", "Claim each one with /mobtypes"],
+          "text": ["Needed for every Tier II", "Ike pays Combat XP for new mob types", "See Michael first, claim with /mobtypes"],
+          "at": {"island": "spiders_den", "kind": "npc", "name": "Ike"},
           "done": {"type": "skill", "name": "Combat", "amount": 5},
           "source": "slayers.md#the-short-version"
         },

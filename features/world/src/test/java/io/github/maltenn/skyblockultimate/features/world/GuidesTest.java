@@ -374,9 +374,9 @@ class GuidesTest {
         warp("hub", 1);
         assertEquals("Kill the boss", step());
         chat("  SLAYER QUEST COMPLETE!");
-        assertEquals("Talk to Ike", step());
+        assertEquals("Reach Combat V", step());
         chat("  SLAYER QUEST COMPLETE!");
-        assertEquals("Talk to Ike", step());
+        assertEquals("Reach Combat V", step());
     }
 
     @Test
@@ -388,9 +388,21 @@ class GuidesTest {
         assertEquals("Kill zombies", step());
         sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
         chat("  NICE! SLAYER BOSS SLAIN!");
-        assertEquals("Talk to Ike", step());
-        chat("[NPC] Ike: Hello!");
         assertEquals("Reach Combat V", step());
+        assertEquals("Spiders Den", card().orElseThrow().place(), "Ike is where the levels come from");
+    }
+
+    /** Ike is the way to Combat V, so a player who is past it is not sent to him. */
+    @Test
+    void whoIsPastCombatFiveIsNotSentToIke() {
+        tab("Info", "Area: Hub", "Skills:", " Combat 14: 50%");
+        type("first slayer");
+        chat("[NPC] Bartender: Hello!");
+        menu("Slayer");
+        chat("  SLAYER QUEST STARTED!");
+        sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
+        chat("  NICE! SLAYER BOSS SLAIN!");
+        assertEquals("Do Revenant Horror II", step());
     }
 
     @Test
