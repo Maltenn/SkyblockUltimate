@@ -72,7 +72,7 @@ class SettingsStoreTest {
         assertFalse(store.isStored(SECONDS), "it is read so, not written");
         assertFalse(store.isChanged(SECONDS), "and no change of the player's");
         assertEquals("compact", store.get(STYLE), "the look says nothing of it");
-        assertEquals("{\"_version\":1,\"appearance.look\":\"plain\"}", store.toJson());
+        assertEquals("{\"_version\":1,\"_defaults\":1,\"appearance.look\":\"plain\"}", store.toJson());
     }
 
     @Test
