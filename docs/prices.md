@@ -3367,7 +3367,7 @@ The feature is SAFE and on by default. It never clicks, collects or sends comman
 **Next tier.** The panel shows what the next faster tier costs, what it adds a day and after how long it has paid for
 itself. Many tiers only add storage, so at tier V it names VII with the cost of both: `Tier VII 12.4k · +310/day`, `Pays back in ~40 days` (yellow over a year). All materials count at their price, also
 those you hold, because you could sell them. The price source is the Minion helper's. The gain is the coins per hour
-of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
+of this minion, with its fuel and upgrades, times the faster tier speed. For the payback of a tier, of one more minion and of the bucket that income counts after the Bazaar tax (or the Auction House fees for what only sells there; nothing comes off NPC prices), while the **Coins** row stays at the price; the card then says **Payback after tax**. Derpy's double output is left out because it
 ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
 one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
 example) there is nothing. **Add Lava Bucket** shows what an Enchanted Lava Bucket (25% of the tier's own speed, for good) adds a day

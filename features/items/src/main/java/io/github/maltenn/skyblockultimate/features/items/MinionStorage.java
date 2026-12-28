@@ -9,8 +9,11 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -158,6 +161,11 @@ public final class MinionStorage implements Feature {
         }
         for (var perk : List.of(TURBO, MOAR_SKILLZ)) {
             context.own(values.observe(perk, ignored -> {
+                if (menu != null) refresh();
+            }));
+        }
+        for (var tax : List.of(BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
+            context.own(values.observe(tax, ignored -> {
                 if (menu != null) refresh();
             }));
         }
@@ -318,6 +326,18 @@ public final class MinionStorage implements Feature {
         return price.isPresent() ? price : prices.lowestBin(id);
     }
 
+    /** What one brings once it is sold. A payback decides, so the Bazaar's tax or the Auction House's fees come off. */
+    private OptionalDouble netPrice(String id) {
+        var price = unitPrice(id);
+        String source = settings.get(PRICE);
+        if (price.isEmpty() || source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
+            return price;
+        }
+        var fees = SaleFees.of(values);
+        boolean bazaar = (source.equals("bazaar_buy") ? prices.bazaarBuy(id) : prices.bazaarSell(id)).isPresent();
+        return OptionalDouble.of(bazaar ? fees.afterBazaar(price.getAsDouble()) : fees.afterBin(price.getAsDouble()));
+    }
+
     private Optional<MinionPayback> payback(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,
                                             boolean turbo) {
         if (!settings.get(PAYBACK) || coinsPerHour.isEmpty()) return Optional.empty();
@@ -434,7 +454,11 @@ public final class MinionStorage implements Feature {
             items.clear();
         }
         output.coinsPerHour().ifPresentOrElse(coins::set, coins::clear);
-        var next = table.flatMap(m -> payback(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo));
+        // The Coins row counts the items at their price. What decides (a tier, a bucket) counts what a sale leaves.
+        var net = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
+                ? ignored -> OptionalDouble.empty() : this::netPrice, main, units).with(others, this::netPrice).coinsPerHour();
+        boolean taxed = net.isPresent() && net.getAsDouble() < output.coinsPerHour().orElse(0);
+        var next = table.flatMap(m -> payback(m, net, shown.actionSeconds().orElse(0), turbo));
         next.map(MinionPayback::days).filter(OptionalDouble::isPresent)
                 .ifPresentOrElse(d -> payback.set(d.getAsDouble()), payback::clear);
         if (reading.full()) minutes.set(0L);
@@ -451,7 +475,7 @@ public final class MinionStorage implements Feature {
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
                             .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
                             mainRate.isEmpty(), mainItems, next,
-                            table.flatMap(m -> fuel(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo)))));
+                            table.flatMap(m -> fuel(m, net, shown.actionSeconds().orElse(0), turbo)), taxed)));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {
