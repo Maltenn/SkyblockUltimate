@@ -22,8 +22,10 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 1. **Looks.** Overhaul, Lite and Vanilla side by side, the same small scene in each. **Use** takes the
    look and is done. **Customize** beside it has one small window in which a card changes design every
    few seconds; no glow, no badge. A player with their own mix is offered **Keep mine** first.
-2. **The tour.** Eleven parts: Text, Chat, Scoreboard, HUD cards, Inventory (on screen while playing, off until picked), Health and mana, Item tooltips, Menus,
-   Pause menu, Motion, Sounds (keys to press and hear them). The game screen fills the left with a sample SkyBlock moment, drawn by the real
+2. **The tour.** Sixteen parts: Text (font, edge, six colors), Chat, Scoreboard, Tab list, HUD cards (with the holiday
+   edges), Inventory (on screen while playing, off until picked), Bars and hotbar (with the XP bar), Boss bars and notices
+   (with the new level and the best hit), Item tooltips, Menus, Pause menu, Showing the way (guide line, and the next step
+   in a dungeon), Title and settings, Motion, Sounds (keys to press and hear them), Color-blind colors. The game screen fills the left with a sample SkyBlock moment, drawn by the real
    painters from the real settings; the part's own pieces stay lit and the rest is dimmed. The controls
    are in a panel at the right.
    - Pointing at an option tries it on the sample at once; only a click keeps it. Nothing tried on is
@@ -31,9 +33,18 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
    - **Hold to compare** shows what the part had at the start; **Reset** puts it back.
    - Every part starts on what the look has, so Next never changes anything. The squares at the top
      jump to any part and **Finish** works everywhere.
+   - A design also switches on the area it needs (our tab list, boss bars, title screen, the notices); **Vanilla** switches
+     that area off. So no option is ever greyed out for a reason the player cannot see.
+   - A slider moves in its steps and also stops at the value the look came with (Overhaul's cards are 71 % solid, Lite's 73 %).
+   - The options of the tab list, boss bars and notices are small drawings, as the real thing would be unreadable at that
+     size. The stage shows the real painters, also while an option is only pointed at.
+   - Boss bars and notices play in a loop: the new level, then the best hit. What was just picked plays at once.
    - Keyboard: up and down pick a control, left and right change it, C compares, Enter and Tab go on,
      Backspace goes back, Escape leaves. The narrator reads the control in use.
-3. **All set.** The whole sample lit, a button to the HUD editor, **Save or share it** (section 9), and
+3. **How much to show**, for a new player only: Minimal, Balanced or Everything ([settings-presets.md](settings-presets.md)).
+   Everything is on already, and Next writes nothing. New means the setup was never seen here and the preset is Everything;
+   whoever opens the tour again to change their style is not asked. It is no part of a look or a code.
+4. **All set.** The whole sample lit, a button to the HUD editor, **Save or share it** (section 9), and
    the three commands.
 
 **The three presets** (`presets/appearance.json`), paired from Marc's review rounds 8 to 14:
@@ -48,6 +59,12 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Item tooltips | Overhaul box, embers, best enchantments | Lite box, no effect, best enchantments | the game's box, no effect, all enchantments |
 | Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory too, NPC box | the game's |
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
+| XP bar, hotbar | matching, slab | the game's, slab | the game's |
+| Tab list, boss bars | two halves, name above | two halves, the game's | the game's |
+| New level, best hit | lift, heavy | lift, heavy | off |
+| Title screen, settings rows | left column, branch | left column, branch | the game's, branch |
+| Small notices, holiday edges | off | off | off |
+| Guide line | dots | dots | dots |
 | Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
 
 **Adding an option:** give it a real setting, add the setting to `Looks.known()` (when a look sets it)
@@ -59,8 +76,17 @@ Then add it to the share codes and to the launcher (section 9, "Adding a setting
 `./gradlew :platform:runClientGameTest -PsbuSetup` clicks through all of it with the real mouse and
 keys and takes a picture of every page in every look, and at GUI scale 2, 3 and 6.
 
-**One design each, no choice yet:** tab list, title screen, boss bars, pop-ups and settings rows. They
-join the tour when a second design of one is built.
+**What belongs to the player, not to the style:** the color-blind colors (`appearance.style.safe_colors`), reduced motion,
+the sounds, the inventory on screen and the dungeon step (`dungeons.copilot.style`, a feature's own setting). The tour offers
+them, but no look and no code holds them, and the launcher leaves them to the game.
+
+**Not in the tour:** the screen between islands (`appearance.style.warp_screen`) and the collection log's banner
+(`everyday.collection_log.banner_look`). Both follow the look unless picked in the settings.
+
+**A look that grows.** Picking a look writes its values. A player who picked Lite or Vanilla before a setting existed has
+nothing stored for it and would get Overhaul's default. So the settings store has a layer under the player's own values
+(`SettingsStore.looks`, filled by `Looks.underlay` before the settings load): what the chosen look says counts wherever nothing
+is stored. It writes nothing, and every value of the player's own wins. A new look value needs no migration of its own.
 
 ## 1. The flow
 
@@ -210,13 +236,14 @@ color-blind safe colors, nor the inventory on screen (Tour part Inventory): thos
 Never reorder, remove or narrow an entry, and only append to `values`, or old codes change meaning.
 Leave spare bits for a choice that can grow. Then copy the file to `launcher/ui/style/style-builder.json`, and
 update `launcher/ui/style/looks.json` with the codes of the three looks (`LooksTest` prints the
-expected ones). `LooksTest` fails when the tour offers a setting the table lacks, and holds fixed
+expected ones), and add a code of the whole new table to `style-codes.json`. A value the table does not know is
+written as the table's first, so a style can always be written; a new accent still needs its place in `values`. `LooksTest` fails when the tour offers a setting the table lacks, and holds fixed
 codes that must keep reading the same (`platform/src/test/resources/style-codes.json`).
 
 ### Launcher
 
 The hub has a **Look** button: the three looks side by side, the saved styles, a box for a code, then
-the same tour (without Sounds, which need the game). `launcher/ui/style/`: `style.js` (the codec and
+the same tour (without Sounds, which need the game, and without what belongs to the player, see section 0). `launcher/ui/style/`: `style.js` (the codec and
 the tour's rules, a second implementation tested against the same fixed codes), `scene.js` (the
 sample screen, drawn in HTML), `look.js` (the page). The pictures are close drawings, not the mod's
 painters, so a design changed in the mod is changed in `scene.js` too.

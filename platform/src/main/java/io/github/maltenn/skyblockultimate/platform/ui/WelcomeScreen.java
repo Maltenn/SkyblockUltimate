@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
+import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
@@ -55,7 +56,8 @@ import org.slf4j.LoggerFactory;
  * on: use the look as it is, or Customize. Customizing walks through the look one part at a time
  * ({@link StyleCatalog}): the options stand on the right, and the rest of the screen is a SkyBlock
  * moment ({@link TourStage}) that wears whatever the player points at. Pointing tries an option on, a
- * click keeps it, holding Compare shows the look the player started from.
+ * click keeps it, holding Compare shows the look the player started from. A new player is also asked how much
+ * the mod shows ({@link Presets}); Everything is on already, so going past it changes nothing.
  *
  * <p>Opens once, the first time the player is in a world ({@link Looks#WELCOME_SEEN}), and again
  * from the settings screen's Tour button or {@code /sbu tour}. Escape closes it at any step with
@@ -89,6 +91,8 @@ public final class WelcomeScreen extends SheetScreen {
     private final AlphaPainter fade = new AlphaPainter();
     private final AlphaPainter sheetFade = new AlphaPainter();
     private final Rect[] columns = new Rect[Looks.LEVELS.size()];
+    /** Nobody chose anything here yet: only then the preset is asked for, as the page before the last. */
+    private final boolean newcomer;
     private int step;
     private String look;
     private String previousLook;
@@ -112,24 +116,26 @@ public final class WelcomeScreen extends SheetScreen {
         refresh();
         this.stage = new TourStage(host);
         this.panel = new TourPanel(settings, known, stage, this::sound);
+        this.newcomer = !settings.get(Looks.WELCOME_SEEN)
+                && host.kernel().presets().global().equals(Presets.EVERYTHING);
         settings.set(Looks.WELCOME_SEEN, true);
     }
 
     // ---- for the game test ----------------------------------------------------------------------
 
-    /** The current page: 0 the looks, then one per part, then the last page. */
+    /** The current page: 0 the looks, then one per part, for a new player the preset, then the last page. */
     public int step() {
         return step;
     }
 
     /** How many pages there are. */
     public int steps() {
-        return parts.size() + 2;
+        return parts.size() + (newcomer ? 3 : 2);
     }
 
-    /** The part a page is about, "look" for the first page and "done" for the last. */
+    /** The part a page is about, "look" for the first page, "preset" for the preset and "done" for the last. */
     public String part() {
-        return step == LOOK_STEP ? "look" : step > parts.size() ? "done" : parts.get(step - 1).id();
+        return step == LOOK_STEP ? "look" : onPart() ? parts.get(step - 1).id() : onPreset() ? "preset" : "done";
     }
 
     /** The look shown. */
@@ -169,7 +175,7 @@ public final class WelcomeScreen extends SheetScreen {
             refresh();
             panelAt = Double.NaN;
         } else if (step <= parts.size()) {
-            panel.show(parts.get(step - 1));
+            panel.show(parts.get(step - 1), partStart());
         }
         click(1.0f);
     }
@@ -211,8 +217,9 @@ public final class WelcomeScreen extends SheetScreen {
         panelAt = host.clock().now();
     }
 
+    /** Past the parts: to the last page, for a new player over the preset. */
     private void use() {
-        go(steps() - 1);
+        go(parts.size() + 1);
     }
 
     private void customize() {
@@ -625,11 +632,13 @@ public final class WelcomeScreen extends SheetScreen {
         out.grain(r.x(), r.y(), r.width(), r.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
         float x = r.x() + PANEL_PAD;
         float w = r.width() - 2 * PANEL_PAD;
-        boolean last = step > parts.size();
-        String name = last ? "All set" : parts.get(step - 1).name();
+        boolean last = step == steps() - 1;
+        boolean part = onPart();
+        String name = last ? "All set" : part ? parts.get(step - 1).name() : "How much to show";
         String under = progress(out, theme, x, r.y() + 25, w);
         String pointed = comparing ? "Before" : under;
-        out.text(pointed == null ? name : pointed, x, r.y() + 8, TextStyle.TITLE,
+        String title = pointed == null ? name : pointed;
+        out.text(title, x, r.y() + 8, measure.width(title, TextStyle.TITLE) > w ? TextStyle.CARD_TITLE : TextStyle.TITLE,
                 theme.color(pointed == null ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         float turned = EASE.apply(progress(stepAt, Motion.PAGE_MS));
         Painter content = fade.wrap(out, turned);
@@ -638,25 +647,30 @@ public final class WelcomeScreen extends SheetScreen {
         Map<String, JsonElement> tried = Map.of();
         if (last) {
             done(content, theme, x, r.y() + 40, w, foot - 4);
+        } else if (!part) {
+            presets(content, theme, x, r.y() + 38, w, foot - 6);
         } else {
             Rect controls = new Rect(x, r.y() + 36, w, foot - 22 - (r.y() + 36));
             // While the start is held up for comparison the controls keep showing the player's own.
             tried = panel.draw(content, base, graphics, theme, controls, comparing ? -1 : (float) mouseX, (float) mouseY);
         }
         content.popTransform();
-        if (!last) {
+        if (part) {
             tools(out, theme, x, foot - 18, w);
         }
         button(out, theme, "Back", "back", new Rect(x, foot, 42, 20), false, () -> go(step - 1));
         if (last) {
             button(out, theme, "Play", "next", new Rect(x + 46, foot, w - 46, 20), true, this::onClose);
         } else {
-            float finish = Math.round(measure.width("Finish", TextStyle.MEDIUM)) + 14;
-            button(out, theme, "Finish", "finish", new Rect(x + 46, foot, finish, 20), false, () -> go(steps() - 1));
+            boolean finishes = part;
+            float finish = !finishes ? -4 : Math.round(measure.width("Finish", TextStyle.MEDIUM)) + 14;
+            if (finishes) {
+                button(out, theme, "Finish", "finish", new Rect(x + 46, foot, finish, 20), false, this::use);
+            }
             button(out, theme, "Next", "next", new Rect(x + 50 + finish, foot, w - 50 - finish, 20), true, () -> go(step + 1));
         }
         base.popTransform();
-        if (!last) {
+        if (part) {
             present(comparing ? partStart() : tried);
         }
     }
@@ -724,10 +738,54 @@ public final class WelcomeScreen extends SheetScreen {
         }
     }
 
+    private static final Map<String, String[]> PRESETS = Map.of(
+            Presets.MINIMAL, new String[] {"Minimal", "Only what you would miss"},
+            Presets.BALANCED, new String[] {"Balanced", "The most useful things"},
+            Presets.EVERYTHING, new String[] {"Everything", "All we have, area by area"});
+
+    /** How much the mod shows; only a click or an arrow key writes something. */
+    private void presets(Painter out, Theme theme, float x, float y, float w, float foot) {
+        String now = host.kernel().presets().global();
+        float tall = Math.clamp((foot - 14 - y) / Presets.LEVELS.size() - 5, 14, 32);
+        for (String level : Presets.LEVELS.reversed()) {
+            String[] words = PRESETS.get(level);
+            Rect r = new Rect(x, y, w, Math.round(tall));
+            boolean on = level.equals(now);
+            boolean hover = over(r);
+            out.strokeRect(r.x() - 1, r.y() - 1, r.width() + 2, r.height() + 2, 1, 0,
+                    theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.PIXEL_OUTLINE));
+            Surfaces.fill(out, theme, on ? Surfaces.Kind.SELECTED : Surfaces.Kind.SUNKEN, r.x(), r.y(), r.width(), r.height(), 0,
+                    theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+            boolean two = tall >= 26;
+            out.text(words[0], x + 7, y + (two ? 5 : Math.round(tall / 2) - 5), TextStyle.MEDIUM,
+                    theme.color(on ? ThemeTokens.ACCENT_TEXT : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.NONE);
+            if (two) {
+                out.text(words[1], x + 7, y + 18, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            }
+            hits.add(new Hit(r, () -> preset(level), words[0]));
+            y += Math.round(tall) + 5;
+        }
+        if (y + 9 <= foot) {
+            out.text("Later: /sbu settings", x, y + 1, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+        }
+    }
+
+    private void preset(String level) {
+        if (!level.equals(host.kernel().presets().global())) {
+            host.kernel().presets().pick(level);
+            click(1.0f);
+        }
+    }
+
     // ---- input ----------------------------------------------------------------------------------
 
     private boolean onPart() {
         return step > LOOK_STEP && step <= parts.size();
+    }
+
+    private boolean onPreset() {
+        return newcomer && step == parts.size() + 1;
     }
 
     @Override
@@ -791,7 +849,7 @@ public final class WelcomeScreen extends SheetScreen {
         }
         switch (key) {
             case ENTER, SPACE -> {
-                if (onPart()) {
+                if (step < steps() - 1) {
                     go(step + 1);
                 } else {
                     onClose();
@@ -800,6 +858,12 @@ public final class WelcomeScreen extends SheetScreen {
             case BACKSPACE, PAGE_UP -> go(step - 1);
             case TAB, PAGE_DOWN -> go(step + 1);
             case UP, DOWN, LEFT, RIGHT, C -> {
+                if (onPreset() && (key == Key.UP || key == Key.DOWN)) {
+                    // Everything stands on top.
+                    int at = Presets.LEVELS.indexOf(host.kernel().presets().global()) + (key == Key.UP ? 1 : -1);
+                    preset(Presets.LEVELS.get(Math.clamp(at, 0, Presets.LEVELS.size() - 1)));
+                    return true;
+                }
                 if (!onPart()) {
                     return super.keyPressed(event);
                 }
@@ -834,6 +898,8 @@ public final class WelcomeScreen extends SheetScreen {
                         + " Left and right arrows switch looks. Tab moves between Use and Customize. Enter picks."
                 : onPart() ? parts.get(step - 1).name() + ", part " + step + " of " + parts.size() + ". " + panel.spoken()
                         + ". Up and down choose a setting, left and right change it, Enter goes on."
+                : onPreset() ? "How much to show: " + PRESETS.get(host.kernel().presets().global())[0]
+                        + ". Up and down choose, Enter goes on."
                 : "You're set. Press Enter to play.";
         output.add(NarratedElementType.HINT, Component.literal(hint));
     }

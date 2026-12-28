@@ -139,6 +139,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.WarpWipe;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
@@ -354,6 +355,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     recentProblems.add("settings", "persistence", problem);
                     LOG.warn("Skyblock Ultimate: {}", problem);
                 });
+        Looks.underlay(kernel.settings());
         SettingsPersistence.LoadResult loaded = settingsFile.load();
         LOG.info("Skyblock Ultimate settings: {}", loaded);
         // Whoever has a settings file or a HUD of their own keeps what they see; only a new player starts on Everything.

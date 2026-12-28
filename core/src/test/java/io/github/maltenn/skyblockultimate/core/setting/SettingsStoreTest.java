@@ -55,6 +55,67 @@ class SettingsStoreTest {
         store = new SettingsStore(thread);
     }
 
+    private static final Setting<String> LOOK = Setting.choice("appearance.look", "full", "full", "plain", "bare");
+
+    private void looks() {
+        store.looks(LOOK, java.util.Map.of("plain", java.util.Map.of("garden.timer.sound", new com.google.gson.JsonPrimitive(false),
+                "garden.timer.seconds", new com.google.gson.JsonPrimitive(45)), "full", java.util.Map.of()), Runnable::run);
+    }
+
+    /** Whoever chose a look in an older version has nothing stored for what it got since. */
+    @Test
+    void aSettingNewerThanTheChosenLookReadsAsThatLookHasIt() {
+        looks();
+        store.loadJson("{\"_version\":1,\"appearance.look\":\"plain\"}");
+        assertFalse(store.get(SOUND));
+        assertEquals(45L, store.own(SECONDS));
+        assertFalse(store.isStored(SECONDS), "it is read so, not written");
+        assertFalse(store.isChanged(SECONDS), "and no change of the player's");
+        assertEquals("compact", store.get(STYLE), "the look says nothing of it");
+        assertEquals("{\"_version\":1,\"appearance.look\":\"plain\"}", store.toJson());
+    }
+
+    @Test
+    void whatThePlayerStoredWinsOverTheLookAlsoWhenItIsTheDefault() {
+        looks();
+        store.loadJson("{\"_version\":1,\"appearance.look\":\"plain\",\"garden.timer.sound\":true,\"garden.timer.seconds\":60}");
+        assertTrue(store.get(SOUND));
+        assertEquals(60L, store.get(SECONDS));
+        assertTrue(store.isChanged(SOUND));
+        store.reset(SECONDS);
+        assertEquals(45L, store.get(SECONDS), "Reset goes back to the look");
+        store.set(SECONDS, 45L);
+        assertTrue(store.isStored(SECONDS));
+    }
+
+    @Test
+    void onlyAKnownStoredLookCounts() {
+        looks();
+        for (String look : List.of("", ",\"appearance.look\":\"next year\"", ",\"appearance.look\":7", ",\"appearance.look\":\"full\"")) {
+            store.loadJson("{\"_version\":1" + look + "}");
+            assertTrue(store.get(SOUND), look);
+            assertEquals(30L, store.get(SECONDS), look);
+        }
+    }
+
+    @Test
+    void aLookLiesOverThePresetAndChangesWithTheChoice() {
+        looks();
+        store.preset(java.util.Map.of(SECONDS.id(), new com.google.gson.JsonPrimitive(90)));
+        var heard = new ArrayList<Long>();
+        store.onChange(SECONDS, heard::add);
+        store.set(LOOK, "plain");
+        assertEquals(45L, store.get(SECONDS));
+        store.set(SECONDS, 90L);
+        assertTrue(store.isStored(SECONDS), "the preset's value is a choice where the look has another");
+        store.reset(SECONDS);
+        store.set(LOOK, "full");
+        assertEquals(90L, store.get(SECONDS));
+        store.set(LOOK, "plain");
+        store.reset(LOOK);
+        assertEquals(List.of(45L, 90L, 45L, 90L, 45L, 90L), heard);
+    }
+
     @Test
     void defaultsApplyUntilTheUserChooses() {
         assertEquals(30L, store.get(SECONDS));

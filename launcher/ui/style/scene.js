@@ -92,7 +92,28 @@ function card(v, data) {
   }
   return n;
 }
-const cards = (v) => el("div", "cards", ...CARDS.map((c) => card(v, c)));
+/** Our snow on a card's top edge; the mod shows pumpkins and eggs on their days. */
+let snowed;
+const SNOW = [3, 4, 4, 3, 2, 3, 4, 4, 3, 3, 2, 2, 3, 4, 3, 2];
+const snow = () => css(el("i", "snow"), { "--snow": `url(${snowed ??= (() => {
+  const c = Object.assign(document.createElement("canvas"), { width: 32, height: 7 });
+  const g = c.getContext("2d");
+  for (let x = 0; x < 32; x++) {
+    const high = SNOW[x % 16], foot = x % 7 === 3 ? 2 : 1;
+    g.fillStyle = "#07071ac0";
+    g.fillRect(x, 4 - high, 1, 1);
+    g.fillStyle = "#eef5ff";
+    g.fillRect(x, 5 - high, 1, high + foot - 1);
+    g.fillStyle = "#a9c3ea";
+    g.fillRect(x, 3 + foot, 1, 1);
+  }
+  return c.toDataURL();
+})()})` });
+const cards = (v) => el("div", "cards", ...CARDS.map((c) => {
+  const n = card(v, c);
+  if (on(v, "appearance.style.season") && !n.classList.contains("bare")) n.append(snow());
+  return n;
+}));
 
 /* ---- scoreboard ---- */
 function board(v) {
@@ -160,8 +181,66 @@ function bars(v) {
   const bar = (icon, cls, text, fill) => el("div", `stat ${cls}`, item(icon, 9), el("div", "track", css(el("i"), { width: fill })), numbers && S("", text));
   return el("div", "stats", bar("heart", "hp", "2,450", "94%"), bar("drop", "mp", "1,120", "88%"));
 }
-const hotbar = () => el("div", "hotbar", ...["sword", "rod", "hoe", "pearl", "", "", "", "", "star"].map((i) => el("i", "", i && item(i, 14))));
-const bottom = (v) => el("div", "bottom", bars(v), el("div", "xp"), hotbar());
+const HELD = ["sword", "rod", "hoe", "pearl", "", "", "", "", "star"];
+const hotbar = (v, slots = HELD) => el("div", `hotbar ${v["appearance.game_ui.hotbar"]}`, ...slots.map((i) => el("i", "", i && item(i, 14))));
+const xp = (v) => el("div", `xp ${v["appearance.game_ui.xp_bar"]}`, S("", "39"));
+const bottom = (v) => el("div", "bottom", bars(v), xp(v), hotbar(v));
+
+/* ---- the player list ---- */
+const PLAYERS = [["214", "Oakstep"], ["186", "BlueWisp"], ["153", "Mallow"], ["128", "Sunfinch"], ["97", "Corvid"], ["63", "Lumen"]];
+const FACTS = [["Area", "Garden", "green"], ["Gems", "1,204", "green"], ["Garden Level", "XV", "aqua"], ["Bank", "24.6M", "gold"], ["Pet", "Bee, Lvl 100", "gold"],
+  ["Speed", "320", ""], ["Farming Fortune", "410", "gold"], ["Visitors", "5", "aqua"], ["Pests", "8 alive", "red"]];
+function tab(v) {
+  const facts = (of) => of.map(([a, b, tone]) => el("div", "row", S("name", a), S(`val ${tone}`, b)));
+  const people = PLAYERS.map(([level, name]) => el("div", "row tight", item("face", 8), S("aqua", level), S("", name)));
+  if (!on(v, "appearance.game_ui.tab_list")) {
+    const column = (title, rows) => el("div", "", S("green", title), ...rows, ...Array.from({ length: 11 - rows.length }, () => el("div", "none")));
+    return el("div", "tab game", column("Players (6)", people), column("Players (6)", []), column("Info", facts(FACTS.slice(0, 5))), column("Info", facts(FACTS.slice(5))));
+  }
+  const look = v["appearance.game_ui.tab_design"];
+  if (look === "numbers") {
+    return el("div", "tab ours numbers", el("div", "three", ...[["Visitors", "5", "green"], ["Pests alive", "8", "gold"], ["Farming", "54", "aqua"]]
+      .map(([a, b, tone]) => el("div", "", S(`big ${tone}`, b), S("soft small", a)))), el("div", "halves", el("div", "", ...facts(FACTS.slice(4))), el("div", "", ...people)));
+  }
+  if (look === "strip") return el("div", "tab ours strip", S("cap", "Garden"), ...facts(FACTS.slice(1)), S("cap", "Players 6"), ...people);
+  return el("div", "tab ours", el("div", "halves", el("div", "", S("cap", "Players 6"), ...people), el("div", "", S("cap", "Garden"), ...facts(FACTS.slice(1)))));
+}
+
+/* ---- boss bars, small notices, a new level and a best hit ---- */
+const BOSSES = [["Ender Dragon", 0.62, "#c45cff", "#6b2a9c", true], ["Barbarian Duke X", 0.35, "#ff6b6b", "#8d2230"]];
+function boss(v, of = BOSSES) {
+  const look = on(v, "appearance.game_ui.boss_bar") ? v["appearance.game_ui.boss_bar_design"] : "game";
+  return el("div", `bosses ${look}`, ...of.map(([name, fill, hi, lo, purple]) => css(el("div", "bossbar",
+    el("div", "row", S("", name), look !== "game" && S("", `${Math.round(fill * 100)}%`)), el("div", "track", css(el("i"), { width: `${fill * 100}%` }))), look !== "game" && purple ? { "--b-hi": "var(--g1)", "--b-lo": "var(--g2)" } : { "--b-hi": hi, "--b-lo": lo })));
+}
+function notice(v) {
+  if (!on(v, "appearance.notices.show")) return el("div", "note chatted", S("blue", "[SBU] "), "Inventory full: your sacks still have room");
+  const words = el("div", "col", S("", "Inventory full"), S("soft small", "Your sacks still have room"));
+  const pic = el("div", "note-i", item("chest", 14));
+  return el("div", `note ${v["appearance.notices.design"]}`, ...(v["appearance.notices.design"] === "unroll" ? [words, pic] : [pic, words]));
+}
+const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("fifty", "50"), S("green", "Farming"));
+const heavy = (v) => v["combat.best_hit.look"] !== "off" && el("div", "heavy", S("", "12.3M"), S("small", "Your best hit"));
+
+/* ---- title screen, settings rows and the way over the ground ---- */
+function title(v) {
+  const look = on(v, "appearance.style.vanilla_menus") ? v["appearance.style.title_buttons"] : "game";
+  const names = look === "game" ? ["Singleplayer", "Multiplayer", "Minecraft Realms", "Options...", "Quit Game"]
+    : look === "row" ? ["Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"] : ["Hypixel", "Singleplayer", "Multiplayer", "Options", "Quit"];
+  const logo = look === "game" ? el("div", "logo", "MINECRAFT") : el("div", "logo", "SKYBLOCK", el("small", "", "ULTIMATE"));
+  return el("div", `titled ${look}`, logo, el("div", "keys", ...names.map((name) => el("b", name === "Hypixel" ? "hero" : "", name))));
+}
+const rows = (v) => el("div", `rows17 ${v["appearance.style.setting_rows"]}`, el("div", "feature", el("div", "col", S("", "Event timers"), S("soft small", "Counts down to what comes next")), el("i", "sw on")),
+  ...["Warn me before", "Play a sound", "Hide in a dungeon"].map((name, i) => el("div", "opt", S("", name), el("i", i < 2 ? "sw on" : "sw"))));
+function guide(v) {
+  const line = v["appearance.style.guide_line"] === "line";
+  const n = el("div", "ground");
+  for (let depth = 0.97; depth > 0.12; depth -= line ? 0.008 : Math.max(0.035, depth * 0.13)) {
+    const wide = Math.max(1, (line ? 4 : 11) * depth);
+    n.append(css(el("i", line ? "line" : ""), { left: `${50 + Math.sin((1 - depth) * 4.2) * 13}%`, top: `${depth * 100}%`, width: `${wide}px`, height: `${line ? 1.5 : Math.max(1, wide * 0.45)}px` }));
+  }
+  return n;
+}
 
 /* ---- item tooltip ---- */
 const ENCHANTS = [["Critical", "VII", 1], ["Cleave", "V"], ["Ender Slayer", "VI"], ["Giant Killer", "VII", 1], ["Sharpness", "VII", 1], ["Smite", "VI"],
@@ -235,17 +314,28 @@ function pause(v) {
 }
 
 /* ---- a scene ---- */
-const ACCENTS = { indigo: ["#7c74ff", "#a59fff", "#4138ad"], blue: ["#6e8bff", "#9db1ff", "#3148ad"], violet: ["#9472ff", "#b9a2ff", "#5336ad"] };
+/** The accent, its light and dark edge; then for the sets that turn the panels too (core ColorSet): the ends of the gradient,
+ * a panel's top and foot, its light edge, a card's top and foot, what is sunken, and a quiet box. */
+const ACCENTS = {
+  indigo: ["#7c74ff", "#a59fff", "#4138ad"], blue: ["#6e8bff", "#9db1ff", "#3148ad"], violet: ["#9472ff", "#b9a2ff", "#5336ad"],
+  tide: ["#0b9693", "#60b8b8", "#005450", "#27a492", "#199ca9", "#002632", "#001a23", "#004456", "#003a4a", "#001f29", "#001018", "#001b24"],
+  moss: ["#769107", "#9ab366", "#425100", "#8c9a27", "#6c9b1c", "#17251d", "#0f1913", "#2d4336", "#26392d", "#121e17", "#07100b", "#101a14"],
+  graphite: ["#568ac3", "#8cacd6", "#1b4d7b", "#5c99c4", "#708cce", "#202226", "#16171a", "#3b3e44", "#32353a", "#1a1b1f", "#0d0e10", "#17181b"],
+};
+const NIGHT = ["#6e8bff", "#a072ff", "#1c1f40", "#13152d", "#343a6c", "#2c315c", "#161934", "#0b0c20", "#14162e"];
+const NAMED = ["--g1", "--g2", "--pt", "--pb", "--pe", "--ct", "--cb", "--sunk", "--box"];
 /** Dresses an element so everything in it is drawn in this style. */
 function dress(n, v) {
-  const [a, hi, lo] = ACCENTS[v[ACCENT]] || ACCENTS.indigo;
+  const [a, hi, lo, ...set] = ACCENTS[v[ACCENT]] || ACCENTS.indigo;
+  const night = set.length && v[LOOK] !== "vanilla" ? set : NIGHT;
   n.className = `st ${v[LOOK]} edge-${v[EDGE]} ${v[FONT] === "game" ? "pixel" : ""} ${on(v, "appearance.style.ambient_motion") ? "drift" : ""}`;
-  return css(n, { "--ac": a, "--ac-hi": hi, "--ac-lo": lo, "--op": percent(v, OPACITY) });
+  return css(n, { "--ac": a, "--ac-hi": hi, "--ac-lo": lo, "--op": percent(v, OPACITY), ...Object.fromEntries(NAMED.map((name, i) => [name, night[i]])) });
 }
 
 const place = (cls, ...kids) => el("div", `at ${cls}`, ...kids);
 const KINDS = {
   text: "play", chat: "play", scoreboard: "play", cards: "play", bars: "play", tooltips: "tip", menus: "menu", pause: "pause", motion: "motion",
+  tab: "tab", notices: "notices", way: "way", screens: "screens",
 };
 /** The whole screen for one part of the setup; what the part is not about sits back. */
 function screen(v, part, typing) {
@@ -254,6 +344,13 @@ function screen(v, part, typing) {
   if (kind === "menu") return [place("top", menu(v)), place("npc-at", npc(v))];
   if (kind === "pause") return [place("mid", pause(v))];
   if (kind === "motion") return [place("left", cards(v)), place("aside slides", menu(v))];
+  if (kind === "tab") return [place(v["appearance.game_ui.tab_design"] === "strip" && on(v, "appearance.game_ui.tab_list") ? "strip-at" : "top", tab(v)), place("foot back", bottom(v))];
+  if (kind === "notices") {
+    return [place("top", boss(v)), place(on(v, "appearance.notices.show") ? `note-at ${v["appearance.notices.design"]}` : "chat-at", notice(v)),
+      place("hit-at", heavy(v)), place("lift-at", lift(v)), place("foot back", bottom(v))];
+  }
+  if (kind === "way") return [place("floor", guide(v)), place("foot back", bottom(v))];
+  if (kind === "screens") return [place("top", title(v)), place("rows-at", rows(v))];
   const back = (id) => (part && !["text", id].includes(part) ? " back" : "");
   return [place(`left${back("cards")}`, cards(v)), place(`right${back("scoreboard")}`, board(v)),
     place(`chat-at${back("chat")}`, chat(v, typing)), !typing && place(`foot${back("bars")}`, bottom(v))];
@@ -284,7 +381,10 @@ const PICTURES = {
   font: () => el("div", "aa", "Aa 12"),
   edge: () => el("div", "aa on-world", "Text"),
   accent: () => el("div", "swatch"),
-  board, bars, level,
+  board, bars, level, tab, title, rows, guide,
+  xp, notice,
+  boss: (v) => boss(v, BOSSES.slice(0, 1)),
+  hotbar: (v) => hotbar(v, HELD.slice(0, 4)),
   card: (v) => card(v, CARDS[1]),
   effect: (v) => el("div", "fx-box", effect(v["appearance.tooltip.effect"])),
   menu: (v) => el("div", `panel mini ${menuClass(v)}`, slots(3, { 0: "sword", 1: "book", 2: "pearl" })),
@@ -296,10 +396,10 @@ export function picture(frame, kind, values) {
   const inner = el("div", "scene pic", one);
   frame.replaceChildren(inner);
   const { offsetWidth: w, offsetHeight: h } = one;
-  if (kind === "board") {
+  if (kind === "board" || (kind === "tab" && on(values, "appearance.game_ui.tab_list"))) {
     // From its top at the full width: the head is what tells the scoreboards apart.
     inner.classList.add("from-top");
-    inner.style.transform = `scale(${(frame.clientWidth * 0.92) / w}) translateX(-50%)`;
+    inner.style.transform = `scale(${Math.min((frame.clientWidth * 0.92) / w, frame.clientHeight / 46)}) translateX(-50%)`;
     return;
   }
   const scale = Math.min((frame.clientWidth * 0.9) / w, (frame.clientHeight * 0.84) / h, 2.4);

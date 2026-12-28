@@ -2335,6 +2335,11 @@ kerning or smooth text scaling turns out to matter.
 
 ## 17. Changelog
 
+**2026-12-28, round 17, the setup tour.** Every design with more than one version is a choice in the tour, drawn by its
+own painter: accents, XP bar, hotbar, tab list, boss bars, notices, new level, best hit, title screen, settings rows,
+guide line, the dungeon step and holiday edges. Color-blind colors are its last part, and a new player is asked how much
+to show. Details: [style-builder.md](../../style-builder.md) section 0.
+
 **2026-12-28, round 17: bars and moments** ([feedback-round17.md](feedback-round17.md)).
 
 - **XP bar "Matching"** and **hotbar "Slab"** (9.10), both choices with the game's own as the other value.

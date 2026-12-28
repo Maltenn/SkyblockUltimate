@@ -80,6 +80,20 @@ class StyleCodeTest {
     }
 
     @Test
+    void aValueWithoutAPlaceNeverStopsAStyleFromBeingWritten() throws BadCode {
+        Style odd = new Style("next year", Map.of("a.font", new JsonPrimitive("runes"), "a.ours", new JsonPrimitive(true),
+                "a.width", new JsonPrimitive(9000L)));
+        Style tall = new Style("plain", Map.of("a.font", new JsonPrimitive("game"), "a.ours", new JsonPrimitive(true),
+                "a.width", new JsonPrimitive(-4L)));
+        // The rest of the style is right; what the table does not know is the first of its row.
+        var wide = Map.<String, Setting<?>>of("a.font", KNOWN.get("a.font"), "a.ours", KNOWN.get("a.ours"),
+                "a.width", Setting.wholeNumber("a.width", 236, 0, 511));
+        assertEquals(new Style("full", Map.of("a.font", new JsonPrimitive("smooth"), "a.ours", new JsonPrimitive(true),
+                "a.width", new JsonPrimitive(511L))), table.read(table.write(odd), wide, look -> START));
+        assertEquals(new JsonPrimitive(0L), table.read(table.write(tall), wide, look -> START).values().get("a.width"));
+    }
+
+    @Test
     void theTableIsChecked() {
         assertEquals(1, StyleCode.parse(TABLE.formatted("").replace("\"bits\": 9", "\"bits\": 8")).check(KNOWN).size());
         assertEquals(1, StyleCode.parse(TABLE.formatted("").replace("a.ours", "a.theirs")).check(KNOWN).size());

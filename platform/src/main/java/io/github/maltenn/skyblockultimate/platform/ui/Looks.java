@@ -4,8 +4,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
+import io.github.maltenn.skyblockultimate.features.dungeons.DungeonCopilot;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -71,7 +75,7 @@ public final class Looks {
     /** One line on what a look is, for the tour and the settings row. */
     public static String line(String look) {
         return switch (look) {
-            case "lite" -> "Minecraft's own look, cleaned up.";
+            case "lite" -> "Our screens in pixels, calm and flat.";
             case "classic" -> "SkyBlock as you know it, with every feature.";
             default -> "Every screen restyled.";
         };
@@ -136,12 +140,30 @@ public final class Looks {
     /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
     public static Map<String, Setting<?>> tourKnown() {
         Map<String, Setting<?>> known = known();
-        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS, MenuSounds.MENUS,
-                MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
+                Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
+                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, DungeonCopilot.STYLE,
+                CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,
+                MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);
         }
         INVENTORY_SETTINGS.forEach(setting -> known.put(setting.id().value(), setting));
         return known;
+    }
+
+    /**
+     * Tells the store what each look says. Whoever chose Lite or Vanilla in an older version has nothing stored for the
+     * settings looks got since; those read as the look has them. To be called before the settings are loaded.
+     */
+    public static void underlay(SettingsStore settings) {
+        Map<String, Setting<?>> known = known();
+        Map<String, Map<String, JsonElement>> named = new LinkedHashMap<>();
+        for (String look : LEVELS) {
+            Map<String, JsonElement> values = new LinkedHashMap<>(preset().level(look));
+            values.keySet().retainAll(known.keySet());
+            named.put(look, values);
+        }
+        settings.looks(Appearance.LOOK, named, Appearance::batch);
     }
 
     /** Every value of a look: the ones it names, and the default for the settings only other looks name. */

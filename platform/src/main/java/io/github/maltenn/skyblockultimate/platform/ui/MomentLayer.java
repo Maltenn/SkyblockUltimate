@@ -83,7 +83,8 @@ public final class MomentLayer {
                         graphics.guiHeight());
             }
             if (hit != null) {
-                hit(hit.moment(), MomentMotion.heavy(hit.age(), still), graphics.guiWidth(), graphics.guiHeight());
+                last = hit(painter, fader, hit.moment(), MomentMotion.heavy(hit.age(), still), graphics.guiWidth(),
+                        graphics.guiHeight());
             }
             frames++;
         } catch (RuntimeException | LinkageError e) {
@@ -99,7 +100,7 @@ public final class MomentLayer {
         float before = moment.before().isEmpty() ? 0 : digits.width(moment.before());
         float after = digits.width(moment.after());
         float boxWidth = Math.max(44, Math.round(Math.max(before, after)) + 18);
-        float boxHeight = 30;
+        float boxHeight = BOX_HEIGHT;
         Map<VanillaElement, Rect> parts = host.places(width, height);
         Rect action = parts.get(VanillaElement.ACTION_BAR);
         float ceiling = Math.min(height - 72, action == null ? height : action.y()) - 3;
@@ -109,9 +110,20 @@ public final class MomentLayer {
         }
         Rect bar = VanillaMover.moved(VanillaElement.EXPERIENCE_BAR) ? parts.get(VanillaElement.EXPERIENCE_BAR) : null;
         var place = MomentPlace.level(width, height, ceiling, bar, boxWidth, boxHeight);
-        float scale = place.scale() * motion.scale();
         last = new Rect(place.centerX() - boxWidth * place.scale() / 2, place.bottom() - boxHeight * place.scale(),
                 boxWidth * place.scale(), boxHeight * place.scale());
+        level(painter, fader, theme, moment, motion, place, boxWidth);
+    }
+
+    private static final float BOX_HEIGHT = 30;
+
+    private static void level(Painter painter, AlphaPainter fader, Theme theme, Moment moment, MomentMotion.Lift motion,
+            MomentPlace.Level place, float boxWidth) {
+        Digits digits = Digits.of(UiFonts.smooth() ? 26 : 18);
+        float before = moment.before().isEmpty() ? 0 : digits.width(moment.before());
+        float after = digits.width(moment.after());
+        float boxHeight = BOX_HEIGHT;
+        float scale = place.scale() * motion.scale();
         Painter out = fader.wrap(painter, motion.alpha());
         // Around the middle of the box, so that it grows out of its own place on the way up.
         out.pushTransform(place.centerX(), place.bottom() - boxHeight * place.scale() / 2 + motion.dy(), scale);
@@ -160,7 +172,29 @@ public final class MomentLayer {
         out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, KEY);
     }
 
-    private void hit(Moment moment, MomentMotion.Heavy motion, int width, int height) {
+    private static final Moment SAMPLE_LEVEL = new Moment(Kind.LEVEL_UP, "Farming", "49", "50");
+    private static final Moment SAMPLE_HIT = new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M");
+
+    /**
+     * A new level as it plays, for the setup tour.
+     *
+     * @param age how long it has been playing, in ms
+     * @param ceiling the top of what stands above the hotbar
+     */
+    public static void sampleLevel(Painter out, Theme theme, double age, boolean still, int width, int height, float ceiling) {
+        float boxWidth = Math.max(44, Math.round(Digits.of(UiFonts.smooth() ? 26 : 18).width(SAMPLE_LEVEL.after())) + 18);
+        level(out, new AlphaPainter(), theme, SAMPLE_LEVEL, MomentMotion.lift(age, still),
+                MomentPlace.level(width, height, ceiling, null, boxWidth, BOX_HEIGHT), boxWidth);
+    }
+
+    /** A best hit as it lands, for the setup tour. */
+    public static void sampleHit(Painter out, double age, boolean still, int width, int height) {
+        hit(out, new AlphaPainter(), SAMPLE_HIT, MomentMotion.heavy(age, still), width, height);
+    }
+
+    /** Draws it and returns where its number stands. */
+    private static Rect hit(Painter painter, AlphaPainter fader, Moment moment, MomentMotion.Heavy motion, int width,
+            int height) {
         Digits digits = Digits.of(UiFonts.smooth() ? 38 : 27);
         float number = digits.width(moment.after());
         float size = MomentPlace.hitScale(width, number);
@@ -169,7 +203,7 @@ public final class MomentLayer {
         // The words stand 8 over the middle of the screen, the number on them.
         float words = height / 2f - 8;
         float foot = words - 13;
-        last = new Rect(left, foot - digits.height() * size, shown, digits.height() * size);
+        Rect place = new Rect(left, foot - digits.height() * size, shown, digits.height() * size);
         Painter out = fader.wrap(painter, motion.alpha());
         if (motion.burst() >= 0) {
             fader.wrap(painter, 1 - motion.burst());
@@ -197,6 +231,7 @@ public final class MomentLayer {
             float half = MEASURE.width(moment.label(), TextStyle.CARD_TITLE) / 2;
             label(out, moment.label(), Math.max(left + shown / 2, width / 2f + MomentPlace.CLEAR + half), words - 9, Colors.mix(GOLD, WHITE, 0.25f));
         }
+        return place;
     }
 
     private static void label(Painter out, String text, float centerX, float y, int color) {

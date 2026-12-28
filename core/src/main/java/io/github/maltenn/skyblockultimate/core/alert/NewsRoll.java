@@ -9,7 +9,10 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
@@ -146,6 +149,38 @@ public final class NewsRoll {
         }
         painter.popTransform();
         return true;
+    }
+
+    /**
+     * One block as it unrolls, stays and closes again, its right edge at {@code right}: for the setup tour.
+     *
+     * @param age how long it has been on screen, in ms, and {@code length} how long it stays
+     */
+    static void sample(Painter painter, ToastStack.Card card, TextMeasurer measurer, Theme theme, double age, double length,
+            boolean still, float right, float y) {
+        ElementLayout layout = new ElementLayout(measurer, Ui.DEFAULT_ROWS, false);
+        LayoutNode node = layout.layout(blocks(List.of(card)), Constraints.UNBOUNDED);
+        DrawList list = new DrawList();
+        layout.paint(node, 0, 0, theme, list);
+        boolean pixel = Surfaces.pixel(theme);
+        float whole = node.width();
+        float close = share(age - length + CLOSE_MS + LEAVE_MS, CLOSE_MS);
+        float gone = share(age - length + LEAVE_MS, LEAVE_MS);
+        float open = still ? 1 : share(age - OPEN_AFTER_MS, OPEN_MS) * (1 - close);
+        float there = still ? 1 : share(age, SLIDE_MS) * (1 - gone);
+        if (there <= 0) {
+            return;
+        }
+        float slide = Motion.px((1 - there) * SLIDE, pixel);
+        float shown = Motion.px(TILE + open * (whole - TILE), pixel);
+        painter.pushTransform(right - whole, y, 1);
+        painter.pushClip(whole - shown + slide - 1, -1, shown + 2, HEIGHT + 2);
+        painter.pushTransform(slide, 0, 1);
+        list.replay(painter);
+        painter.popTransform();
+        painter.strokeRect(whole - shown + slide - 1, -1, shown + 2, HEIGHT + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        painter.popClip();
+        painter.popTransform();
     }
 
     private Roll roll(ToastStack.Card card, float y, double now, AnimationClock clock, boolean still) {

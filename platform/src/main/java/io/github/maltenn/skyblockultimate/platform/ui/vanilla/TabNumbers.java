@@ -45,10 +45,11 @@ final class TabNumbers {
 
     /** Draws the sheet and returns {@code true}, or {@code false} when the list does not fit under the numbers. */
     static boolean draw(GuiGraphicsExtractor graphics, TabSheet.Plan plan, List<TabFigures.Figure> figures,
-            IntFunction<TabListStyle.Row> rows, int screenWidth, Theme theme, boolean narrow, boolean bare) {
+            IntFunction<TabListStyle.Row> rows, int screenWidth, int screenHeight, Theme theme, boolean narrow,
+            boolean bare) {
         List<TabSheet.Block> strip = bare ? List.of() : plan.strip();
         Fit fit = fit(rest(TabHalves.blocks(plan.groups(), rows), plan, figures), strip.size(), !figures.isEmpty(),
-                TabListFit.room(screenWidth), graphics.guiHeight() - 12, narrow);
+                TabListFit.room(screenWidth), screenHeight - 12, narrow);
         if (fit == null) {
             return false;
         }

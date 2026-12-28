@@ -13,7 +13,7 @@ const json = (name) => fetch(`style/${name}.json`).then((r) => r.json());
 const NAMES = { overhaul: "Overhaul", lite: "Lite", classic: "Vanilla" };
 const LINES = {
   overhaul: "Every screen restyled.",
-  lite: "Minecraft's own look, cleaned up.",
+  lite: "Our screens in pixels, calm and flat.",
   classic: "SkyBlock as you know it, with every feature.",
 };
 

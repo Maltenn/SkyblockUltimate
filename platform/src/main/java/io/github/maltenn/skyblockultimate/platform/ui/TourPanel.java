@@ -61,6 +61,7 @@ final class TourPanel {
     private final List<Spot> spots = new ArrayList<>();
     private final List<Rect> tracks = new ArrayList<>();
     private Part part;
+    private Map<String, JsonElement> starts = Map.of();
     private int view;
     private int focus;
     private boolean keyboard;
@@ -81,8 +82,10 @@ final class TourPanel {
         this.tick = tick;
     }
 
-    void show(Part value) {
+    /** @param start what this part has in the look the player started from; a slider also stops there */
+    void show(Part value, Map<String, JsonElement> start) {
         part = value;
+        starts = start;
         focus = 0;
         while (focus < part.controls().size() - 1 && part.controls().get(focus) instanceof View) {
             focus++;
@@ -126,7 +129,7 @@ final class TourPanel {
         }
         float least = switch (picture) {
             case "" -> widest + 8;
-            case "font", "edge", "accent", "effect" -> Math.max(34, widest + 2);
+            case "font", "edge", "accent", "effect", "boss", "notice", "tab", "xp", "hotbar" -> Math.max(34, widest + 2);
             case "menu" -> Math.max(46, widest + 2);
             default -> Math.max(66, widest + 4);
         };
@@ -366,6 +369,11 @@ final class TourPanel {
         return settings.own(known.get(slider.setting())) instanceof Long value ? value : slider.min();
     }
 
+    private long start(Slider slider) {
+        JsonElement value = starts.get(slider.setting());
+        return value == null ? slider.min() : value.getAsLong();
+    }
+
     private boolean on(Toggle toggle) {
         return Boolean.TRUE.equals(settings.own(known.get(toggle.setting())));
     }
@@ -441,7 +449,7 @@ final class TourPanel {
     void drag(float x) {
         if (dragging >= 0 && part.controls().get(dragging) instanceof Slider slider) {
             Rect track = tracks.get(dragging);
-            set(slider, slider.at((x - track.x() - 3) / (track.width() - 6)));
+            set(slider, slider.at((x - track.x() - 3) / (track.width() - 6), start(slider)));
         }
     }
 
@@ -513,7 +521,7 @@ final class TourPanel {
             case Choice choice -> pick(choice, Math.floorMod(Math.max(chosen(choice), by > 0 ? -1 : 0) + by, choice.options().size()));
             case View v -> pick(v, Math.floorMod(view + by, v.options().size()));
             case Toggle toggle -> pick(toggle, 0);
-            case Slider slider -> set(slider, Math.clamp(number(slider) + by * slider.step(), slider.min(), slider.max()));
+            case Slider slider -> set(slider, slider.next(number(slider), by, start(slider)));
         }
     }
 

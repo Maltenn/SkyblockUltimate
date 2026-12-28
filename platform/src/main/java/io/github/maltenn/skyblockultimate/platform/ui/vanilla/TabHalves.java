@@ -82,14 +82,14 @@ final class TabHalves {
      * @param bare the player hid the top line, so the sections start at the top
      */
     static boolean draw(GuiGraphicsExtractor graphics, TabSheet.Plan plan, IntFunction<TabListStyle.Row> rows,
-            int screenWidth, Theme theme, boolean narrow, boolean playersRight, boolean bare) {
+            int screenWidth, int screenHeight, Theme theme, boolean narrow, boolean playersRight, boolean bare) {
         List<Block> players = blocks(plan.players(), rows);
         List<Block> groups = blocks(plan.groups(), rows);
         Layout layout = null;
         for (int line : narrow ? new int[] {TabListStyle.LINE_COMPACT} : new int[] {TabListStyle.LINE, TabListStyle.LINE_COMPACT}) {
             for (int columns = 2; columns <= 3 && layout == null; columns++) {
                 layout = fit(players, groups, plan.strip(), line, columns, TabListFit.room(screenWidth),
-                        graphics.guiHeight() - 12, narrow, bare);
+                        screenHeight - 12, narrow, bare);
             }
         }
         if (layout == null) {
