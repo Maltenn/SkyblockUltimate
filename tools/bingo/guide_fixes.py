@@ -68,6 +68,8 @@ GOAL = {
     "Ferocious": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge an uncommon+ rarity weapon with it.",
                    SAND.format("an uncommon+ rarity weapon"))],
 }
+# How hard a goal is now. The Bottle of Sand takes about 76,800 sand at Sand IX: docs/game/guides/bingo.md, "Traps".
+DIFFICULTY = {"Dirty Reforger": "hard", "Ferocious": "hard"}
 # For every goal.
 ALL = [("(25 copper)", "(25 Brass)"), ("Copper from Visitors", "Brass from Visitors"), ("grant more Copper", "grant more Brass")]
 
@@ -79,10 +81,14 @@ def fix(goal, text):
     return text
 
 
+def difficulty(goal, old):
+    return DIFFICULTY.get(goal, old)
+
+
 if __name__ == "__main__":
     lines = OUT.read_text(encoding="utf8").splitlines()
     for i, line in enumerate(lines):
         if not line.startswith("#"):
             cells = line.split("\t")
-            lines[i] = "\t".join([*cells[:4], *(fix(cells[1], c) for c in cells[4:])])
+            lines[i] = "\t".join([*cells[:2], difficulty(cells[1], cells[2]), cells[3], *(fix(cells[1], c) for c in cells[4:])])
     OUT.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
