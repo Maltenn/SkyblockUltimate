@@ -1580,7 +1580,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     @Override
-    public boolean panels() {
+    public boolean sharesPanels() {
         return cardLook.docks();
     }
 

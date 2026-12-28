@@ -60,7 +60,7 @@ public interface WidgetCatalog {
     }
 
     /** Whether such cards share one panel where they touch, which not every card design does. */
-    default boolean panels() {
+    default boolean sharesPanels() {
         return true;
     }
 

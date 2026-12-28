@@ -766,8 +766,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
 
         @Override
-        public boolean panels() {
-            return delegate.panels();
+        public boolean sharesPanels() {
+            return delegate.sharesPanels();
         }
 
         @Override

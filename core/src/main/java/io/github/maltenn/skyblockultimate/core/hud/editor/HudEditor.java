@@ -432,7 +432,7 @@ public final class HudEditor {
         List<Rect> fixed = keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList();
         List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
         if (docked.isEmpty() || Dock.flow(rects, new Dock.Scene(away.order(), this::placementOf, docked,
-                id -> catalog.panels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
+                id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
                 fixed, kept, hang, board(), screen()),
                 known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout(), known)) == null) {
             CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());

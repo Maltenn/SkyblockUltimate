@@ -391,8 +391,8 @@ public final class VanillaMoves implements HudParts {
         }
 
         @Override
-        public boolean panels() {
-            return cards.panels();
+        public boolean sharesPanels() {
+            return cards.sharesPanels();
         }
 
         @Override
