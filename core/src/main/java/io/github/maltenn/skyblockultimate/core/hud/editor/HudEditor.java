@@ -304,8 +304,9 @@ public final class HudEditor {
         if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas) || !ids.equals(resolvedIds)) {
             if (mode == Mode.MOVE || mode == Mode.RESIZE) {
                 layOut(ids, off, !heldDock.isEmpty(), false);
-            } else if (!layOut(ids, off, true, false) && !layOut(ids, off, false, false) && !layOut(ids, off, true, true)) {
-                layOut(ids, off, false, false);
+            } else if (bursts(ids, off) || !layOut(ids, off, true, false) && !layOut(ids, off, false, false)
+                    && !layOut(ids, off, false, true) && !layOut(ids, off, true, true)) {
+                layOut(ids, off, false, true);
             }
             resolvedRevision = layout.revision();
             screenChanged = false;
@@ -315,11 +316,25 @@ public final class HudEditor {
         return rects;
     }
 
+    /** Whether the cards on the canvas need more room than the screen has, so that no arrangement is worth trying. */
+    private boolean bursts(List<Id> ids, Set<Id> off) {
+        double need = 0;
+        for (Id id : ids) {
+            if (!off.contains(id)) {
+                Size size = catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id);
+                float scale = placementOf(id).scale();
+                need += (double) size.width() * size.height() * scale * scale;
+            }
+        }
+        return need > (double) screen().width() * screen().height();
+    }
+
     /**
      * Places every card.
      *
      * @param dock whether the columns are docked, where that is switched on
-     * @param force keeps the columns on a screen that is too full, as {@link Dock#flow} does
+     * @param force for a screen that is too full: keeps the columns, as {@link Dock#flow} does, or lets separate cards lie on the
+     *     scoreboard
      * @return whether it holds them all; without a docked card always true, as there is no other way
      */
     private boolean layOut(List<Id> ids, Set<Id> off, boolean dock, boolean force) {
@@ -460,7 +475,7 @@ public final class HudEditor {
                     vanillaLayout(), known), force) != null;
         }
         CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
-        return dock || !Dock.crowded(rects, scene);
+        return dock || !Dock.crowded(rects, scene, !force);
     }
 
     /**

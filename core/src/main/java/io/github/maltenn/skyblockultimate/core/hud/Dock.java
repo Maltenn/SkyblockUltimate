@@ -226,7 +226,7 @@ public final class Dock {
         if (!rest.isEmpty()) {
             CardFlow.flow(rects, s.order(), s.placements(), rest, first ? bars : Set.of(), s.loose(), s.fixed(), s.reserved(), s.hang(), s.screen());
         }
-        if (!force && (first || !left.isEmpty()) && crowded(rects, s)) {
+        if (!force && (first || !left.isEmpty()) && crowded(rects, s, true)) {
             rects.putAll(before);
             return null;
         }
@@ -434,11 +434,11 @@ public final class Dock {
         return false;
     }
 
-    /** Whether a card nobody placed lies on another one or on the scoreboard. */
-    public static boolean crowded(Map<Id, Rect> rects, Scene s) {
+    /** Whether a card nobody placed lies on another one, or, with {@code board}, on the scoreboard. */
+    public static boolean crowded(Map<Id, Rect> rects, Scene s, boolean board) {
         List<Rect> all = new ArrayList<>();
         List<Rect> ours = new ArrayList<>(); // of those, what the player placed or sized: two of these may overlap
-        if (s.board() != null) {
+        if (board && s.board() != null) {
             all.add(s.board());
             ours.add(s.board());
         }

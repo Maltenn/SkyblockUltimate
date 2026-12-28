@@ -1279,7 +1279,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (runs == null) {
                 Map<Id, Rect> columns = docked.isEmpty() ? null : new HashMap<>(rects);
                 CardFlow.flow(rects, settled, this::placementOf, free, bars, loose, fixed, kept, hang, screen);
-                if (columns != null && Dock.crowded(rects, scene)) {
+                if (columns != null && Dock.crowded(rects, scene, true)) {
                     runs = Dock.flow(columns, scene, again, true); // it is full either way: then in good order
                     if (runs != null) {
                         rects.putAll(columns);

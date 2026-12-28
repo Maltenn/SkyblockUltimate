@@ -303,7 +303,7 @@ final class SetupGameTest {
     private void styles() {
         String shared = "SBU1-UgED4SKA4QS44t3OWmacmDw";
         // The same style as a version with more settings writes it.
-        String grown = "SBU1-agED4SKA4QS44t3OWmacAAAAZy8";
+        String grown = "SBU1-bAED4SKA4QS44t3OWmacAAAAANdB";
         open();
         click(tour(t -> t.hitRect("Styles and codes")));
         context.waitTicks(8);
