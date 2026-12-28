@@ -163,7 +163,6 @@ public final class CollectionLog implements Feature {
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             betweenProfiles = id.isEmpty();
-            queue = WAITING.of(values);
             reload();
         }));
         context.own(values.observe(InFight.WHAT, what -> {
@@ -219,7 +218,7 @@ public final class CollectionLog implements Feature {
     }
 
     private void reload() {
-        queue = waiting.of(values);
+        queue = WAITING.of(values);
         unseen.clear();
         recent.clear();
         shown = null;
