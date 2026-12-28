@@ -1,8 +1,9 @@
 # Is every recommendation right? Combat, dungeons and Diana (#1568)
 
-Every advice of `features/combat`, `features/dungeons` and Diana in `features/world`, played through by hand with an early, a
+The advice of `features/combat`, `features/dungeons` and Diana in `features/world`, traced by hand in the code with an early, a
 middle and a late player, plus Ironman where coins appear and the odd states (nothing read, no price, maxed). The right
-answer comes from [our guides](../../game/guides/README.md) unless the row says otherwise. Nothing here was checked on the live server.
+answer comes from [our guides](../../game/guides/README.md) unless the row says otherwise. The fixed rows have tests that failed before the
+fix, except sell or salvage and the `+1` at Croesus, which share the tested fee code; the other rows were read, not newly tested. Nothing here was checked on the live server.
 **Verdicts:** right · fixed · says less now · open (only the live game can answer).
 
 ## Fixed
