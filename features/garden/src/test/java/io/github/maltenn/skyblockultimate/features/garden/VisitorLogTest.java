@@ -32,7 +32,8 @@ class VisitorLogTest {
                 .filter(f -> Set.of("garden.visitor_log", "garden.visitor_value").contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features));
         game.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6)
-                .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300).lowestBin("LARGE_WALNUT", 4500);
+                .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300).npc("LARGE_WALNUT", 4500);
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("garden");
         chat(PROFILE + "1");

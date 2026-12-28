@@ -1,11 +1,14 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -56,16 +59,28 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         }
     }
 
-    static Optional<Exchange> best(Prices prices) {
+    /** What the Bazaar and the Auction House keep of a sale. */
+    record Fees(long tax, double claim) {
+        static Fees of(ValueReader values) {
+            return new Fees(BazaarTax.points(values), AuctionFees.claimRate(values));
+        }
+
+        OptionalDouble sale(Prices prices, String key, long count) {
+            return ShopRates.resale(key, Math.clamp(count, 1, Integer.MAX_VALUE), prices, false, false, tax, claim);
+        }
+    }
+
+    /** The SkyMart purchase that sells for the most per Brass, after the fees of selling it. */
+    static Optional<Exchange> best(Prices prices, Fees fees) {
         Exchange best = null;
         for (Purchase purchase : SHOP) {
-            var value = prices.worthOf(purchase.key());
+            var value = fees.sale(prices, purchase.key(), 1);
             if (value.isEmpty()) {
                 var id = prices.idForName(purchase.name());
                 if (id.isEmpty()) {
                     continue;
                 }
-                value = prices.worthOf(id.get());
+                value = fees.sale(prices, id.get(), 1);
             }
             double rate = value.orElse(0) / purchase.cost();
             if (rate > 0 && (best == null || rate > best.rate())) {
@@ -75,11 +90,11 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         return Optional.ofNullable(best);
     }
 
-    static VisitorQuote price(VisitorOffer offer, Prices prices, boolean order, Optional<Exchange> exchange) {
-        var requests = offer.requests().stream().map(item -> line(item, prices, true, order)).toList();
+    static VisitorQuote price(VisitorOffer offer, Prices prices, boolean order, Optional<Exchange> exchange, Fees fees) {
+        var requests = offer.requests().stream().map(item -> line(item, prices, true, order, fees)).toList();
         var rewards = new ArrayList<Line>();
         for (var item : offer.rewards()) {
-            rewards.add(line(item, prices, false, order));
+            rewards.add(line(item, prices, false, order, fees));
         }
         if (offer.brass() > 0) {
             var value = exchange.isEmpty() ? OptionalDouble.empty()
@@ -93,15 +108,19 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         return new VisitorQuote(requests, List.copyOf(rewards), cost, income, net, prices.valuation() == Valuation.NPC);
     }
 
-    private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order) {
+    private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order, Fees fees) {
         var id = prices.idForName(item.name());
-        OptionalDouble price = OptionalDouble.empty();
-        if (id.isPresent()) {
-            String key = id.get();
-            price = !request ? prices.worthOf(key) : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
-        }
-        return new Line(item, price.orElse(0) > 0
-                ? OptionalDouble.of(price.getAsDouble() * item.count()) : OptionalDouble.empty());
+        if (id.isEmpty()) return new Line(item, OptionalDouble.empty());
+        String key = id.get();
+        if (!request) return new Line(item, positive(fees.sale(prices, key, item.count())));
+        // Without a Bazaar the player hands over an own harvest: it costs what an NPC would have paid for it.
+        var price = prices.valuation() == Valuation.NPC ? prices.npcSell(key)
+                : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
+        return new Line(item, positive(OptionalDouble.of(price.orElse(0) * item.count())));
+    }
+
+    private static OptionalDouble positive(OptionalDouble coins) {
+        return coins.orElse(0) > 0 ? coins : OptionalDouble.empty();
     }
 
     private static OptionalDouble sum(List<Line> lines) {

@@ -42,6 +42,7 @@ class ComposterCostTest {
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "garden", null));
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
+        settings.set(io.github.maltenn.skyblockultimate.api.price.BazaarTax.SETTING, 0L);
     }
 
     private List<Map<String, Object>> listen(String trigger) {

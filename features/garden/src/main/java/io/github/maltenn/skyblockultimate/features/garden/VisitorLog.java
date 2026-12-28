@@ -42,6 +42,7 @@ public final class VisitorLog implements Feature {
     private Tracker tracker;
     private Settings settings;
     private Prices prices;
+    private Values values;
     private InstantSource clock;
     private Triggers triggers;
     private VisitorTally tally;
@@ -75,7 +76,7 @@ public final class VisitorLog implements Feature {
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         last = context.own(values.publish(LAST));
         card = context.own(values.publish(CARD));
         for (String key : COUNTERS) counters.put(key, context.own(values.publish(counter(key))));
@@ -252,8 +253,9 @@ public final class VisitorLog implements Feature {
     private void finish(VisitorQueue.Result result) {
         boolean accepted = result.outcome() == VisitorQueue.Outcome.ACCEPTED;
         var offer = result.stay().offer();
+        var fees = VisitorQuote.Fees.of(values);
         var quote = offer.filter(o -> accepted).map(o -> VisitorQuote.price(o, prices,
-                settings.get(VisitorValue.PRICE_SOURCE).equals("order"), VisitorQuote.best(prices)));
+                settings.get(VisitorValue.PRICE_SOURCE).equals("order"), VisitorQuote.best(prices, fees), fees));
         var event = tally.record(result, quote, clock.instant().getEpochSecond());
         publish();
         refreshBook();

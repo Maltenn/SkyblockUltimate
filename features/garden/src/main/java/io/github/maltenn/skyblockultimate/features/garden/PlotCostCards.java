@@ -60,11 +60,12 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
     private static void prices(List<Element> lines, Quote quote) {
         double market = quote.coins().orElse(Double.NaN);
         double made = quote.made().orElse(Double.NaN);
-        String label = quote.source().equals("BIN") ? "Auction" : "Bazaar";
-        lines.add(Ui.header(label, Ui.chip(quote.source(), Tone.ACCENT)));
-        lines.add(Ui.row("Buy", coins(quote.coins()),
-                market < made ? Tone.SUCCESS : Tone.NEUTRAL));
-        if (quote.fallback()) lines.add(Ui.hint("Bundle priced as 160 Compost"));
+        if (quote.coins().isPresent()) {
+            String label = quote.source().equals("BIN") ? "Auction" : "Bazaar";
+            lines.add(Ui.header(label, Ui.chip(quote.source(), Tone.ACCENT)));
+            lines.add(Ui.row("Buy", coins(quote.coins()), market < made ? Tone.SUCCESS : Tone.NEUTRAL));
+            if (quote.fallback()) lines.add(Ui.hint("Bundle priced as 160 Compost"));
+        }
         if (quote.made().isPresent()) {
             lines.add(Ui.row("Composter", coins(quote.made()),
                     made < market ? Tone.SUCCESS : Tone.NEUTRAL));
@@ -78,7 +79,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         lines.add(Ui.meter(owned / 24f));
         lines.add(Ui.row("Farming Fortune", "+" + owned * 3 + " of +" + 24 * 3));
         plan.next().ifPresent(next -> lines.add(Ui.row("Next plot",
-                grouped(next.compost()) + " Compost · " + coins(next.coins()))));
+                grouped(next.compost()) + " Compost" + (next.coins().isPresent() ? " · " + coins(next.coins()) : ""))));
         if (left > 0) {
             lines.add(Ui.row("All remaining", plan.remaining().isPresent()
                     ? grouped(plan.remaining().getAsLong()) + " Compost" : "Unknown"));
@@ -116,6 +117,10 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         String price = "Plot · " + coins(quote.coins());
         String extra = cost.compost().isPresent() ? units(cost) : display(cost);
         if (quote.made().isPresent()) extra += " · Composter " + coins(quote.made());
+        if (quote.coins().isEmpty()) {
+            var line = List.of(new TooltipLine("Plot · " + extra, TooltipLine.GOLD));
+            return new Tips(line, line);
+        }
         return new Tips(List.of(new TooltipLine(price, TooltipLine.GOLD)),
                 List.of(new TooltipLine(price + " · " + extra, TooltipLine.GOLD)));
     }

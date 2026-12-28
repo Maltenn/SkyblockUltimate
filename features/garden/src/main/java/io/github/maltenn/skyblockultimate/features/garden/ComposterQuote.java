@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -46,11 +47,17 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
         }
     }
 
-    static ComposterQuote read(ComposterInputs data, Prices prices, boolean buyOrder, boolean sellOffer) {
-        var output = sellOffer ? prices.bazaarBuy("COMPOST") : prices.bazaarSell("COMPOST");
+    /**
+     * Without a Bazaar an input costs what an NPC would have paid for it, and Compost sells nowhere.
+     *
+     * @param tax the Bazaar tax on the Compost, 0.0125 for 1.25%
+     */
+    static ComposterQuote read(ComposterInputs data, Prices prices, boolean buyOrder, boolean sellOffer, double tax) {
+        double output = prices.valuation() == Valuation.NPC ? 0
+                : (sellOffer ? prices.bazaarBuy("COMPOST") : prices.bazaarSell("COMPOST")).orElse(0) * (1 - tax);
         return new ComposterQuote(rank(data.matter(), data.npcBuy(), prices, buyOrder),
                 rank(data.fuel(), data.npcBuy(), prices, buyOrder),
-                valid(output.orElse(0)) ? output : OptionalDouble.empty());
+                valid(output) ? OptionalDouble.of(output) : OptionalDouble.empty());
     }
 
     private static boolean valid(double price) {
@@ -60,9 +67,10 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     private static List<Input> rank(Map<String, Integer> units, Map<String, Integer> npc, Prices prices, boolean order) {
         List<Input> result = new ArrayList<>();
         units.forEach((id, factor) -> {
-            double price = (order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(Double.NaN);
+            double price = (prices.valuation() == Valuation.NPC ? prices.npcSell(id)
+                    : order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(Double.NaN);
             if (npc.containsKey(id)) {
-                price = valid(price) ? Math.min(price, npc.get(id)) : npc.get(id);
+                price = valid(price) && prices.valuation() == Valuation.MARKET ? Math.min(price, npc.get(id)) : npc.get(id);
             }
             if (valid(price)) {
                 String name = Arrays.stream(id.split("_")).filter(s -> !s.isEmpty())

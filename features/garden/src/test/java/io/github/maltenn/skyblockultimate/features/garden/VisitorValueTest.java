@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class VisitorValueTest {
+    private static final VisitorQuote.Fees FREE = new VisitorQuote.Fees(0, 0);
     @TempDir Path folder;
     private ReplayHarness harness;
     private Values values;
@@ -44,12 +46,13 @@ class VisitorValueTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         harness.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6)
                 .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300)
-                .bazaar("ENCHANTMENT_DEDICATION_1", 900, 200).lowestBin("LARGE_WALNUT", 4500);
+                .bazaar("ENCHANTMENT_DEDICATION_1", 900, 200).npc("LARGE_WALNUT", 4500);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "garden", null));
         values = harness.kernel().services().get(Values.class);
         state = harness.kernel().services().get(SkyblockState.class);
         settings = harness.kernel().services().get(Settings.class);
+        settings.set(BazaarTax.SETTING, 0L);
         harness.services().triggers().listen(Id.of("garden.visitor_offer"), offers::add);
         harness.services().triggers().listen(Id.of("garden.visitor_rare_reward"), rare::add);
     }
@@ -108,7 +111,7 @@ class VisitorValueTest {
                 "+2x Fine Flour", "", "Click to accept!");
         var menu = state.menu().orElseThrow();
         assertTrue(VisitorOffer.read(menu, "").orElseThrow().requests().getFirst().missing());
-        assertEquals("Large Walnut", VisitorQuote.best(harness.prices()).orElseThrow().item());
+        assertEquals("Large Walnut", VisitorQuote.best(harness.prices(), FREE).orElseThrow().item());
         assertEquals(30, values.get(VisitorValue.RATE).orElseThrow());
         assertEquals(5100, values.get(VisitorValue.REWARD).orElseThrow());
         assertEquals(-17300, values.get(VisitorValue.PROFIT).orElseThrow());
@@ -126,7 +129,7 @@ class VisitorValueTest {
 
     @Test
     void lastOfferPerVisitorAndPriceBasedRareAlert() {
-        harness.prices().name("NEW", "New Drop").lowestBin("NEW", 1_000_000);
+        harness.prices().name("NEW", "New Drop").npc("NEW", 1_000_000);
         show("Jacob", "Items Required:", "Enchanted Hay Bale", "Rewards:", "+1,200 Copper", "+New Drop");
         assertEquals(1200, values.get(VisitorValue.BRASS).orElseThrow());
         assertEquals(List.of(Map.of("name", "Jacob", "item", "New Drop", "value", 1_000_000d)), rare);
@@ -179,7 +182,7 @@ class VisitorValueTest {
 
     @Test
     void noQuotedExchangeLeavesBrassUnpriced() {
-        harness.prices().bazaar("ENCHANTMENT_DEDICATION_1", 900, 0).lowestBin("LARGE_WALNUT", 0);
+        harness.prices().bazaar("ENCHANTMENT_DEDICATION_1", 900, 0).npc("LARGE_WALNUT", 0);
         show("Sam", "Items Required:", "Fine Flour", "Rewards:", "+30 Brass");
         assertEquals(30, values.get(VisitorValue.BRASS).orElseThrow());
         assertTrue(values.get(VisitorValue.RATE).isEmpty());
@@ -200,19 +203,58 @@ class VisitorValueTest {
         harness.prices().valuation(Valuation.NPC);
         show("Jacob", "Items Required", "Enchanted Hay Bale", "Rewards", "+Fine Flour x2");
         assertTrue(values.get(VisitorValue.REWARD).isEmpty());
-        harness.prices().npc("FLOUR", 20);
+        harness.prices().npc("FLOUR", 20).npc("HAY", 4);
         var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
-        var quote = VisitorQuote.price(offer, harness.prices(), false, Optional.empty());
+        var quote = VisitorQuote.price(offer, harness.prices(), false, Optional.empty(), FREE);
         assertEquals(40, quote.rewardValue().orElseThrow());
-        assertEquals(10, quote.cost().orElseThrow());
+        assertEquals(4, quote.cost().orElseThrow(), "the own harvest, not the Bazaar an Ironman cannot use");
         assertTrue(quote.panel(offer, Optional.empty(), false, 0).toString().contains("NPC"));
+    }
+
+    /** SkyMart prices of 2026-12-27. The best purchase differs once the fees of selling it are off. */
+    @Test
+    void rewardsCountAfterTheFeesOfSellingThem() {
+        settings.set(BazaarTax.SETTING, 125L);
+        harness.prices().npc("LARGE_WALNUT", 0).lowestBin("YELLOW_BANDANA", 300_000)
+                .bazaar("CROPSHOT_GARDEN_CHIP", 611_000, 500_000);
+        show("Sam", "Items Required:", " Enchanted Hay Bale x2,240", "Rewards:", " +100 Copper", " Fine Flour x10");
+        assertEquals(990, values.get(VisitorValue.RATE).orElseThrow(), 1e-6);
+        assertEquals(99_000 + 2_962.5, values.get(VisitorValue.REWARD).orElseThrow(), 1e-6);
+        settings.set(BazaarTax.SETTING, 0L);
+        assertEquals(1_000, values.get(VisitorValue.RATE).orElseThrow(), "Cropshot Chip, tax free");
+    }
+
+    /** On Ironman the Garden Chips are the only way from Brass to coins: an NPC pays 1 coin for the reforge stones. */
+    @Test
+    void ironmanBrassIsWorthTheChips() {
+        harness.prices().valuation(Valuation.NPC).npc("SKYMART_BROCHURE", 1).npc("LARGE_WALNUT", 1)
+                .npc("SOWLEDGE_GARDEN_CHIP", 100_000).npc("CROPSHOT_GARDEN_CHIP", 250_000).npc("HAY", 24_000);
+        show("Jacob", "Items Required:", " Enchanted Hay Bale x2", "Rewards:", " +120 Copper");
+        assertEquals(500, values.get(VisitorValue.RATE).orElseThrow());
+        assertEquals(12_000, values.get(VisitorValue.PROFIT).orElseThrow());
+    }
+
+    /** A first visit counts for the milestones and Green Thumb for good, so a loss in coins is no reason to refuse. */
+    @Test
+    void noRedOnAVisitorNeverServedBefore() {
+        for (String served : List.of("0", "3")) {
+            harness.accept(new Facts.MenuOpened(1, GameText.of("Jacob"), 54));
+            harness.accept(new Facts.MenuContents(1, List.of(
+                    new SlotItem(13, "minecraft:player_head", null, 1, GameText.of("Jacob"),
+                            List.of(GameText.of("Times Visited: 5"), GameText.of("Offers Accepted: " + served))),
+                    new SlotItem(29, "minecraft:clay", null, 1, GameText.of("Accept Offer"),
+                            List.of(GameText.of("Items Required:"), GameText.of("Enchanted Hay Bale x500"),
+                                    GameText.of("Rewards:"), GameText.of("+2 Brass"))))));
+            var tint = harness.services().slotOverlays().iconDecoration("Accept Offer", List.of(), state.menu());
+            assertEquals(served.equals("0"), tint.isEmpty());
+        }
     }
 
     @Test
     void whatYouPayPerBrass() {
         show("Jacob", "Items Required:", " Enchanted Hay Bale x30", "Rewards:", " +100 Copper");
         var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
-        var panel = VisitorQuote.price(offer, harness.prices(), false, Optional.empty()).panel(offer, Optional.empty(), false, 0,
+        var panel = VisitorQuote.price(offer, harness.prices(), false, Optional.empty(), FREE).panel(offer, Optional.empty(), false, 0,
                 java.util.OptionalLong.of(125)).toString();
         assertTrue(panel.contains("3.00 coins each"), panel);
         assertEquals("364k coins each", VisitorQuote.each(364_000));

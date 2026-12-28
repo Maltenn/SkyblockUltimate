@@ -33,12 +33,28 @@ class FarmingRateTest {
     @Test
     void theProfitCountsAtThePickedPriceSource() {
         FixedPrices prices = new FixedPrices().npc("WHEAT", 6).bazaar("WHEAT", 7, 5.5);
-        assertEquals(5.5, FarmingRate.price(prices, "WHEAT", "insta_sell").getAsDouble());
+        assertEquals(6, FarmingRate.price(prices, "WHEAT", "insta_sell").getAsDouble(), "an NPC pays more than the Bazaar");
         assertEquals(7, FarmingRate.price(prices, "WHEAT", "sell_order").getAsDouble());
         assertEquals(6, FarmingRate.price(prices, "WHEAT", "npc").getAsDouble());
         // Not on the Bazaar: the NPC price; nowhere: nothing.
         assertEquals(6, FarmingRate.price(new FixedPrices().npc("WHEAT", 6), "WHEAT", "sell_order").getAsDouble());
         assertTrue(FarmingRate.price(prices, "NOTHING", "insta_sell").isEmpty());
+    }
+
+    /** Bazaar and NPC prices of 2026-12-27: raw crops sell for next to nothing and are offered for a fortune. */
+    @Test
+    void aHarvestCountsAsTheEnchantedItemItIsSoldAs() {
+        var prices = new FixedPrices().npc("NETHER_STALK", 1.5).bazaar("NETHER_STALK", 7.3, 0.1)
+                .npc("ENCHANTED_NETHER_STALK", 240).bazaar("ENCHANTED_NETHER_STALK", 299.9, 228)
+                .npc("INK_SACK:3", 1).bazaar("INK_SACK:3", 37, 0.5)
+                .npc("ENCHANTED_COCOA", 160).bazaar("ENCHANTED_COCOA", 199, 147.6)
+                .npc("WHEAT", 2.5).bazaar("WHEAT", 1.3, 1.1).bazaar("ENCHANTED_WHEAT", 960, 800);
+        assertEquals(1.5, FarmingRate.price(prices, "NETHER_STALK", "insta_sell").getAsDouble());
+        assertEquals(299.9 / 160, FarmingRate.price(prices, "NETHER_STALK", "sell_order").getAsDouble(), 1e-9);
+        assertEquals(1, FarmingRate.price(prices, "INK_SACK:3", "insta_sell").getAsDouble());
+        assertEquals(199 / 160.0, FarmingRate.price(prices, "INK_SACK:3", "sell_order").getAsDouble(), 1e-9);
+        assertEquals(5, FarmingRate.price(prices, "WHEAT", "insta_sell").getAsDouble());
+        assertEquals(2.5, FarmingRate.price(prices, "WHEAT", "npc").getAsDouble());
     }
 
     @Test

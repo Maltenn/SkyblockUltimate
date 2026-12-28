@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -141,6 +142,7 @@ public final class ComposterCost implements Feature {
         }));
         context.on(MenuChanged.class, event -> menu(event.menu()));
         context.on(PricesUpdated.class, event -> reprice());
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> reprice()));
         context.own(settings.onChange(INPUT, ignored -> reprice()));
         context.own(settings.onChange(OUTPUT, ignored -> reprice()));
         context.own(settings.onChange(TOP, ignored -> refresh()));
@@ -209,7 +211,7 @@ public final class ComposterCost implements Feature {
 
     private void reprice() {
         var next = ComposterQuote.read(DATA, prices, settings.get(INPUT).equals("order"),
-                settings.get(OUTPUT).equals("order"));
+                settings.get(OUTPUT).equals("order"), BazaarTax.points(values) / 10_000.0);
         pick("matter", cheapestMatter, next.matter(), quote == null ? List.of() : quote.matter());
         pick("fuel", cheapestFuel, next.fuel(), quote == null ? List.of() : quote.fuel());
         quote = next;

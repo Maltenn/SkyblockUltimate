@@ -77,7 +77,7 @@ class AnitaPlanTest {
         try (var rate = game.session().values().publish(ContestRewards.GOLD_RATE)) {
             rate.set(0.5);
             text = hover("Anita", "Extra Farming Fortune", lore(12, "Gold medal x2", "100"));
-            assertTrue(text.contains("13/63") && text.contains("~32.9M") && text.contains("~100 contests"), text);
+            assertTrue(text.contains("13/63") && text.contains("~36.5M") && text.contains("~100 contests"), text);
         }
     }
 

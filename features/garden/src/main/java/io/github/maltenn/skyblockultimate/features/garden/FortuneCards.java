@@ -16,7 +16,8 @@ final class FortuneCards {
     }
     static final Card PREVIEW = new Card("wheat", new Total(564.1, Source.MENU, 0), 0,
             new Breakdown(List.of(new Row("Other", 327.1), new Row("Pet", 160), new Row("Armor", 77)), 327.1),
-            FortuneAdvice.rank(3, 0, OptionalDouble.empty(), new Anita(12, 4, "2 Gold", 100), OptionalDouble.empty()));
+            FortuneAdvice.rank(3, 0, OptionalDouble.empty(), new Anita(12, 4, "2 Gold", 100), OptionalDouble.empty(),
+                    OptionalDouble.empty()));
 
     static String number(double value) {
         if (Math.abs(value) >= 10) return Long.toString(Math.round(value));

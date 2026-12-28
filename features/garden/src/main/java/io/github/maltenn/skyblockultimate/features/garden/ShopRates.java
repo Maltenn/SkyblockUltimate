@@ -58,7 +58,7 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
     }
 
     /** What selling the stack pays, so that this card agrees with Resale beside the same menu. */
-    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, boolean npc, long tax,
+    static OptionalDouble resale(String key, int count, Prices prices, boolean offer, boolean npc, long tax,
                                          double claim) {
         if (prices.valuation() == Valuation.NPC) return times(prices.worthOf(key), count);
         if (npc) return times(prices.npcSell(key), count);

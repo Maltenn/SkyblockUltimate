@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,8 @@ class ComposterPaybackTest {
 
     private ComposterPayback plan(long hours, boolean order, boolean count) {
         return calculate(new ComposterUpgradeSheet(entries), prices,
-                ComposterQuote.read(ComposterInputs.load(), prices, order, order), order, count, hours);
+                ComposterQuote.read(ComposterInputs.load(), prices, order, order, 0), order, count, hours,
+                new VisitorQuote.Fees(0, 0));
     }
 
     private Result row(ComposterPayback plan, Upgrade key) {
@@ -80,12 +82,30 @@ class ComposterPaybackTest {
     @Test void brassAndOrder() {
         cost(SPEED, 100, new Part("Wheat", 380));
         assertTrue(row(plan(0, false, true), SPEED).withoutBrass());
-        prices.lowestBin("LARGE_WALNUT", 150000);
+        prices.npc("LARGE_WALNUT", 150000);
         assertEquals(480000, row(plan(0, false, true), SPEED).total().orElseThrow());
         assertEquals(380000, row(plan(0, false, false), SPEED).total().orElseThrow());
         assertEquals(404000, row(plan(0, true, true), SPEED).total().orElseThrow());
         prices.bazaar("WHEAT", Double.NaN, -1).lowestBin("WHEAT", 10);
         assertEquals(3800, row(plan(0, false, false), SPEED).total().orElseThrow());
+    }
+
+    /** An Ironman can neither buy the crops nor sell the Compost: no profit, and inputs ranked by what is given up. */
+    @Test void ironman() {
+        prices.valuation(Valuation.NPC).npc("ENCHANTED_SEEDS", 160).npc("WHEAT", 3);
+        var quote = ComposterQuote.read(ComposterInputs.load(), prices, false, false, 0.0125);
+        assertTrue(quote.output().isEmpty());
+        assertEquals(160, quote.matter().getFirst().price());
+        assertTrue(quote.fuel().stream().anyMatch(input -> input.id().equals("BIOFUEL")), "sold by an NPC");
+        var row = row(calculate(new ComposterUpgradeSheet(entries), prices, quote, false, true, 0,
+                new VisitorQuote.Fees(125, .01)), SPEED);
+        assertEquals(1440, row.total().orElseThrow());
+        assertEquals(Verdict.NO_QUOTE, row.verdict());
+    }
+
+    @Test void theBazaarKeepsItsTaxOnTheCompost() {
+        var quote = ComposterQuote.read(ComposterInputs.load(), prices, false, false, 0.0125);
+        assertEquals(9875, quote.output().orElseThrow(), 1e-6);
     }
 
     @Test void tiesAndIncomplete() {

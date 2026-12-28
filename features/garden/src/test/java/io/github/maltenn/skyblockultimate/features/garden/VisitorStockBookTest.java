@@ -49,6 +49,18 @@ class VisitorStockBookTest {
         assertFalse(uncertain.visitors().get("Duke").craftable());
     }
 
+    @Test void ironmanCraftsAndSeesNoBazaarCoins() {
+        var recipes = new io.github.maltenn.skyblockultimate.core.item.RecipeRegistry(Runnable::run);
+        recipes.loadBundled();
+        prices.name("ENCHANTED_HAY_BALE", "Enchanted Hay Bale").bazaar("ENCHANTED_HAY_BALE", 100, 90)
+                .bazaar("WHEAT", 1, 1).valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        offer("Sam", 1);
+        stock = new SackStock(List.of(new SackStock.Entry("Wheat", Optional.of("WHEAT"), 0, true, 0)));
+        var result = book.calculate(Map.of(), stock, prices, false, 0, 1, "", recipes, 6);
+        assertEquals(0, result.cost());
+        assertEquals(Map.of("WHEAT", 25_600L), result.raw());
+    }
+
     @Test void queueWinsOverOpeningOrderAndAbsencePreservesIt() {
         offer("Sam", 3);
         offer("Duke", 4);
