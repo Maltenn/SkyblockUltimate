@@ -1,10 +1,9 @@
-package io.github.maltenn.skyblockultimate.features.performance;
+package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -27,8 +26,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** The crowd as the moment to start, the card and the FPS comparison of {@link FishingClutter}. */
 class FishingCrowdTest {
-    private static final Setting<Boolean> ENABLED = Setting.toggle("performance.fishing.enabled", false);
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.clutter.enabled", false);
     private final List<String> events = new ArrayList<>();
     private final List<Map<String, Object>> fields = new ArrayList<>();
     private Instant now = Instant.EPOCH;
@@ -39,7 +39,7 @@ class FishingCrowdTest {
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        harness = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().getFirst());
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         var services = harness.kernel().services();
@@ -47,6 +47,7 @@ class FishingCrowdTest {
         settings = services.get(Settings.class);
         values = services.get(Values.class);
         services.get(Triggers.class).listenAll((id, data) -> {
+            if (!id.value().startsWith("performance.fishing_")) return;
             events.add(id.value());
             fields.add(data);
         });
@@ -64,76 +65,76 @@ class FishingCrowdTest {
     void watchCastAndRelease() {
         assertTrue(registry.current().none());
         settings.set(ENABLED, true);
+        settings.set(FishingClutter.WHEN, "crowd");
         step(Stats.NONE);
         step(Stats.NONE);
-        assertEquals(CrowdLimits.watching(), registry.current());
-        assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting for a crowd", Tone.INFO)), List.of(
+        assertEquals(ClutterLimits.WATCH, registry.current());
+        assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting", Tone.INFO)), List.of(
                 Ui.row("Bobbers", "0 of 0 hidden"), Ui.row("Particles", "0 hidden a second"),
-                Ui.row("Not working", "See /sbu status", Tone.WARNING))), FishingCrowd.content(values));
+                Ui.row("Not working", "See /sbu status", Tone.WARNING))), ClutterCard.content(values));
         values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
-        settings.set(FishingCrowd.KEEP_PLAYERS, "Alex");
+        settings.set(FishingClutter.KEEP_PLAYERS, "Alex");
         for (int i = 0; i < 3; i++) {
             step(new Stats(1, 0, 0, 0, 0, 60, true));
         }
-        assertEquals("fishing", values.get(FishingCrowd.REASON).orElseThrow());
+        assertEquals("fishing", values.get(ClutterCard.REASON).orElseThrow());
         assertEquals(Set.of("alex"), registry.current().otherHooks().keepOwners());
-        settings.set(PerformanceLimits.PRESET, "strong");
-        assertEquals(50, registry.current().particlePercent());
         assertTrue(registry.current().hideOtherBobbers());
         settings.set(ENABLED, false);
         step(Stats.NONE);
         assertFalse(registry.current().otherHooks().watch());
-        assertTrue(values.get(FishingCrowd.ACTIVE).isEmpty());
+        assertTrue(values.get(ClutterCard.ACTIVE).isEmpty());
     }
 
     @Test
     void modestAndNegativeGainsUseDifferentTones() {
-        values.publish(FishingCrowd.AVAILABLE).set(true);
-        values.publish(FishingCrowd.FPS_OFF).set(100L);
-        var on = values.publish(FishingCrowd.FPS_ON);
-        var gain = values.publish(FishingCrowd.FPS_GAIN);
+        values.publish(ClutterCard.AVAILABLE).set(true);
+        values.publish(ClutterCard.FPS_OFF).set(100L);
+        var on = values.publish(ClutterCard.FPS_ON);
+        var gain = values.publish(ClutterCard.FPS_GAIN);
         for (long change : new long[]{-4, 0, 9}) {
             on.set(100 + change);
             gain.set(change);
             String comparison = "100 → " + (100 + change) + " · " + (change < 0 ? "−" : "+") + Math.abs(change) + "%";
-            assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting for a crowd", Tone.INFO)), List.of(
+            assertEquals(Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Waiting", Tone.INFO)), List.of(
                     Ui.row("Bobbers", "0 of 0 hidden"), Ui.row("Particles", "0 hidden a second"),
-                    Ui.row("FPS", comparison, change < 0 ? Tone.WARNING : Tone.NEUTRAL))), FishingCrowd.content(values));
+                    Ui.row("FPS", comparison, change < 0 ? Tone.WARNING : Tone.NEUTRAL))), ClutterCard.content(values));
         }
     }
 
     @Test
     void crowdTrialPublishesOnceWithoutSwitchEvents() {
         settings.set(ENABLED, true);
-        settings.set(FishingCrowd.LINGER_SECONDS, 0L);
+        settings.set(FishingClutter.WHEN, "crowd");
+        settings.set(FishingClutter.LINGER_SECONDS, 0L);
         step(new Stats(0, 0, 0, 0, 0, 60, true));
         for (int i = 0; i < 4; i++) {
             step(new Stats(14, 0, 0, 0, 0, 60, true));
         }
         assertTrue(registry.current().hideOtherBobbers());
         assertTrue(registry.current().otherHooks().particles().contains("minecraft:fishing"));
-        assertTrue(values.get(FishingCrowd.FPS_GAIN).isEmpty());
-        settings.set(FishingCrowd.MEASURE, true);
+        assertTrue(values.get(ClutterCard.FPS_GAIN).isEmpty());
+        settings.set(FishingClutter.MEASURE, true);
         for (int i = 0; i <= 330; i++) {
             boolean on = registry.current().hideOtherBobbers();
             step(new Stats(14, on ? 12 : 0, 12, 190L * i, 41, on ? 92 : 71, true));
             if (i == 10) {
-                assertEquals("measuring", values.get(FishingCrowd.REASON).orElseThrow());
-                assertTrue(FishingCrowd.content(values).toString().contains("Measuring"));
+                assertEquals("measuring", values.get(ClutterCard.REASON).orElseThrow());
+                assertTrue(ClutterCard.content(values).toString().contains("Measuring"));
             }
         }
-        assertFalse(settings.get(FishingCrowd.MEASURE));
-        assertEquals(30L, values.get(FishingCrowd.FPS_GAIN).orElseThrow());
+        assertFalse(settings.get(FishingClutter.MEASURE));
+        assertEquals(30L, values.get(ClutterCard.FPS_GAIN).orElseThrow());
         var card = Ui.card(Ui.header("Crowded fishing spot", Ui.chip("Crowd", Tone.INFO)), List.of(
                 Ui.row("Bobbers", "12 of 14 hidden"), Ui.row("Particles", "380 hidden a second"),
                 Ui.row("Splash sounds", "41 muted"), Ui.row("FPS", "71 → 92 · +30%", Tone.SUCCESS)));
-        assertEquals(card, FishingCrowd.content(values));
-        assertEquals(card, FishingCrowd.content(FishingCrowd.widget().previewReader()));
+        assertEquals(card, ClutterCard.content(values));
+        assertEquals(card, ClutterCard.content(ClutterCard.widget().previewReader()));
         step(new Stats(0, 0, 0, 65000, 41, 60, true));
         assertEquals(List.of("performance.fishing_on", "performance.fishing_measured", "performance.fishing_off"), events);
         assertEquals(Map.of("reason", "crowded", "hooks", 14L), fields.getFirst());
         assertEquals(Map.of("fps_on", 92L, "fps_off", 71L, "gain", 30L, "hooks", 14L), fields.get(1));
         assertEquals(12L, fields.getLast().get("hidden_peak"));
-        assertEquals(CrowdLimits.watching(), registry.current());
+        assertEquals(ClutterLimits.WATCH, registry.current());
     }
 }

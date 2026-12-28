@@ -34,6 +34,7 @@ class RoomMarksTest {
     private Vec3 feet = P.add(.4, 0, .7);
     private String clipboard = "";
     private int watches;
+    private final List<io.github.maltenn.skyblockultimate.core.command.ModCommandRegistry.Offer> offers = new ArrayList<>();
     private Vec3 target, aimed;
     private boolean sneaking;
     private EditList opened;
@@ -310,6 +311,46 @@ class RoomMarksTest {
         assertTrue(command("clear imported all").startsWith("Repeat"));
         assertEquals("Removed 1 mark", command("clear imported all"));
         assertTrue(learned.isEmpty() && taken.isEmpty());
+    }
+
+    /** The lines with a button since the last call. */
+    private List<String> offers() {
+        var said = offers.stream().map(o -> o.line() + " [" + o.button() + "] " + o.command()).toList();
+        offers.clear();
+        return said;
+    }
+
+    @Test void aPackFromOdinIsShownFirstPlacedInTheRoomAndTakenBack() throws java.io.IOException {
+        game.services().modCommands().installOffers(offers::add);
+        clipboard = "https://example.invalid/pack";
+        assertEquals("Open the link yourself and copy the text behind it", command("import"));
+        clipboard = OdinPackTest.zipped("{\"Andesite\":[" + OdinPackTest.waypoint(4, 70, 5, ",\"title\":\"Here\"") + ","
+                + OdinPackTest.waypoint(6, 70, 7, ",\"type\":\"ETHERWARP\"") + "," + OdinPackTest.waypoint(8, 70, 7, ",\"type\":\"STONK\"")
+                + "],\"Nowhere\":[" + OdinPackTest.waypoint(4, 70, 5, "") + "]}");
+        assertEquals("", command("import"));
+        assertEquals(List.of("Odin pack: 3 marks in 1 rooms, 1 warp spots and 0 secrets among them. 1 of an unknown kind come as notes (STONK), "
+                + "1 in unknown rooms are left out (Nowhere) [Add them] /sbu room import confirm"), offers());
+        assertEquals("", settings.get(RoomMarks.SAVED), "nothing before the player says so");
+        assertEquals("", command("import confirm"));
+        assertEquals(List.of("Imported 3 marks as the pack Odin [Undo] /sbu room import undo"), offers());
+        assertEquals("These marks can be copied once you have been in their rooms", command("copy all"));
+        // The way into a dungeon is a warp.
+        join("2B", 100);
+        visit(0);
+        rotate(0, 90);
+        var frame = values.get(DungeonRooms.INFO).orElseThrow().frame();
+        assertEquals(3L, values.get(RoomMarks.MARKS).orElseThrow());
+        assertTrue(settings.get(RoomMarks.SAVED).contains("Andesite|mark|4|" + (70 - frame.top()) + "|5|0|pack|Here|Odin|"));
+        feet = new Vec3(frame.x() - 5, 70, frame.z() + 4);
+        game.ticks(10);
+        var here = shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Here")).map(Shape.Label.class::cast).findFirst().orElseThrow();
+        assertEquals(new Vec3(frame.x() - 5 + .5, 71.25, frame.z() + 4 + .5), here.position());
+        assertEquals("Odin pack: nothing new. 3 you have, 1 of an unknown kind come as notes (STONK), 1 in unknown rooms are left out (Nowhere)",
+                command("import"));
+        assertTrue(command("copy all").startsWith("Copied 3 marks"));
+        assertEquals("Import undone, 3 marks removed", command("import undo"));
+        assertEquals("No import to undo", command("import undo"));
+        assertEquals(0L, values.get(RoomMarks.MARKS).orElseThrow());
     }
 
     private void walk(double x, double z) {

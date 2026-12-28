@@ -33,7 +33,7 @@ class ShoppingListPlanTest {
     }
 
     ShoppingListPlan plan(String text) {
-        return inputs(6).plan(ShoppingListBook.resolve(text, "", prices, recipes));
+        return inputs(6).plan(ShoppingListBook.resolve(text, prices, recipes));
     }
 
     @Test void shareInListOrder() {
@@ -79,7 +79,7 @@ class ShoppingListPlanTest {
         assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");
         assertTrue(result.targets().getFirst().details().contains("Forge 1× Forged · 7h 30m"),
                 result.targets().getFirst().details().toString());
-        var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", "", prices, recipes));
+        var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", prices, recipes));
         assertEquals(ShoppingListPrice.Route.FORGE, flat.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
         assertEquals(-1, result.cost());
@@ -90,18 +90,30 @@ class ShoppingListPlanTest {
         prices.bazaar("HAY", 200, 50);
         var input = new ShoppingListPlan.Inputs(recipes, prices, new CraftGraph(recipes, prices),
                 inputs(6).stock(), true, 6);
-        var result = input.plan(ShoppingListBook.resolve("Bale", "", prices, recipes));
+        var result = input.plan(ShoppingListBook.resolve("Bale", prices, recipes));
         assertEquals(9, result.find("HAY").units());
         assertEquals(450.9, result.cost(), 0.001);
         assertEquals(1800, result.instant());
         assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy orders save"));
     }
 
+    @Test void alwaysCraftTakesTheRecipeWhereBuyingIsCheaper() {
+        prices.bazaar("HAY", 160, 120);
+        prices.bazaar("BALE", 1000, 900);
+        var book = ShoppingListBook.resolve("Bale; Raw", prices, recipes);
+        assertEquals(1, inputs(6).plan(book).find("BALE").units());
+        var craft = new ShoppingListPlan.Inputs(recipes, prices, new CraftGraph(recipes, prices),
+                inputs(6).stock(), false, 6, key -> "", true).plan(book);
+        assertEquals(729, craft.find("WHEAT").units());
+        assertEquals(1, craft.find("RAW").units());
+        assertNull(craft.find("BALE"));
+    }
+
     @Test void npcDepthCyclesAndOverflow() {
         prices.valuation(Valuation.NPC);
         assertEquals(-1, plan("Bale").cost());
         assertEquals(729, plan("Bale").units());
-        assertEquals(9, inputs(1).plan(ShoppingListBook.resolve("Bale", "", prices, recipes)).find("HAY").units());
+        assertEquals(9, inputs(1).plan(ShoppingListBook.resolve("Bale", prices, recipes)).find("HAY").units());
         assertEquals(1, plan("A").units());
         assertEquals(List.of("Huge: amount too large"), plan("Huge:1b").errors());
         assertEquals(729_000_000_000L, plan("Bale:1b").units());

@@ -90,7 +90,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
                 ? append(before, targets, prices) : before;
         Element button = null;
         if (!before.equals(after)) {
-            button = Ui.header("+ Buy list");
+            button = Ui.header("+ Shopping list");
             rows.add(button);
         }
         return new CityProjectPanel(rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("City Project"), rows),
@@ -109,11 +109,11 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
 
     private static String append(String text, Map<String, Long> targets, Prices prices) {
         if (targets.isEmpty()) return text;
-        var pins = PinList.parse(text).pins();
+        var pins = PinList.parse(text, ShoppingListBook.MOST).pins();
         for (var pin : pins) {
             targets.remove(prices.idForName(pin.query()).orElseGet(() -> ShoppingListBook.keyOf(pin.query())));
         }
-        if (pins.size() + targets.size() > 12) return text;
+        if (pins.size() + targets.size() > ShoppingListBook.MOST) return text;
         var out = new StringJoiner("; ");
         if (!text.isBlank()) out.add(text);
         targets.forEach((id, goal) -> out.add(ShoppingListBook.targetKey(id) + ":" + goal));

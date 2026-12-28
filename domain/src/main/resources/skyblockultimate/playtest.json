@@ -1495,7 +1495,7 @@
         },
         {
           "id": "wardrobe",
-          "title": "Wardrobe overview",
+          "title": "Wardrobe",
           "where": "Anywhere",
           "todo": [
             "Type /wardrobe and visit every page once",
@@ -1522,8 +1522,7 @@
             "item-wardrobe"
           ],
           "enable": [
-            "items.wardrobe",
-            "items.loadouts"
+            "items.wardrobe"
           ]
         },
         {
@@ -2780,10 +2779,10 @@
         },
         {
           "id": "supercraft_plan",
-          "title": "Craft plan",
+          "title": "Craft from the list",
           "where": "Anywhere, /viewrecipe and /collections",
           "todo": [
-            "Set two targets and 64, 1k in /sbu settings craft",
+            "/sbu settings shopping: two items, craft amounts 64, 1k",
             "Open both targets' recipes once",
             "Open a collection whose next tier gives a recipe",
             "Supercraft one target once"
@@ -2800,7 +2799,7 @@
             "item-supercraft"
           ],
           "enable": [
-            "items.supercraft_presets",
+            "items.shopping_list",
             "items.supercraft_max",
             "items.sack_contents"
           ],
@@ -5590,8 +5589,7 @@
             "perf-fishing"
           ],
           "enable": [
-            "fishing.clutter",
-            "performance.fishing"
+            "fishing.clutter"
           ]
         },
         {
@@ -9967,6 +9965,7 @@
             "/sbu room warp at a far ledge, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
+            "Have an Odin pack? Copy it, then /sbu room import",
             "Play more runs until the same room comes back",
             "First visit: follow the dashed line to a secret",
             "Same room again: follow the solid line",
@@ -9987,7 +9986,8 @@
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
             "Boss marks go with their phase and are back next run",
-            "Import shows a preview and changes nothing yet"
+            "Import shows a preview and changes nothing yet",
+            "Odin marks sit on their blocks, in long rooms too"
           ],
           "features": [
             "dungeon-room-waypoints"
@@ -12944,7 +12944,7 @@
           "todo": [
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
-            "Click Add to buy list and check the buy list targets",
+            "Click Add to shopping list and check the list",
             "Type zealot in the box above the menu and open a mob"
           ],
           "judge": [
@@ -12964,11 +12964,11 @@
         },
         {
           "id": "shopping_list",
-          "title": "Buy list",
+          "title": "Shopping list",
           "where": "Any island with a Bazaar",
           "todo": [
             "Record with /sbu record",
-            "Set /sbu settings shopping › Items to `Enchanted Hay Bale:2`",
+            "Type /sbu buy Enchanted Hay Bale 2",
             "Open your sacks once",
             "Open Enchanted Hay Bale recipe (Crafting Table, Supercraft)",
             "Open the Bazaar page for Wheat",

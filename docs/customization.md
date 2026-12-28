@@ -212,7 +212,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Farming keys](garden.md#farming-keys-gardenfarm_keys) | Own keys for walking and breaking while a farming tool is held | `garden.farm_keys.enabled` (GREY, off until the first farming key is set in Controls). |
 | [Straight crops](garden.md#straight-crops-gardensteady_crops) | Centre tall flowers and keep pack variants uniform in the Garden | `garden.steady_crops` (SAFE, off) with `center` and `variants` (both on) and `everywhere` (off). Boolean values `garden.steady_crops_active` and `garden.steady_crops_available`. No triggers. |
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
-| [Hide bobbers in crowds](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
+| [Less clutter while fishing](combat-fishing.md#fishing-clutter-fishingclutter-312) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `fishing.clutter` (card hidden by default, id `performance.fishing`) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `other_bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Less fog](performance.md#less-fog-performanceair_fog) | Air haze farther away by island | `performance.air_fog` (off by default) with `islands` (`crimson_isle`) and `distance` (256 blocks, 96 to 512) |
@@ -288,14 +288,14 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | `items.held_egg_to_next` | Long | Blocks to the next listed step, absent after the last one |
 | [Hide duplicate enchants](prices.md#hide-duplicate-enchants) | Hide vanilla copies with the same name and level in lore, on by default | `items.enchant_duplicates.enabled` |
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
-| [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
+| [Wardrobe](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | `wardrobe.sets` | Long | Known non-empty unlocked armor sets |
 | `wardrobe.value` | Long | Equipped armor estimate with four known prices |
 | `wardrobe.worn` | Long | Lowest matching stored armor number |
 | `wardrobe.worn_label` | String | Matched set name |
 | `wardrobe.worn_mixed` | Boolean | True only on partial matches |
 | `wardrobe.worn_changed` | Trigger | `from`, `to`, `label` between known worn sets after baseline |
-| [Loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Hidden by default. Appears after changes and on the HUD details key | `items.loadouts.favourites.*` |
+| [Armor set and loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Hidden by default. Appears after changes and on the HUD details key | `items.wardrobe.favourites.*`, `items.loadouts.favourites.loadouts` |
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
 | [Trophy frogs](combat-fishing.md#trophy-frogs-640-fishingtrophy_frogs) | `fishing.trophy_frogs` settings include hud, rows, new_frog_alert, new_tier_alert, item_fallback, menu_panel and catch_line | `trophy_frog.` values include cells, found, total, session_new, last_new, missing, tier_masks, synced, synced_minutes, recent and hud_enabled. Triggers include new_tier, duplicate, complete and synced. |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
@@ -465,8 +465,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [City Project](prices.md#city-project-itemscity_project) | Missing materials, prices, slot checks and one ready line | `items.city_project.enabled`, `.price`, `.reminder` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
-| [Buy list](prices.md#buy-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
-| [Craft plan](prices.md#craft-plans-itemssupercraft_presets) | Saved targets, materials, Bazaar cost, unlocks and checked craft amounts | `items.supercraft_presets.targets`, `.amounts`, `.hud_rows`, `.depth`, `.cost`, `.panel`, `.bazaar_click`, `.tooltip`, `.lore_minutes`, `.done_alert`, `.remember` |
+| [Shopping list](prices.md#shopping-list-itemsshopping_list) | What to craft first, what is missing, its cost, unlocks, checked craft amounts, Bazaar prices and Tab amount | `items.shopping_list.items`, `.make`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.amounts`, `.bazaar_click`, `.bazaar_panel`, `.sign`, `.done_line`, `.tooltip`, `.cost`, `.lore_minutes`, `.remember`, `.islands` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
 | [Evolving and stacking progress](prices.md#evolving-items-and-stacking-progress-615-itemsevolving) | Evolving item percent, bar and time left, stacking enchant remaining actions and ETA | `items.evolving.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking`, `.rate_minutes`, `.ready_alert` |
 | [Pet leveling](prices.md#pet-leveling-profit-580-itemspet_leveling) | Leveling profit per pet, Pets menu ranking, maxed line | `items.pet_leveling.enabled`, `.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
@@ -982,7 +981,7 @@ City Project widgets and rules can read `items.city_project_missing` (total unit
 
 Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the known fields `next_rank`, `to_next` and `multiplier`. See [Fame rank](prices.md#fame-rank-874-itemsfame) for widget values.
 
-| Buy list under `items.shopping_list_` | Meaning |
+| Shopping list under `items.shopping_list_` | Meaning |
 | --- | --- |
 | Values `targets`, `ready`, `items`, `units` (Long) | Resolved goals, ready goals, distinct missing items and missing units |
 | Values `cost`, `progress` (Double), `next` (String) | Complete market cost, positive reserved share up to 1, most expensive missing item |
@@ -990,7 +989,7 @@ Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the know
 | Trigger `done` | `item` when all goals become ready |
 
 Supercraft rules can use `items.supercraft_read` and the values `items.supercraft_max`, `_max_items`, `_item`, `_limit`, `_short`, `_next_cost`, `_estimate` and `_locked`.
-Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
+Rules about crafting from the list use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
 Anvil rules can use `items.anvil_ready` and `items.anvil_wasted` with the values `items.anvil_left`, `_right`, `_result`, `_useful`, `_warning`, `_cost_levels`, `_value_change` and `_preview`.
 Progress rules can use `items.stacking_level_reached` and `items.evolving_ready` with `items.held_stacking_enchant`, `items.held_stacking_count`, `items.held_stacking_left`, `items.held_stacking_per_hour`, `items.held_stacking_eta_seconds`, `items.evolving_items`, `items.evolving_best`, `items.evolving_best_percent` and `items.evolving_best_seconds_left`.
 [Pet Exp Sharing](prices.md#pet-exp-sharing) has `items.exp_share.panel`, `.marks` and `.chat`

@@ -35,6 +35,90 @@ class SettingMovesTest {
     }
 
     @Test
+    void whatLoadoutsKeptForTheWardrobeMovesThere() {
+        moves("""
+                "items.loadouts.complete":false,"items.loadouts.favourites.armor":"1,4","items.loadouts.favourites.equipment":"2",
+                "items.loadouts.favourites.loadouts":"3"
+                """, """
+                "items.wardrobe.complete":false,"items.wardrobe.favourites.armor":"1,4","items.wardrobe.favourites.equipment":"2",
+                "items.loadouts.favourites.loadouts":"3"
+                """);
+        moves("\"items.loadouts.numbers\":false", """
+                "_moves":1,"items.loadouts.numbers":false,"items.wardrobe.numbers":false
+                """);
+    }
+
+    @Test
+    void theCraftPlanMovesIntoTheShoppingList() {
+        moves("""
+                "items.shopping_list.items":"WHEAT:3","items.supercraft_presets.targets":"HYPERION:1","items.supercraft_presets.amounts":"64",
+                "items.supercraft_presets.bazaar_click":false,"items.supercraft_presets.lore_minutes":5,"items.supercraft_presets.depth":1,
+                "items.supercraft_presets.hud_rows":3,"items.shopping_list.menu_panel":false
+                """, """
+                "items.shopping_list.items":"WHEAT:3","items.shopping_list.plans":"HYPERION:1","items.shopping_list.amounts":"64",
+                "items.shopping_list.bazaar_click":false,"items.shopping_list.lore_minutes":5
+                """);
+        // Off, it brings nothing new, but what was typed is not lost.
+        moves("""
+                "items.supercraft_presets.enabled":false,"items.supercraft_presets.targets":"HYPERION","items.supercraft_presets.amounts":"64"
+                """, """
+                "items.shopping_list.tooltip":false,"items.shopping_list.plans":"HYPERION"
+                """);
+        moves("\"items.shopping_list.enabled\":false,\"items.supercraft_presets.panel\":false", "\"items.shopping_list.enabled\":false");
+        moves("""
+                "items.shopping_list.follow_plans":false,"items.supercraft_presets.targets":"HYPERION"
+                """, """
+                "items.shopping_list.plans":"HYPERION","items.shopping_list.make":"craft"
+                """);
+    }
+
+    @Test
+    void whoUsedOnlyTheCraftPlanKeepsWhatItDid() {
+        moves("""
+                "items.shopping_list.enabled":false,"items.supercraft_presets.targets":"HYPERION:2","items.supercraft_presets.cost":false,
+                "items.supercraft_presets.hud_rows":3,"items.supercraft_presets.depth":1,"items.supercraft_presets.done_alert":false
+                """, """
+                "items.shopping_list.enabled":true,"items.shopping_list.plans":"HYPERION:2","items.shopping_list.cost":false,
+                "items.shopping_list.rows":3,"items.shopping_list.depth":2,"items.shopping_list.done_line":false,
+                "items.shopping_list.make":"craft","items.shopping_list.menu_panel":true,"items.shopping_list.bazaar_panel":false,
+                "items.shopping_list.sign":false
+                """);
+    }
+
+    @Test
+    void aBackupTakesBackWhatAPackSaidAboutTheCraftPlan() {
+        var now = new LinkedHashMap<Id, JsonElement>();
+        now.put(Id.of("items.shopping_list.tooltip"), new JsonPrimitive(false));
+        var back = SettingMoves.backup(Map.of("items.supercraft_presets.enabled", JsonNull.INSTANCE), now);
+        assertEquals(JsonNull.INSTANCE, back.values().get("items.shopping_list.tooltip"));
+    }
+
+    @Test
+    void whoTurnedLoadoutsOffGetsNoNumbersInTheWardrobe() {
+        moves("\"items.loadouts.enabled\":false", """
+                "_moves":1,"items.loadouts.enabled":false,"items.wardrobe.numbers":false,
+                "items.wardrobe.highlight_equipped":false,"items.wardrobe.complete":false
+                """);
+        // Turned off in this version, it says nothing about the Wardrobe any more.
+        moves("\"_moves\":1,\"items.loadouts.enabled\":false", "\"_moves\":1,\"items.loadouts.enabled\":false");
+        moves("\"_moves\":1,\"items.wardrobe.enabled\":false", "\"_moves\":1,\"items.wardrobe.enabled\":false");
+    }
+
+    @Test
+    void whoHadOnlyLoadoutsKeepsNumbersAndTheListInTheWardrobe() {
+        moves("\"items.wardrobe.enabled\":false,\"items.loadouts.panel_rows\":20", """
+                "_moves":1,"items.wardrobe.enabled":true,"items.loadouts.panel_rows":20,"items.wardrobe.panel_rows":20,
+                "items.wardrobe.view":"all","items.wardrobe.panel":true,"items.wardrobe.hover":false,"items.wardrobe.model":false,
+                "items.wardrobe.page_buttons":false,"items.wardrobe.worn_check":false,"items.wardrobe.hide_empty":false,
+                "items.wardrobe.hide_locked":false
+                """);
+        moves("\"items.wardrobe.enabled\":false,\"items.loadouts.enabled\":false", """
+                "_moves":1,"items.wardrobe.enabled":false,"items.loadouts.enabled":false,"items.wardrobe.numbers":false,
+                "items.wardrobe.highlight_equipped":false,"items.wardrobe.complete":false
+                """);
+    }
+
+    @Test
     void theInventoryThatWasACountStaysOne() {
         moves("\"everyday.inventory_hud.compact\":true", "\"everyday.inventory_hud.look\":\"count\"");
         moves("\"everyday.inventory_hud.compact\":false", "");
@@ -174,6 +258,60 @@ class SettingMovesTest {
         party.put("garden.contest.flash", yes);
         var kept = SettingMoves.backup(party, now);
         assertEquals(yes, kept.values().getOrDefault("everyday.sounds.flash", yes));
+    }
+
+    @Test
+    void whoHidBobbersInCrowdsHidesExactlyThoseNow() {
+        moves("\"performance.fishing.enabled\":true", """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"crowd","fishing.clutter.particles":false,
+                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false
+                """);
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.when":"always","performance.fishing.bobbers":false,
+                "performance.fishing.keep_players":"Alex","performance.fishing.crowd":7,"performance.fishing.crowd_fishing":3,
+                "fishing.clutter.enabled":false,"fishing.clutter.players":true,"fishing.clutter.particle_radius":9
+                """, """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"always","fishing.clutter.particles":false,
+                "fishing.clutter.sounds":false,"fishing.clutter.tadgang_tags":false,"fishing.clutter.other_bobbers":false,
+                "fishing.clutter.keep_players":"Alex","fishing.clutter.crowd":7,"fishing.clutter.crowd_fishing":3
+                """);
+    }
+
+    @Test
+    void whoHidThemTwiceKeepsBoth() {
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.crowd_fishing":3,"performance.fishing.linger_seconds":60,
+                "performance.fishing.chum":false,"performance.fishing.particle_ids":"splash",
+                "fishing.clutter.enabled":true,"fishing.clutter.other_bobbers":false,"fishing.clutter.chum":false,
+                "fishing.clutter.particle_ids":"bubble"
+                """, """
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"crowd","fishing.clutter.linger_seconds":60,
+                "fishing.clutter.chum":false,"fishing.clutter.particle_ids":"bubble,splash"
+                """);
+        moves("""
+                "performance.fishing.enabled":true,"performance.fishing.linger_seconds":5,
+                "fishing.clutter.enabled":true,"fishing.clutter.when":"always"
+                """, "\"fishing.clutter.enabled\":true,\"fishing.clutter.when\":\"always\"");
+    }
+
+    @Test
+    void aCrowdFilterThatWasOffTurnsNothingOnOrOver() {
+        moves("\"performance.fishing.enabled\":false,\"performance.fishing.crowd\":9", "\"fishing.clutter.crowd\":9");
+        moves("\"performance.fishing.when\":\"auto\",\"fishing.clutter.when\":\"always\"", "\"fishing.clutter.when\":\"always\"");
+        moves("""
+                "performance.fishing.keep_players":"Alex","fishing.clutter.enabled":true
+                """, "\"fishing.clutter.enabled\":true");
+    }
+
+    @Test
+    void aBackupTakesTheCrowdOfAPackBack() {
+        var now = Map.<Id, JsonElement>of(Id.of("fishing.clutter.crowd"), new JsonPrimitive(9));
+        var back = SettingMoves.backup(Map.of("performance.fishing.crowd", JsonNull.INSTANCE), now);
+        assertEquals(JsonNull.INSTANCE, back.values().get("fishing.clutter.crowd"));
+        assertEquals(List.of(), back.lost());
+        now = Map.of(Id.of("fishing.clutter.enabled"), new JsonPrimitive(true));
+        back = SettingMoves.backup(Map.of("performance.fishing.enabled", JsonNull.INSTANCE), now);
+        assertEquals(List.of("performance.fishing.enabled"), back.lost());
     }
 
     @Test

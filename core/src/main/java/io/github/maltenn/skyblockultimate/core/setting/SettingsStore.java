@@ -197,6 +197,8 @@ public final class SettingsStore implements Settings {
     public String toJson() {
         JsonObject root = new JsonObject();
         root.addProperty(VERSION_KEY, CURRENT_VERSION);
+        int moved = SettingMoves.done(userValues);
+        if (moved > 0) root.addProperty(SettingMoves.DONE_KEY, moved);
         userValues.forEach((id, value) -> {
             if (!sessionOnly.contains(id)) root.add(id.value(), value);
         });
@@ -212,7 +214,8 @@ public final class SettingsStore implements Settings {
     public void loadJson(String json) {
         clientThread.check("SettingsStore.loadJson");
         Map<Id, JsonElement> loaded = parse(json);
-        SettingMoves.apply(loaded);
+        JsonElement moved = JsonParser.parseString(json).getAsJsonObject().get(SettingMoves.DONE_KEY);
+        SettingMoves.file(loaded, moved instanceof JsonPrimitive p && p.isNumber() ? p.getAsInt() : 0);
         userValues.clear();
         loaded.keySet().removeAll(sessionOnly);
         userValues.putAll(loaded);

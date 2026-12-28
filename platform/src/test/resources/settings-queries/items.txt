@@ -123,7 +123,9 @@ arrow keys to turn pages > items.page_keys
 next page in auction house > items.page_keys
 remove green book button > items.inventory_tidy
 hide 2x2 crafting grid > items.inventory_tidy
-wardrobe numbers > items.loadouts
+wardrobe numbers > items.wardrobe
+loadout numbers > items.loadouts
+favorite armor sets > items.wardrobe
 which loadout am i wearing > items.loadouts
 why are items dark in my inventory > items.menu_focus
 grey out items i cant sell > items.menu_focus
@@ -224,8 +226,8 @@ search everything i own > items.storage
 search sacks and wardrobe > items.storage
 how many can i supercraft > items.supercraft_max
 max craft amount > items.supercraft_max
-craft goal materials > items.supercraft_presets
-crafting plan > items.supercraft_presets
+craft goal materials > items.shopping_list
+crafting plan > items.shopping_list
 superpairs helper > items.superpairs
 remember superpairs cards > items.superpairs
 scroll tooltip > items.tooltip_scroll
@@ -334,7 +336,7 @@ sack chat message > items.sack_changes
 overpriced trade > items.trade_value
 daily npc sales > items.npc_limit
 500m npc limit > items.npc_limit
-wardrobe set numbers > items.loadouts
+wardrobe set numbers > items.wardrobe
 dont drop my items > items.protection
 do i have enough to craft > items.supercraft_max
 cheapest museum donation > items.museum
@@ -353,7 +355,7 @@ sack of sacks left click > items.sack_guard
 blood god crest kills on icon > items.slot_text
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
-open bazaar for missing craft materials > items.supercraft_presets
+open bazaar for missing craft materials > items.shopping_list
 what sharing pets earn > items.exp_share
 stop selling items i need for museum > items.museum
 all armor sets on my character > items.wardrobe

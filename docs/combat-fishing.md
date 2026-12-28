@@ -8573,15 +8573,22 @@ integration with `combat.deployables` are outside this feature.
 
 ## Fishing clutter (`fishing.clutter`, #312)
 
-Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast.
+Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast. Since 2026-12-28 (#1577) this is
+the only feature for it: "Hide bobbers in crowds" (`performance.fishing`) became a part of it.
 With `when=fishing`, the filter starts when your bobber settles or `fishing.active` turns true.
+With `when=crowd` it also starts while you do not fish, as soon as `crowd` bobbers of others (4, from 1 to 40) are within
+24 blocks for a second. `crowd_fishing` (0 to 40) asks for that many before your own cast starts it; 0 starts at once.
 The tracker can stay active for three minutes after a catch or cast. Once both signals clear,
 `linger_seconds` keeps the filter on between casts (20 by default, 0 to 120).
 Choose `when=always` to keep it on throughout SkyBlock. `fishing.clutter_active` reports
 whether the feature holds a render limit.
 
 - `other_bobbers` hides other hooks and the lines drawn with them. A hook with unknown
-  ownership is hidden unless it is your player's current hook.
+  ownership is hidden unless it is your player's current hook. `keep_players` names those whose bobbers stay,
+  commas between them, case ignored.
+- `hook_particle_radius` (2, from 0 to 6) drops the listed particles close to a hidden hook, also inside the radius around
+  yours: each particle is compared with the nearest hidden hook among the 64 closest to you and with your own hook, or you
+  between casts, and goes only when it is strictly closer to the hidden one.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
@@ -8605,6 +8612,28 @@ The filter leaves your bite marker alone. Separate bite and performance settings
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
 is removed and no packet is sent. Check the optional hooks in `/sbu status`.
 
+### What it saves
+
+The **Crowded fishing spot** card is hidden until you show it in `/sbu hud`: the reason, bobbers near and hidden, fishing
+particles dropped a second, sounds thinned and the last FPS comparison. It and its values keep the ids of the feature they
+came from, so places, widgets and rules of a player go on working: `performance.fishing_active`, `_reason` (`off`, `fishing`,
+`crowded`, `always`, `measuring`), `_available`, `_hooks_near`, `_hooks_hidden`, `_particles_per_second`, `_sounds_thinned`,
+`_fps_on`, `_fps_off`, `_fps_gain`, and the events `performance.fishing_on` (`reason`, `hooks`), `_off` (`seconds`,
+`hidden_peak`) and `_measured` (`fps_on`, `fps_off`, `gain`, `hooks`). Bobbers of others are counted only while something is
+hidden, in the mode `crowd`, with `crowd_fishing` above 0 or during the comparison; otherwise the card says 0.
+
+Turn on `measure` (default off) in a steady crowd. At or above `crowd` it alternates 30 seconds
+on with 30 seconds off. It skips the first three seconds of each phase and rejects samples whose hook count
+differs by more than 30% from the median accepted count. Falling below the threshold restarts the trial.
+The median uses a frequency per accepted hook count so repeated samples take constant
+space even when one phase stalls. After at least 60 sampled seconds each way, it reports the percentage change from off to on
+and turns measurement off. Keep your view steady. Other features’ limits remain in force,
+so this field measurement can include their effects and differs from the replay benchmark.
+
+**What was saved before.** Who had only the crowd filter on gets the same effect: its settings move, and what it could not do
+(far splashes, sounds, Tadgang tags) stays off. Who had both gets the sum: the wider moment, the longer linger, both particle
+lists. A crowd filter that was off changes nothing (`SettingMoves.fishingCrowd`).
+
 **Unverified in game.** Record a crowded water and lava session. Check hook owners, both
 bucket titles, the `/10 Chums` line, Empty Chum and Empty Chumcap Bucket item names and
 which head or hand slot is used. Check particle ids including lava and flame and any overlap
@@ -8612,7 +8641,6 @@ with bite or sea-creature cues. Check repeated sound ids and volumes, including 
 pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Isle lava
 using the [performance procedure](performance.md).
 
-[Fishing crowds](performance.md#fishing-crowds-354-performancefishing) adds crowd detection, named hooks and nearest-hook particle filtering through the same strictest-wins limits.
 
 ## Golden Fish timer (`fishing.golden_fish`, #517)
 

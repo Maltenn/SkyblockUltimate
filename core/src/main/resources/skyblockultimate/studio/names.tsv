@@ -2131,18 +2131,18 @@ items.supercraft_crafted_session	Items crafted this session
 items.supercraft_item	Item of the recipe
 items.supercraft_limit	Item that runs out first
 items.supercraft_locked	You have not unlocked the recipe
-items.supercraft_locked_targets	Planned items you cannot craft yet
+items.supercraft_locked_targets	Listed items you cannot craft yet
 items.supercraft_max	Times you can craft it
 items.supercraft_max_items	Items you get from it
-items.supercraft_missing_cost	Price of what is missing
-items.supercraft_missing_items	Items missing
+items.supercraft_missing_cost	Price of all missing materials
+items.supercraft_missing_items	Materials missing for crafts
 items.supercraft_next_cost	Price of one more
 items.supercraft_next_target	Next item to craft
 items.supercraft_saved_recipes	Recipes saved
 items.supercraft_short	Items missing for one more
-items.supercraft_targets	Planned items
-items.supercraft_targets_done	Planned items done
-items.supercraft_targets_ready	Planned items ready to craft
+items.supercraft_targets	Listed items with a recipe
+items.supercraft_targets_done	Listed items done
+items.supercraft_targets_ready	Listed items ready to craft
 items.superpairs_best	Best pair left
 items.superpairs_clicks_left	Clicks left
 items.superpairs_collected	Pairs found
@@ -3949,10 +3949,10 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.stray_escaped	A stray rabbit escapes
 !items.stray_seen	A stray rabbit appears
 !items.supercraft_crafted	You supercraft an item
-!items.supercraft_plan_ready	You have all items for your craft plan
+!items.supercraft_plan_ready	You can craft an item on your list
 !items.supercraft_read	The most you can supercraft is worked out
-!items.supercraft_recipe_saved	You add a recipe to your craft plan
-!items.supercraft_target_done	You have crafted a planned amount
+!items.supercraft_recipe_saved	You open a recipe that is new
+!items.supercraft_target_done	You have crafted a listed amount
 !items.superpairs_finished	A Superpairs game ends
 !items.superpairs_match_ready	You know a pair in Superpairs
 !items.superpairs_powerup	You find a Superpairs powerup
