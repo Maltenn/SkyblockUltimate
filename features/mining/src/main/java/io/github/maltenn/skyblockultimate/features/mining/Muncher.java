@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -279,9 +280,13 @@ public final class Muncher implements Feature {
             cost.set(0.0);
             return;
         }
-        var quote = prices.bazaarBuy(target.key());
-        if (quote.isEmpty()) quote = prices.lowestBin(target.key());
-        estimate = quote.orElse(Double.NaN);
+        estimate = Double.NaN;
+        // An Ironman cannot buy one: only how many they have helps.
+        if (prices.valuation() != Valuation.NPC) {
+            var quote = prices.bazaarBuy(target.key());
+            if (quote.isEmpty()) quote = prices.lowestBin(target.key());
+            estimate = quote.orElse(Double.NaN);
+        }
         if (Double.isFinite(estimate)) cost.set(estimate);
         else cost.clear();
     }

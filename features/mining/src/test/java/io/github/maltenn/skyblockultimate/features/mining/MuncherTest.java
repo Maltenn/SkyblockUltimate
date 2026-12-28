@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -133,6 +134,17 @@ class MuncherTest {
         assertTrue(get(SHOW));
         chat(FULL);
         assertEquals(Element.EMPTY, MiningHud.content(values));
+    }
+
+    @Test
+    void anIronmanIsNotToldAPriceTheyCannotPay() {
+        inventory(Map.of());
+        game.prices().bazaar("CLAW_FOSSIL", 412_000, 1);
+        game.prices().valuation(Valuation.NPC);
+        chat(CLAW);
+        game.ticks(20);
+        assertTrue(values.get(COST).isEmpty());
+        assertTrue(game.alerts().getLast().endsWith("Fossil Muncher: Claw Fossil · you have 0"));
     }
 
     @Test
