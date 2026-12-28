@@ -2584,7 +2584,7 @@
           "where": "Private Island, with an Inferno Minion",
           "todo": [
             "Record with /sbu record",
-            "Turn on the guard, open a fuelled Inferno Minion",
+            "Open a fuelled Inferno Minion",
             "Hover the fuel and the pickup button",
             "Click the fuel once and do not repeat",
             "Collect one stack, then use Collect All",
@@ -2592,7 +2592,7 @@
           ],
           "judge": [
             "Fuel kind and count match the slot",
-            "With the guard on, the first click is stopped",
+            "The first click is stopped, the second goes through",
             "Collect All is never stopped",
             "Profit rises by the loot, falls by the added fuel",
             "Note seconds between actions with and without fuel"
@@ -4441,6 +4441,30 @@
           "enable": [
             "combat.slayer",
             "combat.slayer_wrong"
+          ],
+          "optional": true
+        },
+        {
+          "id": "carry_tracker",
+          "title": "Carries",
+          "where": "Any slayer area, with a friend",
+          "todo": [
+            "Type /sbu carry add <friend> rev1 2 1000",
+            "Let your friend spawn and kill two tier I bosses beside you",
+            "Trade: get 1,000 coins, then give 500 back",
+            "Finish one dungeon run together with an order for that floor"
+          ],
+          "judge": [
+            "Each boss of your friend counts once, no other one does",
+            "The coins you got are added and those you gave are taken off",
+            "The dungeon run counts once",
+            "The card goes away by itself"
+          ],
+          "features": [
+            "combat-carry"
+          ],
+          "enable": [
+            "combat.carry"
           ],
           "optional": true
         },

@@ -3532,9 +3532,8 @@ It shows value and known profit without sound or banner.
 The [values and triggers](customization.md#other-feature-triggers) expose fuel ID, count,
 unit cost and the daily net range while open, plus session profit and fuel count.
 
-**Guard defaults off.** The [2021 admin guidance](research/hypixel-rules.md#1-mod-rules)
-names cancelled vanilla clicks as disallowed. Its drop and salvage exception does not clearly
-cover menu clicks. With `guard` on, `guard_grade` sets the minimum (any by default, epic or
+**Guard is on by default** (Marc, 2026-12-28; [why a guard may stop a click](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)).
+It asks only in the menu of your own Inferno Minion while an Inferno fuel burns in it, so nobody else ever meets it. `guard_grade` sets the minimum (any by default, epic or
 legendary). It stops only the player's first local fuel or pickup click and shows the stack
 cost when known. Repeat within three seconds to proceed. It sends nothing, changes no packets
 and never moves items. A shift-click from your inventory asks too when it would put a different fuel in

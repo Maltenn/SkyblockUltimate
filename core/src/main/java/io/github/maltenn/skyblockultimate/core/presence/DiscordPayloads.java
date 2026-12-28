@@ -1,7 +1,10 @@
 package io.github.maltenn.skyblockultimate.core.presence;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.presence.PresenceActivity;
+import java.util.List;
 
 final class DiscordPayloads {
     private DiscordPayloads() {}
@@ -13,7 +16,8 @@ final class DiscordPayloads {
         return hello.toString();
     }
 
-    static String activity(String details, String state, String large, String small, long start, String island) {
+    static String activity(String details, String state, String large, String small, long start, String island,
+            List<PresenceActivity.Button> buttons) {
         JsonObject activity = new JsonObject();
         field(activity, "details", details);
         field(activity, "state", state);
@@ -28,6 +32,16 @@ final class DiscordPayloads {
         assets.addProperty("small_image", "logo");
         field(assets, "small_text", small.isEmpty() ? "Skyblock Ultimate" : small);
         activity.add("assets", assets);
+        if (!buttons.isEmpty()) {
+            JsonArray links = new JsonArray();
+            for (var button : buttons) {
+                JsonObject link = new JsonObject();
+                link.addProperty("label", button.label());
+                link.addProperty("url", button.url());
+                links.add(link);
+            }
+            activity.add("buttons", links);
+        }
         return activity.toString();
     }
 
