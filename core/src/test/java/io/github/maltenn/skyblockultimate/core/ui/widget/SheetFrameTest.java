@@ -139,6 +139,12 @@ class SheetFrameTest {
         Rect last = tabs.tab(6);
         assertTrue(last.x() >= 0 && last.right() <= 120, "the row moved to it: " + last);
         assertTrue(tabs.tab(0).right() < 0);
+        // Only whole names; the arrow at the left end opens the next one there.
+        var calls = new RecordingPainter();
+        root.render(calls);
+        root.pointerDown(new PointerEvent(3, 8, PointerEvent.LEFT, 0));
+        assertTrue(tabs.open() < 6 && tabs.tab(tabs.open()).x() >= 0, "the arrow goes back: " + tabs.valueText());
+        opened.removeLast();
         tabs.show(-1);
         assertEquals("", tabs.valueText());
         assertEquals(List.of(1, 2, 3, 4, 5, 6), opened, "showing tells nobody");

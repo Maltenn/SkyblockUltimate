@@ -23,12 +23,15 @@ import java.util.function.IntConsumer;
 /**
  * The tabs under a sheet's bar (design-language.md 6.3): names without boxes, the open one over a line in
  * the signature gradient that slides from the one before. More tabs than fit: the row moves so that the
- * open one is in the middle of it. A click opens a tab, Left and Right go to the next one.
+ * open one is in the middle of it, only whole names are shown, and an arrow at an end opens the next one there. A click opens a tab, Left and Right go to the next one.
  */
 public final class TabRow extends Component {
     /** Between two names; less where every tab would not fit. */
     private static final float GAP = 14;
     private static final float LEAST_GAP = 6;
+
+    /** The room of an arrow at an end behind which there are more. */
+    private static final float EDGE = 12;
 
     private final String name;
     private final IntConsumer onOpen;
@@ -39,6 +42,9 @@ public final class TabRow extends Component {
     private Function<Integer, ColorRef> tints = i -> null;
     private UiContext context;
     private TextStyle style = TextStyle.MEDIUM;
+    /** The first and the last name that are shown. */
+    private int first;
+    private int last;
     private Mover lineX;
     private Mover lineWidth;
 
@@ -133,9 +139,18 @@ public final class TabRow extends Component {
             x += w + gap;
         }
         float over = x - gap - b.right();
+        first = 0;
+        last = tabs.size() - 1;
         if (over > 0) {
             float shift = open < 0 ? 0 : Math.round(Math.clamp(all.get(open).centerX() - b.centerX(), 0, over));
             all.replaceAll(r -> new Rect(r.x() - shift, r.y(), r.width(), r.height()));
+            float from = b.x() + (shift > 0 ? EDGE : 0), to = b.right() - (shift < over ? EDGE : 0);
+            while (first < last && first != open && all.get(first).x() < from) {
+                first++;
+            }
+            while (last > first && last != open && all.get(last).right() > to) {
+                last--;
+            }
         }
         return all;
     }
@@ -150,10 +165,16 @@ public final class TabRow extends Component {
             return -1;
         }
         var all = names();
-        for (int i = 0; i < all.size(); i++) {
+        if (first > 0 && event.x() < bounds().x() + EDGE) {
+            return first - 1;
+        }
+        if (last < all.size() - 1 && event.x() >= bounds().right() - EDGE) {
+            return last + 1;
+        }
+        for (int i = first; i <= last; i++) {
             // Half the gap on either side belongs to the name.
-            float from = i == 0 ? all.get(i).x() - 4 : (all.get(i - 1).right() + all.get(i).x()) / 2;
-            float to = i == all.size() - 1 ? all.get(i).right() + 4 : (all.get(i).right() + all.get(i + 1).x()) / 2;
+            float from = i == first ? all.get(i).x() - 4 : (all.get(i - 1).right() + all.get(i).x()) / 2;
+            float to = i == last ? all.get(i).right() + 4 : (all.get(i).right() + all.get(i + 1).x()) / 2;
             if (event.x() >= from && event.x() < to) {
                 return i;
             }
@@ -236,11 +257,20 @@ public final class TabRow extends Component {
             out.pushClip(b.x(), b.y(), b.width(), b.height());
         }
         float y = Math.round(b.y() + (b.height() - ctx.measurer().lineHeight(style)) / 2);
-        for (int i = 0; i < all.size(); i++) {
+        for (int i = first; i <= last; i++) {
             ColorRef own = tints.apply(i);
             out.text(tabs.get(i), all.get(i).x(), y, style, theme.color(own != null ? own
                     : i == open ? ThemeTokens.TEXT : i == hovered ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);
+        }
+        if (cut) {
+            float middle = Math.round(b.centerY() - 2.5f);
+            if (first > 0) {
+                more(out, b.x() + 2, middle, true, theme.color(hovered == first - 1 ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY));
+            }
+            if (last < all.size() - 1) {
+                more(out, b.right() - 5, middle, false, theme.color(hovered == last + 1 ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY));
+            }
         }
         if (open >= 0 && open < all.size()) {
             Rect r = all.get(open);
@@ -264,6 +294,15 @@ public final class TabRow extends Component {
         }
         if (focusVisible()) {
             Marks.focusRing(out, theme, b.x() - 3, b.y() + 2, b.width() + 6, b.height() - 4, 0);
+        }
+    }
+
+    /** A small arrow, 3 x 5. */
+    private static void more(DrawList out, float x, float y, boolean left, int argb) {
+        for (float t = 0; t <= 2; t += 0.5f) {
+            float at = left ? x + 2 - t : x + t;
+            out.fillRect(at, y + t, 1, 1, 0, argb);
+            out.fillRect(at, y + 4 - t, 1, 1, 0, argb);
         }
     }
 }

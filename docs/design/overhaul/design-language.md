@@ -821,7 +821,7 @@ never clipped. A selected row keeps its selection bar while it is focused.
     the right the search (120 × 16, `/` or Ctrl+F) and the cross (20 × 20). Nothing else stands there
     but one filter that belongs to the search (the island of the waypoints).
   - **Tabs**, 20 high, only where the page has parts: names without boxes, a 2 gp signature line under
-    the open one (`TabRow`).
+    the open one (`TabRow`). Where they do not all fit, only whole names, and an arrow at the end for more.
   - **Foot**, 26 high, controls 16 high: the usual actions left, a gap, Delete, and last the one main
     action in the accent. A page without actions has no foot. What just happened is said in the gap.
   - The **cross** acts as the mouse button comes up over it, never on the press: the release would go to
@@ -933,7 +933,7 @@ our own full screens, and the aurora (7.1) on the title screen and our settings 
 - We never add a second blur pass and never blur behind the HUD.
 
 **Spotlight** *(round 17)*. A full sheet of ours stands alone (`Backdrop`, `Surfaces.spotlit`):
-- The HUD cards leave behind it (90 ms, at once with Reduce motion) and are back when it closes. A screen
+- The HUD cards and the scoreboard leave behind it (90 ms, at once with Reduce motion) and are back when it closes. A screen
   that shows them says so with `ClearsCards`: the HUD editor, the looks, the styles, the setup tour and a
   pack on trial keep them.
 - Light falls on the sheet from above (`sheet_light` over the top of the surface), a deep shadow lies

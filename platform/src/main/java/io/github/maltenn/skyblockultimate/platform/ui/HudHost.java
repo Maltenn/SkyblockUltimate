@@ -229,7 +229,7 @@ public final class HudHost {
         }
         // Behind a full sheet of ours the cards leave: shining through the blur they read as a second, broken sheet.
         float here = 1;
-        if (client.gui.screen() instanceof ClearsCards sheet && sheet.clearsCards()) {
+        if (cardsAway()) {
             if (Double.isNaN(clearedAt)) {
                 clearedAt = clock.now();
             }
@@ -261,6 +261,11 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /** Whether a full sheet of ours is open that the cards, and the scoreboard with them, leave behind. */
+    public static boolean cardsAway() {
+        return Minecraft.getInstance().gui.screen() instanceof ClearsCards sheet && sheet.clearsCards();
     }
 
     /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */

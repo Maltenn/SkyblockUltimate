@@ -69,7 +69,7 @@ final class Backdrop {
         painter.radialLight(width / 2f, height * 0.42f, width * 0.45f, height * 0.6f, GLOW);
         int dark = alpha << 24 | DARK;
         for (int corner = 0; corner < 4; corner++) {
-            painter.radialLight((corner & 1) * width, (corner >> 1) * height, width * 0.45f, height * 0.6f, dark);
+            painter.radialLight((corner & 1) * width, (corner >> 1) * height, width * 0.6f, height * 0.8f, dark);
         }
     }
 
