@@ -278,10 +278,12 @@ public final class FishingBait implements Feature {
         if (count > 0) profile.empty = false;
     }
 
-    // Unverified suitability rules. Unknown baits and mixed islands stay silent.
-    private static final Map<String, String> LIQUID = Map.of(
-            "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
-            "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
+    // Trophy fish bite in lava only, sharks in water only. Fish Bait and most others work in both: their lore in the live
+    // recordings names no place. Unknown baits and mixed islands stay silent.
+    private static final Map<String, String> LIQUID = Map.of("HOT_BAIT", "lava", "SHARK_BAIT", "water");
+    /** The one island a bait works on. Source: the lore of Ice and Worm Bait (live), docs/game/guides/fishing.md. */
+    private static final Map<String, String> ONLY_ON = Map.of("ICE_BAIT", "jerrys_workshop",
+            "FROZEN_BAIT", "jerrys_workshop", "WORM_BAIT", "crystal_hollows");
 
     /** By the calendar and who is in office: Foxy can add a Spooky or a Fishing Festival. */
     private boolean running(SkyblockEvent event) {
@@ -318,6 +320,11 @@ public final class FishingBait implements Feature {
             place = "Outside Fishing Festival";
         }
         if (selected.equals("SPOOKY_BAIT") && !running(SkyblockEvent.SPOOKY_FESTIVAL)) place = "Outside Spooky Festival";
+        String only = ONLY_ON.get(selected);
+        String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        if (only != null && !island.isEmpty() && !island.equals(only)) {
+            place = only.equals("crystal_hollows") ? "Only in the Crystal Hollows" : "Only in Jerry's Workshop";
+        }
         String key = place.isEmpty() ? "" : selected + place;
         if (!key.equals(profile.mismatch) && !place.isEmpty()) {
             String name = BaitReadings.name(selected);
