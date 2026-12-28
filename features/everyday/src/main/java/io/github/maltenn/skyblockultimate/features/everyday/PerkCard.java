@@ -69,10 +69,14 @@ final class PerkCard {
         return card("Carnival perks", book.owned(), rows);
     }
 
+    /** Tiers this dear give 2 SkyBlock XP like the first ones, so every cheaper one of a known shop comes before them. */
+    private static final int DEAR = 1000;
+
     /** What the tokens buy right now: the shop whose event comes first, its cheapest tier first. */
     private static List<Buy> buys(PerkShops.Book book, List<Upcoming> shops) {
         var buys = new ArrayList<Buy>();
         long tokens = book.owned().orElse(0);
+        boolean cheap = shops.stream().anyMatch(next -> book.levels(next.shop()).filter(levels -> cheap(next.shop(), levels)).isPresent());
         for (var next : shops) {
             var known = book.levels(next.shop());
             if (known.isEmpty()) continue;
@@ -87,13 +91,21 @@ final class PerkCard {
                 if (best < 0) break;
                 var perk = next.shop().perks().get(best);
                 int level = levels.get(best);
-                if (perk.costs().get(level) > tokens) break;
+                if (perk.costs().get(level) > tokens || cheap && perk.costs().get(level) >= DEAR) break;
                 tokens -= perk.costs().get(level);
                 buys.add(new Buy(perk.name() + " " + ROMAN[level], perk.costs().get(level)));
                 levels.set(best, level + 1);
             }
         }
         return buys;
+    }
+
+    private static boolean cheap(PerkShops.Shop shop, List<Integer> levels) {
+        for (int i = 0; i < levels.size(); i++) {
+            var costs = shop.perks().get(i).costs();
+            if (levels.get(i) < costs.size() && costs.get(levels.get(i)) < DEAR) return true;
+        }
+        return false;
     }
 
     private static Element missing(long total, boolean open, OptionalLong owned, long perGame) {

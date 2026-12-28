@@ -149,6 +149,21 @@ class CarnivalPerksTest {
         assertTrue(all.contains("now · 3,300"), all);
     }
 
+    @Test void aThousandTokenTierWaitsForTheCheapOnesOfOtherShops() {
+        open("Harvest Feast", icon(11, "Natural Talent V", "UNLOCKED"), icon(12, "Fortunate Feasting V", "UNLOCKED"),
+                icon(13, "Feast Crashers III", "UNLOCKED"), icon(14, "Leftovers II", "Cost", "1,000 Carnival Tokens"));
+        open("Spooky Festival", icon(11, "Candy Scavenger I", "Cost", "50 Carnival Tokens"),
+                icon(12, "Spooky Savant V", "UNLOCKED"), icon(13, "Purple Vogue III", "UNLOCKED"),
+                icon(14, "Trick or Treat Enthusiast II", "UNLOCKED"));
+        open("Carnival Perks", tokens("1,200"));
+        String all = panel();
+        assertTrue(all.contains("Buy Candy Scavenger I"), all);
+        assertFalse(all.contains("Buy Leftovers"), all);
+        open("Spooky Festival", icon(11, "Candy Scavenger V", "UNLOCKED"));
+        open("Carnival Perks", tokens("1,200"));
+        assertTrue(panel().contains("Buy Leftovers II"), panel());
+    }
+
     @Test void gamesLeftComeFromYourOwnGames() {
         mayorPerk("Chivalrous Carnival");
         for (int score : new int[] {2000, 3000}) {
