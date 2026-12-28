@@ -389,9 +389,8 @@ public final class DianaShare implements Feature {
             if (own != null) rows.add(Ui.row("Yours", own + (approximate ? " (rough spot)" : "") + " · " + action,
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
-                String range = row.distance < 0 ? "" : row.distance + " m · ";
-                rows.add(Ui.row(row.sender, row.mob + " · " + range + TimeText.clock(row.seconds) + " left",
-                        row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL));
+                rows.add(Ui.columns(row.sender, Ui.value(row.mob), Ui.value(row.distance < 0 ? "" : row.distance + " m"),
+                        Ui.value(TimeText.clock(row.seconds) + " left", row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL)));
             }
             return Ui.card(Ui.header("Shared rare mobs", TimeText.more(count - received.size())), rows);
         }
