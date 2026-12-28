@@ -28,7 +28,7 @@ final class TierPatterns {
             "Co-op Contributions:", "Co-op Contributions:");
     /** Source: recording 2026-12-14, SkyHanni CollectionApi.kt playercounter.new; VERIFIED */
     static final TextPattern MEMBER = TextPattern.of("lore.everyday.collection_member",
-            "(?:\\[[^]]+] )?[^ :]{2,16}: (?<have>" + AMOUNT + ")", "[MVP+] Player15: 1.4M", "Skwidboy: 0");
+            "(?:\\[[^]]+] )?[^ :]{2,16}: (?<have>" + AMOUNT + ")", "[MVP+] Player15: 1.4M", "Player12: 0");
     /** Source: recording 2026-12-14; VERIFIED */
     static final TextPattern REWARDS = TextPattern.of("lore.everyday.collection_rewards",
             "(?:.+ [IVXLCDM]+ )?Rewards:", "Sand VIII Rewards:", "Rewards:");
