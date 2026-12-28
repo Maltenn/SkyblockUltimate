@@ -980,7 +980,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void marksOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
-            new MarksGameTest(context, world, mod, this::check, report::add).run();
+            new MarksGameTest(context, world, mod, this::check, line -> {
+                report.add(line);
+                System.out.println(line);
+            }).run();
         }
         write();
         if (!failures.isEmpty()) {
