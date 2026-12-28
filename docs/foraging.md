@@ -889,8 +889,8 @@ what you confirmed yourself. No automated keys or loss guard.
 ## Shard goals (foraging.shard_goals)
 
 Pick the shards you want; nothing shows until you do. Hover a shard in the Hunting Box, Attribute Menu, Fusion
-Machine or Bazaar and press F7 (Controls, "Hovered shard as a goal"), once more to take it away. Over anything but
-a shard the key is left to others on F7. Or type
+Machine or Bazaar and press F9 (Controls, "Hovered shard as a goal"), once more to take it away. Over anything but
+a shard the key is left to others on F9. Or type
 `/sbu shard add <name> [amount|max]`, `remove <name>`, `list`, `clear`, or `/sbu shard edit` for the editor.
 A goal is what the attribute still needs to its maximum, or a number of shards in the box. Up to 60 per profile.
 

@@ -31,10 +31,10 @@ record ShardGoalGameTest(ClientGameTestContext context, TestSingleplayerContext 
             var pos = SbuClientGameTest.slotCentre(context, 13, false);
             context.getInput().setCursorPos(pos[0], pos[1]);
             context.waitTicks(3);
-            context.getInput().holdKey(InputConstants.KEY_F7);
+            context.getInput().holdKey(InputConstants.KEY_F9);
             context.waitTicks(30);
             check.accept("goal key makes the hovered shard a goal, also while held", list().startsWith("Cinderbat"));
-            context.getInput().releaseKey(InputConstants.KEY_F7);
+            context.getInput().releaseKey(InputConstants.KEY_F9);
             context.waitTicks(25);
             check.accept("goal list leaves the item tooltip clear", context.computeOnClient(c -> {
                 int[] tip = TooltipStyle.lastShown(200);
@@ -42,7 +42,7 @@ record ShardGoalGameTest(ClientGameTestContext context, TestSingleplayerContext 
                 return tip != null && card != null && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
             }));
             context.takeScreenshot("sbu-shard-goals");
-            context.getInput().pressKey(InputConstants.KEY_F7);
+            context.getInput().pressKey(InputConstants.KEY_F9);
             context.waitTicks(5);
             check.accept("goal key takes the goal away", list().startsWith("No shard goals"));
         } finally {

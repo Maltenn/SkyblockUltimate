@@ -39,6 +39,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -286,9 +287,20 @@ public final class HudHost {
         }
     }
 
-    /** Whether a full sheet of ours is open that the cards, and the scoreboard with them, leave behind. */
+    /**
+     * Whether a full sheet of ours is open that the cards, and the scoreboard with them, leave behind. The pause menu and
+     * the game's option screens in our skin count too; a sign and the death screen lie over the live game.
+     */
     public static boolean cardsAway() {
-        return Minecraft.getInstance().gui.screen() instanceof ClearsCards sheet && sheet.clearsCards();
+        var screen = Minecraft.getInstance().gui.screen();
+        if (screen instanceof ClearsCards sheet) {
+            return sheet.clearsCards();
+        }
+        if (screen instanceof PauseScreen pause) {
+            return pause.showsPauseMenu() && VanillaSkin.enabled(screen);
+        }
+        return VanillaSkin.knows(screen) && VanillaSkin.enabled(screen) && !(screen instanceof DeathScreen)
+                && !screen.getClass().getName().startsWith("net.minecraft.client.gui.screens.inventory.");
     }
 
     /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */
