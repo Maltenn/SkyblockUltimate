@@ -141,6 +141,7 @@ final class CraftPlanner {
         pool.clear();
         var targets = new ArrayList<Target>();
         var all = new LinkedHashMap<String, Missing>();
+        long coins = 0;
         for (var pin : pins.pins()) {
             var recipe = book.resolve(pin.query(), lookup);
             if (recipe.isEmpty()) {
@@ -160,10 +161,11 @@ final class CraftPlanner {
             var leaves = List.copyOf(branch.leaves.values());
             leaves.forEach(m -> merge(all, m));
             targets.add(new Target(r.item().name(), true, goal, crafts, leaves, branch.first, Set.copyOf(branch.forged),
-                    List.copyOf(branch.locks), branch.weakest, "", quote(leaves)));
+                    List.copyOf(branch.locks), branch.weakest, "", quote(leaves, branch.coins)));
+            coins = add(coins, branch.coins);
         }
         var missing = List.copyOf(all.values());
-        return new Plan(List.copyOf(targets), missing, quote(missing), pins.errors());
+        return new Plan(List.copyOf(targets), missing, quote(missing, coins), pins.errors());
     }
 
     private final class Branch {
@@ -174,12 +176,15 @@ final class CraftPlanner {
         private final List<String> locks = new ArrayList<>();
         private final Set<String> ancestors = new HashSet<>();
         private Stock weakest = new Stock(0, "", "");
+        /** What the Forge itself asks for. */
+        private long coins;
 
         void expand(Recipe recipe, long crafts, int depth) {
             if (crafts == 0) return;
             String name = recipe.item().name();
             ancestors.add(name);
             if (recipe.forge()) forged.add(name);
+            if (recipe.coins() > 0) coins = add(coins, product(crafts, recipe.coins()));
             if (recipe.locked()) {
                 String label = book.unlock(name).map(CraftPlanUnlocks.Unlock::label).orElse(name);
                 if (!locks.contains(label)) locks.add(label);
@@ -210,10 +215,10 @@ final class CraftPlanner {
         leaves.merge(m.item().key(), m, (a, b) -> new Missing(a.item(), add(a.units(), b.units()), a.stock()));
     }
 
-    private Quote quote(List<Missing> leaves) {
-        if (!cost || leaves.isEmpty()) return new Quote(OptionalDouble.empty(), "");
-        if (valuation == Valuation.NPC) return new Quote(OptionalDouble.empty(), "no Bazaar on this profile");
-        double total = 0;
+    private Quote quote(List<Missing> leaves, long coins) {
+        if (!cost || leaves.isEmpty() && coins == 0) return new Quote(OptionalDouble.empty(), "");
+        if (valuation == Valuation.NPC && !leaves.isEmpty()) return new Quote(OptionalDouble.empty(), "no Bazaar on this profile");
+        double total = coins;
         for (var m : leaves) {
             var unit = m.item().id().map(price).orElse(OptionalDouble.empty());
             total += unit.orElse(0) * m.units();
