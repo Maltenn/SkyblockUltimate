@@ -70,10 +70,18 @@ class PointersTest {
     void everyDirectionHasItsOwnArrow() {
         List<Element> seen = new ArrayList<>();
         for (int i = 0; i < Pointers.TURNS; i++) {
-            var arrow = Pointers.arrow(9, i * 22.5, ThemeTokens.TEXT);
+            var arrow = Pointers.arrow(17, i * 22.5, ThemeTokens.TEXT);
             for (var other : seen) assertNotEquals(other, arrow);
             seen.add(arrow);
         }
+        // A small one has eight: up fills the top of the middle column, right the end of the middle row.
+        assertSame(Pointers.arrow(9, 0, ThemeTokens.TEXT), Pointers.arrow(9, 10, ThemeTokens.TEXT));
+        var up = Pointers.arrow(9, 0, ThemeTokens.TEXT).runs().getFirst();
+        assertEquals(new Element.Pixels.Run(4, 0, 1, 1, ThemeTokens.TEXT), up);
+        assertTrue(Pointers.arrow(9, 90, ThemeTokens.TEXT).runs().stream().anyMatch(r -> r.y() == 4 && r.x() + r.width() == 9));
+        var corner = Pointers.arrow(9, 45, ThemeTokens.TEXT).runs().getFirst();
+        assertEquals(9, corner.x() + corner.width());
+        assertEquals(0, corner.y());
         assertSame(MAP, Pointers.you(MAP, 0, 0, 0, 0, 0));
     }
 }

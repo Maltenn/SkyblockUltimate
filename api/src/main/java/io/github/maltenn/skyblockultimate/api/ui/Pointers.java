@@ -20,7 +20,7 @@ public final class Pointers {
     private static final ColorRef[] VIEW = {ColorRef.argb(0xB3FFFFFF), ColorRef.argb(0x8CFFFFFF), ColorRef.argb(0x66FFFFFF),
             ColorRef.argb(0x40FFFFFF), ColorRef.argb(0x26FFFFFF)};
     private static final double WIDE = Math.toRadians(34);
-    private static final int ARROW_SIZES = 25;
+    private static final int ARROW_SIZES = 25, FINE = 13;
 
     private static final Element.Pixels[] YOUS = new Element.Pixels[TURNS + 1];
     private static final java.util.Map<Arrow, Element.Pixels> MADE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -68,11 +68,14 @@ public final class Pointers {
         return YOUS[at];
     }
 
-    /** An arrow in a square of {@code size} GUI pixels, 5 to 24. */
+    /**
+     * An arrow in a square of {@code size} GUI pixels, 5 to 24. Below 13 it has eight directions: between them so few
+     * pixels make no arrow.
+     */
     public static Element.Pixels arrow(int size, double degrees, ColorRef color) {
         if (size < 5 || size >= ARROW_SIZES) throw new IllegalArgumentException("An arrow is 5 to 24 wide: " + size);
         // Only our own few colours and sizes: the pictures are kept.
-        return MADE.computeIfAbsent(new Arrow(size, turn(degrees), color), made -> {
+        return MADE.computeIfAbsent(new Arrow(size, size < FINE ? turn(Math.round(degrees / 45) * 45) : turn(degrees), color), made -> {
             var shape = shape(size, made.turn);
             var colors = new ColorRef[size * size];
             for (int i = 0; i < colors.length; i++) colors[i] = shape[i] ? color : CLEAR;
@@ -126,6 +129,10 @@ public final class Pointers {
 
     private static boolean[] shape(int size, int turn) {
         var out = new boolean[size * size];
+        if (size < FINE) {
+            small(out, size, turn / 2);
+            return out;
+        }
         double angle = turn * 2 * Math.PI / TURNS, sin = Math.sin(angle), cos = Math.cos(angle);
         for (int i = 0; i < out.length; i++) {
             double px = (i % size + .5) / size * 2 - 1, py = (i / size + .5) / size * 2 - 1;
@@ -134,5 +141,22 @@ public final class Pointers {
             out[i] = y >= -.95 && y <= .05 && x <= (y + .95) * .86 || y > .05 && y <= .9 && x <= .29;
         }
         return out;
+    }
+
+    /** Set pixel by pixel, the same on both sides of its shaft: up, or up and right, and turned by quarters. */
+    private static void small(boolean[] out, int size, int eighth) {
+        int last = size - 1;
+        for (int i = 0; i < out.length; i++) {
+            int x = i % size, y = i / size;
+            boolean on = eighth % 2 == 0
+                    ? y <= last / 2 ? Math.abs(2 * x - last) <= 2 * y : Math.abs(2 * x - last) <= 2
+                    : x - y >= size / 3 || Math.abs(x + y - last) <= 1;
+            for (int quarter = eighth / 2; quarter > 0; quarter--) {
+                int turned = last - y;
+                y = x;
+                x = turned;
+            }
+            if (on) out[y * size + x] = true;
+        }
     }
 }
