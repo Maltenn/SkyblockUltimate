@@ -57,6 +57,25 @@ class SellMethodTest {
         return harness.services().tooltips().lines(stack("GEM", count));
     }
 
+    /** An Ironman cannot use the Bazaar, so 118 coins from a sell offer is no answer. */
+    @Test
+    void noAdviceWithoutABazaar() {
+        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertTrue(lines(1).stream().noneMatch(line -> line.text().contains("Best sale")), lines(1).toString());
+    }
+
+    /** Three were bought all week: an offer at 120 may never fill, so the 98.8 of an instant sale is what counts. */
+    @Test
+    void anOfferNobodyBuysIsNoBestSale() {
+        harness.prices().bazaarBook("GEM", new io.github.maltenn.skyblockultimate.api.price.BazaarBook(
+                List.of(), List.of(), 900, 3, Instant.EPOCH));
+        assertEquals("Best sale: Instant sell 98.8", lines(1).getLast().text());
+        harness.prices().bazaarBook("GEM", new io.github.maltenn.skyblockultimate.api.price.BazaarBook(
+                List.of(), List.of(), 900, 50, Instant.EPOCH));
+        assertEquals("Best sale: Sell offer 118.5 (+19.8 vs instant sell)", lines(1).getLast().text());
+        assertTrue(lines(64).getLast().text().startsWith("Best sale: Instant sell 6"), lines(64).toString());
+    }
+
     @Test
     void offerFollowsRawPricesAndSharesStackSetting() {
         assertEquals(new TooltipLine("Best sale: Sell offer 118.5 (+19.8 vs instant sell)", TooltipLine.GREEN), lines(1).getLast());
