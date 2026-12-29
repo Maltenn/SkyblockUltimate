@@ -43,8 +43,8 @@ public final class CardPlaces {
             Map.entry("mining.ability", 40),
             Map.entry("garden.hud", 40),
             Map.entry("garden.phantomleaf", 38),
-            // A guide draws its way on the ground as well.
-            Map.entry("world.warp_suggest", 35),
+            // Somewhere to go: a guide draws its way on the ground as well.
+            Map.entry("world.coord_share", 34),
             Map.entry("world.ordered_route", 32),
             Map.entry("world.guides", 30),
             Map.entry("world.lobby_hunt", 28),
