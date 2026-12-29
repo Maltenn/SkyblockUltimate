@@ -24,7 +24,7 @@
 4. **Do the easy quests and races:** Safety Badge, Campfire Badge, Compass, the first three Romero and
    Juliette steps, Wolf Paw, and above all the Cheetah Talisman (12 AP).
 5. **Start Elizabeth's free slot upgrades on day one.** They are permanent, and only waiting is needed.
-   Then Redstone IV (1,500 Redstone Dust) and the Redstone Miner. With the 18 you start with, that makes 40 slots before Elizabeth's first one is ready and before a coin goes to Jacobus.
+   Then Redstone IV (1,500 Redstone Dust) and the Redstone Miner, who only wants to see a Personal Mining Compactor in your bag. With the 18 you start with, that makes 40 slots before Elizabeth's first one is ready and before a coin goes to Jacobus.
 6. **Choose a Power at Maxwell** (Hub, -66.5 70 -66.5). With no Power selected, AP gives you only Tuning Points.
 7. **Bits:** the Sumsung G3 Abicase first (5,000 Bits, 8 AP plus 1 per 2 contacts). Accessory Enrichments last.
 8. **Do not max Jacobus.** All 163 families fit after 36 of his 99 upgrades, 245M coins instead of 875M *(ours, sum below)*.
@@ -170,7 +170,7 @@ Heirloom (32 Glistening Scales, one from each Hub Guardian), with 112 Enchanted 
 | From the start | 18 | 9 before 0.27.3 |
 | Elizabeth, account upgrade | +2 per step, +12 | **Free and permanent, for all profiles.** The steps take 4, 6, 8, 10, 14 and 18 days, one after the other: 60 days |
 | Redstone Dust collection | +6 per tier from II to IX, +48 | 250, 750, 1,500, 2,500, 5,000, 25,000, 100,000 and 250,000 |
-| Redstone Miner (-40.5 86 -513.5) | +4 | Needs Redstone II. He takes 128, 256, 512 and 1,024 Redstone Dust, 1,920 together |
+| Redstone Miner (-40.5 86 -513.5) | +4 | Since 0.28: Redstone II, craft the **Personal Mining Compactor 4000** (6 Enchanted Redstone Dust, 960 plain), put it in the bag and talk to him. All four slots at once, and you keep the Compactor (3 AP). Before, he took 1,920 Redstone Dust in four steps |
 | Hideonring Shard, Accessory Size | +10 | Needs Hunting X, 48 shards for all ten levels. The first level is a single shard |
 | Jacobus (-49.5 70 -60.5) | +2 per upgrade, +198 | Coins, see below |
 
@@ -269,7 +269,7 @@ Rough goals per dungeon floor are in [gear-progression.md](gear-progression.md#a
 | 2026-07-22 | 0.26.1 | Magical Power is now Accessory Power; bag open from the start with 9 slots; Redstone slots 57 to 48; Healing Talisman 5 to 2 Vitality |
 | 2026-10-06 | 0.27.2 | Hotspot, Powder of the People and Beastslayer's Codex lines, InfiniPot; Shady Ring after 1 Dark Auction win instead of 5 |
 | 2026-11-17 | 0.27.3 | New bag, 18 slots, Rift bag; Special accessories give no AP; Rift Prism is a normal accessory again; Enrichments are +1 Tuning Point; Jacobus from about 1.8B to 875M, with the difference paid back, and no more XP; skill Compactors, bigger Deletors, Gobbler; Book of Progression every 100 levels; Sumsung G3 5,000 Bits; Safety Badge can be recombobulated; perfect gems lift the rarity only of a Relic of Power |
-| 2026-12-08 | 0.28 | Mine Affinity, Scavenger, Magnetic, Emerald, Haste, Experience and Deletor moved or cheaper; new Autostep, Smelting, Emerald and Haste Talismans, Experience Ring, Lightning Rods, Spiked Talisman and Ring, Fish Affinity Ring to Heirloom, Wolf Artifact, Ethologist Artifact (the Hunter line's new name), Four-leaf Clover; Liquid Tuning; Healing line moved to Zombie Slayer III and VI; Clover Helmet disabled, trade it with `/reclaim`; Sea Creature Talisman from Sponge III to IV and from 18 Sponge to 8 Enchanted Sponge (MCW, not in the notes) |
+| 2026-12-08 | 0.28 | The Redstone Miner gives his four slots for a Personal Mining Compactor in the bag, no longer for 1,920 Redstone Dust. Mine Affinity, Scavenger, Magnetic, Emerald, Haste, Experience and Deletor moved or cheaper; new Autostep, Smelting, Emerald and Haste Talismans, Experience Ring, Lightning Rods, Spiked Talisman and Ring, Fish Affinity Ring to Heirloom, Wolf Artifact, Ethologist Artifact (the Hunter line's new name), Four-leaf Clover; Liquid Tuning; Healing line moved to Zombie Slayer III and VI; Clover Helmet disabled, trade it with `/reclaim`; Sea Creature Talisman from Sponge III to IV and from 18 Sponge to 8 Enchanted Sponge (MCW, not in the notes) |
 | 2026-12-15 | | The bag now shows the right source for the Scavenger Talisman |
 
 ## For the mod

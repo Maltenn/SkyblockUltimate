@@ -183,7 +183,7 @@ with the chapter list and a ride to the layers you have already walked into. **Y
 
 **Worth doing on the way**
 
-- **Accessory Bag slots:** give the Redstone Miner 128, 256, 512 and 1,024 Redstone Dust for one slot each. Every Redstone tier from II on adds six more ([accessories.md](accessories.md)).
+- **Accessory Bag slots:** put the Personal Mining Compactor from Chapter II **into the Accessory Bag** and talk to the Redstone Miner again: four slots at once. He no longer takes Redstone Dust. Every Redstone tier from II on adds six more ([accessories.md](accessories.md)).
 - **22 Fairy Souls** here and 15 in the Golemforge: [fairy-souls.md](fairy-souls.md).
 - **Sneaky Creepers** hide in caves behind cracked walls. Superboom TNT opens them. 50 kills fill that [bestiary](bestiary.md) line.
 

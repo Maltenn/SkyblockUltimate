@@ -285,7 +285,7 @@ kill brings about 74,000 to 76,000 coins at an NPC. So pests are now a large par
 | --- | --- | --- |
 | Dung | Fly (Wheat, V), Beetle (Nether Wart, X) | Beady Eyes 3%, Pesterminator I 7% |
 | Honey Jar | Cricket (Carrot, V), Moth (Cocoa, VIII) | Chirping Stereo 1%, Wriggling Larva 1% |
-| Plant Matter | Locust (Potato, V), Slug (Mushroom, IX) | Locust Larva 4%, Slug Pet 1% Epic and 0.2% Legendary |
+| Plant Matter | Locust (Potato, V), Slug (Mushroom, IX) | Locust Larva 4%, Slug Pet 2%, always Common since 0.28 (before: 1% Epic, 0.2% Legendary) |
 | Tasty Cheese | Rat (Pumpkin, V), Mite (Cactus, VII) | Rat Pet 0.4%, Atmospheric Filter 0.5% |
 | Compost | Mosquito (Sugar Cane, V), Earthworm (Melon, VI) | Clipped Wings 2%, Bookworm's Favorite Book 4% |
 | Jelly | Dragonfly (Sunflower, XI), Firefly (Moonflower, XI), Praying Mantis (Wild Rose, XII) | Vermin Vaporizer Chip 2%, Fire in a Bottle 2%, Mantid Claw 2% |
@@ -304,7 +304,7 @@ Spray the **neighbouring plots too**. The attraction counts only if the plot whe
 **Bonus Pest Chance** gives more pests at once: every 100 is one more for sure, the rest is a chance. The wiki's order and the video agree on the
 cheap start: Juicy Sprayonator, Tater Armor (Farming 20, +40) with Mantid Claws, the Vermin Vaporizer Chip, Pesthunter
 Necklace, Belt and Gloves (40 Pests each) with Squeaky Toys, the Pest Vest from Talbot beside Trevor (250 Pelts, `[v 06:12]`), an Epic Slug Pet
-(up to +40) and the Pesthunter Badge (25 Pests, +20). Craft each armor from the last one: enchantments and reforges carry over `[v 03:00]`.
+(up to +40; since 0.28 it drops as a Common, and [Kat](pets.md) raises it to Epic for 400,000 coins, Compost and 31 hours) and the Pesthunter Badge (25 Pests, +20). Craft each armor from the last one: enchantments and reforges carry over `[v 03:00]`.
 
 **Phillip's shop.** Emptying the Vacuum Bag gives +5 Farming Fortune a pest for 30 minutes (60 with Finnegan's Pest Eradicator), up to +200 at 40 pests. More than 40 are not taken.
 A maxed Hypercharge Chip doubles it to +400 (MCW Farming Guide).
@@ -357,7 +357,7 @@ more Sowdust. If you have only twenty minutes, take these.
 | 2026-10-06 | 0.27.2 | Garden Pests give a flat 1,500 Farming XP; coins a kill 1,000 to 1 (Field Mouse 10,000 to 1); Biofuel 20,000 to 5,000 coins; rain and Blooming give pest chance and Overbloom |
 | 2026-10-27 | Ghost Visitors | Better Advertising, Max Occupancy, no speed for unique visitors, Specials need a rose; Jeff, Pamela, Phillip and Sam visit |
 | 2026-11-17 | 0.27.3 | Crop NPC prices cut by half or more, pest crop drops much better |
-| 2026-12-08 | 0.28 | Copper renamed Brass, Odger, Rare Farming Growth Boost in SkyMart for 100 Brass |
+| 2026-12-08 | 0.28 | Slug Pet drops at 2% as a Common, no longer Epic or Legendary. Copper renamed Brass, Odger, Rare Farming Growth Boost in SkyMart for 100 Brass |
 
 ## For the mod
 
