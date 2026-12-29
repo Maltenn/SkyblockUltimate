@@ -159,4 +159,23 @@ class CommissionBoardTest {
         complete("GLACITE COLLECTOR");
         assertFalse(targets().contains("Glacite"));
     }
+
+    @Test
+    void oneFeatureAloneEndsWithoutHandingItOnToItself() {
+        var settings = game.kernel().services().get(Settings.class);
+        var readers = List.of("call", "area_walls", "commission_route", "commission_target", "hollows_veins", "tunnel_gems",
+                "commissions");
+        for (String id : readers) {
+            settings.set(Setting.toggle("mining." + id + ".enabled", true), false);
+            game.kernel().features().refresh();
+            game.ticks(3);
+        }
+        settings.set(Setting.toggle("mining.commissions.enabled", true), true);
+        game.kernel().features().refresh();
+        assertTrue(game.session().values().get(Commissions.LIST).orElse("").startsWith("Umber Collector"));
+        settings.set(Setting.toggle("mining.commissions.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(3);
+        assertEquals(List.of(), game.errors());
+    }
 }

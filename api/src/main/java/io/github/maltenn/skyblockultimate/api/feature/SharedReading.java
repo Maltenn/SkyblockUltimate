@@ -45,6 +45,9 @@ public final class SharedReading<T extends Feature> {
             lines.put(values, new WeakReference<>(made));
             return made;
         });
+        // Once is enough: a reading that joins another one may do so for a feature that did it itself. Twice in line,
+        // a feature that ends would hand the reading on to itself.
+        if (line.joined.contains(context)) return;
         line.joined.add(context);
         // Owned before what the reading owns, so its values are withdrawn when this closes.
         context.own((Subscription) () -> leave(values, line, context));
