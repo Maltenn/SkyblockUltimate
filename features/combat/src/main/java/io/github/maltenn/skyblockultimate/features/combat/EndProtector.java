@@ -66,7 +66,7 @@ public final class EndProtector implements Feature {
     private static final int MARKER = 0xFF5599FF;
     private static final String END = "combat_3";
     private static final ValueKey<Card> CARD = ValueKey.of("combat.end_protector.card", Card.class);
-    private record Card(Long hp, long max, Double damage, long zealots, ProtectorFight.Result result) {}
+    private record Card(Double damage, long zealots, ProtectorFight.Result result) {}
 
     private record History(Tracker tracker) implements ProtectorBook.Store {
         public long total(String key) { return Math.round(tracker.total(key)); }
@@ -128,7 +128,7 @@ public final class EndProtector implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.end_protector").takesTurns("combat.area_bosses", 30)
                 .name("hud.combat.end_protector").placement(Placement.below(Id.of("combat.area_bosses"), 4))
                 .content(EndProtector::content).activity(CARD)
-                .preview(CARD, new Card(4_600_000L, 5_000_000, 439753.6, 27, null)).build()));
+                .preview(CARD, new Card(439753.6, 27, null)).build()));
 
         context.own((Subscription) this::release);
         for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
@@ -396,9 +396,9 @@ public final class EndProtector implements Feature {
     }
 
     private Card card() {
-        if (stage.active()) return new Card(fight.hp(), fight.maxHp(), fight.damage(), fight.zealots(), null);
+        if (stage.active()) return new Card(fight.damage(), fight.zealots(), null);
         if (last != null && time.instant().isBefore(resultAt.plusSeconds(60))) {
-            return new Card(null, 0, last.damage(), last.zealots(), last);
+            return new Card(last.damage(), last.zealots(), last);
         }
         return null;
     }
@@ -411,21 +411,19 @@ public final class EndProtector implements Feature {
         return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
     }
 
-    private static String health(long value) {
-        return value >= 1_000_000 ? format(value / 1_000_000.0) + "M" : format(value);
-    }
-
     static Element content(ValueReader values) {
         Card card = values.get(CARD).orElse(null);
         if (card == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
+        // Its health is on the scoreboard. More than 100 Zealots add nothing to the loot.
+        if (card.result != null || card.zealots < 100) {
+            rows.add(Ui.row("Zealot kills", Math.min(100, card.zealots) + "/100", Tone.NEUTRAL));
+        }
         if (card.damage != null) rows.add(Ui.row("Your damage", ShortNumber.of(Math.round(card.damage))));
-        rows.add(Ui.row("Zealot kills", Math.min(100, card.zealots) + "/100", Tone.NEUTRAL));
         if (card.result != null) {
             rows.add(Ui.row("Damage place", "#" + card.result.place()));
             rows.add(Ui.row("Loot weight", weight(card.result), Tone.NEUTRAL));
         }
-        return Ui.card(card.hp == null ? Ui.header("Protector") : Ui.header("Protector",
-                Ui.value(health(card.hp) + "/" + health(card.max) + " HP")), rows);
+        return Ui.card(Ui.header("Protector"), rows);
     }
 }

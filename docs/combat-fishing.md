@@ -139,8 +139,12 @@ number for widgets and rules. A claim lowers the count on the page at once and t
 ### Kuudra overview
 
 **Kuudra overview** (`combat.kuudra_overview`, SAFE, on by default) appears when Elle
-goes fishing and hides at completion. It shows the current objective, seconds in the
-step and remaining route. The header warns of floor danger. The card reads crate
+goes fishing and hides at completion. Whoever joins late or comes back after a disconnect gets it with the next step.
+It is the one card of a run: the title is the number of the step (**Supplies 2/6**, **Ballista 62%**, **Fuel 50%**), the line under it
+what to do (**Next crate**, **Place at**, **Nearest fuel**, **Stunner leaves**). Seconds in the
+step, run time, your best and the next step wait for the details key. Supplies, Ballista build and Kuudra health are cards to add
+in `/sbu hud`; Crate order shows only with the overview off, and a pearl throw takes its place while you hold a pearl.
+The title warns of floor danger. The card reads crate
 priority, supply counts, ballista progress and boss damage from the existing combat
 features. Splits adds the signed split difference and projected run time when available.
 Under `combat.kuudra_overview.`, `hud` and `route` start on. Turn on `alert_step` for
@@ -160,7 +164,7 @@ Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdow
 
 Every route opens with `pre`, `supplies` and `build`. Basic and Hot end with
 `fuel`: **Bring fuel to the Ballista**, **Load the Ballista** while you carry a Fuel Cell and **Fire the Ballista** once
-the chat says 100% (or Elle says Kuudra has re-emerged, a line only the wikis have). **Loaded** shows the last percentage from
+the chat says 100% (or Elle says Kuudra has re-emerged, a line only the wikis have). The title shows the last percentage from
 chat and is left out until one was read. On these two tiers the phase stands on this card alone: the Supplies and Kuudra
 cards leave their Phase row out while it is up.
 Burning and Fiery combine stun and damage under `stun` unless chat confirms
@@ -884,8 +888,8 @@ altar sacrifices, party messages and a reset command are outside this tracker.
 
 In The End, the Bosses card adds the spot to its existing Protector row, for example
 **Stage 4/5 · North-east**. Area bosses still owns that stage text, title and sound.
-The Protector card below it shows contribution during the rise and fight, then the
-result for 60 seconds. All reads are passive.
+The Protector card below it shows Zealot kills until 100 and your damage during the rise and fight, then the
+result for 60 seconds. Its health is on the scoreboard only. All reads are passive.
 
 Four sources update the Protector values. The latest signal wins during the buildup.
 
@@ -2457,9 +2461,9 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
-  progress are on the sidebar, so the card leaves them out. In a fight it shows the boss's health
-  and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
-  The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)
+  progress are on the sidebar, so the card leaves them out. It is quiet until something matters: the boss within 5 kills (or your
+  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit show after the quest.
+  The rest (boss health, average time from quest start to kill, profit per hour, last drop, RNG meter, slayer level)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
@@ -2564,7 +2568,7 @@ changes and ride timers for other bosses remain separate work.
 #### Nukekubi heads (#407, `combat.void_heads`)
 
 On by default in The End during your own Voidgloom fight, including Tier IV lasers.
-The Heads card sits below Slayer. It uses the same unnamed player-head stands within
+The Slayer card counts the heads; the Heads card (below Slayer) is one to add in `/sbu hud`. It uses the same unnamed player-head stands within
 20 blocks as [the glyph feature](#yang-glyphs-and-nukekubi-skulls-329-combatvoid_glyph).
 Configure detection once under `combat.void_glyph`. Heads are known by their skin. `skull_guess`
 is only a fallback until the first known skin since the game started. A warp during a fight

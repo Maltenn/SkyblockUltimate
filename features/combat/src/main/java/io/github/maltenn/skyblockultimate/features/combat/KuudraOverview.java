@@ -42,6 +42,7 @@ public final class KuudraOverview implements Feature {
     public static final ValueKey<Long> LEFT = ValueKey.of("combat.kuudra_steps_left", Long.class);
     /** How full the Ballista is on Basic and Hot, from the last chat line about it. */
     public static final ValueKey<Long> FUEL = ValueKey.of("combat.kuudra_fuel_percent", Long.class);
+    static final String BRING = "Bring fuel to the Ballista";
     static final ValueKey<String> THEN = ValueKey.of(PREFIX + "then", String.class);
     static final ValueKey<Boolean> VISIBLE = ValueKey.of(PREFIX + "visible", Boolean.class);
 
@@ -142,7 +143,7 @@ public final class KuudraOverview implements Feature {
             case "supplies" -> "Recover supplies";
             case "build" -> "Build the ballista";
             case "fuel" -> loaded ? "Fire the Ballista"
-                    : values.get(KuudraSupplies.CARRYING).orElse(false) ? "Load the Ballista" : "Bring fuel to the Ballista";
+                    : values.get(KuudraSupplies.CARRYING).orElse(false) ? "Load the Ballista" : BRING;
             case "stun" -> "Stun Kuudra";
             case "eaten" -> "Stunner: get eaten";
             case "pods" -> run.inside() + " inside: break the pods";

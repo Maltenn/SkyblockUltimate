@@ -144,7 +144,7 @@ public final class Ashfang implements Feature {
                 publish();
             }
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 30).name("hud." + ID)
                 .placement(Placement.below(Id.of("combat.rescue"), 4))
                 .show(Show.WHEN_ACTIVE).activity(STATE, RECENT)
                 .happening(r -> r.get(STATE).orElse("").equals("on") || r.get(RECENT).orElse(false))

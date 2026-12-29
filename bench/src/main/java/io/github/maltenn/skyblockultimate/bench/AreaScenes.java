@@ -263,6 +263,7 @@ final class AreaScenes {
         }
         scenes.join("mini7G", "kuudra", "Kuudra's Hollow (T5)");
         scenes.fill();
+        scenes.say("", "[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
         scenes.say("", "[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
         scene("combat.kuudra_target_distance", Scenes.STEPS, step -> {
             scenes.feet = new Vec3(step % 40 + .5, 70, .5);

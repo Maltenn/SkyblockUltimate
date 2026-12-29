@@ -140,12 +140,14 @@ class TickTimersTest {
         for (int i = 0; i < 5; i++) network(10);
         assertEquals(50L, values.get(NEXT).orElseThrow());
         assertEquals(2.5, values.get(LAG).orElseThrow());
+        assertTrue(card().contains("Server lag"), card());
         assertTrue(game.alerts().isEmpty());
         for (int i = 0; i < 5; i++) network(10);
         assertEquals("goldor", values.get(PHASE).orElseThrow());
         assertEquals(5.0, values.get(LAG_RUN).orElseThrow());
         network(10);
         assertEquals(.5, values.get(LAG).orElseThrow());
+        assertFalse(card().contains("Server lag"), card());
         chat("The Core entrance is opening!");
         assertEquals(5.5, values.get(LAG_RUN).orElseThrow());
     }

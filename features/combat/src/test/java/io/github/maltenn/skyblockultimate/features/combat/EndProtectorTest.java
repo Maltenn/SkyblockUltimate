@@ -126,6 +126,8 @@ class EndProtectorTest {
                 List.of(GameText.of("Protector HP: 4,600,000 ❤"), GameText.of("Your Damage: 439,753.6"))));
         assertEquals(4600000L, values.get(HP).orElseThrow());
         assertEquals(439753.6, values.get(DAMAGE).orElseThrow());
+        assertTrue(content(values).toString().contains("Zealot kills"));
+        assertFalse(content(values).toString().contains("HP"), "the scoreboard has its health");
         now = now.plusSeconds(9);
         chat("ENDSTONE PROTECTOR DOWN!");
         assertEquals(0, markers());

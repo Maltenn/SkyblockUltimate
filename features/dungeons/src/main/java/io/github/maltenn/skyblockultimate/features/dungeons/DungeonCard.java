@@ -35,6 +35,7 @@ final class DungeonCard {
             v -> v.get(SimonSays.CARD).map(SimonSays.Card::render).orElse(Element.EMPTY),
             v -> v.get(ArrowAlign.CARD).map(ArrowAlign.Card::render).orElse(Element.EMPTY),
             v -> v.get(Devices.CARD).map(Devices.Card::render).orElse(Element.EMPTY),
+            GoldorTasks::part, Guardians::content, Terracotta::content,
             Boulder::part, WaterBoardSolver::part, CreeperBeams::part, SilverfishPath::part, TeleportMaze::part,
             v -> v.get(IceFill.CARD).map(IceFill.Card::render).orElse(Element.EMPTY),
             v -> v.get(Quiz.CARD).map(Quiz.Card::render).orElse(Element.EMPTY),

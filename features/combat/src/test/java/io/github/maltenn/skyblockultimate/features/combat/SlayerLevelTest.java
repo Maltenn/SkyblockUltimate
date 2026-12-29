@@ -102,6 +102,7 @@ class SlayerLevelTest {
         chat("NICE! SLAYER BOSS SLAIN!");
         assertEquals(14820L, values.get(SlayerLevel.ETA).orElseThrow());
         assertEquals(Ui.row("Level 8 in", "~247 bosses · ~4h 7m"), rows().getLast());
+        values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED).set(true);
         assertTrue(SlayerTracker.content(values).toString().contains("247 bosses"));
     }
 

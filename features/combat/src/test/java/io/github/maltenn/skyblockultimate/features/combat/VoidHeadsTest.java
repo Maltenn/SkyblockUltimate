@@ -50,6 +50,7 @@ class VoidHeadsTest {
                 new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                         .filter(f -> ids.contains(f.id().value())).toList()));
         values = game.kernel().services().get(Values.class);
+        game.showEveryCard(); // the card is one to add: the Slayer card counts the heads
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }
