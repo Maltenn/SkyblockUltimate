@@ -83,7 +83,7 @@ class ChatClassifierTest {
                 "chat.fishing.dye_drop", "chat.drop.dye_lootshared",
                 "chat.drop.helmet_doubled", "chat.drop.helmet_deleted", "chat.drop.helmet_dye",
                 "chat.world.rift_race_start", "chat.world.rift_race_finish", "chat.world.rift_race_cancel",
-                "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc", "chat.channel.speaker",
+                "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc", "chat.phone.ring", "chat.channel.speaker",
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
@@ -163,6 +163,16 @@ class ChatClassifierTest {
                 classifier.npc("§e[NPC] §6Bazaar Agent§f: Hello!"));
         assertEquals(Optional.empty(), classifier.npc("[MVP+] Name: hi"));
         check("[MVP+] Name: [NPC] Jacob: hi", ChatChannel.PUBLIC, null, false);
+    }
+
+    @Test
+    void theAbiphoneRings() {
+        for (String line : List.of("§a✆ RING... §r §r§2§l[PICK UP]", "§a✆ RING... RING... §r §r§2§l[PICK UP]", "§a✆ RING... RING... RING...")) {
+            assertTrue(classifier.rings(line), line);
+        }
+        assertFalse(classifier.rings("§e[NPC] §bHoppity§f: ✆ What's up?"));
+        assertFalse(classifier.rings("[12] Name: ✆ RING..."));
+        assertEquals("✆ What's up?", classifier.npc("§e[NPC] §bHoppity§f: ✆ What's up?").orElseThrow().text());
     }
 
     @Test

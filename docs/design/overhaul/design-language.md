@@ -1703,6 +1703,9 @@ sidebar.
   only `[Enter] ×`, since Enter closes.
 - **Motion:** fades in over 160 ms while rising 10 gp into place (ease out), and sinks as it fades
   out; reduced motion: no rise, no caret blink, no bob.
+- **Only for what is said to you (Marc, 2026-12-29):** the box opens for an NPC the player clicked, who answers a choice
+  they made in chat, or whose call rings on their Abiphone, and stays with that NPC until they pause for 8 s. What an NPC calls to the
+  whole lobby, party or island (Don Expresso, Jacob, Elle, Mort, Sirius) stays in chat. No list of names (`core.dialogue.NpcTalk`).
 - **Keys (the key-safety rules on #179):** the rebindable *Next dialogue line* key (default Enter)
   first finishes the typing, then moves on, and on the last line closes. **Escape closes the whole
   dialogue** (Marc, round 4) and does not pause; that NPC's further lines stay in chat only until

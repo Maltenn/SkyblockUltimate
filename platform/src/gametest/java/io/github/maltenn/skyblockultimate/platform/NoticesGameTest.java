@@ -220,6 +220,7 @@ final class NoticesGameTest {
         context.waitFor(c -> c.player.onGround(), 100);
         String who = "Tester " + UUID.randomUUID().toString().substring(0, 4);
         context.runOnClient(c -> {
+            host.talkTo(who);
             host.onChat("[NPC] " + who + ": One.");
             host.onChat("[NPC] " + who + ": Two.");
         });

@@ -4712,6 +4712,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         world.getServer().runCommand("title @a actionbar \"\"");
+        // Marc (2026-12-29): what an NPC says to the whole lobby stays in chat.
+        world.getServer().runCommand("tellraw @a \"§e[NPC] §bDon Expresso§f: WHAT ARE YOU GUYS WAITING FOR\"");
+        context.waitTicks(12);
+        check("a line to the whole lobby opens no box", !context.computeOnClient(client -> host.model().open()));
+        context.runOnClient(client -> host.talkTo("Farmer Jon"));
         for (String line : List.of(
                 "§e[NPC] §bFarmer Jon§f: Welcome to the Hub! The farms are just past the village.",
                 "§e[NPC] §bFarmer Jon§f: Bring me 64 wheat and I'll show you something special.",
@@ -4780,11 +4785,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the hotbar comes back when the box closes",
                 !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
         context.takeScreenshot("sbu-dialogue-closed");
+        context.runOnClient(client -> host.talkTo("Farmer Jon"));
         world.getServer().runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Oh, and one more thing!\"");
         context.waitTicks(12); // longer than the box waits for a menu
         check("the rest of that NPC's lines stay in chat only", !context.computeOnClient(client -> host.model().open()));
 
         // Space: a jump unless the player turned "Space also advances" on (and it is safe).
+        context.runOnClient(client -> host.talkTo("Jacob"));
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: The next contest starts soon.\"");
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: Wheat, Carrot and Pumpkin this time.\"");
         waitForBox(context, host);
@@ -4813,6 +4820,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(2);
+        context.runOnClient(client -> host.talkTo("Banker"));
         world.getServer().runCommand("tellraw @a \"§e[NPC] §bBanker§f: Hello there!\"");
         context.waitTicks(12);
         check("NPC dialogue off: no box", !context.computeOnClient(client -> host.model().open()));
@@ -4845,6 +4853,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         for (int visit = 1; visit <= 2; visit++) {
+            context.runOnClient(client -> host.talkTo("Maddox"));
             world.getServer().runCommand("tellraw @a \"§e[NPC] §bMaddox§f: Hello?\"");
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(
                     new SimpleMenuProvider((id, inventory, player) -> ChestMenu.threeRows(id, inventory),
@@ -4872,6 +4881,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(3);
+        context.runOnClient(client -> host.talkTo(name));
         for (String line : List.of(
                 "§e[NPC] §a" + name + "§f: Funny thing about the wheat out east. It grows back faster every year, and"
                         + " nobody in the village can tell me why. Some say it is the rain.",
@@ -4944,6 +4954,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         int before = context.computeOnClient(client -> client.options.guiScale().get());
         setGuiScale(context, 3);
+        // A real click on the nameless body: the name is on the hologram over it.
+        context.runOnClient(client -> net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(client.player,
+                client.level, net.minecraft.world.InteractionHand.MAIN_HAND, client.level.getEntity((int) at[3]), null));
         for (String line : List.of(
                 "§e[NPC] §a" + name + "§f: Oh, a new face! You must be the one Jon sent.",
                 "§e[NPC] §a" + name + "§f: The wheat out east is ready, but the pests got there first.",
@@ -4989,6 +5002,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(3);
+        context.runOnClient(client -> host.talkTo("Gardener Ivy"));
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aGardener Ivy§f: Classic keeps me in the chat.\"");
         context.waitTicks(12);
         check("Classic keeps NPC lines in chat", !context.computeOnClient(client -> host.model().open()));
@@ -5016,6 +5030,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             host.model().reset();
             return null;
         });
+        context.runOnClient(client -> host.talkTo(name));
         world.getServer().runCommand("tellraw @a \"§e[NPC] §a" + name + "§f: " + line + "\"");
         boolean shown = false;
         for (int i = 0; i < 100 && !shown; i++) {

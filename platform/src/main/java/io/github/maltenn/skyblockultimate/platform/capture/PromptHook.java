@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.core.command.PromptClicks;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import java.util.ArrayList;
@@ -90,6 +91,10 @@ public final class PromptHook {
 
     /** Every packet the client sends. Only an answer matters: a click in chat answers the prompt too. */
     public static void sent(Packet<?> packet) {
+        if ((packet instanceof ServerboundCustomClickActionPacket || packet instanceof ServerboundChatCommandPacket said
+                && PromptClicks.isAnswer(said.command())) && Minecraft.getInstance().isSameThread()) {
+            NpcDialogueHost.answered();
+        }
         if (packet instanceof ServerboundCustomClickActionPacket click && Minecraft.getInstance().isSameThread()) {
             if (prompts == null || failed) return;
             try {
