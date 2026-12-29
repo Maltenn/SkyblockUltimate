@@ -978,29 +978,60 @@
       "controls": [
         {
           "name": "Movement",
+          "picture": "motion",
           "options": [
             {
-              "name": "Full",
+              "name": "Slide",
               "set": {
                 "appearance.style.reduce_motion": false,
-                "appearance.style.ambient_motion": true
+                "appearance.style.motion": "slide"
               }
             },
             {
-              "name": "Calm",
+              "name": "Snap",
               "set": {
                 "appearance.style.reduce_motion": false,
-                "appearance.style.ambient_motion": false
+                "appearance.style.motion": "snap"
+              }
+            },
+            {
+              "name": "Spring",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "spring"
+              }
+            },
+            {
+              "name": "Drop",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "drop"
+              }
+            },
+            {
+              "name": "Page",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "page"
               }
             },
             {
               "name": "None",
               "set": {
-                "appearance.style.reduce_motion": true,
-                "appearance.style.ambient_motion": false
+                "appearance.style.reduce_motion": true
               }
             }
           ]
+        },
+        {
+          "name": "Slow color drift",
+          "setting": "appearance.style.ambient_motion",
+          "only": {
+            "setting": "appearance.style.reduce_motion",
+            "is": [
+              false
+            ]
+          }
         }
       ]
     },
@@ -1116,7 +1147,8 @@
       {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
       {"setting": "appearance.style.season", "bits": 1},
       {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]},
-      {"setting": "appearance.style.drop_shadow", "bits": 7}
+      {"setting": "appearance.style.drop_shadow", "bits": 7},
+      {"setting": "appearance.style.motion", "bits": 4, "values": ["slide", "snap", "spring", "drop", "page"]}
     ]
   }
 }

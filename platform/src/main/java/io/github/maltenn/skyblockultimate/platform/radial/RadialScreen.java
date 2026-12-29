@@ -13,7 +13,9 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -200,8 +202,10 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     }
 
     private void draw(Painter out, Theme theme) {
-        float there = arrival.of(hud.clock(), Motion.PAGE_MS);
-        float fade = instant ? 1 : Math.min(1, there * 1.3f);
+        MotionStyle style = hud.clock().style();
+        float there = arrival.time(hud.clock(), Motion.PAGE_MS);
+        float fade = instant ? 1 : Math.min(1, style.solid(there, Easing.EASE_OUT) * 1.3f);
+        float inward = instant ? 0 : (style.way(there) - 1) * Motion.SLIDE_PART;
         if (fade <= 0) return; // a face without any strength counts as "no colour of its own" and would be solid
         float cx = width / 2f, cy = height / 2f;
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);
@@ -214,7 +218,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
             boolean selected = hover == i && enabled[i];
             // The tiles open out from the middle, and the one that is meant leans out; aiming is by direction alone.
             lifts[i].to(selected ? LIFT : 0, Motion.HOVER_MS, Motion.SNAP);
-            float further = instant ? 0 : Motion.slide(there, Motion.SLIDE_PART, false) + lifts[i].value();
+            float further = instant ? 0 : inward + lifts[i].value();
             float ux = layout.centerX(i) / radius, uy = layout.centerY(i) / radius;
             boolean pixel = Surfaces.pixel(theme);
             float x = cx + layout.centerX(i) - 12 + Motion.px(ux * further, pixel);

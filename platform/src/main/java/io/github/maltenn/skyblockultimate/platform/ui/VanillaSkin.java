@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
@@ -373,7 +375,9 @@ public final class VanillaSkin {
         return alpha >= 1 ? out : FADED.wrap(out, alpha);
     }
 
-    /** How far a control has arrived after its screen opened, 0 to 1: from the top of the screen down. */
+    private static final Entrance ENTRANCE = new Entrance();
+
+    /** How much of its time a control has had after its screen opened, 0 to 1: from the top of the screen down. */
     private static float arrived(AbstractWidget widget) {
         Screen screen = currentScreen();
         if (screen == null || reducedMotion()) {
@@ -384,12 +388,12 @@ public final class VanillaSkin {
             openedAt = host.clock().now();
         }
         int place = Math.round(10f * widget.getY() / Math.max(1, screen.height));
-        return Motion.assemble(host.clock().now() - openedAt, place);
+        return host.clock().style().part(host.clock().now() - openedAt, place);
     }
 
     /**
-     * Draws a control where it is now: a little left of its place and faint while the screen
-     * opens, then at rest. Its click area is the game's and is in place from the first frame.
+     * Draws a control where it is now: on its way to its place while the screen opens, as the player's
+     * style of motion has it, then at rest. Its click area is the game's and is in place from the first frame.
      */
     private static void arriving(AbstractWidget widget, Painter out, Theme theme, Consumer<Painter> drawing) {
         float share = arrived(widget);
@@ -397,11 +401,12 @@ public final class VanillaSkin {
             drawing.accept(alphaOf(widget, out));
             return;
         }
-        out.pushTransform(Motion.slide(share, Motion.SLIDE_PART, Surfaces.pixel(theme)), 0, 1);
+        ENTRANCE.part(out, host.clock().style(), share, Motion.SLIDE_PART, -1,
+                new Rect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight()), Surfaces.pixel(theme));
         try {
-            drawing.accept(FADED.wrap(out, widget.getAlpha() * share));
+            drawing.accept(FADED.wrap(out, widget.getAlpha() * ENTRANCE.solid()));
         } finally {
-            out.popTransform();
+            ENTRANCE.end(out, theme);
         }
     }
 

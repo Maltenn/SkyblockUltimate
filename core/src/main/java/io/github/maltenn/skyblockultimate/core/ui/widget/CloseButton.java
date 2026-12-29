@@ -25,6 +25,9 @@ public final class CloseButton extends Component {
     /** A page with this button; the screen that shows it says how it closes. */
     public interface Host {
         CloseButton closeButton();
+
+        /** Where the page's sheet is at rest: what comes into view when it opens. */
+        Rect sheetBounds();
     }
 
     private Runnable action = () -> { };

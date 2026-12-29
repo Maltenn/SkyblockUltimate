@@ -878,6 +878,11 @@ screen and unroll when they gain a line, and a new value rises 3 gp into place. 
 always the true one from the first frame; it is never counted up. Exact constants: the Motion section
 of [design-system.md](../../design-system.md#motion).
 
+**Five styles (round 18).** What this section describes is Slide, the default. The player can also pick Snap, Spring, Drop
+or Page (`appearance.style.motion`): each is a whole character, for menus, parts, cards, pages and switches alike, in 80 to
+350 ms. The rules hold for all of them: input at once, text never scaled, chest menus only a nudge, off with Reduce motion.
+The table is in [design-system.md](../../design-system.md#motion).
+
 **Two moments of their own (round 17).** Both are off with Reduce motion.
 
 - **Block wipe between islands** (`BlockWipe`, `WarpWipe`; `appearance.style.warp_screen`): 16 x 9 blocks in the
@@ -908,7 +913,7 @@ of [design-system.md](../../design-system.md#motion).
 - **HUD cards:** a card fades in over 120 ms while it slides its last 12 gp from the side of the screen
   it stands on (from below in the middle), and leaves the same way. A line more or less unrolls the
   card over 200 ms. Neighbours settle into the freed space over 160 ms.
-- **No spring, no pulse, no bounce.** Shapes never move while idle. Only the colour loops listed
+- **No pulse, and no bounce unless the player picked Spring or Drop.** Shapes never move while idle. Only the colour loops listed
   in 7.1 run while idle; nothing else loops. A threshold crossing changes the value's colour and
   adds its symbol instantly, and never animates.
 - **Text moves only by fading and sliding**, never by scaling (3.2).

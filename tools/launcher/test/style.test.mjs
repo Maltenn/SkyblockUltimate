@@ -91,5 +91,5 @@ test("the launcher leaves the player's sounds and comfort alone", () => {
   assert.deepEqual(shown.find((p) => p.id === "way").controls.map((c) => c.name), ["Guide line"]);
   const held = new Set(builder.code.settings.map((row) => row.setting));
   for (const part of shown) for (const id of settingsOf(part)) assert.ok(held.has(id), id);
-  assert.deepEqual(shown.find((p) => p.id === "motion").controls[0].options.map((o) => o.name), ["Full", "Calm"]);
+  assert.deepEqual(shown.find((p) => p.id === "motion").controls[0].options.map((o) => o.name), ["Slide", "Snap", "Spring", "Drop", "Page"]);
 });

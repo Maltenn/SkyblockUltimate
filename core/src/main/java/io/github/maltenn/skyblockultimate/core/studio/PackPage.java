@@ -260,6 +260,11 @@ public final class PackPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     private void say(String text) {
         message = text;
         repaint();

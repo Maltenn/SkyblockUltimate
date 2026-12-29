@@ -246,6 +246,11 @@ public class ListPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     /** Whether the cross may close the page: not the first time some text was refused. */
     public boolean leaves() {
         if (draft != null || finish() || leaving) return true;

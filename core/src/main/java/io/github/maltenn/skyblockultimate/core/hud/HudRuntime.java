@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.DropShadow;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.ElementText;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Landing;
 import io.github.maltenn.skyblockultimate.core.ui.ListChange;
@@ -34,6 +35,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardCards;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -185,6 +187,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public static final Easing EXIT = Easing.cubicBezier(.4f, 0, 1, 1);
     /** Moving to a new place: the same ease-out as entering. */
     public static final Easing GLIDE = ENTER;
+    /** How soon a card is solid that does not come out of thin air. */
+    private static final double SOLID_MS = 60;
+    private final Entrance entrance = new Entrance();
 
     public HudRuntime(Values values, HudLayout layout, TextMeasurer measurer, Theme theme, ErrorSink errors,
                       ClientThread clientThread) {
@@ -896,8 +901,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // Going idle fades slowly (duration_slow); disappearing for good fades fast (duration_exit).
             String leave = present ? ThemeTokens.DURATION_SLOW : ThemeTokens.DURATION_EXIT;
             double fade = theme.number(want ? ThemeTokens.DURATION : leave, 0);
-            slot.presence.animateTo(want ? 1 : 0, fade, want ? ENTER : EXIT);
-            slot.away.animateTo(want || swapping(slot) ? 0 : 1, want && fade > 0 ? Motion.CARD_MS : fade, want ? ENTER : EXIT);
+            MotionStyle style = clock.style();
+            // Only the calm slide comes out of thin air; the others are solid almost at once.
+            slot.presence.animateTo(want ? 1 : 0, want && style != MotionStyle.SLIDE ? Math.min(fade, SOLID_MS) : fade,
+                    want ? ENTER : EXIT);
+            slot.away.animateTo(want || swapping(slot) ? 0 : 1, want && fade > 0 ? style.ms(Motion.CARD_MS) : fade,
+                    want ? style.curve(ENTER) : EXIT);
         }
         float p = presence(slot);
         if (p <= 0) {
@@ -926,6 +935,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float y = space.toGui(settling(slot.glideY)) + away(slot, away, false);
         Painter target = p >= 1 ? painter : fader.wrap(painter, p);
         target.pushTransform(x, y, space.factor() * slot.scale);
+        boolean uncovered = uncovering(away);
+        if (uncovered) {
+            entrance.uncover(target, 1 - away, side(slot), new Rect(0, 0, slot.size.width(), slot.size.height()), 2,
+                    Surfaces.pixel(theme));
+        }
         double now = clock.now();
         ListChange change = !ghost && !clock.reducedMotion() && slot.change.moving(now) ? slot.change : null;
         if (ghost || slot.shownWidth.isDone() && slot.shownHeight.isDone()) {
@@ -937,9 +951,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             sizer.end();
         }
         handle(slot, target);
+        if (uncovered) {
+            entrance.end(target, theme);
+        }
         target.popTransform();
         if (!ghost) {
-            note(slot, x, y, settling(slot.shownWidth), settling(slot.shownHeight), space.factor() * slot.scale, p);
+            note(slot, x, y, settling(slot.shownWidth), settling(slot.shownHeight), space.factor() * slot.scale,
+                    uncovered ? p * (1 - away) : p);
         }
     }
 
@@ -956,18 +974,26 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /**
-     * How far a card that is {@code away} (1 to 0) still has to go, in GUI pixels: in from the side of the
-     * screen it stands on, and up from below in the middle, where neither side is its own.
+     * How far a card that is {@code away} (1 to 0, a little less while it swings back) still has to go, in GUI
+     * pixels, as the player's {@link MotionStyle} moves it.
      */
     private float away(Slot slot, float away, boolean sideways) {
-        if (away <= 0 || lastSpace == null) {
+        if (away == 0 || lastSpace == null) {
+            return 0;
+        }
+        MotionStyle style = clock.style();
+        return Motion.px(sideways ? style.cardX(away, side(slot)) : style.cardY(away, side(slot), !slot.shown),
+                Surfaces.pixel(theme));
+    }
+
+    /** The side of the screen a card stands on: -1 the left, 1 the right, 0 the middle, where neither is its own. */
+    private int side(Slot slot) {
+        if (lastSpace == null) {
             return 0;
         }
         Rect screen = lastSpace.screen();
         float middle = (slot.drawX + slot.size.width() * slot.scale / 2 - screen.x()) / Math.max(1, screen.width());
-        int side = middle < 0.4f ? -1 : middle > 0.6f ? 1 : 0;
-        float part = sideways ? side : side == 0 ? 1 : 0;
-        return Motion.px(part * away * Motion.SLIDE_CARD, Surfaces.pixel(theme));
+        return middle < 0.4f ? -1 : middle > 0.6f ? 1 : 0;
     }
 
     /** Whether another card of its place is on screen: they take turns in place, like pages of one card. */
@@ -1062,7 +1088,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (p <= 0 || width(s) <= 0) {
                 continue;
             }
-            away = Math.min(away, s.away != null ? s.away.value() : 0);
+            float own = s.away != null ? s.away.value() : 0;
+            away = Math.abs(own) < Math.abs(away) ? own : away;
             k = space.factor() * s.scale;
             float x = space.toGui(s.glideX != null ? settling(s.glideX) : s.drawX);
             float y = space.toGui(s.glideY != null ? settling(s.glideY) : s.drawY);
@@ -1092,8 +1119,27 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // Right under our scoreboard it is the same block: the holiday lies on the top of that, not on the seam.
             boolean seam = panel.dock && underBoard(left, right, top);
             boolean edged = panel.onBoard() || cardLook != CardLook.BARE;
-            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, edged && !seam, panels.size()));
+            panels.add(new Edge(left, top, right - left, bottom - top, k, uncovering(away) ? alpha * (1 - away) : alpha,
+                    false, edged && !seam, panels.size()));
         }
+        boolean uncovered = uncovering(away);
+        if (uncovered) {
+            entrance.uncover(painter, 1 - away, side(group.getFirst()), new Rect(left, top, right - left, bottom - top), 2,
+                    Surfaces.pixel(theme));
+        }
+        paintPiece(panel, painter, space, left, right, top, bottom, alpha, k, fill);
+        if (uncovered) {
+            entrance.end(painter, theme);
+        }
+    }
+
+    /** Whether a panel that is {@code away} is being uncovered, instead of moving to its place. */
+    private boolean uncovering(float away) {
+        return away > 0 && clock.style() == MotionStyle.PAGE;
+    }
+
+    private void paintPiece(Panel panel, Painter painter, HudSpace space, float left, float right, float top, float bottom,
+                            float alpha, float k, int fill) {
         if (!panel.dock) {
             paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
             return;

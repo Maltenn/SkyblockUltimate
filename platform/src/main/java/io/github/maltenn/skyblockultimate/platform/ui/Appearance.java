@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -87,6 +88,9 @@ public final class Appearance {
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
+    /** How everything of ours moves: a {@link MotionStyle}. Reduce motion is stronger than any of them. */
+    public static final Setting<String> MOTION = Setting.choice("appearance.style.motion", MotionStyle.SLIDE.id(),
+            Arrays.stream(MotionStyle.values()).map(MotionStyle::id).toArray(String[]::new));
     /** Colour-blind safe colours for good, soon, bad and information (docs/accessibility.md). */
     public static final Setting<Boolean> SAFE_COLORS = Setting.toggle("appearance.style.safe_colors", false);
     /**
@@ -142,7 +146,7 @@ public final class Appearance {
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, DROP_SHADOW, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE, HUD_RHYTHM, CARD_SIZE,
-            AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
+            AMBIENT_MOTION, MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SEASON, WARP_SCREEN, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
@@ -181,7 +185,7 @@ public final class Appearance {
             apply.run();
             applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
-                if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS
+                if (setting != LOOK && setting != REDUCE_MOTION && setting != MOTION && setting != SAFE_COLORS
                         && setting != AlertCenter.CARDS && setting != TITLE_BUTTONS && setting != GUIDE_LINE) {
                     context.own(settings.onChange(setting, value -> apply.run()));
                 }
@@ -208,12 +212,14 @@ public final class Appearance {
     }
 
     /**
-     * What the player needs rather than likes: reduced motion, safe colours and the game's High Contrast. These
+     * What the player needs rather than likes, and how everything moves: reduced motion, the style of motion, safe colours and the game's High Contrast. These
      * follow the settings for as long as the game runs, also while the custom look is switched off.
      */
     static void comfort(HudHost hud, Settings settings) {
         hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
         settings.onChange(REDUCE_MOTION, hud.clock()::setReducedMotion);
+        hud.clock().setStyle(MotionStyle.of(settings.get(MOTION)));
+        settings.onChange(MOTION, id -> hud.clock().setStyle(MotionStyle.of(id)));
         safeColors = settings.get(SAFE_COLORS);
         settings.onChange(SAFE_COLORS, on -> {
             safeColors = on;

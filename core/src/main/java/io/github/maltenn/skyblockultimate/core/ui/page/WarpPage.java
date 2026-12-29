@@ -133,6 +133,11 @@ public final class WarpPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     /** What to do once a warp left: the screen closes. */
     public void onSent(Runnable value) {
         sent = Objects.requireNonNull(value);

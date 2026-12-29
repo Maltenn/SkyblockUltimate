@@ -41,7 +41,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
-import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
@@ -248,7 +248,7 @@ public final class TourStage {
                 case "sounds" -> veil(); // WelcomeScreen puts its keys to press here
                 case "motion" -> {
                     veil();
-                    motion();
+                    show().draw(out, theme, w, h);
                 }
                 default -> {
                     hotbar(1, true);
@@ -279,7 +279,7 @@ public final class TourStage {
 
     // ---- cards ----------------------------------------------------------------------------------
 
-    private static Element.Box card(int which) {
+    static Element.Box card(int which) {
         return (Element.Box) switch (which) {
             case 0 -> Ui.card(Ui.row("Dark Auction", "12m", Tone.WARNING));
             case 1 -> Ui.card(Ui.itemRow("minecraft:golden_hoe", "Farming", "184k XP/h"), List.of(
@@ -288,7 +288,7 @@ public final class TourStage {
         };
     }
 
-    private static final Id[] CARDS = {Id.of("everyday.event_timers"), Id.of("everyday.skill_tracker"),
+    static final Id[] CARDS = {Id.of("everyday.event_timers"), Id.of("everyday.skill_tracker"),
         Id.of("everyday.coin_tracker")};
 
     /** The three cards down the left side; returns where they end. */
@@ -695,7 +695,7 @@ public final class TourStage {
             out.fillRect(2, h - 62, font.width(line) + 8, 11, 0, 0x80000000);
             graphics.text(font, line, 6, Math.round(h) - 60, -1, true);
         } else if ("unroll".equals(settings.get(AlertCenter.DESIGN))) {
-            NoticeSample.unroll(out, MEASURE, theme, at, still(), w - 1, y);
+            NoticeSample.unroll(out, MEASURE, theme, at, still(), w - 1, y, host.clock().style());
         } else if (still() || at < NoticeSample.LENGTH_MS) {
             DrawList list = new DrawList();
             Size size = CardSample.record(NoticeSample.card(), NoticeSample.WIDGET,
@@ -909,7 +909,7 @@ public final class TourStage {
     // ---- menus ----------------------------------------------------------------------------------
 
     /** The theme chest menus are drawn in, or null for the game's own. */
-    private Theme menuTheme() {
+    Theme menuTheme() {
         return settings.get(Appearance.MENU_LOOK) ? Appearance.skin(settings, Appearance.MENU_SKIN) : null;
     }
 
@@ -928,7 +928,7 @@ public final class TourStage {
         npc();
     }
 
-    private void chest(Theme skin, float x, float y, boolean side) {
+    void chest(Theme skin, float x, float y, boolean side) {
         Theme buttons = skin == null ? Themes.blocky(theme) : skin;
         if (side) {
             ContainerLook.panel(out, buttons, x + 180, y, 82, 78, true);
@@ -1092,24 +1092,19 @@ public final class TourStage {
 
     // ---- motion ---------------------------------------------------------------------------------
 
-    /** A menu opening, waiting and closing over and over, as far as the player lets it move. */
-    private void motion() {
-        double at = now() % 2600;
-        float there = still() ? 1 : at < Motion.OPEN_MS ? ease((float) (at / Motion.OPEN_MS))
-                : at > 2350 ? 1 - ease((float) ((at - 2350) / Motion.PAGE_MS)) : 1;
-        there = Math.clamp(there, 0f, 1f);
-        if (there <= 0.02f) {
-            return;
+    private MotionShow show;
+
+    /** One kind of thing after the other, in the style of motion being tried. */
+    private MotionShow show() {
+        if (show == null) {
+            show = new MotionShow(this, host);
         }
-        float x = Math.round((w - 176) / 2);
-        out.pushTransform(Motion.slide(there, Motion.SLIDE_MENU, Surfaces.pixel(theme)), 0, 1);
-        chest(menuTheme(), x, Math.round(h / 2 - 34), false);
-        out.popTransform();
+        return show;
     }
 
-    private static float ease(float t) {
-        float u = 1 - Math.clamp(t, 0f, 1f);
-        return 1 - u * u * u;
+    /** What the motion part shows now, for the game test. */
+    public String motionScene() {
+        return show().scene().name();
     }
 
     // ---- pictures on the options ----------------------------------------------------------------
@@ -1153,6 +1148,8 @@ public final class TourStage {
                 case "safe" -> safePicture("true".equals(value(values, "appearance.style.safe_colors")), r);
                 case "level" -> fitted(r, 130, 36,
                         () -> level(value(values, "appearance.style.level_display"), 0, 18, 130));
+                case "motion" -> show().picture(out, theme, "true".equals(value(values, "appearance.style.reduce_motion")) ? null
+                        : MotionStyle.of(value(values, "appearance.style.motion")), r);
                 default -> { }
             }
         } finally {

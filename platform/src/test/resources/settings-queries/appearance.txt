@@ -53,3 +53,6 @@ main menu layout > appearance.style
 holiday decorations > appearance.style
 snow on cards > appearance.style
 warp loading screen > appearance.style
+
+motion style > appearance.style
+bounce animation > appearance.style

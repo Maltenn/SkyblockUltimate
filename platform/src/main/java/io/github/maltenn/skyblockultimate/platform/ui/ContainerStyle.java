@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
@@ -364,7 +365,7 @@ public final class ContainerStyle {
     }
 
     /**
-     * The menu slides its last pixels into place as it opens (round 8, sideways since round 9): the panel and everything the
+     * The menu moves its last pixels into place as it opens, in the player's {@link MotionStyle}: the panel and everything the
      * game draws on it move together, the dimmed world stays. SkyBlock sends a new screen for every
      * click in its menus, so the move is short, and the slots react where they will rest.
      */
@@ -374,26 +375,41 @@ public final class ContainerStyle {
             risingScreen = new java.lang.ref.WeakReference<>(screen);
             risingSince = now;
         }
-        float left = opening(screen, theme);
-        if (left == 0 || risen) {
+        float t = opened(screen);
+        if (t >= 1 || risen) {
             return;
         }
         risen = true;
         graphics.pose().pushMatrix();
-        graphics.pose().translate(left, 0);
+        graphics.pose().translate(beside(t, theme), below(t, theme));
     }
 
-    /** How far the open menu still is from its place, in its pixels, for what is drawn on and beside it. */
-    public static float opening(Screen screen) {
-        return instance == null ? 0 : instance.opening(screen, instance.hud.runtime().theme());
+    /** How far right of its place the open menu still is, in its pixels, for what is drawn on and beside it. */
+    public static float openingX(Screen screen) {
+        return instance == null ? 0 : instance.beside(instance.opened(screen), instance.hud.runtime().theme());
     }
 
-    private float opening(Screen screen, Theme theme) {
+    /** How far below its place the open menu still is. */
+    public static float openingY(Screen screen) {
+        return instance == null ? 0 : instance.below(instance.opened(screen), instance.hud.runtime().theme());
+    }
+
+    /** How much of its opening the menu has had, 0 to 1. */
+    private float opened(Screen screen) {
         if (risingScreen.get() != screen || hud.clock().reducedMotion()) {
-            return 0;
+            return 1;
         }
-        float t = (float) Math.min(1, (hud.clock().now() - risingSince) / Motion.POP_MS);
-        return t >= 1 ? 0 : Motion.slide(Easing.EASE_OUT.apply(t), Motion.SLIDE_MENU, Surfaces.pixel(theme));
+        return (float) Math.min(1, (hud.clock().now() - risingSince) / hud.clock().style().ms(Motion.POP_MS));
+    }
+
+    private float beside(float t, Theme theme) {
+        MotionStyle style = hud.clock().style();
+        return t >= 1 ? 0 : Motion.px(style.menuX(style.way(t)), Surfaces.pixel(theme));
+    }
+
+    private float below(float t, Theme theme) {
+        MotionStyle style = hud.clock().style();
+        return t >= 1 ? 0 : Motion.px(style.menuY(style.way(t)), Surfaces.pixel(theme));
     }
 
     private void fail(Throwable e) {

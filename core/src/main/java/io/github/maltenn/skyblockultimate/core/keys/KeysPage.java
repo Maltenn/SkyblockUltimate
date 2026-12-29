@@ -92,6 +92,11 @@ public final class KeysPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     public int chosen() {
         return chosen;
     }

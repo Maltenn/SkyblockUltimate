@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
@@ -42,6 +43,7 @@ public final class NotePage extends Component {
     private final List<Component> children = new ArrayList<>();
     private final BiConsumer<String, List<String>> save;
     private Rect sheet = Rect.EMPTY;
+    private final Entrance entrance = new Entrance();
     private double openedAt = Double.NaN;
 
     /** @param save gets the text and the ids of the topics the player picked */
@@ -141,12 +143,12 @@ public final class NotePage extends Component {
             openedAt = now;
         }
         float arrived = ctx.clock().reducedMotion() ? 1
-                : Easing.EASE_OUT.apply((float) Math.min(1, (now - openedAt) / Motion.OPEN_MS));
+                : (float) Math.min(1, (now - openedAt) / ctx.clock().style().ms(Motion.OPEN_MS));
         if (arrived < 1) {
             repaint();
         }
-        out.fade(arrived);
-        out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        entrance.open(out, ctx.clock().style(), arrived, Easing.EASE_OUT, Motion.SLIDE_PANEL, -1, sheet, Surfaces.pixel(theme));
+        out.fade(entrance.solid());
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         out.text("Note", sheet.x() + PAD, sheet.y() + PAD, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT),
@@ -156,7 +158,7 @@ public final class NotePage extends Component {
                 sheet.y() + PAD + ctx.measurer().baseline(TextStyle.TITLE) - ctx.measurer().baseline(TextStyle.CAPTION),
                 TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         children.forEach(child -> child.paint(out, ctx));
-        out.popTransform();
+        entrance.end(out, theme);
         out.fade(1);
     }
 

@@ -16,10 +16,12 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
@@ -87,6 +89,127 @@ final class MotionSheets {
         });
         context.waitTicks(3);
         pause();
+        for (MotionStyle style : MotionStyle.values()) {
+            style(style, openChest, closeChest);
+        }
+        tourOfStyles();
+        context.runOnClient(client -> mod.kernel().settings().reset(Appearance.MOTION));
+    }
+
+    // ---- the styles of motion (round 18) ----------------------------------------------------------
+
+    /** One style: a page opening and closing, a chest, a card at the side, and the tour's whole show. */
+    private void style(MotionStyle style, Runnable openChest, Runnable closeChest) {
+        String name = "style-" + style.id();
+        context.runOnClient(client -> mod.kernel().settings().set(Appearance.MOTION, style.id()));
+        hold(true);
+        context.setScreen(() -> {
+            SettingsScreen screen = new SettingsScreen(mod.hud().kernel(), mod.hud(), "");
+            screen.root().context().clock().hold(true);
+            return screen;
+        });
+        Function<Minecraft, AnimationClock> page = client -> settingsOf(client).root().context().clock();
+        compose(name + "-menu-open", film(page, null, 0, 40, 40, 40, 40, 40, 50, 100), 4);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(1);
+        check.accept(name + ": Escape closes the page at once", context.computeOnClient(client -> client.gui.screen() == null));
+        compose(name + "-menu-close", film(clock, null, 0, 35, 35, 60), 4);
+        hold(false);
+        chest(name, openChest, closeChest);
+        cards(name);
+        hold(true);
+        context.setScreen(() -> new WelcomeScreen(mod.hud(), null));
+        context.waitTicks(2);
+        goToMotion();
+        List<BufferedImage> frames = new ArrayList<>();
+        var seen = new java.util.LinkedHashSet<String>();
+        // The moments worth seeing of each scene of the show, in ms after it began, and how long it lasts.
+        double[][] scenes = {{25, 60, 100, 500}, {60, 130, 200, 700}, {60, 200, 330, 1000}, {60, 130, 240, 900},
+            {540, 590, 640, 900}, {375, 420, 480, 1340}};
+        double[] lengths = {2600, 2500, 2700, 2500, 2900, 2900};
+        for (int s = 0; s < scenes.length; s++) {
+            double at = s == 0 ? 0 : 5;
+            for (double moment : scenes[s]) {
+                pass(clock, moment - at);
+                at = moment;
+                frames.add(shot(stageArea()));
+            }
+            seen.add(context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).motionScene()));
+            pass(clock, lengths[s] - at + 5);
+        }
+        compose(name + "-stage", frames, 4);
+        check.accept(name + ": the stage shows six different things " + seen, seen.size() == 6);
+        hold(false);
+        close();
+    }
+
+    /** The options of the motion part as they move, side by side, and that a click on one is kept. */
+    private void tourOfStyles() {
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        hold(true);
+        context.setScreen(() -> new WelcomeScreen(mod.hud(), null));
+        context.waitTicks(2);
+        goToMotion();
+        pass(clock, 600);
+        pass(clock, 1900 - context.computeOnClient(client -> mod.hud().clock().now()) % 1900);
+        Rect stage = stageArea();
+        Rect side = context.computeOnClient(client -> new Rect(stage.right(), 0,
+                client.getWindow().getGuiScaledWidth() - stage.right(), client.getWindow().getGuiScaledHeight() * 0.72f));
+        compose("styles-options", film(clock, side, 40, 60, 80, 90, 110, 200, 1020, 60), 4);
+        for (MotionStyle style : MotionStyle.values()) {
+            Rect tile = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).optionRect("Movement",
+                    style.name().charAt(0) + style.id().substring(1)));
+            click(tile.centerX(), tile.centerY());
+            check.accept("the tour keeps " + style.id(), context.computeOnClient(client ->
+                    style.id().equals(mod.kernel().settings().own(Appearance.MOTION)) && mod.hud().clock().style() == style));
+        }
+        Rect none = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).optionRect("Movement", "None"));
+        click(none.centerX(), none.centerY());
+        check.accept("None turns all motion off", context.computeOnClient(client -> mod.hud().clock().reducedMotion()));
+        compose("styles-none", film(clock, null, 0, 100), 2);
+        context.runOnClient(client -> mod.kernel().settings().reset(Appearance.REDUCE_MOTION));
+        hold(false);
+        close();
+    }
+
+    private void goToMotion() {
+        context.runOnClient(client -> {
+            WelcomeScreen tour = (WelcomeScreen) client.gui.screen();
+            for (int i = 1; i < tour.steps() && !tour.part().equals("motion"); i++) {
+                tour.go(i);
+            }
+        });
+        context.waitTicks(1);
+        check.accept("the tour has its motion part", context.computeOnClient(client ->
+                ((WelcomeScreen) client.gui.screen()).part().equals("motion")));
+    }
+
+    /** What is left of the tour's panel. */
+    private Rect stageArea() {
+        return context.computeOnClient(client -> {
+            int w = client.getWindow().getGuiScaledWidth();
+            return new Rect(0, 0, w - Math.clamp(Math.round(w * 0.36f), 150, 210) - 8, client.getWindow().getGuiScaledHeight());
+        });
+    }
+
+    /** Lets this much time pass, however long. */
+    private void pass(Function<Minecraft, AnimationClock> clock, double ms) {
+        if (ms <= 0) {
+            step(clock, 0);
+        }
+        for (double left = ms; left > 0; left -= 100) {
+            step(clock, Math.min(100, left));
+        }
+    }
+
+    private List<BufferedImage> film(Function<Minecraft, AnimationClock> clock, Rect area, double... steps) {
+        List<BufferedImage> frames = new ArrayList<>();
+        for (double ms : steps) {
+            pass(clock, ms);
+            frames.add(shot(area));
+        }
+        return frames;
     }
 
     private void settings(String look) {
@@ -440,7 +563,12 @@ final class MotionSheets {
     private void compose(String name, List<BufferedImage> frames) {
         int w = frames.getFirst().getWidth();
         int h = frames.getFirst().getHeight();
-        int columns = w > h * 3 / 2 && w > 600 ? 2 : Math.min(4, frames.size());
+        compose(name, frames, w > h * 3 / 2 && w > 600 ? 2 : Math.min(4, frames.size()));
+    }
+
+    private void compose(String name, List<BufferedImage> frames, int columns) {
+        int w = frames.getFirst().getWidth();
+        int h = frames.getFirst().getHeight();
         double zoom = Math.max(1, Math.min(4, Math.floor(1800.0 / columns / w)));
         if (w * columns > 1920) {
             zoom = 1920.0 / columns / w;

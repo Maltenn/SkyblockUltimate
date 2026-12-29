@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -42,6 +43,7 @@ abstract class SheetScreen extends Screen {
     private static final float SHEET_H = 248;
     static final float PAD = 14;
     static final Easing EASE = Easing.cubicBezier(.2f, .8f, .2f, 1);
+    final Entrance entrance = new Entrance();
 
     final HudHost host;
     final SettingsStore settings;
@@ -136,12 +138,12 @@ abstract class SheetScreen extends Screen {
         }
     }
 
-    /** 0 to 1 over {@code ms} since {@code since}; 1 at once with reduced motion. */
+    /** 0 to 1 over {@code ms} (as long as the player's motion takes for that) since {@code since}; 1 at once with reduced motion. */
     final float progress(double since, double ms) {
         if (Double.isNaN(since) || host.clock().reducedMotion()) {
             return 1;
         }
-        return (float) Math.clamp((host.clock().now() - since) / ms, 0, 1);
+        return (float) Math.clamp((host.clock().now() - since) / host.clock().style().ms(ms), 0, 1);
     }
 
     /** A surface's colour with nothing showing through it. */

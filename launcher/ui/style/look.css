@@ -219,7 +219,16 @@
 .nav { display: flex; gap: 2px; justify-content: center; } .nav i { display: grid; place-items: center; width: 18px; height: 17px; background: #13152de8; box-shadow: 0 0 0 1px #05061a, inset 1px 1px #343a6c; } .nav .on { background: #2b2877; box-shadow: 0 0 0 1px var(--ac); }
 .nav .it { background-color: transparent; box-shadow: none; } .nav.vanilla i:not(.it) { background: #c6c6c6; box-shadow: 0 0 0 1px #000, inset 1px 1px #fff, inset -1px -1px #555; }
 .menus.side .nav { position: absolute; left: -21px; top: 6px; flex-direction: column; } .panel.mini { margin: 0; padding: 4px; } .panel.mini .slots { grid-template-columns: repeat(3, 18px); }
-.slides .menus { animation: slide-in 2.8s var(--ease) infinite; } @keyframes slide-in { 0% { opacity: 0; translate: 0 10px; } 9%, 88% { opacity: 1; translate: 0; } 100% { opacity: 0; } }
+/* How the menus move (MotionStyle.java): the tile's picture and the stage run the same loop. */
+.mover { position: relative; width: 46px; height: 26px; padding: 6px 5px 0; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 2px var(--ac); } .mover i { display: block; height: 4px; margin-bottom: 2px; background: linear-gradient(90deg, var(--ac) 4px, transparent 4px 6px, #a9adcc 6px); } .mover i:nth-child(2) { width: 30px; } .mover i:nth-child(3) { width: 24px; }
+.mover, .slides .menus { animation: mo-slide 2.4s linear infinite; }
+.mo-snap.mover, .mo-snap .menus { animation-name: mo-snap; } .mo-spring.mover, .mo-spring .menus { animation-name: mo-spring; }
+.mo-drop.mover, .mo-drop .menus { animation-name: mo-drop; } .mo-page.mover, .mo-page .menus { animation-name: mo-page; }
+@keyframes mo-slide { 0% { opacity: 0; translate: -20px 0; animation-timing-function: var(--ease); } 13%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: -20px 0; } }
+@keyframes mo-snap { 0% { clip-path: inset(49% -8px); animation-timing-function: ease-out; } 7%, 88% { clip-path: inset(-26px -8px); } 93%, 100% { clip-path: inset(50% -8px); } }
+@keyframes mo-spring { 0% { opacity: 0; translate: 0 20px; animation-timing-function: ease-out; } 7% { opacity: 1; translate: 0 -4px; } 12% { translate: 0 1px; } 16%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 20px; } }
+@keyframes mo-drop { 0% { opacity: 0; translate: 0 -24px; animation-timing-function: ease-in; } 3% { opacity: 1; } 9% { translate: 0; } 12% { translate: 0 -3px; } 15%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 24px; } }
+@keyframes mo-page { 0% { clip-path: inset(-26px 100% -8px -26px); animation-timing-function: ease-in-out; } 15%, 88% { clip-path: inset(-26px -8px -8px -26px); } 95%, 100% { clip-path: inset(-26px 100% -8px -26px); } }
 .npc { position: relative; height: 58px; padding: 16px 12px 8px 84px; white-space: normal; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 1px var(--ac); }
 .face { width: 34px; height: 34px; box-shadow: 0 0 0 1px #05061a; }
 .face .it { width: 100% !important; height: 100% !important; }

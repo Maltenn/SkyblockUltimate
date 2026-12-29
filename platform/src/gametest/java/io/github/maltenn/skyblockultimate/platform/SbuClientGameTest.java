@@ -341,7 +341,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("chat_history", 3, () -> chatHistory(context, world)),
                 new Section("npc_dialogue", 157, () -> npcDialogue(context, world)),
                 new Section("looks", 103, () -> looks(context, world, mod)),
-                new Section("motion", 115, () -> motion(context, world, mod)),
+                new Section("motion", 230, () -> motion(context, world, mod)),
                 new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
                 new Section("armor_color", 1, () -> armorColor(context, mod)),
                 new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
