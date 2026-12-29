@@ -199,12 +199,15 @@ final class MotionShow {
         Painter pen = faded(fader, out, entrance.solid());
         ground(pen, s);
         pen.text("Settings", s.x() + 10, s.y() + 8, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        // What is still on its way comes out from under the heading, never over it.
+        out.pushClip(s.x() + 1, s.y() + 24, s.width() - 2, s.height() - 26);
         for (int i = 0; i < AREAS.length; i++) {
             Rect r = new Rect(s.x() + 8, s.y() + 28 + i * 24, s.width() - 16, 21);
             inner.part(pen, style, still() ? 1 : style.part(at, 1 + i * 2), Motion.SLIDE_PART, -1, r, pixel);
             row(faded(innerFader, pen, inner.solid()), r, i);
             inner.end(pen, theme);
         }
+        out.popClip();
         entrance.end(out, theme);
     }
 
@@ -225,18 +228,20 @@ final class MotionShow {
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         float y = 26;
         for (int i = 0; i < 3; i++) {
-            y += card(at, i, look, design, -1, y) + 8;
+            // Like the parts of a menu, dropped cards land from the bottom up, or they would fall through each other.
+            y += card(at - 140 * (style == MotionStyle.DROP ? 2 - i : i), at, i, look, design, -1, y) + 8;
         }
-        card(at, 1, look, design, 1, 26);
+        if (y + 50 < h) { // on a small screen it would stand on the others or on the name of the scene
+            card(at - 560, at, 1, look, design, 1, y + 4);
+        }
         out.withEdge(null);
     }
 
-    /** One card on its side ({@code -1} left, {@code 1} right); returns its height. */
-    private float card(double at, int i, Theme look, CardLook design, int side, float y) {
+    /** One card on its side ({@code -1} left, {@code 1} right), {@code from} after it came; returns its height. */
+    private float card(double from, double at, int i, Theme look, CardLook design, int side, float y) {
         list.clear();
         Size size = CardSample.record(TourStage.card(i), TourStage.CARDS[i], design, look, MEASURE, list);
         float scale = 1.4f;
-        double from = at - 140 * i - (side > 0 ? 420 : 0);
         double gone = still() ? 0 : (at - (Scene.CARDS.ms - 420) - 60 * i) / LEAVE_MS;
         if (gone < 1 && (from > 0 || still())) {
             float t = still() ? 1 : (float) (from / style.ms(Motion.CARD_MS));
@@ -378,6 +383,7 @@ final class MotionShow {
         ink.fillRect(s.x(), s.y(), wide, 2, 0, theme.color(ThemeTokens.ACCENT) | 0xFF000000);
         int rows = tall >= 22 ? 3 : 2;
         float step = (tall - 5) / rows;
+        ink.pushClip(s.x(), s.y() + 2, wide, tall - 2);
         for (int i = 0; i < rows; i++) {
             Rect row = new Rect(s.x() + 4, Math.round(s.y() + 5 + i * step), wide - 8, Math.max(2, Math.round(step) - 3));
             inner.part(ink, own, still ? 1 : own.part(at / SLOWER, 2 + i * 3), 14, -1, row, false);
@@ -387,6 +393,7 @@ final class MotionShow {
                     Colors.withAlpha(theme.color(ThemeTokens.TEXT_SECONDARY), 0xB0));
             inner.end(ink, theme);
         }
+        ink.popClip();
         entrance.end(pen, theme);
     }
 }

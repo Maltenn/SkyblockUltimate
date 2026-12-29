@@ -151,11 +151,12 @@ final class MotionSheets {
         context.setScreen(() -> new WelcomeScreen(mod.hud(), null));
         context.waitTicks(2);
         goToMotion();
+        pass(clock, 600);
         pass(clock, 1900 - context.computeOnClient(client -> mod.hud().clock().now()) % 1900);
         Rect stage = stageArea();
         Rect side = context.computeOnClient(client -> new Rect(stage.right(), 0,
-                client.getWindow().getGuiScaledWidth() - stage.right(), client.getWindow().getGuiScaledHeight() * 0.62f));
-        compose("styles-options", film(clock, side, 20, 50, 60, 70, 80, 100, 200, 960), 4);
+                client.getWindow().getGuiScaledWidth() - stage.right(), client.getWindow().getGuiScaledHeight() * 0.72f));
+        compose("styles-options", film(clock, side, 40, 60, 80, 90, 110, 200, 1020, 60), 4);
         for (MotionStyle style : MotionStyle.values()) {
             Rect tile = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).optionRect("Movement",
                     style.name().charAt(0) + style.id().substring(1)));
