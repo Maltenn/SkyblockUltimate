@@ -135,8 +135,8 @@ public final class WalkedPathBook implements WalkedPaths {
     private List<WayFix> fixes = List.of();
     private int learners, mappers, surveyors;
     private final TerrainSurvey survey;
-    /** Used on the worker alone. */
-    private final TerrainSearch terrains = new TerrainSearch();
+    /** Used on the worker alone. Made with the first search: it holds 200 KB, for nothing where no ground is read. */
+    private TerrainSearch terrains;
     /** The ground here, null while nobody wants it. The last lobby's stays, as nothing else would bring it back. */
     private TerrainMap terrain, lobbyTerrain;
     private Place terrainPlace, lobby;
@@ -627,6 +627,11 @@ public final class WalkedPathBook implements WalkedPaths {
                 && footing.blocked(a.x(), a.y() + 1, a.z(), b.x(), b.y() + 1, b.z());
     }
 
+    private TerrainSearch terrains() {
+        if (terrains == null) terrains = new TerrainSearch();
+        return terrains;
+    }
+
     /** A way over the ground, worked out by the worker. */
     private static final class Seek {
         WalkWay way;
@@ -805,7 +810,8 @@ public final class WalkedPathBook implements WalkedPaths {
             seekTrims = known.graph.trims();
             io.execute(() -> {
                 try {
-                    if (!next.dropped) next.way = terrains.find(task);
+                    if (next.dropped) return;
+                    next.way = terrains().find(task);
                     next.dear = terrains.visited() > DEAR;
                 } catch (RuntimeException e) {
                     problems.accept("No way over the ground: " + e);
