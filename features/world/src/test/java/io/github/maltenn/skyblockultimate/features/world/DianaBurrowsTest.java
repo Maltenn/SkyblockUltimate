@@ -395,7 +395,7 @@ class DianaBurrowsTest {
         settings.set(GUESS, false);
         assertTrue(shapes().isEmpty());
         held.clear();
-        assertFalse(game.hud().widgets().contains(Id.of("world.diana_burrows")));
+        assertFalse(hud().contains("Burrows"));
         assertFalse(hud().contains("Chains"));
     }
 
@@ -1348,7 +1348,7 @@ class DianaBurrowsTest {
         start(true);
         var card = Id.of("world.diana_burrows");
         treasure();
-        assertTrue(hud().contains("Treasure"), "the details key still shows it");
+        assertTrue(hud().contains("Burrows") && hud().contains("Treasure"), "the details key still shows it");
         assertFalse(game.hud().happening(card));
         settings.set(LABELS, false);
         hud();
@@ -1363,7 +1363,7 @@ class DianaBurrowsTest {
         start(true);
         treasure();
         settings.set(HUD, false);
-        assertFalse(game.hud().widgets().contains(Id.of("world.diana_burrows")));
+        assertFalse(hud().contains("Burrows"));
         assertEquals(4, shapes().size());
         settings.set(HUD, true);
         assertTrue(hud().contains("1 Treasure"));
