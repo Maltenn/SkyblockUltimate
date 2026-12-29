@@ -54,6 +54,9 @@ export class StyleCode {
     } catch {
       throw new BadCode(BROKEN);
     }
+    // The last letter can hold bits that count for nothing: only the code as it was written is right.
+    const own = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+    if (own !== found[2]) throw new BadCode(BROKEN);
     const [high, low] = bytes.splice(-2);
     if (bytes.length < 2 || crc(bytes) !== ((high << 8) | low)) throw new BadCode(BROKEN);
     const bits = bytes.map((b) => b.toString(2).padStart(8, "0")).join("");
