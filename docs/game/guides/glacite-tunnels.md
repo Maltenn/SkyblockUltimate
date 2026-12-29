@@ -210,6 +210,7 @@ plates and Glacite Amalgamation.
 - **More corpses:** Dead Man's Chest up to +25%. **One more roll:** Gifts from the Departed up to +20%.
 - **RNG Meter:** pick a drop in `/rng` or through Grandpa Wolf. Its weight grows with your progress, up to three
   times the normal just before the end; at full XP the next corpse gives it. Before 0.27.2 the boost did not work for some drops.
+- **Dead Man's Chestplate** starts the [Dead Man's Hunt](dead-mans-hunt.md). An NPC pays 100,000 for it, players more.
 - **Salvage** for Fossil Essence: Shattered Locket 1,000, Frozen Scute or Caged Wisp 500. NPCs pay 5 million coins for a
   Scute or a Locket, so check both prices first.
 
