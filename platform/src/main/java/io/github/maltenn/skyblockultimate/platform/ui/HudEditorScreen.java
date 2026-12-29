@@ -408,7 +408,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     /** Slides the drawer in on one card's page (round 9: a double click on the card or its row). */
     private void openCard(Id card) {
         featureOf(card);
-        chrome.openCard(card, editor.catalog().name(card));
+        chrome.openCard(card, editor.catalog().name(editor.face(card)));
         if (!chrome.widgetListOpen()) {
             setDrawer(true);
         }
@@ -673,7 +673,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             narratedSelection = Set.copyOf(selection);
             if (selection.size() == 1) {
                 Id id = selection.iterator().next();
-                Narration.say(I18n.get("skyblockultimate.hud_editor.selected", editor.catalog().name(id)));
+                Narration.say(I18n.get("skyblockultimate.hud_editor.selected", editor.catalog().name(editor.face(id))));
             } else if (selection.size() > 1) {
                 Narration.say(I18n.get("skyblockultimate.hud_editor.selected_many", selection.size()));
             }

@@ -139,6 +139,46 @@ class ActivityPlaceTest {
     }
 
     @Test
+    void theEditorListsEveryCardWithItsOwnActivityAndMovesThePlace() {
+        Id pest = Id.of("garden.pest");
+        add(GARDEN, "Pests");
+        hud.add(HudWidget.builder(pest.value()).show(Show.ALWAYS).takesTurns(GARDEN.value(), -1)
+                .content(v -> Ui.card(Ui.row("Vacuum", "1"))).build());
+        add(SLAYER, "Boss");
+        add(NOW, "Outbid");
+        hud.setBoardCards(new BoardCards(BoardLook.RECEIPT, 0xFF60C060, true));
+        frame();
+        var editor = new io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor(layout, hud, id -> { });
+        editor.setScreen(400, 300, 2, Map.of(VanillaElement.SIDEBAR, new Rect(280, 60, 120, 80)));
+        editor.setBoard(BOARD);
+        assertEquals(SLAYER, editor.face(CardPlaces.ACTIVITY));
+        editor.setActivity("farming");
+        assertEquals(GARDEN, editor.face(CardPlaces.ACTIVITY));
+        assertTrue(editor.onCanvas(CardPlaces.ACTIVITY));
+        var chrome = new io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome(new FixedWidthMeasurer());
+        chrome.setWidgetListOpen(true);
+        var drawn = new io.github.maltenn.skyblockultimate.core.ui.DrawList();
+        chrome.openGroup("farming");
+        chrome.paint(editor, Themes.MODERN, drawn, 400, 300, 0, 0, false, "", 0);
+        // One row, which is the name and its switch.
+        assertEquals(2, chrome.buttons().stream().filter(b -> pest.equals(b.target())).count());
+        assertEquals(0, chrome.buttons().stream().filter(b -> CardPlaces.ACTIVITY.equals(b.target())).count());
+        // Hiding what is seen there hides the Garden's cards, not what other activities bring.
+        editor.select(CardPlaces.ACTIVITY);
+        editor.toggleHidden();
+        assertTrue(editor.entry(GARDEN).hidden() && editor.entry(pest).hidden());
+        assertFalse(editor.entry(SLAYER).hidden());
+        editor.undo();
+        assertFalse(editor.entry(GARDEN).hidden());
+        // Dragged away, the place takes every card with it.
+        editor.select(CardPlaces.ACTIVITY);
+        editor.nudge(-100, 40);
+        frame();
+        assertTrue(hud.drawnRects().get(SLAYER).x() < BOARD.x());
+        assertEquals(CardPlaces.ACTIVITY, hud.place(GARDEN));
+    }
+
+    @Test
     void cardsUnderTheScoreboardAreDrawnInItsLook() {
         add(GARDEN, "Pests");
         for (BoardLook look : BoardLook.values()) {

@@ -626,7 +626,7 @@ public final class EditorChrome {
         Id first = selected.getFirst();
         boolean allLocked = selected.stream().allMatch(id -> editor.entry(id).locked());
         boolean allHidden = selected.stream().allMatch(editor::off);
-        String name = fit(one ? editor.catalog().name(first)
+        String name = fit(one ? editor.catalog().name(editor.face(first))
                 : t("cards_selected").replace("%s", Integer.toString(selected.size())), NAME_WIDTH, TextStyle.MEDIUM);
         float nameW = Math.round(measurer.width(name, TextStyle.MEDIUM)) + 2 * PAD;
         float pctW = scaleWidth();
