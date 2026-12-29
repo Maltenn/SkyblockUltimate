@@ -161,6 +161,26 @@ class DockTest {
         assertEquals(new Rect(830, 60, 122, at(A).height()), at(A));
     }
 
+    /** With no room to open where it is, a card the pointer opens still never jumps away from the pointer. */
+    @Test
+    void aCardOpensUnderThePointer() {
+        add(A, right(60), "One", "Two", "Three", "Four");
+        hud.setBoard(new Rect(960 - 8 - 130, 300, 130, 190));
+        frame();
+        Rect rest = at(A);
+        assertEquals(491, rest.y(), "under the board");
+        hud.setHovered(A);
+        for (int i = 0; i < 3; i++) {
+            frame();
+            Rect open = at(A);
+            assertTrue(open.height() > rest.height(), open::toString);
+            assertTrue(open.intersects(rest) && open.right() == rest.right(), open::toString);
+        }
+        hud.setHovered(null);
+        frame();
+        assertEquals(rest, at(A));
+    }
+
     /** Most cards at the right ask to be at the scoreboard: they dock under ours, and its width follows them. */
     @Test
     void cardsAtTheScoreboardDockUnderOurs() {

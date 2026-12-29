@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -62,6 +63,19 @@ public final class Auctions implements Feature {
 
     private static final ValueKey<Card> CARD = ValueKey.of("auctions.card", Card.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of("auctions.happening", Boolean.class);
+
+    /**
+     * A bid of the player's that somebody beat, for {@link Now}.
+     *
+     * @param top the bid to beat, 0 when not known
+     * @param heard epoch second chat said so, 0 once the player bid again or saw it in a menu
+     * @param end epoch second it ends, 0 when not known to the second
+     */
+    record Beaten(String item, long top, long heard, long end) {}
+    record AllBeaten(List<Beaten> bids) {}
+    static final ValueKey<AllBeaten> BEATEN = ValueKey.of("auctions.beaten", AllBeaten.class);
+    /** Item to the second chat told of a higher bid. A warp starts the feature again and must not lose the news. */
+    private static final Kept<Map<String, Long>> HEARD = new Kept<>(HashMap::new);
 
     private record Row(String item, long top, long seconds, boolean unsure, State state) {
         Element draw() {
@@ -124,6 +138,8 @@ public final class Auctions implements Feature {
     private ValuePublisher<String> lastItem;
     private ValuePublisher<Boolean> happening;
     private ValuePublisher<Card> card;
+    private ValuePublisher<AllBeaten> beaten;
+    private Map<String, Long> heard;
     private long recentUntil;
     private String recentItem = "";
     /** The open page of one auction was counted already. */
@@ -152,6 +168,8 @@ public final class Auctions implements Feature {
         seenDays = context.own(values.publish(ValueKey.of("auctions.to_collect_seen_days", Long.class)));
         happening = context.own(values.publish(SHOW));
         card = context.own(values.publish(CARD));
+        beaten = context.own(values.publish(BEATEN));
+        heard = HEARD.open(context);
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").hiddenByDefault().name("Bids")
                 .placement(Placement.below(Id.of("everyday.mayor"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
@@ -185,6 +203,7 @@ public final class Auctions implements Feature {
     }
 
     private void restore() {
+        heard = HEARD.of(values);
         duplicates.clear();
         titles.clear();
         recentUntil = 0;
@@ -210,6 +229,7 @@ public final class Auctions implements Feature {
         AuctionBid bid = current(match.group("item"), clock.instant().getEpochSecond());
         bid.top = bid.mine = match.number("coins");
         bid.state = State.LEADING;
+        heard.remove(bid.item);
         alerts.settled("outbid/" + bid.item);
         update(true);
     }
@@ -230,6 +250,9 @@ public final class Auctions implements Feature {
             return;
         }
         duplicates.put(rival, millis + 5000);
+        long second = millis / 1000;
+        heard.values().removeIf(at -> second - at > 3600);
+        heard.put(item, second);
         recentItem = item;
         recentUntil = millis + 60000;
         tracker.add("outbid", 1);
@@ -310,6 +333,7 @@ public final class Auctions implements Feature {
             changed = true;
             // Read in a menu: the player knows how this bid stands.
             alerts.settled("outbid/" + item);
+            heard.remove(item);
             // An auction page can be anybody's. Your own expired ones are in Manage Auctions.
             if (bid.state == State.EXPIRED && menu.type().equals("auction_view")) {
                 bids.remove(item);
@@ -372,12 +396,16 @@ public final class Auctions implements Feature {
         long leaders = 0, nearest = Long.MAX_VALUE;
         List<Row> rows = new ArrayList<>();
         List<Row> warnings = new ArrayList<>();
+        List<Beaten> lost = new ArrayList<>();
         for (AuctionBid bid : bids.values()) {
             if (!bid.active() || bid.over(now)) continue;
             long left = bid.left(now);
             if (left > 0) nearest = Math.min(nearest, left);
             Row row = new Row(bid.item, bid.top, left, bid.slack > 0, bid.state);
             rows.add(row);
+            if (bid.state == State.OUTBID) {
+                lost.add(new Beaten(bid.item, bid.top, heard.getOrDefault(bid.item, 0L), bid.slack > 0 ? 0 : bid.end));
+            }
             if (bid.state != State.LEADING) continue;
             leaders++;
             if (!bid.warned && left > 0 && bid.end - now <= settings.get(WARN)) {
@@ -388,6 +416,8 @@ public final class Auctions implements Feature {
         }
         if (changed) tracker.setLabel("bids", bids.values().stream().map(AuctionBid::encode)
                 .collect(Collectors.joining("\n")));
+        if (lost.isEmpty()) beaten.clear();
+        else beaten.set(new AllBeaten(List.copyOf(lost)));
         leading.set(leaders);
         count.set((long) tracker.session("outbid"));
         sold.set((long) tracker.session("sold_coins"));

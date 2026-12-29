@@ -24,7 +24,7 @@ public final class MinecraftTextMeasurer implements TextMeasurer {
         if (font == null || text.isEmpty()) {
             return text.length() * 6f * style.scale();
         }
-        if (UiFonts.smooth()) {
+        if (UiFonts.smooth(style)) {
             return UiFonts.width(font, text, style);
         }
         float width = UiFonts.gameBold(style) ? font.width(Component.literal(text).withStyle(ChatFormatting.BOLD))
@@ -50,7 +50,7 @@ public final class MinecraftTextMeasurer implements TextMeasurer {
      */
     @Override
     public float baseline(TextStyle style) {
-        if (UiFonts.smooth()) {
+        if (UiFonts.smooth(style)) {
             return 7 * UiFonts.drawnSize(style) / UiFonts.SIZES[UiFonts.sizeIndex(style)];
         }
         return 7 * style.scale();
