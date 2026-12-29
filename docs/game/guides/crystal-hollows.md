@@ -197,6 +197,8 @@ MCW's loot pools date from September 2026.
 | Crystal Serendipity attribute | 1 to 10% chance to double a chest (Fandom's 20% is wrong; the item text says 1% per level) |
 | Legendary Goblin pet | up to 50% chance for more Goblin Eggs from chests |
 
+**2x Powder** doubles chest and commission powder for 15 minutes. By the Minecraft Wiki's new event forecast it runs about 36 times a day here, twice as
+often as in the Dwarven Mines; its time table is explained in [commissions.md](commissions.md#when-the-next-event-comes).
 Commissions give 1,000 powder each (2,000 at HotM 10). All other boosts are in [heart-of-the-mountain.md](heart-of-the-mountain.md).
 
 ## Heat

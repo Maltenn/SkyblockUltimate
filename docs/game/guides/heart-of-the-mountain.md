@@ -72,8 +72,8 @@ perks to unlock. You can never have everything at once. What each tier lets you 
 | Glacite Tunnels commission | 750 |
 | First 4 commissions of the day, any island | +900 each |
 | Raffle (at least 10 tickets) | 200 |
-| Goblin Raid | 200, or 250 with 25 own kills (MCW 869460) |
-| Mithril Gourmand | 200, or 220 with 10 Tasty Mithril handed in |
+| Goblin Raid (at least 25 own kills, else none) | 200, or 250 if the lobby reaches its goal (MCW 906536) |
+| Mithril Gourmand (at least 10 Tasty Mithril handed in, else none) | 200, or 220 if Don Expresso gets all he wants (MCW 906540) |
 | Crystal Nucleus run | 800 |
 | Leaving a Glacite Mineshaft by its entrance or an Ascension Rope | 500, but MCW reports a bug that pays it twice |
 | Frozen Corpse | Lapis 100, Umber or Tungsten 1,000, Vanguard 5,000 |
@@ -279,7 +279,7 @@ comes from Core 2, level 3 from a Blue Cheese Goblin Omelette in the drill.
 tickets or nothing. Goblin Raid 10,000 with 25 own kills, 20,000 if the lobby also kills them all, only
 2,000 with fewer than 25, + 50 per goblin you kill. Mithril Gourmand 20,000 + 100 per Tasty Mithril if Don
 Expresso gets all he wants and you gave at least 10, else 9,500 + 50 each. The Royal reforge on equipment
-adds 15%. How to play them: [commissions.md](commissions.md#mining-events).
+adds 15%. How to play them, and when the next one comes: [commissions.md](commissions.md#mining-events).
 
 **Leaving a mineshaft** by its entrance or an Ascension Rope pays 1,000 Glacite Powder + 500 per Suspicious
 Scrap + 250 per corpse + 10 per Cold. Extra HotM XP from corpses and exits turns into Glacite Powder at
