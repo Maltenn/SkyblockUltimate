@@ -304,10 +304,11 @@ class WalkedWayTest {
         game.ticks(20);
         assertEquals(List.of(), lines(), "set before the first job");
         assertEquals(none, asked.count, "no way that is not drawn");
-        var marks = game.services().waypoints().on(MINES);
-        assertEquals(2, marks.size());
+        assertEquals(2, game.services().waypoints().on(MINES).size());
         guide.set(false);
         assertLine(ROUTE, "at once");
+        // Measured by the walk now, which may name another vein than the straight line did.
+        var marks = game.services().waypoints().on(MINES);
         game.ticks(20);
         assertLine(ROUTE, "one line");
         var before = lines();

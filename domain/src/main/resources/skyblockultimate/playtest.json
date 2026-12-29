@@ -6871,6 +6871,7 @@
             "Mine until Cold passes 50, then read the card",
             "Leave to the Dwarven Mines, come back, rejoin",
             "Set Gem to farm to Jade, follow the line to two spots",
+            "Mine an Umber pocket empty with its commission open",
             "Stand at the Fossil Excavator"
           ],
           "judge": [
@@ -6880,15 +6881,18 @@
             "Landmark cells sit on the NPCs (wiki values)",
             "Camp distance points the right way home",
             "Map is still there after a restart",
-            "Jade glass within 8 blocks of each spot"
+            "Jade glass within 8 blocks of each spot",
+            "The line moves on to ore just before the pocket is empty"
           ],
           "features": [
             "mine-glacite-map",
-            "mine-tunnel-gems"
+            "mine-tunnel-gems",
+            "mine-commission-route"
           ],
           "enable": [
             "mining.tunnels_map",
             "mining.tunnel_gems",
+            "mining.commission_route",
             "mining.cold",
             "mining.mineshaft"
           ],

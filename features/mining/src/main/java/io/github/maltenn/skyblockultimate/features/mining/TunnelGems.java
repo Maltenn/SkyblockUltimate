@@ -94,6 +94,8 @@ public final class TunnelGems implements Feature {
     private ValuePublisher<String> next, commissions, missing;
     private ValuePublisher<VeinCard> card;
     private VeinCard previous;
+    /** The vein to go to now. */
+    private GemVein first;
     private String area;
     private TargetBlock last;
     private String saved;
@@ -101,6 +103,7 @@ public final class TunnelGems implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        VeinStock.READING.join(context);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
@@ -163,7 +166,11 @@ public final class TunnelGems implements Feature {
         });
         context.scheduler().every(4, this::sample);
         context.scheduler().every(10, () -> {
-            if (area != null) refresh();
+            if (area != null) {
+                refresh();
+                // Looked at after the plan: what is found out counts from the next one on.
+                if (first != null) VeinStock.READING.running(values).ifPresent(s -> s.check(first.gem().label(), first.anchor()));
+            }
             if (book.changed() && clock.millis() >= nextSave) save();
         });
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("hud." + ID)
@@ -306,6 +313,17 @@ public final class TunnelGems implements Feature {
         return done;
     }
 
+    /** A vein that is nearly mined out, or that somebody else emptied, comes last at once, not only after walking away. */
+    private void out(VeinStock stock, List<GemVein> veins, Map<Vec3, Long> done) {
+        long now = clock.millis();
+        for (GemVein v : veins) {
+            String gem = v.gem().label();
+            stock.backAt(gem, v.anchor()).ifPresent(back -> {
+                if (back > now) done.put(v.anchor(), (now - back + VeinStock.regrowth(gem)) / 1000);
+            });
+        }
+    }
+
     /**
      * Keeps the way to one vein of the chosen gem. Without this the vein mined last would become the nearest again
      * once {@link #RECENT_SECONDS} are over, and turn the player round halfway to the next.
@@ -350,6 +368,8 @@ public final class TunnelGems implements Feature {
         veins.addAll(places);
         var ages = ages(feet);
         var done = done(ages, places, feet);
+        var stock = VeinStock.READING.running(values).filter(s -> !s.allGood()).orElse(null);
+        if (stock != null) out(stock, veins, done);
         var ranked = hold(
                 VeinPicks.pick(veins, feet, chosen, wanted, done, Double.MAX_VALUE, Integer.MAX_VALUE), done, feet);
         var gaps = wanted.stream().filter(g -> ranked.stream().noneMatch(v -> v.gem() == g)).toList();
@@ -362,7 +382,9 @@ public final class TunnelGems implements Feature {
                 .filter(v -> v.distance(feet) <= range || v.gem() == chosen && v.anchor().equals(goal))
                 .limit(settings.get(MAX)).toList();
         updateNext(picks.isEmpty() ? null : picks.getFirst(), feet);
-        draw(picks);
+        // No mark on a vein that has nothing left, unless there is no other to go to.
+        draw(stock == null ? picks : picks.stream()
+                .filter(v -> v == picks.getFirst() || !stock.out(v.gem().label(), v.anchor())).toList());
         lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
         publish(settings.get(HUD) && (!own.isEmpty() || !wanted.isEmpty())
                 ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look(), own.size()) : null);
@@ -373,6 +395,7 @@ public final class TunnelGems implements Feature {
     }
 
     private void updateNext(GemVein first, Vec3 feet) {
+        this.first = first;
         if (feet != null) arrived.removeIf(p -> p.distanceTo(feet) > 12);
         if (first == null) {
             next.clear();
