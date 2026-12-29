@@ -29,9 +29,15 @@ public interface HudMoments {
      * @param label the few words under the number, for example {@code Farming}
      * @param before the number until now, or empty
      * @param after the number that is shown large
+     * @param level a new level's number, which decides how much is made of it; 0 when it has none
+     * @param top the highest level there is, which gets a finale of its own; 0 when there is none or nobody knows it
      */
     @Experimental
-    record Moment(Kind kind, String label, String before, String after) {
+    record Moment(Kind kind, String label, String before, String after, int level, int top) {
+        public Moment(Kind kind, String label, String before, String after) {
+            this(kind, label, before, after, 0, 0);
+        }
+
         public Moment {
             Objects.requireNonNull(kind);
             Objects.requireNonNull(label);

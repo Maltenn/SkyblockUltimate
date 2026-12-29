@@ -116,6 +116,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
     @Override
     public void onClose() {
         memory = page.memory();
+        host.leaving().take(host, root, page.sheetBounds());
         super.onClose();
     }
 
@@ -128,7 +129,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
-        clock.setReducedMotion(host.clock().reducedMotion());
+        clock.follow(host.clock());
         try {
             var now = values.get(CollectionView.VIEW).orElse(null);
             if (now != last) {

@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
+  it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
+  game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.
 - **2026-12-29**: **The NPC dialogue box is only for what is said to you** (Marc: Don Expresso "shouldn't open a text box when he sends his messages
   to everyone in the lobby"). The game marks both kinds of line the same way, so the player's own click, answer in chat or ringing Abiphone decides,
   not a list of names. An NPC who speaks up by themselves as you walk by stays in chat too (`core.dialogue.NpcTalk`).
@@ -17,6 +20,8 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-29**: **One activity card and one Now line under the scoreboard** (Marc, #1597), drawn in whichever scoreboard style the player picked. The
   card changes with what you do, the line says the most urgent thing on any island, and both are usually empty. Garden rates wait for the details key, the
   dungeon map stays on by default, Critter Safari has no standing line. Cards the player added or moved stay. Rules: [quiet-screen.md](quiet-screen.md).
+- **2026-12-29**: **Notes from the setup tour** (Marc, #160): every card style docks, No panel has nothing behind it, holiday edges are on by
+  default, the logo and the tour follow the color set: [feedback-round18.md](design/overhaul/feedback-round18.md).
 - **2026-12-28**: **The screen stays quiet by default** (Marc, #1597). Everything stays the default preset but adds no cards. Off, kept as options:
   tunnel map, warp suggestion card, shaft pity, cold, Mining XP, gem distance, Vitality, and the same kind of card in every other area. The suggested
   warp gets a key. Chat stands beside the hotbar. Goal: the screen decides by itself what is needed now. Rules and counts: [quiet-screen.md](quiet-screen.md).

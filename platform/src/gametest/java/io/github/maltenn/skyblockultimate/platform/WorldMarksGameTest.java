@@ -272,9 +272,10 @@ final class WorldMarksGameTest {
         try {
             var image = javax.imageio.ImageIO.read(file.toFile());
             int light = 0;
-            // The name stands in the upper half, where the wall behind it is black and no card or hand is.
+            // The names stand in the upper half, in the middle or left of it: the wall behind them is black there, and the
+            // scoreboard on the right with its holiday snow is not counted.
             for (int y = image.getHeight() / 5; y < image.getHeight() * 9 / 20; y++) {
-                for (int x = 0; x < image.getWidth(); x++) {
+                for (int x = 0; x < image.getWidth() * 7 / 10; x++) {
                     int rgb = image.getRGB(x, y);
                     if ((rgb >> 16 & 255) > 220 && (rgb >> 8 & 255) > 220 && (rgb & 255) > 220) light++;
                 }

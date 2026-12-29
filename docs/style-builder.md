@@ -30,6 +30,10 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
    are in a panel at the right.
    - Pointing at an option tries it on the sample at once; only a click keeps it. Nothing tried on is
      ever stored (`SettingsStore.own` is the player's value, `override` what is shown).
+   - **Motion** (round 18): six tiles that move, Slide, Snap, Spring, Drop, Page and None, and a switch for the slow color
+     drift. The stage (`MotionShow`) goes round by itself through six things at their real speed, about 2.6 s each: a chest
+     menu, the settings, HUD cards, a notice, tabs and their pages, switches and a button. Its name stands small below. With
+     None they still take turns, each standing still. A new style is a value of `MotionStyle` plus one option in the file.
    - **Hold to compare** shows what the part had at the start; **Reset** puts it back.
    - Every part starts on what the look has, so Next never changes anything. The squares at the top
      jump to any part and **Finish** works everywhere.
@@ -61,9 +65,11 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
 | XP bar, hotbar | matching, slab | the game's, slab | the game's |
 | Tab list, boss bars | two halves, name above | two halves, the game's | the game's |
-| New level, best hit | lift, heavy | lift, heavy | off |
+| New level, best hit | track, heavy | track, heavy | off |
+| New drop | door | door | plain card |
 | Title screen, settings rows | left column, branch | left column, branch | the game's, branch |
-| Small notices, holiday edges | off | off | off |
+| Small notices | off | off | off |
+| Holiday edges, drop shadow of No panel | on, 60 % | on, 60 % | on, 60 % |
 | Guide line | dots | dots | dots |
 | Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
 
@@ -120,7 +126,7 @@ part opens on what the preset already has, so pressing Next never changes anythi
 | Tab list | Textured, Pixel, Hypixel | On and off built (`game_ui.tab_list`); the skin is tied to the theme |
 | SkyBlock level | The eight round 8 ideas | Not built: mocks only |
 | Pause menu | Ours, Minecraft | Built together with title and options (`style.vanilla_menus`); needs splitting |
-| Menu motion | Slide, Spring, Snap, Drop, Page, None | One motion set plus reduce motion built; the others are mocks |
+| Menu motion | Slide, Spring, Snap, Drop, Page, None | Built (`style.motion`, `style.reduce_motion`; [the styles](design-system.md#motion)) |
 
 So the round 8 review no longer has to end with one winner for font, level and motion: Marc and Lucas
 pick the **default** for each, and the runners-up they like can stay as options. An option only ships

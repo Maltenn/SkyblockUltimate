@@ -2,12 +2,14 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -38,6 +40,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
     private final UiRoot root;
     private final AnimationClock clock = new AnimationClock();
     private final Arrival arrival = new Arrival();
+    private final Entrance entrance = new Entrance();
     private final AlphaPainter fader = new AlphaPainter();
     private int drawFailures;
 
@@ -69,6 +72,12 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
 
     private Theme theme() {
         return Themes.blocky(host.runtime().theme());
+    }
+
+    /** What comes into place: the page's sheet, or all of it when it has none. */
+    private Rect sheet() {
+        Rect sheet = page instanceof CloseButton.Host own ? own.sheetBounds() : Rect.EMPTY;
+        return sheet.height() > 0 ? sheet : new Rect(0, 0, width, height);
     }
 
     /** The page, for the game test. */
@@ -109,7 +118,10 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.gui.setScreen(back.get());
+        if (minecraft == null) return;
+        Screen next = back.get();
+        if (next == null) host.leaving().take(host, root, sheet());
+        minecraft.gui.setScreen(next);
     }
 
     @Override
@@ -121,21 +133,22 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
-        clock.setReducedMotion(host.clock().reducedMotion());
+        clock.follow(host.clock());
         if (root.context().theme() != theme()) {
             UiContext old = root.context();
             root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
         }
         try {
             Painter painter = host.painter().begin(graphics);
-            // The page slides its last pixels into place as it opens, like the settings; it can be used at once.
-            float there = arrival.of(clock, Motion.OPEN_MS);
+            // The page comes into place as it opens, like the settings; it can be used at once.
+            float there = arrival.time(clock, Motion.OPEN_MS);
             if (there >= 1) {
                 root.render(painter);
             } else {
-                painter.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme())), 0, 1);
-                root.render(fader.wrap(painter, there));
-                painter.popTransform();
+                entrance.open(painter, clock.style(), there, Easing.EASE_OUT, Motion.SLIDE_PANEL, -1, sheet(),
+                        Surfaces.pixel(theme()));
+                root.render(entrance.solid() >= 1 ? painter : fader.wrap(painter, entrance.solid()));
+                entrance.end(painter, theme());
             }
         } catch (RuntimeException e) {
             if (drawFailures++ < 3) LOG.error("Skyblock Ultimate could not draw {}", title.getString(), e);

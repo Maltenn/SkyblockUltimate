@@ -33,9 +33,7 @@ public final class Landing {
         float slot = size + 2;
         // Inside a transform nothing here counts as the card's own edge while the card grows.
         out.pushTransform(x - 1, y - 1, 1);
-        out.fillRect(0, 0, slot, slot, 0, Colors.mix(color, 0xFF0B0C1D, landed >= 0 ? 0.68f : 0.84f));
-        out.strokeRect(-1, -1, slot + 2, slot + 2, 1, 0, 0xC00B0C1D);
-        out.strokeRect(0, 0, slot, slot, 1, 0, landed >= 0 ? color : Colors.withAlpha(color, 0x8C));
+        slot(out, slot, color, landed >= 0);
         double fall = (elapsed - WAIT) / FALL;
         if (fall >= 1) {
             out.item(item, 1, 1, size);
@@ -43,12 +41,26 @@ public final class Landing {
             float left = 1 - DROP.apply((float) fall);
             out.item(item, 1, 1 - Math.round(left * HEIGHT), size, (float) Math.min(1, fall / 0.3));
         }
+        lit(out, slot, color, landed, elapsed - BITS_AT);
+        out.popTransform();
+    }
+
+    /** The item's own slot at 0, 0, empty or with the item in it. */
+    static void slot(Painter out, float slot, int color, boolean filled) {
+        out.fillRect(0, 0, slot, slot, 0, Colors.mix(color, 0xFF0B0C1D, filled ? 0.68f : 0.84f));
+        out.strokeRect(-1, -1, slot + 2, slot + 2, 1, 0, 0xC00B0C1D);
+        out.strokeRect(0, 0, slot, slot, 1, 0, filled ? color : Colors.withAlpha(color, 0x8C));
+    }
+
+    /** The slot at 0, 0 lights up {@code landed} milliseconds after the item came, and bits fly off. */
+    static void lit(Painter out, float slot, int color, double landed, double flew) {
+        float size = slot - 2;
         if (landed >= 0 && landed < LIGHT) {
             float glow = 1 - (float) (landed / LIGHT);
             out.fillRect(1, 1, size, size, 0, Colors.withAlpha(Colors.mix(color, 0xFFFFFFFF, 0.5f), Math.round(0x78 * glow * glow)));
             out.strokeRect(0, 0, slot, slot, 1, 0, Colors.withAlpha(0xFFFFFFFF, Math.round(0xE0 * glow)));
         }
-        double flying = (elapsed - BITS_AT) / BITS;
+        double flying = flew / BITS;
         if (flying > 0 && flying < 1) {
             float way = Easing.EASE_OUT.apply((float) flying);
             int faint = Math.round(255 * (1 - (float) (flying * flying)));
@@ -58,6 +70,5 @@ public final class Landing {
                 out.fillRect(bx, by, 2, 2, 0, Colors.withAlpha(i % 3 == 0 ? 0xFFFFFFFF : color, faint));
             }
         }
-        out.popTransform();
     }
 }

@@ -59,15 +59,6 @@ public interface WidgetCatalog {
         return false;
     }
 
-    /**
-     * Whether such cards share one panel where they touch, which not every card design does.
-     *
-     * @param onBoard whether they hang under our scoreboard, whose look they take on
-     */
-    default boolean sharesPanels(boolean onBoard) {
-        return true;
-    }
-
     /** {@link #previewSize(Id)} of a card in a docked panel. */
     default Size dockedSize(Id widget, boolean onBoard) {
         return previewSize(widget);

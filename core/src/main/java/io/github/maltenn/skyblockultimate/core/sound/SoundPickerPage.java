@@ -118,6 +118,11 @@ public final class SoundPickerPage extends Component implements CloseButton.Host
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     public TextField search() {
         return search;
     }

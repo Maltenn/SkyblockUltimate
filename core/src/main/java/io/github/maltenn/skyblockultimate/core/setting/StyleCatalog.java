@@ -110,8 +110,12 @@ public final class StyleCatalog {
         }
     }
 
-    /** A control works only while {@code setting} has one of these values. */
-    public record Only(String setting, List<JsonElement> values) {
+    /**
+     * A control works only while {@code setting} has one of these values.
+     *
+     * @param hide whether it is not there at all otherwise, for two that take turns in one place
+     */
+    public record Only(String setting, List<JsonElement> values, boolean hide) {
         public Only {
             values = List.copyOf(values);
         }
@@ -142,7 +146,8 @@ public final class StyleCatalog {
         Only only = null;
         if (json.has("only")) {
             JsonObject when = json.getAsJsonObject("only");
-            only = new Only(text(when, "setting"), when.getAsJsonArray("is").asList());
+            only = new Only(text(when, "setting"), when.getAsJsonArray("is").asList(),
+                    when.has("hide") && when.get("hide").getAsBoolean());
         }
         if (json.has("options")) {
             List<Option> options = new ArrayList<>();

@@ -98,11 +98,14 @@ public enum BoardLook {
     /** The colours of one board. */
     record Ink(boolean game, int back, int outline, int text, int quiet, int line, int tint, int tileLight,
             int tileDark, int night, int tile, int well) {
-        static Ink of(Theme theme, int tint) {
+        /** @param island the island's own colour; a color set that turns the panels puts its accent in the place of it */
+        static Ink of(Theme theme, int island) {
             boolean game = !Surfaces.blocky(theme);
+            int tint = Themes.wornBy(theme).set() == null ? island : theme.color(ThemeTokens.ACCENT);
+            int panel = theme.color(ThemeTokens.HUD_BACKGROUND) | 0xFF000000; // the same as every card's (round 18)
             return game ? new Ink(true, 0xFF000000, 0, 0xFFFFFFFF, 0xFFD0D0D0, 0x30FFFFFF, tint, 0x28FFFFFF, 0x40000000,
                             0xFF101010, 0xFF1A1A1A, 0xFF0B0C20)
-                    : new Ink(false, Themes.night(theme, 0xFF0D0E24), Themes.night(theme, 0xFF05061A), 0xFFFFFFFF,
+                    : new Ink(false, panel, Themes.night(theme, 0xFF05061A), 0xFFFFFFFF,
                             theme.color(ThemeTokens.TEXT_SECONDARY), 0x17FFFFFF, tint, Themes.night(theme, 0xFF484F8C),
                             Themes.night(theme, 0xFF0D0F28), Themes.night(theme, 0xFF14162C),
                             Themes.night(theme, 0xFF1D2046), Themes.night(theme, 0xFF0B0C20));

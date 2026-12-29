@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +63,9 @@ public final class Appearance {
     /** How a HUD card is arranged ({@link CardLook}). */
     public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "badge", "badge", "line",
             "ring", "number", "tiles", "bare");
+    /** How dark a shadow cards without a panel cast on the world, in percent. */
+    public static final Setting<Long> DROP_SHADOW = Setting.wholeNumber("appearance.style.drop_shadow", 60, 0, 100)
+            .onlyIf(CARD_LOOK, "bare");
     /**
      * How the cards at the top left and right stand (round 17, {@link io.github.maltenn.skyblockultimate.core.hud.Dock}):
      * {@code docked}, one column a side whose touching cards are one panel, or {@code free}, each on its own.
@@ -93,6 +97,9 @@ public final class Appearance {
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
+    /** How everything of ours moves: a {@link MotionStyle}. Reduce motion is stronger than any of them. */
+    public static final Setting<String> MOTION = Setting.choice("appearance.style.motion", MotionStyle.SLIDE.id(),
+            Arrays.stream(MotionStyle.values()).map(MotionStyle::id).toArray(String[]::new));
     /** Colour-blind safe colours for good, soon, bad and information (docs/accessibility.md). */
     public static final Setting<Boolean> SAFE_COLORS = Setting.toggle("appearance.style.safe_colors", false);
     /**
@@ -143,12 +150,12 @@ public final class Appearance {
      */
     public static final Setting<String> WARP_SCREEN = Setting.choice("appearance.style.warp_screen", "look", "look", "blocks", "game");
     /** Snow, pumpkins or eggs on the top edge of every card at Christmas, Halloween and Easter ({@link Season}). */
-    public static final Setting<Boolean> SEASON = Setting.toggle("appearance.style.season", false);
+    public static final Setting<Boolean> SEASON = Setting.toggle("appearance.style.season", true);
 
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
+    private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, DROP_SHADOW, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE, TRAIL_SOUND, HUD_RHYTHM, CARD_SIZE,
-            AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
+            AMBIENT_MOTION, MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SEASON, WARP_SCREEN, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
@@ -173,6 +180,7 @@ public final class Appearance {
                 Theme chosen = theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
                         settings.get(TEXT_ONLY));
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
+                hud.runtime().setDropShadow(settings.get(DROP_SHADOW).intValue());
                 hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
                 hud.runtime().setDock(!"docked".equals(settings.get(HUD_RHYTHM)) ? null
                         : "game".equals(settings.get(FONT)) ? GAME_DOCK : SMOOTH_DOCK);
@@ -186,7 +194,7 @@ public final class Appearance {
             apply.run();
             applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
-                if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS
+                if (setting != LOOK && setting != REDUCE_MOTION && setting != MOTION && setting != SAFE_COLORS
                         && setting != AlertCenter.CARDS && setting != TITLE_BUTTONS && setting != GUIDE_LINE && setting != TRAIL_SOUND) {
                     context.own(settings.onChange(setting, value -> apply.run()));
                 }
@@ -213,12 +221,14 @@ public final class Appearance {
     }
 
     /**
-     * What the player needs rather than likes: reduced motion, safe colours and the game's High Contrast. These
+     * What the player needs rather than likes, and how everything moves: reduced motion, the style of motion, safe colours and the game's High Contrast. These
      * follow the settings for as long as the game runs, also while the custom look is switched off.
      */
     static void comfort(HudHost hud, Settings settings) {
         hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
         settings.onChange(REDUCE_MOTION, hud.clock()::setReducedMotion);
+        hud.clock().setStyle(MotionStyle.of(settings.get(MOTION)));
+        settings.onChange(MOTION, id -> hud.clock().setStyle(MotionStyle.of(id)));
         safeColors = settings.get(SAFE_COLORS);
         settings.onChange(SAFE_COLORS, on -> {
             safeColors = on;

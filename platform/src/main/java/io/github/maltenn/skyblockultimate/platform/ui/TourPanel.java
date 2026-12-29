@@ -60,6 +60,8 @@ final class TourPanel {
     private final AlphaPainter dim = new AlphaPainter();
     private final List<Spot> spots = new ArrayList<>();
     private final List<Rect> tracks = new ArrayList<>();
+    /** The part as the file has it, and with the controls that are there now. */
+    private Part whole;
     private Part part;
     private Map<String, JsonElement> starts = Map.of();
     private int view;
@@ -84,7 +86,8 @@ final class TourPanel {
 
     /** @param start what this part has in the look the player started from; a slider also stops there */
     void show(Part value, Map<String, JsonElement> start) {
-        part = value;
+        whole = value;
+        refit();
         starts = start;
         focus = 0;
         while (focus < part.controls().size() - 1 && part.controls().get(focus) instanceof View) {
@@ -100,6 +103,12 @@ final class TourPanel {
     /** Which sample the part's {@link View} control shows. */
     int view() {
         return view;
+    }
+
+    private void refit() {
+        part = new Part(whole.id(), whole.name(), whole.controls().stream()
+                .filter(control -> control.only() == null || !control.only().hide() || live(control)).toList());
+        focus = Math.min(focus, part.controls().size() - 1);
     }
 
     private boolean live(Control control) {
@@ -130,7 +139,7 @@ final class TourPanel {
         float least = switch (picture) {
             case "" -> widest + 8;
             case "font", "edge", "accent", "effect", "boss", "notice", "tab", "xp", "hotbar" -> Math.max(34, widest + 2);
-            case "menu" -> Math.max(46, widest + 2);
+            case "menu", "motion" -> Math.max(46, widest + 2);
             default -> Math.max(66, widest + 4);
         };
         int most = (int) ((width + 4) / (least + 4));
@@ -208,6 +217,7 @@ final class TourPanel {
     Map<String, JsonElement> draw(Painter out, MinecraftPainter base, GuiGraphicsExtractor graphics, Theme theme,
             Rect where, float mouseX, float mouseY) {
         area = where;
+        refit();
         spots.clear();
         tracks.clear();
         float tile = fit(where.width(), where.height());

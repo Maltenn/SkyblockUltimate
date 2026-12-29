@@ -175,6 +175,10 @@ final class CritiqueSheets {
                 context.waitTicks(10);
                 SbuClientGameTest.clearToasts(context);
                 shot("hud");
+                context.getInput().holdKey(options -> options.keyPlayerList);
+                strip(List.of("under"), 23);
+                context.getInput().releaseKey(options -> options.keyPlayerList);
+                context.waitTicks(3);
                 world.getServer().runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
                 screen("inventory", () -> new InventoryScreen(Minecraft.getInstance().player));
                 screen("pause", () -> new PauseScreen(true));
@@ -255,8 +259,12 @@ final class CritiqueSheets {
             }
         });
         ownTabList();
-        context.getInput().releaseKey(options -> options.keyPlayerList);
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
+        strip(List.of("under"), 6, 23, 45);
+        if (look.equals("overhaul")) {
+            strip(List.of("beside", "flow"), 6, 23, 45); // the other two ways the names could stand
+        }
+        context.getInput().releaseKey(options -> options.keyPlayerList);
 
         context.runOnClient(client -> NpcDialogueHost.instance().talkTo("Farmer Jon"));
         server.runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Welcome to the Hub! The farms are just past the village, and"
@@ -457,6 +465,42 @@ final class CritiqueSheets {
         WorldShapeRenderer.drawAnywhere = anywhere;
         server.runCommand("kill @e[tag=crit]");
         context.waitTicks(3);
+    }
+
+    /** The side strip on a mining island with so many players, over labels in the world: none may show through it. */
+    private void strip(List<String> ways, int... players) {
+        var labels = context.computeOnClient(client -> {
+            var eyes = client.player.getEyePosition();
+            var ahead = client.player.getLookAngle();
+            var shapes = new java.util.ArrayList<Shape>();
+            for (int i = -3; i <= 3; i++) {
+                var at = eyes.add(ahead.scale(12)).add(new net.minecraft.world.phys.Vec3(-ahead.z, 0, ahead.x).normalize().scale(i * 4.2));
+                shapes.add(new Shape.Label(new Vec3(at.x, at.y, at.z), "Umber Collector 0%", 0xFF8FB4FF, true, true));
+            }
+            return mod.kernel().services().get(WorldShapes.class).add(shapes);
+        });
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        WorldShapeRenderer.drawAnywhere = true;
+        with(VanillaStyle.TAB_LIST, true, () -> with(VanillaStyle.TAB_DESIGN, "strip", () -> {
+            for (int count : players) {
+                // Hypixel has room for 38 names; a fuller lobby is counted further than it is listed.
+                var fakes = context.computeOnClient(client -> SbuClientGameTest.addTabEntries(client,
+                        SbuClientGameTest.miningTab(count, Math.max(0, count - 38))));
+                for (String way : ways) {
+                    context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.sampleNames(way));
+                    context.waitTicks(8);
+                    // The labels in the world are only on a frame the game drew itself.
+                    DrawnFrame.save(context, net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots")
+                            .resolve(String.format(java.util.Locale.ROOT, "crit-%d-%s-%02d-strip-%s-%d.png", scale, look, ++number, way, count)));
+                }
+                context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
+            }
+        }));
+        WorldShapeRenderer.drawAnywhere = anywhere;
+        context.runOnClient(client -> {
+            io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.sampleNames("under");
+            labels.close();
+        });
     }
 
     /** The player's own list (/sbu tablist): no levels, names alone, narrow, one section hidden. */

@@ -70,7 +70,8 @@
         "appearance.tooltip.effect": "none",
         "appearance.tooltip.enchants": "all",
         "everyday.level_moment.look": "off",
-        "combat.best_hit.look": "off"
+        "combat.best_hit.look": "off",
+        "everyday.collection_log.banner_look": "card"
       }
     }
   }

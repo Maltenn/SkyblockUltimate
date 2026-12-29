@@ -787,11 +787,6 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
 
         @Override
-        public boolean sharesPanels(boolean onBoard) {
-            return delegate.sharesPanels(onBoard);
-        }
-
-        @Override
         public Size dockedSize(Id widget, boolean onBoard) {
             return delegate.dockedSize(widget, onBoard);
         }

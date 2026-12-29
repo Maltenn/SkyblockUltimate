@@ -400,10 +400,14 @@ public final class Ui {
 
     /** An item in a slot: nine slots with their edges fit beside the hotbar at a full HD screen's own GUI scale. */
     public static final float SLOT_ITEM = 12;
+    /** The digits of a stack: the game's own letters at half their size (Marc's pick, round 18). */
+    private static final float COUNT_SCALE = 0.5f;
+    /** A pixel free right of the item and under it, which its number reaches into. */
+    private static final BoxStyle ITEM_PLACE = BoxStyle.NONE.withPadding(new Insets(0, 0, 1, 1));
 
     /**
      * Slots as in a chest, see-through as far as the player wants. {@code background} and {@code items} are
-     * percentages, 0 for not drawn and 100 for solid; counts stay readable.
+     * percentages, 0 for not drawn and 100 for solid; a stack's number fades with its item.
      *
      * @param across how many stand side by side
      */
@@ -413,7 +417,7 @@ public final class Ui {
 
     /** {@link #slots(List, int, int, int)} with a {@link #row} above them. */
     public static Element slots(Element header, List<Slot> slots, int across, int background, int items) {
-        BoxStyle well = new BoxStyle(ThemeTokens.SURFACE_SUNKEN.withOpacity(background), null, 0, 0, Insets.all(1),
+        BoxStyle well = new BoxStyle(ThemeTokens.SURFACE_SUNKEN.withOpacity(background), null, 0, 0, new Insets(1, 1, 0, 0),
                 SLOT_ITEM + 2, SLOT_ITEM + 2, 0);
         Element empty = new Element.Box(Element.EMPTY, well);
         Element grid = grid(slots, across, 1, slot -> slot.itemId.isEmpty() ? empty : new Element.Box(slot(slot, items),
@@ -431,7 +435,7 @@ public final class Ui {
 
     /** The items of slots alone, for the inside of a {@link #card}: no wells and no gaps, item pictures carry their own. */
     public static Element items(List<Slot> slots, int across, int items) {
-        return grid(slots, across, 0, slot -> slot.itemId.isEmpty() ? new Element.Spacer(SLOT_ITEM, SLOT_ITEM) : slot(slot, items));
+        return grid(slots, across, 0, slot -> slot.itemId.isEmpty() ? new Element.Spacer(SLOT_ITEM + 1, SLOT_ITEM + 1) : slot(slot, items));
     }
 
     private static Element grid(List<Slot> slots, int across, float gap, java.util.function.Function<Slot, Element> cell) {
@@ -444,11 +448,13 @@ public final class Ui {
     }
 
     private static Element slot(Slot slot, int items) {
-        // The number is as small beside its item as in the game, so the item stays in sight.
-        var icon = new Element.ItemIcon(slot.itemId, SLOT_ITEM, items / 100f);
+        // The item is what the player looks for: its number is small, grey, over the slot's lower right corner like the
+        // game's own, and fades with it.
+        var icon = new Element.Box(new Element.ItemIcon(slot.itemId, SLOT_ITEM, items / 100f), ITEM_PLACE);
         if (slot.count <= 1) return icon;
-        return new Element.Stack(List.of(icon, new Element.Text(List.of(Span.of(Integer.toString(slot.count), ThemeTokens.TEXT)),
-                ThemeTokens.TEXT, TextShadow.OUTLINE, SLOT_ITEM / 16)), Anchor.BOTTOM_RIGHT);
+        ColorRef color = ThemeTokens.TEXT_SECONDARY.withOpacity(items);
+        return new Element.Stack(List.of(icon, new Element.Text(List.of(Span.of(Integer.toString(slot.count), color)),
+                color, TextShadow.QUIET, COUNT_SCALE)), Anchor.BOTTOM_RIGHT);
     }
 
     /** The player's own model in a set of armor (helmet to boots), in a sunken well. */

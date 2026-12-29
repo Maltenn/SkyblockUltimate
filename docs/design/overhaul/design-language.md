@@ -878,6 +878,11 @@ screen and unroll when they gain a line, and a new value rises 3 gp into place. 
 always the true one from the first frame; it is never counted up. Exact constants: the Motion section
 of [design-system.md](../../design-system.md#motion).
 
+**Five styles (round 18).** What this section describes is Slide, the default. The player can also pick Snap, Spring, Drop
+or Page (`appearance.style.motion`): each is a whole character, for menus, parts, cards, pages and switches alike, in 80 to
+350 ms. The rules hold for all of them: input at once, text never scaled, chest menus only a nudge, off with Reduce motion.
+The table is in [design-system.md](../../design-system.md#motion).
+
 **Two moments of their own (round 17).** Both are off with Reduce motion.
 
 - **Block wipe between islands** (`BlockWipe`, `WarpWipe`; `appearance.style.warp_screen`): 16 x 9 blocks in the
@@ -889,6 +894,12 @@ of [design-system.md](../../design-system.md#motion).
 - **Into the slot** (`Landing`): the item of a new drop falls 36 gp into its slot of the log's row in half a second,
   a light in the colour of its rarity runs over the slot, and ten bits fly off. Any card can ask for it with
   `ItemIcon.landing`, for one icon.
+- **Door and Party** (`Element.Reveal`, round 18; Door is the default): 232 x 80 without a card behind them. Stone and
+  confetti are square blocks with a 1 px light edge and a dark outline; the light behind the door is the one warm light we
+  have. Confetti takes its colours from the item (`Palette`). Both end like the others: the row of the collection takes the
+  place of the words, and the item flies into its own slot in 0.4 s.
+- **No sunbursts** (Marc, round 18: "pretty unprofessional"): no rays, no fans and no turning light behind anything, in no
+  moment and no menu. Weight comes from size, a band, lines that run out, and parts that light up one after the other.
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -908,7 +919,7 @@ of [design-system.md](../../design-system.md#motion).
 - **HUD cards:** a card fades in over 120 ms while it slides its last 12 gp from the side of the screen
   it stands on (from below in the middle), and leaves the same way. A line more or less unrolls the
   card over 200 ms. Neighbours settle into the freed space over 160 ms.
-- **No spring, no pulse, no bounce.** Shapes never move while idle. Only the colour loops listed
+- **No pulse, and no bounce unless the player picked Spring or Drop.** Shapes never move while idle. Only the colour loops listed
   in 7.1 run while idle; nothing else loops. A threshold crossing changes the value's colour and
   adds its symbol instantly, and never animates.
 - **Text moves only by fading and sliding**, never by scaling (3.2).
@@ -1352,9 +1363,18 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   this place first, then skills and stats, then events. Each group has its colour down the side and on
   its name; the panel is 80 %. Every line keeps a place, a widget we do not know counts as part of
   this place. Dungeon lists, lists that do not fit and lists with Hypixel's header on use the sheet below.
-- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: one strip down the left edge,
-  sliding in from it: the place and who you are, the groups under each other, and the players as heads at its foot. `numbers`: up to three large numbers (`TabFigures` picks
+- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: a strip at the left edge,
+  sliding in from it. `numbers`: up to three large numbers (`TabFigures` picks
   them from the groups) over the rest. Both fall back to the two halves when the screen has no room.
+- **Round 18: the strip names everybody** (Marc: "player heads aren't as useful as usernames"). Place and server, profile and pet, the
+  groups packed into one to four columns, and under them the names in columns as wide as their names: small head, name in its rank's
+  colour, level. You and your party come first, on a faint ground, then players you marked. The strip is as tall as what it says. `TabStrip`
+  tries every number of columns, row height and width, and takes the one that shows everybody, stays off the bars at the bottom and covers the
+  least; levels go first when room is short, then heads. Two other ways (`beside`, `flow`) exist only to compare pictures: `-Dsbu.tabNames=beside`.
+- **Everybody counted is shown or counted as more.** Hypixel's number runs about a second ahead of its rows when somebody joins, and
+  its two columns hold 38 names: "+5 more" says the rest, in every design.
+- **Nothing of ours shows through the list, in any design.** World labels, bars and item marks that touch it are not drawn, the chat leaves when its
+  lines would touch it, the crosshair leaves under it, and the bars around the hotbar leave together when it covers part of them. The world still shows through.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a
@@ -1701,7 +1721,7 @@ sidebar.
 
 ### 9.11 HUD cards
 
-**Holiday edges (round 17, off by default):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
+**Holiday edges (round 17; on by default since round 18):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
 of our scoreboard, by the PC's calendar (`Season`: 18 October to 1 November, December to New Year's Day, the week before
 Easter to Easter Monday). They are a layer over finished cards (`SeasonEdge`): they take no room, keep to the
 top three rows and the outer five columns inside a card, and stay off whatever stands above it.
@@ -1743,7 +1763,11 @@ Session             1h 12m
   then over the end of the bars, never over another card or the scoreboard. **What the player moved or sized stays where
   it is** and has its own panel; a default card under a moved one follows it, as before. Reset brings a card back.
   Comings and goings glide (160 ms), at once with Reduce motion. A panel that stands is recorded once and replayed.
-  *Separate* is the HUD from before. Styled cards, Tiles and No panel keep their own boxes in the same columns.
+  *Separate* is the HUD from before. Tiles and No panel dock too (round 18): one column of one width, without the shared
+  panel behind it. A card the player styled keeps its own box in the column.
+- *Round 18, No panel:* nothing at all behind the card. **Drop shadow** (`appearance.style.drop_shadow`, 0 to 100 %, 60 at
+  first) darkens the world right around its letters, bars and pictures instead; the setup tour shows this slider in the
+  place of Opacity. `core.ui.DropShadow` casts it from what the card draws.
 - *Round 17, one size for all cards* (`appearance.style.card_size`, 50 to 200 %): the size of every card the player did
   not size by hand, set in Appearance or on top of the editor's card list. Pop-ups and the game's own parts keep theirs.
 - *Round 3 surface:* grain on every HUD card (`grain_hud` 4 %, no minimum height), a 14 % top
@@ -2372,6 +2396,11 @@ to show. Details: [style-builder.md](../../style-builder.md) section 0.
   slams down from 2.4 times its size right of the crosshair and sheds 16 pixels. Both 2.95 s, no sound, no input, never
   within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla
   (the setting `look` of each).
+  Since round 18 a level has three designs of its own (`LevelScene`) in place of the box: **Track** (every level of the
+  skill as a block, the new one drops in), **Band** (the number between two lines that run out, a mark for each ten) and
+  **Crest** (a shield with a pair of wings for each ten, small lights for the levels since, a crown at the top). Each grows
+  with the level (`LevelGrowth`): green, cyan, purple, gold, 2.6 to 4.1 s, and a finale of 5 s for the highest that counts
+  the whole way up. All of it stays on the box's side of the crosshair (`MomentPlace.around`).
 - **Death screen** without hotbar and crosshair.
 
 **2026-12-28, round 17: Lite in pixels, three color sets.**
@@ -2405,6 +2434,8 @@ to show. Details: [style-builder.md](../../style-builder.md) section 0.
 - **You** are the same white dot with a view on every map of ours.
 - **Next step in a dungeon:** a waypoint, an arrow under the crosshair while it is out of view, a ladder at the top. Role strip, arrow block
   and card are the other choices of `dungeons.copilot.style`.
+
+**2026-12-29, round 18: Marc's notes from the setup tour.** What changed and why: [feedback-round18.md](feedback-round18.md).
 
 **2026-12-28, round 17: three moments.** Holiday edges on cards (9.11), a new drop falls into its slot of the log, and
 blocks in the island's colour between two islands (7). Overhaul and Lite; Classic keeps its card and loading screen.

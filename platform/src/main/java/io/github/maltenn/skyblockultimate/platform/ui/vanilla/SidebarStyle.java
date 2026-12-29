@@ -7,9 +7,11 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -223,15 +225,23 @@ public final class SidebarStyle {
                 top += moved(under);
             }
             // It comes in from its edge of the screen when it was not there, and unrolls when it gains a line.
-            float there = live && !still() ? ARRIVAL.of(VanillaStyle.host().clock(), Motion.PAGE_MS) : 1;
+            float there = live && !still() ? ARRIVAL.time(VanillaStyle.host().clock(), Motion.PAGE_MS) : 1;
             painter.withEdge(VanillaStyle.edge());
-            painter.pushTransform(Math.round(right - drawn.width()) - Motion.slide(there, Motion.SLIDE_MENU, !UiFonts.smooth()),
-                    top, 1);
+            MotionStyle style = there >= 1 ? MotionStyle.SLIDE : VanillaStyle.host().clock().style();
+            float way = style.way(there);
+            painter.pushTransform(Math.round(right - drawn.width()) + Motion.px(style.cardX(1 - way, 1), !UiFonts.smooth()),
+                    top + Motion.px(style.cardY(1 - way, 1, false), !UiFonts.smooth()), 1);
+            if (style == MotionStyle.PAGE) {
+                ENTRANCE.uncover(painter, way, 1, new Rect(0, 0, drawn.width(), drawn.height()), 2, !UiFonts.smooth());
+            }
             if (tall == drawn.height()) {
                 drawn.list().replay(painter);
             } else {
                 drawn.list().replay(SIZER.begin(painter, drawn.width(), drawn.height(), drawn.width(), tall));
                 SIZER.end();
+            }
+            if (style == MotionStyle.PAGE) {
+                ENTRANCE.end(painter, theme);
             }
             if (live && VanillaStyle.host() != null && !theme.id().value().contains("vanilla")) {
                 VanillaStyle.host().runtime().seasonEdge(painter, drawn.width(), top);
@@ -488,6 +498,7 @@ public final class SidebarStyle {
     private static Mover boardWidth;
     private static Mover boardHeight;
     private static final Arrival ARRIVAL = new Arrival();
+    private static final Entrance ENTRANCE = new Entrance();
     private static final SizePainter SIZER = new SizePainter();
     private static BoardLook boardLook;
 

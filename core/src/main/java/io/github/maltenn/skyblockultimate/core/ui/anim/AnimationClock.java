@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui.anim;
 
+import java.util.Objects;
+
 /**
  * UI time. Advanced once per frame from the real clock, with each step clamped so that a lag spike
  * or a paused game does not make animations jump. Animations read {@link #now()} and never count
@@ -13,6 +15,7 @@ public final class AnimationClock {
     private long lastNanos = Long.MIN_VALUE;
     private boolean reducedMotion;
     private boolean held;
+    private MotionStyle style = MotionStyle.SLIDE;
 
     /** Advances to the given {@link System#nanoTime()} reading. */
     public void advanceTo(long nanos) {
@@ -43,5 +46,20 @@ public final class AnimationClock {
 
     public void setReducedMotion(boolean value) {
         reducedMotion = value;
+    }
+
+    /** How things move on this clock: the player's choice, asked by everything that arrives, leaves or settles. */
+    public MotionStyle style() {
+        return style;
+    }
+
+    public void setStyle(MotionStyle value) {
+        style = Objects.requireNonNull(value);
+    }
+
+    /** Moves as another clock does: a screen with a time of its own follows the HUD's comfort settings. */
+    public void follow(AnimationClock other) {
+        reducedMotion = other.reducedMotion;
+        style = other.style;
     }
 }

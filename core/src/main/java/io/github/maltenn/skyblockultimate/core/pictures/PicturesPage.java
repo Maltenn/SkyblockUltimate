@@ -299,6 +299,11 @@ public final class PicturesPage extends Component implements CloseButton.Host {
     }
 
     @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
+    @Override
     public List<Component> children() {
         var children = new ArrayList<>(buttons());
         children.add(close);
