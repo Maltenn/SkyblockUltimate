@@ -31,7 +31,8 @@ import java.util.Map;
 
 /**
  * Reminders the player types, with a length or a time of day. They are saved, so one that came due while the game was
- * closed is told on the next visit. A due reminder is told once and then waits on a card until it is done.
+ * closed is told on the next visit. A due reminder is told once, stands on the Now line for a moment, and waits on the
+ * Reminders card (off by default) until it is done.
  */
 @RegisterFeature(id = "everyday.reminders", where = RegisterFeature.Where.HYPIXEL)
 public final class Reminders implements Feature, ModCommands.Command {
@@ -43,11 +44,16 @@ public final class Reminders implements Feature, ModCommands.Command {
     private record Card(List<String> due) {}
     private static final ValueKey<Card> CARD = ValueKey.of("reminders.card", Card.class);
 
+    /** The due ones that are not done yet, for {@link Now}. */
+    record Waiting(List<Reminder> due) {}
+    static final ValueKey<Waiting> WAITING = ValueKey.of("reminders.waiting", Waiting.class);
+
     private FeatureContext context;
     private Settings settings;
     private Alerts alerts;
     private InstantSource clock;
     private ValuePublisher<Card> card;
+    private ValuePublisher<Waiting> undone;
     private ValuePublisher<Long> due, count, nextSeconds;
     private ValuePublisher<String> next;
     private ReminderBook book;
@@ -60,11 +66,12 @@ public final class Reminders implements Feature, ModCommands.Command {
         clock = context.service(InstantSource.class);
         var values = context.service(Values.class);
         card = context.own(values.publish(CARD));
+        undone = context.own(values.publish(WAITING));
         due = context.own(values.publish(ValueKey.of("reminders.due", Long.class)));
         count = context.own(values.publish(ValueKey.of("reminders.count", Long.class)));
         next = context.own(values.publish(ValueKey.of("reminders.next", String.class)));
         nextSeconds = context.own(values.publish(ValueKey.of("reminders.next_seconds", Long.class)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Reminders").settings(ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Reminders").settings(ID).hiddenByDefault()
                 .takesTurns("everyday.mayor", 30).rows(2).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .onClick(() -> { if (!book.due(clock.instant()).isEmpty()) done(""); })
@@ -107,6 +114,8 @@ public final class Reminders implements Feature, ModCommands.Command {
         var waiting = book.due(now);
         if (waiting.isEmpty()) card.clear();
         else card.set(new Card(waiting.stream().map(r -> r.text() + " · " + ReminderWords.ago(r.due(), now)).toList()));
+        if (waiting.isEmpty()) undone.clear();
+        else undone.set(new Waiting(waiting));
         due.set((long) waiting.size());
         count.set((long) book.all().size());
         book.next(now).ifPresentOrElse(r -> {

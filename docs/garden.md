@@ -17,13 +17,11 @@ card on later. See [the Garden measurements](own-cost.md#garden-results).
 
 ## For players (`features/garden`, Garden HUD and SkyBlock alerts)
 
-One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
-lines by default, led by `Pests 6 · −30% Fortune` (only while pests are alive), the crop rate (`Wheat 77k/h`),
-`Profit/h`, then `Contest Now` while a Jacob's
-contest runs and you farm; a full visitor queue or a stopped composter is a warning and moves up. The rest (milestones when known, visitors,
-plots or next pest, composter, next contest) shows while the HUD details key (Left Alt) is held and in the editor. Round 4: it is
-on screen only while something happens (crops broken in the last 20 s, pests alive) and for 10 s after a new pest or visitor,
-and stays while it shows a warning. Joining with pests already alive shows the count and any loss silently.
+One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. **It is a card for things to do**
+(Marc, 2026-12-29): `Pests 6 · −30% Fortune`, a wrong tool, `Visitors 7 · full`, a stopped or nearly empty composter, a spray that ended, and
+while a contest runs and you farm in it what the medal still takes (`To Gold  ~120k crops`, unless the contest card is on). Quiet farming
+shows no card. The crop rate (`Wheat/h 77k`), `Profit/h` and the rest (milestones, visitors, next pest, composter, next contest)
+show while the HUD details key (Left Alt) is held, with the pointer on the card, and in the editor. Joining with pests already alive shows the count and any loss silently.
 A plain count stays amber. An active loss turns the row red and also appears in the threshold notice
 (`4 pests · −5% Fortune`). Both use the Fortune card's percentage, including the profile's last known
 Bonus Pest Chance. With `garden.fortune` off, both show just the count. Round 5:

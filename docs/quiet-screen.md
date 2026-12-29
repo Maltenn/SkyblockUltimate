@@ -24,7 +24,18 @@ in the world as a label (burrows, a totem) rests until there is something the la
 Since the second pass (alpha 37), more cards share a place or rest: mining at the top right (`mining.ability`), lasso, capsule, shard goals and the
 Park quest, one Kuudra card (the overview), the boss clock (`dungeons.tick_timers`) and the areas of the Crimson Isle (`combat.area_bosses`). Goldor
 tasks, Guardians and Terracottas stand on the dungeon card. The slayer card waits for the last five kills, a danger or the end; the team card for
-somebody low or dead; the inventory card for no free slot. A card of such a place that the player moves leaves it and keeps its own spot.
+somebody low or dead; the inventory line for no free slot. A card of such a place that the player moves leaves it and keeps its own spot.
+
+## The Now line
+
+Beside the scoreboard stand at most two things: the activity card and under it one line, [Now](everyday.md#now-line-everydaynow)
+(`everyday.now`), for what needs the player now on any island. Before adding a card or an alert for news of this kind, give the Now line
+a note instead. What it says needs no card by default: Inventory space (`everyday.full_inventory`) and Reminders
+(`everyday.reminders`) are off until the player adds them. The Dark Auction card stays: it shows the lot and its price, which one line cannot.
+
+The Garden card (`garden.hud`) holds only things to do. Rates and progress wait for the details key.
+
+The tables below were counted before the Now line. Where they name `everyday.full_inventory`, the line now says it.
 
 ## Before and after
 

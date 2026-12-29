@@ -3506,19 +3506,20 @@
           "todo": [
             "Type /sbu remind 1m Test, read the answer",
             "Wait for it; type /sbu remind snooze 1m",
-            "When it is back, open chat and click the card",
+            "When it is back, type /sbu remind done",
             "Type /sbu remind 5m Later, restart the game after that"
           ],
           "judge": [
             "The answer names the right clock time",
-            "One notice, then a card until done",
+            "One notice, and the Now line says it for 20 seconds",
             "The missed one is told once after joining"
           ],
           "features": [
             "event-reminders"
           ],
           "enable": [
-            "everyday.reminders"
+            "everyday.reminders",
+            "everyday.now"
           ],
           "optional": true
         },
