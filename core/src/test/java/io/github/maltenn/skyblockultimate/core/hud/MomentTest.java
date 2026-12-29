@@ -123,4 +123,18 @@ class MomentTest {
         assertEquals(480, inTheMiddle.centerX());
         assertEquals(465 - MomentPlace.LABEL, inTheMiddle.bottom(), "never over the crosshair");
     }
+
+    @Test
+    void aBoxThatLandsLargeStaysOffTheCrosshair() {
+        // 1920 x 1080 at GUI scale 4, with the box as large as it comes in.
+        var place = MomentPlace.level(480, 270, 195, null, 62, 54);
+        assertTrue(place.label(), "the words of the highest level have room");
+        float size = 54 * place.scale() * 1.8f;
+        float middle = place.bottom() - 27 * place.scale();
+        Rect room = MomentPlace.around(480, 270, new Rect(200, middle - 27 * place.scale(), 80, 54 * place.scale()));
+        float top = middle + MomentPlace.shift(middle, size, room.y(), room.bottom()) - size / 2;
+        assertTrue(top >= 135 + MomentPlace.CLEAR - 0.01f, "top " + top);
+        assertEquals(0, MomentPlace.shift(200, 50, 151, 270), "it stays where it has room");
+        assertEquals(270 - 42 - 170, MomentPlace.down(room, 170), 0.01f);
+    }
 }
