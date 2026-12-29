@@ -318,7 +318,7 @@ public final class TreeProgress implements Feature {
             tracker.setLabel("best_seconds_" + name, seconds.toString());
         }
         if (settings.get(TITLE)) {
-            alerts.notice("minecraft:oak_log", display(name) + " felled" + (seconds == null ? "" : " · " + seconds + "s"), 2);
+            alerts.notice("FIG_LOG|minecraft:stripped_spruce_log", display(name) + " felled" + (seconds == null ? "" : " · " + seconds + "s"), 2);
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
     }

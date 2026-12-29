@@ -22,7 +22,7 @@ final class TabCardContent {
                 var pair = KEY_VALUE.compiled().matcher(line);
                 boolean split = pair.matches();
                 String value = split ? pair.group("value") : line;
-                rows.add(split ? Ui.row(pair.group("label"), value) : Ui.line(line));
+                rows.add(split ? (icons ? Ui.symbolRow(pair.group("label"), value) : Ui.row(pair.group("label"), value)) : Ui.line(line));
                 if (meters) meter(value, rows);
             }
         }

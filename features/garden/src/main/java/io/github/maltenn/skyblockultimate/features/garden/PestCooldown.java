@@ -99,7 +99,7 @@ public final class PestCooldown implements Feature {
             pests.warn(settings.get(LEAD), now).ifPresent(seconds -> {
                 triggers.fire(SOON, Map.of("seconds", seconds));
                 if (!settings.get(ALERT)) return;
-                alerts.notice("minecraft:" + GardenHud.PEST_ICON,
+                alerts.notice(GardenHud.PEST_ICON,
                         seconds == 0 ? "Pests can spawn" : "Pests can spawn in " + seconds + "s", 3);
                 alerts.sound(Alerts.Sound.BELL);
             });

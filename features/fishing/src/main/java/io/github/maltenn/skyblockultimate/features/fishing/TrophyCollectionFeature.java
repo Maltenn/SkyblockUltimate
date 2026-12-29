@@ -374,7 +374,7 @@ public final class TrophyCollectionFeature implements Feature {
             triggers.fire(Id.of("trophy.rank_ready"), Map.of("rank", earned.key(),
                     "progress", book.progress(earned), "goal", book.goal(earned)));
             if (settings.get(RANK_ALERT)) {
-                alerts.notice("minecraft:tropical_fish", TrophyMenus.title(earned.key()) + " ready at Odger", 3);
+                alerts.notice("GOLD_TROPHY_FISHING_SACK|minecraft:tropical_fish", TrophyMenus.title(earned.key()) + " ready at Odger", 3);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         }
@@ -383,7 +383,7 @@ public final class TrophyCollectionFeature implements Feature {
 
     private void announce(Fish fish, TrophyTier tier, boolean first) {
         if (!settings.get(CATCH_ALERT)) return;
-        alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish.name() + " " + tier, 3);
+        alerts.notice("GOLD_TROPHY_FISHING_SACK|minecraft:tropical_fish", (first ? "New: " : "") + fish.name() + " " + tier, 3);
         alerts.sound(tier == TrophyTier.DIAMOND ? Alerts.Sound.RARE : Alerts.Sound.LEVEL_UP);
     }
 

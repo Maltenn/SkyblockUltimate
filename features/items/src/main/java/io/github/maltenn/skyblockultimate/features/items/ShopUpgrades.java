@@ -307,7 +307,7 @@ public final class ShopUpgrades implements Feature {
             if (settings.get(ALERT)) {
                 session.unlessCarried(context.scheduler(), SessionCard.SHOP_UPGRADES, () -> {
                     if (!alerts.hold("done/" + upgrade.name, upgrade.name + " is done at Elizabeth", false)) {
-                        alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
+                        alerts.notice("minecraft:hopper", upgrade.name + " is done, claim it from Elizabeth", 4);
                     }
                 });
             }

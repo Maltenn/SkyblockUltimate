@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.ui.Symbols;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
 import io.github.maltenn.skyblockultimate.domain.tab.TabChoice;
@@ -73,6 +74,8 @@ public final class VanillaStyle {
             BoardLook.RECEIPT.id(), Arrays.stream(BoardLook.values()).map(BoardLook::id).toArray(String[]::new));
     /** The items on the scoreboard, beside the place and the money. */
     public static final Setting<Boolean> SCOREBOARD_ICONS = Setting.toggle("appearance.game_ui.scoreboard_icons", true);
+    /** A currency with a symbol of its own shows that alone, on the scoreboard, the player list and every card. */
+    public static final Setting<Boolean> SYMBOLS_ONLY = Setting.toggle("appearance.game_ui.symbols_only", false);
     /** The boxes item tooltips are drawn in: Overhaul's, Lite's or the game's. */
     public static final Setting<String> TOOLTIP_SKIN = Setting.choice("appearance.tooltip.skin", "modern", "modern",
             "lite", "vanilla");
@@ -103,7 +106,7 @@ public final class VanillaStyle {
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_DESIGN, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
             TAB_LEVELS, TAB_HEADS, TAB_NARROW, TAB_PLAYERS, SCOREBOARD,
-            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR,
+            SCOREBOARD_STYLE, SCOREBOARD_ICONS, SYMBOLS_ONLY, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR,
             BOSS_BAR_DESIGN, XP_BAR, HOTBAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
@@ -128,11 +131,19 @@ public final class VanillaStyle {
             PAINTER.setAmbient(host.ambient());
             active = true;
             context.own(() -> active = false);
+            symbols(settings.get(SYMBOLS_ONLY));
+            context.own(settings.onChange(SYMBOLS_ONLY, VanillaStyle::symbols));
+            context.own(() -> symbols(false));
             TabSectionList list = new TabSectionList(settings, context.service(SkyblockState.class));
             context.own(context.service(ModCommands.class).add(FEATURE, "tablist",
                     new TabListCommand(settings, list, context.service(ListEditor.class))));
         };
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS);
+    }
+
+    private static void symbols(boolean only) {
+        Symbols.only(only);
+        host.runtime().invalidateAll();
     }
 
     /** Whether an area is drawn in our style now. */

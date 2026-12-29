@@ -185,7 +185,7 @@ public final class Greenhouse implements Feature {
         if (!clock.takeAlert(now)) return;
         clock.labels().forEach(tracker::setLabel);
         if (settings.get(READY_ALERT)) {
-            alerts.notice("minecraft:wheat_seeds", "Greenhouse ready", 3);
+            alerts.notice("minecraft:white_stained_glass", "Greenhouse ready", 3);
             alerts.sound(Alerts.Sound.PING);
         }
         triggers.fire(Id.of("garden.greenhouse_stage_ready"), Map.of("overdue_seconds", clock.overdueSeconds(now)));

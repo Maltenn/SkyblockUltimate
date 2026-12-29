@@ -79,12 +79,12 @@ final class ChocolateCards {
         var lines = new ArrayList<Element>();
         row.value().ifPresent(v -> lines.add(Ui.row(p.count() > 1 ? "Worth ×" + p.count() : "Worth",
                 coins(v) + " coins", Tone.NEUTRAL)));
-        if (p.coins() > 0) lines.add(Ui.row("Coins", "−" + coins(p.coins())));
+        if (p.coins() > 0) lines.add(Ui.symbolRow("Coins", "−" + coins(p.coins())));
         for (var m : p.materials()) lines.add(Ui.row(m.name(), "×" + shortNumber(m.amount()), Tone.NEUTRAL));
         if (!row.missing().isEmpty()) lines.add(Ui.row("No price", row.missing(), Tone.WARNING));
         row.net().ifPresent(v -> lines.add(Ui.row(v < 0 ? "Loss" : "Gain", coins(Math.abs(v)) + " coins",
                 v < 0 ? Tone.DANGER : Tone.SUCCESS)));
-        if (p.readable()) lines.add(Ui.row("Chocolate", shortNumber(p.cost()), Tone.NEUTRAL));
+        if (p.readable()) lines.add(Ui.symbolRow("Chocolate", shortNumber(p.cost()), Tone.NEUTRAL));
         wallet.filter(w -> p.readable()).ifPresent(w -> {
             long buys = row.buys(w);
             if (buys == 0) lines.add(Ui.row("Affordable", w.rate().orElse(0) > 0

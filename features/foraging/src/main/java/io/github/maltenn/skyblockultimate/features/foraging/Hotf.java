@@ -626,7 +626,7 @@ public final class Hotf implements Feature {
     static Element panel(Map<String, Plan> plans, Map<String, HotfLearn> learning, long balance,
                          Map<Element, String> perks) {
         List<Element> rows = new ArrayList<>();
-        if (balance >= 0) rows.add(Ui.row("Whispers", format(balance)));
+        if (balance >= 0) rows.add(Ui.symbolRow("Whispers", format(balance)));
         var ranked = HotfCosts.cheapest(plans.values());
         if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
         ranked.stream().limit(5).forEach(p -> {
@@ -642,7 +642,7 @@ public final class Hotf implements Feature {
         List<Element> rows = new ArrayList<>();
         long have = reader.get(WHISPERS).orElse(-1L);
         long cost = reader.get(CHEAPEST_COST).orElse(-1L);
-        rows.add(Ui.row("Whispers", have < 0 ? "unknown" : compact(have), Tone.NEUTRAL));
+        rows.add(Ui.symbolRow("Whispers", have < 0 ? "unknown" : compact(have), Tone.NEUTRAL));
         if (cost > 0) {
             rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("Perk") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
