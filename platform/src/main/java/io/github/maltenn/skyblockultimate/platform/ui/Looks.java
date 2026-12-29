@@ -53,8 +53,11 @@ public final class Looks {
     static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
             INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
     /** How a new level and a best hit are shown (round 17); their features live in other modules. */
-    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
+    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift", "band", "crest");
     public static final Setting<String> BEST_HIT = Setting.choice("combat.best_hit.look", "heavy", "off", "heavy");
+    /** How a new drop is shown (round 18). */
+    public static final Setting<String> NEW_DROP = Setting.choice("everyday.collection_log.banner_look", "door", "look", "slot", "card",
+            "party", "door");
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
@@ -115,7 +118,7 @@ public final class Looks {
                 VanillaStyle.XP_BAR, VanillaStyle.HOTBAR,
                 VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
                 ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
-                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT)) {
+                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT, NEW_DROP)) {
             known.put(setting.id().value(), setting);
         }
         return known;
@@ -140,9 +143,9 @@ public final class Looks {
     /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
     public static Map<String, Setting<?>> tourKnown() {
         Map<String, Setting<?>> known = known();
-        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.MOTION, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
                 Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
-                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, DungeonCopilot.STYLE,
+                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, Appearance.DROP_SHADOW, VanillaStyle.SYMBOLS_ONLY, DungeonCopilot.STYLE,
                 CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,
                 MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);

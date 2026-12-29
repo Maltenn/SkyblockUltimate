@@ -73,6 +73,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **HUD editor** | Full (9.13), drawn blocky (`Themes.blocky`, round 7) | `LITE` (blocky already) | `VANILLA` | follows `theme` |
 | **NPC dialogue box** | Full (r5-npc-dialogue, at the bottom over the hotbar) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
 | **Fonts** | Oxanium for everything we draw, plus smooth chat | Game font everywhere (round 6; was Space Grotesk on our own surfaces) | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
+| **Movement** | Slide | Slide | Slide | `appearance.style.motion` |
 | **Ambient motion** | On | Off | Off | `appearance.style.ambient_motion` |
 
 Rules behind the table:

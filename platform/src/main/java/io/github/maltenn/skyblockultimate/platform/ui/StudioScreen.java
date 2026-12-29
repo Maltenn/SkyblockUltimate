@@ -166,6 +166,7 @@ public final class StudioScreen extends PageScreen<StudioPage> {
         @Override
         public Size card(Element card, DrawList out) {
             return CardSample.record((Element.Box) card, Id.of("custom.preview"), CardLook.of(settings.get(Appearance.CARD_LOOK)),
+                    settings.get(Appearance.DROP_SHADOW).intValue(),
                     host.runtime().theme(), new MinecraftTextMeasurer(), out);
         }
 

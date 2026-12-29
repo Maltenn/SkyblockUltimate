@@ -43,6 +43,9 @@ public enum TextEdge {
 
     /** This edge on text that asks for {@code own}: text with nothing behind it keeps its outline. */
     public TextEdge over(TextShadow own) {
+        if (own == TextShadow.QUIET) {
+            return SHADOW;
+        }
         return own != TextShadow.OUTLINE || outline ? this : shadow ? BOTH : OUTLINE;
     }
 }

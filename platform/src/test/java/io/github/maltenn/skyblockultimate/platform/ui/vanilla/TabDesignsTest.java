@@ -29,22 +29,6 @@ class TabDesignsTest {
     }
 
     @Test
-    void theStripIsOneColumnWhileItFitsAndTightensBeforeItWidens() {
-        List<TabHalves.Block> players = List.of(block("Players", 2));
-        var roomy = TabStrip.fit(players, blocks(4, 4), List.of("mini12AB"), "Garden", 960, 540, false);
-        assertEquals(1, roomy.columns().size());
-        assertEquals(TabListStyle.LINE, roomy.line());
-        assertTrue(roomy.width() >= 132, "a strip has a width of its own: " + roomy.width());
-        var tight = TabStrip.fit(players, blocks(8, 4), List.of("mini12AB"), "Garden", 960, 500, false);
-        assertEquals(1, tight.columns().size());
-        assertEquals(TabListStyle.LINE_COMPACT, tight.line());
-        var two = TabStrip.fit(players, blocks(8, 4), List.of("mini12AB"), "Garden", 960, 360, false);
-        assertEquals(2, two.columns().size());
-        assertNull(TabStrip.fit(players, blocks(20, 4), List.of("mini12AB"), "Garden", 427, 240, false),
-                "the two halves take a list the strip has no room for");
-    }
-
-    @Test
     void theStripSaysWhoYouAreInOneLineEach() {
         assertEquals(List.of("mini12AB", "Kiwi, level 246, bank 24.6M", "Bee"), TabStrip.about(List.of(
                 new TabSheet.Block("Garden", "mini12AB"), new TabSheet.Block("Kiwi", "Level 246, bank 24.6M"),

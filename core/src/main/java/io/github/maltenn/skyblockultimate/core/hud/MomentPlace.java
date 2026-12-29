@@ -8,7 +8,7 @@ public final class MomentPlace {
     public static final int CLEAR = 16;
     /** The words under a number, with the air above them. */
     public static final int LABEL = 14;
-    private static final float SMALLEST = 0.6f;
+    private static final float SMALLEST = 0.5f;
 
     /** @param label whether the words under the number have room; {@code scale} of the box */
     public record Level(float centerX, float bottom, float scale, boolean label) {
@@ -24,21 +24,50 @@ public final class MomentPlace {
      * @param moved the experience bar's place when the player moved it, else null
      */
     public static Level level(int width, int height, float ceiling, Rect moved, float boxWidth, float boxHeight) {
+        return level(width, height, ceiling, moved, boxWidth, boxHeight, LABEL);
+    }
+
+    /** @param words what is written under the box needs this much room, 0 when nothing is */
+    public static Level level(int width, int height, float ceiling, Rect moved, float boxWidth, float boxHeight, int words) {
         if (moved != null) {
             boolean upper = moved.centerY() < height / 2f;
-            float bottom = upper ? moved.bottom() + 6 + boxHeight : moved.y() - 14 - LABEL;
+            float bottom = upper ? moved.bottom() + 6 + boxHeight : moved.y() - 14 - words;
             float x = Math.clamp(moved.centerX(), boxWidth / 2 + 4, Math.max(boxWidth / 2 + 4, width - boxWidth / 2 - 4));
-            Rect place = new Rect(x - boxWidth / 2, bottom - boxHeight, boxWidth, boxHeight + LABEL);
+            Rect place = new Rect(x - boxWidth / 2, bottom - boxHeight, boxWidth, boxHeight + words);
             Rect middle = new Rect(width / 2f - CLEAR, height / 2f - CLEAR, 2 * CLEAR, 2 * CLEAR);
             if (place.y() >= 0 && place.bottom() <= height && !place.intersects(middle)) {
                 return new Level(x, bottom, 1, true);
             }
         }
         float room = ceiling - (height / 2f + CLEAR);
-        boolean label = room - LABEL >= SMALLEST * boxHeight;
-        float bottom = ceiling - (label ? LABEL : 0);
+        boolean label = room - words >= SMALLEST * boxHeight;
+        float bottom = ceiling - (label ? words : 0);
         float scale = Math.clamp((bottom - height / 2f - CLEAR) / boxHeight, 0.4f, 1);
         return new Level(width / 2f, bottom, scale, label);
+    }
+
+    /**
+     * What flies and shines around a box stays in here: the part of the window on the box's side of the crosshair.
+     *
+     * @param box where the box stands
+     */
+    public static Rect around(int width, int height, Rect box) {
+        float midX = width / 2f;
+        float midY = height / 2f;
+        if (box.y() >= midY + CLEAR) {
+            return new Rect(0, midY + CLEAR, width, midY - CLEAR);
+        }
+        if (box.bottom() <= midY - CLEAR) {
+            return new Rect(0, 0, width, midY - CLEAR);
+        }
+        return box.centerX() < midX ? new Rect(0, 0, midX - CLEAR, height) : new Rect(midX + CLEAR, 0, midX - CLEAR, height);
+    }
+
+    /** How far something {@code size} long around {@code middle} has to move to lie between {@code from} and {@code to}. */
+    public static float shift(float middle, float size, float from, float to) {
+        float low = from + size / 2 - middle;
+        float high = to - size / 2 - middle;
+        return low > high ? (low + high) / 2 : Math.clamp(0, low, high);
     }
 
     /** The left edge of a hit's number: right of the crosshair, centred on 74 when it is short enough. */

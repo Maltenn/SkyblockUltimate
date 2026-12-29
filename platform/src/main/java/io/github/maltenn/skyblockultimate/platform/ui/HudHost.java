@@ -75,6 +75,7 @@ public final class HudHost {
     /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
     private final AmbientClock ambient = new AmbientClock(clock);
     private final Arrival arrival = new Arrival();
+    private final Leaving leaving = new Leaving();
     /** How long the cards take to leave behind a sheet of ours. */
     private static final double CLEAR_MS = 90;
     /** When a sheet of ours sent the cards away, or not a number while they may stand. */
@@ -187,6 +188,11 @@ public final class HudHost {
         }
     }
 
+    /** Where a page of ours goes that closes to the game. */
+    Leaving leaving() {
+        return leaving;
+    }
+
     /** UI time, advanced every HUD frame. */
     public AnimationClock clock() {
         return clock;
@@ -279,6 +285,7 @@ public final class HudHost {
             Painter target = painter.begin(graphics).withEdge(edge);
             back *= here;
             runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, places, contextId());
+            leaving.draw(this, target, client.gui.screen() != null);
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {

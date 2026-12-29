@@ -19,17 +19,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * The unlock banner: a card at the top of the screen when a drop fills a new slot of the
  * collection log (or, with {@code banner = all}, any slot). It names the item, its source, how
  * far that source is filled, the kill count it came at and how lucky that was.
  *
- * @param row the row of the log the item falls into, or null for the plain card
+ * @param row the row of the log the item falls into, or null when it has none
+ * @param rgb the colour of the item's rarity
+ * @param millis how long it stays, 0 for the example in the editor
  */
 record CollectionBanner(String itemId, String item, String source, int filled, int size, String kcLabel,
-                        long kc, Optional<Long> oneIn, boolean first, long count, int logFilled, int logSize, Row row) {
+                        long kc, Optional<Long> oneIn, boolean first, long count, int logFilled, int logSize, Row row, int rgb, long millis) {
     static final ValueKey<CollectionBanner> VIEW = ValueKey.of("collection.banner", CollectionBanner.class);
 
     /** The most slots side by side; a longer row shows the part around the new one. */
@@ -58,8 +60,23 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
     record Slot(String itemId, boolean filled) {
     }
 
-    Element content() {
-        return row == null ? card() : intoTheSlot();
+    /** @param look slot, card, party or door */
+    Element content(String look) {
+        return switch (look) {
+            case "party" -> reveal(Element.Reveal.Scene.PARTY);
+            case "door" -> reveal(Element.Reveal.Scene.DOOR);
+            case "slot" -> row == null ? card() : intoTheSlot();
+            default -> card();
+        };
+    }
+
+    private Element reveal(Element.Reveal.Scene scene) {
+        String where = source + " " + filled + "/" + size;
+        if (kc > 0 && !kcLabel.isEmpty()) where += " · " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT);
+        String name = count > 1 ? item + " ×" + number(count) : item;
+        if (row == null) return new Element.Reveal(scene, itemId, name, where, rgb, millis);
+        return new Element.Reveal(scene, itemId, name, where, rgb, millis,
+                row.slots.stream().map(slot -> new Element.Reveal.Slot(slot.itemId, slot.filled)).toList(), row.at);
     }
 
     /** The log's own row: name and source over it, how full it is at the right, and the item falls into its slot. */
@@ -70,16 +87,21 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         var right = new ArrayList<Element>();
         right.add(Ui.flat(new Span(filled + "/" + size, filled == size ? ThemeTokens.SUCCESS : ThemeTokens.TEXT, true)));
         if (!side.isEmpty()) right.add(Ui.flat(Span.of(side, ThemeTokens.HUD_LABEL)));
+        return new Element.Box(new Element.Flow(false, List.of(
+                Element.row(10, Element.flex(new Element.Flow(false, List.of(Ui.flat(name), Ui.flat(Span.of(where, ThemeTokens.HUD_LABEL))), 1,
+                        Align.START)), new Element.Flow(false, right, 1, Align.END)),
+                slots()), 6, Align.STRETCH), CARD);
+    }
+
+    /** The row of the log, and the item on its way into its own slot. */
+    private Element slots() {
         var slots = new ArrayList<Element>();
         for (int i = 0; i < row.slots.size(); i++) {
             Slot slot = row.slots.get(i);
             slots.add(new Element.Box(i == row.at ? Element.ItemIcon.landing(itemId, ICON, row.rgb)
                     : new Element.ItemIcon(slot.itemId, ICON, slot.filled ? 1 : 0.3f), WELL));
         }
-        return new Element.Box(new Element.Flow(false, List.of(
-                Element.row(10, Element.flex(new Element.Flow(false, List.of(Ui.flat(name), Ui.flat(Span.of(where, ThemeTokens.HUD_LABEL))), 1,
-                        Align.START)), new Element.Flow(false, right, 1, Align.END)),
-                new Element.Flow(false, List.of(new Element.Flow(true, slots, 2, Align.CENTER)), 0, Align.CENTER)), 6, Align.STRETCH), CARD);
+        return new Element.Flow(false, List.of(new Element.Flow(true, slots, 2, Align.CENTER)), 0, Align.CENTER);
     }
 
     /** Readable on the card: the dark rarities are nearly as dark as it. */
@@ -98,10 +120,17 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
                 Element.flex(Element.column(1,
                         Ui.flat(new Span(item, ThemeTokens.TEXT, true)),
                         Ui.flat(Span.of(source + "  " + filled + "/" + size, ThemeTokens.TEXT_MUTED))))));
+        String title = first ? (filled == size ? "All drops found" : "New in your log") : "Collection log ×" + count;
+        if (row != null) {
+            // A box of its own: a card of the HUD keeps two lines and would leave out the row the item falls into.
+            rows.addFirst(Element.row(10, Element.flex(Ui.flat(Span.of(title, ThemeTokens.HUD_LABEL))),
+                    Ui.flat(Span.of(logFilled + "/" + logSize, ThemeTokens.HUD_LABEL))));
+            rows.add(slots());
+            return new Element.Box(new Element.Flow(false, rows, 5, Align.STRETCH), CARD);
+        }
         rows.add(Ui.meter(size == 0 ? 0 : (float) filled / size, filled == size ? Tone.SUCCESS : Tone.ACCENT));
         String luck = luck();
         if (!luck.isEmpty()) rows.add(Ui.hint(luck));
-        String title = first ? (filled == size ? "All drops found" : "New in your log") : "Collection log ×" + count;
         return Ui.card(Ui.header(title, Ui.chip(logFilled + "/" + logSize, Tone.ACCENT)), rows);
     }
 
@@ -120,8 +149,8 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         return NumberFormat.getIntegerInstance(Locale.ROOT).format(n);
     }
 
-    /** @param slots whether the look shows the row of the log */
-    static HudWidget widget(BooleanSupplier slots) {
+    /** @param look what the player picked: slot, card, party or door */
+    static HudWidget widget(Supplier<String> look) {
         var row = new ArrayList<CollectionView.Item>();
         for (String id : List.of("REVENANT_FLESH", "FOUL_FLESH", "REVENANT_CATALYST", "UNDEAD_CATALYST", "BEHEADED_HORROR",
                 "SCYTHE_BLADE", "SNAKE_RUNE", "WARDEN_HEART", "SHARD_OF_THE_SHREDDED")) {
@@ -129,12 +158,12 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
                     ? 0 : 1, 0, 0, 0, 0));
         }
         var example = new CollectionBanner("SCYTHE_BLADE", "Scythe Blade", "Revenant Horror", 7, 12, "Kills", 1532,
-                Optional.of(500L), true, 1, 112, 542, Row.of(row, "SCYTHE_BLADE", 0xFFAA00));
+                Optional.of(500L), true, 1, 112, 542, Row.of(row, "SCYTHE_BLADE", 0xFFAA00), 0xFFAA00, 0);
         return HudWidget.builder("everyday.collection_banner").name("Collection log banner")
                 .settings("everyday.collection_log").rows(2)
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24))
                 .activity(VIEW).happening(v -> v.get(VIEW).isPresent())
-                .content(v -> v.get(VIEW).map(b -> slots.getAsBoolean() ? b.content() : b.card()).orElse(Element.EMPTY))
+                .content(v -> v.get(VIEW).map(b -> b.content(look.get())).orElse(Element.EMPTY))
                 .preview(VIEW, example).build();
     }
 }

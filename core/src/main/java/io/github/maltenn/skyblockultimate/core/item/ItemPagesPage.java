@@ -194,6 +194,11 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     public ItemPages pages() {
         return shown;
     }

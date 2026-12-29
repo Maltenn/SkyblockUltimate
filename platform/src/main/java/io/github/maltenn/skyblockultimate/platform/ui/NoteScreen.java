@@ -141,7 +141,7 @@ public final class NoteScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
-        clock.setReducedMotion(host.clock().reducedMotion());
+        clock.follow(host.clock());
         if (root.context().theme() != theme()) {
             UiContext old = root.context();
             root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));

@@ -230,12 +230,13 @@ public final class ElementLayout {
                     LayoutNode wrapped = NarrowRows.wrap(measurer, t, c, false);
                     if (wrapped != null) yield wrapped;
                 }
-                yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(TextStyle.of(t.scale(), false))));
+                yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(NarrowRows.style(t, false))));
             }
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
             case Element.WornSet s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.Pixels p -> LayoutNode.leaf(p, c.clampWidth(p.width()), c.clampHeight(p.height()));
+            case Element.Reveal r -> LayoutNode.leaf(r, Element.Reveal.WIDTH, Element.Reveal.HEIGHT);
             case Element.Ring r -> LayoutNode.leaf(r, c.clampWidth(r.size()), c.clampHeight(r.size()));
             case Element.Bar b -> {
                 float w = b.width() > 0 ? b.width() : Float.isFinite(c.maxWidth()) ? c.maxWidth() : 0;
@@ -557,7 +558,7 @@ public final class ElementLayout {
                         && theme.number(ThemeTokens.SURFACE_TEXT_SHADOW, 1) == 0 ? TextShadow.NONE : t.shadow();
                 for (Span span : narrow ? fitted(t, node.width()) : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
-                    TextStyle style = TextStyle.of(t.scale(), span.bold());
+                    TextStyle style = NarrowRows.style(t, span.bold());
                     out.text(span.text(), cx, y, gameFont ? style.inGameFont() : style, color, shadow);
                     cx += measurer.width(span.text(), style);
                 }
@@ -634,6 +635,7 @@ public final class ElementLayout {
             case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));
             case Element.ItemIcon i when i.lands() -> out.landing(i.landingItem(), x, y, node.width(), i.landingColor());
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width(), i.opacity());
+            case Element.Reveal r -> out.reveal(RevealPlan.of(r, theme, measurer, gameFont), x, y);
             case Element.WornSet s -> out.worn(s.pieces(), x, y, node.width(), node.height());
             default -> {
             }

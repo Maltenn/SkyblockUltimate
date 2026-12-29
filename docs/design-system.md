@@ -495,6 +495,25 @@ pixels in Lite and Classic and quarter pixels in Overhaul; reduced motion makes 
 no allocation per frame. `gradlew :platform:runClientGameTest -PsbuMotion` films each of them on a
 held clock into contact sheets (`screenshots/sbu-r8-motion-*.png`): judge new motion from one.
 
+**Five styles of motion (round 18, Marc's pick from the round 8 lab).** The tables above are **Slide**, the default.
+`appearance.style.motion` swaps the character of all of it; `core.ui.anim.MotionStyle` is the one place that knows how,
+as plain arithmetic, and `AnimationClock.style()` hands it to whatever moves.
+
+| Style | Menus and pages | Rows and parts | HUD cards | Switches, buttons | Chest menus (a nudge) |
+| --- | --- | --- | --- | --- | --- |
+| `slide` | Glide in from the left, fading | One after the other from the left | From their side | Slight overshoot | 12 px from the left |
+| `snap` | Cut open from the middle line, two lit edges, no fade | A short hop | A short hop from their side | Stop dead | 5 px from the left |
+| `spring` | Jump up from below, past their place, and swing back | The same, staggered | From their side, past it and back | Swing | 8 px from below |
+| `drop` | Fall from above and bounce once | Land from the bottom up | Fall, and fall on when they leave | Land with weight | 10 px from above |
+| `page` | Uncovered from the edge, a shade and a light on the fold | Uncovered in turn | Uncovered from their side | Stop dead | 10 px from the right |
+
+Every style starts at 0, ends exactly at rest, passes its rest by at most `MOST` (a fifth of the way) and takes 80 to 350 ms
+for what the calm motion does in 110 to 240. New motion asks the style and never checks which one it is: `Mover` already
+does, a sheet or a part of one is drawn between `Entrance.open` or `part` and `Entrance.end`, anything else uses `way`, `solid`,
+`x` and `y`. A page of ours that closes to the game leaves in its style for 110 ms (`Leaving`): the screen itself is gone at
+once, and the slide closes at once as it always did. A screen with a clock of its own follows the HUD's (`AnimationClock.follow`).
+`-PsbuMotion` also films each style: `sbu-r8-motion-style-<id>-*.png`, and `styles-options.png` for the tiles of the tour.
+
 **Ambient colour (round 2, section 7.1).** One `AmbientClock` (owned by `HudHost`, on
 `AnimationClock` time, in 20 Hz steps) gives every loop the same phase; `MinecraftPainter`
 exposes it as `ambientDrift()`, a sine from -1 to 1. Built now: the signature gradient on HUD

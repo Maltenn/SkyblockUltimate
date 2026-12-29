@@ -259,6 +259,10 @@
           }
         },
         {
+          "name": "Symbols only",
+          "setting": "appearance.game_ui.symbols_only"
+        },
+        {
           "name": "Our scoreboard",
           "setting": "appearance.game_ui.scoreboard"
         }
@@ -355,7 +359,17 @@
           "min": 0,
           "max": 100,
           "step": 5,
-          "unit": "%"
+          "unit": "%",
+          "only": {"setting": "appearance.style.card_look", "is": ["badge", "line", "ring", "number", "tiles"], "hide": true}
+        },
+        {
+          "name": "Drop shadow",
+          "setting": "appearance.style.drop_shadow",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "appearance.style.card_look", "is": ["bare"], "hide": true}
         },
         {
           "name": "Arrangement",
@@ -598,9 +612,50 @@
               }
             },
             {
-              "name": "Lift",
+              "name": "Track",
               "set": {
                 "everyday.level_moment.look": "lift"
+              }
+            },
+            {
+              "name": "Band",
+              "set": {
+                "everyday.level_moment.look": "band"
+              }
+            },
+            {
+              "name": "Crest",
+              "set": {
+                "everyday.level_moment.look": "crest"
+              }
+            }
+          ]
+        },
+        {
+          "name": "New drop",
+          "options": [
+            {
+              "name": "Door",
+              "set": {
+                "everyday.collection_log.banner_look": "door"
+              }
+            },
+            {
+              "name": "Party",
+              "set": {
+                "everyday.collection_log.banner_look": "party"
+              }
+            },
+            {
+              "name": "Into the slot",
+              "set": {
+                "everyday.collection_log.banner_look": "slot"
+              }
+            },
+            {
+              "name": "Plain card",
+              "set": {
+                "everyday.collection_log.banner_look": "card"
               }
             }
           ]
@@ -974,29 +1029,60 @@
       "controls": [
         {
           "name": "Movement",
+          "picture": "motion",
           "options": [
             {
-              "name": "Full",
+              "name": "Slide",
               "set": {
                 "appearance.style.reduce_motion": false,
-                "appearance.style.ambient_motion": true
+                "appearance.style.motion": "slide"
               }
             },
             {
-              "name": "Calm",
+              "name": "Snap",
               "set": {
                 "appearance.style.reduce_motion": false,
-                "appearance.style.ambient_motion": false
+                "appearance.style.motion": "snap"
+              }
+            },
+            {
+              "name": "Spring",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "spring"
+              }
+            },
+            {
+              "name": "Drop",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "drop"
+              }
+            },
+            {
+              "name": "Page",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.motion": "page"
               }
             },
             {
               "name": "None",
               "set": {
-                "appearance.style.reduce_motion": true,
-                "appearance.style.ambient_motion": false
+                "appearance.style.reduce_motion": true
               }
             }
           ]
+        },
+        {
+          "name": "Slow color drift",
+          "setting": "appearance.style.ambient_motion",
+          "only": {
+            "setting": "appearance.style.reduce_motion",
+            "is": [
+              false
+            ]
+          }
         }
       ]
     },
@@ -1107,11 +1193,15 @@
       {"setting": "appearance.notices.design", "bits": 3, "values": ["card", "unroll"]},
       {"setting": "appearance.style.setting_rows", "bits": 2, "values": ["branch", "block"]},
       {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
-      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
+      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off", "band", "crest"]},
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
       {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line", "pickup"]},
       {"setting": "appearance.style.season", "bits": 1},
-      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]}
+      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]},
+      {"setting": "appearance.style.drop_shadow", "bits": 7},
+      {"setting": "appearance.style.motion", "bits": 4, "values": ["slide", "snap", "spring", "drop", "page"]},
+      {"setting": "appearance.game_ui.symbols_only", "bits": 1},
+      {"setting": "everyday.collection_log.banner_look", "bits": 3, "values": ["slot", "card", "party", "door", "look"]}
     ]
   }
 }

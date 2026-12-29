@@ -19,11 +19,11 @@ import org.junit.jupiter.api.io.TempDir;
 class LevelMomentTest {
     @Test
     void readsBothLines() {
-        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Farming", "3", "4")), LevelMoment.moment("Farming III➜IV", null));
-        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "SkyBlock level", "299", "300")),
+        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Farming", "3", "4", 4, 60)), LevelMoment.moment("Farming III➜IV", null));
+        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "SkyBlock level", "299", "300", 300, 0)),
                 LevelMoment.moment("Level 299 ➜ 300", "SkyBlock level"));
-        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Taming", "", "1")), LevelMoment.moment("Taming I", null));
-        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Combat", "49", "50")), LevelMoment.moment("Combat XLIX➜L", null));
+        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Taming", "", "1", 1, 60)), LevelMoment.moment("Taming I", null));
+        assertEquals(Optional.of(new Moment(Kind.LEVEL_UP, "Combat", "49", "50", 50, 60)), LevelMoment.moment("Combat XLIX➜L", null));
         assertEquals(Optional.empty(), LevelMoment.moment("Farming", null));
     }
 
@@ -35,8 +35,8 @@ class LevelMomentTest {
         chat(game, "  SKILL LEVEL UP Farming III➜IV");
         chat(game, "  SKYBLOCK LEVEL UP Level 11➜12");
         chat(game, "  COLLECTION LEVEL UP Cobblestone III➜IV");
-        assertEquals(List.of(new Moment(Kind.LEVEL_UP, "Farming", "3", "4"),
-                new Moment(Kind.LEVEL_UP, "SkyBlock level", "11", "12")), game.services().moments().waiting());
+        assertEquals(List.of(new Moment(Kind.LEVEL_UP, "Farming", "3", "4", 4, 60),
+                new Moment(Kind.LEVEL_UP, "SkyBlock level", "11", "12", 12, 0)), game.services().moments().waiting());
         game.kernel().settings().set(LevelMoment.LOOK, "off");
         chat(game, "  SKILL LEVEL UP Mining III➜IV");
         assertEquals(2, game.services().moments().waiting().size());

@@ -30,7 +30,7 @@ public enum CardLook {
     NUMBER,
     /** Each row a small block of its own, its word over its value. */
     TILES,
-    /** Outlined text over a very light box. */
+    /** Outlined text with nothing behind it (round 18), over the player's drop shadow. */
     BARE,
     /** The default (round 14): the rows on a card, with the icon on a block over its corner. */
     BADGE;
@@ -52,7 +52,8 @@ public enum CardLook {
     private static final float BIG_DROP = 3;
     /** Two tiles side by side. */
     private static final int TILES_ACROSS = 2;
-    private static final ColorRef BARE_BACK = ColorRef.argb(0x40070814);
+    /** With the line between two docked cards their tiles stand as far apart as the tiles of one card. */
+    private static final BoxStyle DOCKED_TILES = BoxStyle.NONE.withPadding(new Insets(0, 0, 0, 1));
     private static final int NIGHT = 0xFF0B0C20;
 
     public static CardLook of(String name) {
@@ -85,8 +86,8 @@ public enum CardLook {
         return apply(card, widget, open, false);
     }
 
-    /** Whether cards of this look are one panel while they are docked ({@link Dock}). */
-    boolean docks() {
+    /** Whether docked cards of this look stand on one panel ({@link Dock}); the others are one column without it. */
+    boolean panel() {
         return this != TILES && this != BARE;
     }
 
@@ -102,7 +103,7 @@ public enum CardLook {
             case LINE -> line(p, open);
             case RING -> ring(p);
             case NUMBER -> number(p);
-            case TILES -> tiles(p);
+            case TILES -> docked ? new Element.Box(tiles(p), DOCKED_TILES) : tiles(p);
             case BARE -> bare(p);
             case BADGE -> docked && p.picture(BADGE_ICON) != null
                     ? beside(p.picture(BADGE_ICON), new Element.Box(p.rows(), DOCKED_ROWS), DOCKED_GAP, Align.START, DOCKED_PAD)
@@ -247,9 +248,8 @@ public enum CardLook {
     }
 
     private static Element.Box bare(Pictured p) {
-        // Round 13 (Marc): a very light box behind the whole card, and nothing behind single words.
         Element.Flow rows = (Element.Flow) outlined(p.rows());
-        BoxStyle back = new BoxStyle(BARE_BACK, null, 0, 0, new Insets(4, 3, 4, 3), BoxStyle.HUD_MIN_WIDTH, 0, 0);
+        BoxStyle back = new BoxStyle(null, null, 0, 0, new Insets(4, 3, 4, 3), BoxStyle.HUD_MIN_WIDTH, 0, 0);
         Element picture = p.picture(LINE_ICON);
         return new Element.Box(picture == null ? rows
                 : new Element.Flow(true, List.of(picture, new Element.Flex(rows, 1)), 4, Align.CENTER), back);

@@ -58,7 +58,7 @@ function item(name, size = 16) {
   return n;
 }
 
-const LOOK = "appearance.style.theme", ACCENT = "appearance.style.accent", FONT = "appearance.style.font";
+const MOVES = "appearance.style.motion", LOOK = "appearance.style.theme", ACCENT = "appearance.style.accent", FONT = "appearance.style.font";
 const EDGE = "appearance.style.text_edge", OPACITY = "appearance.style.card_opacity";
 const on = (v, id) => v[id] === true;
 const percent = (v, id) => v[id] / 100;
@@ -111,12 +111,13 @@ const snow = () => css(el("i", "snow"), { "--snow": `url(${snowed ??= (() => {
 })()})` });
 const cards = (v) => {
   const look = v["appearance.style.card_look"];
-  const docked = v["appearance.style.hud_rhythm"] === "docked" && look !== "tiles" && look !== "bare" && !on(v, "appearance.style.text_only");
-  return el("div", `cards ${docked ? "docked" : ""}`, ...CARDS.map((c, i) => {
+  const docked = v["appearance.style.hud_rhythm"] === "docked";
+  const box = el("div", `cards ${docked ? "docked" : ""} of-${look}`, ...CARDS.map((c, i) => {
     const n = card(v, c);
     if (on(v, "appearance.style.season") && !n.classList.contains("bare") && !(docked && i)) n.append(snow());
     return n;
   }));
+  return css(box, { "--drop": v["appearance.style.drop_shadow"] / 100 });
 };
 
 /* ---- scoreboard ---- */
@@ -124,7 +125,8 @@ function board(v) {
   const ours = on(v, "appearance.game_ui.scoreboard");
   const look = ours ? v["appearance.game_ui.scoreboard_style"] : "game";
   const pictures = on(v, "appearance.game_ui.scoreboard_icons") && look !== "hypixel";
-  const row = (icon, a, b, tone) => el("div", "row", pictures && item(icon, 9), S("name", a), el("i", "dots"), S(`val ${tone}`, b));
+  const symbols = on(v, "appearance.game_ui.symbols_only") && look !== "hypixel"; // money by its picture alone
+  const row = (icon, a, b, tone) => el("div", "row", (pictures || symbols) && item(icon, 9), S("name", symbols ? "" : a), el("i", "dots"), S(`val ${tone}`, b));
   const when = "10:40pm  Late Winter 14th";
   if (look === "game" || look === "hypixel") {
     const line = (...k) => el("div", "", ...k);
@@ -142,7 +144,7 @@ function board(v) {
   }
   const head = el("div", "bhead", look !== "tiles" && pictures && el("div", "pic-i", item("compass", 12)), el("div", "col", S("place", "Village"), S("soft when", when)));
   if (look === "tiles") {
-    const tile = (icon, a, b, tone) => el("div", "tile", el("div", "row", S("name", a), pictures && item(icon, 8)), S(`val ${tone}`, b));
+    const tile = (icon, a, b, tone) => el("div", "tile", el("div", "row", S("name", symbols ? "" : a), (pictures || symbols) && item(icon, 8)), S(`val ${tone}`, b));
     return el("div", "board tiles", head, el("div", "two", tile("coin", "Purse", "8,412,906", "gold"), tile("bit", "Bits", "14,250", "aqua")), el("div", "tile", ...goal));
   }
   return el("div", `board ${look}`, head, el("div", "body", purse, bits, look === "header_receipt" && el("hr"), ...goal));
@@ -223,7 +225,21 @@ function notice(v) {
   const pic = el("div", "note-i", item("chest", 14));
   return el("div", `note ${v["appearance.notices.design"]}`, ...(v["appearance.notices.design"] === "unroll" ? [words, pic] : [pic, words]));
 }
-const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("fifty", "50"), S("green", "Farming"));
+function lift(v) {
+  const look = v["everyday.level_moment.look"];
+  if (look === "off") return false;
+  if (look === "band") return el("div", "lift band", S("green", "Farming"), S("fifty", "\u25c6 \u25c6 40 \u25c6 \u25c6"));
+  if (look === "crest") return el("div", "lift crest", el("div", "shield", el("i", "wing"), S("fifty", "40"), el("i", "wing")), S("green", "Farming"));
+  return el("div", "lift track", el("div", "row", S("green", "Farming"), S("fifty", "40"), S("soft", "of 60")), el("i", "way"));
+}
+function dropped(v) {
+  const look = v["everyday.collection_log.banner_look"];
+  const words = [S("gold", "Aspect of the End"), S("soft small", "Zealot 3/9")];
+  if (look === "party") return el("div", "drop party", el("i", "bits"), item("sword", 32), ...words);
+  if (look === "door") return el("div", "drop door", el("i", "half"), el("div", "lit", item("sword", 32), ...words), el("i", "half"));
+  if (look === "card") return el("div", "drop plain", item("sword", 16), el("div", "col", ...words));
+  return el("div", "drop plain slots", ...words, el("div", "row", ...["chest", "sword", "compass"].map((name) => el("i", name === "sword" ? "well on" : "well", item(name, 14)))));
+}
 const heavy = (v) => v["combat.best_hit.look"] !== "off" && el("div", "heavy", S("", "12.3M"), S("small", "Your best hit"));
 
 /* ---- title screen, settings rows and the way over the ground ---- */
@@ -232,7 +248,7 @@ function title(v) {
   const names = look === "game" ? ["Singleplayer", "Multiplayer", "Minecraft Realms", "Options...", "Quit Game"]
     : look === "row" ? ["Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"] : ["Hypixel", "Singleplayer", "Multiplayer", "Options", "Quit"];
   const logo = look === "game" ? el("div", "logo", "MINECRAFT") : el("div", "logo", "SKYBLOCK", el("small", "", "ULTIMATE"));
-  return el("div", `titled ${look}`, logo, el("div", "keys", ...names.map((name) => el("b", name === "Hypixel" ? "hero" : "", name))));
+  return el("div", `titled ${look} set-${v[ACCENT]}`, logo, el("div", "keys", ...names.map((name) => el("b", name === "Hypixel" ? "hero" : "", name))));
 }
 const rows = (v) => el("div", `rows17 ${v["appearance.style.setting_rows"]}`, el("div", "feature", el("div", "col", S("", "Event timers"), S("soft small", "Counts down to what comes next")), el("i", "sw on")),
   ...["Warn me before", "Play a sound", "Hide in a dungeon"].map((name, i) => el("div", "opt", S("", name), el("i", i < 2 ? "sw on" : "sw"))));
@@ -347,11 +363,11 @@ function screen(v, part, typing) {
   if (kind === "tip") return [place("mid", tooltip(v))];
   if (kind === "menu") return [place("top", menu(v)), place("npc-at", npc(v))];
   if (kind === "pause") return [place("mid", pause(v))];
-  if (kind === "motion") return [place("left", cards(v)), place("aside slides", menu(v))];
+  if (kind === "motion") return [place("left", cards(v)), place(`aside slides mo-${v[MOVES]}`, menu(v))];
   if (kind === "tab") return [place(v["appearance.game_ui.tab_design"] === "strip" && on(v, "appearance.game_ui.tab_list") ? "strip-at" : "top", tab(v)), place("foot back", bottom(v))];
   if (kind === "notices") {
     return [place("top", boss(v)), place(on(v, "appearance.notices.show") ? `note-at ${v["appearance.notices.design"]}` : "chat-at", notice(v)),
-      place("hit-at", heavy(v)), place("lift-at", lift(v)), place("foot back", bottom(v))];
+      place("hit-at", heavy(v)), place("drop-at", dropped(v)), place("lift-at", lift(v)), place("foot back", bottom(v))];
   }
   if (kind === "way") return [place("floor", guide(v)), place("foot back", bottom(v))];
   if (kind === "screens") return [place("top", title(v)), place("rows-at", rows(v))];
@@ -381,12 +397,15 @@ export function show(frame, style, { part = "", typing = false, least = LEAST } 
   }
 }
 
+/** A little menu that comes and goes in the way an option moves. */
+const motion = (v) => el("div", `mover mo-${v[MOVES]}`, el("i"), el("i"), el("i"));
+
 const PICTURES = {
   font: () => el("div", "aa", "Aa 12"),
   edge: () => el("div", "aa on-world", "Text"),
   accent: () => el("div", "swatch"),
   board, bars, level, tab, title, rows, guide,
-  xp, notice,
+  xp, notice, motion,
   boss: (v) => boss(v, BOSSES.slice(0, 1)),
   hotbar: (v) => hotbar(v, HELD.slice(0, 4)),
   card: (v) => card(v, CARDS[1]),

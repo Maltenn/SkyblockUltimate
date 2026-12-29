@@ -29,6 +29,7 @@ public final class MomentStage implements HudMoments {
         private final ArrayDeque<Waiting> waiting = new ArrayDeque<>();
         private Moment current;
         private double started;
+        private double length;
     }
 
     private final ClientThread thread;
@@ -58,7 +59,7 @@ public final class MomentStage implements HudMoments {
      */
     public Playing playing(Kind kind, double now, boolean open) {
         Lane lane = lanes.get(kind);
-        if (lane.current != null && now - lane.started >= MomentMotion.LENGTH_MS) {
+        if (lane.current != null && now - lane.started >= lane.length) {
             lane.current = null;
         }
         if (!lane.waiting.isEmpty()) {
@@ -72,8 +73,14 @@ public final class MomentStage implements HudMoments {
         if (open && lane.current == null && !lane.waiting.isEmpty()) {
             lane.current = lane.waiting.removeFirst().moment;
             lane.started = now;
+            lane.length = length(lane.current);
         }
         return lane.current == null || !open ? null : new Playing(lane.current, now - lane.started);
+    }
+
+    /** How long a moment shows, in milliseconds. */
+    public static double length(Moment moment) {
+        return moment.kind() == Kind.LEVEL_UP ? LevelGrowth.of(moment.level(), moment.top()).length() : MomentMotion.LENGTH_MS;
     }
 
     /** What waits, for tests: the newest last. */

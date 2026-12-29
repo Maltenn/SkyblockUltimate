@@ -391,11 +391,6 @@ public final class VanillaMoves implements HudParts {
         }
 
         @Override
-        public boolean sharesPanels(boolean onBoard) {
-            return cards.sharesPanels(onBoard);
-        }
-
-        @Override
         public boolean docks(Id widget) {
             return partOf(widget) == null && cards.docks(widget);
         }

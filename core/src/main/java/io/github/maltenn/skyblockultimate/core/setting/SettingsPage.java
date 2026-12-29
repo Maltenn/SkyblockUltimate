@@ -13,12 +13,14 @@ import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextLines;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -182,6 +184,8 @@ public final class SettingsPage {
     private Theme linesTheme;
     /** When the screen first drew, for its parts arriving one after the other. */
     private double openedAt = Double.NaN;
+    private final Entrance entrance = new Entrance();
+    private final Entrance rowEntrance = new Entrance();
     /** When the list last changed between the areas and search results: its rows arrive again. */
     private double listAt = Double.NaN;
     /** An area or feature opened before the first layout, scrolled into view at the first layout. */
@@ -1141,7 +1145,7 @@ public final class SettingsPage {
             }
             return false;
         }
-        anim.eased = Motion.spring((float) t, Motion.SOFT);
+        anim.eased = sheet.context.clock().style().unroll((float) t);
         list.refreshHeights();
         if (!Float.isNaN(anim.scrollTo)) {
             float at = anim.scrollFrom + (anim.scrollTo - anim.scrollFrom) * Easing.EASE_OUT.apply((float) t);
@@ -1584,13 +1588,13 @@ public final class SettingsPage {
         }
     }
 
-    /** How far part {@code index} of the opening screen has arrived, 0 to 1. */
+    /** How much of its time part {@code index} of the opening screen has had, 0 to 1. */
     private float arrived(UiContext ctx, int index) {
         double now = ctx.clock().now();
         if (Double.isNaN(openedAt)) {
             openedAt = now;
         }
-        return ctx.clock().reducedMotion() ? 1 : Motion.assemble(now - openedAt, index);
+        return ctx.clock().reducedMotion() ? 1 : ctx.clock().style().part(now - openedAt, index);
     }
 
     // ---- painting helpers -----------------------------------------------------------------------
@@ -2118,15 +2122,17 @@ public final class SettingsPage {
             if (s.width() <= 0 || s.height() <= 0) {
                 return;
             }
-            // The sheet slides into place as it opens; its rows follow one after the other.
+            // The sheet comes into place as it opens, the way the player picked; its rows follow one after the other.
             float arrived = arrived(ctx, 0);
             boolean moved = arrived < 1;
+            MotionStyle style = ctx.clock().style();
             if (moved) {
-                out.fade(arrived);
-                out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+                entrance.open(out, style, arrived, Easing.EASE_OUT, Motion.SLIDE_PANEL, -1, s, Surfaces.pixel(theme));
+                out.fade(entrance.solid());
             }
             double now = ctx.clock().now();
-            if (now - openedAt < Motion.OPEN_MS || now - listAt < Motion.OPEN_MS) {
+            double whole = style.ms(Motion.OPEN_MS);
+            if (now - openedAt < whole || now - listAt < whole) {
                 repaint();
             }
             Rect v = bounds();
@@ -2159,7 +2165,7 @@ public final class SettingsPage {
                 read.paintWhole(out, ctx, s.bottom());
             }
             if (moved) {
-                out.popTransform();
+                entrance.end(out, theme);
                 out.fade(1);
             }
         }
@@ -2377,7 +2383,7 @@ public final class SettingsPage {
             return new Size(c.clampWidth(Float.MAX_VALUE), c.clampHeight(full()));
         }
 
-        /** How far this row has arrived after the screen opened or the list changed, 0 to 1. */
+        /** How much of its time this row has had after the screen opened or the list changed, 0 to 1. */
         private float arrivedRow(UiContext ctx) {
             if (ctx.clock().reducedMotion()) {
                 return 1;
@@ -2385,7 +2391,7 @@ public final class SettingsPage {
             // Its place on the sheet, whatever the list's scroll.
             int place = Math.max(0, (int) ((bounds().y() - list.bounds().y()) / AREA_STEP));
             float share = arrived(ctx, 1 + place);
-            return Double.isNaN(listAt) ? share : Math.min(share, Motion.assemble(ctx.clock().now() - listAt, place));
+            return Double.isNaN(listAt) ? share : Math.min(share, ctx.clock().style().part(ctx.clock().now() - listAt, place));
         }
 
         @Override
@@ -2398,20 +2404,16 @@ public final class SettingsPage {
             boolean clip = shown < 0.999f;
             float share = arrivedRow(ctx);
             float before = out.fade(1);
-            out.fade(before * share * shown);
+            rowEntrance.part(out, ctx.clock().style(), share, Motion.SLIDE_PART, -1, b, Surfaces.pixel(ctx.theme()));
+            out.fade(before * rowEntrance.solid() * shown);
             if (clip) {
                 out.pushClip(b.x() - 2, b.y(), b.width() + 4, b.height());
             }
-            if (share < 1) {
-                out.pushTransform(Motion.slide(share, Motion.SLIDE_PART, Surfaces.pixel(ctx.theme())), 0, 1);
-            }
             paintRow(out, ctx);
-            if (share < 1) {
-                out.popTransform();
-            }
             if (clip) {
                 out.popClip();
             }
+            rowEntrance.end(out, ctx.theme());
             out.fade(before);
         }
 

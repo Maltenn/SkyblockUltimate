@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 
 /** A small notice as {@link AlertCenter} shows it, in both of its designs, for the setup tour. */
 public final class NoticeSample {
@@ -34,7 +35,14 @@ public final class NoticeSample {
     }
 
     /** The unrolling design {@code age} ms after it came, its right edge at {@code right}. */
-    public static void unroll(Painter out, TextMeasurer measurer, Theme theme, double age, boolean still, float right, float y) {
-        NewsRoll.sample(out, card(still ? LENGTH_MS / 3 : age), measurer, theme, age, LENGTH_MS, still, right, y);
+    public static void unroll(Painter out, TextMeasurer measurer, Theme theme, double age, boolean still, float right, float y,
+            MotionStyle style) {
+        unroll(out, measurer, theme, age, LENGTH_MS, still, right, y, style);
+    }
+
+    /** As above for one that stays {@code length} ms. */
+    public static void unroll(Painter out, TextMeasurer measurer, Theme theme, double age, double length, boolean still,
+            float right, float y, MotionStyle style) {
+        NewsRoll.sample(out, card(still ? LENGTH_MS / 3 : age / length * LENGTH_MS), measurer, theme, age, length, still, right, y, style);
     }
 }

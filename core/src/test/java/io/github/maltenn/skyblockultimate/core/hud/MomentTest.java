@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MomentTest {
+    private static final double LENGTH = LevelGrowth.of(12, 60).length();
     private final MomentStage stage = stage();
 
     private static MomentStage stage() {
@@ -19,7 +20,7 @@ class MomentTest {
     }
 
     private static Moment level(int to) {
-        return new Moment(Kind.LEVEL_UP, "Farming", Integer.toString(to - 1), Integer.toString(to));
+        return new Moment(Kind.LEVEL_UP, "Farming", Integer.toString(to - 1), Integer.toString(to), to, 60);
     }
 
     private String after(double now, boolean open) {
@@ -34,10 +35,10 @@ class MomentTest {
         stage.show(new Moment(Kind.BEST_HIT, "Your best hit", "", "12.3M"));
         assertEquals("12", after(1000, true));
         assertEquals("12.3M", stage.playing(Kind.BEST_HIT, 1000, true).moment().after());
-        assertEquals("12", after(1000 + MomentMotion.LENGTH_MS - 1, true));
-        assertEquals("13", after(1000 + MomentMotion.LENGTH_MS, true));
-        assertEquals(0, stage.playing(Kind.LEVEL_UP, 1000 + MomentMotion.LENGTH_MS, true).age());
-        assertNull(after(1000 + 2 * MomentMotion.LENGTH_MS, true));
+        assertEquals("12", after(1000 + LENGTH - 1, true));
+        assertEquals("13", after(1000 + LENGTH, true));
+        assertEquals(0, stage.playing(Kind.LEVEL_UP, 1000 + LENGTH, true).age());
+        assertNull(after(1000 + LENGTH + MomentStage.length(level(13)), true));
     }
 
     @Test
@@ -46,7 +47,7 @@ class MomentTest {
         assertNull(after(0, false));
         assertEquals("12", after(MomentStage.WAIT_MS, true));
         assertNull(after(MomentStage.WAIT_MS + 100, false), "a menu covers it");
-        assertNull(after(MomentStage.WAIT_MS + MomentMotion.LENGTH_MS, true), "it ran out behind the menu");
+        assertNull(after(MomentStage.WAIT_MS + LENGTH, true), "it ran out behind the menu");
         stage.show(level(13));
         assertNull(after(20_000, false));
         assertNull(after(20_001 + MomentStage.WAIT_MS, true));
@@ -62,15 +63,18 @@ class MomentTest {
     }
 
     @Test
-    void aLevelLiftsTurnsAndLeaves() {
-        var first = MomentMotion.lift(0, false);
-        assertEquals(0, first.alpha());
-        assertEquals(34, first.dy());
+    void aLevelOpensTurnsAndLeaves() {
+        var growth = LevelGrowth.of(12, 60);
+        var first = MomentMotion.level(0, false, growth);
+        assertEquals(0, first.in());
         assertEquals(0, first.flip());
-        var rest = MomentMotion.lift(1500, false);
-        assertEquals(new MomentMotion.Lift(1, 1, 0, -1, 1, 1), rest);
-        assertTrue(MomentMotion.lift(400, false).ring() >= 0);
-        assertEquals(0, MomentMotion.lift(MomentMotion.LENGTH_MS, false).alpha());
+        assertTrue(first.since() < 0);
+        var rest = MomentMotion.level(1500, false, growth);
+        assertEquals(1, rest.alpha());
+        assertEquals(1, rest.in());
+        assertEquals(1, rest.flip());
+        assertTrue(rest.since() > 0);
+        assertEquals(0, MomentMotion.level(growth.length(), false, growth).alpha());
     }
 
     @Test
@@ -84,8 +88,11 @@ class MomentTest {
 
     @Test
     void withReduceMotionBothStandStill() {
+        var growth = LevelGrowth.of(12, 60);
         for (double age = 0; age < MomentMotion.LENGTH_MS; age += 50) {
-            assertEquals(MomentMotion.lift(1500, false), MomentMotion.lift(age, true));
+            var level = MomentMotion.level(age, true, growth);
+            assertEquals(MomentMotion.level(0, true, growth), level);
+            assertTrue(level.alpha() == 1 && level.in() == 1 && level.flip() == 1 && level.count() == 1);
             assertEquals(MomentMotion.heavy(1500, false), MomentMotion.heavy(age, true));
         }
     }
@@ -119,5 +126,18 @@ class MomentTest {
         var inTheMiddle = MomentPlace.level(960, 540, 465, new Rect(389, 310, 182, 5), 60, 30);
         assertEquals(480, inTheMiddle.centerX());
         assertEquals(465 - MomentPlace.LABEL, inTheMiddle.bottom(), "never over the crosshair");
+    }
+
+    @Test
+    void aBoxThatLandsLargeStaysOffTheCrosshair() {
+        // 1920 x 1080 at GUI scale 4, with the box as large as it comes in.
+        var place = MomentPlace.level(480, 270, 195, null, 62, 54);
+        assertTrue(place.label(), "the words of the highest level have room");
+        float size = 54 * place.scale() * 1.8f;
+        float middle = place.bottom() - 27 * place.scale();
+        Rect room = MomentPlace.around(480, 270, new Rect(200, middle - 27 * place.scale(), 80, 54 * place.scale()));
+        float top = middle + MomentPlace.shift(middle, size, room.y(), room.bottom()) - size / 2;
+        assertTrue(top >= 135 + MomentPlace.CLEAR - 0.01f, "top " + top);
+        assertEquals(0, MomentPlace.shift(200, 50, 151, 270), "it stays where it has room");
     }
 }

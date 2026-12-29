@@ -167,6 +167,10 @@ public final class StyleCode {
         } catch (IllegalArgumentException e) {
             all = new byte[0];
         }
+        // The last letter can hold bits that count for nothing: only the code as it was written is right.
+        if (!Base64.getUrlEncoder().withoutPadding().encodeToString(all).equals(code.group(2))) {
+            all = new byte[0];
+        }
         int body = all.length - 2;
         if (body < 2 || crc(all, body) != ((all[body] & 0xFF) << 8 | all[body + 1] & 0xFF)) {
             throw new BadCode("That code is not complete");

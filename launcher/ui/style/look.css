@@ -113,6 +113,7 @@
 .st.vanilla :is(.card, .card .tile, .board) { box-shadow: none !important; }
 .cards { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 /* Docked: one panel, a line between the cards, the badge inside. */
+.st .cards.docked.of-tiles { gap: 2px; } .cards.of-bare .card { filter: drop-shadow(1px 1px 1px rgb(0 0 0 / var(--drop))) drop-shadow(0 0 2px rgb(0 0 0 / calc(var(--drop) * .7))); }
 .st .cards.docked { gap: 1px; min-width: 122px; align-items: stretch; } .cards.docked .card { width: auto; } .cards.docked .card .col { flex: 1; }
 .cards.docked .card.badge { margin-left: 0; padding-left: 4px; } .st .cards.docked .card.badge .badge-i { position: static; background: none; box-shadow: none; padding: 0; } .cards.docked .card.badge .snow { left: 0; }
 .card { display: flex; gap: 5px; padding: 4px 6px; position: relative; width: max-content; }
@@ -158,6 +159,8 @@
 .xp { position: relative; width: 182px; height: 4px; background: linear-gradient(90deg, #7fdc3c 62%, #1a2412 0); box-shadow: 0 0 0 1px #0008; } .xp span { position: absolute; left: 50%; bottom: 0; translate: -50%; font: 400 9px/10px "SBU Pixel", monospace; color: #80ff20; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
 .xp.matching { height: 5px; background: linear-gradient(#b6ee5a, #6fae2c) 0 0 / 62% 100% no-repeat, #22232f; box-shadow: 0 0 0 1px #05061a; } .xp.matching span { font: inherit; font-weight: 600; color: #b6ee5a; }
 
+/* The logo and the first button in the color set, as the mod has them. */
+.titled:not(.game) .logo { color: color-mix(in srgb, var(--ac-hi) 45%, #fff); } .titled:not(.row, .words, .game) b.hero { font-size: 11px; line-height: 14px; }
 /* Snow on the cards, for the holidays. */
 .snow { position: absolute; left: 0; right: 0; top: -4px; height: 7px; background: var(--snow) repeat-x; image-rendering: pixelated; } .card.badge .snow { left: 9px; } .cards .card.tiles, .cards .card.bare { position: relative; }
 
@@ -172,7 +175,7 @@
 .bosses.inside .bossbar .track { height: 13px; } .bosses.inside .bossbar .track i { background: var(--b-lo); } .bosses.inside .row { position: absolute; z-index: 1; left: 5px; right: 5px; top: 1px; } .bosses.game { font: 400 9px/10px "SBU Pixel", monospace; } .bosses.game .row { justify-content: center; } .bosses.game .track i { background: var(--b-hi); }
 .note { display: flex; gap: 5px; align-items: center; padding: 3px 6px 3px 3px; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 1px 1px var(--pe), inset 0 -1px var(--ac); } .note-i { padding: 2px; background: var(--sunk); } .note.unroll { padding: 2px 2px 2px 7px; animation: unroll .5s var(--ease); } @keyframes unroll { from { clip-path: inset(0 0 0 85%); } }
 .note.chatted { display: block; padding: 2px 4px; background: #0008; box-shadow: none; font: 400 9px/10px "SBU Pixel", monospace; } .st .note-at { right: 7px; top: 46px; } .st .note-at.unroll { right: 0; }
-.st .lift-at { left: 50%; bottom: 66px; translate: -50%; } .lift, .heavy { display: flex; flex-direction: column; align-items: center; } .lift .fifty { padding: 4px 9px; font-size: 20px; line-height: 20px; font-weight: 700; color: #fff; background: linear-gradient(#5d8a45, #3f6330); box-shadow: 0 0 0 1px #05061a, inset 1px 1px #9ad45f; text-shadow: 1px 1px 0 #000a; } .lift .green { color: #a6e85a; text-shadow: 1px 1px 0 #000c; }
+.st .lift-at { left: 50%; bottom: 66px; translate: -50%; } .lift, .heavy { display: flex; flex-direction: column; align-items: center; } .lift .fifty { font-size: 20px; line-height: 20px; font-weight: 700; color: #f2ecff; text-shadow: 1px 1px 0 #05061a, -1px -1px 0 #05061a, 1px -1px 0 #05061a, -1px 1px 0 #05061a; } .lift .green { color: #d3bcff; text-shadow: 1px 1px 0 #000c; } .lift.track { width: 194px; padding: 5px 7px; gap: 3px; background: linear-gradient(#40406f, #1a1a38); box-shadow: 0 0 0 1px #05061a, inset 0 0 0 1px #8d74cf; } .lift.track .row { width: 100%; display: flex; justify-content: space-between; align-items: center; } .lift .way { width: 180px; height: 5px; box-shadow: 0 0 0 1px #05061a; background: repeating-linear-gradient(90deg, #0000 0 2.5px, #05061a 2.5px 3px), linear-gradient(90deg, #a9f25c, #55ddf0 40%, #b184ff 66%, #262a4c 66%); } .lift.band { padding: 4px 60px; gap: 1px; background: linear-gradient(90deg, #0000, #1a1433e0 38% 62%, #0000); border: 1px solid; border-width: 1px 0; border-image: linear-gradient(90deg, #0000, #cbb0ff 35% 65%, #0000) 1; } .lift.crest .shield { display: flex; align-items: center; } .lift.crest .fifty { padding: 6px 9px 14px; background: linear-gradient(#5a4f94, #241f45); clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); } .lift.crest .wing { width: 26px; height: 14px; background: repeating-linear-gradient(#b184ff 0 3px, #05061a 3px 5px); clip-path: polygon(0 0, 100% 30%, 100% 100%, 40% 100%); } .lift.crest .wing:last-child { scale: -1 1; }
 .heavy > :first-child { font-size: 24px; line-height: 24px; font-weight: 800; color: #ffe0ad; text-shadow: 1px 2px 0 #000; } .st .hit-at { left: calc(50% + 16px); top: 36%; } .heavy .small { color: #ffe0ad; text-shadow: 1px 1px 0 #000; }
 
 /* Title screen, settings rows, and the way over the ground. */
@@ -216,7 +219,16 @@
 .nav { display: flex; gap: 2px; justify-content: center; } .nav i { display: grid; place-items: center; width: 18px; height: 17px; background: #13152de8; box-shadow: 0 0 0 1px #05061a, inset 1px 1px #343a6c; } .nav .on { background: #2b2877; box-shadow: 0 0 0 1px var(--ac); }
 .nav .it { background-color: transparent; box-shadow: none; } .nav.vanilla i:not(.it) { background: #c6c6c6; box-shadow: 0 0 0 1px #000, inset 1px 1px #fff, inset -1px -1px #555; }
 .menus.side .nav { position: absolute; left: -21px; top: 6px; flex-direction: column; } .panel.mini { margin: 0; padding: 4px; } .panel.mini .slots { grid-template-columns: repeat(3, 18px); }
-.slides .menus { animation: slide-in 2.8s var(--ease) infinite; } @keyframes slide-in { 0% { opacity: 0; translate: 0 10px; } 9%, 88% { opacity: 1; translate: 0; } 100% { opacity: 0; } }
+/* How the menus move (MotionStyle.java): the tile's picture and the stage run the same loop. */
+.mover { position: relative; width: 46px; height: 26px; padding: 6px 5px 0; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 2px var(--ac); } .mover i { display: block; height: 4px; margin-bottom: 2px; background: linear-gradient(90deg, var(--ac) 4px, transparent 4px 6px, #a9adcc 6px); } .mover i:nth-child(2) { width: 30px; } .mover i:nth-child(3) { width: 24px; }
+.mover, .slides .menus { animation: mo-slide 2.4s linear infinite; }
+.mo-snap.mover, .mo-snap .menus { animation-name: mo-snap; } .mo-spring.mover, .mo-spring .menus { animation-name: mo-spring; }
+.mo-drop.mover, .mo-drop .menus { animation-name: mo-drop; } .mo-page.mover, .mo-page .menus { animation-name: mo-page; }
+@keyframes mo-slide { 0% { opacity: 0; translate: -20px 0; animation-timing-function: var(--ease); } 13%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: -20px 0; } }
+@keyframes mo-snap { 0% { clip-path: inset(49% -8px); animation-timing-function: ease-out; } 7%, 88% { clip-path: inset(-26px -8px); } 93%, 100% { clip-path: inset(50% -8px); } }
+@keyframes mo-spring { 0% { opacity: 0; translate: 0 20px; animation-timing-function: ease-out; } 7% { opacity: 1; translate: 0 -4px; } 12% { translate: 0 1px; } 16%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 20px; } }
+@keyframes mo-drop { 0% { opacity: 0; translate: 0 -24px; animation-timing-function: ease-in; } 3% { opacity: 1; } 9% { translate: 0; } 12% { translate: 0 -3px; } 15%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 24px; } }
+@keyframes mo-page { 0% { clip-path: inset(-26px 100% -8px -26px); animation-timing-function: ease-in-out; } 15%, 88% { clip-path: inset(-26px -8px -8px -26px); } 95%, 100% { clip-path: inset(-26px 100% -8px -26px); } }
 .npc { position: relative; height: 58px; padding: 16px 12px 8px 84px; white-space: normal; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 1px var(--ac); }
 .face { width: 34px; height: 34px; box-shadow: 0 0 0 1px #05061a; }
 .face .it { width: 100% !important; height: 100% !important; }
@@ -236,3 +248,8 @@
 
 .aa { font-size: 14px; line-height: 16px; } .st.pixel .aa { font-size: 13.5px; } .on-world { padding: 6px 14px; color: #fff; background: linear-gradient(90deg, #e9f0f6, #8fb46a 50%, #2b2f3d); }
 .swatch { width: 20px; height: 20px; background: linear-gradient(var(--ac-hi), var(--ac) 30%); box-shadow: 0 0 0 1px #05061a, inset 1px 1px var(--ac-hi), inset -1px -2px var(--ac-lo); }
+/* A new drop in each of its looks (round 18). */
+.st .drop-at { left: 50%; top: 46px; translate: -50%; } .drop { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; text-shadow: 1px 1px 0 #000c; white-space: nowrap; } .drop .gold { color: #ffc859; }
+.drop.plain { flex-direction: row; gap: 6px; padding: 5px 7px; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 1px 1px var(--pe); } .drop.slots { flex-direction: column; align-items: stretch; } .drop.slots .row { gap: 2px; justify-content: center; } .drop .well { padding: 2px; background: #0006; } .drop .well.on { box-shadow: 0 0 0 1px #ffaa00; background: #5a3a08; }
+.drop.party { padding: 4px 34px 6px; background: linear-gradient(90deg, #05061a00, #0f0e1ad0 35% 65%, #05061a00); } .drop.party .gold { font-size: 15px; line-height: 16px; font-weight: 700; } .drop .bits { position: absolute; left: 14px; top: 12px; width: 3px; height: 3px; background: #59d6e8; box-shadow: 14px 22px #e8ffff, 6px 40px #2b9ab8, 30px 4px #8a5a2b, 128px 3px #e8ffff, 142px 20px #59d6e8, 120px 36px #8a5a2b, 150px 44px #2b9ab8; }
+.drop.door { flex-direction: row; align-items: stretch; gap: 0; border: 5px solid #3b4068; box-shadow: 0 0 0 1px #05061a, inset 0 0 0 1px #05061a; } .drop.door .half { width: 14px; background: repeating-linear-gradient(#565c93 0 11px, #191b36 11px 12px); box-shadow: inset 1px 1px #dde0ff55; } .drop.door .lit { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 16px; background: linear-gradient(#4a2e16, #6b451f 55%, #24140c); }

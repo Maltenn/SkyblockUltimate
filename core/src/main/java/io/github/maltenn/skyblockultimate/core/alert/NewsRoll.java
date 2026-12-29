@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Tween;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,6 +124,7 @@ public final class NewsRoll {
             return false;
         }
         double now = clock.now();
+        MotionStyle style = clock.style();
         boolean still = clock.reducedMotion() || theme.number(ThemeTokens.DURATION, 0) <= 0;
         boolean pixel = Surfaces.pixel(theme);
         List<Roll> next = new ArrayList<>(cards.size());
@@ -135,10 +137,11 @@ public final class NewsRoll {
         for (int i = 0; i < cards.size(); i++) {
             Roll roll = next.get(i);
             float whole = Math.min(width, width(cards.get(i), measurer));
-            float open = still ? 1 : open(roll, now);
-            float slide = still ? 0 : Motion.px((1 - there(roll, now)) * SLIDE, pixel);
-            float shown = Motion.px(TILE + open * (whole - TILE), pixel);
-            float top = still ? i * (HEIGHT + GAP) : Motion.px(roll.y.value(), pixel);
+            float open = still ? 1 : open(roll, now, style);
+            float there = still ? 1 : there(roll, now, style);
+            float slide = Motion.px(style.x(there, style.uncovers() ? 0 : SLIDE, 1), pixel);
+            float shown = shown(style, there, open, whole, pixel);
+            float top = still ? i * (HEIGHT + GAP) : Motion.px(roll.y.value() + style.y(there, SLIDE, 0), pixel);
             float left = width - shown + slide;
             painter.pushClip(left, top, shown, HEIGHT);
             painter.pushTransform(slide, top - i * (HEIGHT + GAP), 1);
@@ -157,7 +160,7 @@ public final class NewsRoll {
      * @param age how long it has been on screen, in ms, and {@code length} how long it stays
      */
     static void sample(Painter painter, ToastStack.Card card, TextMeasurer measurer, Theme theme, double age, double length,
-            boolean still, float right, float y) {
+            boolean still, float right, float y, MotionStyle style) {
         ElementLayout layout = new ElementLayout(measurer, Ui.DEFAULT_ROWS, false);
         LayoutNode node = layout.layout(blocks(List.of(card)), Constraints.UNBOUNDED);
         DrawList list = new DrawList();
@@ -166,14 +169,14 @@ public final class NewsRoll {
         float whole = node.width();
         float close = share(age - length + CLOSE_MS + LEAVE_MS, CLOSE_MS);
         float gone = share(age - length + LEAVE_MS, LEAVE_MS);
-        float open = still ? 1 : share(age - OPEN_AFTER_MS, OPEN_MS) * (1 - close);
-        float there = still ? 1 : share(age, SLIDE_MS) * (1 - gone);
+        float open = still ? 1 : opened(age, style) * (1 - close);
+        float there = still ? 1 : arrived(age, style) * (1 - gone);
         if (there <= 0) {
             return;
         }
-        float slide = Motion.px((1 - there) * SLIDE, pixel);
-        float shown = Motion.px(TILE + open * (whole - TILE), pixel);
-        painter.pushTransform(right - whole, y, 1);
+        float slide = Motion.px(style.x(there, style.uncovers() ? 0 : SLIDE, 1), pixel);
+        float shown = shown(style, there, open, whole, pixel);
+        painter.pushTransform(right - whole, y + Motion.px(style.y(there, SLIDE, 0), pixel), 1);
         painter.pushClip(whole - shown + slide - 1, -1, shown + 2, HEIGHT + 2);
         painter.pushTransform(slide, 0, 1);
         list.replay(painter);
@@ -205,15 +208,28 @@ public final class NewsRoll {
     }
 
     /** How far the picture has come in from the edge, 0 to 1. */
-    private static float there(Roll roll, double now) {
-        float in = share(now - roll.from, SLIDE_MS);
+    private static float there(Roll roll, double now, MotionStyle style) {
+        float in = arrived(now - roll.from, style);
         return Double.isNaN(roll.closing) ? in : in * (1 - share(now - roll.closing - CLOSE_MS, LEAVE_MS));
     }
 
     /** How far the words are open, 0 to 1. */
-    private static float open(Roll roll, double now) {
-        float open = share(now - roll.from - OPEN_AFTER_MS, OPEN_MS);
+    private static float open(Roll roll, double now, MotionStyle style) {
+        float open = opened(now - roll.from, style);
         return Double.isNaN(roll.closing) ? open : open * (1 - share(now - roll.closing, CLOSE_MS));
+    }
+
+    private static float arrived(double age, MotionStyle style) {
+        return style.way((float) (age / style.ms(SLIDE_MS)));
+    }
+
+    private static float opened(double age, MotionStyle style) {
+        return Math.min(1, style.way((float) ((age - OPEN_AFTER_MS) / style.ms(OPEN_MS))));
+    }
+
+    /** How wide a block is: its picture, then its words. One that is uncovered begins at nothing. */
+    private static float shown(MotionStyle style, float there, float open, float whole, boolean pixel) {
+        return Motion.px((style.uncovers() ? Math.min(1, there) * TILE : TILE) + open * (whole - TILE), pixel);
     }
 
     private static float share(double elapsed, double whole) {

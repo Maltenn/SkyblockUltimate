@@ -165,11 +165,26 @@ final class SetupGameTest {
         hold(new Rect(solid.x() + 3 + (solid.width() - 6) * 0.71f, solid.y() + 12, 0, 0));
         release();
         check.accept("setup: the look's own opacity can be reached", own(Appearance.CARD_OPACITY) == 71L);
-        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        check.accept("setup: holiday edges are on until switched off", own(Appearance.SEASON));
         point(new Rect(1, 1, 1, 1));
         shot("cards-holiday");
+        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        check.accept("setup: the holiday edges are off", !own(Appearance.SEASON));
+        for (String style : List.of("One line", "Ring", "Big number", "Tiles", "No panel")) {
+            click(tour(t -> t.optionRect("Style", style)));
+            point(new Rect(1, 1, 1, 1));
+            shot("cards-docked-" + style.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+        }
+        check.accept("setup: without a panel the shadow stands where the opacity was", tour(t -> t.optionRect("Opacity", "")).width() == 0
+                && tour(t -> t.optionRect("Drop shadow", "")).width() > 0);
+        Rect dark = tour(t -> t.optionRect("Drop shadow", ""));
+        hold(new Rect(dark.x() + 1, dark.y() + 12, 1, 1));
+        release();
+        check.accept("setup: the shadow goes away", own(Appearance.DROP_SHADOW) == 0L);
+        point(new Rect(1, 1, 1, 1));
+        shot("cards-no-shadow");
         click(tour(t -> t.hitRect("Reset")));
-        check.accept("setup: no holiday edges after Reset", !own(Appearance.SEASON));
+        check.accept("setup: the holiday edges are back after Reset", own(Appearance.SEASON));
 
         // A design switches on the area it needs, and the game's own switches it off.
         go("tab");
@@ -183,6 +198,16 @@ final class SetupGameTest {
         click(tour(t -> t.optionRect("Style", "Side strip")));
         shot("tab-strip");
         click(tour(t -> t.hitRect("Reset")));
+        go("text");
+        click(tour(t -> t.optionRect("Color", "Tide")));
+        point(new Rect(1, 1, 1, 1));
+        shot("color-tide");
+        go("screens");
+        shot("color-tide-title");
+        go("scoreboard");
+        shot("color-tide-scoreboard");
+        go("text");
+        click(tour(t -> t.hitRect("Reset")));
         go("notices");
         click(tour(t -> t.optionRect("Small notices", "Unroll")));
         check.accept("setup: a design switches the notices on", own(AlertCenter.CARDS) && "unroll".equals(own(AlertCenter.DESIGN)));
@@ -192,7 +217,18 @@ final class SetupGameTest {
         click(tour(t -> t.optionRect("Small notices", "Card")));
         context.waitTicks(8);
         shot("notices-card-inside");
+        for (String drop : List.of("Party", "Door")) {
+            click(tour(t -> t.optionRect("New drop", drop)));
+            check.accept("setup: a new drop as " + drop, drop.toLowerCase(java.util.Locale.ROOT).equals(own(Looks.NEW_DROP)));
+            context.waitTicks(40);
+            shot("notices-drop-" + drop.toLowerCase(java.util.Locale.ROOT));
+        }
+        // The last row can be under the fold.
+        point(tour(t -> t.optionRect("New drop", "Door")));
+        context.getInput().scroll(-20);
+        context.waitTicks(3);
         click(tour(t -> t.optionRect("Best hit", "Off")));
+        check.accept("setup: the last row is reached by scrolling", "off".equals(own(Looks.BEST_HIT)));
         click(tour(t -> t.optionRect("Best hit", "Heavy")));
         context.waitTicks(16);
         shot("notices-best-hit");
@@ -303,7 +339,7 @@ final class SetupGameTest {
     private void styles() {
         String shared = "SBU1-UgED4SKA4QS44t3OWmacmDw";
         // The same style as a version with more settings writes it.
-        String grown = "SBU1-bAED4SKA4QS44t3OWmacAAAAANdB";
+        String grown = "SBU1-dAED4SKA4QS44t3OWmacAAABHgGAGYE";
         open();
         click(tour(t -> t.hitRect("Styles and codes")));
         context.waitTicks(8);

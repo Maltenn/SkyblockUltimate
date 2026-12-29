@@ -358,3 +358,5 @@ auctions to collect > everyday.auctions
 level up animation > everyday.level_moment
 
 new drop banner > everyday.collection_log
+confetti drop > everyday.collection_log
+door opens drop > everyday.collection_log

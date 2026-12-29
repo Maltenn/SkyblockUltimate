@@ -6,12 +6,14 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Glide;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -102,6 +104,8 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     private float mouseX = -1;
     private float mouseY = -1;
     private Rect sheet = Rect.EMPTY;
+    private final Entrance entrance = new Entrance();
+    private final Entrance page = new Entrance();
     private boolean opened;
     private float listWidth = LIST_W;
     private double openedAt = Double.NaN;
@@ -249,6 +253,11 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     @Override
     public CloseButton closeButton() {
         return close;
+    }
+
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
     }
 
     @Override
@@ -478,18 +487,18 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         double now = ctx.clock().now();
         if (Double.isNaN(openedAt)) openedAt = now;
         float arrived = ctx.clock().reducedMotion() ? 1
-                : Easing.EASE_OUT.apply((float) Math.min(1, (now - openedAt) / Motion.OPEN_MS));
+                : (float) Math.min(1, (now - openedAt) / ctx.clock().style().ms(Motion.OPEN_MS));
         if (arrived < 1) repaint();
-        sheetFade = arrived;
-        out.fade(arrived);
-        out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        entrance.open(out, ctx.clock().style(), arrived, Easing.EASE_OUT, Motion.SLIDE_PANEL, -1, sheet, Surfaces.pixel(theme));
+        sheetFade = entrance.solid();
+        out.fade(sheetFade);
         frame.paint(out, ctx);
         tabs.paint(out, ctx);
         field.paint(out, ctx);
         close.paint(out, ctx);
         if (query.isBlank()) list(out, ctx, theme);
         grid(out, ctx, theme, now);
-        out.popTransform();
+        entrance.end(out, theme);
         out.fade(1);
         tooltip(out, ctx, theme);
     }
@@ -575,16 +584,24 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         float left = gridGlide.left(ctx.clock());
         if (left != 0) repaint();
         boolean pixel = Surfaces.pixel(theme);
+        MotionStyle style = ctx.clock().style();
+        boolean turning = style == MotionStyle.PAGE && !ctx.clock().reducedMotion() && since < style.ms(Motion.PAGE_MS);
+        if (turning) {
+            repaint();
+            page.page(out, style, (float) (since / style.ms(Motion.PAGE_MS)), Easing.EASE_OUT, 0, side, g, pixel);
+        }
         for (int i = 0; i < slots.size(); i++) {
             // Cells assemble one after another after a switch, as the settings rows do.
-            float in = ctx.clock().reducedMotion() ? 1 : Motion.assemble(since, Math.min(i, 9));
+            float t = ctx.clock().reducedMotion() || style == MotionStyle.PAGE ? 1 : style.part(since, i);
+            float in = style.way(t);
             Rect rest = cellRect(i);
-            Rect c = in >= 1 && left == 0 ? rest : new Rect(rest.x() - side * Motion.slide(in, Motion.SLIDE_MENU, pixel),
-                    rest.y() - Motion.px(left, pixel), rest.width(), rest.height());
+            Rect c = t >= 1 && left == 0 ? rest
+                    : new Rect(rest.x() + Motion.px(style.x(in, Motion.SLIDE_MENU, side), pixel),
+                    rest.y() - Motion.px(left - style.y(in, Motion.SLIDE_MENU, 0), pixel), rest.width(), rest.height());
             if (c.bottom() < g.y() || c.y() > g.bottom()) continue;
             Slot slot = slots.get(i);
-            if (in < 1) repaint();
-            float base = out.fade(sheetFade * in);
+            if (t < 1) repaint();
+            float base = out.fade(sheetFade * style.solid(t, Easing.EASE_OUT));
             int well = theme.color(ThemeTokens.SURFACE_SUNKEN);
             Surfaces.fill(out, theme, i == hovered ? Surfaces.Kind.SLOT_HOVER : Surfaces.Kind.SUNKEN, c.x(), c.y(), c.width(),
                     c.height(), Surfaces.round(theme, 2), well);
@@ -600,6 +617,9 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
                         theme.color(ThemeTokens.TEXT), TextShadow.OUTLINE);
             }
             out.fade(base);
+        }
+        if (turning) {
+            page.end(out, theme);
         }
         out.popClip();
     }

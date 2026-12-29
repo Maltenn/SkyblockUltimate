@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -19,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.alert.NoticeSample;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
 import io.github.maltenn.skyblockultimate.core.hud.MomentMotion;
+import io.github.maltenn.skyblockultimate.core.hud.MomentStage;
 import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.hud.SeasonEdge;
 import io.github.maltenn.skyblockultimate.core.preset.Presets;
@@ -31,6 +33,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Landing;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -41,7 +44,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
-import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
@@ -248,7 +251,7 @@ public final class TourStage {
                 case "sounds" -> veil(); // WelcomeScreen puts its keys to press here
                 case "motion" -> {
                     veil();
-                    motion();
+                    show().draw(out, theme, w, h);
                 }
                 default -> {
                     hotbar(1, true);
@@ -279,7 +282,7 @@ public final class TourStage {
 
     // ---- cards ----------------------------------------------------------------------------------
 
-    private static Element.Box card(int which) {
+    static Element.Box card(int which) {
         return (Element.Box) switch (which) {
             case 0 -> Ui.card(Ui.row("Dark Auction", "12m", Tone.WARNING));
             case 1 -> Ui.card(Ui.itemRow("minecraft:golden_hoe", "Farming", "184k XP/h"), List.of(
@@ -288,10 +291,14 @@ public final class TourStage {
         };
     }
 
-    private static final Id[] CARDS = {Id.of("everyday.event_timers"), Id.of("everyday.skill_tracker"),
+    static final Id[] CARDS = {Id.of("everyday.event_timers"), Id.of("everyday.skill_tracker"),
         Id.of("everyday.coin_tracker")};
 
     /** The three cards down the left side; returns where they end. */
+    private int shadow() {
+        return settings.get(Appearance.DROP_SHADOW).intValue();
+    }
+
     private void cards(float scale) {
         cards(scale, CARDS.length);
     }
@@ -300,16 +307,17 @@ public final class TourStage {
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
-        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM)) && look != CardLook.TILES && look != CardLook.BARE) {
+        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM))) {
             List<Element.Box> cards = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 cards.add(card(i));
             }
             DrawList list = new DrawList();
-            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, theme, MEASURE, 122, list);
+            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, shadow(), theme,
+                    MEASURE, 122, list);
             out.pushTransform(8, 8, scale);
             list.replay(out);
-            if (settings.get(Appearance.SEASON)) {
+            if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
                 Season season = Season.on(LocalDate.now());
                 edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, 0);
             }
@@ -319,7 +327,7 @@ public final class TourStage {
         }
         for (int i = 0; i < count; i++) {
             DrawList list = new DrawList();
-            Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);
+            Size size = CardSample.record(card(i), CARDS[i], look, shadow(), theme, MEASURE, list);
             out.pushTransform(8, Math.round(y), scale);
             list.replay(out);
             if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
@@ -341,10 +349,11 @@ public final class TourStage {
 
     private Board sampleBoard(BoardLook look) {
         boolean icons = look != BoardLook.HYPIXEL && settings.get(VanillaStyle.SCOREBOARD_ICONS);
+        boolean symbols = look != BoardLook.HYPIXEL && settings.get(VanillaStyle.SYMBOLS_ONLY);
         IslandLook hub = IslandLook.of("hub");
         return new Board(null, "Village", icons ? hub.item() : null, "10:40pm ☀  Late Winter 14th", hub.argb(), List.of(
-                new Board.Value("Purse", "8,412,906", GOLD, icons ? Board.COIN : null, false),
-                new Board.Value("Bits", "14,250", 0xFF55FFFF, icons ? "minecraft:diamond" : null, false),
+                new Board.Value("Purse", "8,412,906", GOLD, icons || symbols ? Board.COIN : null, false, symbols),
+                new Board.Value("Bits", "14,250", 0xFF55FFFF, icons || symbols ? "minecraft:diamond" : null, false, symbols),
                 new Board.Heading("Objective", null, true),
                 new Board.Line(List.of(new Board.Run("Talk to the Elder", 0xFFFFFF55)), null, false)));
     }
@@ -496,7 +505,7 @@ public final class TourStage {
     /** The experience bar in a 182 by 60 box; {@code beside} our health and mana the level stands on their line. */
     private void xp(boolean ours, boolean beside) {
         if (ours) {
-            StatBars.drawXp(out, 0, 30, 0.62f, 39, beside ? StatBars.numberLine(60) : 30 + StatBars.NUMBER_DIP);
+            StatBars.drawXp(out, 0, 30, 0.62f, 39, beside);
             return;
         }
         blit("hud/experience_bar_background", 0, 31, 182, 5);
@@ -546,7 +555,7 @@ public final class TourStage {
         DrawList list = new DrawList();
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         Size size = CardSample.record((Element.Box) grid, Id.of("everyday.inventory_hud"),
-                CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+                CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
         boolean beside = w / 2 + 91 + size.width() + 8 <= w;
         out.pushTransform(Math.round(w - 8 - size.width()), Math.round(h - (beside ? 8 : 64) - size.height()), 1);
         list.replay(out);
@@ -560,7 +569,7 @@ public final class TourStage {
             int beat = moving && !still() ? (int) (now() / 1600) % 3 : 0;
             long hp = beat == 1 ? 1310 : beat == 2 ? 1980 : 2450;
             StatBars.draw(out, health, hp, 2600, 0, x, bottom, !still());
-            StatBars.draw(out, mana, beat == 1 ? 640 : 1120, 1240, 0, x + 101, bottom, !still());
+            StatBars.draw(out, mana, beat == 1 ? 640 : 1120, 1240, 0, x + 91 + StatBars.MANA_X, bottom, !still());
             return;
         }
         hearts(x, bottom - 9, 10);
@@ -629,13 +638,14 @@ public final class TourStage {
 
     // ---- boss bars, notices and moments -----------------------------------------------------------
 
-    /** The new level plays first, the best hit after it, then both again. */
-    private static final double HIT_AT = 4000;
-    private static final double ROUND = 7600;
+    /** The new level plays first, the new drop and the best hit after it, then all again with the next level. */
+    private static final double PAUSE = 350;
     private static final BossEvent[] BOSSES = {boss("§5§lEnder Dragon", 0.62f, BossEvent.BossBarColor.PURPLE),
         boss("§c§lBarbarian Duke X", 0.35f, BossEvent.BossBarColor.RED)};
-    private String[] played = {"", "", ""};
+    private String[] played = {"", "", "", ""};
     private double roundAt;
+    private int round;
+    private final DrawList drop = new DrawList();
 
     private static BossEvent boss(String name, float progress, BossEvent.BossBarColor color) {
         return new LerpingBossEvent(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), Component.literal(name),
@@ -654,23 +664,51 @@ public final class TourStage {
         }
         String level = settings.get(Looks.LEVEL_MOMENT);
         String hit = settings.get(Looks.BEST_HIT);
-        String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN)};
+        String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN),
+            settings.get(Looks.NEW_DROP)};
+        Moment moment = MomentLayer.sampleLevel(round);
+        double dropAt = level.equals("off") ? 0 : MomentStage.length(moment) + PAUSE;
+        double hitAt = dropAt + DropSample.LENGTH_MS + PAUSE;
         if (!Arrays.equals(wanted, played)) {
             // What was just picked plays at once.
-            boolean onlyHit = !wanted[1].equals(played[1]) && wanted[0].equals(played[0]) && wanted[2].equals(played[2]);
-            roundAt = now() - (onlyHit ? HIT_AT : 0);
+            boolean before = wanted[0].equals(played[0]) && wanted[2].equals(played[2]);
+            boolean onlyDrop = before && !wanted[3].equals(played[3]);
+            boolean onlyHit = before && !onlyDrop && !wanted[1].equals(played[1]);
+            roundAt = now() - (onlyDrop ? dropAt : onlyHit ? hitAt : 0);
             played = wanted;
+        } else if (!still() && now() - roundAt >= hitAt + (hit.equals("off") ? 0 : MomentMotion.LENGTH_MS + PAUSE)) {
+            roundAt = now();
+            round++;
+            return; // the next frame knows the times of the next level
         }
-        double at = still() ? 0 : (now() - roundAt) % ROUND;
+        double at = still() ? 0 : now() - roundAt;
         boolean wide = w / 2 + 91 + 190 <= w;
         notice(at, wide ? 8 : 48);
-        if (!level.equals("off") && at < MomentMotion.LENGTH_MS) {
-            MomentLayer.sampleLevel(out, theme, at, still(), Math.round(w), Math.round(h), h - 75);
+        if (!level.equals("off") && at < MomentStage.length(moment)) {
+            MomentLayer.sampleLevel(out, theme, level, moment, at, still(), Math.round(w), Math.round(h), h - 75);
+        }
+        if (still() || at >= dropAt && at < dropAt + DropSample.LENGTH_MS) {
+            drop(wanted[3], still() ? Landing.DONE : at - dropAt);
         }
         // Standing still both would lie over each other on a small stage.
-        if (!hit.equals("off") && (still() ? wide : at >= HIT_AT && at < HIT_AT + MomentMotion.LENGTH_MS)) {
-            MomentLayer.sampleHit(out, at - HIT_AT, still(), Math.round(w), Math.round(h));
+        if (!hit.equals("off") && (still() ? wide : at >= hitAt && at < hitAt + MomentMotion.LENGTH_MS)) {
+            MomentLayer.sampleHit(out, at - hitAt, still(), Math.round(w), Math.round(h));
         }
+    }
+
+    private void drop(String look, double at) {
+        String shown = !look.equals("look") ? look : settings.get(Appearance.THEME).equals("vanilla") ? "card" : "door";
+        Element element = DropSample.of(shown);
+        drop.clear();
+        Size size = element instanceof Element.Box box
+                ? CardSample.record(box, DropSample.WIDGET, CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, drop)
+                : CardSample.plain(element, theme, MEASURE, false, drop);
+        out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        // Under the boss bars.
+        out.pushTransform(Math.round((w - size.width()) / 2), 46, 1);
+        drop.replay(out, null, now(), at);
+        out.popTransform();
+        out.withEdge(null);
     }
 
     private void gameBoss(BossEvent event, int x, int y) {
@@ -690,11 +728,11 @@ public final class TourStage {
             out.fillRect(2, h - 62, font.width(line) + 8, 11, 0, 0x80000000);
             graphics.text(font, line, 6, Math.round(h) - 60, -1, true);
         } else if ("unroll".equals(settings.get(AlertCenter.DESIGN))) {
-            NoticeSample.unroll(out, MEASURE, theme, at, still(), w - 1, y);
+            NoticeSample.unroll(out, MEASURE, theme, at, still(), w - 1, y, host.clock().style());
         } else if (still() || at < NoticeSample.LENGTH_MS) {
             DrawList list = new DrawList();
             Size size = CardSample.record(NoticeSample.card(), NoticeSample.WIDGET,
-                    CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+                    CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
             out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
             out.pushTransform(Math.round(w - 8 - size.width()), y, 1);
             list.replay(out);
@@ -847,7 +885,7 @@ public final class TourStage {
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         for (Map.Entry<Id, Element> card : cards.entrySet()) {
             DrawList list = new DrawList();
-            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, theme, MEASURE, list);
+            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, shadow(), theme, MEASURE, list);
             out.pushTransform(Math.round(middle - size.width() / 2), Math.round(y), 1);
             list.replay(out);
             out.popTransform();
@@ -920,7 +958,7 @@ public final class TourStage {
     // ---- menus ----------------------------------------------------------------------------------
 
     /** The theme chest menus are drawn in, or null for the game's own. */
-    private Theme menuTheme() {
+    Theme menuTheme() {
         return settings.get(Appearance.MENU_LOOK) ? Appearance.skin(settings, Appearance.MENU_SKIN) : null;
     }
 
@@ -939,7 +977,7 @@ public final class TourStage {
         npc();
     }
 
-    private void chest(Theme skin, float x, float y, boolean side) {
+    void chest(Theme skin, float x, float y, boolean side) {
         Theme buttons = skin == null ? Themes.blocky(theme) : skin;
         if (side) {
             ContainerLook.panel(out, buttons, x + 180, y, 82, 78, true);
@@ -1103,24 +1141,19 @@ public final class TourStage {
 
     // ---- motion ---------------------------------------------------------------------------------
 
-    /** A menu opening, waiting and closing over and over, as far as the player lets it move. */
-    private void motion() {
-        double at = now() % 2600;
-        float there = still() ? 1 : at < Motion.OPEN_MS ? ease((float) (at / Motion.OPEN_MS))
-                : at > 2350 ? 1 - ease((float) ((at - 2350) / Motion.PAGE_MS)) : 1;
-        there = Math.clamp(there, 0f, 1f);
-        if (there <= 0.02f) {
-            return;
+    private MotionShow show;
+
+    /** One kind of thing after the other, in the style of motion being tried. */
+    private MotionShow show() {
+        if (show == null) {
+            show = new MotionShow(this, host);
         }
-        float x = Math.round((w - 176) / 2);
-        out.pushTransform(Motion.slide(there, Motion.SLIDE_MENU, Surfaces.pixel(theme)), 0, 1);
-        chest(menuTheme(), x, Math.round(h / 2 - 34), false);
-        out.popTransform();
+        return show;
     }
 
-    private static float ease(float t) {
-        float u = 1 - Math.clamp(t, 0f, 1f);
-        return 1 - u * u * u;
+    /** What the motion part shows now, for the game test. */
+    public String motionScene() {
+        return show().scene().name();
     }
 
     // ---- pictures on the options ----------------------------------------------------------------
@@ -1164,6 +1197,8 @@ public final class TourStage {
                 case "safe" -> safePicture("true".equals(value(values, "appearance.style.safe_colors")), r);
                 case "level" -> fitted(r, 130, 36,
                         () -> level(value(values, "appearance.style.level_display"), 0, 18, 130));
+                case "motion" -> show().picture(out, theme, "true".equals(value(values, "appearance.style.reduce_motion")) ? null
+                        : MotionStyle.of(value(values, "appearance.style.motion")), r);
                 default -> { }
             }
         } finally {
@@ -1190,7 +1225,7 @@ public final class TourStage {
             TextEdge edge = TextEdge.of(value(values, "appearance.style.text_edge"));
             CardLook look = CardLook.of(value(values, "appearance.style.card_look"));
             DrawList list = new DrawList();
-            Size size = CardSample.record(card(1), CARDS[1], look, theme, MEASURE, list);
+            Size size = CardSample.record(card(1), CARDS[1], look, shadow(), theme, MEASURE, list);
             float half = Math.round(r.width() * 0.56f);
             out.withEdge(edge);
             fitted(new Rect(r.x(), r.y(), half, r.height()), size.width(), size.height(), () -> list.replay(out));
@@ -1434,7 +1469,7 @@ public final class TourStage {
 
     private void cardPicture(CardLook look, Rect r) {
         DrawList list = new DrawList();
-        Size size = CardSample.record(card(1), CARDS[1], look, theme, MEASURE, list);
+        Size size = CardSample.record(card(1), CARDS[1], look, shadow(), theme, MEASURE, list);
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         fitted(r, size.width(), size.height(), () -> list.replay(out));
     }
