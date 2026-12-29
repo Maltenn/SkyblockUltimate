@@ -124,4 +124,16 @@ class VisibleCubeTest {
             assertEquals(distances.stream().sorted().toList(), distances);
         }
     }
+
+    @Test
+    void inSightCountsAroundAPlaceAndSaysWhenItCannotTell() {
+        var place = new Vec3(10.5, .5, .5);
+        VisibleCube.Lookup row = (x, y, z) -> x == 10 && y == 0 && Math.abs(z) <= 2 ? METAL : AIR;
+        assertEquals(5, VisibleCube.inSight(EYE, place, 4, 20, row, end -> true).orElseThrow());
+        assertEquals(3, VisibleCube.inSight(EYE, place, 4, 3, row, end -> true).orElseThrow(), "stops at enough");
+        assertEquals(0, VisibleCube.inSight(EYE, place, 4, 3, row, end -> false).orElseThrow(), "behind a wall");
+        assertEquals(0, VisibleCube.inSight(EYE, new Vec3(40.5, .5, .5), 4, 3, row, end -> true).orElseThrow());
+        assertTrue(VisibleCube.inSight(EYE, place, 12, 3, (x, y, z) -> (x + y + z) % 2 == 0 ? METAL : AIR,
+                end -> false).isEmpty(), "out of rays");
+    }
 }

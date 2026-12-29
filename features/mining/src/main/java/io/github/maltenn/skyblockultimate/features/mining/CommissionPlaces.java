@@ -151,6 +151,13 @@ final class CommissionPlaces {
         return bundled(island, place);
     }
 
+    /** The player's own place and those that come with the mod. */
+    List<Spot> withBundled(String place) {
+        List<Spot> all = new ArrayList<>(spots(place));
+        if (!all.isEmpty() && all.getFirst().source().own()) all.addAll(bundled(island, place));
+        return all;
+    }
+
     void override(String place, Vec3 pos) {
         if (pos == null) players.remove(place);
         else players.put(place, new Spot(pos, Source.PLAYER));
