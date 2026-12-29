@@ -87,7 +87,7 @@ class FullInventoryTest {
         assertEquals(33L, value("used_slots"));
         assertEquals(true, value("low"));
         assertEquals(false, value("full"));
-        assertNotEquals(Element.EMPTY, chip());
+        assertEquals(Element.EMPTY, chip(), "three free slots are no card");
         advance(9);
         assertTrue(alerts().isEmpty());
         occupied(33);
@@ -96,6 +96,7 @@ class FullInventoryTest {
         assertEquals(List.of(Map.of("empty", 3L, "threshold", 3L)), low);
         occupied(36);
         assertEquals(true, value("full"));
+        assertNotEquals(Element.EMPTY, chip());
         advance(10);
         assertEquals(List.of("title 3 slots free", "sound PING", "title Inventory full", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 0L)), full);
@@ -130,7 +131,7 @@ class FullInventoryTest {
         occupied(33);
         advance(3);
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
-        assertNotEquals(Element.EMPTY, chip());
+        assertEquals(Element.EMPTY, chip());
         advance(7);
         occupied(33);
         advance(10);
@@ -141,6 +142,8 @@ class FullInventoryTest {
         occupied(35);
         advance(10);
         assertEquals(List.of("title 1 slot free", "sound PING"), alerts());
+        occupied(36);
+        assertNotEquals(Element.EMPTY, chip(), "not skipped here");
     }
 
     @Test

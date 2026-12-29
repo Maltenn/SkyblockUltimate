@@ -66,7 +66,7 @@ per-crop totals, sources and upgrade values. The platform also publishes
 ## Pest finder (#333, `garden.pest_finder`)
 
 With the Pests tab widget visible, follow **Next** to the nearest infested plot outside
-your own. The card measures distance to the edge, with the larger count breaking ties.
+your own. The card says it in the pest row, `4 · plot 5, 48 m`. It measures distance to the edge, with the larger count breaking ties.
 World labels measure to the marker at the centre. The current plot loses its marker
 by default so you can see individual pest outlines. Without a route the card keeps
 the original Plots list. No warp or other command is sent.

@@ -108,7 +108,8 @@ public final class SlugfishTimer implements Feature {
         context.own(values.observe(SkyblockValues.BITE, ignored -> update()));
         context.own(settings.onChange(WHEN, ignored -> update()));
         context.own(context.service(Hud.class).add(HudWidget.builder("fishing.slugfish").name("Slugfish")
-                .placement(Placement.below(Id.of("fishing.volcano"), 4)).show(Show.WHEN_ACTIVE).activity(CARD)
+                .placement(Placement.below(Id.of("fishing.volcano"), 4)).takesTurns("fishing.tracker", 20)
+                .show(Show.WHEN_ACTIVE).activity(CARD)
                 .happening(v -> v.get(CARD).isPresent()).content(SlugfishTimer::content)
                 .preview(CARD, new View(SlugClock.State.WAIT, 8, 12)).build()));
     }

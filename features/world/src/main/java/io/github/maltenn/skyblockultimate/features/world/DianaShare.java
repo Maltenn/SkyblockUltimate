@@ -131,7 +131,7 @@ public final class DianaShare implements Feature {
 
     static HudWidget widget() {
         return HudWidget.builder("world.diana_share")
-                .name("Shared rare mobs").happening(reader -> true)
+                .name("Shared rare mobs").takesTurns("world.diana_burrows", 20).happening(reader -> true)
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(2, "Inquisitor", false, "type !inq", List.of(
                         new Row("Bob", "Sphinx", 84, 42), new Row("Alice", "King Minos", 21, 8)))).build();

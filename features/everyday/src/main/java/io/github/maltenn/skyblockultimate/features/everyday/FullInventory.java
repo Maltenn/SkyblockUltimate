@@ -167,8 +167,9 @@ public final class FullInventory implements Feature {
         showCard();
     }
 
+    /** The card waits until nothing fits any more; the early line and sound come before that. */
     private void showCard() {
-        int visible = !skipped && space.low() && settings.get(HUD) ? space.empty() : -1;
+        int visible = !skipped && space.full() && settings.get(HUD) ? space.empty() : -1;
         if (values.get(CARD).orElse(-1) == visible) return;
         if (visible < 0) card.clear();
         else card.set(visible);

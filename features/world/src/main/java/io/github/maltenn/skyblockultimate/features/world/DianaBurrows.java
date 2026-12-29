@@ -194,6 +194,8 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Long> stops, length, saving;
     private ValuePublisher<String> warp;
     private String firstWarp;
+    /** Whether the card says something the marks in the world do not. */
+    private boolean up;
     private int skipped;
     private long since = -1, putAway = -1, lastNotice = -2000;
 
@@ -457,7 +459,7 @@ public final class DianaBurrows implements Feature {
         if (guesser.within(player, range)) return null;
         if (settings.get(CAST_ADVICE)) {
             String place = advice.place(player, marked.stream().map(Burrow::centre).toList(), landings);
-            if (place != null && !place.equals(SpadeAdvice.HERE)) return "cast from /warp " + place;
+            if (place != null && !place.equals(SpadeAdvice.HERE)) return "cast from " + placeName(place);
         }
         return "use your spade";
     }
@@ -658,7 +660,9 @@ public final class DianaBurrows implements Feature {
             }, () -> draw(markers, player));
         } else faces.clear();
         draw(order, player);
-        updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)),
+        // The marks in the world carry number, kind, step and distance. The card is up when they cannot tell what to do.
+        boolean speaks = !settings.get(LABELS) || failed || !available || order.isEmpty() && values.get(CAST_FROM).isPresent();
+        updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)), speaks,
                 failed ? "Use the spade" : !available ? "Spade particles cannot be read" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }
 
@@ -719,7 +723,6 @@ public final class DianaBurrows implements Feature {
         if (suggestions.add(first.id() + "/" + firstWarp) && !silent) {
             context.service(Triggers.class).fire(WARP_SUGGESTED, Map.of("warp", firstWarp, "kind", first.kind().value,
                     "saving", gain, "distance", Math.round(first.centre().distanceTo(player))));
-            notice("Warp: /warp " + firstWarp);
         }
     }
 
@@ -837,7 +840,6 @@ public final class DianaBurrows implements Feature {
                 if (guess) label += guesser.suffix(b);
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
                 if (radius > 0) label += " · within " + radius + " m";
-                if (number == 1 && firstWarp != null) label += " · /warp " + firstWarp;
                 if (faces.stepAside(b)) label += " · step aside";
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
@@ -864,14 +866,20 @@ public final class DianaBurrows implements Feature {
         return ColorCode.of(settings.get(key), key);
     }
 
-    private void updateWidget(boolean visible, String message) {
-        if (visible == (widget != null) && message.equals(hint)) return;
+    private void updateWidget(boolean visible, boolean speaks, String message) {
+        if (visible == (widget != null) && message.equals(hint) && speaks == up) return;
         if (widget != null) widget.close();
+        up = speaks;
         hint = message;
         widget = visible ? context.service(Hud.class).add(HudWidget.builder("world.diana_burrows")
-                .name("Diana's burrows").happening(reader -> true).content(this::card)
+                .name("Diana's burrows").happening(reader -> speaks).content(this::card)
                 .preview(KNOWN, 2L).preview(START, 1L).preview(MOB, 0L).preview(TREASURE, 1L)
                 .preview(NEXT, "treasure").preview(DISTANCE, 12L).build()) : null;
+    }
+
+    /** The place alone: the command is on the key for suggested warps (Marc, 2026-12-28). */
+    private static String placeName(String warp) {
+        return WarpList.BUNDLED.resolve(warp).map(WarpList.Warp::name).orElse(warp);
     }
 
     private Element card(ValueReader reader) {
@@ -884,7 +892,6 @@ public final class DianaBurrows implements Feature {
             for (var kind : BurrowKind.values())
                 if (kind.value.equals(value)) rows.add(Ui.row(kind.word + suffix, blocks + " m", tone));
         });
-        reader.get(ROUTE_WARP).ifPresent(id -> rows.add(Ui.row("Warp", "/warp " + id, Tone.SUCCESS)));
         reader.get(ROUTE_STOPS).ifPresent(n -> rows.add(Ui.row("Route",
                 n + " stops · " + reader.get(ROUTE_SECONDS).map(TimeText::clock)
                         .orElseGet(() -> reader.get(ROUTE_LENGTH).orElse(0L) + " m"))));
@@ -900,7 +907,7 @@ public final class DianaBurrows implements Feature {
         if (counts.length() > 0) rows.add(Ui.row("Found", counts.toString()));
         reader.get(CHAINS_ACTIVE).ifPresent(n -> rows.add(Ui.row("Chains", n + "/" + BurrowChains.MAX_CHAINS)));
         reader.get(CAST_FROM).ifPresent(place -> rows.add(Ui.row("New burrow",
-                place.equals(SpadeAdvice.HERE) ? "Cast here" : "Cast from /warp " + place, Tone.SUCCESS)));
+                place.equals(SpadeAdvice.HERE) ? "Cast here" : "Cast from " + placeName(place), Tone.SUCCESS)));
         if (!hint.isEmpty()) rows.add(Ui.hint(hint));
         return Ui.card("Burrows", rows.toArray(Element[]::new));
     }

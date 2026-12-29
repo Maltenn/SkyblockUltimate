@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -298,6 +300,20 @@ class TodosTest {
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
         assertEquals(1L, value("done"));
         assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void theCardRestsUntilTheChatOpens() {
+        edit("add x Test");
+        var id = Id.of("everyday.todos");
+        frame();
+        assertFalse(game.hud().happening(id), "an open task alone is no reason");
+        game.hud().setChatOpen(true);
+        frame();
+        assertTrue(game.hud().happening(id));
+    }
+
+    private void frame() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
     }
 
     @Test void compactCard() {

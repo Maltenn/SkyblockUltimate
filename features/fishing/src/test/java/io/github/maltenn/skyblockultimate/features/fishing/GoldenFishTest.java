@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -12,6 +13,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -85,12 +88,18 @@ class GoldenFishTest {
         assertTrue(card.contains("Not started") && card.contains("Cast into lava to start"), card);
     }
 
+    private boolean happening() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return game.hud().happening(Id.of("fishing.golden_fish"));
+    }
+
     @Test
     void fullCycle() {
         cast("lava");
         assertEquals("waiting", get("state"));
         assertEquals(true, get("eligible"));
         assertNotEquals(Element.EMPTY, GoldenFish.content(values));
+        assertFalse(happening(), "a clock that runs is no reason");
         for (int i = 0; i < 4; i++) {
             advance(120);
             cast("lava");
@@ -100,6 +109,7 @@ class GoldenFishTest {
         assertEquals(List.of(Map.of("earliest", 480L)), events.get("window"));
         chat(SPAWN);
         assertEquals("spawned", get("state"));
+        assertTrue(happening());
         assertTrue(game.alerts().containsAll(List.of("title Golden Fish!", "sound MOB")));
         assertEquals(List.of(Map.of("wait", 481L)), events.get("spawned"));
         advance(40);

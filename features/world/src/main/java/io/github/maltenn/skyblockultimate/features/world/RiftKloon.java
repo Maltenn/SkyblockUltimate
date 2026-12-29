@@ -101,7 +101,7 @@ public final class RiftKloon implements Feature {
         distance = context.own(values.publish(DISTANCE));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("world.rift_kloon").name("Kloon terminals")
-                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 80)).show(Show.WHEN_ACTIVE)
+                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 80)).takesTurns("world.mirror_routes", 5).show(Show.WHEN_ACTIVE)
                 .activity(COUNT, NEXT).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(3, "Red · 12 m", 0)).build()));

@@ -90,6 +90,7 @@ class SessionCardTest {
     @Test
     void forgeFinishesBetweenVisits() {
         // One ready at login, one during each visit. Only the last two need a notice.
+        game.kernel().settings().set(Setting.wholeNumber("everyday.waiting.seconds", 20, 10, 600), 60L);
         tab("Forges:", " 1) Refined Diamond: 2h 5m", " 2) Refined Mithril: 1h 5m", " 3) Golden Plate: 2h 5m 20s");
         seconds(2);
         tab();

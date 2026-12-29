@@ -94,6 +94,7 @@
   "skyblockultimate.choice.world.diana_burrows.route.planned": "Planned",
   "skyblockultimate.choice.world.diana_burrows.route.nearest": "Nearest first",
   "skyblockultimate.setting.world.diana_burrows.route_warps": "Suggest warps on the way",
+  "skyblockultimate.setting.world.diana_burrows.route_warps.desc": "Set the key Use the suggested warp in Controls. Nothing about it is on screen.",
   "skyblockultimate.setting.world.diana_burrows.route_warp_list": "Warps it may suggest, with commas",
   "skyblockultimate.setting.world.diana_burrows.route_warp_cost": "A warp counts as, blocks",
   "skyblockultimate.setting.world.diana_burrows.route_warp_cost.desc": "For Distance: what typing the command costs. Travel time measures it instead.",

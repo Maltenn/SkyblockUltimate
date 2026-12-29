@@ -198,7 +198,7 @@ guide includes optional steps for messages without a reference.
 
 ## Mayor and election
 
-Pin the Mayor and election card in `/sbu hud` to keep it visible. With `everyday.mayor.soon_minutes` (0, off) at 5 it
+Pin the Mayor and election card in `/sbu hud` to keep it visible. Its place, shared with events and reminders, is at the scoreboard's foot. With `everyday.mayor.soon_minutes` (0, off) at 5 it
 also comes up for five minutes after voting opens, during the final five minutes, for five minutes after the
 result and within five minutes of Jerry's perk changes. Hold Left Alt for details, including
 perk names, the minister's perk and the predicted special candidate and election year.
@@ -365,7 +365,7 @@ by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 ## Pause all trackers (`everyday.tracker_pause`)
 
 One key (Controls, unbound) or `/sbu tracker pause` stops every tracker that counts time and gains, and the same again
-goes on. A small card says "Trackers Paused" for as long as it lasts. It survives a warp, not a restart of the game.
+goes on. The key answers with one line. The card "Trackers Paused" is off by default (`/sbu hud`). It survives a warp, not a restart of the game.
 Lists of what you own or found (critters, Safari runs, collections) go on, also while hunting coins and shards stand still.
 
 - **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
@@ -1224,18 +1224,13 @@ One card for the first minute of a session, so that logging in is one look inste
 Waiting for you
 Auctions      3 to collect · 12.4M
 Forge             2 items ready
-Forge               3 free slots
-New mayor         Cole + Paul
-Now    Mining Fiesta, Forge 25% faster
 Composter              Empty
-Minions            ~7 of 12 full
-Open today   Fetchur, Experiments
-/warp hub
++2 more · /sbu today
 ```
 
 - **When.** After at least 30 minutes away from this profile (`away_minutes`). A warp, a crash, Limbo or a look into the lobby
-  are shorter, and somebody back from those still knows. It stands for 60 seconds on screen (`seconds`), goes on through a warp, and goes
-  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Its 60
+  are shorter, and somebody back from those still knows. It stands for 20 seconds on screen (`seconds`), goes on through a warp, and goes
+  earlier when all of it is done. In a dungeon run, Kuudra, a slayer fight or on another player's island it waits. Its
   seconds stand still in a run or fight; on a visit they run out, unless the card was not on screen yet: then it comes after the visit.
   Never on the Alpha network, and never the first time on a profile.
 - **Ready** (green): auctions to collect, Bazaar orders, Forge items, Croesus runs, a pet at Kat, shop upgrades, contest rewards, Boss
@@ -1249,14 +1244,14 @@ Open today   Fetchur, Experiments
 - **Idle:** free Forge slots, a Community Shop upgrade that can start, Kat without a pet, an empty Composter, full minions.
 - **Open today:** Fetchur, bonus commissions, Experiments, the Puzzler and faction quests, only those done in the last 14 days. The
   last three count as open again 24 hours after the last time, whatever hour they reset at.
-- At most eight lines, the most valuable first, then "+2 more". Nothing waits: no card.
+- At most three lines, the most valuable first, then "+2 more · /sbu today", which lists all. A new mayor behind them is told in one line. Nothing waits: no card.
 
 **`/sbu today`** shows it at any time and hides it again, then also with what still runs ("Before you leave": the best Forge job
 for a free slot, the next Forge item, when the Composter is empty, when the next minion is full). Put it on a key with
 `/sbu key set 1 sbu today`. With the card switched off in the HUD editor it answers in chat.
 
-The last line is the warp for the first row that has one, not while you are there already or in a place a warp would end. With
-**Do what is offered** bound it shows that key, and one press sends that one warp ([help key](#help-key)).
+With **Do what is offered** bound, the last line is the warp for the first row that has one, not while you are there already or in a place a
+warp would end. It shows that key, and one press sends that one warp ([help key](#help-key)).
 
 **One voice.** While the card waits or stands, these notices stay silent: Forge ready, shop upgrade done, Kat done, Bazaar orders
 ready, Boss Collections, Enchanted Clock ready and auction over (`api.feature.SessionCard`). What the card does not tell in the end still
@@ -3033,7 +3028,7 @@ in sacks or read raw vanilla slots.
 | `settle_ticks` | 10 | Wait 0–100 ticks for a sustained crossing. Zero warns immediately. After a low warning, reaching zero starts a fresh wait. |
 | `cooldown` | 30 | Minimum seconds between warnings of the same kind (0–600). |
 | `full_alert` | on | Use the separate full warning at zero, including with threshold 0. Off uses only the normal low warning if armed. |
-| `title`, `sound`, `hud` | all on | Switch the three-second line, sound and chip independently. |
+| `title`, `sound`, `hud` | all on | Switch the three-second line, sound and card independently. The card shows only when no slot is free. |
 | `skip_islands` | empty | Comma-separated island ids such as `garden,dungeon`. Ignores case and surrounding spaces. |
 
 ### Values and rules
@@ -3520,7 +3515,8 @@ custom heads and radial menus. Search and panels retain their existing functions
 
 ## To-do list (#627, `everyday.todos`)
 
-Keep up to 50 tasks on one card anywhere on Hypixel. The header counts completed tasks on
+Keep up to 50 tasks on one card anywhere on Hypixel. It shows in the open chat, for a moment when a task is done or added,
+and with the details key. The header counts completed tasks on
 this island. Open tasks come first. Hover for the command to tick one off. Definitions are
 shared across profiles. Progress follows the SkyBlock profile ID through renames. SAFE and
 entirely local, with no server sends.

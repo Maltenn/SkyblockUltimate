@@ -297,9 +297,9 @@ class DianaBurrowsTest {
         assertEquals(14L, values.get(ROUTE_LENGTH).orElseThrow());
         assertEquals(11L, values.get(ROUTE_SAVING).orElseThrow());
         assertEquals("castle", values.get(ROUTE_WARP).orElseThrow());
-        assertTrue(shapes().toString().contains("1 · Treasure · /warp castle"));
+        assertTrue(shapes().toString().contains("1 · Treasure"));
         assertTrue(shapes().toString().contains("2 · Treasure"));
-        assertTrue(hud().contains("/warp castle"));
+        assertFalse(shapes().toString().contains("/warp") || hud().contains("/warp"), "the warp is on a key");
         settings.set(ROUTE_WARP_LIST, "da");
         assertEquals(1, events.size());
         location("mini2B", "garden");
@@ -1270,6 +1270,7 @@ class DianaBurrowsTest {
         assertEquals("invalid", answers.getFirst().get("reason"));
         assertTrue(shapes().isEmpty());
         assertTrue(hud().contains("Use the spade"));
+        assertTrue(game.hud().happening(Id.of("world.diana_burrows")));
         assertTrue(game.session().mobs().areaRequests().isEmpty());
     }
 
@@ -1288,7 +1289,8 @@ class DianaBurrowsTest {
         game.ticks(8);
         String from = values.get(CAST_FROM).orElseThrow();
         assertNotEquals(SpadeAdvice.HERE, from);
-        assertTrue(hud().contains("/warp " + from));
+        assertTrue(hud().contains("Cast from "));
+        assertFalse(hud().contains("/warp"));
         settings.set(CAST_ADVICE, false);
         assertTrue(values.get(CAST_FROM).isEmpty());
         settings.set(CAST_ADVICE, true);
@@ -1339,6 +1341,21 @@ class DianaBurrowsTest {
         }
         settings.set(COLOR_TREASURE, " 80123456 ");
         assertEquals(0x80123456, colour());
+    }
+
+    @Test
+    void theCardRestsWhileTheMarksSayItAll() {
+        start(true);
+        var card = Id.of("world.diana_burrows");
+        treasure();
+        assertTrue(hud().contains("Treasure"), "the details key still shows it");
+        assertFalse(game.hud().happening(card));
+        settings.set(LABELS, false);
+        hud();
+        assertTrue(game.hud().happening(card), "without labels the card is all there is");
+        settings.set(LABELS, true);
+        hud();
+        assertFalse(game.hud().happening(card));
     }
 
     @Test
