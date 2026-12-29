@@ -278,6 +278,7 @@ public final class PersonalSecrets implements Feature {
         var lines = DungeonText.lines(tab);
         party = PartyRoster.size(lines);
         partySize.set((long) party);
+        run.ledger.alone(PartyRoster.alone(lines));
         var count = DungeonText.integer(lines, DungeonText.SECRETS);
         if (count.isEmpty()) {
             if (run.ledger.known()) publish();

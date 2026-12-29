@@ -293,7 +293,8 @@ public final class DungeonMap implements Feature {
             state.set(key(here.state()));
         }
         var names = values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of());
-        var picked = new RolePlanner.View(labelled, marks.players(), own, names);
+        var picked = new RolePlanner.View(labelled, marks.players(), own, names, secrets.rooms(),
+                roster.mates().stream().filter(TeamBook.Mate::self).map(TeamBook.Mate::name).findFirst().orElse(""));
         if (!picked.equals(seen)) view.set(seen = picked);
         if (options == null) options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                 settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),

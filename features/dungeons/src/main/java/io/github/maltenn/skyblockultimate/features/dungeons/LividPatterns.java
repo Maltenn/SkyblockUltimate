@@ -18,9 +18,11 @@ public final class LividPatterns {
             SPEAKER + "Impossible! How did you figure out which one I was\\b.*$",
             "[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!",
             "[BOSS] Azure Livid: Impossible! How did you figure out which one I was?");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Marc's F5 run of 2026-12-29, where the wrong ones are called "... Enderman"; OBSERVED */
     public static final TextPattern WRONG = TextPattern.of("chat.dungeon.livid_wrong",
-            SPEAKER + "(?:Wrong one!|Keep looking!).*$",
+            "^\\[BOSS] (?<name>[A-Za-z]+) (?:Livid|Enderman): (?:Wrong one!|Keep looking!|I am but a shadow\\.|I am Livid, but I'm not Livid\\.).*$",
+            "[BOSS] Arcade Enderman: Wrong one!", "[BOSS] Vendetta Enderman: I am but a shadow.",
+            "[BOSS] Scream Enderman: I am Livid, but I'm not Livid.",
             "[BOSS] Azure Livid: Wrong one!", "[BOSS] Crimson Livid: Keep looking!");
     /** Source: SkyHanni damageindicator/MobFinder.kt ("This Orb you see"); OBSERVED. "Oh my shadows!": no reference */
     public static final TextPattern INTRO = TextPattern.of("chat.dungeon.livid_intro",

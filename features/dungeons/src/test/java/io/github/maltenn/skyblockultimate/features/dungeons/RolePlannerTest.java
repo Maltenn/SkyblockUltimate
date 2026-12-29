@@ -20,8 +20,9 @@ class RolePlannerTest {
     private final Map<Integer, Edge> edges = new HashMap<>();
     private final Map<Integer, String> names = new HashMap<>();
     private final List<MapMarks.Player> mates = new ArrayList<>();
+    private final Map<Integer, MapSecrets.Count> found = new HashMap<>();
     private final RolePlanner planner = new RolePlanner();
-    private boolean key, cleared, secrets = true, enough;
+    private boolean waiting, alone, key, cleared, secrets = true, enough;
     private String doorman = "";
     private long camping = -1, now;
 
@@ -70,8 +71,8 @@ class RolePlannerTest {
     private RoleStep step(SpeedrunRole role, int own) {
         var rooms = new ArrayList<>(new LinkedHashSet<>(new TreeMap<>(tiles).values()));
         var grid = new MapDecoder(rooms, Map.copyOf(tiles), Map.copyOf(edges));
-        return planner.next(new RolePlanner.View(grid, List.copyOf(mates), own, Map.copyOf(names)),
-                new RolePlanner.Need(role, key, doorman, camping, cleared, secrets, enough), now);
+        return planner.next(new RolePlanner.View(grid, List.copyOf(mates), own, Map.copyOf(names), Map.copyOf(found), "Me"),
+                new RolePlanner.Need(role, key, doorman, camping, cleared, secrets ? 99 : 0, enough, waiting, alone), now);
     }
 
     private void done(State state, int... squares) {
@@ -281,9 +282,10 @@ class RolePlannerTest {
 
     @Test void theLastRoomIsLeftToWhoeverIsInIt() {
         open();
-        cleared = true;
         for (int tile : List.of(1, 3, 7, 9, 13, 15, 16)) done(State.GREEN, tile);
         mates.add(new MapMarks.Player(8, "Friend1", DungeonClass.TANK));
+        assertEquals("Go to Blood", at(SpeedrunRole.NEAR, 2));
+        cleared = true;
         assertEquals("", at(SpeedrunRole.NEAR, 2));
         // Beside each other in it, both clear it.
         done(State.DISCOVERED, 8);
@@ -346,5 +348,52 @@ class RolePlannerTest {
         assertEquals("", at(SpeedrunRole.NEAR, 3));
         names.clear();
         assertEquals("Secrets in the marked room", at(SpeedrunRole.NEAR, 3));
+    }
+
+    /** Marc's F5 run of 2026-12-29: nothing was said for 224 s while the mobs stood in Blood. */
+    @Test void theMobsInBloodCallThePlayerBack() {
+        open();
+        alone = waiting = true;
+        var step = step(SpeedrunRole.RUSH, 7);
+        assertEquals("Kill the mobs in Blood", step.text());
+        assertEquals(4, step.tile());
+        assertEquals("", at(SpeedrunRole.RUSH, 4), "the Blood card counts them there");
+        alone = false;
+        assertEquals("Kill the mobs in Blood", at(SpeedrunRole.CAMP, 7));
+        mates.add(new MapMarks.Player(4, "Friend1", DungeonClass.MAGE));
+        assertNotEquals("Kill the mobs in Blood", at(SpeedrunRole.CAMP, 7), "somebody is there");
+    }
+
+    /** The same run: 208 s with the key in hand, looking for one more secret. */
+    @Test void aloneARoomIsFinishedBeforeTheNextDoorButNotForever() {
+        alone = key = true;
+        done(State.WHITE, 1);
+        found.put(1, new MapSecrets.Count(2, 3));
+        assertEquals("1 secret in this room", at(SpeedrunRole.RUSH, 1));
+        for (int i = 0; i < 61; i++) at(SpeedrunRole.RUSH, 1);
+        assertEquals("Open the Wither door", at(SpeedrunRole.RUSH, 1));
+        planner.reset();
+        alone = false;
+        assertEquals("Open the Wither door", at(SpeedrunRole.RUSH, 1), "a party waits for the door");
+    }
+
+    @Test void twoInOneRoomAreSentApart() {
+        open();
+        done(State.GREEN, 1, 3);
+        mates.add(new MapMarks.Player(2, "Friend1", null));
+        int mine = step(SpeedrunRole.NEAR, 2).tile();
+        mates.set(0, new MapMarks.Player(2, "Zoe", null));
+        planner.reset();
+        assertNotEquals(mine, step(SpeedrunRole.NEAR, 2).tile(), "the names decide who takes which");
+    }
+
+    @Test void whoOnlyCrossesTheRoomDoesNotTakeIt() {
+        open();
+        done(State.GREEN, 1, 3);
+        int mine = step(SpeedrunRole.NEAR, 2).tile();
+        mates.add(new MapMarks.Player(mine, "Friend1", null));
+        assertEquals(mine, step(SpeedrunRole.NEAR, 2).tile());
+        now += 3000;
+        assertNotEquals(mine, step(SpeedrunRole.NEAR, 2).tile(), "but whoever stays has it");
     }
 }
