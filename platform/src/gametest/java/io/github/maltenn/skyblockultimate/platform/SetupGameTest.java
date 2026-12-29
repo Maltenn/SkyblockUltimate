@@ -192,7 +192,18 @@ final class SetupGameTest {
         click(tour(t -> t.optionRect("Small notices", "Card")));
         context.waitTicks(8);
         shot("notices-card-inside");
+        for (String drop : List.of("Party", "Door")) {
+            click(tour(t -> t.optionRect("New drop", drop)));
+            check.accept("setup: a new drop as " + drop, drop.toLowerCase(java.util.Locale.ROOT).equals(own(Looks.NEW_DROP)));
+            context.waitTicks(40);
+            shot("notices-drop-" + drop.toLowerCase(java.util.Locale.ROOT));
+        }
+        // The last row can be under the fold.
+        point(tour(t -> t.optionRect("New drop", "Door")));
+        context.getInput().scroll(-20);
+        context.waitTicks(3);
         click(tour(t -> t.optionRect("Best hit", "Off")));
+        check.accept("setup: the last row is reached by scrolling", "off".equals(own(Looks.BEST_HIT)));
         click(tour(t -> t.optionRect("Best hit", "Heavy")));
         context.waitTicks(16);
         shot("notices-best-hit");
