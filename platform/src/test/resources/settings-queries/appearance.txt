@@ -54,3 +54,6 @@ main menu layout > appearance.style
 holiday decorations > appearance.style
 snow on cards > appearance.style
 warp loading screen > appearance.style
+symbols only > appearance.game_ui
+icons instead of words > appearance.game_ui
+sowdust symbol > appearance.game_ui

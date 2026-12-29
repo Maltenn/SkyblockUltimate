@@ -173,7 +173,7 @@ public final class ChargeBottle implements Feature {
             if (!replacement(type, before, snapshot)) return;
             triggers.fire(Id.of("fishing.bottle_charged"), Map.of("kind", type.id()));
             if (settings.get(FULL_ALERT)) {
-                alerts.notice("minecraft:glass_bottle", type.label() + " charged", 2.5);
+                alerts.notice("THUNDER_IN_A_BOTTLE|minecraft:glass_bottle", type.label() + " charged", 2.5);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         });

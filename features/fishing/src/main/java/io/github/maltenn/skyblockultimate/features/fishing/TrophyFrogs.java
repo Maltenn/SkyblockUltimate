@@ -316,7 +316,7 @@ public final class TrophyFrogs implements Feature {
         }
         publish();
         if ((result.newFrog() || tier == TrophyTier.DIAMOND) && settings.get(NEW_FROG_ALERT)) {
-            alerts.notice("minecraft:slime_ball",
+            alerts.notice("SILVER_TROPHY_FROG_SACK|minecraft:slime_ball",
                     result.newFrog() ? "New frog: " + frog.name() : frog.name() + " " + tier, 3);
             alerts.sound(Alerts.Sound.RARE);
         }

@@ -93,7 +93,7 @@ public final class PartyCatches implements Feature {
         // A catch in another lobby is never the creature that comes into view here.
         boolean news = !here || cocoon || SameCatch.of(values).news(SameCatch.Source.PARTY, species.key(), doubled ? 2 : 1, now);
         if (here && news) {
-            alerts.notice("minecraft:nautilus_shell", text, 3);
+            alerts.notice("minecraft:prismarine_crystals", text, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         } else {
             alerts.line(text, 3);

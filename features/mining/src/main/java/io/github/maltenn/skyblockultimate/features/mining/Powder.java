@@ -35,9 +35,9 @@ public final class Powder implements Feature {
 
     /** The three powders, in the order the panel shows them. */
     public enum Type {
-        MITHRIL("Mithril", "minecraft:prismarine_crystals"),
-        GEMSTONE("Gemstone", "minecraft:amethyst_shard"),
-        GLACITE("Glacite", "minecraft:packed_ice");
+        MITHRIL("Mithril", "minecraft:lime_dye"),
+        GEMSTONE("Gemstone", "minecraft:pink_dye"),
+        GLACITE("Glacite", "minecraft:light_blue_dye");
 
         private final String label;
         private final String currency;

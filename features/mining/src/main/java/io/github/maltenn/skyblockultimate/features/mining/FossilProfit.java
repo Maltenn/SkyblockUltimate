@@ -275,7 +275,7 @@ public final class FossilProfit implements Feature {
             if (r.fossil()) {
                 triggers.fire(Id.of("mining.fossil_profit_fossil"), Map.of("fossil", r.name(), "count", r.count()));
                 if (settings.get(FOSSIL_ALERT) && !(valuable && settings.get(VALUABLE_ALERT))) {
-                    alerts.notice("minecraft:bone", r.name() + "!", 3);
+                    alerts.notice("CLAW_FOSSIL|minecraft:bone", r.name() + "!", 3);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }
@@ -283,7 +283,7 @@ public final class FossilProfit implements Feature {
                 triggers.fire(Id.of("mining.fossil_profit_valuable"),
                         Map.of("item", r.name(), "count", r.count(), "value", r.value()));
                 if (settings.get(VALUABLE_ALERT)) {
-                    alerts.notice("minecraft:bone", r.name() + "!", 3);
+                    alerts.notice("CLAW_FOSSIL|minecraft:bone", r.name() + "!", 3);
                     alerts.sound(Alerts.Sound.RARE);
                 }
             }

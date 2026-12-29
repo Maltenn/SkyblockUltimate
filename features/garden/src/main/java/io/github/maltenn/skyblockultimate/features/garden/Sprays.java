@@ -274,14 +274,14 @@ public final class Sprays implements Feature {
         var repellent = due.remove(SprayBook.REPELLENT);
         if (repellent != null) {
             if (settings.get(REPELLENT_ALERT)) {
-                alerts.notice("minecraft:glass_bottle", "Repellent ended", 2);
+                alerts.notice("PEST_REPELLENT|minecraft:glass_bottle", "Repellent ended", 2);
                 alerts.sound(Alerts.Sound.PING);
             }
             triggers.fire(Id.of("garden.repellent_ended"), Map.of("tier", repellent.material()));
         }
         if (due.isEmpty()) return;
         if (settings.get(ENDED_ALERT)) {
-            alerts.notice("minecraft:glass_bottle", "Spray ended · " + names(due), 2);
+            alerts.notice("SPRAYONATOR|minecraft:glass_bottle", "Spray ended · " + names(due), 2);
             alerts.sound(Alerts.Sound.PING);
         }
         if (settings.get(HUD)) {

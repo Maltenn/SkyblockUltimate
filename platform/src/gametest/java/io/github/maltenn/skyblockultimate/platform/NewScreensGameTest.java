@@ -103,7 +103,7 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
             context.waitTicks(20);
             String now = client(SidebarStyle::report);
-            check.accept("a line switched off is gone, its neighbour stays " + now, !now.contains("Purse") && now.contains("Copper"));
+            check.accept("a line switched off is gone, its neighbour stays " + now, !now.contains("Purse") && now.contains("Brass"));
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(c -> mod.kernel().settings().set(ScoreboardLines.LINES, saved));

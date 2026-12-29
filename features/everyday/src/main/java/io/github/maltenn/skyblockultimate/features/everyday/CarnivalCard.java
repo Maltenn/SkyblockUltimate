@@ -46,7 +46,7 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
         var live = List.copyOf(rows);
         rows.clear();
         if (expanded) {
-            if (run.tokens > 0) rows.add(Ui.row("Carnival Tokens",format(run.tokens)));
+            if (run.tokens > 0) rows.add(Ui.symbolRow("Carnival Tokens",format(run.tokens)));
             rows.add(Ui.row("Daily tickets",book.claimed == today ? "Claimed" : "Unclaimed"));
             for (var g : CarnivalGame.values()) {
                 long best = book.best.getOrDefault(g,0L);

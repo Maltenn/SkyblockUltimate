@@ -317,6 +317,10 @@ Read the last one before picking up anything the other side started.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
   Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
 
+- **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
+  `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
+  (`appearance.game_ui.symbols_only`, off by default) drops the word. Rules: [design-system.md](docs/design-system.md#icons-and-symbols-1607).
+
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
 
