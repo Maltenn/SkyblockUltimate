@@ -152,7 +152,7 @@ public final class TunnelGems implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(waypoints.onChange(this::refresh));
-        MiningTab.watch(context, "Commissions", widget -> {
+        CommissionBoard.watch(context, widget -> {
             var gems = new LinkedHashSet<Gem.Type>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
                 String name = CommissionPlaces.gem(job.commission()).orElse("");

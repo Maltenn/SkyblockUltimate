@@ -170,7 +170,7 @@ public final class CommissionRoute implements Feature {
             carried = now;
             if (!done.isEmpty()) refresh();
         });
-        MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
+        CommissionBoard.watch(context, widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
         context.scheduler().every(10, this::sample);
     }
 

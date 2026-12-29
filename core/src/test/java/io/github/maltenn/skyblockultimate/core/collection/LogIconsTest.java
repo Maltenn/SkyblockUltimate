@@ -12,11 +12,11 @@ class LogIconsTest {
     }
 
     @Test
-    void theRestGetTheClosestGameItem() {
-        assertEquals("minecraft:amethyst_shard", LogIcons.icon("SNAKE_RUNE;1", "◆ Snake Rune I"));
-        assertEquals("minecraft:lime_dye", LogIcons.icon("DYE_MATCHA", "Matcha Dye"));
-        assertEquals("minecraft:vex_spawn_egg", LogIcons.icon("SPIRIT;4", "Legendary Spirit Pet"));
+    void whatTheListLeavesOutKeepsItsOwnPicture() {
+        assertEquals("SNAKE_RUNE", LogIcons.icon("SNAKE_RUNE;1", "◆ Snake Rune I"));
+        assertEquals("DYE_MATCHA", LogIcons.icon("DYE_MATCHA", "Matcha Dye"));
+        assertEquals("PET:SPIRIT", LogIcons.icon("SPIRIT;4", "Legendary Spirit Pet"));
         assertEquals("minecraft:bone", LogIcons.icon("NEW_PET;4", "Legendary New Pet"));
-        assertEquals("minecraft:nether_star", LogIcons.icon("ESSENCE_WITHER", "Wither Essence"));
+        assertEquals("ESSENCE_WITHER", LogIcons.icon("ESSENCE_WITHER", "Wither Essence"));
     }
 }

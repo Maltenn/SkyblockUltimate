@@ -112,7 +112,7 @@ public final class CommissionTarget implements Feature {
                 draw();
             }
         });
-        MiningTab.watch(context, "Commissions", widget ->
+        CommissionBoard.watch(context, widget ->
                 update(CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))));
     }
 

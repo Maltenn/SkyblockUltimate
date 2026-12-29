@@ -287,7 +287,7 @@ public final class Goblins implements Feature {
 
     private void title(String text, Alerts.Sound sound) {
         if (settings.get(ALERTS)) {
-            alerts.notice("minecraft:gold_nugget", text, 2.5);
+            alerts.notice("GOBLIN_EGG|minecraft:gold_nugget", text, 2.5);
             alerts.sound(sound);
         }
     }

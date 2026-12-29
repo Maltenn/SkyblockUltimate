@@ -191,14 +191,14 @@ public final class RareHighlight implements Feature {
                 // A sound names nobody, so on its own it does not count as told.
                 if (title ? !same.news(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())
                         : same.known(SameCatch.Source.SIGHT, s.key(), 1, clock.instant())) return;
-                if (title) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
+                if (title) alerts.notice("minecraft:prismarine_crystals", s.name() + " nearby", 2);
                 if (settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.MOB);
             }
             case RareCreatures.Soon(Species s, long left) -> {
                 triggers.fire(Id.of("fishing.rare_despawn_soon"), Map.of("species", s.key(),
                         "name", s.name(), "seconds", left));
                 if (settings.get(DESPAWN_ALERT)) {
-                    alerts.notice("minecraft:nautilus_shell", s.name() + " despawns soon", 2);
+                    alerts.notice("minecraft:prismarine_crystals", s.name() + " despawns soon", 2);
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }

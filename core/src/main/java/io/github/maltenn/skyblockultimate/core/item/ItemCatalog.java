@@ -405,9 +405,9 @@ public final class ItemCatalog {
         return Optional.ofNullable(items.get(skyblockId.toUpperCase(Locale.ROOT)));
     }
 
-    /** {@link #appearance}, else a stand-in for the kinds of key the list leaves out: essence, shards, {@code INK_SACK:15}. */
+    /** {@link #appearance}, else {@link Pictures}, else a stand-in for a kind of key the list leaves out ({@code INK_SACK:15}). */
     public Optional<ItemAppearance> picture(String key) {
-        return appearance(key).or(() -> ItemStandIns.missing(key).map(ItemAppearance::of));
+        return appearance(key).or(() -> Pictures.of(key)).or(() -> ItemStandIns.missing(key).map(ItemAppearance::of));
     }
 
     boolean flag(String skyblockId, int bit) {

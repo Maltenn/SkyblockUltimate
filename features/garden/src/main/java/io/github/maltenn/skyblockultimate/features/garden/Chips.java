@@ -123,7 +123,7 @@ public final class Chips implements Feature {
         var rows = new ArrayList<Element>();
         if (chip.price().isPresent()) {
             long price = chip.price().getAsLong();
-            rows.add(Ui.row("Level " + (chip.level() + 1), GardenHud.compact(price) + " Sowdust",
+            rows.add(Ui.costRow("Level " + (chip.level() + 1), GardenHud.compact(price), "Sowdust",
                     affordable(chip) ? Tone.SUCCESS : Tone.NEUTRAL));
             var balance = values.get(SkyblockValues.SOWDUST);
             long missing = balance.map(n -> price - n).orElse(0L);
@@ -138,8 +138,8 @@ public final class Chips implements Feature {
             coins(chip).ifPresent(n -> rows.add(Ui.row("Bazaar", most(chip) + n)));
             String shop = chip.shop(chip.copies());
             if (!shop.isEmpty()) rows.add(Ui.row(shop.endsWith("Brass") ? "SkyMart" : "Anita", most(chip) + shop));
-            if (chip.capped()) rows.add(Ui.row("Then to level " + (chip.cap() + 5),
-                    GardenHud.compact(chip.sowdustAfterCap()) + " Sowdust"));
+            if (chip.capped()) rows.add(Ui.costRow("Then to level " + (chip.cap() + 5),
+                    GardenHud.compact(chip.sowdustAfterCap()), "Sowdust", Tone.NEUTRAL));
         }
         return rows.isEmpty() ? Element.EMPTY : Ui.card(chip.name(), rows.toArray(Element[]::new));
     }

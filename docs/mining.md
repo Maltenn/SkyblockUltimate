@@ -420,6 +420,22 @@ A line leads to the first stop around walls, filled dots over ground you have wa
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. In the Tunnels a line to your
 [chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival, with `markers` off and while [another guide](combat-fishing.md#one-line-at-a-time) leads.
 
+### The next commission at once
+
+The tab list only changes every three seconds (measured in our recordings). So `CommissionBoard` lets two quicker sources go
+before it, for the route, the targets, the gem veins, the Mining card and the calls:
+
+- **Done:** the line `… Commission Complete!` ends a commission in that tick, and its stop goes.
+- **Next:** the Commissions menu (King, emissary, Royal Pigeon or Queen Mismyla) shows the new one in place of the one you
+  claimed. The route leads there while the menu is still open; you need not point at the book.
+- **Backup:** what the two say holds until the tab list says the same, for 6 seconds at most. Then the tab list counts.
+
+A menu page without one name in common with your commissions is another island's page and changes nothing, and neither does one with
+a book we do not understand or with one missing. The Commissions widget still has to be on in `/tab`.
+
+The lore of a book is known from other mods and the wiki, not from a recording of ours: intro, name, task, `Rewards`, `Progress`
+and the percent. Not checked live: whether the menu fills the claimed place in the same menu or opens a new one (both work).
+
 ### Veins that run out
 
 In the Glacite Tunnels the route only leads to veins that still have something (`VeinStock`, shared with

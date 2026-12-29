@@ -66,10 +66,10 @@ public final class AnitaPlan implements Feature {
     private static Element card(Rest rest, Prices prices, Values values) {
         var rows = new ArrayList<Element>();
         var have = values.get(GOLD);
-        rows.add(Ui.row("Gold medals", have.map(n -> String.format(Locale.ROOT, "%,d/", n)).orElse("")
+        rows.add(Ui.symbolRow("Gold medals", have.map(n -> String.format(Locale.ROOT, "%,d/", n)).orElse("")
                 + String.format(Locale.ROOT, "%,d", rest.gold),
                 have.orElse(0L) >= rest.gold ? Tone.SUCCESS : Tone.NEUTRAL));
-        rows.add(Ui.row("Jacob's Tickets", String.format(Locale.ROOT, "%,d", rest.tickets)));
+        rows.add(Ui.symbolRow("Jacob's Tickets", String.format(Locale.ROOT, "%,d", rest.tickets)));
         var price = ticket(prices);
         if (price.orElse(0) > 0) rows.add(Ui.row("Tickets cost", "~"
                 + GardenHud.compact(Math.round(price.getAsDouble() * rest.tickets))));

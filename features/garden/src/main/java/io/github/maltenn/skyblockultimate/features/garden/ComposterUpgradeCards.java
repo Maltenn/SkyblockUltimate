@@ -123,7 +123,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
         }
         if (r.brass() > 0) {
             String extra = r.brassCoins().isPresent() ? " · " + coins(r.brassCoins().getAsDouble()) : "";
-            rows.add(Ui.row("Brass", brass(balance, r.brass()) + extra,
+            rows.add(Ui.symbolRow("Brass", brass(balance, r.brass()) + extra,
                     balance.orElse(r.brass()) < r.brass() ? Tone.WARNING : Tone.NEUTRAL));
         }
         rows.add(Ui.row("Total", r.total().isPresent() ? cost(r) : status(r), tone(r)));
@@ -180,6 +180,6 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Func
         return Ui.card(Ui.row("Next upgrade", name.get() + " " + values.get(LEVEL).orElse(0L)),
                 Ui.row("Pays back in", time(values.get(PAYBACK).orElse(0L))),
                 Ui.row("Cost", coins(values.get(COST).orElse(0d))),
-                Ui.row("Brass", brass(values.get(SkyblockValues.BRASS), values.get(BRASS).orElse(0L))));
+                Ui.symbolRow("Brass", brass(values.get(SkyblockValues.BRASS), values.get(BRASS).orElse(0L))));
     }
 }

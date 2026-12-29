@@ -202,7 +202,7 @@ public final class Scatha implements Feature {
             counts();
             typed(kind.id());
             if (settings.get(TYPE_ALERT)) {
-                alerts.notice("minecraft:stone", kind.title(), 2.5);
+                alerts.notice("PET:SCATHA", kind.title(), 2.5);
                 if (kind == WormKind.SCATHA) alerts.sound(Alerts.Sound.MOB);
             }
         });
@@ -249,7 +249,7 @@ public final class Scatha implements Feature {
         String word = rarity == null ? "unknown" : rarity.name().toLowerCase(Locale.ROOT);
         if (rarity != null) tracker.add("pets_" + word, pending.count());
         scathaLastPet.set(word);
-        if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : MiningTab.titleCase(rarity.name()) + " Scatha Pet!", 4);
+        if (settings.get(PET_TITLE)) alerts.notice("PET:SCATHA", rarity == null ? "Scatha Pet!" : MiningTab.titleCase(rarity.name()) + " Scatha Pet!", 4);
         triggers.fire(Id.of("mining.scatha_pet"), Map.of("rarity", word, "magic_find", pending.magicFind(),
                 "scathas_before", pending.before()));
     }
@@ -264,7 +264,7 @@ public final class Scatha implements Feature {
             notified = true;
             triggers.fire(Id.of("mining.worm_ready"), Map.of());
             if (settings.get(READY_ALERT)) {
-                alerts.notice("minecraft:stone", "Next worm can spawn", 1.5);
+                alerts.notice("PET:SCATHA", "Next worm can spawn", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         }

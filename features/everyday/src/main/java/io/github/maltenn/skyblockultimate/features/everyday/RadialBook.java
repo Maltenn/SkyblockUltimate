@@ -45,14 +45,14 @@ final class RadialBook {
 
     RadialBook(String saved) {
         if (saved.isBlank()) {
-            entries.add(new Entry("island", "Island", "minecraft:oak_sapling", "is", null, List.of("private_island")));
-            add("hub", "Hub", "compass", "hub");
-            add("garden", "Garden", "wheat", "warp garden");
-            add("storage", "Storage", "ender_chest", "storage");
-            add("pets", "Pets", "bone", "pets");
-            add("wardrobe", "Wardrobe", "leather_chestplate", "wardrobe");
-            add("sacks", "Sacks", "bundle", "sacks");
-            add("bz", "Bazaar", "emerald", "bz");
+            entries.add(new Entry("island", "Island", "minecraft:grass_block", "is", null, List.of("private_island")));
+            add("hub", "Hub", "HUB_PORTAL|minecraft:compass", "hub");
+            add("garden", "Garden", "minecraft:sunflower", "warp garden");
+            add("storage", "Storage", "minecraft:chest", "storage");
+            add("pets", "Pets", "minecraft:bone", "pets");
+            add("wardrobe", "Wardrobe", "minecraft:leather_chestplate", "wardrobe");
+            add("sacks", "Sacks", "MENU_SACKS", "sacks");
+            add("bz", "Bazaar", "minecraft:emerald", "bz");
         } else {
             try {
                 parse(saved, ignored -> Optional.empty());
@@ -63,7 +63,7 @@ final class RadialBook {
     }
 
     private void add(String id, String label, String icon, String command) {
-        entries.add(new Entry(id, label, "minecraft:" + icon, command, null, null));
+        entries.add(new Entry(id, label, icon, command, null, null));
     }
 
     void append(Entry entry) {

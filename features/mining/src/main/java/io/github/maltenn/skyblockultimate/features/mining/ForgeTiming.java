@@ -122,7 +122,7 @@ public final class ForgeTiming implements Feature {
             if (said("last", (now.getEpochSecond() + left + 1800) / 3600)) return;
             // Mayor and minister sit out one election, but Diaz's Long Term Investment lets the minister stand again.
             boolean again = office && leader(data).filter(ForgeTiming::molten).isPresent();
-            alerts.notice("minecraft:anvil", "Forge bonus " + (again ? "may end in " : "ends in ") + time(left)
+            alerts.notice("minecraft:furnace", "Forge bonus " + (again ? "may end in " : "ends in ") + time(left)
                     + " · " + open
                     + (open == 1 ? " slot open" : " slots open"), 5);
             triggers.fire(Id.of("mining.forge_bonus_ending"), Map.of("seconds", left, "slots", open));

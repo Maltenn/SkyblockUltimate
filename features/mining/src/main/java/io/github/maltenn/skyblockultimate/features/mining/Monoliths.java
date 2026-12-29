@@ -295,7 +295,7 @@ public final class Monoliths implements Feature {
             if (known > 0) rows.add(Ui.row("Checked", checked + "/" + known, Tone.NEUTRAL));
             if (details) {
                 if (finds > 0) rows.add(Ui.row("Found", Long.toString(finds), Tone.NEUTRAL));
-                if (coins > 0) rows.add(Ui.row("Coins", MiningTab.compact(coins), Tone.NEUTRAL));
+                if (coins > 0) rows.add(Ui.symbolRow("Coins", MiningTab.compact(coins), Tone.NEUTRAL));
                 if (powder > 0) rows.add(Ui.row("Powder", MiningTab.compact(powder), Tone.NEUTRAL));
             }
             return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);

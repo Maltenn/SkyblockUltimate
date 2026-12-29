@@ -109,7 +109,7 @@ public final class Visitors implements Feature {
                     }
                 }
                 if (settings.get(FULL_ALERT) && isFull && !wasFull) {
-                    alerts.notice("minecraft:emerald", "Visitor queue full", 2);
+                    alerts.notice("minecraft:writable_book", "Visitor queue full", 2);
                     alerts.sound(Alerts.Sound.BELL);
                 }
             }

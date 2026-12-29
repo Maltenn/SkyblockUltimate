@@ -28,8 +28,25 @@ public record Board(String title, String place, String icon, String when, int ti
         boolean gap();
     }
 
-    /** A word and its value ("Purse", "1,240,500"). {@code icon} may be null. */
-    public record Value(String label, String value, int argb, String icon, boolean gap) implements Row {
+    /**
+     * A word and its value ("Purse", "1,240,500").
+     *
+     * @param icon its picture, or null
+     * @param wordless only the picture stands for the word ("Symbols without words"); never without a picture
+     */
+    public record Value(String label, String value, int argb, String icon, boolean gap, boolean wordless) implements Row {
+        public Value {
+            wordless &= icon != null;
+        }
+
+        public Value(String label, String value, int argb, String icon, boolean gap) {
+            this(label, value, argb, icon, gap, false);
+        }
+
+        /** The word as it is drawn: empty where the picture says it. */
+        String word() {
+            return wordless ? "" : label;
+        }
     }
 
     /** A word over the lines after it ("Objective"), with the server's arrow, or null, at its right. */

@@ -153,7 +153,7 @@ public final class MobyDuck implements Feature {
         if (!evolved) return;
         triggers.fire(Id.of("fishing.moby_duck_evolved"), Map.of("held", before.held()));
         if (settings.get(EVOLVED_ALERT)) {
-            alerts.notice("minecraft:cod", "Moby-Duck evolved", 2);
+            alerts.notice("MOBY_DUCK_COLLECTOR_EDITION|minecraft:cod", "Moby-Duck evolved", 2);
             alerts.sound(Alerts.Sound.LEVEL_UP);
         }
     }

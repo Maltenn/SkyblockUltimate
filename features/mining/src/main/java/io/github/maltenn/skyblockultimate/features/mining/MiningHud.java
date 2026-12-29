@@ -474,9 +474,9 @@ public final class MiningHud implements Feature {
             values.get(type.amount()).ifPresent(amount -> {
                 long rate = values.get(type.perHour()).orElse(0L);
                 rows.add(rate > 0
-                        ? Ui.row(type.label() + " Powder", Span.of(MiningTab.compact(amount), ThemeTokens.TEXT),
+                        ? Ui.itemRow(type.icon(), type.label() + " Powder", Span.of(MiningTab.compact(amount), ThemeTokens.TEXT),
                                 Span.of(" · +" + MiningTab.compact(rate) + "/h", ThemeTokens.HUD_LABEL))
-                        : Ui.row(type.label() + " Powder", MiningTab.compact(amount)));
+                        : Ui.itemRow(type.icon(), type.label() + " Powder", MiningTab.compact(amount)));
             });
         }
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))

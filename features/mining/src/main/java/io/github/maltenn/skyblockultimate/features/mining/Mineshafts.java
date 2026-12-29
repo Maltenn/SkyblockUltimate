@@ -279,7 +279,7 @@ public final class Mineshafts implements Feature {
         boolean wanted = Arrays.stream(settings.get(KIND_ALERT).split(",")).map(String::strip)
                 .anyMatch(word -> !word.isEmpty() && name.regionMatches(true, 0, word, 0, word.length()));
         if (wanted) {
-            alerts.notice("minecraft:minecart", name + " shaft", 3);
+            alerts.notice("minecraft:iron_pickaxe", name + " shaft", 3);
             alerts.sound(Alerts.Sound.RARE);
         }
         offerEnd = clock.millis() + settings.get(CAVE_IN_SECONDS) * 1000;
@@ -391,7 +391,7 @@ public final class Mineshafts implements Feature {
                 highest = crossed;
                 triggers.fire(PITY.id(), Map.of("progress", s.progress(), "max", s.max(), "percent", s.percent()));
                 if (settings.get(PITY_ALERT)) {
-                    alerts.notice("minecraft:minecart", "Shaft pity " + crossed + "%", 1.5);
+                    alerts.notice("minecraft:iron_pickaxe", "Shaft pity " + crossed + "%", 1.5);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }

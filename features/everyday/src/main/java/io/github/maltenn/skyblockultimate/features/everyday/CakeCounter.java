@@ -144,7 +144,7 @@ public final class CakeCounter implements Feature {
         context.service(Triggers.class).fire(SOUL_FOUND, Map.of());
         if (!settings.get(SOUL)) return;
         var alerts = context.service(Alerts.class);
-        alerts.notice("minecraft:cake", "Cake Soul found", 4);
+        alerts.notice("CAKE_SOUL|minecraft:cake", "Cake Soul found", 4);
         alerts.sound(Alerts.Sound.RARE);
     }
 }

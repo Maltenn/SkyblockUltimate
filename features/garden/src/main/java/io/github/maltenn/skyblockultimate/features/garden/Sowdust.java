@@ -109,7 +109,7 @@ public final class Sowdust implements Feature {
             session.below = 0;
             triggers.fire(REACHED, Map.of("goal", goal, "balance", reading.amount()));
             if (!settings.get(GOAL_ALERT)) return;
-            alerts.notice("minecraft:wheat_seeds", "Sowdust goal reached · " + GardenHud.compact(goal), 3);
+            alerts.notice(Ui.SOWDUST, "Sowdust goal reached · " + GardenHud.compact(goal), 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -137,7 +137,7 @@ public final class Sowdust implements Feature {
         var hourly = values.get(PER_HOUR);
         var missing = values.get(GOAL_LEFT);
         if (hourly.isEmpty() && missing.isEmpty()) return;
-        values.get(SkyblockValues.SOWDUST).ifPresent(n -> lines.add(Ui.row("Sowdust", GardenHud.compact(n)
+        values.get(SkyblockValues.SOWDUST).ifPresent(n -> lines.add(Ui.symbolRow("Sowdust", GardenHud.compact(n)
                 + hourly.map(h -> " · " + GardenHud.compact(h) + "/h").orElse(""))));
         missing.ifPresent(n -> lines.add(Ui.row("Sowdust goal", GardenHud.compact(n) + " left"
                 + values.get(GOAL_ETA).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))).orElse(""))));

@@ -295,7 +295,7 @@ public final class NucleusProfit implements Feature {
             if (reward.value() <= settings.get(VALUABLE)) continue;
             triggers.fire(Id.of(ID + "_valuable"), Map.of("item", reward.name(), "count", reward.count(), "value", reward.value()));
             if (settings.get(VALUABLE_ALERT)) {
-                alerts.notice("minecraft:amethyst_shard", reward.name() + "!", 3);
+                alerts.notice("JADE_CRYSTAL|minecraft:end_crystal", reward.name() + "!", 3);
                 alerts.sound(Alerts.Sound.RARE);
             }
         }

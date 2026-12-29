@@ -209,7 +209,7 @@ public final class CreatureRoutes implements Feature {
             triggers.fire(AGAIN, Map.of("destination", name));
             return;
         }
-        alerts.notice("minecraft:nautilus_shell", "Nessie · goes to " + name, 4);
+        alerts.notice("minecraft:prismarine_crystals", "Nessie · goes to " + name, 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(SHARE)) offers.set(new ShareOffers.Offer("nessie" + change.id(), "Nessie",
                 ShareOffers.Channel.PARTY, "Nessie is swimming to the " + name, 60_000, true));
@@ -218,7 +218,7 @@ public final class CreatureRoutes implements Feature {
 
     private void warn(PuddleRide.Warning warning) {
         String text = warning.source().equals("landing") ? "loot in 13s" : "lands soon";
-        alerts.notice("minecraft:lily_pad", "Puddle Jumper · " + text, 3);
+        alerts.notice("PUDDLE_JUMPER_HOOK|minecraft:lily_pad", "Puddle Jumper · " + text, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         triggers.fire(SOON, Map.of("seconds", warning.seconds(), "source", warning.source()));
     }
