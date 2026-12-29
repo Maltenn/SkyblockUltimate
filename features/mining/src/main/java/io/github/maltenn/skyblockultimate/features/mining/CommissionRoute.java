@@ -37,12 +37,15 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "mining.commission_route", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS})
 public final class CommissionRoute implements Feature {
     private static final String ID = "mining.commission_route";
     private static final String RETURN = "Hand in";
+    /** What the names of the Tunnels' veins begin with. */
+    private static final String VEINS = "Glacite ";
     /** Emissaries take commissions from Milestone I on (docs/game/guides/commissions.md). */
     private static final int EMISSARIES_AFTER = 5;
     public static final ValueKey<String> ROUTE = ValueKey.of(ID, String.class);
@@ -77,6 +80,7 @@ public final class CommissionRoute implements Feature {
     private InstantSource clock;
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
+    private ShortestWalk walk;
     private GuideLines.Line ground;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
@@ -98,10 +102,15 @@ public final class CommissionRoute implements Feature {
     private boolean carried;
     private Vec3 origin;
     private boolean arrived;
+    /** {@link VeinStock#changes} at the last plan. */
+    private long stock;
+    /** Planned by straight distance only, because another guide led. */
+    private boolean unmeasured;
     private long lastDistance = -1;
 
     @Override
     public void activate(FeatureContext context) {
+        VeinStock.READING.join(context);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
@@ -113,8 +122,13 @@ public final class CommissionRoute implements Feature {
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.HELPERS);
         trail = context.service(WalkedPaths.class).trail();
+        walk = new ShortestWalk(context.service(WalkedPaths.class));
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
-                GuideLines.Rank.TASK, () -> lead(feet())));
+                GuideLines.Rank.TASK, () -> {
+                    // Now ways may be asked for: the shortest walk may begin elsewhere.
+                    if (unmeasured && !ground.waits()) refresh();
+                    else lead(feet());
+                }));
         values = context.service(Values.class);
         route = context.own(values.publish(ROUTE));
         next = context.own(values.publish(NEXT));
@@ -245,6 +259,11 @@ public final class CommissionRoute implements Feature {
             }
         }
         if (open.isEmpty() && done.isEmpty()) return;
+        var veins = VeinStock.READING.running(values).orElse(null);
+        if (veins != null) {
+            if (!plan.isEmpty()) material(plan.getFirst().place()).ifPresent(m -> veins.check(m, plan.getFirst().pos()));
+            changed |= veins.changes() != stock || unmeasured && !ground.waits();
+        }
         if (changed || origin == null || origin.distanceTo(p) > 16) refresh();
         else {
             approach(p);
@@ -259,7 +278,7 @@ public final class CommissionRoute implements Feature {
         var next = wanted && !waits && !arrived ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
         // While another guide leads it stays settled which of the two, the gem veins or this one, is back afterwards.
         boolean ours = !plan.isEmpty() && !(next.isEmpty()
-                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith("Glacite "));
+                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith(VEINS));
         if (!waits || plan.isEmpty()) leads.set(ours);
         // At the stop the line stays ours: a few steps out of it and back bring no other one.
         if (!wanted || !ours) ground.rest();
@@ -303,8 +322,33 @@ public final class CommissionRoute implements Feature {
                 .ifPresentOrElse(d -> handInDistance.set(Math.round(d)), handInDistance::clear);
     }
 
+    private static Optional<String> material(String place) {
+        return place.startsWith(VEINS) ? Optional.of(place.substring(VEINS.length())) : Optional.empty();
+    }
+
+    /** Where to go for this place now: in the Tunnels only veins with something left. */
+    private List<Spot> spots(String name) {
+        List<Spot> all = places.spots(name);
+        var veins = VeinStock.READING.running(values).orElse(null);
+        String material = material(name).orElse(null);
+        if (veins == null || material == null || all.isEmpty()) return all;
+        // A place the player set stands for the vein they like, not for the only one.
+        if (all.stream().allMatch(s -> veins.out(material, s.pos()))) all = places.withBundled(name);
+        Vec3 goal = plan.stream().filter(s -> s.place().equals(name)).map(Stop::pos).findFirst().orElse(null);
+        List<Spot> worth = veins.worth(material, all, Spot::pos, goal);
+        Vec3 here = veins.here(material).orElse(null);
+        if (here == null || worth.stream().anyMatch(s -> s.pos().distanceTo(here) <= settings.get(RADIUS))) {
+            // While another guide leads nobody asks for ways.
+            unmeasured = ground.waits();
+            return origin == null || unmeasured ? worth : walk.of(worth, Spot::pos, origin, goal);
+        }
+        // Busy at a vein no list knows.
+        return List.of(new Spot(here, CommissionPlaces.Source.LEARNED));
+    }
+
     private void plan() {
         origin = feet();
+        stock = VeinStock.READING.running(values).map(VeinStock::changes).orElse(0L);
         List<Need> needs = new ArrayList<>();
         Map<String, List<String>> gaps = new LinkedHashMap<>();
         long unplaced = 0;
@@ -312,7 +356,7 @@ public final class CommissionRoute implements Feature {
             var names = CommissionPlaces.placesFor(target, island);
             if (names.isEmpty()) unplaced++;
             for (String name : names) {
-                var spots = places.spots(name);
+                var spots = spots(name);
                 if (spots.isEmpty()) {
                     gaps.computeIfAbsent(name, ignored -> new ArrayList<>()).add(target.commission());
                 } else {

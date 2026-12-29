@@ -34,6 +34,15 @@ public interface VisibleBlocks {
      * Empty without a player or when unavailable. */
     default List<VisibleBlock> near(Set<String> blockIds, int radius) { return List.of(); }
 
+    /**
+     * How many of these blocks around a place have a clear line from the eyes to an open side, counted up to
+     * {@code enough} (clamped to 1..64). Middle to middle within {@code radius} blocks (clamped to 1..12). Empty when it
+     * cannot be told: without a player or service, where the server does not show the place, or when the look was cut
+     * short before enough were found. It never says that something is hidden.
+     */
+    @Experimental
+    default OptionalInt inSight(Set<String> blockIds, Vec3 middle, int radius, int enough) { return OptionalInt.empty(); }
+
     /** First collision along the look from the eyes raised by 0..1 blocks, reach clamped
      * to 1..24. Ignores fluids. Empty on a miss or without a player or service. */
     default Optional<TargetBlock> aimed(double raise, int reach) { return Optional.empty(); }

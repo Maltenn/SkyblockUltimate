@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Optional;
+import java.util.OptionalInt;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,12 +21,27 @@ final class VisibleCube {
     private VisibleCube() {}
 
     static List<VisibleBlock> read(Vec3 eye, int radius, Lookup lookup, Predicate<Vec3> clear) {
-        int r = Math.clamp(radius, 1, 8);
+        var result = new ArrayList<VisibleBlock>();
+        scan(eye, eye, Math.clamp(radius, 1, 8), 200, lookup, clear, result);
+        return List.copyOf(result);
+    }
+
+    /** Up to {@code enough} blocks in view around a place. Empty when the rays ran out before that. */
+    static OptionalInt inSight(Vec3 eye, Vec3 middle, int radius, int enough, Lookup lookup, Predicate<Vec3> clear) {
+        var result = new ArrayList<VisibleBlock>();
+        int most = Math.clamp(enough, 1, 64);
+        boolean whole = scan(eye, middle, Math.clamp(radius, 1, 12), most, lookup, clear, result);
+        return whole || result.size() == most ? OptionalInt.of(result.size()) : OptionalInt.empty();
+    }
+
+    /** False when it ended before every candidate was looked at. */
+    private static boolean scan(Vec3 eye, Vec3 middle, int r, int most, Lookup lookup, Predicate<Vec3> clear,
+                                List<VisibleBlock> result) {
         int width = 2 * r + 3;
         int plane = width * width;
-        int x0 = (int) Math.floor(eye.x()) - r - 1;
-        int y0 = (int) Math.floor(eye.y()) - r - 1;
-        int z0 = (int) Math.floor(eye.z()) - r - 1;
+        int x0 = (int) Math.floor(middle.x()) - r - 1;
+        int y0 = (int) Math.floor(middle.y()) - r - 1;
+        int z0 = (int) Math.floor(middle.z()) - r - 1;
         Cell[] cells = new Cell[width * plane];
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < width; z++) {
@@ -40,7 +56,7 @@ final class VisibleCube {
             if (cells[i].match() == null) continue;
             Vec3 center = new Vec3(x0 + i / plane + .5, y0 + i % width + .5, z0 + i / width % width + .5);
             double distance = center.distanceTo(eye);
-            if (distance > r) continue; // also excludes the entire border
+            if (center.distanceTo(middle) > r) continue; // also excludes the entire border
             int faces = 0;
             for (int f = 0; f < SIDES.length; f++) {
                 int[] d = SIDES[f];
@@ -51,21 +67,20 @@ final class VisibleCube {
             if (faces != 0) candidates.add(new Candidate(i, center, distance, faces));
         }
         candidates.sort(Comparator.comparingDouble(Candidate::distance));
-        var result = new ArrayList<VisibleBlock>();
         int rays = 0;
         for (var candidate : candidates) {
             for (int f = 0; f < SIDES.length; f++) {
                 if ((candidate.faces() & (1 << f)) == 0) continue;
-                if (rays == 400) return List.copyOf(result);
+                if (rays == 400) return false;
                 rays++;
                 int[] d = SIDES[f];
                 if (!clear.test(candidate.center().add(.51 * d[0], .51 * d[1], .51 * d[2]))) continue;
                 result.add(count(cells, candidate, width));
-                if (result.size() == 200) return List.copyOf(result);
+                if (result.size() == most) return false;
                 break;
             }
         }
-        return List.copyOf(result);
+        return true;
     }
 
     /** Tests open faces nearest first. After 400 rays the pass ends, so farther blocks
