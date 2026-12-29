@@ -359,6 +359,9 @@ after sign-in.
     options only, no class path, jar or `-Xmx`), game folder, and "Repair files" (runs the install
     again, which re-checks every file's hash and re-downloads what is wrong). A launcher auto-update
     switch waits for the updater key (#144).
+    In own mode, Mojang's `default-user-jvm` options come before the player's Java arguments.
+    Choosing a collector skips Mojang's collector and its tuning. The Memory slider sets the
+    heap limit (`-Xmx`) in place of Mojang's automatic sizing.
   No Fabric version, game log or source link on the page (Marc: players need none of them); the
   "not affiliated" line is small, bottom right. `--fullscreen` is an old Minecraft option not yet
   checked on 26.4; an unknown option is ignored by the game.
