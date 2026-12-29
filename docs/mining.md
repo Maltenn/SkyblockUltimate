@@ -47,7 +47,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.monolith` | Dwarven Mines outside Glacite | Dark Monoliths learns spots on sight or confirmed collection, checks them and suggests the nearest unchecked spot |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
-| `mining.quiet` | Crystal Hollows, Glacite Mineshafts | Optional heat, Metal Detector and Organ Donor sound filters |
+| `mining.quiet` | Crystal Hollows | Optional heat and Metal Detector sound filters |
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
@@ -72,7 +72,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.hollows_pass` | every island | [Crystal Hollows pass](#crystal-hollows-pass-mininghollows_pass): time left, a warning before it ends, the way to Gwendolyn |
 | `mining.cold` | Dwarven Mines, mineshafts and the Critter Safari | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
-| `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
+| `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder, places where a corpse can lie and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. The card counts down and ends with Ready; `ready_alert` adds a small line without a sound (off by default) |
@@ -674,13 +674,36 @@ MineshaftWaypointManager. A placed `minecraft:ladder` within three horizontal bl
 confirms the column. The check follows the lowest block seen there as you descend.
 Both markers show distance and hide within eight blocks.
 
-An unnamed, visible stand must wear a known helmet and pass two consecutive line-of-sight
-reads before its corpse gets a marker. A right click on it finds it at once, and the loot that follows is
-counted for the clicked corpse, not the nearest one. Looting it also establishes discovery. Only then can
-a marker show through walls. Blue Lapis is free. Gold Umber, gray Tungsten and aqua Vanguard
-carry a key hint. The loot header selects the nearest matching type within six blocks.
+An unnamed, visible stand must wear a known helmet and be in sight in two reads in a row before its corpse gets a marker.
+In sight means that a part of its body has nothing solid between it and your eyes. Ice, glass and the two blocks the stand is
+sunk into do not count (`StandSight`, also behind `WornItem.inSight`). Until 2026-12-29 this was the game's own line of sight, which goes to the eyes
+alone and stops at ice: most corpses lie in ice or in the ground, so they were marked late or never. The box is the block the corpse
+lies in, one above its stand, at the exact position. It used to be rounded, half a block off to two sides.
+A right click on a corpse finds it at once, and the loot that follows is counted for the clicked corpse, not the nearest one.
+Looting also establishes discovery. Only then can a marker show through walls. Blue Lapis is free. Gold Umber, gray Tungsten and
+aqua Vanguard carry a key hint. The loot header selects the nearest matching type within six blocks.
 If Frozen Corpses shows more looted for that type, only a single remaining seen candidate
 can inherit the check. Tab rows alone never reveal positions.
+
+**Where a corpse can lie** (`places`, on). A corpse always lies in one of up to seven fixed places of its layout. On arrival each
+gets a gray **Corpse?**, from `corpse_places.csv`: 129 places in 29 of the 34 layouts, from SkyHanni-REPO's open pull request 759 and
+meowdding-repo (both MIT, `tools/mining/build_corpses.py`). 139 of 144 corpses another player's log named lay on one to the block, the
+other five one block higher or lower (a stand can stand at part of a block). The two corpses of one of our own shafts lay on places too. Topaz 2, Sapphire 2, Amethyst 2, Amber 2 and Jade 2 have none yet. A corpse you see anywhere
+else is remembered for that layout (`learned`). A place goes when
+
+- a corpse you have seen lies there,
+- you looked at it from within 32 blocks for a second and nobody lay there (`VisibleBlocks.figureInSight`, the same test as above),
+- the Organ Donor accessories were silent for 2.5 seconds while you stayed within 16 blocks, after they were heard in this shaft,
+- as many corpses are found as the tab list names. One more in the list (Dead Man's Chest) brings the empty ones back.
+
+A corpse behind a wall never changes these labels: the mod knows of its stand but does not use it, because Hypixel forbids showing
+what the game hides. The list of places is the same for everybody.
+
+**The Organ Donor ding** is `block.note_block.harp` at the player, higher the closer the nearest unlooted corpse is:
+20 × √(2 − pitch) − 0.4 blocks. ShaftUtils (CC0) measured it over 1,143 dings, half within 0.4 blocks, 90% within 1.4. Two notes from
+different spots that fit one place, and no other as well, mark it **Corpse here**. A corpse you have seen already explains
+the notes first. Where no place fits, six notes from different spots give **Corpse, about here**, unless two places would do (`CorpseDing`). The ding itself is muted by default (Marc, 2026-12-29) and heard by the mod all the
+same: `ding` turns the sound on. Only a harp note within 8 blocks of you with a pitch of 0.9 to 2 is muted.
 
 Each matching widget row counts toward the total, including unfamiliar types. A positive
 count of corpses not found appears above the distant Exit while corpse markers are enabled. The last
@@ -689,8 +712,8 @@ live sighting can show one four-second line with the remaining loot count. The h
 flag for the latest sidebar server ID. Restoring that ID is silent, including after a restart.
 Without a server ID, discoveries stay in memory until identification.
 
-Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `through_walls`, `exit`, `ladder` and
-`all_found_line` default on. Set `looted` to `dim` (gray check with normal occlusion),
+Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `places`, `through_walls`, `exit`, `ladder` and
+`all_found_line` default on, `ding` off. Set `looted` to `dim` (gray check with normal occlusion),
 `show` (full marker with check) or `hide`. No card and no chat posts.
 
 In a party, a corpse you just found waits 30 seconds on the **Share key** as
@@ -699,7 +722,7 @@ nothing shows while no Share key is bound (`share`, on).
 
 Values under `mining.mineshaft_` include `corpses_found`, `corpses_looted`, `corpses_total`
 (widget required), `corpses_left` (zero when all found, absent for unknown or inconsistent totals), `corpse_next` and `corpse_distance`
-(nearest seen unlooted), `exit_distance` and `ladder_confirmed`. Triggers are
+(nearest seen unlooted), `corpse_places` (not looked at yet), `ding_distance` (blocks, only while it dings), `exit_distance` and `ladder_confirmed`. Triggers are
 `mining.mineshaft_corpse_found` (type, x, y, z, found, total with zero for unknown)
 and `mining.mineshaft_corpses_complete` (total, unlooted).
 
@@ -712,10 +735,8 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — The keys have their [own section](#corpse-keys-and-rope-miningshaft_supplies), Organ Donor mute is
-`mining.quiet`. Received
-waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
-locations are deliberately excluded.
+**Not done yet** — The keys have their [own section](#corpse-keys-and-rope-miningshaft_supplies), Received
+waypoints stay with `world.coord_share` and `world.chat_coords`, and do not empty or confirm a place.
 
 ## Corpse keys and rope (`mining.shaft_supplies`)
 
@@ -2476,6 +2497,6 @@ Off by default. Each choice accepts `keep` or `mute`. Heat also offers `thin`. T
 
 - **Heat** defaults to `thin`. At Y ≤ 65 in the Crystal Hollows with at least 90 sidebar heat, the first wolf pant plays and the next can play ten seconds later. Only raw pitch 0 and volume 1 qualify. Immunity, a missing line or unknown height leaves the warning audible.
 - **Metal Detector** defaults to `mute`. In the Mines of Divan, harp notes stop while holding the detector and for one second after putting it away. The solver still reads TREASURE from the action bar.
-- **Organ Donor** defaults to `mute`. In a Glacite Mineshaft, harp notes stop only with a positive known corpse total and zero left. Keep Mineshaft markers enabled. Its display options can all be off. Missing counts and a fresh shaft leave the notes audible.
+- The **Organ Donor** ding belongs to [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks) since 2026-12-29.
 
-Both harp rules can silence unrelated positional harp notes during those windows. Today's pitches and volumes for all three sounds and whether Organ Donor uses only harp remain **UNVERIFIED**. Use the optional Quieter mining sounds playtest.
+The harp rule can silence unrelated positional harp notes during that window. Today's pitches and volumes of both sounds remain **UNVERIFIED**. Use the optional Quieter mining sounds playtest.

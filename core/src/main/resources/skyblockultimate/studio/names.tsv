@@ -2413,10 +2413,12 @@ mining.mineshaft_cave_in	Seconds until the Mineshaft closes
 mining.mineshaft_chance	One in how many blocks
 mining.mineshaft_corpse_distance	Distance to the next corpse in blocks
 mining.mineshaft_corpse_next	Next corpse
+mining.mineshaft_corpse_places	Places left where a corpse can lie
 mining.mineshaft_corpses_found	Corpses seen
 mining.mineshaft_corpses_left	Corpses left
 mining.mineshaft_corpses_looted	Corpses looted
 mining.mineshaft_corpses_total	All corpses
+mining.mineshaft_ding_distance	Distance the Organ Donor says in blocks
 mining.mineshaft_elapsed	Seconds inside the Mineshaft
 mining.mineshaft_exit_distance	Distance to the exit in blocks
 mining.mineshaft_kind	Kind of this Mineshaft

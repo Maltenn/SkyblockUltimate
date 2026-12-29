@@ -14,7 +14,7 @@ final class ShaftCorpses {
     private final Map<Spot, Saved> known = new LinkedHashMap<>();
     private final Set<Spot> live = new HashSet<>();
     private Set<Spot> previous = Set.of();
-    private static final double CLICK = 1.5;
+    private static final double CLICK = 1.5, SAME = 1.5;
     private Spot clicked;
     private int found;
     private int looted;
@@ -39,8 +39,12 @@ final class ShaftCorpses {
     int looted() { return looted; }
     boolean foundLive(Spot spot) { return live.contains(spot); }
 
-    private static Spot spot(CorpseType type, Vec3 p) {
-        return new Spot(type, new Vec3(Math.round(p.x()), Math.round(p.y()), Math.round(p.z())));
+    /** The exact place. A stand that moved a little, or came back after a restart, is the corpse known already. */
+    private Spot spot(CorpseType type, Vec3 p) {
+        for (Spot spot : known.keySet()) {
+            if (spot.type() == type && spot.feet().distanceTo(p) <= SAME) return spot;
+        }
+        return new Spot(type, p);
     }
 
     List<Spot> read(List<WornItem> items) {

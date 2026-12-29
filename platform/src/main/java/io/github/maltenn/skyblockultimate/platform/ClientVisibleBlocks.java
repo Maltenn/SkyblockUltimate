@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.platform.world.RealChunks;
+import io.github.maltenn.skyblockultimate.platform.world.StandSight;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
@@ -472,6 +473,19 @@ final class ClientVisibleBlocks implements VisibleBlocks {
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return OptionalInt.empty();
+        }
+    }
+
+    @Override
+    public boolean figureInSight(Vec3 feet) {
+        if (failed) return false;
+        try {
+            var client = Minecraft.getInstance();
+            return client.level != null && client.player != null && shown(feet)
+                    && StandSight.sees(client.level, client.player, feet.x(), feet.y(), feet.z());
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return false;
         }
     }
 
