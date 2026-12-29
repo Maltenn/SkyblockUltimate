@@ -33,6 +33,9 @@ final class HorsezookaGameTest {
     }
 
     void run() {
+        // Only the client holds the item here: what the server still has to say on the inventory after an earlier section
+        // would take it out of the hand.
+        context.waitTicks(20);
         var previous = context.computeOnClient(c -> mod.session().location());
         ItemStack hand = context.computeOnClient(c -> c.player.getMainHandItem());
         var made = new ArrayList<Entity>();
@@ -57,7 +60,8 @@ final class HorsezookaGameTest {
             check.accept("every horse shows without the Horsezooka", drawn(made).equals(List.of(true, true, true, true)));
             hold(horsezooka());
             context.waitTicks(3);
-            check.accept("only the near loose horse goes, not the far or the ridden one: " + drawn(made),
+            check.accept("only the near loose horse goes, not the far or the ridden one: " + drawn(made)
+                            + " with " + context.computeOnClient(c -> c.player.getMainHandItem().getItem()),
                     drawn(made).equals(List.of(false, true, true, true)));
             context.takeScreenshot("sbu-horsezooka-held");
             hold(new ItemStack(Items.STICK));
@@ -89,15 +93,8 @@ final class HorsezookaGameTest {
         mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, null));
     }
 
-    /** On both sides: the server's next word on the inventory would take back what only the client holds. */
     private void hold(ItemStack stack) {
-        context.runOnClient(c -> {
-            var server = c.getSingleplayerServer();
-            var copy = stack.copy();
-            var id = c.player.getUUID();
-            server.execute(() -> server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.MAIN_HAND, copy));
-            c.player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        });
+        context.runOnClient(c -> c.player.setItemInHand(InteractionHand.MAIN_HAND, stack));
     }
 
     private static ItemStack horsezooka() {
