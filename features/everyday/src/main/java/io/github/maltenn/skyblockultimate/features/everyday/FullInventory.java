@@ -95,7 +95,7 @@ public final class FullInventory implements Feature {
                 .name("Inventory space").rows(1).show(Show.WHEN_ACTIVE).activity(EMPTY_SLOTS)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR),
                         Anchor.TOP_LEFT, Anchor.BOTTOM_RIGHT, -4, -4, 1))
-                .content(FullInventory::content).preview(CARD, 2).build()));
+                .content(FullInventory::content).preview(CARD, 0).build()));
 
         context.on(ProfileChanged.class, change -> {
             // The first name after a warp is not a switch. The ID below tells.

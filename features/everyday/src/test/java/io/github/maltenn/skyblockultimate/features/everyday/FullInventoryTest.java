@@ -177,15 +177,19 @@ class FullInventoryTest {
         assertTrue(low.isEmpty());
         settings.set(THRESHOLD, 5L);
         assertEquals(true, value("low"));
-        assertNotEquals(Element.EMPTY, chip());
-        settings.set(HUD, false);
-        assertEquals(Element.EMPTY, chip());
+        assertEquals(Element.EMPTY, chip(), "five free slots are no card");
         advance(4);
         settings.set(SETTLE_TICKS, 6L);
         advance(1);
         assertTrue(low.isEmpty());
         advance(1);
         assertEquals(List.of(Map.of("empty", 5L, "threshold", 5L)), low);
+        occupied(36);
+        assertNotEquals(Element.EMPTY, chip());
+        settings.set(HUD, false);
+        assertEquals(Element.EMPTY, chip());
+        settings.set(HUD, true);
+        assertNotEquals(Element.EMPTY, chip());
     }
 
     @Test
