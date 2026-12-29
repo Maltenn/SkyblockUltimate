@@ -4539,15 +4539,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         long armorBefore = StatBars.armorHidden();
         // The live shape (testkit recordings/live): Hypixel's stat glyphs after each number.
         world.getServer().runCommand("title @a actionbar \"§c7,065/7,065\ue010     §a1,092\ue008     "
-                + "§3+14.9 Combat (1,234/50,000)     §b858/858\ue003 §3780\ue017\"");
+                + "§3+14.9 Combat (1,234/50,000)     §c§lNOT ENOUGH MANA     §b858/858\ue003 §3780\ue017\"");
         context.waitTicks(20);
         report.add("stat bars full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
         check("the health bar replaces the hearts", StatBars.healthFrames() > healthBefore);
         check("the mana bar replaces the hunger row", StatBars.manaFrames() > manaBefore);
         check("the armour row is hidden in SkyBlock", StatBars.armorHidden() > armorBefore);
         check("bars are the only style", StatBars.report().contains("bars"));
-        check("the stats and defence leave the action bar text and the rest stays",
-                ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
+        check("the stats, defence and Skill XP leave the action bar text and the rest stays",
+                ActionBarStyle.report().contains("NOT ENOUGH MANA") && !ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
                         && !ActionBarStyle.report().contains("7,065") && !ActionBarStyle.report().contains("1,092"));
         context.takeScreenshot("sbu-bars-full" + suffix);
 

@@ -198,7 +198,9 @@ record HudShareGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         if (at == null) return;
         move(at[0], at[1]);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        // The game calls it a double click within a quarter second, which a slow test computer can miss with every card on the canvas.
+        context.runOnClient(c -> screen(c).mouseClicked(new net.minecraft.client.input.MouseButtonEvent(at[0] / c.getWindow().getGuiScale(),
+                at[1] / c.getWindow().getGuiScale(), new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), true));
         context.waitTicks(4);
         check.accept("a double click on its row opens its page", on(e -> SKILL.equals(e.chrome().card())));
     }
