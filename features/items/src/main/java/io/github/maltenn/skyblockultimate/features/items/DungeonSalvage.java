@@ -44,7 +44,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> GUARD = Setting.toggle(PREFIX + "guard", true);
     public static final Setting<Long> SAFE_VALUE = Setting.wholeNumber(PREFIX + "safe_value", 100_000, 0, Long.MAX_VALUE);
-    public static final Setting<Long> KEEP_QUALITY = Setting.wholeNumber(PREFIX + "keep_quality", 45, 0, 50);
+    public static final Setting<Long> KEEP_QUALITY = Setting.wholeNumber(PREFIX + "keep_quality", 50, 0, 50);
     public static final Setting<Boolean> KEEP_STARRED = Setting.toggle(PREFIX + "keep_starred", true);
     public static final Setting<Boolean> KEEP_SHINY = Setting.toggle(PREFIX + "keep_shiny", true);
     public static final Setting<Boolean> KEEP_MUSEUM = Setting.toggle(PREFIX + "keep_museum", true);
@@ -135,8 +135,9 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         return keeper(item).map(reason -> "dungeon drop: " + reason);
     }
 
+    /** Missing in the Museum is a hint and a mark, no reason to stop a click: the next run drops another one. */
     private Optional<String> keeper(SkyblockItem item) {
-        return SalvageVerdict.judge(item, OptionalDouble.empty(), rules(settings), museum(item))
+        return SalvageVerdict.judge(item, OptionalDouble.empty(), rules(settings), false)
                 .filter(v -> v.kind() == Kind.KEEP).map(Verdict::reason);
     }
 

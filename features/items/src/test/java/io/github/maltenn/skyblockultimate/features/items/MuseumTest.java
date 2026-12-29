@@ -178,8 +178,9 @@ class MuseumTest {
     @Test void asksOnceBeforeAMissingItemIsSold(@TempDir Path folder) {
         start(folder);
         game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.protection.enabled", true), false);
-        assertTrue(sell(false).isEmpty(), "page never seen");
         page(false);
+        assertTrue(sell(false).isEmpty(), "off by default");
+        game.kernel().settings().set(Museum.GUARD, true);
         assertTrue(sell(true).isEmpty(), "donated");
         assertTrue(sell(false).orElse("").contains("Museum"), game.errors().toString());
         warp("dynamic");

@@ -33,12 +33,12 @@ class DungeonSalvageTest {
     private static final Menu SALVAGE = menu("salvage", "Salvage Items");
     private static final Menu COOKIE = menu("booster_cookie", "Booster Cookie");
     private static final Menu OPHELIA = menu("unknown", "Ophelia");
-    private static final TooltipLine KEEP = new TooltipLine("Keep: quality 48/50", TooltipLine.GOLD).asDetail();
+    private static final TooltipLine KEEP = new TooltipLine("Keep: quality 50/50", TooltipLine.GOLD).asDetail();
     private static final SlotDecoration GREEN = SlotDecoration.highlight(0x6055FF55);
     private static final SlotDecoration RED = SlotDecoration.highlight(0x60FF5555)
             .withCorner("K", TooltipLine.GOLD);
     private final SkyblockItem plain = gear("", 1);
-    private final SkyblockItem roll = gear("\"baseStatBoostPercentage\":48,", 1);
+    private final SkyblockItem roll = gear("\"baseStatBoostPercentage\":50,", 1);
     private final SkyblockItem kit = ItemReader.read(ItemReader.parseJson("{\"id\":\"DEFUSE_KIT\"}"),
             "Kit", List.of("COMMON DUNGEON ITEM"), 1).orElseThrow();
     private ReplayHarness harness;
@@ -85,7 +85,7 @@ class DungeonSalvageTest {
         assertTrue(slot(plain, menu("unknown", "Chest")).isEmpty());
         assertTrue(slot(plain, menu("unknown", "Ophelia II")).isEmpty());
         assertTrue(slot(plain, null).isEmpty());
-        assertEquals(Optional.of("48"), slot(roll, null).flatMap(SlotDecoration::text));
+        assertEquals(Optional.of("50"), slot(roll, null).flatMap(SlotDecoration::text));
     }
 
     @Test
@@ -99,9 +99,13 @@ class DungeonSalvageTest {
         settings.set(DungeonSalvage.SAFE_VALUE, 24_000L);
         assertTrue(slot(pair, SALVAGE).isEmpty());
         assertTrue(DungeonSalvage.tooltip(pair, settings, harness.prices(), false).isEmpty());
-        settings.set(DungeonSalvage.KEEP_QUALITY, 50L);
-        assertEquals(GREEN, slot(roll, SALVAGE).orElseThrow());
-        assertTrue(harness.services().itemGuard().check(roll, Action.SELL).isEmpty());
+        settings.set(DungeonSalvage.KEEP_QUALITY, 45L);
+        var good = gear("\"baseStatBoostPercentage\":48,", 1);
+        assertEquals(RED, slot(good, SALVAGE).orElseThrow());
+        settings.reset(DungeonSalvage.KEEP_QUALITY);
+        harness.ticks(20);
+        assertEquals(GREEN, slot(good, SALVAGE).orElseThrow());
+        assertTrue(harness.services().itemGuard().check(good, Action.SELL).isEmpty());
     }
 
     @Test
@@ -112,16 +116,16 @@ class DungeonSalvageTest {
         assertTrue(guard.check(roll, Action.DROP).isEmpty());
         for (Action action : List.of(Action.SALVAGE, Action.SELL)) {
             assertTrue(guard.check(plain, action).isEmpty());
-            assertEquals(Optional.of("dungeon drop: quality 48/50"), guard.check(roll, action));
+            assertEquals(Optional.of("dungeon drop: quality 50/50"), guard.check(roll, action));
             assertTrue(guard.check(roll, action).isEmpty());
         }
-        assertEquals(List.of(Map.of("item", "Blade", "reason", "quality 48/50", "action", "salvage"),
-                Map.of("item", "Blade", "reason", "quality 48/50", "action", "sell")), events);
+        assertEquals(List.of(Map.of("item", "Blade", "reason", "quality 50/50", "action", "salvage"),
+                Map.of("item", "Blade", "reason", "quality 50/50", "action", "sell")), events);
         assertEquals(2L, harness.session().values().get(DungeonSalvage.BLOCKED).orElseThrow());
-        assertEquals(2, guard.checkAll(List.of(roll, plain, gear("\"upgrade_level\":1,", 1)), Action.SELL)
-                .orElseThrow().protectedStacks());
+        assertEquals(1, guard.checkAll(List.of(roll, plain, gear("\"uuid\":\"own\",\"upgrade_level\":1,", 1)), Action.SELL)
+                .orElseThrow().protectedStacks(), "the roll was agreed to");
         assertEquals(3L, harness.session().values().get(DungeonSalvage.BLOCKED).orElseThrow());
-        assertEquals(4, events.size());
+        assertEquals(3, events.size());
     }
 
     @Test
@@ -157,8 +161,7 @@ class DungeonSalvageTest {
         try (var needs = harness.session().values().publish(MuseumNeeds.KEY)) {
             needs.set(new MuseumNeeds(java.util.Set.of("BLADE"), chains));
             assertEquals(RED, slot(plain, SALVAGE).orElseThrow());
-            assertEquals(Optional.of("dungeon drop: missing in your Museum"),
-                    harness.services().itemGuard().check(plain, Action.SALVAGE));
+            assertTrue(harness.services().itemGuard().check(plain, Action.SALVAGE).isEmpty(), "a hint, no lock");
             // This very copy was given already.
             assertEquals(GREEN, slot(gear("\"donated_museum\":1,", 1), SALVAGE).orElseThrow());
             // A better reason is named first.

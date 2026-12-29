@@ -668,7 +668,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.quick_crafting` | observed | SkyHanni QuickCraftFeatures.kt · `Quick Crafting`. In both menus verify SkyBlock IDs (otherwise price by name only) and whether icon counts equal output quantities. |
 | `menu.quick_craft_click` | observed | SkyHanni QuickCraftFeatures.kt · `Click to craft!` in lore, also accepts Ctrl or Cmd prefixes. |
 | `menu.quick_craft_empty` | observed | SkyHanni QuickCraftFeatures.kt · `Quick Crafting Slot` placeholder name. |
-| `menu.salvage_button` | unverified | no reference · `Salvage Items`, `Salvage Item!` |
+| `menu.salvage_button` | observed | live recording 2026-12-29 · `Salvage Items`, `Confirm Salvage` |
 | `menu.player_trade` | observed | SkyHanni TradeValue.kt · `You       Player` (multiple spaces), `Trading with Player` |
 | `menu.protection_excluded` | unverified | no reference · `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |
 | `menu.visitor_offer_button` | observed | SkyHanni VisitorRewardWarning.kt, VisitorListener.kt · `Accept Offer`, `Refuse Offer` |

@@ -71,7 +71,7 @@ class SlotLockTest {
         assertEquals(false, toggles.getLast().get("locked"));
         assertTrue(guard.check(stack, Action.MOVE, 3).isEmpty());
         ItemLocks.toggle(settings, stack);
-        assertEquals(Optional.of("locked"), guard.check(stack, Action.DROP));
+        assertEquals(Optional.of("locked"), guard.check(stack, Action.DROP, 5));
         assertTrue(guard.check(stack, Action.MOVE, 3).isEmpty());
     }
 
