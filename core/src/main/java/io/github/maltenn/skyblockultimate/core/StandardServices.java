@@ -382,6 +382,9 @@ public final class StandardServices {
             @Override public Optional<io.github.maltenn.skyblockultimate.api.world.PathHit> pathHit(java.util.List<Vec3> points) {
                 return available() ? visible.pathHit(points) : Optional.empty();
             }
+            @Override public boolean figureInSight(Vec3 feet) {
+                return available() && visible.figureInSight(feet);
+            }
             @Override public boolean shown(Vec3 point) {
                 return available() && visible.shown(point);
             }

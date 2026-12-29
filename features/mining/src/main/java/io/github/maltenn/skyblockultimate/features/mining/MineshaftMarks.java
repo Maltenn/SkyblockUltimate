@@ -19,14 +19,25 @@ public final class MineshaftMarks implements Feature {
     private static final String PREFIX = "mining.mineshaft_marks.";
     public static final Setting<Boolean> CORPSES = Setting.toggle(PREFIX + "corpses", true);
     public static final Setting<String> LOOTED = Setting.choice(PREFIX + "looted", "dim", "dim", "show", "hide").onlyIf(CORPSES);
+    /** Every place of this layout where a corpse can lie, until the player has looked there. */
+    public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true).onlyIf(CORPSES);
+    /** The Organ Donor accessories. Muted or not, the notes narrow the search down. */
+    public static final Setting<Boolean> DING = Setting.toggle(PREFIX + "ding", false);
     public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
     public static final Setting<Boolean> EXIT = Setting.toggle(PREFIX + "exit", true);
     public static final Setting<Boolean> LADDER = Setting.toggle(PREFIX + "ladder", true);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "all_found_line", true);
     /** Offers a found corpse to the Share key. Nothing is sent without its press, and nothing shows without a bound key. */
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
+    private static final int FOUND_COLOR = 0xff739dff;
+    /** Above the corpse, not inside it. */
+    private static final double LABEL = 2.3;
     private static final long SHARE_MILLIS = 30_000;
     static final Setting<String> STATE = Setting.text(PREFIX + "state", "");
+    static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
+    static final String NOTE = "minecraft:block.note_block.harp";
+    /** The note plays at the player. A lagging server is a few steps behind. */
+    private static final double NOTE_REACH = 8;
 
     public static final ValueKey<Long> FOUND = ValueKey.of("mining.mineshaft_corpses_found", Long.class);
     public static final ValueKey<Long> LOOT_COUNT = ValueKey.of("mining.mineshaft_corpses_looted", Long.class);
@@ -37,7 +48,17 @@ public final class MineshaftMarks implements Feature {
     public static final ValueKey<Long> EXIT_DISTANCE = ValueKey.of("mining.mineshaft_exit_distance", Long.class);
     public static final ValueKey<Boolean> CONFIRMED = ValueKey.of("mining.mineshaft_ladder_confirmed", Boolean.class);
 
+    public static final ValueKey<Long> PLACES_LEFT = ValueKey.of("mining.mineshaft_corpse_places", Long.class);
+    public static final ValueKey<Long> DING_DISTANCE = ValueKey.of("mining.mineshaft_ding_distance", Long.class);
+
     private Settings settings;
+    private Values values;
+    private VisibleBlocks blocks;
+    private Sounds sounds;
+    private CorpseHunt hunt;
+    private String layout = "";
+    private List<Vec3> openPlaces = List.of();
+    private CorpseHunt.Target target;
     private Alerts alerts;
     private Triggers triggers;
     private PlayerPosition player;
@@ -46,7 +67,7 @@ public final class MineshaftMarks implements Feature {
     private SkyblockState skyblock;
     private WorldShapes.Handle shapes;
     private ShareOffers.Handle offers;
-    private ValuePublisher<Long> found, looted, size, left, distance, exitDistance;
+    private ValuePublisher<Long> found, looted, size, left, distance, exitDistance, placesLeft, dingDistance;
     private ValuePublisher<String> next;
     private ValuePublisher<Boolean> confirmed;
     private String server;
@@ -64,7 +85,7 @@ public final class MineshaftMarks implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         if (!Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("glacite_mineshafts")) return;
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -73,6 +94,8 @@ public final class MineshaftMarks implements Feature {
         player = context.service(PlayerPosition.class);
         skyblock = context.service(SkyblockState.class);
         mobs = context.service(Mobs.class);
+        blocks = context.service(VisibleBlocks.class);
+        sounds = context.service(Sounds.class);
         // During world transfer let the previous world's readers drain before requesting a scan.
         if (player.available()) context.own(mobs.need());
         else context.scheduler().after(1, () -> context.own(mobs.need()));
@@ -94,6 +117,9 @@ public final class MineshaftMarks implements Feature {
         exitDistance = context.own(values.publish(EXIT_DISTANCE));
         confirmed = context.own(values.publish(CONFIRMED));
 
+        placesLeft = context.own(values.publish(PLACES_LEFT));
+        dingDistance = context.own(values.publish(DING_DISTANCE));
+
         lastArrival = null;
         start(values.get(SkyblockValues.SERVER).orElse(""));
         sampleEntrance();
@@ -108,7 +134,10 @@ public final class MineshaftMarks implements Feature {
         context.on(EntityUsed.class, event -> clicked(event.position()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CorpsePatterns.HEADER,
                 line -> CorpseType.of(line.group("type")).ifPresent(this::loot)));
-        for (var setting : List.of(CORPSES, LOOTED, WALLS, EXIT, LADDER)) {
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, code -> layout(code.orElse(""))));
+        context.own(sounds.watch(Set.of(NOTE)));
+        context.on(SoundHeard.class, this::heard);
+        for (var setting : List.of(CORPSES, PLACES, LOOTED, WALLS, EXIT, LADDER)) {
             context.own(settings.onChange(setting, ignored -> draw()));
         }
     }
@@ -119,6 +148,7 @@ public final class MineshaftMarks implements Feature {
         deadline = clock.millis() + 5000;
         feet = null;
         total = 0;
+        exitVisible = ladderVisible = false;
         tabLoot.clear();
         ShaftState state = ShaftState.restore(settings.get(STATE), id)
                 .orElse(new ShaftState(id, null, null, List.of(), false));
@@ -126,6 +156,9 @@ public final class MineshaftMarks implements Feature {
         ladder = state.ladder();
         corpses = new ShaftCorpses(state.corpses());
         complete = state.complete();
+        hunt = new CorpseHunt();
+        layout = "";
+        layout(values.get(SkyblockValues.MINESHAFT_LAYOUT).orElse(""));
         if (exit != null) {
             feet = player.feet().orElse(null);
             player.arrival().ifPresent(arrival -> lastArrival = arrival);
@@ -151,10 +184,52 @@ public final class MineshaftMarks implements Feature {
             }
             complete = baseline.complete();
             corpses.merge(baseline.corpses());
+            baseline.corpses().forEach(row -> settle(row.spot()));
             corpses.reconcile(tabLoot);
         }
         save();
         refresh(true);
+    }
+
+    private void layout(String code) {
+        if (code.equals(layout)) return;
+        layout = code;
+        hunt.layout(new CorpsePlaces(settings.get(LEARNED)).of(code));
+        for (var row : corpses.rows()) {
+            if (row.seen()) settle(row.spot());
+        }
+        search();
+    }
+
+    private void settle(ShaftCorpses.Spot spot) {
+        hunt.taken(spot.feet());
+        var places = new CorpsePlaces(settings.get(LEARNED));
+        if (places.learn(layout, spot.feet())) settings.set(LEARNED, places.save());
+    }
+
+    /** The Organ Donor accessories play at the player. Any other harp in here is left alone. */
+    private void heard(SoundHeard play) {
+        if (!NOTE.equals(play.id()) || play.relative() || play.pitch() < .9 || play.pitch() > 2.01) return;
+        var here = player.feet().orElse(null);
+        if (here == null || play.position().distanceTo(here) > NOTE_REACH) return;
+        if (!settings.get(DING) && sounds.quietAvailable()) sounds.quietCurrent(play);
+        hunt.hear(here, play.pitch(), clock.millis(), corpses.rows().stream()
+                .filter(row -> row.seen() && !row.looted()).map(row -> row.spot().feet()).toList());
+        search();
+    }
+
+    /** Draws again only when the places or the target changed. */
+    private void search() {
+        // With every corpse found there is nothing to look for.
+        boolean more = total == 0 || corpses.found() < total;
+        var open = more ? hunt.open() : List.<Vec3>of();
+        var aim = more ? hunt.target().orElse(null) : null;
+        placesLeft.set((long) open.size());
+        hunt.ding().distance(clock.millis()).ifPresentOrElse(d -> dingDistance.set(Math.round(d)), dingDistance::clear);
+        if (open.equals(openPlaces) && Objects.equals(aim, target)) return;
+        openPlaces = open;
+        target = aim;
+        draw();
     }
 
     private void sampleEntrance() {
@@ -181,6 +256,13 @@ public final class MineshaftMarks implements Feature {
         boolean changed = !Objects.equals(ladder, refined);
         ladder = refined;
         var added = corpses.read(mobs.wornItems());
+        added.forEach(this::settle);
+        if (feet != null) {
+            // After the stands: a place is empty only when nobody lay there in the same look.
+            hunt.look(feet, blocks::figureInSight);
+            hunt.pass(feet, clock.millis());
+        }
+        search();
         if (!added.isEmpty()) {
             changed = true;
             corpses.reconcile(tabLoot);
@@ -196,6 +278,8 @@ public final class MineshaftMarks implements Feature {
     private void clicked(Vec3 at) {
         var spot = corpses.click(at, mobs.wornItems());
         if (spot.isEmpty()) return;
+        settle(spot.get());
+        search();
         corpses.reconcile(tabLoot);
         if (awaitingRestore) refresh(true);
         else report(List.of(spot.get()), true);
@@ -232,6 +316,11 @@ public final class MineshaftMarks implements Feature {
     private void loot(CorpseType type) {
         feet = player.feet().or(mobs::player).orElse(null);
         if (feet != null && corpses.loot(type, feet, mobs.wornItems())) {
+            for (var row : corpses.rows()) {
+                if (row.seen()) settle(row.spot());
+            }
+            hunt.looted(clock.millis());
+            search();
             save();
             refresh(true);
         }
@@ -252,6 +341,9 @@ public final class MineshaftMarks implements Feature {
         }
         boolean changed = corpses.reconcile(tabLoot);
         if (changed) save();
+        // A Dead Man's Chest adds one after arrival.
+        if (before > 0 && total > before) hunt.more();
+        search();
         refresh(changed || total != before);
     }
 
@@ -308,8 +400,28 @@ public final class MineshaftMarks implements Feature {
             for (var row : corpses.rows()) {
                 if (row.seen()) mark(marks, row);
             }
+            if (settings.get(PLACES)) search(marks);
         }
         shapes.set(marks);
+    }
+
+    private void search(List<Shape> marks) {
+        boolean walls = settings.get(WALLS);
+        if (target != null) {
+            if (target.known()) marks.add(new Shape.Outline(corpseBox(target.feet()), FOUND_COLOR, false, walls));
+            marks.add(new Shape.Label(target.feet().add(0, LABEL, 0), target.known() ? "Corpse here" : "Corpse, about here",
+                    FOUND_COLOR, walls, true));
+        }
+        for (var place : openPlaces) {
+            if (target == null || !place.equals(target.feet())) {
+                marks.add(new Shape.Label(place.add(0, LABEL, 0), "Corpse?", 0xffaaaaaa, walls, true));
+            }
+        }
+    }
+
+    /** The block the corpse lies in: its stand is sunk one block into the ground. */
+    private static Box corpseBox(Vec3 feet) {
+        return Box.around(feet.add(0, 1, 0), 1, 1);
     }
 
     private void mark(List<Shape> marks, ShaftCorpses.Saved row) {
@@ -318,7 +430,7 @@ public final class MineshaftMarks implements Feature {
         if (row.looted()) {
             if (settings.get(LOOTED).equals("hide")) return;
             if (settings.get(LOOTED).equals("dim")) {
-                marks.add(new Shape.Label(spot.marker(), type.label() + " · looted", 0xffaaaaaa, false, true));
+                marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), type.label() + " · looted", 0xffaaaaaa, false, true));
                 return;
             }
         }
@@ -330,7 +442,7 @@ public final class MineshaftMarks implements Feature {
         };
         boolean walls = settings.get(WALLS);
         String text = type.label() + " corpse" + (type.key().isPresent() ? " · needs a key" : "") + (row.looted() ? " · looted" : "");
-        marks.add(new Shape.Outline(Box.around(spot.feet(), 1, 2), color, false, walls));
-        marks.add(new Shape.Label(spot.marker(), text, color, walls, true));
+        marks.add(new Shape.Outline(corpseBox(spot.feet()), color, false, walls));
+        marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), text, color, walls, true));
     }
 }

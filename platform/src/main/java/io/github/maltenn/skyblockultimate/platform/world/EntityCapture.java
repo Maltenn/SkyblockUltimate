@@ -237,7 +237,8 @@ public final class EntityCapture {
                 stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
     }
 
-    private void captureWorn(ArmorStand stand, Set<String> watched, LocalPlayer player, List<Facts.SeenEntity> seen) {
+    private void captureWorn(ArmorStand stand, Set<String> watched, ClientLevel level, LocalPlayer player,
+            List<Facts.SeenEntity> seen) {
         try {
             if (stand.isInvisible()) return;
             var head = stand.getItemBySlot(EquipmentSlot.HEAD);
@@ -246,7 +247,7 @@ public final class EntityCapture {
             if (id == null || !watched.contains(id)) return;
             seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.WORN_ITEM, id,
                     stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
-                    player.hasLineOfSight(stand) ? "sight" : null, (long) stand.tickCount));
+                    StandSight.sees(level, player, stand.getX(), stand.getY(), stand.getZ()) ? "sight" : null, (long) stand.tickCount));
         } catch (RuntimeException | LinkageError failure) {
             mobs.wornItemsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
@@ -586,7 +587,7 @@ public final class EntityCapture {
                     if (readHeads) captureHead(stand, seen);
                     if (!cases.isEmpty() && mobs.encasedItemsAvailable()) captureEncased(stand, cases, level, player, seen);
                     if (name == null && !worn.isEmpty() && mobs.wornItemsAvailable()) {
-                        captureWorn(stand, worn, player, seen);
+                        captureWorn(stand, worn, level, player, seen);
                     }
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {

@@ -32,6 +32,9 @@ class MineshaftMarksTest {
     private ReplayHarness game;
     private Values values;
     private long now;
+    private final Set<Vec3> clear = new HashSet<>();
+    private final Set<String> watches = new HashSet<>();
+    private SoundHeard stopped;
 
     @BeforeEach
     void setup(@TempDir Path folder) {
@@ -43,6 +46,19 @@ class MineshaftMarksTest {
             @Override public Optional<Arrival> arrival() { return Optional.ofNullable(arrival); }
             @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
             @Override public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
+        });
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public boolean figureInSight(Vec3 at) { return clear.contains(at); }
+        });
+        game.services().setSounds(new Sounds() {
+            @Override public boolean available() { return true; }
+            @Override public boolean quietAvailable() { return true; }
+            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch(Set<String> ids) {
+                watches.addAll(ids);
+                return () -> watches.removeAll(ids);
+            }
+            @Override public void quietCurrent(SoundHeard play) { stopped = play; }
         });
         game.services().triggers().listen(Id.of("mining.mineshaft_corpse_found"), found::add);
         game.services().triggers().listen(Id.of("mining.mineshaft_corpses_complete"), completed::add);
@@ -335,5 +351,79 @@ class MineshaftMarksTest {
         assertTrue(game.alerts().isEmpty());
         game.kernel().settings().set(SHARE, false);
         assertTrue(shares.next().isEmpty());
+    }
+
+    private void layout(String server, String code) {
+        game.accept(new Facts.Location("mini" + server, "SKYBLOCK", null, "mineshaft", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 m" + server + " " + code))));
+    }
+
+    private boolean muted(String id, double pitch, Vec3 at) {
+        stopped = null;
+        var play = new SoundHeard(id, (float) pitch, 1, at, false, now);
+        game.kernel().events().post(play);
+        return stopped == play;
+    }
+
+    /** The five places of Umber 1, one block below the corpse. */
+    private static final Vec3 PLACE = new Vec3(-125.5, 20, -190.5);
+
+    @Test
+    void placesOfTheLayoutStayUntilLookedAtAndTheCorpseIsMarkedWhereItLies() {
+        layout("1A", "UMBE_1");
+        assertEquals(5L, values.get(PLACES_LEFT).orElseThrow());
+        assertEquals(5, labels().stream().filter("Corpse?"::equals).count());
+        feet = PLACE.add(5, 0, 0);
+        clear.add(PLACE);
+        for (int i = 0; i < CorpseHunt.LOOKS; i++) read();
+        assertEquals(4L, values.get(PLACES_LEFT).orElseThrow(), "nobody lies there");
+        // A stand off the middle of its block: the box is around the corpse, not around a rounded corner.
+        var stand = new SeenEntity(7, SeenEntity.WORN_ITEM, "ARMOR_OF_YOG_HELMET", -163.5, 21, -180.5, .5, 1.975, "sight", 1L);
+        read(stand);
+        read(stand);
+        assertEquals(3L, values.get(PLACES_LEFT).orElseThrow());
+        assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Outline o
+                && o.box().equals(Box.block(-164, 22, -181))));
+        tab(" Umber: NOT LOOTED");
+        assertFalse(labels().contains("Corpse?"), "all are found");
+        tab(" Umber: NOT LOOTED", " Lapis: NOT LOOTED");
+        assertEquals(4, labels().stream().filter("Corpse?"::equals).count(), "one more, and it can lie where nobody lay");
+        game.kernel().settings().set(PLACES, false);
+        assertFalse(labels().contains("Corpse?"));
+    }
+
+    @Test
+    void theDingIsMutedAndStillPointsAtTheCorpse() {
+        assertTrue(watches.isEmpty());
+        layout("1A", "UMBE_1");
+        for (int i = 0; i < 3; i++) {
+            now += 600;
+            feet = PLACE.add(10 - i, 0, 0);
+            read();
+            assertTrue(muted(NOTE, 2 - Math.pow((10 - i + .4) / 20, 2), feet));
+        }
+        assertTrue(labels().contains("Corpse here"));
+        assertEquals(4, labels().stream().filter("Corpse?"::equals).count());
+        assertEquals(8L, values.get(DING_DISTANCE).orElseThrow());
+        assertFalse(muted(NOTE, 1.5, feet.add(20, 0, 0)), "somebody else's harp");
+        assertFalse(muted("minecraft:block.note_block.pling", 1.5, feet));
+        game.kernel().settings().set(DING, true);
+        assertFalse(muted(NOTE, 1.84, feet));
+        assertTrue(labels().contains("Corpse here"));
+        now += 3000;
+        read();
+        assertFalse(labels().contains("Corpse here"));
+        assertTrue(values.get(DING_DISTANCE).isEmpty());
+    }
+
+    @Test
+    void aNewPlaceIsKeptForTheNextShaftOfThatKind() {
+        layout("1A", "TOPA_2");
+        assertEquals(0L, values.get(PLACES_LEFT).orElseThrow());
+        read(TUNGSTEN);
+        read(TUNGSTEN);
+        assertEquals("TOPA_2,1,81,0", game.kernel().settings().get(LEARNED));
+        layout("2B", "TOPA_2");
+        assertEquals(1L, values.get(PLACES_LEFT).orElseThrow());
     }
 }

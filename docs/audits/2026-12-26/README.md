@@ -12,6 +12,6 @@ Three readers compared what these mods can do with what ours can, on 2026-12-25.
 | Safari encounters | Safari Patron, CritterMod | `foraging.safari` |
 | Ping cue | Ping Offset Miner | `mining.breakpoints.ping_cue`, off |
 | Rare drop animation | our own open point | `everyday.chat_alerts.animation`, off |
-| Organ Donor distance | ShaftUtils | not built: nobody but its author has checked the pitches |
+| Organ Donor distance | ShaftUtils | built since 2026-12-29 in [Mineshaft markers](../../mining.md#mineshaft-markers-miningmineshaft_marks); the pitches are still not checked live by us |
 
 What is left in the "Small" lists is not worth a batch of its own.
