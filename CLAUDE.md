@@ -328,7 +328,7 @@ Read the last one before picking up anything the other side started.
 
 - **Round 18, notes from the setup tour (#160, 2026-12-29):** [what changed](docs/design/overhaul/feedback-round18.md). `appearance.style.motion` picks how things come in (Slide, Snap, Spring, Drop, Page;
   None is `reduce_motion`): move new things with the shared motion, never with an animation of their own. A new level grows with its number (`LevelGrowth`, maxima in `LevelMoment`); new drops
-  have Party and Door (`Reveal`). A new setting of the tour goes at the end of the `code` table; `SetupGameTest.grown` and `style-codes.json` then change too.
+  open a Door (`Reveal`) and always end in their collection slot. **No sunbursts or turning rays anywhere** (Marc: "unprofessional"). A new setting of the tour goes at the end of the `code` table; `SetupGameTest.grown` and `style-codes.json` then change too.
 
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.

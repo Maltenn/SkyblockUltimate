@@ -65,8 +65,8 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
 | XP bar, hotbar | matching, slab | the game's, slab | the game's |
 | Tab list, boss bars | two halves, name above | two halves, the game's | the game's |
-| New level, best hit | lift, heavy | lift, heavy | off |
-| New drop | into the slot | into the slot | plain card |
+| New level, best hit | track, heavy | track, heavy | off |
+| New drop | door | door | plain card |
 | Title screen, settings rows | left column, branch | left column, branch | the game's, branch |
 | Small notices | off | off | off |
 | Holiday edges, drop shadow of No panel | on, 60 % | on, 60 % | on, 60 % |

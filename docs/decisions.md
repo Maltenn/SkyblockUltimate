@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
+  it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
+  game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.
 - **2026-12-29**: **Far waypoint names may be small** (Marc: big ones are "too distracting"). They shrink beyond 32 blocks instead of 64, down to half,
   and by real distance, so a name at the edge of the screen is no larger than in the middle. The setting is Text shrinks beyond.
 - **2026-12-29**: **A picked up dot sounds like a light key press** (Marc: like our typing sound, but "slightly lighter and cleaner", "isn't distracting but
