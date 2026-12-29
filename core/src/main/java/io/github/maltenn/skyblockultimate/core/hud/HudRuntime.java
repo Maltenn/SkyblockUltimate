@@ -751,6 +751,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return clock != null ? clock.now() : 0;
     }
 
+    /**
+     * The card under the pointer opens where it is: larger, it may have no room there any more, but it never jumps
+     * away from the pointer that opened it.
+     */
+    private static Rect stay(Slot slot, Rect wants, Rect screen) {
+        Rect was = new Rect(slot.drawX, slot.drawY, slot.placedWidth, slot.placedHeight);
+        if (!slot.visible || was.width() <= 0 || was.height() <= 0 || wants.intersects(was)) {
+            return wants;
+        }
+        float x = was.centerX() > screen.centerX() ? was.right() - wants.width() : was.x();
+        return PlacementResolver.clamp(wants.withPosition(x, was.y()), screen);
+    }
+
     /** True while a When-active card has had a change within the idle time, or must show anyway. */
     private boolean awake(Slot slot) {
         if (focus != null && !alert(slot)) {
@@ -1415,6 +1428,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 continue;
             }
             Rect clamped = PlacementResolver.clamp(rects.get(slot.seat.id), screen);
+            if (slot.widget.id().equals(hovered)) {
+                clamped = stay(slot, clamped, screen);
+            }
+            slot.placedWidth = clamped.width();
+            slot.placedHeight = clamped.height();
             slot.visible = !slot.gone && (focus == null || focused(slot) || alert(slot));
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
@@ -2036,6 +2054,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         boolean visible;
         float drawX;
         float drawY;
+        float placedWidth;
+        float placedHeight;
         float scale = 1;
         Show show = Show.WHEN_ACTIVE;
         /** UI time of the last change of an activity value, or of the card appearing. */
