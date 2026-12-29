@@ -830,6 +830,11 @@ public final class StandardServices {
         position = Objects.requireNonNull(source);
     }
 
+    /** Set its sources and tell it what changed. */
+    public WalkedPathBook walkedPaths() {
+        return paths;
+    }
+
     public void setFooting(Footing source) {
         paths.setFooting(source);
     }

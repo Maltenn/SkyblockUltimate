@@ -91,6 +91,7 @@ public final class WorldSignals implements Particles {
     private boolean entityFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
     private ClientGround ground;
+    private ClientTerrain terrain;
     private SoundHeard playing;
     private boolean suppressed;
     private VarHandle pitch;
@@ -299,6 +300,8 @@ public final class WorldSignals implements Particles {
     /** Also hears about every change, while it reads. */
     void setGround(ClientGround source) { ground = source; }
 
+    void setTerrain(ClientTerrain source) { terrain = source; }
+
     public interface BlockHookApplied {}
 
     static boolean blockHookApplied() {
@@ -319,7 +322,8 @@ public final class WorldSignals implements Particles {
 
     public static boolean watchingBlocks() {
         return current != null && !current.changesFailed && Minecraft.getInstance().isSameThread()
-                && (!current.blocks.isEmpty() || current.mined.wanted() || current.ground != null && current.ground.wanted())
+                && (!current.blocks.isEmpty() || current.mined.wanted() || current.ground != null && current.ground.wanted()
+                || current.terrain != null && current.terrain.wanted())
                 && current.active.getAsBoolean();
     }
 
@@ -343,6 +347,7 @@ public final class WorldSignals implements Particles {
         try {
             if (before == after || !watchingBlocks()) return;
             if (current.ground != null) current.ground.changed(after, pos);
+            if (current.terrain != null) current.terrain.changed(before, after, pos);
             if (before.getBlock() == after.getBlock()) return;
             Vec3 at = corner(pos);
             boolean mining = current.mined.wanted() && current.mined.follows(at);

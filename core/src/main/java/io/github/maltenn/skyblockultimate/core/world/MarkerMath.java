@@ -55,16 +55,26 @@ public final class MarkerMath {
     /**
      * How many screen pixels one pixel of a label's letters covers. Always a whole number: at 2.2 some
      * strokes are twice as thick as others and a name looks squeezed. A label within its distance never
-     * gets smaller than text of the interface at the same height, however wide the view.
-     * @param depth blocks in front of the eyes
+     * gets smaller than text of the interface at the same height, however wide the view. Beyond it the letters
+     * shrink to half of that, so that far marks do not ask for attention.
+     * @param distance blocks from the eyes, so turning the head changes no size
      * @param focal screen pixels of one block at a depth of one
      * @param height of the picture in pixels
      */
-    public static int labelPixels(MarkerLook look, double depth, double focal, int height) {
+    public static int labelPixels(MarkerLook look, double distance, double focal, int height) {
         int least = Math.max(1, (int) Math.round(height / 540.0 * look.labelSize()));
         double usual = LETTER_PIXEL * look.labelSize() * focal;
-        if (depth > look.labelFar()) return Math.clamp(Math.round(usual * look.labelFar() / depth), 1, 2 * least);
-        return Math.clamp(Math.round(usual), least, 2 * least);
+        double near = Math.clamp(usual, least, 2 * least);
+        if (distance <= look.labelFar()) return (int) Math.round(near);
+        return Math.max(Math.max(1, least / 2), (int) Math.round(near * look.labelFar() / distance));
+    }
+
+    /** Text that shows through walls is drawn this close to the eyes at most, before any fog begins. */
+    private static final double TEXT_REACH = 8;
+
+    /** What to multiply the way from the eyes to a text with, so that it ends before the fog and names keep their order. */
+    public static double beforeFog(double depth) {
+        return TEXT_REACH / (TEXT_REACH + depth);
     }
 
     public static boolean labelShown(MarkerLook look, double d) {

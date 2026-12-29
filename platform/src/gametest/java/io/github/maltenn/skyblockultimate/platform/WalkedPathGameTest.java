@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.features.world.WalkedGround;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
@@ -49,12 +51,18 @@ final class WalkedPathGameTest {
                 paths().forget();
             });
             context.waitTicks(20);
+            seenGround();
+            context.runOnClient(c -> {
+                mod.kernel().settings().set(WalkedGround.GROUND, false);
+                paths().forget();
+            });
             around();
             closedWay();
             pickup();
             snowAndClimb();
             readyMade();
         } finally {
+            context.runOnClient(c -> mod.kernel().settings().reset(WalkedGround.GROUND));
             command("line off");
             context.runOnClient(c -> paths().forget());
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -63,6 +71,36 @@ final class WalkedPathGameTest {
             run("tp @a " + back.x + " " + back.y + " " + back.z);
             context.waitTicks(20);
         }
+    }
+
+    /** Nobody walked here, but the game shows the blocks: the line goes round the wall, and round another one that comes. */
+    private void seenGround() {
+        command("line 24 150 0 vein");
+        context.waitTicks(80);
+        var lines = lines();
+        check.accept("without any walk the line goes round the wall " + lines, lines.size() > 5 && lines.stream().noneMatch(this::throughTheWall));
+        SbuClientGameTest.frameShot(context, "sbu-seen-ground");
+        // The place right behind the wall is nearer in a straight line, the one beside it on foot.
+        var places = List.of(new Vec3(14.5, 150, .5), new Vec3(9.5, 150, -12.5));
+        var walks = client(() -> paths().walks());
+        List<Double> blocks = List.of();
+        for (int i = 0; i < 6; i++) {
+            blocks = client(() -> walks.from(mod.kernel().services().get(PlayerPosition.class).feet().orElseThrow(), places));
+            context.waitTicks(10);
+        }
+        check.accept("places are compared by the way there " + blocks, blocks.get(1) > 14 && blocks.get(1) < 18
+                && blocks.get(0) > 20 && blocks.get(0) < 28);
+        // Its far end is closed too now, and there is a door in the middle.
+        run("fill 12 150 8 12 153 14 deepslate_bricks");
+        run("fill 12 150 -4 12 151 -4 air");
+        context.waitTicks(120);
+        var through = lines();
+        check.accept("a new opening is found " + through, through.stream().anyMatch(l -> (l.from().x() < WALL) != (l.to().x() < WALL)
+                && Math.abs(l.from().z() + 3.5) < 2));
+        run("fill 12 150 9 12 153 14 air");
+        run("fill 12 150 -4 12 151 -4 deepslate_bricks");
+        command("line off");
+        context.waitTicks(40);
     }
 
     private void around() {
@@ -125,7 +163,7 @@ final class WalkedPathGameTest {
         var settings = mod.kernel().settings();
         long[] heard = {0};
         SoundEventListener ear = (sound, _, _, _) -> {
-            if (sound.getIdentifier().getPath().equals("ui.trail")) heard[0]++;
+            if (sound.getIdentifier().getPath().startsWith("ui.dot_light_")) heard[0]++;
         };
         run("fill 12 150 9 12 153 14 air");
         context.runOnClient(c -> {

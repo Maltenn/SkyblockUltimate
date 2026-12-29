@@ -712,4 +712,178 @@ class WalkedPathBookTest {
         }
         return bean.getCurrentThreadAllocatedBytes() - before;
     }
+
+    // The ground itself, read from loaded chunks.
+
+    private TerrainSearchTest.Blocks blocks = TerrainSearchTest.FLAT;
+    private int loaded = 6;
+
+    private void survey() {
+        book.setTerrain(new TerrainSource() {
+            @Override public boolean available() { return true; }
+            @Override public int chunkX() { return (int) Math.floor(x) >> 4; }
+            @Override public int chunkZ() { return (int) Math.floor(z) >> 4; }
+            @Override public int radius() { return loaded; }
+            // Its ground is at height 70, as everywhere in this test.
+            @Override public int lowest() { return 0; }
+            @Override public java.util.function.Supplier<byte[][]> copy(int cx, int cz) {
+                return () -> {
+                    byte[][] sections = new byte[8][4096];
+                    for (int s = 0; s < 8; s++) for (int i = 0; i < 4096; i++) {
+                        int by = s * 16 + (i >> 8) - 60;
+                        sections[s][i] = by < 0 || by > 63 ? 0 : (byte) blocks.at(cx * 16 + (i & 15), by, cz * 16 + (i >> 4 & 15));
+                    }
+                    return sections;
+                };
+            }
+        });
+        surveying = book.surveyed(OWNER);
+    }
+
+    private Subscription surveying;
+
+    private Route asked(WalkedPaths.Trail trail, double tx, double tz) {
+        Route route = Route.NONE;
+        for (int i = 0; i < 30; i++) {
+            tick(x, y, z, Kind.GROUND);
+            route = trail.to(feet(), new Vec3(tx, 70, tz));
+        }
+        return route;
+    }
+
+    private double along(Route route) {
+        return route.isEmpty() ? 0 : feet().distanceTo(route.points().getFirst()) + TerrainSearch.length(route.points(), route.ground());
+    }
+
+    @Test
+    void theBestWayReplacesALongerWalkedOneAndStays() {
+        survey();
+        teleport(.5, 70, .5);
+        walk(.5, 40.5);
+        walk(60.5, 40.5);
+        walk(60.5, .5);
+        teleport(.5, 70, .5);
+        var trail = book.trail();
+        var known = trail.to(feet(), new Vec3(60.5, 70, .5));
+        assertEquals(140, along(known), 5, "at once the way that is known");
+        var best = asked(trail, 60.5, .5);
+        assertEquals(60, along(best), 1);
+        assertSame(best, asked(trail, 60.5, .5), "nothing new, nothing drawn again");
+        for (double at = 1; at < 57; at += .28) {
+            tick(at, 70, .5 + Math.sin(at), Kind.GROUND);
+            best = trail.to(feet(), new Vec3(60.5, 70, .5));
+            assertTrue(along(best) <= 62 - at + 4, at + ": " + along(best));
+        }
+        assertTrue(book.survey().ways() >= 1 && book.survey().known() - book.survey().best() > 70, "" + book.survey());
+    }
+
+    @Test
+    void aNewWallIsFoundAndPassed() {
+        survey();
+        teleport(.5, 70, .5);
+        var trail = book.trail();
+        assertEquals(40, along(asked(trail, 40.5, .5)), 1);
+        blocks = TerrainSearchTest.with((bx, by, bz) -> bx == 20 && Math.abs(bz) < 12 && by > 9 && by < 14 ? TerrainCodes.SOLID : 0);
+        for (int cz = -2; cz < 2; cz++) book.changed(1, cz);
+        for (int i = 0; i < 100; i++) asked(trail, 40.5, .5);
+        var around = asked(trail, 40.5, .5);
+        assertEquals(2 * Math.hypot(20, 12), along(around), 3);
+    }
+
+    @Test
+    void theGroundIsKeptPerIslandAndForgotten() {
+        survey();
+        teleport(.5, 70, .5);
+        for (int i = 0; i < 200; i++) tick(x, y, z, Kind.GROUND);
+        int chunks = book.survey().chunks();
+        assertEquals(13 * 13, chunks);
+        warp("the_park", "mini2B");
+        loaded = 0;
+        assertTrue(Files.exists(folder.resolve("hub.ground")));
+        warp("hub", "mini3C");
+        teleport(.5, 70, .5);
+        assertEquals(chunks, book.survey().chunks());
+        assertEquals(70, along(asked(book.trail(), 70.5, .5)), 1, "over ground seen on the last visit");
+        surveying.close();
+        assertEquals(0, book.survey().chunks());
+        surveying = book.surveyed(OWNER);
+        assertTrue(book.forget());
+        assertFalse(Files.exists(folder.resolve("hub.ground")));
+        assertEquals(List.of(), problems);
+        warp("garden", "mini4D");
+        tick(x, y, z, Kind.GROUND);
+        assertEquals(0, book.survey().chunks(), "no private island");
+    }
+
+    @Test
+    void theBestWayKeepsOutOfPlacesToo() {
+        survey();
+        teleport(.5, 70, .5);
+        var trail = book.trail();
+        trail.avoid(List.of(new Avoided(new Vec3(20.5, 70, .5), 6)));
+        var route = asked(trail, 40.5, .5);
+        assertFalse(route.isEmpty());
+        assertTrue(route.points().stream().allMatch(p -> p.distanceTo(new Vec3(20.5, 70, .5)) >= 5.9), route.points().toString());
+    }
+
+    @Test
+    void aTargetNobodyCanReachKeepsTheKnownAnswer() {
+        survey();
+        blocks = TerrainSearchTest.with((bx, by, bz) -> bx == 20 && by > 9 ? TerrainCodes.SOLID : 0);
+        teleport(.5, 70, .5);
+        assertTrue(asked(book.trail(), 40.5, .5).isEmpty());
+    }
+
+    /** A wall beside the player: the place behind it is near in a straight line and far on foot. */
+    private void wallBeside() {
+        blocks = TerrainSearchTest.with((bx, by, bz) -> bx == 6 && Math.abs(bz) < 60 && by > 9 && by < 14 ? TerrainCodes.SOLID : 0);
+        survey();
+        teleport(.5, 70, .5);
+    }
+
+    private static final Vec3 BEHIND = new Vec3(12.5, 70, .5), OPEN = new Vec3(-30.5, 70, .5), OFF = new Vec3(-60.5, 70, 10.5);
+
+    @Test
+    void placesAreComparedOverTheGround() {
+        wallBeside();
+        var walks = book.walks();
+        var places = List.of(BEHIND, OPEN, new Vec3(900, 70, 0));
+        // All that is known is the place the player stands on, and that is beside the first one, wall or not.
+        assertEquals(List.of(12.0, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY), walks.from(feet(), places));
+        for (int i = 0; i < 80; i++) {
+            tick(x, y, z, Kind.GROUND);
+            walks.from(feet(), places);
+        }
+        var found = walks.from(feet(), places);
+        assertEquals(120, found.get(0), 10);
+        assertEquals(31, found.get(1), 2);
+        assertEquals(Double.POSITIVE_INFINITY, found.get(2));
+        assertSame(found, walks.from(feet(), places), "nothing new");
+        // Other places: what is known of the old ones stays until the new answer is there.
+        var fewer = walks.from(feet(), List.of(OPEN, OFF));
+        assertEquals(found.get(1), fewer.get(0));
+        tick(x, y, z, Kind.GROUND);
+        assertEquals(61, walks.from(feet(), List.of(OPEN, OFF)).get(1), 4);
+        surveying.close();
+        assertEquals(Double.POSITIVE_INFINITY, walks.from(feet(), places).get(1), "the known ways alone again");
+        warp("garden", "mini4D");
+        assertEquals(3, walks.from(feet(), places).size());
+    }
+
+    @Test
+    void aRoundBeginsWithTheShortestWalk() {
+        wallBeside();
+        for (int i = 0; i < 100; i++) tick(x, y, z, Kind.GROUND);
+        var round = book.round();
+        round.over(List.of(BEHIND, OFF, OPEN), List.of());
+        List<Integer> order = null;
+        for (int i = 0; i < 20 && order == null; i++) {
+            tick(x, y, z, Kind.GROUND);
+            order = round.from(feet());
+        }
+        assertEquals(List.of(2, 1, 0), order);
+        surveying.close();
+        round.over(List.of(BEHIND, OFF, OPEN), List.of());
+        assertEquals(List.of(), round.from(feet()) == null ? round.from(feet()) : List.of(), "no known way");
+    }
 }

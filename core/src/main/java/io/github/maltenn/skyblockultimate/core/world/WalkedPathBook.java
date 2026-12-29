@@ -19,6 +19,8 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,8 +30,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /**
  * The {@link WalkedPaths} service: one file per public island in {@code paths/}, read and written on the
@@ -59,6 +63,19 @@ public final class WalkedPathBook implements WalkedPaths {
     private static final double ARRIVED = 3, MOVED = 8;
     /** The same, where a place to avoid may be all that is in the way: a few steps can change the answer. */
     private static final double STEPPED = 2;
+    /** Ticks between two saves of the ground, and before a way over it is looked for again when more of it is known. */
+    private static final int GROUND_TICKS = 6000, NEWS = 60;
+    /** The most ticks a line stays as it is while a new way over the ground is worked out. */
+    private static final int PATIENCE = 20;
+    /** A search over this many places that finds nothing is not repeated at once. */
+    private static final int DEAR = 5000;
+    /** The places nearest to the player whose distances to the others are looked up on the ground too, and how far. */
+    private static final int LOOKED_FROM = 6;
+    private static final double LOOKED_FAR = 160;
+    /** To compare places, a known way may end this far from one: a vein lies in a wall. */
+    private static final double BESIDE = 12;
+    /** A way that is good stays unless another saves this many blocks and this share. */
+    private static final double SAVES = 4, SHARE = 0.05;
 
     /**
      * @param file null for a lobby, which is never saved
@@ -116,7 +133,20 @@ public final class WalkedPathBook implements WalkedPaths {
     private List<Stretch> stretches;
     /** What the data repository corrects in the mapped ways. */
     private List<WayFix> fixes = List.of();
-    private int learners, mappers;
+    private int learners, mappers, surveyors;
+    private final TerrainSurvey survey;
+    /** Used on the worker alone. Made with the first search: it holds 200 KB, for nothing where no ground is read. */
+    private TerrainSearch terrains;
+    /** The ground here, null while nobody wants it. The last lobby's stays, as nothing else would bring it back. */
+    private TerrainMap terrain, lobbyTerrain;
+    private Place terrainPlace, lobby;
+    /** Copies for the worker, made again only after a change. */
+    private WalkGraph graphCopy, graphOf;
+    private long graphVersion;
+    private MappedGround groundCopy, groundOf;
+    private long groundEpoch, nextGroundSave;
+    private int betterWays;
+    private double knownBlocks, bestBlocks;
     private final Map<Dangers, List<Avoided>> told = new LinkedHashMap<>();
     /** All of {@link #told}. A new list with every change, so that a trail sees it by looking at the list itself. */
     private List<Avoided> dangers = List.of();
@@ -142,6 +172,7 @@ public final class WalkedPathBook implements WalkedPaths {
             }
         };
         learner = new WalkLearner(footing);
+        survey = new TerrainSurvey(io, problems);
         values.observe(SkyblockValues.ISLAND, ignored -> move());
         values.observe(SkyblockValues.SERVER, ignored -> move());
         values.observe(SkyblockValues.ALPHA, ignored -> move());
@@ -151,6 +182,16 @@ public final class WalkedPathBook implements WalkedPaths {
     public void setFooting(Footing next) {
         source = Objects.requireNonNull(next);
     }
+
+    public void setTerrain(TerrainSource next) {
+        survey.setSource(Objects.requireNonNull(next));
+    }
+
+    /** Whether {@link #changed} is of use. */
+    public boolean surveying() { return survey.wanted(); }
+
+    /** A block in this chunk now stands or is passed in another way. */
+    public void changed(int chunkX, int chunkZ) { survey.changed(chunkX, chunkZ); }
 
     /** For tests. */
     void setMaps(Maps next) {
@@ -192,6 +233,7 @@ public final class WalkedPathBook implements WalkedPaths {
         learner.stop();
         if (Objects.equals(next, place)) return;
         save();
+        saveTerrain();
         place = next;
         known = next == null ? null : kept.get(next);
         if (next != null && known == null) {
@@ -237,6 +279,81 @@ public final class WalkedPathBook implements WalkedPaths {
         learner.use(known == null ? null : known.graph);
         epoch++;
         map();
+        ground();
+    }
+
+    /** Begins or ends reading the ground of this place. */
+    private void ground() {
+        Place wanted = surveyors == 0 || learners == 0 ? null : place;
+        if (Objects.equals(wanted, terrainPlace) && (wanted == null) == (terrain == null)) return;
+        saveTerrain();
+        if (terrain != null && terrainPlace.file == null) {
+            lobby = terrainPlace;
+            lobbyTerrain = terrain;
+        }
+        terrainPlace = wanted;
+        terrain = wanted == null ? null : wanted.equals(lobby) ? lobbyTerrain : new TerrainMap();
+        survey.use(terrain);
+        nextGroundSave = ticks + GROUND_TICKS;
+        if (terrain == null || wanted.file == null) return;
+        // The worker does one thing after the other: this comes before the first chunk of the visit.
+        var into = terrain;
+        io.execute(() -> read(terrainFile(wanted), into));
+    }
+
+    private static Path terrainFile(Place of) {
+        return of.file.resolveSibling(of.key + ".ground");
+    }
+
+    /** It can always be learned again, so a file that does not work is just replaced. */
+    private void read(Path file, TerrainMap into) {
+        try {
+            if (Files.exists(file)) {
+                var before = TerrainMap.decode(Files.readAllBytes(file));
+                if (before != null) into.take(before);
+            }
+        } catch (IOException | RuntimeException e) {
+            problems.accept("The map of the ground could not be read: " + e);
+        }
+    }
+
+    private void saveTerrain() {
+        nextGroundSave = ticks + GROUND_TICKS;
+        if (terrain == null || terrainPlace.file == null || terrain.version() == 0) return;
+        var from = terrain;
+        Path file = terrainFile(terrainPlace);
+        io.execute(() -> {
+            if (from.saved == from.version()) return;
+            try {
+                AtomicFiles.write(file, from.encode());
+                from.saved = from.version();
+            } catch (IOException | RuntimeException e) {
+                problems.accept("The map of the ground could not be saved: " + e);
+            }
+        });
+    }
+
+    @Override
+    public Subscription surveyed(Id owner) {
+        thread.check("WalkedPaths.surveyed");
+        Objects.requireNonNull(owner);
+        surveyors++;
+        ground();
+        return new Subscription() {
+            private boolean closed;
+
+            @Override public void close() {
+                if (closed) return;
+                closed = true;
+                surveyors--;
+                ground();
+            }
+        };
+    }
+
+    @Override
+    public Survey survey() {
+        return new Survey(terrain == null ? 0 : terrain.size(), betterWays, Math.round(knownBlocks), Math.round(bestBlocks));
     }
 
     /** Loads the mapped ways of this island for this visit, and drops those of the last. */
@@ -300,6 +417,7 @@ public final class WalkedPathBook implements WalkedPaths {
     public Subscription learn(Id owner) {
         thread.check("WalkedPaths.learn");
         if (learners++ == 0) learner.stop();
+        ground();
         Subscription task = scheduler.apply(owner).every(1, this::tick);
         return new Subscription() {
             private boolean closed;
@@ -311,6 +429,7 @@ public final class WalkedPathBook implements WalkedPaths {
                 if (--learners == 0) {
                     learner.stop();
                     save();
+                    ground();
                 }
             }
         };
@@ -319,6 +438,8 @@ public final class WalkedPathBook implements WalkedPaths {
     private void tick() {
         ticks++;
         if (place == null) return;
+        survey.tick();
+        if (ticks >= nextGroundSave) saveTerrain();
         if (known == null) {
             collect();
             return;
@@ -339,6 +460,7 @@ public final class WalkedPathBook implements WalkedPaths {
     /** Saves what is pending before it returns. For shutdown. */
     public void flush() {
         save();
+        saveTerrain();
         saves.flush();
     }
 
@@ -376,10 +498,15 @@ public final class WalkedPathBook implements WalkedPaths {
     @Override
     public boolean forget() {
         thread.check("WalkedPaths.forget");
-        if (place == null || known == null || known.graph.size() == 0) return false;
+        if (place == null || known == null || known.graph.size() == 0 && survey().chunks() == 0) return false;
         open(new WalkGraph(), true);
         attach();
+        if (terrain != null) {
+            terrain = new TerrainMap();
+            survey.use(terrain);
+        }
         if (place.file != null) {
+            Path seen = terrainFile(place);
             Path backup = AtomicFiles.backupOf(place.file);
             Path broken = AtomicFiles.brokenOf(place.file);
             saves.later(place.file, known.graph.encode());
@@ -387,6 +514,8 @@ public final class WalkedPathBook implements WalkedPaths {
                 try {
                     Files.deleteIfExists(backup);
                     Files.deleteIfExists(broken);
+                    Files.deleteIfExists(seen);
+                    Files.deleteIfExists(AtomicFiles.backupOf(seen));
                 } catch (IOException e) {
                     problems.accept("Old walked paths could not be deleted: " + e);
                 }
@@ -426,6 +555,19 @@ public final class WalkedPathBook implements WalkedPaths {
         return new Touring();
     }
 
+    @Override
+    public Walks walks() {
+        return new Reaching();
+    }
+
+    private boolean seesGround() { return terrain != null && terrain.version() > 0; }
+
+    /** For the distances from here to several places. Its own target counts for nothing. */
+    private TerrainSearch.Task from(Vec3 feet, BooleanSupplier dropped) {
+        return new TerrainSearch.Task(terrain, graphCopy(), groundCopy(), feet, 0, 0, 0,
+                dangers.isEmpty() ? null : new WalkAvoid(dangers), dropped);
+    }
+
     /** The place last passed on foot, or -1 when the way does not begin where the player is. */
     private int at(Vec3 feet) {
         return learner.at(feet.x(), feet.y(), feet.z());
@@ -446,12 +588,20 @@ public final class WalkedPathBook implements WalkedPaths {
         return mappers > 0 && ground == null && place.map != null && !unmapped.contains(place.map);
     }
 
+    /** What {@link #closed} found shut on seen ground, until somebody took it. */
+    private Vec3 shut;
+
     /** Whether a block came up on a known step close by. An own step is forgotten then, a mapped one closed for this session. */
     private boolean closed(WalkWay way, int next, Vec3 feet) {
         for (int i = Math.max(next, 1); i < Math.min(way.size(), next + CHECKED); i++) {
             Vec3 a = way.points.get(i - 1), b = way.points.get(i);
             if (b.distanceTo(feet) > SIGHT) return false;
             int ref = way.a(i);
+            if (way.kind(i) == WalkWay.TERRAIN) {
+                if (!walled(-1, a, b)) continue;
+                shut = a.add((b.x() - a.x()) / 2, (b.y() - a.y()) / 2, (b.z() - a.z()) / 2);
+                return true;
+            }
             if (way.kind(i) == WalkWay.OWN) {
                 if (!footing.blocked(a.x(), a.y(), a.z(), b.x(), b.y(), b.z())) continue;
                 known.graph.cut(ref, way.b(i));
@@ -477,7 +627,57 @@ public final class WalkedPathBook implements WalkedPaths {
                 && footing.blocked(a.x(), a.y() + 1, a.z(), b.x(), b.y() + 1, b.z());
     }
 
+    private TerrainSearch terrains() {
+        if (terrains == null) terrains = new TerrainSearch();
+        return terrains;
+    }
+
+    /** A way over the ground, worked out by the worker. */
+    private static final class Seek {
+        WalkWay way;
+        /** Whether it looked far before it said no: that is not tried again soon. */
+        boolean dear;
+        /** Written last by the worker. */
+        volatile boolean done;
+        volatile boolean dropped;
+    }
+
+    private WalkGraph graphCopy() {
+        if (graphOf != known.graph || graphVersion != known.graph.version()) {
+            graphOf = known.graph;
+            graphVersion = graphOf.version();
+            graphCopy = graphOf.copy();
+        }
+        return graphCopy;
+    }
+
+    private MappedGround groundCopy() {
+        if (groundOf != ground || groundEpoch != epoch) {
+            groundOf = ground;
+            groundEpoch = epoch;
+            // Without a change the same copy stays, as the worker keeps what it worked out about it.
+            groundCopy = ground == null ? null : ground.bare();
+        }
+        return groundCopy;
+    }
+
     private final class Following implements Trail {
+        /** The way is one over seen ground, made with these. */
+        private boolean seen;
+        private TerrainMap seenOn;
+        private MappedGround seenWith;
+        private Seek seek;
+        /** What that was asked about. */
+        private TerrainMap seekOn;
+        private MappedGround seekWith;
+        private int seekTrims;
+        /** Since when a new way is needed, how much of the ground the last one knew, and when that was. */
+        private long needed = -1, soughtVersion = -1, sought;
+        private int asked, failed;
+        /** No way over the ground was looked for since the last search over known ways. */
+        private boolean fresh;
+        /** Steps over seen ground that turned out to be shut. */
+        private final List<Avoided> shutHere = new ArrayList<>();
         private double x, y, z;
         private long made = -1, rested;
         private int trims;
@@ -509,6 +709,7 @@ public final class WalkedPathBook implements WalkedPaths {
             all.addAll(heard);
             avoid = all.isEmpty() ? null : new WalkAvoid(all);
             made = -1;
+            drop();
         }
 
         @Override
@@ -550,17 +751,133 @@ public final class WalkedPathBook implements WalkedPaths {
         private Route follow(Vec3 feet, double tx, double ty, double tz) {
             if (learners == 0 || known == null) {
                 made = -1;
+                drop();
                 return route = Route.NONE;
             }
+            if (tx != x || tz != z || Double.compare(ty, y) != 0) {
+                drop();
+                asked = failed = 0;
+                soughtVersion = -1;
+                shutHere.clear();
+            } else if (made >= 0) {
+                if (asked < 2) asked++;
+                if (seek != null && seek.done) take(feet);
+                if (seen && seenOn == terrain && seenWith == ground && trims == known.graph.trims()) {
+                    if (way == null ? !moved(feet) : advance(feet)) {
+                        needed = -1;
+                        look(feet, false);
+                        return route;
+                    }
+                    if (shut != null) shutHere.add(new Avoided(shut, 1));
+                    shut = null;
+                    if (needed < 0) needed = ticks;
+                    // The line stays a moment, so that it does not jump to a longer way and back.
+                    if (way != null && ticks - needed < PATIENCE && look(feet, true)) return route;
+                    drop();
+                }
+            }
+            known(feet, tx, ty, tz);
+            look(feet, true);
+            return route;
+        }
+
+        private void drop() {
+            if (seek != null) seek.dropped = true;
+            seek = null;
+            needed = -1;
+        }
+
+        /** Asks the worker for a way over the ground. False when there is no use in that now. */
+        private boolean look(Vec3 feet, boolean wanted) {
+            if (seek != null) return true;
+            if (asked == 0 || terrain == null || terrain.version() == 0) return false;
+            boolean news = terrain.version() != soughtVersion;
+            if (sought > 0 && ticks - sought < (failed > 0 ? Math.min(20L << failed, 400) : wanted ? REST : NEWS)) return false;
+            // Without more ground the answer is the same, unless the player went somewhere else.
+            if (!news && !fresh && !(seen && wanted)) return false;
+            fresh = false;
+            soughtVersion = terrain.version();
+            sought = ticks;
+            var out = new ArrayList<>(own);
+            out.addAll(heard);
+            out.addAll(shutHere);
+            var next = new Seek();
+            var task = new TerrainSearch.Task(terrain, graphCopy(), groundCopy(), feet, x, y, z, out.isEmpty() ? null : new WalkAvoid(out),
+                    () -> next.dropped);
+            seek = next;
+            seekOn = terrain;
+            seekWith = ground;
+            seekTrims = known.graph.trims();
+            io.execute(() -> {
+                try {
+                    if (next.dropped) return;
+                    next.way = terrains().find(task);
+                    next.dear = terrains.visited() > DEAR;
+                } catch (RuntimeException e) {
+                    problems.accept("No way over the ground: " + e);
+                }
+                next.done = true;
+            });
+            return true;
+        }
+
+        /** Follows what the worker found, if it still fits and is worth a new line. */
+        private void take(Vec3 feet) {
+            Seek ready = seek;
+            seek = null;
+            if (seekOn != terrain || seekWith != ground || seekTrims != known.graph.trims()) return;
+            WalkWay found = ready.way;
+            if (found == null) {
+                failed = ready.dear ? Math.min(failed + 1, 5) : 0;
+                return;
+            }
+            failed = 0;
+            if (found.points.getLast().distanceTo(feet) <= ARRIVED) return;
+            int near = -1;
+            for (int i = 0; i < Math.min(found.size(), AHEAD) && near < 0; i++) {
+                if (found.points.get(i).distanceTo(feet) <= OFF) near = i;
+            }
+            if (near < 0) {
+                soughtVersion = -1;
+                return;
+            }
+            double length = TerrainSearch.length(found.points, found.ground);
+            if (way != null && next < way.size()) {
+                double left = way.points.get(next).distanceTo(feet) + TerrainSearch.length(way.points.subList(next, way.size()), way.ground.subList(next, way.size()));
+                if (seen) {
+                    // Much longer means that the old one is not open any more.
+                    if (needed < 0 && Math.abs(left - length) < Math.max(SAVES, SHARE * left)) return;
+                } else if (way.points.getLast().distanceTo(new Vec3(x, Double.isNaN(y) ? way.points.getLast().y() : y, z)) <= WalkSearch.THERE) {
+                    betterWays++;
+                    knownBlocks += left;
+                    bestBlocks += length;
+                }
+            }
+            way = found;
+            seen = true;
+            seenOn = terrain;
+            seenWith = ground;
+            trims = seekTrims;
+            made = epoch;
+            next = 0;
+            needed = -1;
+            origin = feet;
+            again = MOVED;
+            joined = way.points.getFirst().distanceTo(feet) <= ON;
+            show();
+        }
+
+        private void known(Vec3 feet, double tx, double ty, double tz) {
             if (made == epoch && trims == known.graph.trims() && tx == x && tz == z && Double.compare(ty, y) == 0) {
-                if (way == null ? !moved(feet) : advance(feet)) return route;
-                if (made == epoch && ticks < rested) return route;
+                if (!seen) {
+                    if (way == null ? !moved(feet) : advance(feet)) return;
+                    if (made == epoch && ticks < rested) return;
+                }
             }
             x = tx;
             y = ty;
             z = tz;
             search(feet);
-            return route;
         }
 
         private boolean moved(Vec3 feet) {
@@ -570,6 +887,8 @@ public final class WalkedPathBook implements WalkedPaths {
         private void search(Vec3 feet) {
             var graph = known.graph;
             rested = ticks + REST;
+            seen = false;
+            fresh = true;
             route = Route.NONE;
             origin = feet;
             again = avoid == null ? MOVED : STEPPED;
@@ -589,7 +908,7 @@ public final class WalkedPathBook implements WalkedPaths {
         }
 
         private boolean own(int point) {
-            return way.ground.get(point) == Ground.WALKED;
+            return way.ground.get(point) == Ground.WALKED && way.kind(point) != WalkWay.TERRAIN;
         }
 
         /** Moves along with the player. False when they left the way or it is closed now. */
@@ -721,8 +1040,8 @@ public final class WalkedPathBook implements WalkedPaths {
                     origin = feet;
                     int own = WalkedPathBook.this.from(feet);
                     double[] starts = search.reach(known.graph, own, own == at(feet), ground, footing, feet, legs.spots(places));
-                    if (Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
-                    arrange(starts);
+                    if (!seesGround() && Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
+                    arrange(starts, feet);
                 }
             }
         }
@@ -740,11 +1059,29 @@ public final class WalkedPathBook implements WalkedPaths {
             run(new Job(epoch, false), next -> next.legs = WalkLegs.measure(next.epoch, graph, mapped, wanted, () -> next.dropped));
         }
 
-        private void arrange(double[] starts) {
+        private void arrange(double[] starts, Vec3 feet) {
             var from = legs;
             var wanted = places;
             var followed = before;
-            run(new Job(epoch, true), next -> next.order = from.order(starts, wanted, followed));
+            var next = new Job(epoch, true);
+            var task = seesGround() ? WalkedPathBook.this.from(feet, () -> next.dropped) : null;
+            run(next, job -> {
+                double[][] seen = new double[wanted.size()][];
+                if (task != null) look(task, starts, wanted, from, seen);
+                job.order = from.order(starts, wanted, followed, seen);
+            });
+        }
+
+        /** Corrects the distances from here and between the nearest places by the ground itself. On the worker. */
+        private void look(TerrainSearch.Task task, double[] starts, List<Vec3> wanted, WalkLegs from, double[][] seen) {
+            better(starts, terrains().lengths(task, wanted, Double.POSITIVE_INFINITY));
+            var near = IntStream.range(0, starts.length).filter(i -> starts[i] < Double.POSITIVE_INFINITY).boxed()
+                    .sorted(Comparator.comparingDouble(i -> starts[i])).limit(LOOKED_FROM).toList();
+            for (int i : near) {
+                if (task.dropped().getAsBoolean()) return;
+                var there = new TerrainSearch.Task(task.map(), task.graph(), task.mapped(), wanted.get(i), 0, 0, 0, task.avoid(), task.dropped());
+                seen[i] = terrains().lengths(there, wanted, from.known(wanted.get(i)) ? LOOKED_FAR : Double.POSITIVE_INFINITY);
+            }
         }
 
         private void run(Job next, Consumer<Job> work) {
@@ -764,6 +1101,117 @@ public final class WalkedPathBook implements WalkedPaths {
             if (job != null) job.dropped = true;
             job = null;
         }
+    }
+
+    /** The search over the ground uses the known ways too, so what it found counts. A known way may end behind a wall. */
+    private static void better(double[] lengths, double[] seen) {
+        for (int i = 0; i < lengths.length; i++) if (seen[i] < Double.POSITIVE_INFINITY) lengths[i] = seen[i];
+    }
+
+    private static final class Look {
+        final Vec3 origin;
+        final List<Vec3> places;
+        double[] lengths;
+        /** Written last by the worker. */
+        volatile boolean done;
+        volatile boolean dropped;
+
+        Look(Vec3 origin, List<Vec3> places) {
+            this.origin = origin;
+            this.places = places;
+        }
+    }
+
+    private final class Reaching implements Walks {
+        private List<Vec3> places = List.of();
+        private List<Double> answer = List.of();
+        private WalkSpot[] spots;
+        private double[] known;
+        private Vec3 origin;
+        private long made = -1, asked, soughtVersion;
+        private int size;
+        /** Over the ground, from where the player was a moment ago, and of which map. */
+        private final Map<Vec3, Double> seen = new HashMap<>();
+        private Vec3 seenFrom;
+        private TerrainMap seenOn;
+        private Look look;
+
+        @Override
+        public List<Double> from(Vec3 feet, List<Vec3> wanted) {
+            boolean other = !wanted.equals(places);
+            if (other) {
+                places = List.copyOf(wanted);
+                answer = Collections.nCopies(places.size(), Double.POSITIVE_INFINITY);
+            }
+            if (learners == 0 || WalkedPathBook.this.known == null || places.isEmpty()) {
+                forgetSeen();
+                made = -1;
+                return answer = Collections.nCopies(places.size(), Double.POSITIVE_INFINITY);
+            }
+            if (seenOn != terrain || seenFrom != null && seenFrom.distanceTo(feet) > 3 * MOVED) forgetSeen();
+            boolean news = false;
+            if (look != null && look.done) {
+                if (look.lengths != null) {
+                    seen.clear();
+                    for (int i = 0; i < look.places.size(); i++) seen.put(look.places.get(i), look.lengths[i]);
+                    seenFrom = look.origin;
+                    news = true;
+                }
+                look = null;
+            }
+            boolean again = other || made != epoch || origin.distanceTo(feet) > (ticks >= asked + REST ? MOVED : 3 * MOVED);
+            if (again) {
+                measure(feet, other || made != epoch);
+                asked = ticks;
+            }
+            // Other places first, then where the player went, then ground that was not loaded yet.
+            boolean more = seesGround() && terrain.version() != soughtVersion && ticks >= asked + NEWS;
+            if (look == null && seesGround() && (again || more || seenFrom == null && ticks >= asked + NEWS)) seek(feet);
+            if (again || news) {
+                var next = new ArrayList<Double>(places.size());
+                for (int i = 0; i < places.size(); i++) {
+                    double over = seen.getOrDefault(places.get(i), Double.POSITIVE_INFINITY);
+                    next.add(over < Double.POSITIVE_INFINITY ? over : known[i]);
+                }
+                answer = List.copyOf(next);
+            }
+            return answer;
+        }
+
+        private void forgetSeen() {
+            if (look != null) look.dropped = true;
+            look = null;
+            seen.clear();
+            seenFrom = null;
+            seenOn = terrain;
+        }
+
+        private void measure(Vec3 feet, boolean other) {
+            var graph = WalkedPathBook.this.known.graph;
+            if (other || size != graph.size()) spots = places.stream().map(p -> new WalkSpot(graph, ground, p, BESIDE)).toArray(WalkSpot[]::new);
+            size = graph.size();
+            made = epoch;
+            origin = feet;
+            int own = WalkedPathBook.this.from(feet);
+            known = search.reach(graph, own, own == at(feet), ground, footing, feet, spots);
+        }
+
+        private void seek(Vec3 feet) {
+            asked = ticks;
+            soughtVersion = terrain.version();
+            var next = look = new Look(feet, places);
+            var task = from(feet, () -> next.dropped);
+            io.execute(() -> {
+                try {
+                    if (!next.dropped) next.lengths = terrains().lengths(task, next.places, Double.POSITIVE_INFINITY);
+                } catch (RuntimeException e) {
+                    problems.accept("No distances over the ground: " + e);
+                }
+                next.done = true;
+            });
+        }
+
+        private TerrainSearch.Task from(Vec3 feet, BooleanSupplier dropped) { return WalkedPathBook.this.from(feet, dropped); }
     }
 
     /** How far along the line from a to b the point nearest to p is, 0 to 1. */

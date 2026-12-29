@@ -617,6 +617,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setBlockChanges(signals.blockChanges());
         ground = new ClientGround(services.ground(), signals::changesHeard);
         signals.setGround(ground);
+        signals.setTerrain(new ClientTerrain(services.walkedPaths()));
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);

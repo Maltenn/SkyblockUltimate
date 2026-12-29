@@ -24,11 +24,30 @@ public interface WalkedPaths {
      */
     Subscription mapped(Id owner);
 
+    /**
+     * Also finds ways over the ground itself while this is open and {@link #learn} is too: the game's loaded chunks are
+     * read once per visit, and only where a player can stand is kept. A {@link Trail} then answers with the known way
+     * at once and with the best one a moment later. Only trails that are asked again do so.
+     */
+    default Subscription surveyed(Id owner) {
+        throw new UnsupportedOperationException("These paths cannot read the ground");
+    }
+
+    /** What is known of the ground here, and what it was good for since the game started. */
+    default Survey survey() {
+        return Survey.NONE;
+    }
+
     /** One destination followed over time. Keep it in a field; it needs no closing. */
     Trail trail();
 
     /** An order to visit several places in. Keep it in a field; it needs no closing. */
     Round round();
+
+    /** How far it is to walk to several places, to choose between them. Keep it in a field; it needs no closing. */
+    default Walks walks() {
+        throw new UnsupportedOperationException("These paths cannot compare places");
+    }
 
     /**
      * Dangers one feature tells every guide about: each trail keeps out of them as with {@link Trail#avoid}, beside its own
@@ -54,6 +73,17 @@ public interface WalkedPaths {
 
     /** Forgets this island, on disk too. False when nothing was known. */
     boolean forget();
+
+    /**
+     * @param chunks of this island whose ground is known
+     * @param ways found over the ground where a known way led there too
+     * @param known blocks of those known ways together
+     * @param best blocks of the ways over the ground instead of them
+     */
+    @Experimental
+    record Survey(int chunks, int ways, long known, long best) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0);
+    }
 
     /** A straight piece of ground, both ends at foot height. */
     @Experimental
@@ -95,6 +125,19 @@ public interface WalkedPaths {
     }
 
     /**
+     * Blocks to walk from the player to each of a few places. The known ways answer at once and the ground itself a
+     * moment later, by one search for all of them: ask again at least every 10 ticks, also while the player stands still.
+     */
+    @Experimental
+    interface Walks {
+        /**
+         * One number for every place, infinite where no known way ends within 12 blocks of it. A pad counts as 10. It is up to a few steps old. The same list comes
+         * back until something changes.
+         */
+        List<Double> from(Vec3 feet, List<Vec3> places);
+    }
+
+    /**
      * A good order over known ground, not a proven shortest one. It is worked out in the background, once for each
      * {@link #over} and again when the ways themselves change: following it costs nothing.
      */
@@ -113,7 +156,7 @@ public interface WalkedPaths {
          * until it is there: the same object comes back until there is a new one.
          *
          * @return null while it is worked on. Places no known way leads to are left out, so it is empty where no way
-         *     is known. Where the player cannot get back from a place, that place comes after those they can
+         *     is known. The ground around the player counts as known too, with {@link WalkedPaths#surveyed}. Where the player cannot get back from a place, that place comes after those they can
          */
         List<Integer> from(Vec3 feet);
     }
@@ -121,7 +164,7 @@ public interface WalkedPaths {
     /** What a step of a way is made of. */
     @Experimental
     enum Ground {
-        /** The player walked it. */
+        /** The player walked it, or the game showed its blocks. */
         WALKED,
         /** It comes with the mod: not walked by this player, and the map may have changed since. */
         MAPPED,

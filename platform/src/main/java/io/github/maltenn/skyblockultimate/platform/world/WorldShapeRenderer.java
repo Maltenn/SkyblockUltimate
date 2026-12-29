@@ -163,7 +163,7 @@ public final class WorldShapeRenderer {
                     if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)
                             || MarkerMath.labelAlpha(look, d) <= 0) continue;
                     double depth = facing.depth(at);
-                    double pixel = MarkerMath.labelPixels(look, depth, facing.focal, facing.height) * depth / facing.focal;
+                    double pixel = MarkerMath.labelPixels(look, d, facing.focal, facing.height) * depth / facing.focal;
                     float scale = (float) (16 * pixel);
                     Vec3 centre = facing.at(at, 0, lift(pixel) + scale * ICON_ABOVE);
                     if (facing.covered(centre, scale, scale)) continue;
@@ -478,6 +478,15 @@ public final class WorldShapeRenderer {
             return Math.max(.1, -at.subtract(camera).dot(near));
         }
 
+        /**
+         * The same place on the screen, but close to the eyes: the game's fog swallows text from the far end on, which
+         * turned the outer letters of a name at the edge of the screen as dark as a cave. Only for text that walls do
+         * not hide. Nearer names stay in front of farther ones.
+         */
+        Vec3 beforeFog(Vec3 at) {
+            return camera.add(at.subtract(camera).scale(MarkerMath.beforeFog(depth(at))));
+        }
+
         /** The same place moved by less than a pixel, so that a corner there lies on whole screen pixels. */
         Vec3 onPixel(Vec3 at) {
             double block = focal / depth(at);
@@ -561,11 +570,12 @@ public final class WorldShapeRenderer {
 
     private static void label(String text, Vec3 at, int color, MarkerLook look, boolean outline, boolean throughWalls, Facing facing) {
         double depth = facing.depth(at);
-        int pixels = MarkerMath.labelPixels(look, depth, facing.focal, facing.height);
+        int pixels = MarkerMath.labelPixels(look, at.distanceTo(facing.camera), facing.focal, facing.height);
         double pixel = pixels * depth / facing.focal;
         double half = WorldFont.width(text, pixels) / 2.0;
-        Vec3 corner = facing.at(at, -half * pixel, lift(pixel));
         if (facing.covered(facing.at(at, 0, lift(pixel) - LETTER_HEIGHT / 2.0 * pixel), (2 * half + 2) * pixel, (LETTER_HEIGHT + 2) * pixel)) return;
+        Vec3 there = facing.at(at, -half * pixel, lift(pixel));
+        Vec3 corner = throughWalls ? facing.beforeFog(there) : there;
         int argb = afterSky(outline ? lighter(color) : color);
         onTop(Gizmos.addGizmo((out, alpha) -> letters(out, corner, text, withAlpha(argb, alpha), pixels, outline, facing)), throughWalls);
     }
