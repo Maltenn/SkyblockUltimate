@@ -225,7 +225,13 @@ function notice(v) {
   const pic = el("div", "note-i", item("chest", 14));
   return el("div", `note ${v["appearance.notices.design"]}`, ...(v["appearance.notices.design"] === "unroll" ? [words, pic] : [pic, words]));
 }
-const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("fifty", "50"), S("green", "Farming"));
+function lift(v) {
+  const look = v["everyday.level_moment.look"];
+  if (look === "off") return false;
+  if (look === "band") return el("div", "lift band", S("green", "Farming"), S("fifty", "\u25c6 \u25c6 40 \u25c6 \u25c6"));
+  if (look === "crest") return el("div", "lift crest", el("div", "shield", el("i", "wing"), S("fifty", "40"), el("i", "wing")), S("green", "Farming"));
+  return el("div", "lift track", el("div", "row", S("green", "Farming"), S("fifty", "40"), S("soft", "of 60")), el("i", "way"));
+}
 function dropped(v) {
   const look = v["everyday.collection_log.banner_look"];
   const words = [S("gold", "Aspect of the End"), S("soft small", "Zealot 3/9")];

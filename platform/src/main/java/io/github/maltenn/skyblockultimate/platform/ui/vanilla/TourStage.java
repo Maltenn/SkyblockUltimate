@@ -685,7 +685,7 @@ public final class TourStage {
         boolean wide = w / 2 + 91 + 190 <= w;
         notice(at, wide ? 8 : 48);
         if (!level.equals("off") && at < MomentStage.length(moment)) {
-            MomentLayer.sampleLevel(out, theme, moment, at, still(), Math.round(w), Math.round(h), h - 75);
+            MomentLayer.sampleLevel(out, theme, level, moment, at, still(), Math.round(w), Math.round(h), h - 75);
         }
         if (still() || at >= dropAt && at < dropAt + DropSample.LENGTH_MS) {
             drop(wanted[3], still() ? Landing.DONE : at - dropAt);
@@ -697,7 +697,7 @@ public final class TourStage {
     }
 
     private void drop(String look, double at) {
-        String shown = !look.equals("look") ? look : settings.get(Appearance.THEME).equals("vanilla") ? "card" : "slot";
+        String shown = !look.equals("look") ? look : settings.get(Appearance.THEME).equals("vanilla") ? "card" : "door";
         Element element = DropSample.of(shown);
         drop.clear();
         Size size = element instanceof Element.Box box

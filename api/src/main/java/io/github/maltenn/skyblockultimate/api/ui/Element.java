@@ -208,20 +208,42 @@ public sealed interface Element {
      * @param line what stands under it, or empty
      * @param rgb the colour of its rarity
      * @param millis how long it stays, for the way out at the end; 0 when it does not leave by itself
+     * @param slots the slots of the collection the item belongs to, at most {@value #MOST}: at the end it flies into its own. Empty
+     *     when it has none
+     * @param at which of {@code slots} is its own
      */
-    record Reveal(Scene scene, String itemId, String title, String line, int rgb, long millis) implements Element {
+    record Reveal(Scene scene, String itemId, String title, String line, int rgb, long millis, List<Slot> slots, int at)
+            implements Element {
         public static final float WIDTH = 232;
         public static final float HEIGHT = 80;
 
         /** How it is shown. */
         public enum Scene {
-            /** Rays, a large name, and confetti in the colours of the item's own picture. */
+            /** A large name, and confetti in the colours of the item's own picture. */
             PARTY,
             /** Two stone doors slide apart and the item stands in the light behind them. */
             DOOR
         }
 
+        /** The most slots side by side. */
+        public static final int MOST = 9;
+
+        /** One slot of a collection. */
+        public record Slot(String itemId, boolean filled) {
+            public Slot {
+                Objects.requireNonNull(itemId);
+            }
+        }
+
+        public Reveal(Scene scene, String itemId, String title, String line, int rgb, long millis) {
+            this(scene, itemId, title, line, rgb, millis, List.of(), 0);
+        }
+
         public Reveal {
+            slots = List.copyOf(slots);
+            if (slots.size() > MOST || !slots.isEmpty() && (at < 0 || at >= slots.size())) {
+                throw new IllegalArgumentException("slot " + at + " of " + slots.size());
+            }
             Objects.requireNonNull(scene);
             Objects.requireNonNull(itemId);
             Objects.requireNonNull(title);

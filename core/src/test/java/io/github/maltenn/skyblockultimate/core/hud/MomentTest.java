@@ -63,16 +63,18 @@ class MomentTest {
     }
 
     @Test
-    void aLevelLiftsTurnsAndLeaves() {
+    void aLevelOpensTurnsAndLeaves() {
         var growth = LevelGrowth.of(12, 60);
-        var first = MomentMotion.lift(0, false, growth);
-        assertEquals(0, first.alpha());
-        assertEquals(34, first.dy());
+        var first = MomentMotion.level(0, false, growth);
+        assertEquals(0, first.in());
         assertEquals(0, first.flip());
-        var rest = MomentMotion.lift(1500, false, growth);
-        assertEquals(new MomentMotion.Lift(1, 1, 0, 1, 1), rest);
-        assertTrue(MomentMotion.ring(400, 0, growth) >= 0);
-        assertEquals(0, MomentMotion.lift(growth.length(), false, growth).alpha());
+        assertTrue(first.since() < 0);
+        var rest = MomentMotion.level(1500, false, growth);
+        assertEquals(1, rest.alpha());
+        assertEquals(1, rest.in());
+        assertEquals(1, rest.flip());
+        assertTrue(rest.since() > 0);
+        assertEquals(0, MomentMotion.level(growth.length(), false, growth).alpha());
     }
 
     @Test
@@ -88,7 +90,9 @@ class MomentTest {
     void withReduceMotionBothStandStill() {
         var growth = LevelGrowth.of(12, 60);
         for (double age = 0; age < MomentMotion.LENGTH_MS; age += 50) {
-            assertEquals(MomentMotion.lift(1500, false, growth), MomentMotion.lift(age, true, growth));
+            var level = MomentMotion.level(age, true, growth);
+            assertEquals(MomentMotion.level(0, true, growth), level);
+            assertTrue(level.alpha() == 1 && level.in() == 1 && level.flip() == 1 && level.count() == 1);
             assertEquals(MomentMotion.heavy(1500, false), MomentMotion.heavy(age, true));
         }
     }
@@ -135,6 +139,5 @@ class MomentTest {
         float top = middle + MomentPlace.shift(middle, size, room.y(), room.bottom()) - size / 2;
         assertTrue(top >= 135 + MomentPlace.CLEAR - 0.01f, "top " + top);
         assertEquals(0, MomentPlace.shift(200, 50, 151, 270), "it stays where it has room");
-        assertEquals(270 - 42 - 170, MomentPlace.down(room, 170), 0.01f);
     }
 }

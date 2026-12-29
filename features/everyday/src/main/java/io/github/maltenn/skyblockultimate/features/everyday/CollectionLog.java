@@ -56,12 +56,12 @@ public final class CollectionLog implements Feature {
     public static final Setting<String> BANNER = Setting.choice("everyday.collection_log.banner", "new", "new", "all", "off");
     public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20).onlyIfNot(BANNER, "off");
     /**
-     * {@code look}: slot or card, as the theme has it. {@code slot}: the log's row, and the item falls into its slot;
-     * Overhaul and Lite start with it, and Classic with {@code card} (presets/appearance.json).
-     * {@code card}: a card with the item, how full the source is and how lucky it was.
-     * {@code party}: rays, a large name and confetti in the item's own colours. {@code door}: two stone doors slide apart.
+     * Each of them ends with the item flying into its slot of the log. {@code look}: door or card, as the theme has it.
+     * {@code door}: two stone doors slide apart; Overhaul and Lite start with it, and Classic with {@code card}
+     * (presets/appearance.json). {@code party}: a large name and confetti in the item's own colours. {@code slot}: only the
+     * log's row. {@code card}: a card with the item, its row and how lucky it was.
      */
-    public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "slot", "look", "slot", "card", "party", "door")
+    public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "door", "look", "slot", "card", "party", "door")
             .onlyIfNot(BANNER, "off");
     private static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla");
     /** After an island change, for the drops that still wait: the new island comes first. */
@@ -384,7 +384,7 @@ public final class CollectionLog implements Feature {
         var card = new CollectionBanner(slot.item().id(), slot.item().name(), source.name(), sourceFilled,
                 source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
                 slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size(), row(source, slot.item().id()),
-                rarity(slot.item().id()), Math.round(settings.get(SECONDS) * 1000));
+                rarity(slot.item().id()), stay());
         String mode = settings.get(BANNER);
         if (mode.equals("all") || mode.equals("new") && result.first()) show(card, name, slot.item().name());
         if (result.first()) {
@@ -399,19 +399,27 @@ public final class CollectionLog implements Feature {
         }
     }
 
+    /** Doors and confetti need a little more time than the shortest a player can pick: the item still has to reach its slot. */
+    private static final long SHOW_MS = 4500;
+
+    private long stay() {
+        long picked = Math.round(settings.get(SECONDS) * 1000);
+        String look = look();
+        return look.equals("door") || look.equals("party") ? Math.max(SHOW_MS, picked) : picked;
+    }
+
     /** slot, card, party or door. */
     private String look() {
         String look = settings.get(BANNER_LOOK);
-        return !look.equals("look") ? look : settings.get(THEME).equals("vanilla") ? "card" : "slot";
+        return !look.equals("look") ? look : settings.get(THEME).equals("vanilla") ? "card" : "door";
     }
 
     private int rarity(String itemId) {
         return items == null ? NO_RARITY : items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
     }
 
-    /** The row of the log a drop falls into, or null for the plain card. */
+    /** The row of the log a drop falls into, or null when the log does not show it. */
     private CollectionBanner.Row row(CollectionCatalog.Source source, String itemId) {
-        if (!look().equals("slot")) return null;
         return values.get(CollectionView.VIEW).stream().flatMap(v -> v.tabs().stream()).flatMap(t -> t.sources().stream())
                 .filter(s -> s.id().equals(source.id())).findFirst()
                 .map(s -> CollectionBanner.Row.of(s.items(), itemId, rarity(itemId))).orElse(null);
@@ -507,7 +515,7 @@ public final class CollectionLog implements Feature {
             return;
         }
         banner.set(shown);
-        bannerUntil = clock.millis() + Math.round(settings.get(SECONDS) * 1000);
+        bannerUntil = clock.millis() + stay();
     }
 
     private void tick() {

@@ -9,8 +9,6 @@ public final class MomentPlace {
     /** The words under a number, with the air above them. */
     public static final int LABEL = 14;
     private static final float SMALLEST = 0.5f;
-    /** The hotbar with the hearts over it. */
-    private static final int HOTBAR = 42;
 
     /** @param label whether the words under the number have room; {@code scale} of the box */
     public record Level(float centerX, float bottom, float scale, boolean label) {
@@ -26,19 +24,24 @@ public final class MomentPlace {
      * @param moved the experience bar's place when the player moved it, else null
      */
     public static Level level(int width, int height, float ceiling, Rect moved, float boxWidth, float boxHeight) {
+        return level(width, height, ceiling, moved, boxWidth, boxHeight, LABEL);
+    }
+
+    /** @param words what is written under the box needs this much room, 0 when nothing is */
+    public static Level level(int width, int height, float ceiling, Rect moved, float boxWidth, float boxHeight, int words) {
         if (moved != null) {
             boolean upper = moved.centerY() < height / 2f;
-            float bottom = upper ? moved.bottom() + 6 + boxHeight : moved.y() - 14 - LABEL;
+            float bottom = upper ? moved.bottom() + 6 + boxHeight : moved.y() - 14 - words;
             float x = Math.clamp(moved.centerX(), boxWidth / 2 + 4, Math.max(boxWidth / 2 + 4, width - boxWidth / 2 - 4));
-            Rect place = new Rect(x - boxWidth / 2, bottom - boxHeight, boxWidth, boxHeight + LABEL);
+            Rect place = new Rect(x - boxWidth / 2, bottom - boxHeight, boxWidth, boxHeight + words);
             Rect middle = new Rect(width / 2f - CLEAR, height / 2f - CLEAR, 2 * CLEAR, 2 * CLEAR);
             if (place.y() >= 0 && place.bottom() <= height && !place.intersects(middle)) {
                 return new Level(x, bottom, 1, true);
             }
         }
         float room = ceiling - (height / 2f + CLEAR);
-        boolean label = room - LABEL >= SMALLEST * boxHeight;
-        float bottom = ceiling - (label ? LABEL : 0);
+        boolean label = room - words >= SMALLEST * boxHeight;
+        float bottom = ceiling - (label ? words : 0);
         float scale = Math.clamp((bottom - height / 2f - CLEAR) / boxHeight, 0.4f, 1);
         return new Level(width / 2f, bottom, scale, label);
     }
@@ -65,11 +68,6 @@ public final class MomentPlace {
         float low = from + size / 2 - middle;
         float high = to - size / 2 - middle;
         return low > high ? (low + high) / 2 : Math.clamp(0, low, high);
-    }
-
-    /** How far rays reach down from {@code y}: to the end of the room, and not over the hotbar. */
-    public static float down(Rect room, float y) {
-        return Math.max(0, room.bottom() - (room.y() > 0 ? HOTBAR : 0) - y);
     }
 
     /** The left edge of a hit's number: right of the crosshair, centred on 74 when it is short enough. */

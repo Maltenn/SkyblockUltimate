@@ -433,6 +433,14 @@ final class MotionSheets {
 
     /** The way up side by side at one moment, then a low, a round, a high and the highest level as films. */
     private void levels(String look) {
+        for (String design : List.of("lift", "band", "crest")) {
+            context.runOnClient(client -> mod.kernel().settings().set(Looks.LEVEL_MOMENT, design));
+            levels(look, design);
+        }
+        context.runOnClient(client -> mod.kernel().settings().set(Looks.LEVEL_MOMENT, Looks.LEVEL_MOMENT.defaultValue()));
+    }
+
+    private void levels(String look, String design) {
         hold(true);
         Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
         for (int scale : look.equals("overhaul") ? new int[] {2, 3, 4} : new int[] {2}) {
@@ -443,12 +451,12 @@ final class MotionSheets {
                 float wide = Math.min(w, 420);
                 return new Rect((w - wide) / 2, h / 2 - 20, wide, h / 2 + 20);
             });
-            String name = look + (scale == 2 ? "" : "-gui" + scale);
+            String name = look + "-" + design + (scale == 2 ? "" : "-gui" + scale);
             List<BufferedImage> frames = new ArrayList<>();
             for (int each : LEVELS) {
                 level("Farming", each, 60);
                 step(clock, 0);
-                step(clock, each == 60 ? 1700 : 760);
+                step(clock, each == 60 ? 2500 : 1100);
                 frames.add(shot(area));
                 rest(clock);
             }
@@ -459,12 +467,14 @@ final class MotionSheets {
             rest(clock);
             compose(name + "-levels", frames);
             level("Farming", 60, 60);
-            film(name + "-level-60", clock, area, 0, 200, 500, 800, 1000, 1120, 1180, 1260, 1400, 1700, 2100, 2350, 3000, 3500, 4200, 4850);
+            film(name + "-level-60", clock, area, 0, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320, 1440, 1560, 1680, 1800, 1920, 2040,
+                    2160, 2280, 2400, 2520, 2640, 2760, 2880, 3000, 3300, 4700);
             rest(clock);
             if (scale == 2) {
                 for (int each : new int[] {12, 40, 59}) {
                     level("Farming", each, 60);
-                    film(name + "-level-" + each, clock, area, 0, 100, 250, 400, 550, 700, 850, 1000, 1200, 1500, 2100, 2900);
+                    film(name + "-level-" + each, clock, area, 0, 80, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1040, 1120, 1200, 1280,
+                            1360, 1500, 2300);
                     rest(clock);
                 }
             }
@@ -481,7 +491,7 @@ final class MotionSheets {
             still.add(shot(all));
             rest(clock);
         }
-        compose(look + "-levels-still", still);
+        compose(look + "-" + design + "-levels-still", still);
         reduced(false);
         hold(false);
     }
@@ -498,8 +508,8 @@ final class MotionSheets {
         for (var scene : Element.Reveal.Scene.values()) {
             String name = look + "-" + scene.name().toLowerCase(java.util.Locale.ROOT);
             say(id, content, drop(scene, "WARDEN_HEART|minecraft:heart_of_the_sea", "Warden Heart", 0xFFAA00));
-            film(name, clock, dropArea(), 0, 130, 280, 430, 520, 640, 760, 900, 1050, 1250, 1400, 1800, 2600, 3300, 3450, 3600, 3740,
-                    3850, 3990, 4100);
+            film(name, clock, dropArea(), 0, 130, 280, 430, 520, 640, 760, 900, 1050, 1250, 1400, 1800, 2210, 2290, 2370, 2450, 2530, 2610,
+                    2690, 2770, 2850, 2930, 3050, 3200, 3500, 3900, 4050, 4200, 4340, 4450, 4590);
             // The next one takes its place without a pause.
             say(id, content, drop(scene, "minecraft:totem_of_undying", "Totem", 0xAA00AA));
             film(name + "-next", clock, dropArea(), 0, 280, 640, 900, 1250, 1600, 2300, 3900);
@@ -551,14 +561,18 @@ final class MotionSheets {
         context.waitTicks(2);
         hold(false);
         // And the log's own banner with each of them.
-        for (String drop : List.of("party", "door")) {
+        for (String drop : List.of("slot", "card", "party", "door")) {
             context.runOnClient(client -> mod.kernel().settings().set(Looks.NEW_DROP, drop));
             drop(look + "-" + drop);
         }
+        context.runOnClient(client -> mod.kernel().settings().set(Looks.NEW_DROP, Looks.NEW_DROP.defaultValue()));
     }
 
     private static Element drop(Element.Reveal.Scene scene, String item, String title, int rgb) {
-        return new Element.Reveal(scene, item, title, "Revenant Horror 7/12 · 1,532 kills", rgb, 4000);
+        return new Element.Reveal(scene, item, title, "Revenant Horror 7/12 · 1,532 kills", rgb, 4600,
+                java.util.stream.Stream.of("minecraft:rotten_flesh", "minecraft:golden_sword", "minecraft:diamond", "minecraft:enchanted_book",
+                        "minecraft:emerald", item, "minecraft:iron_chestplate", "minecraft:skeleton_skull", "minecraft:bone")
+                        .map(id -> new Element.Reveal.Slot(id, !id.contains("iron") && !id.endsWith("e") || id.equals(item))).toList(), 5);
     }
 
     private void say2(Id id, AtomicReference<Element> content) {

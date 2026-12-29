@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,17 @@ final class NarrowRows {
     }
 
     static float width(TextMeasurer measurer, Element.Text text) {
-        return width(measurer, text.spans(), text.scale());
+        float w = 0;
+        for (Span span : text.spans()) {
+            w += measurer.width(span.text(), style(text, span.bold()));
+        }
+        return w;
+    }
+
+    /** The style of a run. The number of a stack is written in the game's own letters in every look. */
+    static TextStyle style(Element.Text text, boolean bold) {
+        TextStyle style = TextStyle.of(text.scale(), bold);
+        return text.shadow() == TextShadow.QUIET ? style.inGameFont() : style;
     }
 
     private static float width(TextMeasurer measurer, List<Span> spans, float scale) {

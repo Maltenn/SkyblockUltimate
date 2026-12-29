@@ -400,8 +400,8 @@ public final class Ui {
 
     /** An item in a slot: nine slots with their edges fit beside the hotbar at a full HD screen's own GUI scale. */
     public static final float SLOT_ITEM = 12;
-    /** The digits of a stack, against the game's text. */
-    private static final float COUNT_SCALE = 0.62f;
+    /** The digits of a stack: the game's own letters at half their size (Marc's pick, round 18). */
+    private static final float COUNT_SCALE = 0.5f;
     /** A pixel free right of the item and under it, which its number reaches into. */
     private static final BoxStyle ITEM_PLACE = BoxStyle.NONE.withPadding(new Insets(0, 0, 1, 1));
 

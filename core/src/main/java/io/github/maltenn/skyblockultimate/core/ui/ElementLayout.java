@@ -230,7 +230,7 @@ public final class ElementLayout {
                     LayoutNode wrapped = NarrowRows.wrap(measurer, t, c, false);
                     if (wrapped != null) yield wrapped;
                 }
-                yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(TextStyle.of(t.scale(), false))));
+                yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(NarrowRows.style(t, false))));
             }
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
@@ -558,7 +558,7 @@ public final class ElementLayout {
                         && theme.number(ThemeTokens.SURFACE_TEXT_SHADOW, 1) == 0 ? TextShadow.NONE : t.shadow();
                 for (Span span : narrow ? fitted(t, node.width()) : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
-                    TextStyle style = TextStyle.of(t.scale(), span.bold());
+                    TextStyle style = NarrowRows.style(t, span.bold());
                     out.text(span.text(), cx, y, gameFont ? style.inGameFont() : style, color, shadow);
                     cx += measurer.width(span.text(), style);
                 }

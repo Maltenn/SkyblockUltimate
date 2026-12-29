@@ -288,8 +288,15 @@ class CollectionLogTest {
     void classicKeepsTheCardAndTheSettingWins() {
         settings.set(Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla"), "vanilla");
         settings.set(CollectionLog.BANNER_LOOK, "look");
+        settings.set(CollectionLog.SECONDS, 2.0);
         chat("RARE DROP! Undead Catalyst");
-        assertNull(banner().row());
+        assertEquals(2000, banner().millis(), "a card: doors would stay long enough for the item to reach its slot");
+        settings.set(CollectionLog.BANNER_LOOK, "door");
+        later(7000);
+        game.ticks(20);
+        chat("RARE DROP! Scythe Blade");
+        assertEquals(4500, banner().millis());
+        settings.set(CollectionLog.SECONDS, 6.0);
         later(7000);
         game.ticks(20);
         settings.set(CollectionLog.BANNER_LOOK, "slot");
@@ -299,20 +306,20 @@ class CollectionLogTest {
         game.ticks(20);
         settings.set(CollectionLog.BANNER_LOOK, "card");
         chat("RARE DROP! Beheaded Horror");
-        assertNull(banner().row());
+        assertTrue(banner().content("card").toString().contains("land:"), "also the card ends with the item in its slot");
     }
 
     @Test
     void partyAndDoorShowTheItemItsNameAndWhereItCameFrom() {
         settings.set(CollectionLog.BANNER_LOOK, "door");
         chat("RARE DROP! Undead Catalyst");
-        assertNull(banner().row());
         var door = (Element.Reveal) banner().content("door");
         assertEquals(Element.Reveal.Scene.DOOR, door.scene());
         assertEquals("Undead Catalyst", door.title());
         assertEquals("UNDEAD_CATALYST", door.itemId());
         assertTrue(door.line().startsWith("Revenant Horror 1/"), door.line());
         assertEquals(6000, door.millis(), "it shuts before the banner goes");
+        assertEquals("UNDEAD_CATALYST", door.slots().get(door.at()).itemId(), "it flies into its own slot at the end");
         assertEquals(Element.Reveal.Scene.PARTY, ((Element.Reveal) banner().content("party")).scene());
         // One that came with another look still shows, as a card when it has no row.
         assertFalse(banner().content("slot") instanceof Element.Reveal);

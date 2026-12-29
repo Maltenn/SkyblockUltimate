@@ -2,11 +2,12 @@ package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import java.util.List;
 
 /** What {@link Reveal} draws, measured once when the card is recorded: the words that fit, their size and the stone. */
 record RevealPlan(Element.Reveal.Scene scene, String item, String title, TextStyle titleStyle, float titleWidth,
         float titleBase, String line, TextStyle lineStyle, float lineWidth, float lineBase, int rgb, long millis, Stone stone,
-        String key) {
+        String key, List<Element.Reveal.Slot> slots, int at) {
     /** Side air of the words. */
     private static final float MARGIN = 6;
     private static final float[] SMOOTH = {20, 18, 16, 14, 12, 10, 9};
@@ -50,7 +51,7 @@ record RevealPlan(Element.Reveal.Scene scene, String item, String title, TextSty
         return new RevealPlan(reveal.scene(), reveal.itemId(), words, title, measure.width(words, title),
                 titleBase - measure.baseline(title), line, small, measure.width(line, small),
                 lineBase - measure.baseline(small), 0xFF000000 | reveal.rgb(), reveal.millis(), stone,
-                reveal.scene() + reveal.itemId() + reveal.title() + reveal.line());
+                reveal.scene() + reveal.itemId() + reveal.title() + reveal.line(), reveal.slots(), reveal.at());
     }
 
     private static String fitted(String text, TextStyle style, float room, TextMeasurer measure) {
@@ -64,7 +65,7 @@ record RevealPlan(Element.Reveal.Scene scene, String item, String title, TextSty
         return text.substring(0, end).stripTrailing() + "\u2026";
     }
 
-    /** How long it moves: a door shuts at the end, and rays turn until then. */
+    /** How long it moves: the item flies into its slot at the end, and a door shuts. */
     double length() {
         return millis > 0 ? millis : Reveal.LONGEST;
     }

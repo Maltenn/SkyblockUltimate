@@ -15,13 +15,17 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * A new skill or SkyBlock level lifts out of the experience bar for a moment (round 17, "Lift"). It reads the
+ * A new skill or SkyBlock level shows over the experience bar for a moment (rounds 17 and 18). It reads the
  * game's own chat lines and leaves them where they are. The nearer a level is to its skill's highest, the more is made of it.
  */
 @RegisterFeature(id = "everyday.level_moment")
 public final class LevelMoment implements Feature {
-    /** {@code off} is what the Vanilla look starts with: the feature stays, nothing is drawn. */
-    public static final Setting<String> LOOK = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
+    /**
+     * {@code lift}: the whole way to the highest level as a track that fills. {@code band}: a wide band with the number
+     * between two lines. {@code crest}: a shield that gets wings and a crown. {@code off} is what the Vanilla look starts
+     * with: the feature stays, nothing is drawn.
+     */
+    public static final Setting<String> LOOK = Setting.choice("everyday.level_moment.look", "lift", "off", "lift", "band", "crest");
 
     /**
      * The highest level of each skill, from docs/game/skills-collections-progression.md. Farming and Taming begin with 50

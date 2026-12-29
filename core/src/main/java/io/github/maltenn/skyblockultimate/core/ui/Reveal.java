@@ -5,8 +5,9 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 
 /**
- * A new drop shown off (round 18): a party with rays and confetti in the item's own colours, or two stone doors that
- * slide apart. Drawn from the time since it began, like {@link Landing}. Both stay inside their own box.
+ * A new drop shown off (round 18): a party with confetti in the item's own colours, or two stone doors that slide
+ * apart. Both end with the item flying into its slot of the collection. Drawn from the time since it began, like
+ * {@link Landing}, and never outside their own box.
  */
 final class Reveal {
     private static final float W = Element.Reveal.WIDTH;
@@ -16,7 +17,6 @@ final class Reveal {
     private static final float ICON = 32;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int BLACK = 0xFF000000;
-    private static final Rays RAYS = new Rays();
 
     // The door: a frame of stone around an opening, and what of each half still shows when it is open.
     private static final float SIDE = 8;
@@ -77,18 +77,20 @@ final class Reveal {
         float cx = W / 2;
         float cy = 3 + ICON / 2;
         int bright = Colors.mix(plan.rgb(), WHITE, 0.35f);
-        // A fan of light and dark blocks: it brings its own ground, so it looks the same before any sky.
-        double turned = still ? 0 : elapsed / 26_000;
-        RAYS.paint(out, cx, cy, 116 * grown, 18 * grown, 60 * grown, 12, turned,
-                Colors.mix(plan.rgb(), 0xFF10122A, 0.22f));
-        RAYS.paint(out, cx, cy, 116 * grown, 18 * grown, 60 * grown, 12, turned + 0.5 / 12,
-                Colors.mix(plan.rgb(), 0xFF0A0B20, 0.8f));
-        out.radialLight(cx, 58, 100 * grown, 26 * grown, 0xB805061A);
-        out.radialLight(cx, cy, 42 * grown, cy * grown, Colors.withAlpha(Colors.mix(bright, WHITE, 0.3f), 0xD0));
-        float flash = still || elapsed < THROWS[0][0] ? 0 : 1 - part(elapsed, THROWS[0][0], 320);
-        if (flash > 0) {
-            out.radialLight(cx, cy, 84, cy, Colors.withAlpha(WHITE, Math.round(0xD8 * flash * flash)));
+        // A dark band that fades out to both sides brings its own ground, so it looks the same before any sky.
+        float wide = 108 * grown;
+        int ground = Colors.withAlpha(Colors.mix(0xFF05061A, plan.rgb(), 0.08f), Math.round(0xC4 * grown));
+        int none = Colors.withAlpha(ground, 0);
+        int thin = Colors.withAlpha(ground, Math.round(0x9C * grown));
+        out.fillHorizontalGradient(cx - wide, 2, wide, H - 4, 0, none, thin, 0.45f, ground);
+        out.fillHorizontalGradient(cx, 2, wide, H - 4, 0, ground, thin, 0.55f, none);
+        int rule = Colors.withAlpha(bright, Math.round(0xE0 * grown));
+        for (float y : new float[] {1, H - 2}) {
+            out.fillHorizontalGradient(cx - wide, y, wide, 1, 0, Colors.withAlpha(bright, 0), Colors.withAlpha(rule, (rule >>> 24) / 2), 0.5f, rule);
+            out.fillHorizontalGradient(cx, y, wide, 1, 0, rule, Colors.withAlpha(rule, (rule >>> 24) / 2), 0.5f, Colors.withAlpha(bright, 0));
         }
+        double slots = slotsAt(plan);
+        double into = still ? -1 : elapsed - slots;
         int[] colors = out.colors(plan.item());
         if (colors.length == 0) {
             colors = new int[] {plan.rgb(), bright, Colors.mix(plan.rgb(), WHITE, 0.75f)};
@@ -97,7 +99,9 @@ final class Reveal {
             Confetti.still(out, 46, cx, W / 2 - 8, SKY, colors);
         }
         float size = ICON * here * (0.4f + 0.6f * there);
-        if (size >= 2 && there > 0.05f) {
+        if (into >= 0) {
+            slots(out, plan, into, cx, cy, there);
+        } else if (size >= 2 && there > 0.05f) {
             out.item(plan.item(), cx - size / 2, cy - size / 2, size);
         }
         out.layer();
@@ -105,8 +109,8 @@ final class Reveal {
             for (int i = 0; i < THROWS.length; i++) {
                 int[] one = THROWS[i];
                 boolean middle = one[2] == 0;
-                if (one[0] + 1200 > leaves) {
-                    continue; // it would not be down before the card goes
+                if (one[0] + 1200 > Math.min(leaves, slots)) {
+                    continue; // it would not be down before the item flies off
                 }
                 if (middle) {
                     Confetti.burst(out, one[1], elapsed - one[0], cx, cy, 116, 50, SKY, colors, 11 * i);
@@ -114,6 +118,10 @@ final class Reveal {
                     Confetti.paint(out, one[1], elapsed - one[0], cx + one[2], H - 8, 34, 60, SKY, colors, 11 * i);
                 }
             }
+        }
+        if (into >= 0) {
+            told(out, plan, into, bright, 0xFFE8EAFF, there);
+            return;
         }
         // The name comes down on its place, from large to its size.
         float named = still ? 1 : part(elapsed, 420, 260);
@@ -141,6 +149,76 @@ final class Reveal {
         out.pushTransform(W / 2, y, scale);
         out.text(text, -width / 2, inner, style, faded, TextShadow.OUTLINE);
         out.popTransform();
+    }
+
+    // ---- into the slot ------------------------------------------------------------------------------------------
+
+    /** From the first slot to the item at rest in its own, and how long the full row still stands. */
+    private static final double SLOTS_MS = 1650;
+    /** The words go, the slots come, the item leaves its place and lands. */
+    private static final double FLY_AT = 200;
+    static final double FLY_MS = 380;
+    private static final float SLOT = 18;
+    private static final float PITCH = 20;
+    static final float ROW = 52;
+    private static final Easing FLY = Easing.cubicBezier(0.55f, -0.25f, 0.85f, 0.6f);
+
+    /** When the slots take the place of the words: just before the end, or never when there is none or no time for it. */
+    static double slotsAt(RevealPlan plan) {
+        if (plan.slots().isEmpty() || plan.millis() <= 0) {
+            return Double.MAX_VALUE;
+        }
+        boolean door = plan.scene() == Element.Reveal.Scene.DOOR;
+        double at = (door ? shutsAt(plan.millis()) : plan.millis() - 260) - SLOTS_MS;
+        return at < (door ? OPEN_AT : 700) + 300 ? Double.MAX_VALUE : at;
+    }
+
+    /** The row of the collection, and the item on its way from {@code cx}, {@code cy} into it. */
+    private static void slots(Painter out, RevealPlan plan, double into, float cx, float cy, float there) {
+        int count = plan.slots().size();
+        float left = Math.round(cx - (count * PITCH - 2) / 2);
+        double landed = into - FLY_AT - FLY_MS;
+        for (int i = 0; i < count; i++) {
+            float seen = Easing.EASE_OUT.apply(part(into, 40 + 25 * Math.abs(i - plan.at()), 160)) * there;
+            if (seen <= 0.05f) {
+                continue;
+            }
+            Element.Reveal.Slot each = plan.slots().get(i);
+            out.pushTransform(left + i * PITCH, Math.round(ROW + 6 * (1 - seen)), 1);
+            if (i == plan.at()) {
+                Landing.slot(out, SLOT, Colors.scaleAlpha(plan.rgb(), seen), landed >= 0);
+            } else {
+                out.fillRect(0, 0, SLOT, SLOT, 0, Colors.withAlpha(0xFF0B0C1D, Math.round(0xC8 * seen)));
+                out.strokeRect(0, 0, SLOT, SLOT, 1, 0, Colors.withAlpha(WHITE, Math.round(0x24 * seen)));
+                out.item(each.itemId(), 1, 1, SLOT - 2, (each.filled() ? 1 : 0.3f) * seen);
+            }
+            out.popTransform();
+        }
+        float way = FLY.apply(part(into, FLY_AT, FLY_MS));
+        float slotX = left + plan.at() * PITCH + SLOT / 2;
+        float across = Easing.EASE_IN.apply(part(into, FLY_AT, FLY_MS));
+        float size = ICON + (SLOT - 2 - ICON) * Math.clamp(way, 0, 1);
+        float x = cx + (slotX - cx) * across;
+        float y = Math.max(cy - 3, cy + (ROW + SLOT / 2 - cy) * way);
+        if (there > 0.05f) {
+            out.item(plan.item(), x - size / 2, y - size / 2, size, there);
+        }
+        if (landed >= 0 && there >= 1) {
+            out.pushTransform(slotX - SLOT / 2, ROW, 1);
+            Landing.lit(out, SLOT, plan.rgb(), landed, landed);
+            out.popTransform();
+        }
+    }
+
+    /** The words leave for the slots, and come back over them once the item has landed. */
+    private static void told(Painter out, RevealPlan plan, double into, int name, int line, float there) {
+        float gone = 1 - part(into, 0, 150);
+        float back = part(into, FLY_AT + FLY_MS + 40, 200);
+        float up = gone > 0 ? 0 : plan.scene() == Element.Reveal.Scene.DOOR ? -20 : -24;
+        float seen = Math.max(gone, back) * there;
+        float rise = gone > 0 ? 0 : 3 * (1 - back);
+        words(out, plan.title(), plan.titleWidth(), plan.titleBase() + up + rise, 0, plan.titleStyle(), name, seen, 1);
+        words(out, plan.line(), plan.lineWidth(), plan.lineBase() + up + rise, 0, plan.lineStyle(), line, seen, 1);
     }
 
     // ---- door ---------------------------------------------------------------------------------------------------
@@ -200,9 +278,9 @@ final class Reveal {
         float cx = W / 2;
         float cy = LINTEL + 1 + ICON / 2;
         out.fillGradient(SIDE, LINTEL, 2 * HALF, TALL, 0, 0xFF3A2412, 0xFF5A3816, 0.55f, 0xFF24140C);
-        out.radialLight(cx, cy, 120, 70, 0xB0FFB04A);
-        RAYS.paint(out, cx, cy, 116, 72, 72, 11, still ? 0 : elapsed / 34_000, 0x48FFE2A0);
-        out.radialLight(cx, cy, 52, 40, 0xE0FFE9B8);
+        // A lit room: brightest at its back wall, and a plain floor the item stands over.
+        out.fillGradient(SIDE, LINTEL, 2 * HALF, TALL * 0.62f, 0, 0x30FFD58A, 0x58FFC878, 0.6f, 0x00FFC878);
+        out.radialLight(cx, cy, 70, 34, 0x70FFD9A0);
         if (!still) {
             for (int i = 0; i < 12; i++) {
                 // Motes that rise in the light.
@@ -214,12 +292,21 @@ final class Reveal {
         }
         float seen = still ? 1 : Easing.EASE_OUT.apply(part(elapsed, SLIDE_AT + 120, 620));
         float size = ICON * (0.7f + 0.3f * seen);
-        out.item(plan.item(), cx - size / 2, cy - size / 2 + 6 * (1 - seen), size);
+        double into = still ? -1 : elapsed - slotsAt(plan);
+        if (into >= 0) {
+            slots(out, plan, into, cx, cy, 1);
+        } else {
+            out.item(plan.item(), cx - size / 2, cy - size / 2 + 6 * (1 - seen), size);
+        }
         // Shade under the words: light text on light would be lost.
         out.fillGradient(SIDE, LINTEL + TALL - 32, 2 * HALF, 32, 0, 0x00160A06, 0xA0160A06, 0.35f, 0xD0160A06);
+        int bright = Colors.mix(plan.rgb(), WHITE, 0.45f);
+        if (into >= 0) {
+            told(out, plan, into, bright, 0xFFFFF1DC, 1);
+            return;
+        }
         float named = still ? 1 : part(elapsed, OPEN_AT - 260, 240);
-        words(out, plan.title(), plan.titleWidth(), plan.titleBase() + 4 * (1 - named), 0, plan.titleStyle(),
-                Colors.mix(plan.rgb(), WHITE, 0.45f), named, 1);
+        words(out, plan.title(), plan.titleWidth(), plan.titleBase() + 4 * (1 - named), 0, plan.titleStyle(), bright, named, 1);
         float told = still ? 1 : part(elapsed, OPEN_AT - 90, 240);
         words(out, plan.line(), plan.lineWidth(), plan.lineBase() + 3 * (1 - told), 0, plan.lineStyle(), 0xFFFFF1DC, told, 1);
     }

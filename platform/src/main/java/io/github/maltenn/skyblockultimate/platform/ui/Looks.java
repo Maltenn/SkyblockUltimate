@@ -53,10 +53,10 @@ public final class Looks {
     static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
             INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
     /** How a new level and a best hit are shown (round 17); their features live in other modules. */
-    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
+    public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift", "band", "crest");
     public static final Setting<String> BEST_HIT = Setting.choice("combat.best_hit.look", "heavy", "off", "heavy");
     /** How a new drop is shown (round 18). */
-    public static final Setting<String> NEW_DROP = Setting.choice("everyday.collection_log.banner_look", "slot", "look", "slot", "card",
+    public static final Setting<String> NEW_DROP = Setting.choice("everyday.collection_log.banner_look", "door", "look", "slot", "card",
             "party", "door");
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 

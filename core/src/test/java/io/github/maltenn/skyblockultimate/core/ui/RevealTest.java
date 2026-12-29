@@ -113,6 +113,39 @@ class RevealTest {
                 theme, MEASURE, false);
     }
 
+    /** The same with the row of its collection: nine slots, its own the {@code at}-th. */
+    private static RevealPlan row(Element.Reveal.Scene scene, int at, long millis) {
+        var slots = java.util.stream.IntStream.range(0, 9).mapToObj(i -> new Element.Reveal.Slot(i == at ? "WARDEN_HEART" : "ITEM_" + i, i < 6))
+                .toList();
+        return RevealPlan.of(new Element.Reveal(scene, "WARDEN_HEART", LONG, "Revenant Horror 7/12 · 1,532 kills", 0xFFAA00, millis,
+                slots, at), LOOKS.getFirst(), MEASURE, false);
+    }
+
+    @Test
+    void bothEndWithTheItemInItsOwnSlot() {
+        for (var scene : Element.Reveal.Scene.values()) {
+            for (int at : new int[] {0, 4, 8}) {
+                var plan = row(scene, at, 6000);
+                double slots = Reveal.slotsAt(plan);
+                assertTrue(slots > 2500 && slots < 5000, scene + " " + slots);
+                for (double age = 0; age < 6100; age += 17) {
+                    assertEquals(List.of(), look(plan, age).outside, scene + " slot " + at + " at " + age);
+                }
+                float[] before = look(plan, slots - 1).item;
+                assertEquals(32, before[2] - before[0], 0.01f);
+                float[] in = look(plan, slots + 1000).item;
+                assertEquals(16, in[2] - in[0], 0.01f, "as large as its slot");
+                assertEquals(W / 2 + (at - 4) * 20, (in[0] + in[2]) / 2, 0.6f, scene + " slot " + at);
+                assertEquals(Reveal.ROW + 9, (in[1] + in[3]) / 2, 0.01f);
+                for (float[] text : look(plan, slots + 1000).texts) {
+                    assertTrue(text[3] <= Reveal.ROW + 1, "the words stand over the row");
+                }
+            }
+        }
+        assertEquals(Double.MAX_VALUE, Reveal.slotsAt(row(Element.Reveal.Scene.DOOR, 1, 2000)), "no time for it");
+        assertEquals(Double.MAX_VALUE, Reveal.slotsAt(row(Element.Reveal.Scene.DOOR, 1, 0)), "the example stands");
+    }
+
     private static Eye look(RevealPlan plan, double at) {
         Eye eye = new Eye();
         Reveal.paint(eye, plan, 0, 0, at);

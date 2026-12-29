@@ -564,7 +564,7 @@
   "skyblockultimate.choice.everyday.collection_log.banner.all": "Every rare drop",
   "skyblockultimate.choice.everyday.collection_log.banner.off": "Never",
   "skyblockultimate.setting.everyday.collection_log.banner_look": "Look of the drop card",
-  "skyblockultimate.setting.everyday.collection_log.banner_look.desc": "Into the slot shows the log's row. Party throws confetti in the item's colors. Door slides open to show the item.",
+  "skyblockultimate.setting.everyday.collection_log.banner_look.desc": "Door opens two stone doors. Party throws confetti in the item's own colors. Into the slot shows the log's row. Plain card is the quiet one. Each ends with the item in its slot.",
   "skyblockultimate.choice.everyday.collection_log.banner_look.look": "Look's own",
   "skyblockultimate.choice.everyday.collection_log.banner_look.slot": "Into the slot",
   "skyblockultimate.choice.everyday.collection_log.banner_look.card": "Plain card",
@@ -1283,7 +1283,9 @@
   "skyblockultimate.feature.everyday.level_moment.desc": "A new level lifts out of the XP bar, and gets bigger the closer you are to the skill's highest.",
   "skyblockultimate.feature.everyday.level_moment.words": "skill level up animation title celebration new level",
   "skyblockultimate.setting.everyday.level_moment.look": "Style",
-  "skyblockultimate.setting.everyday.level_moment.look.desc": "Lift grows the new number out of the XP bar. Off shows nothing.",
+  "skyblockultimate.setting.everyday.level_moment.look.desc": "Track fills the whole way to the highest level. Band shows the number between two lines. Crest is a shield that gets wings. Off shows nothing.",
   "skyblockultimate.choice.everyday.level_moment.look.off": "Off",
-  "skyblockultimate.choice.everyday.level_moment.look.lift": "Lift"
+  "skyblockultimate.choice.everyday.level_moment.look.lift": "Track",
+  "skyblockultimate.choice.everyday.level_moment.look.band": "Band",
+  "skyblockultimate.choice.everyday.level_moment.look.crest": "Crest"
 }

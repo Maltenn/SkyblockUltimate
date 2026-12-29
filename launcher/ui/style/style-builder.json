@@ -612,9 +612,21 @@
               }
             },
             {
-              "name": "Lift",
+              "name": "Track",
               "set": {
                 "everyday.level_moment.look": "lift"
+              }
+            },
+            {
+              "name": "Band",
+              "set": {
+                "everyday.level_moment.look": "band"
+              }
+            },
+            {
+              "name": "Crest",
+              "set": {
+                "everyday.level_moment.look": "crest"
               }
             }
           ]
@@ -623,9 +635,9 @@
           "name": "New drop",
           "options": [
             {
-              "name": "Into the slot",
+              "name": "Door",
               "set": {
-                "everyday.collection_log.banner_look": "slot"
+                "everyday.collection_log.banner_look": "door"
               }
             },
             {
@@ -635,9 +647,9 @@
               }
             },
             {
-              "name": "Door",
+              "name": "Into the slot",
               "set": {
-                "everyday.collection_log.banner_look": "door"
+                "everyday.collection_log.banner_look": "slot"
               }
             },
             {
@@ -1181,7 +1193,7 @@
       {"setting": "appearance.notices.design", "bits": 3, "values": ["card", "unroll"]},
       {"setting": "appearance.style.setting_rows", "bits": 2, "values": ["branch", "block"]},
       {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
-      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
+      {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off", "band", "crest"]},
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
       {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line", "pickup"]},
       {"setting": "appearance.style.season", "bits": 1},

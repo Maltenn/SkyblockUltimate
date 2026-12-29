@@ -10,9 +10,7 @@ class LevelGrowthTest {
     private static void more(LevelGrowth less, LevelGrowth more, String what) {
         assertTrue(more.heat() > less.heat(), what);
         assertTrue(more.size() > less.size(), what);
-        assertTrue(more.pixels() >= less.pixels(), what);
-        assertTrue(more.rings() > less.rings(), what);
-        assertTrue(more.light() > less.light(), what);
+        assertTrue(more.wide() > less.wide(), what);
         assertTrue(more.length() > less.length(), what);
     }
 
@@ -77,14 +75,17 @@ class LevelGrowthTest {
     }
 
     @Test
-    void theFinaleGathersLandsAndLeaves() {
-        var before = MomentMotion.peak(800, false);
-        assertEquals(0, before.box());
-        assertTrue(before.lit() > 0.9f);
-        assertEquals(1, MomentMotion.peak(MomentMotion.PEAK_AT, false).box());
-        assertEquals(1, MomentMotion.peak(MomentMotion.PEAK_AT, false).flash());
-        assertEquals(0, MomentMotion.peak(LevelGrowth.PEAK_MS, false).alpha());
-        assertEquals(MomentMotion.peak(0, true), MomentMotion.peak(3000, true));
-        assertEquals(1, MomentMotion.peak(0, true).box());
+    void theFinaleCountsTheWholeWayAndLeaves() {
+        var peak = LevelGrowth.of(60, 60);
+        float last = 0;
+        for (double age = 0; age < MomentMotion.PEAK_AT; age += 20) {
+            var now = MomentMotion.level(age, false, peak);
+            assertTrue(now.count() >= last, "at " + age);
+            assertTrue(now.since() < 0, "at " + age);
+            last = now.count();
+        }
+        assertEquals(1, MomentMotion.level(MomentMotion.PEAK_AT, false, peak).count());
+        assertEquals(0, MomentMotion.level(MomentMotion.PEAK_AT, false, peak).since());
+        assertEquals(0, MomentMotion.level(LevelGrowth.PEAK_MS, false, peak).alpha());
     }
 }
