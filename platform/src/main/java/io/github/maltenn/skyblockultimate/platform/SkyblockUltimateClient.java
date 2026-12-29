@@ -307,6 +307,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ItemKeys itemKeys;
     private ShareKeys shareKeys;
     private FeatureKeys featureKeys;
+    private AddonKeys addonKeys;
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
     private PromptAnswerKeys promptAnswers;
@@ -589,6 +590,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             kernel.settings().set(enabled, !kernel.settings().get(enabled));
             kernel.features().refresh();
         });
+        addonKeys = new AddonKeys(keyCategory, id -> session.context().onSkyblock()
+                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post);
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
@@ -1055,6 +1058,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("command keys", () -> commandKeys.tick(client));
         safely("command wheel", () -> radial.tick(client));
         safely("feature keys", () -> featureKeys.tick(client));
+        safely("add-on keys", () -> addonKeys.tick(client));
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
         safely("prompt answers", () -> promptAnswers.tick(client));

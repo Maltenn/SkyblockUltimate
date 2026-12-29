@@ -415,7 +415,9 @@ Three tiers of extension, from safest to most powerful:
    through a Fabric entrypoint. The kernel treats them exactly like built-in modules: same
    lifecycle, settings generation, kill switches and profiler. Opened to outside authors only when
    the API reaches `@Stable` (§4). Until then our own `features/*` projects are the add-ons and
-   prove the mechanism daily.
+   prove the mechanism daily. One of them can bring a key for a feature: `"custom": {"skyblockultimate:keys": {"<name>": "<feature id>"}}`
+   in its `fabric.mod.json`, named `key.skyblockultimate.<name>` in its language file. The feature hears the experimental
+   `FeatureKeyTapped` (let go within half a second) or `FeatureKeyHeld`, never both for one press.
 3. **Contributions to this repository.**
 
 Ground rules:

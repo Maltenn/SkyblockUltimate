@@ -166,7 +166,7 @@ later put the value of the closed parts on our servers. This design follows the 
 | Soul positions data set, markers, found tracking, route line | Public mod (#103) | L | **Built**: [Fairy Souls](../../combat-fishing.md#fairy-souls-worldfairy_souls) |
 | Draw a figure in the world: model, texture, pose, see-through, outline | Public `api.world` and `platform` | M | **Built**: `Figures`, `FigureModel`, `FigurePose` |
 | Movement recorder and trim tool | Public dev command, private tool | M | Recorder **built**: `/sbu walk`. The trim tool is part of the closed guide |
-| Guide logic (section 4), settings, card, key | Private `SkyblockUltimate-Plus` | M | Pure Java, tested by replaying recorded walks |
+| Guide logic (section 4), settings, card, key | Private `SkyblockUltimate-Plus` | M | **First version built**, waits for the recorded route. Pure Java, tested by replaying recorded walks |
 | Route download for signed-in users | `tools/backend` | S | Signed like the data repository |
 | Mascot model and animations | #79, Lucas's brief | ? | Placeholder until then |
 
