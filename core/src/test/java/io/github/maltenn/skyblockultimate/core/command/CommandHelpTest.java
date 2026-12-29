@@ -109,7 +109,7 @@ class CommandHelpTest {
         wrong("todo label", "/sbu todo label needs a task and what to do: /sbu todo label fetchur Bring Fetchur his item",
                 "/sbu todo label ");
         wrong("nav confirm", "/sbu nav confirm needs a short name and on or off: /sbu nav confirm farm on", "/sbu nav confirm ");
-        wrong("record", "/sbu record needs one more word: start or stop", "/sbu record ");
+        wrong("record", "/sbu record needs one more word: start, silent or stop", "/sbu record ");
         wrong("chat", "/sbu chat needs one more word: find, hidden or history", "/sbu chat ");
     }
 

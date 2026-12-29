@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.platform.item.ItemTries;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -37,16 +38,16 @@ abstract class MultiPlayerGameModeMixin implements ItemGuardHook.Applied {
 
     @Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
     private void sbu$dropItem(LocalPlayer player, boolean fullStack, CallbackInfo ci) {
-        if (!ItemGuardHook.mayDrop(player.getMainHandItem())) {
-            ci.cancel();
-        }
+        boolean may = ItemGuardHook.mayDrop(player.getMainHandItem());
+        ItemTries.told("drop", -1, player.getMainHandItem(), may);
+        if (!may) ci.cancel();
     }
 
     @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
     private void sbu$containerInput(int containerId, int slot, int button, ContainerInput input, Player player,
                                     CallbackInfo ci) {
-        if (!ItemGuardHook.mayContainerInput(player, slot, button, input)) {
-            ci.cancel();
-        }
+        boolean may = ItemGuardHook.mayContainerInput(player, slot, button, input);
+        ItemTries.clicked(player, slot, input, may);
+        if (!may) ci.cancel();
     }
 }

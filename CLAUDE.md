@@ -166,8 +166,8 @@ Read the last one before picking up anything the other side started.
   so keep one `Trail` in a field and never make a new one per question. The map holds heights only: never add block names or offer it to features.
   To choose between places ask the experimental `WalkedPaths.walks()` (#1622), never a straight line; the same list back means nothing changed. Rounds use it by themselves.
 
-- **Live captures (Marc, 2026-12-29):** `/sbu capture on` records every visit to SkyBlock on the player's PC: what arrives when, clicks, steps, and when our cards, alerts and
-  guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
+- **Silent recording (Marc, 2026-12-29):** `/sbu record silent` (or `/sbu capture on`) records every visit to SkyBlock on the player's PC with nothing on screen: what arrives when, clicks,
+  drops, held items, steps, the players around, the dungeon map, and when our cards, alerts and guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
 
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is

@@ -28,7 +28,11 @@ class CaptureFileTest {
         var file = new CaptureFile(folder, 1 << 20, clock);
         List<Fact> facts = List.of(new Facts.MenuClick(13, 0), new Facts.Command("warp mines"),
                 new Facts.Pose(1.5, 64, -3.25, 90, 10, true), new Facts.Shown("card", "mining.commissions", "Goblin Slayer"),
-                new Facts.Guide("mining.commission_route", 12, 1, 2, 3), new Facts.Chat(GameText.of("Hi"), false));
+                new Facts.Guide("mining.commission_route", 12, 1, 2, 3), new Facts.Chat(GameText.of("Hi"), false),
+                new Facts.Held(0, "DUNGEONBREAKER", "Dungeonbreaker", List.of("Charges: 20/20")),
+                new Facts.ItemTry("drop", -1, "STICK", "Stick", false), new Facts.Broke("minecraft:stone", 1, 2, -3),
+                new Facts.People(List.of(new Facts.People.Person("Somebody", 1.5, 64, 2, 90, ""))),
+                new Facts.DungeonMap(3, null, List.of(new Facts.DungeonMap.Mark("player", 4.5, 6, 8, ""))));
         file.start();
         for (Fact fact : facts) {
             now += 50;
@@ -38,7 +42,7 @@ class CaptureFileTest {
         var read = read(files().getFirst());
         assertEquals(facts, read.stream().map(TimedFact::fact).toList());
         assertEquals(now, read.getLast().at());
-        assertEquals(now - 250, read.getFirst().at());
+        assertEquals(now - 500, read.getFirst().at());
     }
 
     @Test
