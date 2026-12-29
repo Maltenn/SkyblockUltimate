@@ -165,6 +165,10 @@ Read the last one before picking up anything the other side started.
   `core/world`; [how](docs/combat-fishing.md#the-ground-itself-1612)). A trail answers with the known way at once and with the best one when it is asked again,
   so keep one `Trail` in a field and never make a new one per question. The map holds heights only: never add block names or offer it to features.
 
+- **Live captures (Marc, 2026-12-29):** `/sbu capture on` records every visit to SkyBlock on the player's PC: what arrives when, clicks, steps, and when our cards, alerts and
+  guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
+  before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
+
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
 
@@ -179,6 +183,9 @@ Read the last one before picking up anything the other side started.
   Tree Gifts and treasure chests in Earnings. Rules for every feature that speaks: `Alerts.line` waits its turn, `Alerts.urgent` is only for danger, countdowns of seconds and answers
   to a key; news that can wait asks `Alerts.hold(key, ...)` first and calls `settled(key)` when it is dealt with; "in a run or boss fight" is `api.skyblock.InFight`; a notice for
   something that already waited at login goes through `SessionCard.unlessCarried` with a row in `WaitingRows`. One loot in two sums: claim it with `CountedOnce`.
+
+- **Guide line you pick up (Marc, 2026-12-29):** `appearance.style.guide_line` has a third value `pickup`: dots in the air (core `GuidePellets`) that fly to the player with a sound.
+  Dots also lie on top of snow and stand up on climbs. Everything that draws a `Shape.Line` with a `Ground` gets this for free; do not draw a trail of your own.
 
 - **Full bright (Marc, 2026-12-29):** `performance.full_bright`, off by default, lights dark places without Night Vision (experimental `RenderLimits.fullBright`; the player's own
   brightness option is never touched). A key that turns a whole feature on and off is one line in `SWITCHES` of `FeatureKeys`. After setting an `.enabled` value in code, call `features().refresh()`.
@@ -307,10 +314,15 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
+  line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
   Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
+
+- **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
+  others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

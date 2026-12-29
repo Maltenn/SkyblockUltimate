@@ -59,18 +59,22 @@ public interface WidgetCatalog {
         return false;
     }
 
-    /** Whether such cards share one panel where they touch, which not every card design does. */
-    default boolean sharesPanels() {
+    /**
+     * Whether such cards share one panel where they touch, which not every card design does.
+     *
+     * @param onBoard whether they hang under our scoreboard, whose look they take on
+     */
+    default boolean sharesPanels(boolean onBoard) {
         return true;
     }
 
     /** {@link #previewSize(Id)} of a card in a docked panel. */
-    default Size dockedSize(Id widget) {
+    default Size dockedSize(Id widget, boolean onBoard) {
         return previewSize(widget);
     }
 
     /** {@link #paintPreview(Id, float, DrawList)} of a card in a docked panel. */
-    default void paintDocked(Id widget, float width, DrawList out) {
+    default void paintDocked(Id widget, float width, boolean onBoard, DrawList out) {
         paintPreview(widget, width, out);
     }
 
@@ -104,6 +108,11 @@ public interface WidgetCatalog {
     /** The card whose place a widget shares ({@link io.github.maltenn.skyblockultimate.api.hud.HudWidget#place()}), or itself. */
     default Id place(Id widget) {
         return widget;
+    }
+
+    /** The card a widget is listed under, which its place is named after unless many of them share one ({@link CardPlaces}). */
+    default Id group(Id widget) {
+        return place(widget);
     }
 
     /** The widgets that take turns at this place, the first to show first; only itself for most cards. */

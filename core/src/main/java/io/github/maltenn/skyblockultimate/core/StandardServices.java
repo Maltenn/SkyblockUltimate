@@ -373,6 +373,9 @@ public final class StandardServices {
             @Override public java.util.List<VisibleBlock> near(Set<String> ids, int radius) {
                 return available() ? visible.near(ids, radius) : java.util.List.of();
             }
+            @Override public java.util.OptionalInt inSight(Set<String> ids, Vec3 middle, int radius, int enough) {
+                return available() ? visible.inSight(ids, middle, radius, enough) : java.util.OptionalInt.empty();
+            }
             @Override public Survey survey(Set<String> blockIds, int range) {
                 return available() ? visible.survey(blockIds, range) : Survey.NONE;
             }

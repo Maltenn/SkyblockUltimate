@@ -870,6 +870,12 @@
               "set": {
                 "appearance.style.guide_line": "line"
               }
+            },
+            {
+              "name": "Dots to pick up",
+              "set": {
+                "appearance.style.guide_line": "pickup"
+              }
             }
           ]
         },
@@ -1103,7 +1109,7 @@
       {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
       {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
-      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
+      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line", "pickup"]},
       {"setting": "appearance.style.season", "bits": 1},
       {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]}
     ]

@@ -31,7 +31,7 @@ public final class Activities {
             // Kuudra has a dozen cards of its own, and none of them shows with the other combat cards (#959).
             case "combat" -> value.startsWith("combat.kuudra") ? "kuudra"
                     : value.startsWith("combat.vampire") || value.startsWith("combat.melon") ? "rift" : area;
-            case "items", "sbu", "performance" -> ALWAYS;
+            case "items", "sbu", "performance", "hud" -> ALWAYS;
             case "world" -> value.startsWith("world.diana") ? "diana"
                     : value.startsWith("world.rift") || value.startsWith("world.enigma")
                             || value.startsWith("world.mirror") || value.startsWith("world.mcgrubber") ? "rift" : ALWAYS;

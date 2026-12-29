@@ -173,6 +173,7 @@ public final class CardIcons {
             Map.entry("everyday.carnival", new Icon("minecraft:firework_rocket", 0x8FE6FF)),
             Map.entry("everyday.hoppity_collection", new Icon("minecraft:rabbit_hide", 0xF0C541)),
             Map.entry("everyday.great_spook", new Icon("minecraft:jack_o_lantern", 0xF5A54A)),
+            Map.entry("everyday.now", new Icon("minecraft:bell", 0x7AA7FF)),
             Map.entry("everyday.networth", new Icon(Ui.COIN, 0xF0C541)),
             Map.entry("everyday.spooky", new Icon("minecraft:carved_pumpkin", 0xF5A54A)),
             Map.entry("everyday.sprint", new Icon("minecraft:feather", 0x7AA7FF)),

@@ -411,13 +411,33 @@ anyway until the commission is handed in.
 Enable the Commissions widget in `/tab`. In the Dwarven Mines, Glacite Tunnels and Crystal
 Hollows, `mining.commission_route` numbers open destinations from your feet. Each leg goes to
 the nearest remaining place, breaking ties by name. Two jobs at Lava Springs share a label.
-For a group of veins only the nearest one on that leg appears. Distances are straight lines.
+For a group of veins only the nearest one on that leg appears. Distances are straight lines; in the Tunnels the
+shortest walk decides between veins ([veins that run out](#veins-that-run-out)).
 The route updates on widget, area and spot changes and after moving over 16 blocks. Position
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
 A line leads to the first stop around walls, filled dots over ground you have walked and hollow ones over ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. In the Tunnels a line to your
 [chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival, with `markers` off and while [another guide](combat-fishing.md#one-line-at-a-time) leads.
+
+### Veins that run out
+
+In the Glacite Tunnels the route only leads to veins that still have something (`VeinStock`, shared with
+[gem veins](#glacite-gem-veins-miningtunnel_gems)). There is no setting for it.
+
+- **The pocket you mine:** when the blocks left in view last about 8 more seconds at your own pace (3 to 12 blocks), the
+  route goes on to the next place, so the line is there before the last block is gone. If more ore comes into view, it stays.
+- **A place somebody emptied:** within 10 blocks and with a clear line to it, fewer than 4 blocks in view in three looks
+  (1.5 seconds) mean it is empty, and the next one takes over.
+- **Coming back:** an emptied place counts again after 2 minutes for Umber and Tungsten and 3 for gems and Glacite, or as soon as you see ore
+  there again. One that is back does not turn you round on your way to another. If all are empty, the route leads to the one that is back first.
+- **Which is next:** the shortest walk among the five nearest, not the straight line: the nearest is often a level above
+  or below. Another place has to be 30% shorter to replace the one you are walking to.
+- **A vein no list knows:** while you mine there, it is the stop.
+
+Only ore with a clear line from your eyes counts (api `VisibleBlocks.inSight`). Nothing behind a wall is
+read, also not that it came back. Not checked live yet: the block ids of Umber and Tungsten against decoration, the
+distances above, and what the server puts in place of a mined block.
 
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
@@ -1987,7 +2007,8 @@ The two-line card puts open gem collectors from Tab first. Use details for up
 to six gems and how many veins you have seen. Gems nobody asked for only show your own veins. Each row gives distance and, when facing is
 available, direction to the best vein for that gem. Without a commission, a chosen gem or a vein of
 your own there is no card. After five breaks and walking over eight blocks away,
-that vein ranks last within its priority group, the one mined longest ago first. A bundled place where you found
+that vein ranks last within its priority group, the one mined longest ago first. A vein that is nearly mined out or was
+emptied by others does so at once and loses its mark ([veins that run out](#veins-that-run-out)). A bundled place where you found
 nothing also comes last, until you change servers. “Mined” gives elapsed time
 since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.

@@ -8149,7 +8149,14 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 [gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission or your chosen gem asks for.
 
 - The line lies on the ground as small square dots, one a block, so it never covers a mob. **Appearance > Guide line**
-  (`appearance.style.guide_line`) turns it back into a drawn line, solid and dashed.
+  (`appearance.style.guide_line`) turns it back into a drawn line, solid and dashed, or into dots to pick up.
+- **Dots to pick up** (`pickup`, Marc 2026-12-29) hang above the ground, about one every two blocks. Walking over one, or
+  close past it, picks it up: it flies to you with a soft click and a note. The notes go up and down a calm scale and start
+  again after a pause. **Pick up sound** (`appearance.sounds.trail`) is the click with a note, only the click, or off; Menu
+  volume sets how loud. A dot keeps its place while the way is worked out again, and one you took does not come back while
+  you stay near. Reduce motion leaves out the flight. It is a picture and a sound on your PC: nothing is sent.
+- **Snow and climbs.** A dot lies on top of snow layers, petals and moss, not on the block below them. Ground above your feet
+  has its dots tilted up towards you, and a ladder or a drop has one every block in the air, facing you.
 - **Filled dots** (a solid line) are ground you walked, or whose blocks your game has loaded. Blocks in front hide it, unless you set the waypoint look of shared
   marks to show through walls. **Hollow dots** (dashes) are a ready-made path: you have not walked it, and the map may have
   changed since. **Faint and straight** is a stretch nobody knows: the last part to the target, or the first
