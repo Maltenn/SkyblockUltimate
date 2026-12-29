@@ -1,12 +1,13 @@
 # Commissions and Dwarven Mines progression
 
 > **Topic:** commissions on all three mining islands (slots, groups, rewards, daily bonus, every task), commission milestones, emissaries and the King, and the daily Dwarven Mines routine (Fetchur, Puzzler, events, weather) · **Area file:** [mining.md](../mining.md) (Commissions and Dwarven Mines sections)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15, which name no commission. The last changes that touch commissions: the goblin rename in 0.24.3 (2026-03-31) and the dye chance in 0.27.3 (2026-11-17).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2026-12-29 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15, which name no commission. The last changes that touch commissions: the goblin rename in 0.24.3 (2026-03-31) and the dye chance in 0.27.3 (2026-11-17).
+> **Fact-checked:** 2026-12-25, second reader; the event parts were rewritten on 2026-12-29 by one reader
 > **Sources:**
-> - Minecraft Wiki, whole pages: [Commissions](https://hypixelskyblock.minecraft.wiki/w/Commissions) (rev 901274), [Emissaries](https://hypixelskyblock.minecraft.wiki/w/Emissaries) (899324), [King](https://hypixelskyblock.minecraft.wiki/w/King) (887226), [King Talisman](https://hypixelskyblock.minecraft.wiki/w/King_Talisman) (898228), [Royal Pigeon](https://hypixelskyblock.minecraft.wiki/w/Royal_Pigeon) (898293), [Royal Compass](https://hypixelskyblock.minecraft.wiki/w/Royal_Compass) (898292), [Queen Mismyla](https://hypixelskyblock.minecraft.wiki/w/Queen_Mismyla) (883133), [Fetchur](https://hypixelskyblock.minecraft.wiki/w/Fetchur) (881193), [Puzzler](https://hypixelskyblock.minecraft.wiki/w/Puzzler) (890680), [Goblin Raid](https://hypixelskyblock.minecraft.wiki/w/Goblin_Raid) (869460), [Raffle](https://hypixelskyblock.minecraft.wiki/w/Raffle) (869310), [Mithril Gourmand](https://hypixelskyblock.minecraft.wiki/w/Mithril_Gourmand) (831442), [Better Together](https://hypixelskyblock.minecraft.wiki/w/Better_Together) (860361), [Fallen Star](https://hypixelskyblock.minecraft.wiki/w/Fallen_Star) (869446), [Troglobyte Shard](https://hypixelskyblock.minecraft.wiki/w/Troglobyte_Shard) (884268), [Nyanza Dye](https://hypixelskyblock.minecraft.wiki/w/Nyanza_Dye) (904716). Parts read: [Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines) (902256; still says Mining XII and Rhys's quest, which 0.28 removed), [Heart of the Mountain](https://hypixelskyblock.minecraft.wiki/w/Heart_of_the_Mountain) (900431), [Powder Ghast](https://hypixelskyblock.minecraft.wiki/w/Powder_Ghast) (883009), [Star Sentry](https://hypixelskyblock.minecraft.wiki/w/Star_Sentry) (899289), [Treasure Hoarder](https://hypixelskyblock.minecraft.wiki/w/Treasure_Hoarder) (886497), [Glacite Walker](https://hypixelskyblock.minecraft.wiki/w/Glacite_Walker) (899230), [Weather](https://hypixelskyblock.minecraft.wiki/w/Weather) (898252), [Gwendolyn](https://hypixelskyblock.minecraft.wiki/w/Gwendolyn) (881680), [Rusty](https://hypixelskyblock.minecraft.wiki/w/Rusty) (897162), [Rhys](https://hypixelskyblock.minecraft.wiki/w/Rhys) (898034).
+> - Minecraft Wiki, whole pages: [Commissions](https://hypixelskyblock.minecraft.wiki/w/Commissions) (rev 901274), [Emissaries](https://hypixelskyblock.minecraft.wiki/w/Emissaries) (899324), [King](https://hypixelskyblock.minecraft.wiki/w/King) (887226), [King Talisman](https://hypixelskyblock.minecraft.wiki/w/King_Talisman) (898228), [Royal Pigeon](https://hypixelskyblock.minecraft.wiki/w/Royal_Pigeon) (898293), [Royal Compass](https://hypixelskyblock.minecraft.wiki/w/Royal_Compass) (898292), [Queen Mismyla](https://hypixelskyblock.minecraft.wiki/w/Queen_Mismyla) (883133), [Fetchur](https://hypixelskyblock.minecraft.wiki/w/Fetchur) (881193), [Puzzler](https://hypixelskyblock.minecraft.wiki/w/Puzzler) (890680), [Goblin Raid](https://hypixelskyblock.minecraft.wiki/w/Goblin_Raid) (906536), [Raffle](https://hypixelskyblock.minecraft.wiki/w/Raffle) (906541), [Mithril Gourmand](https://hypixelskyblock.minecraft.wiki/w/Mithril_Gourmand) (906540), [Better Together](https://hypixelskyblock.minecraft.wiki/w/Better_Together) (860361), [2x Powder](https://hypixelskyblock.minecraft.wiki/w/2x_Powder) (867914), [Module:MiningEvents](https://hypixelskyblock.minecraft.wiki/w/Module:MiningEvents) (906641, the event forecast), [Dwarven Treasure](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Treasure) (880800), [Fallen Star](https://hypixelskyblock.minecraft.wiki/w/Fallen_Star) (869446), [Troglobyte Shard](https://hypixelskyblock.minecraft.wiki/w/Troglobyte_Shard) (884268), [Nyanza Dye](https://hypixelskyblock.minecraft.wiki/w/Nyanza_Dye) (904716). Parts read: [Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines) (906648; now names the Deep Caverns chapters as the way in), [Crystal Hollows](https://hypixelskyblock.minecraft.wiki/w/Crystal_Hollows) (906643), [Heart of the Mountain](https://hypixelskyblock.minecraft.wiki/w/Heart_of_the_Mountain) (906369), [Powder Ghast](https://hypixelskyblock.minecraft.wiki/w/Powder_Ghast) (883009), [Star Sentry](https://hypixelskyblock.minecraft.wiki/w/Star_Sentry) (899289), [Treasure Hoarder](https://hypixelskyblock.minecraft.wiki/w/Treasure_Hoarder) (886497), [Glacite Walker](https://hypixelskyblock.minecraft.wiki/w/Glacite_Walker) (899230), [Weather](https://hypixelskyblock.minecraft.wiki/w/Weather) (906338), [Gwendolyn](https://hypixelskyblock.minecraft.wiki/w/Gwendolyn) (881680), [Rusty](https://hypixelskyblock.minecraft.wiki/w/Rusty) (897162), [Rhys](https://hypixelskyblock.minecraft.wiki/w/Rhys) (898034).
 > - Patch notes: [0.23.5 RC](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_10) (803637), [2026-03-04](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_4), [0.24.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_31/Main) (803312), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
 > - Fandom (older, for detail): Commissions (607042), Emissaries/UI (620002, the milestone menu), 2x Powder (490402), Gone with the Wind (496231).
+> - Our own menu recording of 2026-12-14: the texts of the King Talisman, Mountain Climber X, Dwarven Training X and the Royal reforge.
 > - Guides: [v] [Xentyl, mining progression](https://www.youtube.com/watch?v=RXNDRqi3MoA) (2026-07-21, before 0.28), [SkyKings mining guide](https://skykings.net/guides/mining) (updated 2026-12-21).
 
 ## The short version
@@ -73,10 +74,13 @@ also gives 5 Bits (needs Bits available, see
 - **Mountain Climber attribute** (Troglobyte Shard, Hunting V): +1% to +10% HotM XP from commissions.
   The maximum takes 64 shards in total. The video says it only raises the base part, not the +900
   `[v 3:45]` (one source).
+- **Dwarven Training attribute** (Treasure Hoarder Shard, Hunting V): +1% to +10% on **all** HotM XP, so also
+  on events, corpses and Nucleus runs. Our menu recording shows both attributes at +10%.
 - **Mining Wisdom** raises the Mining XP of a commission, but not that of a milestone. Click the
   pigeon or call Mismyla, then switch to your tool with Compact before the menu opens. This also
   trains your pet, although the general 1.5x pet XP from Mining was removed on 2026-07-26.
-- **2x Powder** doubles commission powder too. If a finished one is waiting, claim it in that event.
+- **2x Powder** doubles commission powder too, and Fetchur's and the Puzzler's. If a finished one is waiting, claim it
+  in that event. The [event forecast](#when-the-next-event-comes) says when the next one is due.
 
 **How long it takes** *(our sums, with only 4 commissions a day and no other source)*
 
@@ -255,14 +259,47 @@ and mine the block where you end.
 
 ### Mining events
 
-About every 20 minutes, announced 20 seconds ahead. The chat line for an active event teleports you to
-Garry, who takes you there. Rewards in the table are for taking part properly.
+One every 20 minutes, announced 20 seconds ahead. The chat line for an active event teleports you to
+Garry, who takes you there.
+
+#### When the next event comes
+
+Since 2026-12-28 the Minecraft Wiki works out the coming events and shows them as a time table on its
+[Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines#Events) and [Crystal Hollows](https://hypixelskyblock.minecraft.wiki/w/Crystal_Hollows#Events) pages. What it says:
+
+- Events start at **:00, :20 and :40 of every hour** and depend only on the clock, so every lobby has the same ones.
+- In the **Mines** an active event (Raffle, Goblin Raid, Mithril Gourmand) and a passive one (2x Powder, Better Together)
+  **take turns**, so two active events start 40 minutes apart. Only once every five days, when the list starts anew, can two of a kind follow each other.
+- The **Hollows** have their own list with only the two passive events. They run at the same times, but not always the same one.
+- The table also names the **place** of an active event. A Raffle is in the Royal Palace, Divan's Gateway or the Far Reserve; a raid in the
+  Far Reserve, Goblin Burrows, The Forge or Rampart's Quarry; Gourmand Mithril in the Upper Mines, Cliffside Veins, Far
+  Reserve, Goblin Burrows or Rampart's Quarry.
+
+Averages *(ours, from the same calculation over 400 blocks of five days)*:
+
+| Event | Mines, per day | Hollows, per day |
+| --- | --- | --- |
+| Raffle, Goblin Raid, Mithril Gourmand | 12 each | none |
+| 2x Powder | 18 (4.5 hours) | 36 (9 hours) |
+| Better Together | 18 | 36 |
+
+How to use it:
+
+- **An event commission** you hold ("Goblin Raid", "Lucky Raffle", "2x Mithril Powder Collector") needs one certain event. If it is hours
+  away, work on the other slots, or go to the Hollows or Tunnels meanwhile.
+- **Powder:** 2x Powder runs twice as often in the Hollows. Save Hollows commissions, chests and Hard Stone for it.
+- **One source, one day old.** The wiki does not say how the rule was found, no note by Hypixel confirms it, and we have not compared it with a
+  live lobby. Trust the chat line if they differ, and expect the table to break when a patch adds or removes an event.
+
+#### What each event pays
+
+"Goal" is what the whole lobby has to reach. At HotM 10 there is no HotM XP any more; Bits need an active cookie.
 
 | Event | Length | What to do | Reward |
 | --- | --- | --- | --- |
-| Goblin Raid | 5 min | kill 25 or more raiders yourself; a Superprotectron (12 hits) counts as 10 | 10,000 powder, **20,000 if the lobby reaches its goal** (500-1,000), + 50 per kill; 250 HotM XP. With fewer than 25 kills: 2,000 powder and 200 HotM XP |
-| Raffle | 3 min | hand in **at least 10** tickets or you get nothing; needs 10 players | 10,000 + 25 per ticket, tripled for three winners; 200 HotM XP |
-| Mithril Gourmand | 10 min | mine Mithril in the named area (30% for a Tasty Mithril), bring 10 or more to Don Expresso | 9,500 + 50 each, or **20,000 + 100 each if the lobby fills him** (100-200); 220 HotM XP. With fewer than 10: 200 powder and 200 HotM XP |
+| Goblin Raid | 5 min | kill 25 or more raiders yourself; a Superprotectron (12 hits) counts as 10 | 10,000 powder, **20,000 if the lobby reaches its goal** (500-1,000); 50 per kill, 100 with the goal; 200 HotM XP, 250 with the goal; 20,000 Mining XP, 30,000 with the goal; 20 or 30 Bits. **With fewer than 25 kills there is no HotM XP:** 50 powder per kill, and only with the goal 2,000 powder, 10,000 Mining XP and 10 Bits |
+| Raffle | 3 min | hand in **at least 10** tickets or you get nothing; needs 10 players | 10,000 + 25 per ticket, tripled for three winners; 200 HotM XP, 20,000 Mining XP, 20 Bits. Your chance to win is your share of all tickets |
+| Mithril Gourmand | 10 min | mine Mithril in the named area (30% for a Tasty Mithril), bring 10 or more to Don Expresso | 9,500 + 50 each, or **20,000 + 100 each if the lobby fills him** (100-200); 200 HotM XP, 220 if he is full; 20,000 or 25,000 Mining XP; 30 or 40 Bits. **With fewer than 10 there is no HotM XP:** 50 powder each, and only if he is full 200 powder, 5,000 Mining XP and 20 Bits |
 | 2x Powder | 15 min | mine and claim | all three powders doubled |
 | Better Together | 18-20 min | mine in a zone with others | +250 Mining Speed and +20 Mining Fortune per player, up to 5 |
 | Fallen Star | about 5:40 | mine around the star | +2 ore and Mithril Powder per block, Starfall |
@@ -270,11 +307,19 @@ Garry, who takes you there. Rewards in the table are for taking part properly.
 
 Gone with the Wind no longer runs: weather replaced it in 0.27.2. Don leaves one
 minute after he is full, so keep your Tasty Mithril until then and hand it in for the double rate
-(`/tptodonexpresso`). The active events also give 1 or 2 mining items. Golden Goblins give 500
+(`/tptodonexpresso`). Use it up in the same event: old Tasty Mithril is taken from you and counts for nothing.
+
+With 25 kills, 10 tickets or 10 Tasty Mithril an active event also gives one mining item, two if the goal is reached or you win the
+Raffle: a Rare Mining Growth Boost, a Flowstate I book, Dwarven O's Ore Oats, **Dwarven Treasure** or a Titanium Minecart, all equally
+likely. Dwarven Treasure is the stone for the **Royal** reforge on equipment (Mining XIV, 25,000 coins a piece): +15% Mithril Powder from
+these events. The wiki measured 14.4%. Golden Goblins give 500
 Mithril Powder; Diamond Goblins give 1,000 Mithril and 1,000 Gemstone (0.27.3 table).
 
 **Weather:** from :35 to :55 every hour. A Breeze gives +100 Mining Speed and +25 Mining Fortune.
 Every third one is a Mist: +250, +50 and +10% Mithril Powder, at 02:35 UTC and every 3 hours after.
+
+Active events are worth a stop even with the four daily bonuses done: a raid with the goal and 25 kills pays 22,500 Mithril Powder,
+as much as 45 Dwarven commissions below HotM 10 *(ours)*, but only 250 HotM XP. For HotM XP, commissions stay the better work.
 
 ## What to bring early
 
@@ -307,6 +352,7 @@ Every third one is a Mist: +250, +50 and +10% Mithril Powder, at 02:35 UTC and e
 | 2026-07-26 | general 1.5x pet XP from Mining removed |
 | 2026-10-06 (0.27.2) | powder boosts now work on Golden and Diamond Goblins and Mithril Grubbers; weather on every mining island, the event Gone with the Wind is gone (MCW 855275; the notes do not name it) |
 | 2026-11-17 (0.27.3) | Nyanza Dye 1 in 250,000 to 1 in 100,000 |
+| 2026-10-06 (0.27.2) | Quartz Speed attribute works in weather, no longer in mining events |
 | 2026-12-08 (0.28) | Mines open after Deep Caverns Chapter IV; Rhys has no quest any more |
 
 ## For the mod
@@ -316,6 +362,9 @@ Already built: the commission card, targets and route, Fetchur, the King and Don
 
 - **Bonus counter:** how many of today's four +900 bonuses are left, and Daily Grind per island.
 - **Claim hint:** a finished commission waits while 2x Powder is about to start.
+- **Next event on the commission card:** if the forecast holds in the live game, "Goblin Raid in 55 min, Goblin Burrows" beside the commission that
+  needs it, and "2x Powder in 12 min" beside a finished one. First compare a few hours of `/sbu record` with the wiki's table. It is a computed look
+  ahead, not something the game shows, so Marc decides if it fits our rules. The wiki's code is CC BY-NC-SA: do not copy it.
 - **Raffle and raid minimum:** "7 of 10 tickets", "18 of 25 kills", because the reward jumps there.
 - **Group hint:** with two slots, say that the event task cannot be avoided and which event it needs.
 - **Wrong weapon:** a quiet line when the player hits a Glacite Walker with a sword.
@@ -325,6 +374,10 @@ Already built: the commission card, targets and route, Fetchur, the King and Don
 
 - Does the Mountain Climber attribute also raise the +900 daily bonus? The video says no; a before and
   after reading in `/hotm` would prove it.
+- Is the event forecast right in the live game? One note of a time and an event from any lobby can disprove it.
 - What decides whether a raid needs 500 or 1,000 kills and Don Expresso 100 or 200 Tasty Mithril? The
   wiki gives only the range; the event's chat line shows the number.
-- Better Together is listed at 18 minutes in the wiki's event table and 20 in its own chat text.
+- Better Together is listed at 18 minutes in the wiki's event table and in SkyHanni's code, and at 20 in its own chat text. It fills its
+  20-minute slot almost whole either way.
+- For the area file [mining.md](../mining.md): its event table still gives 200 HotM XP for a raid with fewer than 25 kills. The wiki's reward
+  table gives none.

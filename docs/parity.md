@@ -1248,6 +1248,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-forge-mayor | Forge jobs timed with Cole's term | own | missing | med | S | done | #1417, in `mining.forge`. |
 | mine-forge-profit | What a free Forge slot could earn per hour | own | missing | med | M | done | #1490, in `mining.forge`. Needs the HotM tier in the recipe data and a look at the `/hotm` tier line. |
 | mine-raffle-tickets | Raffle tickets toward the 10 that pay | own | missing | med | S | done | #1490, in `mining.dailies`. Needs a recording: the Raffle's sidebar. |
+| mine-event-forecast | Next mining event on the commission card | own | missing | med | M | blocked | Waits for a recording of a few hours of event times to compare with the Minecraft Wiki's forecast (new on 2026-12-28), and for Marc: it is a computed look ahead, not something the game shows. The wiki's code is CC BY-NC-SA, so no copy. "Keep this commission for 2x Powder" belongs to it. Facts: docs/game/guides/commissions.md. |
 | mine-shaft-keys | Corpse keys you lack in this mineshaft | SH/SS | missing | med | S | done | #1381, `mining.shaft_supplies`. |
 | mine-shaft-arrival | Exit and ladder marks from the arrival position | SH | done | med | S | done | PR #1519 (#1518). Exit and ladder start from the first absolute server position; walking, turning or warping before the island is known no longer shifts them. Not checked live. |
 | mine-rope-reminder | Escape Rope before the cold gets you | SH | missing | low | S | done | #1381, `mining.shaft_supplies`. |
