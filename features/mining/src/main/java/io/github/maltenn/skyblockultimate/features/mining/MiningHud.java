@@ -149,7 +149,8 @@ public final class MiningHud implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.now").name("hud.mining.now")
                 .placement(Placement.below(Id.of("mining.hud"), 4))
                 .content(MiningHud::now)
-                .activity(WishingCompass.STATE, MetalDetector.STATE, Mineshafts.PORTAL, Mineshafts.CAVE_IN)
+                .activity(WishingCompass.STATE, MetalDetector.STATE, MetalDetector.HINT,
+                        MetalDetector.DISTANCE, Mineshafts.PORTAL, Mineshafts.CAVE_IN)
                 .preview(MetalDetector.STATE, "narrowing")
                 .preview(MetalDetector.SPOTS, 4L)
                 .preview(MetalDetector.READINGS, 2L)
@@ -270,9 +271,8 @@ public final class MiningHud implements Feature {
         });
         values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
                 s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
-        values.get(Mineshafts.CAVE_IN).filter(seconds -> seconds > 0).ifPresent(seconds ->
-                rows.add(Ui.row("Entrance closes in", seconds + "s",
-                        seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.NEUTRAL)));
+        values.get(Mineshafts.CAVE_IN).filter(seconds -> seconds > 0 && seconds <= values.get(Mineshafts.WARN).orElse(15L))
+                .ifPresent(seconds -> rows.add(Ui.row("Entrance closes in", seconds + "s", Tone.DANGER)));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
     }
 

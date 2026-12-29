@@ -30,7 +30,7 @@ inventory brings the one card that nearly every row still has.
 | The Park | 100 | 39 | 18 | 3 |
 | Hub | 108 | 45 | 18 | 4 |
 | Glacite Mineshaft | 101 | 40 | 18 | 2 |
-| foraging_3 | 103 | 39 | 17 | 1 |
+| Torrhus Canyon | 103 | 39 | 17 | 1 |
 | Kuudra | 107 | 42 | 17 | 1 |
 | Dwarven Mines, Glacite Tunnels | 107 | 41 | 17 | 1 |
 | The End | 103 | 40 | 16 | 1 |
@@ -41,7 +41,7 @@ inventory brings the one card that nearly every row still has.
 | Spider's Den | 100 | 39 | 15 | 1 |
 | Dungeon | 126 | 61 | 15 | 2 |
 | Dungeon Hub | 97 | 39 | 15 | 1 |
-| fishing_1 | 97 | 38 | 15 | 1 |
+| Backwater Bayou | 97 | 38 | 15 | 1 |
 | Lotus Atoll | 99 | 38 | 15 | 1 |
 | Gold Mine | 97 | 38 | 15 | 1 |
 | Deep Caverns | 98 | 39 | 15 | 1 |

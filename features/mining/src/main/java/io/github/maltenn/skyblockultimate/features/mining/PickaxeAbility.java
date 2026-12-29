@@ -90,7 +90,9 @@ public final class PickaxeAbility implements Feature {
         announcedAt = -SAME_READY;
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.ability").name("hud.mining.ability")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8)).rows(1)
-                .show(Show.WHEN_ACTIVE).activity(ABILITY, LEFT)
+                .show(Show.WHEN_ACTIVE)
+                // From the use to "Ready": a warp alone brings no card.
+                .activity(LEFT).happening(r -> r.get(LEFT).orElse(0L) > 0)
                 .content(PickaxeAbility::card)
                 .preview(ABILITY, "Pickobulus").preview(LEFT, 33L).build()));
 
