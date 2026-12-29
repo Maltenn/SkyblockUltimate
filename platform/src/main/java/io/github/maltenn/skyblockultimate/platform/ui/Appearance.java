@@ -84,8 +84,11 @@ public final class Appearance {
      * {@code pickup} for dots in the air that the player picks up on the way (Marc, 2026-12-29).
      */
     public static final Setting<String> GUIDE_LINE = Setting.choice("appearance.style.guide_line", "dots", "dots", "line", "pickup");
-    /** What a dot picked up sounds like: a click with a soft {@code note}, only the {@code click}, or nothing. */
-    public static final Setting<String> TRAIL_SOUND = Setting.choice("appearance.sounds.trail", "note", "note", "click", "off")
+    /**
+     * What a dot picked up sounds like: a key of our {@code typing} sound (Marc, 2026-12-29), a click with a soft
+     * {@code note}, only the {@code click}, or nothing. It plays whether or not typing itself makes a sound.
+     */
+    public static final Setting<String> TRAIL_SOUND = Setting.choice("appearance.sounds.trail", "typing", "typing", "note", "click", "off")
             .onlyIf(GUIDE_LINE, "pickup");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);

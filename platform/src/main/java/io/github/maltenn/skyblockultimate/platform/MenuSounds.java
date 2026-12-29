@@ -144,7 +144,12 @@ public final class MenuSounds {
             return;
         }
         float pitch = NOTES.pitch(System.nanoTime() / 1e6);
-        if (pitch > 0) {
+        if (pitch <= 0) {
+            return;
+        }
+        if (sound.equals("typing")) {
+            key();
+        } else {
             at(sound.equals("click") ? PICK_UP : TRAIL, pitch);
         }
     }
@@ -243,6 +248,11 @@ public final class MenuSounds {
             play(SPACE, 0.02f);
             return;
         }
+        key();
+    }
+
+    /** One of the letter keys, never the same one twice in a row. */
+    private static void key() {
         int next = ThreadLocalRandom.current().nextInt(KEYS.size() - 1);
         lastKey = next >= lastKey && lastKey >= 0 ? next + 1 : next;
         play(KEYS.get(lastKey), 0.035f);

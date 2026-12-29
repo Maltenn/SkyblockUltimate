@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **A picked up dot sounds like typing** (Marc: "more like the typing sound effect we have"): the five Deep keys he chose on 2026-12-21, in turn,
+  without a melody. This replaces the click with a note as the default; that one, the plain click and off stay as options.
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the
   default, as he chose on 2026-12-28. The sound is his own item click with one vibraphone note (both CC0 and already ours), on a calm scale, not a coin sound.
 - **2026-12-29**: **One activity card and one Now line under the scoreboard** (Marc, #1597), drawn in whichever scoreboard style the player picked. The
